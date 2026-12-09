@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="10. Automated Planning · Introduction to AI" data-title-ko="10. 자동 계획 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10. Automated Planning · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/" aria-current="page"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../search/" title="Search I: Problem Solving by Search / 탐색 I: 탐색을 통한 문제 해결"><span lang="en">Search</span><span lang="ko">탐색 I</span></a>
+        <a href="../heuristic-search/" title="Search II: Heuristics and Games / 탐색 II: 휴리스틱과 게임"><span lang="en">Search II</span><span lang="ko">탐색 II</span></a>
+        <a href="../optimization/" title="Optimization and Constraint Satisfaction / 최적화와 제약 만족"><span lang="en">Optimization</span><span lang="ko">최적화</span></a>
+        <a href="../logic/" title="Knowledge Representation and Logical Reasoning / 지식 표현과 논리적 추론"><span lang="en">Logic</span><span lang="ko">논리</span></a>
+        <a href="../planning/" aria-current="page" title="Automated Planning / 자동 계획"><span lang="en">Planning</span><span lang="ko">계획</span></a>
+        <a href="../probability/" title="Uncertainty and Probabilistic Reasoning / 불확실성과 확률적 추론"><span lang="en">Probability</span><span lang="ko">확률</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 2 · Classical AI — Chapter 10</span><span lang="ko">2부 · 고전 AI — 10장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../logic/" title="Knowledge Representation and Logical Reasoning">← <span lang="en">Ch. 9</span><span lang="ko">9장</span></a><a href="../probability/" title="Uncertainty and Probabilistic Reasoning"><span lang="en">Ch. 11</span><span lang="ko">11장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></h1>
+    <p><span lang="en">Describe actions with preconditions and effects, search for plans, and replan when the world changes.</span><span lang="ko">전제 조건과 효과로 행동을 기술하고, 계획을 탐색하며, 세계가 바뀌면 다시 계획한다.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Represent a planning problem with STRIPS/PDDL states, preconditions and effects.</span><span lang="ko">STRIPS/PDDL의 상태, 전제 조건, 효과로 계획 문제를 표현한다.</span></li>
+        <li><span lang="en">Find plans by forward and backward search and explain domain-independent heuristics.</span><span lang="ko">전방 탐색과 후방 탐색으로 계획을 찾고, 도메인 독립 휴리스틱을 설명한다.</span></li>
+        <li><span lang="en">Describe hierarchical planning and the plan–act–monitor–replan loop.</span><span lang="ko">계층적 계획과 계획–행동–감시–재계획 루프를 설명한다.</span></li>
+        <li><span lang="en">Compare classical planners with plans written by LLMs and explain how to combine them.</span><span lang="ko">고전 계획기와 LLM이 쓴 계획을 비교하고, 둘을 결합하는 방법을 설명한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Automated Planning</h2>
+<p>Planning is search for a sequence of actions, like Chapter 6 — but with states and actions described in a <strong>factored</strong>, logical language instead of as black boxes. That description lets one general planner solve problems it has never seen, lets it build better heuristics automatically, and makes plans easy to check. This chapter covers the classical representation, how planners search, hierarchical plans, and what to do when the world does not follow the plan. It ends by comparing classical planners with the plans LLM agents write.</p>
+
+<h2>1. Representing planning problems: STRIPS and PDDL</h2>
+<p>A <strong>state</strong> is a set of true ground facts, e.g. {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}. Anything not listed is false (the <em>closed-world assumption</em>). An <strong>action schema</strong> has:</p>
+<ul>
+<li><strong>preconditions</strong> — facts that must hold before the action;</li>
+<li><strong>add list</strong> — facts the action makes true;</li>
+<li><strong>delete list</strong> — facts the action makes false.</li>
+</ul>
+<pre><code>(:action stack
+  :parameters (?x ?y)
+  :precondition (and (clear ?x) (clear ?y) (ontable ?x))
+  :effect (and (on ?x ?y) (not (clear ?y)) (not (ontable ?x))))</code></pre>
+<p>This is <strong>PDDL</strong>, the Planning Domain Definition Language, which grew out of the 1971 STRIPS planner. A <em>domain file</em> defines the action schemas; a <em>problem file</em> lists the objects, the initial state and the goal. The same blocks-world domain then works for 3 blocks or 300.</p>
+<p>The representation also avoids the <em>frame problem</em> — having to state everything an action does <em>not</em> change: facts not mentioned in an effect simply persist.</p>
+
+<h2>2. Searching for a plan</h2>
+<h3>Forward (progression) planning</h3>
+<p>Start from the initial state, apply every applicable action, and search until a state satisfies the goal. <a href="#ex-strips_blocks">strips_blocks.py</a> does this with breadth-first search and solves the <strong>Sussman anomaly</strong> in three steps: unstack C from A, stack B on C, stack A on B. Achieving either goal fact first and then the other does not work; a planner that searches whole states interleaves them naturally.</p>
+<h3>Backward (regression) planning</h3>
+<p>Start from the goal and ask which action could have achieved part of it, and what must have held before. Regression only considers actions relevant to the goal, which helps when many actions are possible but few matter.</p>
+<h3>Domain-independent heuristics</h3>
+<p>The real strength of a factored representation: a planner can compute heuristics automatically by relaxing the problem (Chapter 7). The classic one <strong>ignores delete lists</strong> — facts, once true, stay true — and counts how many actions the relaxed problem needs. Modern planners combine such heuristics with A*-style or greedy search and solve problems with hundreds of objects.</p>
+
+<h2>3. Hierarchical planning</h2>
+<p>People do not plan a trip to a conference as muscle movements. <strong>Hierarchical task networks</strong> (HTNs) plan with high-level actions — "travel to Busan" — that are refined step by step into primitive actions using a library of methods ("travel = go to station, take KTX, take taxi" or "travel = drive"). Hierarchy shrinks the search dramatically and matches how organisations, games and robots actually structure tasks.</p>
+
+<h2>4. Planning and acting in the real world</h2>
+<p>Classical planning assumes a fully observable, deterministic world that changes only when the agent acts. Reality breaks every assumption. Common responses:</p>
+<table>
+<tr><th>Approach</th><th>Idea</th></tr>
+<tr><td>Execution monitoring</td><td>before each action, check that its preconditions still hold</td></tr>
+<tr><td>Replanning</td><td>when a check fails, update the model and plan again from the current state</td></tr>
+<tr><td>Contingent planning</td><td>plan ahead with branches: "if the door is closed, take the other corridor"</td></tr>
+<tr><td>Continuous planning</td><td>keep planning while acting; goals can change at any time</td></tr>
+</table>
+<p>In <a href="#ex-replanning">replanning.py</a>, a delivery robot plans an 18-step route through a door. The door closes after it sets off; when the robot reaches it, the precondition check fails, it marks the door as blocked in its model and replans a 24-step route around.</p>
+
+<div class="key"><p><strong>Plan, act, monitor, replan</strong> — the same loop runs inside today's LLM agents (Chapter 33), a delivery robot (Chapter 36) and a navigation app that reroutes around traffic.</p></div>
+
+<h2>5. Classical planners and LLM planners</h2>
+<table>
+<tr><th></th><th>Classical planner</th><th>LLM writing a plan</th></tr>
+<tr><td>Input</td><td>formal PDDL domain and problem</td><td>a request in natural language</td></tr>
+<tr><td>Knowledge</td><td>only what is written in the domain</td><td>broad world knowledge from training</td></tr>
+<tr><td>Guarantees</td><td>every plan is valid with respect to the model; can prove no plan exists</td><td>plans can look right but violate preconditions or skip steps</td></tr>
+<tr><td>Weakness</td><td>someone has to write the model</td><td>no built-in check of validity</td></tr>
+</table>
+<p>A productive combination: let the LLM translate the request into PDDL or propose a plan, and let a classical planner or validator check it before anything is executed.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Write a PDDL action <code>move(robot, from, to)</code> for a robot moving between connected rooms.</li>
+<li>Add a fourth block D to <code>strips_blocks.py</code> with the goal on(A,B) ∧ on(B,C) ∧ on(C,D). How many states does BFS reach? Estimate the number for 10 blocks.</li>
+<li>In <code>replanning.py</code>, close the door at t = 0 and at t = 8. Explain the output in each case. Then block the only other route too: what does the robot do?</li>
+<li>Ask an LLM to plan the Sussman anomaly. Check its plan against the preconditions step by step. Where, if anywhere, does it go wrong?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">자동 계획</h2>
+<p>계획은 6장처럼 행동의 순서를 찾는 탐색입니다. 다만 상태와 행동을 블랙박스가 아니라 <strong>분해된(factored)</strong> 논리 언어로 기술합니다. 그 덕분에 범용 계획기 하나가 처음 보는 문제도 풀고, 더 나은 휴리스틱을 자동으로 만들고, 계획을 쉽게 검증할 수 있습니다. 이 장에서는 고전적 표현, 계획기가 탐색하는 방법, 계층적 계획, 세계가 계획대로 흘러가지 않을 때의 대처법을 다룹니다. 마지막으로 고전 계획기와 LLM 에이전트가 쓰는 계획을 비교합니다.</p>
+
+<h2>1. 계획 문제 표현하기: STRIPS와 PDDL</h2>
+<p><strong>상태</strong>는 참인 기초 사실의 집합입니다. 예: {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}. 목록에 없는 것은 거짓입니다 (<em>닫힌 세계 가정</em>). <strong>행동 스키마</strong>는 다음을 가집니다.</p>
+<ul>
+<li><strong>전제 조건</strong> — 행동 전에 성립해야 하는 사실;</li>
+<li><strong>추가 목록</strong> — 행동이 참으로 만드는 사실;</li>
+<li><strong>삭제 목록</strong> — 행동이 거짓으로 만드는 사실.</li>
+</ul>
+<pre><code>(:action stack
+  :parameters (?x ?y)
+  :precondition (and (clear ?x) (clear ?y) (ontable ?x))
+  :effect (and (on ?x ?y) (not (clear ?y)) (not (ontable ?x))))</code></pre>
+<p>이것이 1971년 STRIPS 계획기에서 발전한 계획 영역 정의 언어 <strong>PDDL</strong>입니다. <em>도메인 파일</em>은 행동 스키마를, <em>문제 파일</em>은 객체, 초기 상태, 목표를 정의합니다. 그러면 같은 블록 세계 도메인이 블록 3개에도 300개에도 쓰입니다.</p>
+<p>이 표현은 행동이 바꾸지 <em>않는</em> 모든 것을 일일이 적어야 하는 <em>프레임 문제</em>도 피합니다. 효과에 언급되지 않은 사실은 그대로 유지됩니다.</p>
+
+<h2>2. 계획 탐색하기</h2>
+<h3>전방(진행) 계획</h3>
+<p>초기 상태에서 시작해 적용 가능한 모든 행동을 적용하며, 목표를 만족하는 상태가 나올 때까지 탐색합니다. <a href="#ex-strips_blocks">strips_blocks.py</a>는 너비 우선 탐색으로 이를 실행해 <strong>서스먼 변칙</strong>을 세 단계로 풉니다. C를 A에서 내리고, B를 C 위에 쌓고, A를 B 위에 쌓습니다. 두 목표 사실 중 하나를 먼저 완성한 뒤 다른 하나를 하는 방식으로는 풀 수 없습니다. 상태 전체를 탐색하는 계획기는 둘을 자연스럽게 엇갈려 처리합니다.</p>
+<h3>후방(회귀) 계획</h3>
+<p>목표에서 시작해, 어떤 행동이 목표의 일부를 이룰 수 있었는지, 그 전에 무엇이 성립해야 했는지를 묻습니다. 회귀는 목표와 관련 있는 행동만 고려하므로, 가능한 행동은 많지만 중요한 것은 적을 때 유리합니다.</p>
+<h3>도메인 독립 휴리스틱</h3>
+<p>분해된 표현의 진짜 힘은 계획기가 문제를 완화해(7장) 휴리스틱을 자동으로 계산할 수 있다는 것입니다. 고전적인 방법은 <strong>삭제 목록을 무시하는</strong> 것입니다. 한번 참이 된 사실은 계속 참으로 두고, 완화된 문제에 필요한 행동 수를 셉니다. 현대 계획기는 이런 휴리스틱을 A* 방식이나 탐욕적 탐색과 결합해 객체가 수백 개인 문제도 풉니다.</p>
+
+<h2>3. 계층적 계획</h2>
+<p>사람은 학회 출장을 근육의 움직임으로 계획하지 않습니다. <strong>계층적 과업 네트워크</strong>(HTN)는 "부산으로 이동" 같은 상위 행동으로 계획하고, 방법 라이브러리("이동 = 역으로 가기, KTX 타기, 택시 타기" 또는 "이동 = 운전")를 이용해 단계적으로 기본 행동까지 구체화합니다. 계층은 탐색을 크게 줄이고, 조직, 게임, 로봇이 실제로 과업을 구성하는 방식과도 맞습니다.</p>
+
+<h2>4. 실제 세계에서 계획하고 행동하기</h2>
+<p>고전적 계획은 완전 관측 가능하고, 결정적이며, 에이전트가 행동할 때만 바뀌는 세계를 가정합니다. 현실은 이 가정을 모두 깨뜨립니다. 흔한 대처법은 다음과 같습니다.</p>
+<table>
+<tr><th>방법</th><th>아이디어</th></tr>
+<tr><td>실행 감시</td><td>각 행동 전에 전제 조건이 여전히 성립하는지 확인한다</td></tr>
+<tr><td>재계획</td><td>확인이 실패하면 모형을 갱신하고 현재 상태에서 다시 계획한다</td></tr>
+<tr><td>조건부 계획</td><td>갈래를 미리 계획한다: "문이 닫혀 있으면 다른 복도로 간다"</td></tr>
+<tr><td>연속 계획</td><td>행동하는 동안에도 계속 계획한다; 목표는 언제든 바뀔 수 있다</td></tr>
+</table>
+<p><a href="#ex-replanning">replanning.py</a>에서 배달 로봇은 문을 지나는 18걸음 경로를 계획합니다. 출발한 뒤 문이 닫히고, 로봇이 문 앞에 왔을 때 전제 조건 확인이 실패합니다. 로봇은 모형에서 문을 막힌 곳으로 표시하고, 돌아가는 24걸음 경로를 다시 계획합니다.</p>
+
+<div class="key"><p><strong>계획, 행동, 감시, 재계획</strong> — 같은 루프가 오늘날의 LLM 에이전트(33장), 배달 로봇(36장), 정체를 피해 경로를 다시 잡는 내비게이션 앱 안에서 돌아갑니다.</p></div>
+
+<h2>5. 고전 계획기와 LLM 계획</h2>
+<table>
+<tr><th></th><th>고전 계획기</th><th>계획을 쓰는 LLM</th></tr>
+<tr><td>입력</td><td>형식적인 PDDL 도메인과 문제</td><td>자연어 요청</td></tr>
+<tr><td>지식</td><td>도메인에 적힌 것만</td><td>학습으로 얻은 폭넓은 세계 지식</td></tr>
+<tr><td>보장</td><td>모든 계획이 모형에 비추어 타당하다; 계획이 없음을 증명할 수 있다</td><td>그럴듯해 보여도 전제 조건을 어기거나 단계를 건너뛸 수 있다</td></tr>
+<tr><td>약점</td><td>누군가 모형을 작성해야 한다</td><td>타당성을 스스로 검사하지 않는다</td></tr>
+</table>
+<p>생산적인 조합은 이렇습니다. LLM이 요청을 PDDL로 옮기거나 계획을 제안하게 하고, 무엇이든 실행하기 전에 고전 계획기나 검증기가 그것을 확인하게 합니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>연결된 방 사이를 움직이는 로봇의 PDDL 행동 <code>move(robot, from, to)</code>를 쓰세요.</li>
+<li><code>strips_blocks.py</code>에 네 번째 블록 D를 추가하고 목표를 on(A,B) ∧ on(B,C) ∧ on(C,D)로 하세요. BFS가 도달하는 상태는 몇 개인가요? 블록 10개라면 얼마나 될지 어림해 보세요.</li>
+<li><code>replanning.py</code>에서 문을 t = 0과 t = 8에 닫아 보세요. 각 경우의 출력을 설명하세요. 그다음 다른 경로마저 막으면 로봇은 어떻게 하나요?</li>
+<li>LLM에게 서스먼 변칙의 계획을 요청하세요. 그 계획을 전제 조건에 비추어 한 단계씩 확인하세요. 틀린 곳이 있다면 어디인가요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-strips_blocks">
+        <div class="example-head">
+          <h3><span lang="en">A STRIPS planner for the blocks world</span><span lang="ko">블록 세계를 위한 STRIPS 계획기</span><code>strips_blocks.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/planning/examples/strips_blocks.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Actions with preconditions, add and delete lists, and a breadth-first planner that solves the Sussman anomaly in three steps.</span><span lang="ko">전제 조건, 추가 목록, 삭제 목록을 가진 행동과, 서스먼 변칙을 세 단계로 푸는 너비 우선 계획기.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · strips_blocks.py</summary>
+          <pre class="code"><code><span class="ln"># A STRIPS planner for the blocks world</span>
+<span class="ln"># A state is a set of true facts. An action has PRECONDITIONS (facts that must</span>
+<span class="ln"># hold), an ADD list (facts it makes true) and a DELETE list (facts it makes</span>
+<span class="ln"># false). The planner searches forward from the start state, breadth-first,</span>
+<span class="ln"># for a sequence of actions whose result contains every goal fact.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">from collections import deque</span>
+<span class="ln">from itertools import permutations</span>
+<span class="ln"></span>
+<span class="ln">BLOCKS = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def make_actions(blocks):</span>
+<span class="ln">    actions = []</span>
+<span class="ln">    for x, y in permutations(blocks, 2):</span>
+<span class="ln">        # move x from the table onto y</span>
+<span class="ln">        actions.append((f&quot;stack({x},{y})&quot;,</span>
+<span class="ln">                        {f&quot;clear({x})&quot;, f&quot;clear({y})&quot;, f&quot;ontable({x})&quot;},</span>
+<span class="ln">                        {f&quot;on({x},{y})&quot;},</span>
+<span class="ln">                        {f&quot;clear({y})&quot;, f&quot;ontable({x})&quot;}))</span>
+<span class="ln">        # move x from y onto the table</span>
+<span class="ln">        actions.append((f&quot;unstack({x},{y})&quot;,</span>
+<span class="ln">                        {f&quot;clear({x})&quot;, f&quot;on({x},{y})&quot;},</span>
+<span class="ln">                        {f&quot;ontable({x})&quot;, f&quot;clear({y})&quot;},</span>
+<span class="ln">                        {f&quot;on({x},{y})&quot;}))</span>
+<span class="ln">    for x, y, z in permutations(blocks, 3):</span>
+<span class="ln">        # move x from y directly onto z</span>
+<span class="ln">        actions.append((f&quot;move({x},{y},{z})&quot;,</span>
+<span class="ln">                        {f&quot;clear({x})&quot;, f&quot;clear({z})&quot;, f&quot;on({x},{y})&quot;},</span>
+<span class="ln">                        {f&quot;on({x},{z})&quot;, f&quot;clear({y})&quot;},</span>
+<span class="ln">                        {f&quot;on({x},{y})&quot;, f&quot;clear({z})&quot;}))</span>
+<span class="ln">    return actions</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">ACTIONS = make_actions(BLOCKS)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def plan(start, goal):</span>
+<span class="ln">    start = frozenset(start)</span>
+<span class="ln">    frontier = deque([start])</span>
+<span class="ln">    parent = {start: None}</span>
+<span class="ln">    while frontier:</span>
+<span class="ln">        state = frontier.popleft()</span>
+<span class="ln">        if goal &lt;= state:                              # every goal fact holds</span>
+<span class="ln">            steps = []</span>
+<span class="ln">            while parent[state] is not None:</span>
+<span class="ln">                state, name = parent[state]</span>
+<span class="ln">                steps.append(name)</span>
+<span class="ln">            return steps[::-1], len(parent)</span>
+<span class="ln">        for name, pre, add, delete in ACTIONS:</span>
+<span class="ln">            if pre &lt;= state:                           # applicable?</span>
+<span class="ln">                nxt = frozenset((state - delete) | add)</span>
+<span class="ln">                if nxt not in parent:</span>
+<span class="ln">                    parent[nxt] = (state, name)</span>
+<span class="ln">                    frontier.append(nxt)</span>
+<span class="ln">    return None, len(parent)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The &quot;Sussman anomaly&quot;: C is on A, B is on the table. Goal: A on B on C.</span>
+<span class="ln">start = {&quot;on(C,A)&quot;, &quot;ontable(A)&quot;, &quot;ontable(B)&quot;, &quot;clear(C)&quot;, &quot;clear(B)&quot;}</span>
+<span class="ln">goal = {&quot;on(A,B)&quot;, &quot;on(B,C)&quot;}</span>
+<span class="ln"></span>
+<span class="ln">steps, states = plan(start, goal)</span>
+<span class="ln">print(f&quot;{len(ACTIONS)} ground actions, {states} states reached&quot;)</span>
+<span class="ln">for i, step in enumerate(steps, 1):</span>
+<span class="ln">    print(f&quot;  {i}. {step}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Why &quot;anomaly&quot;? Try to reach the goals one at a time:</span>
+<span class="ln"># achieving on(A,B) first (clear A, put A on B) must later be undone to put</span>
+<span class="ln"># B on C; achieving on(B,C) first buries A under B and C. Neither sub-goal can</span>
+<span class="ln"># simply be finished first -- the plan has to interleave them, which a search</span>
+<span class="ln"># over whole states does naturally.</span>
+<span class="ln">#</span>
+<span class="ln"># Try: add a fourth block D and the goal on(D,A). How many states are</span>
+<span class="ln"># reached now? Planning problems grow exponentially in the number of objects,</span>
+<span class="ln"># which is why real planners use heuristics (Chapter 7) to guide this search.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">18 ground actions, 13 states reached
+  1. unstack(C,A)
+  2. stack(B,C)
+  3. stack(A,B)</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-replanning">
+        <div class="example-head">
+          <h3><span lang="en">Execution monitoring and replanning</span><span lang="ko">실행 감시와 재계획</span><code>replanning.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/planning/examples/replanning.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A delivery robot follows an A* plan, finds a door closed on the way, updates its model and replans around it.</span><span lang="ko">배달 로봇이 A* 계획을 따라가다 닫힌 문을 만나고, 모형을 갱신해 돌아가는 길을 다시 계획한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · replanning.py</summary>
+          <pre class="code"><code><span class="ln"># Execution monitoring and replanning</span>
+<span class="ln"># A delivery robot plans a route with A*, then executes it one step at a time.</span>
+<span class="ln"># The world does not always match the plan: a door closes after the robot has</span>
+<span class="ln"># set off. The robot checks each step before taking it, notices the failure,</span>
+<span class="ln"># and plans again from where it is.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import heapq</span>
+<span class="ln"></span>
+<span class="ln">FLOOR = &quot;&quot;&quot;</span>
+<span class="ln">#############</span>
+<span class="ln">#R....#.....#</span>
+<span class="ln">#.###.#.###.#</span>
+<span class="ln">#.#...D...#.#</span>
+<span class="ln">#.#.#####.#.#</span>
+<span class="ln">#.........#G#</span>
+<span class="ln">#############</span>
+<span class="ln">&quot;&quot;&quot;.strip().splitlines()</span>
+<span class="ln"></span>
+<span class="ln">WALLS = {(r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == &quot;#&quot;}</span>
+<span class="ln">DOOR = next((r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == &quot;D&quot;)</span>
+<span class="ln">START = next((r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == &quot;R&quot;)</span>
+<span class="ln">GOAL = next((r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == &quot;G&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def astar(start, goal, blocked):</span>
+<span class="ln">    h = lambda p: abs(p[0] - goal[0]) + abs(p[1] - goal[1])</span>
+<span class="ln">    frontier = [(h(start), 0, start)]</span>
+<span class="ln">    parent, g_best = {start: None}, {start: 0}</span>
+<span class="ln">    while frontier:</span>
+<span class="ln">        _, g, cur = heapq.heappop(frontier)</span>
+<span class="ln">        if cur == goal:</span>
+<span class="ln">            path = [cur]</span>
+<span class="ln">            while parent[path[-1]]:</span>
+<span class="ln">                path.append(parent[path[-1]])</span>
+<span class="ln">            return path[::-1]</span>
+<span class="ln">        for dr, dc in [(0, 1), (1, 0), (0, -1), (-1, 0)]:</span>
+<span class="ln">            nxt = (cur[0] + dr, cur[1] + dc)</span>
+<span class="ln">            if nxt in blocked or g + 1 &gt;= g_best.get(nxt, 1e9):</span>
+<span class="ln">                continue</span>
+<span class="ln">            g_best[nxt], parent[nxt] = g + 1, cur</span>
+<span class="ln">            heapq.heappush(frontier, (g + 1 + h(nxt), g + 1, nxt))</span>
+<span class="ln">    return None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def draw(path, robot, closed):</span>
+<span class="ln">    grid = [list(row.replace(&quot;R&quot;, &quot;.&quot;).replace(&quot;G&quot;, &quot;G&quot;)) for row in FLOOR]</span>
+<span class="ln">    for r, c in path:</span>
+<span class="ln">        if grid[r][c] == &quot;.&quot;:</span>
+<span class="ln">            grid[r][c] = &quot;*&quot;</span>
+<span class="ln">    grid[DOOR[0]][DOOR[1]] = &quot;X&quot; if closed else &quot;D&quot;</span>
+<span class="ln">    grid[robot[0]][robot[1]] = &quot;R&quot;</span>
+<span class="ln">    return &quot;\n&quot;.join(&quot;&quot;.join(row) for row in grid)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The robot's model: the door is open. Reality: the door closes at time step 3.</span>
+<span class="ln">believed_blocked = set(WALLS)</span>
+<span class="ln">door_closes_at = 3</span>
+<span class="ln"></span>
+<span class="ln">robot, t = START, 0</span>
+<span class="ln">plan = astar(robot, GOAL, believed_blocked)</span>
+<span class="ln">print(f&quot;t={t}: initial plan, {len(plan) - 1} steps\n{draw(plan, robot, False)}\n&quot;)</span>
+<span class="ln"></span>
+<span class="ln">while robot != GOAL:</span>
+<span class="ln">    actually_blocked = WALLS | ({DOOR} if t &gt;= door_closes_at else set())</span>
+<span class="ln">    nxt = plan[plan.index(robot) + 1]</span>
+<span class="ln">    if nxt in actually_blocked:                         # monitor before acting</span>
+<span class="ln">        print(f&quot;t={t}: next step {nxt} is blocked -- the door is closed. Replanning.&quot;)</span>
+<span class="ln">        believed_blocked.add(nxt)                       # update the model</span>
+<span class="ln">        plan = astar(robot, GOAL, believed_blocked)</span>
+<span class="ln">        if plan is None:</span>
+<span class="ln">            print(&quot;no route left&quot;)</span>
+<span class="ln">            break</span>
+<span class="ln">        print(f&quot;t={t}: new plan, {len(plan) - 1} more steps\n{draw(plan, robot, True)}\n&quot;)</span>
+<span class="ln">        continue</span>
+<span class="ln">    robot = nxt</span>
+<span class="ln">    t += 1</span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;t={t}: robot at {robot}, goal reached: {robot == GOAL}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The robot only checks the NEXT step. It could have noticed the closed door</span>
+<span class="ln"># sooner if it re-checked the whole remaining plan whenever it perceived</span>
+<span class="ln"># something new. Try: close the door at t = 0, or at t = 8 (when the robot is</span>
+<span class="ln"># already past it). What changes? And what should happen if there is no</span>
+<span class="ln"># second route?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">t=0: initial plan, 18 steps
+#############
+#R****#*****#
+#.###*#*###*#
+#.#..*D*..#*#
+#.#.#####.#*#
+#.........#G#
+#############
+
+t=6: next step (3, 6) is blocked -- the door is closed. Replanning.
+t=6: new plan, 24 more steps
+#############
+#.....#*****#
+#.###.#*###*#
+#.#**RX***#*#
+#.#*#####*#*#
+#..*******#G#
+#############
+
+t=30: robot at (5, 11), goal reached: True</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/10-planning.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/10-planning.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-strips_blocks"><span lang="en">A STRIPS planner for the blocks world</span><span lang="ko">블록 세계를 위한 STRIPS 계획기</span></a></li><li><a href="#ex-replanning"><span lang="en">Execution monitoring and replanning</span><span lang="ko">실행 감시와 재계획</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">STRIPS and PDDL</span><span lang="ko">STRIPS와 PDDL</span></li><li><span lang="en">Forward and backward state-space planning</span><span lang="ko">전방·후방 상태 공간 계획</span></li><li><span lang="en">Hierarchical planning</span><span lang="ko">계층적 계획</span></li><li><span lang="en">Execution monitoring and replanning</span><span lang="ko">실행 감시와 재계획</span></li><li><span lang="en">Classical planners vs. LLM planners</span><span lang="ko">고전 계획기와 LLM 계획의 비교</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../logic/" title="Knowledge Representation and Logical Reasoning">← <span lang="en">Ch. 9</span><span lang="ko">9장</span></a><a href="../probability/" title="Uncertainty and Probabilistic Reasoning"><span lang="en">Ch. 11</span><span lang="ko">11장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

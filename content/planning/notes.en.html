@@ -1,0 +1,60 @@
+<h2 class="notes-title">Automated Planning</h2>
+<p>Planning is search for a sequence of actions, like Chapter 6 — but with states and actions described in a <strong>factored</strong>, logical language instead of as black boxes. That description lets one general planner solve problems it has never seen, lets it build better heuristics automatically, and makes plans easy to check. This chapter covers the classical representation, how planners search, hierarchical plans, and what to do when the world does not follow the plan. It ends by comparing classical planners with the plans LLM agents write.</p>
+
+<h2>1. Representing planning problems: STRIPS and PDDL</h2>
+<p>A <strong>state</strong> is a set of true ground facts, e.g. {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}. Anything not listed is false (the <em>closed-world assumption</em>). An <strong>action schema</strong> has:</p>
+<ul>
+<li><strong>preconditions</strong> — facts that must hold before the action;</li>
+<li><strong>add list</strong> — facts the action makes true;</li>
+<li><strong>delete list</strong> — facts the action makes false.</li>
+</ul>
+<pre><code>(:action stack
+  :parameters (?x ?y)
+  :precondition (and (clear ?x) (clear ?y) (ontable ?x))
+  :effect (and (on ?x ?y) (not (clear ?y)) (not (ontable ?x))))</code></pre>
+<p>This is <strong>PDDL</strong>, the Planning Domain Definition Language, which grew out of the 1971 STRIPS planner. A <em>domain file</em> defines the action schemas; a <em>problem file</em> lists the objects, the initial state and the goal. The same blocks-world domain then works for 3 blocks or 300.</p>
+<p>The representation also avoids the <em>frame problem</em> — having to state everything an action does <em>not</em> change: facts not mentioned in an effect simply persist.</p>
+
+<h2>2. Searching for a plan</h2>
+<h3>Forward (progression) planning</h3>
+<p>Start from the initial state, apply every applicable action, and search until a state satisfies the goal. <a href="#ex-strips_blocks">strips_blocks.py</a> does this with breadth-first search and solves the <strong>Sussman anomaly</strong> in three steps: unstack C from A, stack B on C, stack A on B. Achieving either goal fact first and then the other does not work; a planner that searches whole states interleaves them naturally.</p>
+<h3>Backward (regression) planning</h3>
+<p>Start from the goal and ask which action could have achieved part of it, and what must have held before. Regression only considers actions relevant to the goal, which helps when many actions are possible but few matter.</p>
+<h3>Domain-independent heuristics</h3>
+<p>The real strength of a factored representation: a planner can compute heuristics automatically by relaxing the problem (Chapter 7). The classic one <strong>ignores delete lists</strong> — facts, once true, stay true — and counts how many actions the relaxed problem needs. Modern planners combine such heuristics with A*-style or greedy search and solve problems with hundreds of objects.</p>
+
+<h2>3. Hierarchical planning</h2>
+<p>People do not plan a trip to a conference as muscle movements. <strong>Hierarchical task networks</strong> (HTNs) plan with high-level actions — "travel to Busan" — that are refined step by step into primitive actions using a library of methods ("travel = go to station, take KTX, take taxi" or "travel = drive"). Hierarchy shrinks the search dramatically and matches how organisations, games and robots actually structure tasks.</p>
+
+<h2>4. Planning and acting in the real world</h2>
+<p>Classical planning assumes a fully observable, deterministic world that changes only when the agent acts. Reality breaks every assumption. Common responses:</p>
+<table>
+<tr><th>Approach</th><th>Idea</th></tr>
+<tr><td>Execution monitoring</td><td>before each action, check that its preconditions still hold</td></tr>
+<tr><td>Replanning</td><td>when a check fails, update the model and plan again from the current state</td></tr>
+<tr><td>Contingent planning</td><td>plan ahead with branches: "if the door is closed, take the other corridor"</td></tr>
+<tr><td>Continuous planning</td><td>keep planning while acting; goals can change at any time</td></tr>
+</table>
+<p>In <a href="#ex-replanning">replanning.py</a>, a delivery robot plans an 18-step route through a door. The door closes after it sets off; when the robot reaches it, the precondition check fails, it marks the door as blocked in its model and replans a 24-step route around.</p>
+
+<div class="key"><p><strong>Plan, act, monitor, replan</strong> — the same loop runs inside today's LLM agents (Chapter 33), a delivery robot (Chapter 36) and a navigation app that reroutes around traffic.</p></div>
+
+<h2>5. Classical planners and LLM planners</h2>
+<table>
+<tr><th></th><th>Classical planner</th><th>LLM writing a plan</th></tr>
+<tr><td>Input</td><td>formal PDDL domain and problem</td><td>a request in natural language</td></tr>
+<tr><td>Knowledge</td><td>only what is written in the domain</td><td>broad world knowledge from training</td></tr>
+<tr><td>Guarantees</td><td>every plan is valid with respect to the model; can prove no plan exists</td><td>plans can look right but violate preconditions or skip steps</td></tr>
+<tr><td>Weakness</td><td>someone has to write the model</td><td>no built-in check of validity</td></tr>
+</table>
+<p>A productive combination: let the LLM translate the request into PDDL or propose a plan, and let a classical planner or validator check it before anything is executed.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Write a PDDL action <code>move(robot, from, to)</code> for a robot moving between connected rooms.</li>
+<li>Add a fourth block D to <code>strips_blocks.py</code> with the goal on(A,B) ∧ on(B,C) ∧ on(C,D). How many states does BFS reach? Estimate the number for 10 blocks.</li>
+<li>In <code>replanning.py</code>, close the door at t = 0 and at t = 8. Explain the output in each case. Then block the only other route too: what does the robot do?</li>
+<li>Ask an LLM to plan the Sussman anomaly. Check its plan against the preconditions step by step. Where, if anywhere, does it go wrong?</li>
+</ol>
+</div>

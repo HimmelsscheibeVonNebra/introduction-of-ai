@@ -1,0 +1,75 @@
+<h2 class="notes-title">What Is Artificial Intelligence?</h2>
+<p>Everyone already has an opinion about AI. Before we build anything, this chapter makes that opinion precise: what counts as "intelligent", where the field came from, why it has swung between hype and disappointment, and how the rest of this course is organised.</p>
+
+<h2>1. Four ways to define AI</h2>
+<p>Definitions of AI differ along two questions. Do we care about <em>thinking</em> or about <em>behaviour</em>? And do we measure success against <em>humans</em> or against an ideal of <em>rationality</em>? Crossing the two gives four classic approaches (Russell &amp; Norvig):</p>
+<table>
+<tr><th></th><th>Like humans</th><th>Rationally</th></tr>
+<tr><th>Thinking</th><td><strong>Cognitive modelling</strong> — build programs that think the way people do, and test them against psychology experiments.</td><td><strong>Laws of thought</strong> — reason correctly with logic: from true premises, derive only true conclusions.</td></tr>
+<tr><th>Acting</th><td><strong>The Turing test</strong> — behave so that a person cannot tell the machine from a human.</td><td><strong>Rational agents</strong> — act to achieve the best expected outcome, given what the agent knows.</td></tr>
+</table>
+<p>This course takes the <strong>rational-agent</strong> view. It is general (logic is one way to act rationally, but not the only one), it can be measured (we can define what "best outcome" means), and it fits everything from a chess program to a robot to an LLM that calls tools. Chapter 2 makes it precise.</p>
+
+<h2>2. The Turing test and its limits</h2>
+<p>In 1950 Alan Turing replaced the question "Can machines think?" with a game: a judge chats in text with a hidden human and a hidden machine. If the judge cannot reliably tell which is which, the machine passes.</p>
+<p>The test is clever because it avoids defining "thinking". It also has well-known weaknesses:</p>
+<ul>
+<li><strong>It rewards imitation, including imitating human mistakes.</strong> A calculator that answers instantly and never errs would be caught.</li>
+<li><strong>People are easy to fool.</strong> In 1966 Joseph Weizenbaum's ELIZA, a few dozen pattern-matching rules, convinced some users that it understood them. This tendency to read understanding into fluent text is now called the <em>ELIZA effect</em>. Run the <a href="#ex-eliza">ELIZA example</a> and see how little is behind it.</li>
+<li><strong>Behaviour may not be understanding.</strong> John Searle's <em>Chinese room</em> (1980) imagines a person who follows a rule book to answer Chinese questions perfectly without understanding a word of Chinese.</li>
+</ul>
+<p>Today's large language models pass casual versions of the test easily, which is exactly why the field now cares more about measured capability, reliability and safety (Part 7) than about passing for human.</p>
+
+<h2>3. A short history: booms and winters</h2>
+<table>
+<tr><th>Year</th><th>Event</th></tr>
+<tr><td>1943</td><td>McCulloch and Pitts describe artificial neurons as logic units.</td></tr>
+<tr><td>1950</td><td>Turing, "Computing Machinery and Intelligence".</td></tr>
+<tr><td>1956</td><td>Dartmouth workshop. John McCarthy coins the term <em>artificial intelligence</em>.</td></tr>
+<tr><td>1958</td><td>Rosenblatt's perceptron learns from examples.</td></tr>
+<tr><td>1966</td><td>ELIZA.</td></tr>
+<tr><td>1969</td><td>Minsky and Papert's <em>Perceptrons</em> shows that a single-layer perceptron cannot learn XOR.</td></tr>
+<tr><td>1970s</td><td><strong>First AI winter.</strong> Promises outrun results; funding is cut (e.g. the UK's Lighthill report, 1973).</td></tr>
+<tr><td>1980s</td><td>Expert systems: rule-based programs encode specialist knowledge and are sold to industry.</td></tr>
+<tr><td>1986</td><td>Backpropagation for multilayer networks is popularised (Rumelhart, Hinton, Williams).</td></tr>
+<tr><td>late 1980s–1990s</td><td><strong>Second AI winter.</strong> Expert systems prove brittle and expensive to maintain.</td></tr>
+<tr><td>1997</td><td>IBM's Deep Blue beats world chess champion Garry Kasparov — by search, not learning.</td></tr>
+<tr><td>2012</td><td>AlexNet wins the ImageNet competition by a large margin: the deep-learning boom begins.</td></tr>
+<tr><td>2016</td><td>AlphaGo beats Lee Sedol at Go, combining deep learning, search and reinforcement learning.</td></tr>
+<tr><td>2017</td><td>The transformer architecture ("Attention Is All You Need").</td></tr>
+<tr><td>2020–2022</td><td>GPT-3, then ChatGPT brings large language models to the public.</td></tr>
+<tr><td>2023–</td><td>Multimodal models, reasoning models and agents that use tools.</td></tr>
+</table>
+<p>Two patterns are worth remembering. First, <strong>each boom ended when an approach hit a limit that had been played down</strong>: single-layer perceptrons could not learn XOR (run <a href="#ex-perceptron_1958">the perceptron example</a>), and expert systems could not cope with knowledge nobody had written down. Second, <strong>old ideas return</strong>: neural networks were dismissed in 1969 and dominate today; search, logic and planning from Part 2 are back inside modern agents.</p>
+
+<div class="key"><p><strong>Key idea.</strong> Judge an AI claim by asking what it can do <em>reliably</em>, measured how, and where it breaks — not by how human it sounds.</p></div>
+
+<h2>4. Narrow, general and "strong" AI</h2>
+<ul>
+<li><strong>Narrow AI</strong> does one kind of task: spam filtering, face recognition, playing Go. Almost every deployed system is narrow.</li>
+<li><strong>Artificial general intelligence (AGI)</strong> would match people across most intellectual tasks, including ones it was not built for. Large language models are far more general than earlier systems, and whether — or when — they reach AGI is actively debated.</li>
+<li><strong>"Strong" vs. "weak" AI</strong> is a philosophical distinction (Searle): does a system actually <em>have</em> a mind, or only simulate one? This course stays with the engineering question: does the agent act well?</li>
+</ul>
+
+<h2>5. A map of this course</h2>
+<p>The course has seven parts. One idea runs through all of them: an <strong>agent</strong> that perceives, decides and acts.</p>
+<table>
+<tr><th>Part</th><th>Question it answers</th></tr>
+<tr><td>1. Getting started</td><td>What is an agent, and what tools and maths do we need?</td></tr>
+<tr><td>2. Classical AI</td><td>How can an agent decide by <em>searching</em>, <em>reasoning</em> and <em>planning</em>?</td></tr>
+<tr><td>3. Machine learning</td><td>How can an agent <em>learn</em> its behaviour from data — and how do we know it learned?</td></tr>
+<tr><td>4. Deep learning</td><td>How do neural networks learn from images, sound, text and graphs?</td></tr>
+<tr><td>5. Generative AI and LLMs</td><td>How are language models built and served, and how do they become agents?</td></tr>
+<tr><td>6. AI in the real world</td><td>How do agents learn from reward, move in the physical world, and run on hardware?</td></tr>
+<tr><td>7. Responsible AI</td><td>How do we evaluate, explain and govern AI?</td></tr>
+</table>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Classify each system into one cell of the four-approach table and justify it: a chess engine, a spam filter, a chatbot designed to seem human, a theorem prover.</li>
+<li>Extend the ELIZA example with two new rules. Then write three sentences that make it give an obviously wrong reply. What does this tell you about judging intelligence from a short conversation?</li>
+<li>In the perceptron example, change the XOR targets to NAND (<code>[1, 1, 1, 0]</code>). Does it learn? Explain with one sentence about straight lines.</li>
+<li>Pick one AI announcement from the news this month. Write down: what exactly is claimed, how it was measured, and one way the claim could fail.</li>
+</ol>
+</div>

@@ -1,0 +1,65 @@
+<h2 class="notes-title">LLM Inference and Serving</h2>
+<p>A trained model is a file of numbers. Turning it into a service that answers thousands of people quickly and cheaply is an engineering discipline of its own. This chapter follows one request from prompt to answer: how the next token is chosen, why the first token and the later tokens cost different amounts, what the KV cache saves and what it costs, how quantisation shrinks the model, and how servers balance speed for one user against throughput for all of them.</p>
+
+<h2>1. Decoding: choosing the next token</h2>
+<p>At every step the model outputs a probability for every token in its vocabulary. A <strong>decoding rule</strong> turns that distribution into one token:</p>
+<table>
+<tr><th>Rule</th><th>How</th><th>Effect</th></tr>
+<tr><td>Greedy</td><td>always take the most likely token</td><td>deterministic; prone to loops</td></tr>
+<tr><td>Temperature T</td><td>sample from softmax(logits / T)</td><td>T &lt; 1 sharpens, T &gt; 1 flattens the distribution</td></tr>
+<tr><td>Top-k</td><td>sample only among the k most likely tokens</td><td>cuts off the long tail of unlikely tokens</td></tr>
+<tr><td>Top-p (nucleus)</td><td>sample among the smallest set of tokens whose probabilities sum to p</td><td>the cut-off adapts: few tokens when the model is sure, many when it is not</td></tr>
+</table>
+<p>In <a href="#ex-sampling">sampling.py</a>, a small bigram model gives "robot" a probability of 0.24 after "the". At temperature 0.5 the top word rises to 0.43 and the entropy drops from 2.19 to 1.71 nats; at temperature 2 it falls to 0.14 and the entropy rises to 2.88. Generating 20 texts with each rule:</p>
+<table>
+<tr><th>Rule</th><th>Distinct bigrams</th><th>Different texts out of 20</th></tr>
+<tr><td>greedy</td><td>0.20</td><td>1</td></tr>
+<tr><td>sample, T = 0.7</td><td>0.80</td><td>20</td></tr>
+<tr><td>sample, T = 1.5</td><td>0.95</td><td>20</td></tr>
+<tr><td>top-k, k = 3</td><td>0.69</td><td>20</td></tr>
+<tr><td>top-p, p = 0.9</td><td>0.80</td><td>20</td></tr>
+</table>
+<p>Greedy decoding repeats "the robot a student ." forever; high temperature is varied but drifts into nonsense; top-k and top-p keep variety while avoiding the tail. For repeatable results, use temperature 0 (greedy); for creative writing, sample. The same mechanism can also <em>constrain</em> output — masking every token that would break a JSON grammar, for instance (Chapter 31).</p>
+
+<h2>2. Prefill and decode</h2>
+<p>Serving one request has two phases:</p>
+<ul>
+<li><strong>Prefill</strong> processes the whole prompt in one forward pass. All prompt tokens go through the network in parallel, so the hardware works on large matrices and is used efficiently.</li>
+<li><strong>Decode</strong> then produces one token per forward pass, each depending on the one before. Every step must read all the model's weights from memory to do a small amount of arithmetic, so decoding is limited by <em>memory bandwidth</em>, not computing power.</li>
+</ul>
+<p>The two phases map onto the two latency numbers users feel: <strong>time to first token</strong> (TTFT), dominated by prefill and growing with the prompt, and <strong>inter-token latency</strong>, the speed at which the rest of the answer streams. In <a href="#ex-kv_cache">kv_cache.py</a> the prefill of a 256-token prompt costs a few hundredths of a millisecond per token, while each decode step takes well over a millisecond — tens of times more per token (your timings will differ).</p>
+
+<h2>3. The KV cache</h2>
+<p>Attention at a new position needs the keys and values of every earlier token (Chapter 24). Those never change once computed, so servers store them in a <strong>KV cache</strong> and each decode step processes only the new token. In the example the cached and uncached loops produce exactly the same tokens, and the cached one is about ten times faster for 128 new tokens; the gap grows with length, because without a cache every step redoes the whole sequence.</p>
+<p>The price is memory: 2 (keys and values) × layers × tokens × width × bytes per number, <em>per sequence</em>. For an illustrative 32-layer model of width 4096 in 16-bit precision:</p>
+<table>
+<tr><th>Context length</th><th>KV cache per sequence</th></tr>
+<tr><td>4,000 tokens</td><td>2.1 GB</td></tr>
+<tr><td>32,000 tokens</td><td>16.8 GB</td></tr>
+<tr><td>128,000 tokens</td><td>67.1 GB</td></tr>
+</table>
+<p>With long contexts the cache, not the weights, becomes the main memory cost. Remedies include grouped-query attention (several query heads share one key/value head), paging the cache in blocks so memory is not wasted (as in vLLM's PagedAttention), sharing the cache between requests with the same prefix, and quantising the cache itself.</p>
+
+<h2>4. Quantisation</h2>
+<p>Weights trained in 16 or 32 bits can be stored as 8- or 4-bit integers plus a scale factor. Since decoding is limited by reading weights, fewer bytes mean faster tokens as well as less memory. For a model with 7 billion parameters, weights take 28 GB in float32, 14 GB in bfloat16, 7 GB in int8 and 3.5 GB in int4.</p>
+<p><a href="#ex-quantization">quantization.py</a> shows the two things that matter:</p>
+<ul>
+<li><strong>Scale granularity.</strong> A few large outlier weights set the scale for everything when one scale is used for a whole matrix. Relative error at int8 falls from 0.129 per-tensor to 0.026 with one scale per output channel; at int4 from 0.858 to 0.352.</li>
+<li><strong>How much error the network tolerates.</strong> A small digit classifier keeps its 97.2% accuracy at int8, 97.0% at int4 and 96.9% at int3 (per-channel), and collapses to 72.4% at int2.</li>
+</ul>
+<p>Production methods use small groups of weights per scale and calibration data to decide which errors matter most; large language models are more sensitive than this small network, which is why 8 and 4 bits are the common choices.</p>
+
+<h2>5. Latency, throughput and batching</h2>
+<p>A server cares about two things that pull against each other: <strong>latency</strong> for each user (TTFT and inter-token latency) and <strong>throughput</strong> for everyone (tokens per second across all requests). Because decode is memory-bound, processing many sequences in one forward pass — <strong>batching</strong> — costs little more than processing one: the weights are read once for the whole batch. Modern servers use <em>continuous batching</em>, adding new requests to the running batch at every step instead of waiting for a batch to finish, and some run prefill and decode on separate machines because they stress the hardware so differently.</p>
+<div class="key"><p><strong>Measure goodput, not just throughput.</strong> Tokens per second only count if the requests also met their latency targets. A server that doubles throughput by making every user wait twice as long for the first token may serve fewer people well.</p></div>
+<p>The hardware side — GPU memory bandwidth, multi-GPU parallelism, edge devices — continues in Chapter 37.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>sampling.py</code>, try top-p with p = 0.5 and p = 0.99. Which gives the best balance between variety and sense? Justify with the distinct-bigram numbers and the texts.</li>
+<li>Double the prompt length in <code>kv_cache.py</code>. Which time grows — prefill, decode per token, or both? Explain why.</li>
+<li>Compute the KV cache for 16 simultaneous users with 8,000-token contexts in the illustrative model. How does grouped-query attention with 8 key/value heads instead of 32 change it?</li>
+<li>In <code>quantization.py</code>, use per-tensor scales for the classifier. At how many bits does accuracy collapse now?</li>
+</ol>
+</div>

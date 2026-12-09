@@ -1,0 +1,37 @@
+{
+  "objectives": {
+    "en": [
+      "Explain why GPUs and other accelerators speed up deep learning, and use the roofline model to tell memory-bound from compute-bound work.",
+      "Describe data, tensor, pipeline and sharded parallelism, and show that averaging per-worker gradients reproduces the full-batch gradient.",
+      "Estimate the memory needed to train and serve a model, including the KV cache, from its parameter count.",
+      "Estimate training compute with 6·N·D and turn it into GPU-hours, energy and cost under stated assumptions; know what changes for on-device inference."
+    ],
+    "ko": [
+      "GPU 같은 가속기가 딥러닝을 빠르게 하는 이유를 설명하고, 루프라인 모델로 메모리 제약 작업과 연산 제약 작업을 구분한다.",
+      "데이터·텐서·파이프라인·샤딩 병렬화를 설명하고, 워커별 기울기의 평균이 전체 배치 기울기와 같음을 보인다.",
+      "파라미터 수로부터 모델을 학습하고 서빙하는 데 필요한 메모리를 KV 캐시까지 포함해 추정한다.",
+      "6·N·D로 학습 연산량을 추정하고, 명시한 가정 아래 GPU 시간·에너지·비용으로 환산한다. 온디바이스 추론에서는 무엇이 달라지는지 안다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "roofline",
+      "file": "roofline.py",
+      "title": { "en": "Memory-bound or compute-bound? A roofline on your machine", "ko": "메모리 제약인가 연산 제약인가? 내 컴퓨터의 루프라인" },
+      "summary": {
+        "en": "Times vector addition, matrix multiplication of growing size and three number formats, and places each on a roofline plot of FLOP/s against arithmetic intensity.",
+        "ko": "벡터 덧셈, 크기를 키워 가는 행렬 곱, 세 가지 수 형식의 시간을 재고, 각각을 산술 강도 대 FLOP/s 루프라인 그림에 놓는다."
+      },
+      "images": ["roofline.png"]
+    },
+    {
+      "name": "data_parallel_memory",
+      "file": "data_parallel_memory.py",
+      "title": { "en": "Data parallelism, memory and the cost of training", "ko": "데이터 병렬화, 메모리, 그리고 학습 비용" },
+      "summary": {
+        "en": "Four simulated workers reproduce the full-batch gradient; then memory for training, inference and the KV cache, and compute, energy and cost from 6·N·D under labelled assumptions.",
+        "ko": "가상의 워커 네 개가 전체 배치 기울기를 재현한다. 이어서 학습·추론·KV 캐시 메모리를 계산하고, 표시한 가정 아래 6·N·D로 연산량·에너지·비용을 구한다."
+      }
+    }
+  ]
+}

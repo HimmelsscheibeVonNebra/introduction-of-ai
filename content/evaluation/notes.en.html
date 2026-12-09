@@ -1,0 +1,60 @@
+<h2 class="notes-title">Model Evaluation and Experiment Design</h2>
+<p>A model's reported score is a measurement, and measurements can be wrong in two ways: the wrong quantity was measured (98% accuracy on a problem where 98% of cases are negative), or the measurement was contaminated (information from the test data leaked into training). This chapter covers both, plus how to compare models when every score is noisy. It is the chapter that most often separates a working project from an embarrassing one.</p>
+
+<h2>1. Classification metrics</h2>
+<p>Everything starts from the <strong>confusion matrix</strong>:</p>
+<table>
+<tr><th></th><th>predicted positive</th><th>predicted negative</th></tr>
+<tr><th>actually positive</th><td>true positive (TP)</td><td>false negative (FN) — a miss</td></tr>
+<tr><th>actually negative</th><td>false positive (FP) — a false alarm</td><td>true negative (TN)</td></tr>
+</table>
+<table>
+<tr><th>Metric</th><th>Formula</th><th>Question it answers</th></tr>
+<tr><td>Accuracy</td><td>(TP + TN) / all</td><td>How often is the model right?</td></tr>
+<tr><td>Precision</td><td>TP / (TP + FP)</td><td>When it says "positive", how often is it right?</td></tr>
+<tr><td>Recall (sensitivity)</td><td>TP / (TP + FN)</td><td>Of all real positives, how many did it find?</td></tr>
+<tr><td>F1</td><td>2 · P · R / (P + R)</td><td>A single balance of precision and recall</td></tr>
+<tr><td>ROC-AUC</td><td>area under the TPR-vs-FPR curve</td><td>How well do the scores <em>rank</em> positives above negatives, across all thresholds?</td></tr>
+</table>
+<h3>The accuracy paradox</h3>
+<p>In <a href="#ex-metrics_imbalance">metrics_imbalance.py</a> only 2% of cases are positive. A model that always says "no" scores 98.0% accuracy with zero recall. Logistic regression reaches 99.1% accuracy — barely better on paper — while actually finding 63% of positives. With imbalanced classes, report precision, recall and F1 (or the precision–recall curve), never accuracy alone.</p>
+<h3>Thresholds and costs</h3>
+<p>A classifier outputs a score; the threshold turns it into a decision. Lowering the threshold from 0.5 to 0.05 raises recall from 63% to 88% while precision falls from 88% to 35%. AUC (0.971) does not change, because it summarises every threshold at once. The right threshold comes from the <em>costs</em> of each error, not from the data: if a missed fraud costs 50 times a false alarm, the cheapest threshold in the example is 0.04. Class weighting during training moves the operating point in the same way.</p>
+<p>For regression, use MSE or its square root (RMSE, in the units of y), the mean absolute error (less sensitive to outliers) and R² (Chapter 13).</p>
+
+<h2>2. Cross-validation</h2>
+<p>A single train/test split of a small dataset gives a noisy estimate. <strong>k-fold cross-validation</strong> splits the data into k parts, trains on k − 1 and tests on the remaining one, k times, and averages. Every example is used for testing exactly once. Variants: <em>stratified</em> k-fold keeps class proportions; <em>group</em> k-fold keeps all rows of one patient or user in the same fold; <em>time-series</em> splits always test on data later than the training data.</p>
+<p>To tune hyperparameters <em>and</em> estimate performance honestly, use <strong>nested cross-validation</strong> (an inner loop chooses settings, an outer loop measures) — or keep a final test set that is used once.</p>
+
+<h2>3. Data leakage</h2>
+<p><strong>Leakage</strong> is any way information from the test data, or from the future, reaches training. It produces models that look excellent and fail in use. <a href="#ex-leakage_cv">leakage_cv.py</a> shows the classic case: with 5,000 random features and random labels, selecting the 20 "best" features on the full dataset and then cross-validating gives 85% accuracy on pure noise. Doing the selection inside each fold gives the truth: 48%.</p>
+<p>Common sources:</p>
+<ul>
+<li>scaling, imputing or selecting features using statistics from the whole dataset;</li>
+<li>related rows (same patient, same user, near-duplicate images) on both sides of the split;</li>
+<li>features recorded after the outcome ("number of follow-up visits" when predicting a diagnosis);</li>
+<li>random splits of time-ordered data, so the model trains on the future;</li>
+<li>tuning repeatedly against the test set.</li>
+</ul>
+<div class="key"><p><strong>The rule:</strong> anything learned from data — including preprocessing — is learned inside the training fold. Put it in a pipeline and cross-validate the whole pipeline.</p></div>
+
+<h2>4. Baselines and comparing models</h2>
+<p>A score means nothing without a <strong>baseline</strong>: the most frequent class, the mean, yesterday's value, a simple linear model, or the current system. Then ask whether a difference between two models is real or noise. Repeating 5-fold cross-validation with 10 different shuffles moves the logistic-regression estimate between 0.972 and 0.982. Compare models on the <em>same</em> splits (a paired comparison): logistic regression beats the decision tree in all 10 repeats, by 0.052 on average — a difference that does not depend on luck. Report the spread, not just the best number.</p>
+
+<h2>5. Reproducible experiments</h2>
+<ul>
+<li>Fix and record random seeds, data versions and library versions.</li>
+<li>Write down the hypothesis <em>before</em> running the experiment (the course's four-part lab report, Chapter 3).</li>
+<li>Keep a log of every experiment, including failed ones; choosing the best of many runs inflates the result.</li>
+<li>Prefer one change at a time, so you know what caused a difference.</li>
+</ul>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>A cancer screening test has 90% recall and 10% precision. Explain what each number means for a patient, and whether the test is useful.</li>
+<li>In <code>metrics_imbalance.py</code>, find the threshold that maximises F1. Is it the same as the cheapest threshold? Why not?</li>
+<li>In <code>leakage_cv.py</code>, increase the number of noise features from 5,000 to 50,000. What happens to the leaky score, and why?</li>
+<li>You are predicting next month's sales. Design a validation scheme and list two ways leakage could enter.</li>
+</ol>
+</div>

@@ -1,0 +1,69 @@
+<h2 class="notes-title">Prompts and Context Design</h2>
+<p>Everything a language model knows about your task arrives through one channel: the sequence of tokens in its context window. "Prompt engineering" sounds like a bag of tricks, but most of it follows from three facts covered earlier — the model predicts the next token (Chapter 28), it was fine-tuned on a particular conversation format (Chapter 29), and its context is finite and costs memory (Chapter 30). This chapter looks at what the model actually receives, how to write instructions and examples it can use, how to get machine-readable output, and how to manage a context that keeps growing.</p>
+
+<h2>1. Chat templates and system prompts</h2>
+<p>A chat API takes a list of messages with roles — <em>system</em>, <em>user</em>, <em>assistant</em> (and often <em>tool</em>). The model, however, reads one token sequence. A <strong>chat template</strong> serialises the messages with special marker tokens, and the model was fine-tuned on exactly that format. <a href="#ex-chat_template">chat_template.py</a> renders a four-message conversation in a ChatML-like style used by several open models:</p>
+<pre><code>&lt;|im_start|&gt;system
+You are a teaching assistant for an AI course. Answer in two sentences.&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+What is a KV cache?&lt;|im_end|&gt;
+...
+&lt;|im_start|&gt;assistant
+</code></pre>
+<p>The final line is the <em>generation prompt</em>: the model continues from there, and stops when it produces the end marker. Every model family defines its own template; feeding a model the wrong one, or forgetting the generation prompt when calling a raw model, noticeably degrades its answers. In the example the whole prompt is 75 tokens, 9 of them special markers, and the system message alone takes 20.</p>
+<p>The <strong>system prompt</strong> sets the role, rules and context that apply to the whole conversation: audience, tone, format, what to do when unsure. It is ordinary text with a privileged position, not a security boundary — instructions in it can be contradicted by later messages or by text the model reads from documents (prompt injection, Chapter 33).</p>
+
+<h2>2. Instructions, examples and reasoning</h2>
+<table>
+<tr><th>Technique</th><th>What it is</th><th>When it helps</th></tr>
+<tr><td>Clear instruction</td><td>state the task, the audience, the constraints and what "done" means</td><td>always; most bad answers come from vague requests</td></tr>
+<tr><td>Zero-shot</td><td>instruction only</td><td>common tasks the model already does well</td></tr>
+<tr><td>Few-shot</td><td>add a handful of input → output examples</td><td>unusual formats, labels or styles; the model copies the pattern (in-context learning)</td></tr>
+<tr><td>Chain of thought</td><td>ask for — or let the model produce — intermediate reasoning before the answer</td><td>multi-step maths, logic and planning; each generated step becomes context for the next</td></tr>
+<tr><td>Decomposition</td><td>split a big task into several calls, each with its own prompt</td><td>long or mixed tasks; easier to check each part</td></tr>
+</table>
+<p>Few-shot examples are powerful and dangerous in the same way: the model imitates them closely, including their length, their wording and any mistakes, so choose varied, correct examples. Chain of thought works because a model generates one token at a time with a fixed amount of computation per token; writing intermediate steps gives it more tokens — more computation — and a place to keep partial results. Models trained to reason produce such steps on their own, so explicit "think step by step" instructions matter less for them than for older models.</p>
+<div class="key"><p><strong>Treat a prompt like code.</strong> Keep prompts in version control, test them on a fixed set of inputs, and change one thing at a time — the evaluation habits of Chapter 16, applied to text.</p></div>
+
+<h2>3. Structured output</h2>
+<p>When a program consumes the answer, prose is not enough: you need JSON with known fields and types. Models usually comply, but not always — extra sentences around the JSON, a trailing comma, a number written as a word, a value outside the allowed set, a missing field. <a href="#ex-structured_output">structured_output.py</a> runs the robust pattern against a <em>scripted stand-in</em> for a model (no real LLM is called):</p>
+<ol>
+<li>parse the reply;</li>
+<li>validate it against a schema (fields, types, allowed values);</li>
+<li>on failure, send the exact error message back and ask for a corrected answer;</li>
+<li>stop after a fixed number of attempts and report a clear failure.</li>
+</ol>
+<table>
+<tr><th>Attempts allowed</th><th>Valid results</th><th>Model calls per request</th></tr>
+<tr><td>1</td><td>66.7%</td><td>1.00</td></tr>
+<tr><td>2</td><td>95.7%</td><td>1.32</td></tr>
+<tr><td>3</td><td>99.4%</td><td>1.38</td></tr>
+</table>
+<p>Validation turns "usually right" into "right, or a clear failure", for a modest number of extra calls. Many APIs can also <em>constrain decoding</em> to a JSON schema, masking every token that would break it (Chapter 30). That removes syntax errors, but not wrong values — so validate anyway.</p>
+
+<h2>4. Context windows, compression and memory</h2>
+<p>The context window is a hard limit on tokens (prompt plus answer), and every token in it costs prefill time and KV-cache memory (Chapter 30). Long conversations, long documents and tool outputs fill it quickly. The example's fitting policy keeps the system message and the newest turns that fit:</p>
+<table>
+<tr><th>Budget</th><th>Messages kept (of 61)</th><th>Tokens used</th><th>Earliest question still visible</th></tr>
+<tr><td>4,000</td><td>61</td><td>1,356</td><td>Question 1</td></tr>
+<tr><td>1,000</td><td>42</td><td>941</td><td>Question 11</td></tr>
+<tr><td>400</td><td>15</td><td>344</td><td>Question 24</td></tr>
+</table>
+<p>With a 400-token budget the model cannot truthfully answer "which topic did I ask about first?" — and may still answer confidently. Common strategies:</p>
+<ul>
+<li><strong>Truncation</strong>: drop the oldest turns (cheap; loses information).</li>
+<li><strong>Summarisation</strong>: replace old turns with a short summary written by the model.</li>
+<li><strong>Retrieval</strong>: store documents or past facts outside the context and insert only the relevant pieces when needed (RAG, Chapter 32).</li>
+<li><strong>Memory</strong>: let the application save durable facts ("the user prefers Korean") and add them to future prompts.</li>
+</ul>
+<p>Even when everything fits, more is not always better: models use information in very long contexts unevenly, and irrelevant text can distract them. Put the most important instructions and evidence where they cannot be missed, and keep the context as small as the task allows.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Change <code>fit_to_budget</code> in <code>chat_template.py</code> to always keep the first user message as well. What does it cost in tokens, and when is it worth it?</li>
+<li>Write a few-shot prompt that classifies course questions as "logistics", "concept" or "code". Test it on ten questions with a real assistant; then swap the order of the examples. Do the answers change?</li>
+<li>Add a rule to the validator in <code>structured_output.py</code>: <code>minutes</code> must be a multiple of 5. Which of the stand-in's mistakes would it catch, and how would you word the error message?</li>
+<li>A user pastes a 200-page manual and asks one question about it. Compare putting the whole manual in the prompt with retrieving the five most relevant pages: cost, latency and the risk of a wrong answer.</li>
+</ol>
+</div>

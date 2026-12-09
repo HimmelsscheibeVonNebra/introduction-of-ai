@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="38. Trustworthy Evaluation · Introduction to AI" data-title-ko="38. 평가의 신뢰성 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>38. Trustworthy Evaluation · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/" aria-current="page"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../eval-trust/" aria-current="page" title="Trustworthy Evaluation / 평가의 신뢰성"><span lang="en">Trust in evals</span><span lang="ko">평가 신뢰성</span></a>
+        <a href="../xai/" title="Explainable AI / 설명 가능한 AI"><span lang="en">XAI</span><span lang="ko">XAI</span></a>
+        <a href="../safety/" title="AI Safety / AI 안전"><span lang="en">Safety</span><span lang="ko">안전</span></a>
+        <a href="../ethics/" title="AI, Ethics and Society / AI 윤리와 사회"><span lang="en">Ethics</span><span lang="ko">윤리</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 7 · Responsible AI — Chapter 38</span><span lang="ko">7부 · 책임 있는 AI — 38장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../ai-systems/" title="AI Systems and Hardware">← <span lang="en">Ch. 37</span><span lang="ko">37장</span></a><a href="../xai/" title="Explainable AI"><span lang="en">Ch. 39</span><span lang="ko">39장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></h1>
+    <p><span lang="en">Benchmark contamination, LLM-as-judge and uncertainty in scores.</span><span lang="ko">벤치마크 오염, LLM-as-judge, 점수의 불확실성.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Explain what a benchmark score does and does not measure, and why a single number can mislead.</span><span lang="ko">벤치마크 점수가 무엇을 측정하고 무엇을 측정하지 않는지, 그리고 숫자 하나가 왜 오해를 부를 수 있는지 설명한다.</span></li>
+        <li><span lang="en">Detect benchmark contamination with n-gram overlap and show how leaked items inflate a score.</span><span lang="ko">n-gram 중복으로 벤치마크 오염을 찾아내고, 유출된 문항이 점수를 어떻게 부풀리는지 보인다.</span></li>
+        <li><span lang="en">Report scores with bootstrap confidence intervals and compare two models with a paired bootstrap.</span><span lang="ko">부트스트랩 신뢰구간과 함께 점수를 보고하고, 대응 부트스트랩으로 두 모델을 비교한다.</span></li>
+        <li><span lang="en">Measure position, verbosity and self-preference bias in an LLM judge, and reduce position bias by judging both orders.</span><span lang="ko">LLM 심판의 위치 편향, 장황함 편향, 자기 선호 편향을 측정하고, 두 순서로 모두 판정해 위치 편향을 줄인다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Trustworthy Evaluation</h2>
+<p>"Model X scores 72% on the benchmark, two points ahead of Model Y." Sentences like this decide which model gets deployed, published or bought. Chapter 16 introduced evaluation metrics and held-out test sets; this chapter asks when a reported score can actually be trusted. Three things go wrong again and again with modern models: the test items leaked into the training data, the difference between two models is smaller than the noise, and the "grader" is itself a model with biases of its own. Each has a practical check. This chapter follows the treatment of trustworthy evaluation in <em>LLM Textbooks</em>, volume 2.</p>
+
+<h2>1. What does a score measure?</h2>
+<p>A benchmark score is an average over a particular, finite set of items, written in a particular format and graded by a particular rule. It is evidence about the ability you care about only to the extent that:</p>
+<table>
+<tr><th>Assumption</th><th>How it fails</th></tr>
+<tr><td>the items are new to the model</td><td>contamination: items or their answers were in the training data (section 2)</td></tr>
+<tr><td>the set is large enough</td><td>sampling noise: a different set of items would give a different score (section 3)</td></tr>
+<tr><td>the grading is correct</td><td>a brittle answer-matching rule, or a biased judge model (section 4)</td></tr>
+<tr><td>the items represent the real task</td><td>the benchmark is narrower, easier or differently formatted than real use</td></tr>
+<tr><td>the setup is the same for every model</td><td>different prompts, few-shot examples or sampling settings (Chapter 31)</td></tr>
+</table>
+<p>When a measure becomes a target, it stops being a good measure (Goodhart's law). Once a benchmark is popular, models are tuned — deliberately or not — toward it, and its score drifts away from the ability it was built to measure. Report <em>how</em> you evaluated (prompt, settings, number of items, grader) along with the number, so others can reproduce it.</p>
+
+<h2>2. Contamination</h2>
+<p>Large models are pretrained on huge web crawls (Chapter 28), and benchmark questions are published on the web. If a test item, or its answer, appears in the training data, the model may simply <em>recall</em> it, and the score measures memory rather than ability. Contamination is hard to rule out because training data is often enormous and not fully documented.</p>
+<p>A common detection method is <strong>n-gram overlap</strong>: break every test item into sequences of n consecutive words, and check what fraction of them also appear anywhere in the training data. In <a href="#ex-contamination_ci">contamination_ci.py</a>, a 400-item benchmark of word problems has had a quarter of its items (100) copied from a training set of 3,000. Flagging items whose 8-gram overlap is at least 0.8 caught all 100 leaked items, plus 2 false alarms. But note the average overlap of <em>fresh</em> items: 0.53 — leaked items averaged 1.00. The fresh items were generated from the same templates as the training data, so they share many phrases naturally. Overlap is a matter of degree, and the threshold decides how many false alarms you accept.</p>
+<p>The simulated Model A recalls the answer to a leaked item 95% of the time; otherwise it is weaker than Model B. The result:</p>
+<table>
+<tr><th></th><th>All 400 items</th><th>Clean items only</th></tr>
+<tr><td>Model A</td><td>0.715</td><td>0.628</td></tr>
+<tr><td>Model B</td><td>0.662</td><td>0.681</td></tr>
+</table>
+<p>On the full benchmark A wins by five points; on the clean items B is ahead. Remedies: decontaminate test sets against the training data when you can see it; report scores on clean and flagged items separately; create fresh test items after the model's training cut-off; keep held-out test sets private; and check for suspicious signs, such as a model completing a test question word for word from its first few words.</p>
+
+<h2>3. Confidence intervals and paired comparisons</h2>
+<p>Even with no contamination, a score computed on a few hundred items is noisy: a different sample of items of the same kind would give a somewhat different number. The <strong>bootstrap</strong> estimates this without any formula: resample the items <em>with replacement</em> many times, recompute the score each time, and take the middle 95% of the results as a confidence interval.</p>
+<p>On the clean items, the script gives Model A 0.628 with 95% CI [0.574, 0.681] and Model B 0.681 with [0.628, 0.735]. The intervals overlap. To compare two models properly, use a <strong>paired bootstrap</strong>: resample <em>items</em>, and on each resample compute B's score minus A's score on the <em>same</em> items. Pairing removes the variation that comes from some items being easier than others for both models. The result: B − A = +0.054, 95% CI [−0.020, +0.128], with B ahead in 92% of resamples.</p>
+<div class="key"><p><strong>A score without an interval is incomplete, and a ranking without a paired test is a guess.</strong> Here the interval for the difference includes zero, so the honest conclusion is "no reliable difference on this benchmark" — not "B is better", and certainly not "A is better", which is what the contaminated full benchmark suggested. More items narrow the interval; with a few hundred items, differences of a few points are usually within the noise.</p></div>
+<p>The same thinking applies whenever randomness is involved: report the spread across several training seeds or sampling runs, not the best one, and correct for multiple comparisons when testing many models or many benchmarks at once.</p>
+
+<h2>4. LLM-as-judge</h2>
+<p>Open-ended answers — summaries, explanations, chat replies — have no single correct string to match. A common solution is to ask a strong language model to act as a <strong>judge</strong>: show it the question and two answers, and ask which is better. It is fast and cheap, but judges have well-documented biases:</p>
+<table>
+<tr><th>Bias</th><th>What the judge does</th></tr>
+<tr><td>Position bias</td><td>prefers whichever answer is shown first (or second)</td></tr>
+<tr><td>Verbosity bias</td><td>prefers longer answers, regardless of quality</td></tr>
+<tr><td>Self-preference</td><td>prefers answers written by its own model family</td></tr>
+</table>
+<p><a href="#ex-llm_judge">llm_judge.py</a> uses a <em>simulated</em> judge with these three biases built in, on 1,000 answer pairs whose true quality is known — a real judge's biases are unknown and must be measured. Judged once, with answer 0 always first, the judge agreed with the truth on 0.794 of pairs (Cohen's kappa 0.587, agreement corrected for chance). It chose the first answer 65% of the time, although the first answer was truly better in only 51% of pairs.</p>
+<p>The simplest test for position bias is to <strong>swap the order</strong> and judge again. A consistent judge gives the same verdict; this one changed its verdict on 30% of pairs. Two mitigations:</p>
+<table>
+<tr><th>Method</th><th>Pairs used</th><th>Agreement with truth</th></tr>
+<tr><td>one order only</td><td>100%</td><td>0.794 (kappa 0.587)</td></tr>
+<tr><td>average both orders</td><td>100%</td><td>0.850 (kappa 0.700)</td></tr>
+<tr><td>keep only order-consistent verdicts</td><td>70%</td><td>0.915</td></tr>
+</table>
+<p>Swapping removes position bias but not the others. Among the pairs the averaged judge still got wrong, it had chosen the longer answer 89% of the time (50% would mean no length bias). Among the 441 pairs with exactly one answer from its own family, it picked its own family's answer 65% of the time, though that answer was truly better in only 52%. Remedies: use a judge from a different model family, control for length or instruct the judge to ignore it, give the judge a rubric or reference answers, and above all <strong>validate the judge against human labels</strong> on a sample — measuring agreement and kappa exactly as the script does — before trusting it on the rest. Human raters need the same care: clear guidelines, several raters per item, and inter-rater agreement reported.</p>
+<p>Evaluation does not end here. Chapter 39 asks <em>why</em> a model gives an answer, and Chapter 40 asks how to evaluate whether it is safe — both rely on the habits of this chapter.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>contamination_ci.py</code>, change the overlap threshold to 0.5 and to 0.95. How many items are flagged, and how many false alarms are there? Which threshold would you use, and why?</li>
+<li>Increase the number of fresh benchmark items to 3,000 and rerun. What happens to the confidence interval for B − A? Is the difference now reliable?</li>
+<li>In <code>llm_judge.py</code>, set <code>position_bias=0</code>. How do the flip rate and single-order agreement change? Then set <code>self_pref=0</code> and <code>verbosity=0</code> as well: what agreement does noise alone allow?</li>
+<li>Your team wants to compare two chatbots using an LLM judge on 200 prompts. Write an evaluation plan that addresses contamination, confidence intervals and judge bias, and says how you would validate the judge.</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">신뢰할 수 있는 평가</h2>
+<p>"모델 X는 벤치마크에서 72%를 받아 모델 Y보다 2점 앞섭니다." 이런 문장이 어떤 모델을 배포하고, 발표하고, 구매할지를 정합니다. 16장에서는 평가 지표와 분리된 테스트 세트를 소개했습니다. 이 장에서는 보고된 점수를 언제 실제로 믿을 수 있는지를 묻습니다. 요즘 모델에서는 세 가지 문제가 거듭 나타납니다. 테스트 문항이 학습 데이터에 유출되었거나, 두 모델의 차이가 잡음보다 작거나, "채점자"가 자기만의 편향을 가진 모델이라는 점입니다. 각각에는 실용적인 점검 방법이 있습니다. 이 장은 <em>LLM Textbooks</em> 2권의 신뢰할 수 있는 평가(trustworthy evaluation) 내용을 따릅니다.</p>
+
+<h2>1. 점수는 무엇을 측정하는가?</h2>
+<p>벤치마크 점수는 특정한 형식으로 쓰이고 특정한 규칙으로 채점된, 유한한 특정 문항 집합에 대한 평균입니다. 이것이 우리가 관심 있는 능력의 근거가 되려면 다음이 성립해야 합니다.</p>
+<table>
+<tr><th>가정</th><th>깨지는 방식</th></tr>
+<tr><td>모델이 처음 보는 문항이다</td><td>오염: 문항이나 그 답이 학습 데이터에 있었다 (2절)</td></tr>
+<tr><td>문항 수가 충분하다</td><td>표집 잡음: 다른 문항 집합이면 다른 점수가 나온다 (3절)</td></tr>
+<tr><td>채점이 정확하다</td><td>깨지기 쉬운 정답 매칭 규칙이나 편향된 심판 모델 (4절)</td></tr>
+<tr><td>문항이 실제 과제를 대표한다</td><td>벤치마크가 실제 사용보다 좁거나 쉽거나 형식이 다르다</td></tr>
+<tr><td>모든 모델에 같은 설정을 쓴다</td><td>프롬프트, 퓨샷 예시, 샘플링 설정이 서로 다르다 (31장)</td></tr>
+</table>
+<p>측정이 목표가 되면 더 이상 좋은 측정이 아닙니다(굿하트의 법칙). 벤치마크가 인기를 얻으면 모델은 의도했든 아니든 그 벤치마크에 맞춰지고, 점수는 원래 재려던 능력에서 멀어집니다. 숫자와 함께 <em>어떻게</em> 평가했는지(프롬프트, 설정, 문항 수, 채점 방식)를 보고해서 다른 사람이 재현할 수 있게 하십시오.</p>
+
+<h2>2. 오염</h2>
+<p>대형 모델은 거대한 웹 수집 데이터로 사전학습되고(28장), 벤치마크 문제도 웹에 공개됩니다. 테스트 문항이나 그 답이 학습 데이터에 들어 있으면 모델은 그냥 <em>기억해 내기</em>만 하면 되고, 점수는 능력이 아니라 기억을 재게 됩니다. 학습 데이터는 보통 매우 크고 다 문서화되어 있지 않기 때문에 오염을 배제하기가 어렵습니다.</p>
+<p>흔한 탐지 방법은 <strong>n-gram 중복</strong>입니다. 각 테스트 문항을 연속된 n개 단어 묶음으로 나누고, 그중 몇 퍼센트가 학습 데이터 어딘가에도 나타나는지 확인합니다. <a href="#ex-contamination_ci">contamination_ci.py</a>에서는 400문항짜리 문장제 벤치마크 중 4분의 1(100문항)이 3,000문항 학습 세트에서 복사되었습니다. 8-gram 중복이 0.8 이상인 문항을 표시하자 유출된 100문항을 모두 잡았고, 거짓 경보는 2건이었습니다. 그런데 <em>새</em> 문항의 평균 중복도를 보십시오. 0.53입니다(유출 문항은 평균 1.00). 새 문항도 학습 데이터와 같은 템플릿으로 만들어졌으므로 자연스럽게 많은 구절을 공유합니다. 중복은 정도의 문제이고, 임곗값이 거짓 경보를 얼마나 받아들일지를 정합니다.</p>
+<p>가상의 모델 A는 유출된 문항의 답을 95% 확률로 기억해 내지만, 그 밖에는 모델 B보다 약합니다. 결과는 다음과 같습니다.</p>
+<table>
+<tr><th></th><th>전체 400문항</th><th>깨끗한 문항만</th></tr>
+<tr><td>모델 A</td><td>0.715</td><td>0.628</td></tr>
+<tr><td>모델 B</td><td>0.662</td><td>0.681</td></tr>
+</table>
+<p>전체 벤치마크에서는 A가 5점 앞서지만, 깨끗한 문항에서는 B가 앞섭니다. 대처 방법은 다음과 같습니다. 학습 데이터를 볼 수 있다면 테스트 세트를 학습 데이터와 대조해 정화합니다. 깨끗한 문항과 표시된 문항의 점수를 따로 보고합니다. 모델의 학습 데이터 기준일 이후에 새 테스트 문항을 만듭니다. 분리된 테스트 세트는 비공개로 유지합니다. 그리고 모델이 테스트 문제의 처음 몇 단어만 보고 나머지를 글자 그대로 완성하는 것 같은 의심스러운 징후를 확인합니다.</p>
+
+<h2>3. 신뢰구간과 대응 비교</h2>
+<p>오염이 없더라도 수백 문항으로 계산한 점수에는 잡음이 있습니다. 같은 종류의 다른 문항을 뽑으면 조금 다른 숫자가 나옵니다. <strong>부트스트랩</strong>은 공식 없이 이를 추정합니다. 문항을 <em>복원 추출</em>로 여러 번 다시 뽑아 매번 점수를 다시 계산하고, 결과의 가운데 95%를 신뢰구간으로 삼습니다.</p>
+<p>깨끗한 문항에서 스크립트는 모델 A에 0.628, 95% 신뢰구간 [0.574, 0.681]을, 모델 B에 0.681, [0.628, 0.735]를 줍니다. 두 구간은 겹칩니다. 두 모델을 제대로 비교하려면 <strong>대응 부트스트랩</strong>을 씁니다. <em>문항</em>을 다시 뽑고, 각 재표본에서 <em>같은</em> 문항에 대해 B의 점수에서 A의 점수를 뺍니다. 짝을 지으면 어떤 문항이 두 모델 모두에게 쉬운 데서 오는 변동이 사라집니다. 결과는 B − A = +0.054, 95% 신뢰구간 [−0.020, +0.128]이고, 재표본의 92%에서 B가 앞섰습니다.</p>
+<div class="key"><p><strong>구간이 없는 점수는 불완전하고, 대응 검정이 없는 순위는 추측입니다.</strong> 여기서는 차이의 구간이 0을 포함하므로, 정직한 결론은 "B가 더 낫다"가 아니라 "이 벤치마크에서는 믿을 만한 차이가 없다"입니다. 오염된 전체 벤치마크가 암시했던 "A가 더 낫다"는 더더욱 아닙니다. 문항이 많을수록 구간은 좁아집니다. 수백 문항이라면 몇 점 차이는 대개 잡음 안에 있습니다.</p></div>
+<p>무작위성이 끼어드는 곳이라면 어디든 같은 생각이 적용됩니다. 가장 좋은 결과 하나가 아니라 여러 학습 시드나 샘플링 실행에 걸친 퍼짐을 보고하고, 여러 모델이나 여러 벤치마크를 한꺼번에 검정할 때는 다중 비교를 보정하십시오.</p>
+
+<h2>4. 심판으로서의 LLM</h2>
+<p>요약, 설명, 대화 응답 같은 열린 답에는 맞춰 볼 정답 문자열이 하나로 정해져 있지 않습니다. 흔한 해법은 강력한 언어 모델에게 <strong>심판</strong> 역할을 맡기는 것입니다. 질문과 두 답을 보여 주고 어느 쪽이 더 나은지 묻습니다. 빠르고 저렴하지만, 심판에게는 잘 알려진 편향이 있습니다.</p>
+<table>
+<tr><th>편향</th><th>심판의 행동</th></tr>
+<tr><td>위치 편향</td><td>먼저(또는 나중에) 제시된 답을 선호한다</td></tr>
+<tr><td>장황함 편향</td><td>품질과 상관없이 긴 답을 선호한다</td></tr>
+<tr><td>자기 선호</td><td>자기 모델 계열이 쓴 답을 선호한다</td></tr>
+</table>
+<p><a href="#ex-llm_judge">llm_judge.py</a>는 이 세 가지 편향을 심어 둔 <em>가상의</em> 심판을, 실제 품질을 아는 답 쌍 1,000개에 적용합니다. 실제 심판의 편향은 알려져 있지 않으므로 측정해야 합니다. 답 0을 항상 먼저 보여 주고 한 번만 판정하면, 심판은 0.794의 쌍에서 정답과 일치했습니다(우연에 의한 일치를 보정한 코헨의 카파 0.587). 실제로 첫 번째 답이 더 나은 쌍은 51%뿐이었지만, 심판은 65%의 경우에 첫 번째 답을 골랐습니다.</p>
+<p>위치 편향을 확인하는 가장 간단한 방법은 <strong>순서를 바꿔</strong> 다시 판정하는 것입니다. 일관된 심판이라면 같은 판정을 내립니다. 이 심판은 30%의 쌍에서 판정을 바꿨습니다. 완화 방법은 두 가지입니다.</p>
+<table>
+<tr><th>방법</th><th>사용한 쌍</th><th>정답과의 일치율</th></tr>
+<tr><td>한 순서만</td><td>100%</td><td>0.794 (카파 0.587)</td></tr>
+<tr><td>두 순서를 평균</td><td>100%</td><td>0.850 (카파 0.700)</td></tr>
+<tr><td>순서와 무관하게 일관된 판정만 사용</td><td>70%</td><td>0.915</td></tr>
+</table>
+<p>순서 바꾸기는 위치 편향을 없애지만 다른 편향은 없애지 못합니다. 평균한 심판이 여전히 틀린 쌍 가운데 89%에서 심판은 더 긴 답을 골랐습니다(길이 편향이 없다면 50%입니다). 한 답만 자기 계열이 쓴 441쌍에서는 65%의 경우에 자기 계열의 답을 골랐지만, 그 답이 실제로 더 나은 경우는 52%뿐이었습니다. 대처 방법은 다른 모델 계열의 심판을 쓰고, 길이를 통제하거나 심판에게 길이를 무시하라고 지시하고, 채점 기준표나 참조 답을 주는 것입니다. 무엇보다 나머지 데이터에 심판을 믿고 쓰기 전에, 표본에 대해 <strong>사람이 매긴 레이블과 비교해 심판을 검증</strong>해야 합니다. 일치율과 카파를 스크립트와 똑같이 측정하면 됩니다. 사람 평가자에게도 같은 주의가 필요합니다. 명확한 지침, 문항당 여러 평가자, 그리고 평가자 간 일치도 보고입니다.</p>
+<p>평가는 여기서 끝나지 않습니다. 39장은 모델이 <em>왜</em> 그렇게 답하는지를 묻고, 40장은 모델이 안전한지를 어떻게 평가할지를 묻습니다. 둘 다 이 장의 습관에 기대고 있습니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>contamination_ci.py</code>에서 중복 임곗값을 0.5와 0.95로 바꿔 보십시오. 몇 문항이 표시되고, 거짓 경보는 몇 건입니까? 어느 임곗값을 쓰겠으며, 그 이유는 무엇입니까?</li>
+<li>새 벤치마크 문항 수를 3,000개로 늘리고 다시 실행하십시오. B − A의 신뢰구간은 어떻게 됩니까? 이제 차이를 믿을 수 있습니까?</li>
+<li><code>llm_judge.py</code>에서 <code>position_bias=0</code>으로 두십시오. 판정 뒤집힘 비율과 한 순서 일치율은 어떻게 바뀝니까? 이어서 <code>self_pref=0</code>, <code>verbosity=0</code>까지 두면, 잡음만으로는 어느 정도의 일치율이 가능합니까?</li>
+<li>여러분의 팀이 프롬프트 200개에 대해 LLM 심판으로 두 챗봇을 비교하려 합니다. 오염, 신뢰구간, 심판 편향을 다루고 심판을 어떻게 검증할지 밝히는 평가 계획을 작성하십시오.</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-contamination_ci">
+        <div class="example-head">
+          <h3><span lang="en">Contamination and confidence intervals</span><span lang="ko">오염과 신뢰구간</span><code>contamination_ci.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/eval-trust/examples/contamination_ci.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A quarter of a 400-item benchmark leaked into training data: 8-gram overlap finds it, and on clean items the ranking of two models flips -- inside a confidence interval that includes zero.</span><span lang="ko">400문항 벤치마크의 4분의 1이 학습 데이터로 유출되었다. 8-gram 중복으로 이를 찾아내면, 깨끗한 문항에서는 두 모델의 순위가 뒤집힌다 — 다만 그 차이의 신뢰구간은 0을 포함한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · contamination_ci.py</summary>
+          <pre class="code"><code><span class="ln"># Benchmark contamination and confidence intervals</span>
+<span class="ln"># A benchmark score is only meaningful if the test questions were NOT in the</span>
+<span class="ln"># training data. Here a simulated model partly memorises its training set;</span>
+<span class="ln"># 25% of the benchmark leaked into that training set. We (1) detect leaked</span>
+<span class="ln"># items by n-gram overlap, (2) compare the score on all items with the score on</span>
+<span class="ln"># the clean items, and (3) attach bootstrap confidence intervals and a paired</span>
+<span class="ln"># test before claiming that one model beats another.</span>
+<span class="ln"># Both &quot;models&quot; are simulations with known accuracy -- so we can check the</span>
+<span class="ln"># evaluation method against the truth.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">names = [&quot;Mina&quot;, &quot;Joon&quot;, &quot;Sara&quot;, &quot;Leo&quot;, &quot;Yuna&quot;, &quot;Omar&quot;, &quot;Hana&quot;, &quot;Tom&quot;, &quot;Ari&quot;, &quot;Ben&quot;]</span>
+<span class="ln">things = [&quot;apples&quot;, &quot;books&quot;, &quot;coins&quot;, &quot;stamps&quot;, &quot;pencils&quot;, &quot;tickets&quot;, &quot;cards&quot;, &quot;shells&quot;]</span>
+<span class="ln">verbs = [&quot;buys&quot;, &quot;finds&quot;, &quot;receives&quot;, &quot;collects&quot;, &quot;wins&quot;, &quot;borrows&quot;]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def make_question():</span>
+<span class="ln">    n, t, v = rng.choice(names), rng.choice(things), rng.choice(verbs)</span>
+<span class="ln">    a, b = rng.integers(3, 60, size=2)</span>
+<span class="ln">    q = f&quot;{n} has {a} {t} and {v} {b} more {t} on {rng.choice(['Monday', 'Friday', 'Sunday'])}. How many {t} does {n} have now?&quot;</span>
+<span class="ln">    return q, int(a + b)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">train = [make_question() for _ in range(3000)]</span>
+<span class="ln">fresh = [make_question() for _ in range(300)]</span>
+<span class="ln">leaked = [train[i] for i in rng.choice(len(train), 100, replace=False)]</span>
+<span class="ln">benchmark = fresh + leaked                       # 400 items, 25% leaked</span>
+<span class="ln">is_leaked_truth = np.array([False] * 300 + [True] * 100)</span>
+<span class="ln">print(f&quot;benchmark: {len(benchmark)} items ({is_leaked_truth.mean():.0%} copied from the training data)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Detect contamination: share of a test question's word 8-grams that also</span>
+<span class="ln"># occur somewhere in the training corpus.</span>
+<span class="ln">def ngrams(text, n=8):</span>
+<span class="ln">    w = text.lower().split()</span>
+<span class="ln">    return {tuple(w[i:i + n]) for i in range(len(w) - n + 1)}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">train_grams = set().union(*(ngrams(q) for q, _ in train))</span>
+<span class="ln">overlap = np.array([len(ngrams(q) &amp; train_grams) / max(1, len(ngrams(q))) for q, _ in benchmark])</span>
+<span class="ln">flagged = overlap &gt;= 0.8</span>
+<span class="ln">tp = (flagged &amp; is_leaked_truth).sum()</span>
+<span class="ln">print(f&quot;flagged as contaminated: {flagged.sum()}  (caught {tp} of 100 leaked, {flagged.sum() - tp} false alarms)&quot;)</span>
+<span class="ln">print(f&quot;mean 8-gram overlap: leaked {overlap[is_leaked_truth].mean():.2f}, fresh {overlap[~is_leaked_truth].mean():.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Two simulated models. Model A memorised its training data: on a leaked item</span>
+<span class="ln"># it recalls the answer 95% of the time; otherwise it reasons correctly 62% of</span>
+<span class="ln"># the time. Model B never memorised and reasons correctly 66% of the time.</span>
+<span class="ln">train_answers = {q: a for q, a in train}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def model_a(q):</span>
+<span class="ln">    if q in train_answers and rng.random() &lt; 0.95:</span>
+<span class="ln">        return True</span>
+<span class="ln">    return rng.random() &lt; 0.62</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def model_b(q):</span>
+<span class="ln">    return rng.random() &lt; 0.66</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">correct_a = np.array([model_a(q) for q, _ in benchmark])</span>
+<span class="ln">correct_b = np.array([model_b(q) for q, _ in benchmark])</span>
+<span class="ln">clean = ~flagged</span>
+<span class="ln">print(f&quot;\n{'':10}{'all 400 items':&gt;16}{'clean items only':&gt;20}&quot;)</span>
+<span class="ln">print(f&quot;{'model A':10}{correct_a.mean():&gt;16.3f}{correct_a[clean].mean():&gt;20.3f}&quot;)</span>
+<span class="ln">print(f&quot;{'model B':10}{correct_b.mean():&gt;16.3f}{correct_b[clean].mean():&gt;20.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Bootstrap: resample the test items with replacement many times and look at</span>
+<span class="ln"># the spread of the score. That spread is the uncertainty of the benchmark.</span>
+<span class="ln">def bootstrap_ci(correct, reps=5000):</span>
+<span class="ln">    idx = rng.integers(0, len(correct), size=(reps, len(correct)))</span>
+<span class="ln">    scores = correct[idx].mean(axis=1)</span>
+<span class="ln">    return np.percentile(scores, [2.5, 97.5])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for name, c in [(&quot;model A, clean&quot;, correct_a[clean]), (&quot;model B, clean&quot;, correct_b[clean])]:</span>
+<span class="ln">    lo, hi = bootstrap_ci(c)</span>
+<span class="ln">    print(f&quot;{name}: {c.mean():.3f}  95% CI [{lo:.3f}, {hi:.3f}]&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># Paired bootstrap on the SAME items: is B really better than A on clean data?</span>
+<span class="ln">ca, cb = correct_a[clean], correct_b[clean]</span>
+<span class="ln">idx = rng.integers(0, len(ca), size=(5000, len(ca)))</span>
+<span class="ln">diffs = cb[idx].mean(1) - ca[idx].mean(1)</span>
+<span class="ln">lo, hi = np.percentile(diffs, [2.5, 97.5])</span>
+<span class="ln">print(f&quot;\nB minus A on clean items: {cb.mean() - ca.mean():+.3f}  95% CI [{lo:+.3f}, {hi:+.3f}]  &quot;</span>
+<span class="ln">      f&quot;(B ahead in {np.mean(diffs &gt; 0):.0%} of resamples)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># On the full benchmark model A looks clearly better, purely because it saw a</span>
+<span class="ln"># quarter of the test. On clean items the ranking flips -- but with about 300</span>
+<span class="ln"># items the interval for the difference includes zero, so the honest report is</span>
+<span class="ln"># &quot;no reliable difference&quot;. Note also that fresh items share about half their</span>
+<span class="ln"># 8-grams with the training data, because both come from the same templates:</span>
+<span class="ln"># overlap detection needs a threshold, and it produces false alarms.</span>
+<span class="ln"># Rule of thumb: a 300-item benchmark cannot separate models that differ by a</span>
+<span class="ln"># few points.</span>
+<span class="ln"># Try: make the benchmark 3,000 fresh items. How wide is the interval now?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">benchmark: 400 items (25% copied from the training data)
+flagged as contaminated: 102  (caught 100 of 100 leaked, 2 false alarms)
+mean 8-gram overlap: leaked 1.00, fresh 0.53
+
+             all 400 items    clean items only
+model A              0.715               0.628
+model B              0.662               0.681
+model A, clean: 0.628  95% CI [0.574, 0.681]
+model B, clean: 0.681  95% CI [0.628, 0.735]
+
+B minus A on clean items: +0.054  95% CI [-0.020, +0.128]  (B ahead in 92% of resamples)</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-llm_judge">
+        <div class="example-head">
+          <h3><span lang="en">How biased is an LLM judge?</span><span lang="ko">LLM 심판은 얼마나 편향되어 있는가?</span><code>llm_judge.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/eval-trust/examples/llm_judge.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A simulated judge with built-in biases is checked against known truth: agreement, Cohen's kappa, verdicts that flip when the order is swapped, and what averaging both orders fixes and does not fix.</span><span lang="ko">편향을 심어 둔 가상의 심판을 정답과 비교한다: 일치율, 코헨의 카파, 순서를 바꾸면 뒤집히는 판정, 그리고 두 순서를 평균하면 고쳐지는 것과 고쳐지지 않는 것.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · llm_judge.py</summary>
+          <pre class="code"><code><span class="ln"># How biased is an LLM judge? Measuring and reducing it</span>
+<span class="ln"># &quot;LLM-as-judge&quot;: a model reads two answers to the same question and says</span>
+<span class="ln"># which is better. It is cheap and scales -- but judges have known biases:</span>
+<span class="ln"># preferring whichever answer is shown FIRST (position bias), preferring</span>
+<span class="ln"># LONGER answers (verbosity bias), and preferring answers written by their</span>
+<span class="ln"># own model family (self-preference). This file uses a SIMULATED judge with</span>
+<span class="ln"># those biases built in, and 1,000 answer pairs whose true quality we know,</span>
+<span class="ln"># so every measurement can be checked against the truth.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">N = 1000</span>
+<span class="ln">quality = rng.normal(0, 1, size=(N, 2))           # true quality of answers 0 and 1</span>
+<span class="ln">length = rng.integers(80, 400, size=(N, 2))       # words; independent of quality</span>
+<span class="ln">same_family = rng.random((N, 2)) &lt; 0.3            # written by the judge's own model family</span>
+<span class="ln">truth = (quality[:, 1] &gt; quality[:, 0]).astype(int)   # 1 if answer 1 is truly better</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def simulated_judge(first, second, i, position_bias=0.6, verbosity=0.004, self_pref=0.5, noise=0.5):</span>
+<span class="ln">    &quot;&quot;&quot;Score difference (second minus first) -&gt; which answer the judge prefers.</span>
+<span class="ln">    A real judge's biases are unknown; these are chosen for illustration.&quot;&quot;&quot;</span>
+<span class="ln">    s_first = quality[i, first] + position_bias + verbosity * length[i, first] + self_pref * same_family[i, first]</span>
+<span class="ln">    s_second = quality[i, second] + verbosity * length[i, second] + self_pref * same_family[i, second]</span>
+<span class="ln">    s_second += rng.normal(0, noise)</span>
+<span class="ln">    return s_second - s_first                     # &gt; 0 means the judge prefers the second shown</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cohens_kappa(a, b):</span>
+<span class="ln">    po = np.mean(a == b)</span>
+<span class="ln">    pe = np.mean(a) * np.mean(b) + (1 - np.mean(a)) * (1 - np.mean(b))</span>
+<span class="ln">    return (po - pe) / (1 - pe)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 1. Judge every pair once, answer 0 shown first.</span>
+<span class="ln">d01 = np.array([simulated_judge(0, 1, i) for i in range(N)])</span>
+<span class="ln">verdict = (d01 &gt; 0).astype(int)</span>
+<span class="ln">print(f&quot;single order: agreement with truth {np.mean(verdict == truth):.3f}, &quot;</span>
+<span class="ln">      f&quot;Cohen's kappa {cohens_kappa(verdict, truth):.3f}&quot;)</span>
+<span class="ln">print(f&quot;  judge picks the FIRST answer {np.mean(verdict == 0):.0%} of the time &quot;</span>
+<span class="ln">      f&quot;(truth: answer 0 is better in {np.mean(truth == 0):.0%})&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 2. Position bias: show every pair in BOTH orders. A consistent judge should</span>
+<span class="ln"># pick the same answer both times.</span>
+<span class="ln">d10 = np.array([simulated_judge(1, 0, i) for i in range(N)])     # answer 1 shown first</span>
+<span class="ln">pick_ab = (d01 &gt; 0).astype(int)                 # index of preferred answer, order (0, 1)</span>
+<span class="ln">pick_ba = (d10 &lt;= 0).astype(int)                # index of preferred answer, order (1, 0)</span>
+<span class="ln">flips = np.mean(pick_ab != pick_ba)</span>
+<span class="ln">print(f&quot;\nverdict changes when the order is swapped: {flips:.0%} of pairs&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># 3. Mitigation: average the two orders; the position bias cancels out.</span>
+<span class="ln">avg = (d01 - d10) / 2                           # &gt; 0 favours answer 1</span>
+<span class="ln">both = (avg &gt; 0).astype(int)</span>
+<span class="ln">print(f&quot;both orders averaged: agreement {np.mean(both == truth):.3f}, kappa {cohens_kappa(both, truth):.3f}&quot;)</span>
+<span class="ln">consistent = pick_ab == pick_ba</span>
+<span class="ln">print(f&quot;keeping only order-consistent verdicts: {consistent.mean():.0%} of pairs kept, &quot;</span>
+<span class="ln">      f&quot;agreement {np.mean(pick_ab[consistent] == truth[consistent]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 4. Verbosity bias: among pairs where the judge (both orders averaged) is</span>
+<span class="ln"># WRONG, is the wrongly chosen answer usually the longer one?</span>
+<span class="ln">wrong = both != truth</span>
+<span class="ln">chosen_longer = np.where(both == 1, length[:, 1] &gt; length[:, 0], length[:, 0] &gt; length[:, 1])</span>
+<span class="ln">print(f&quot;\nwhen the judge is wrong, it chose the longer answer {chosen_longer[wrong].mean():.0%} of the time &quot;</span>
+<span class="ln">      f&quot;(about 50% would mean no length bias)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># 5. Self-preference: how often does the judge pick its own family's answer,</span>
+<span class="ln"># compared with how often that answer is truly better?</span>
+<span class="ln">mixed = same_family[:, 0] != same_family[:, 1]</span>
+<span class="ln">own_idx = np.where(same_family[:, 1], 1, 0)</span>
+<span class="ln">print(f&quot;pairs with exactly one own-family answer: {mixed.sum()}&quot;)</span>
+<span class="ln">print(f&quot;  judge picks its own family's answer {np.mean(both[mixed] == own_idx[mixed]):.0%}; &quot;</span>
+<span class="ln">      f&quot;it is truly better {np.mean(truth[mixed] == own_idx[mixed]):.0%}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Swapping the order removes position bias, but not verbosity or</span>
+<span class="ln"># self-preference: those survive any re-ordering. Remedies: judge with a</span>
+<span class="ln"># different model family, cap or normalise length, use reference answers or</span>
+<span class="ln"># rubrics, and -- above all -- validate the judge against human labels on a</span>
+<span class="ln"># sample before trusting it on the rest.</span>
+<span class="ln"># Try: set self_pref=0 and verbosity=0. How close to perfect agreement can the</span>
+<span class="ln"># noise level of 0.5 alone let the judge get?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">single order: agreement with truth 0.794, Cohen's kappa 0.587
+  judge picks the FIRST answer 65% of the time (truth: answer 0 is better in 51%)
+
+verdict changes when the order is swapped: 30% of pairs
+both orders averaged: agreement 0.850, kappa 0.700
+keeping only order-consistent verdicts: 70% of pairs kept, agreement 0.915
+
+when the judge is wrong, it chose the longer answer 89% of the time (about 50% would mean no length bias)
+pairs with exactly one own-family answer: 441
+  judge picks its own family's answer 65%; it is truly better 52%</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/38-eval-trust.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/38-eval-trust.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-contamination_ci"><span lang="en">Contamination and confidence intervals</span><span lang="ko">오염과 신뢰구간</span></a></li><li><a href="#ex-llm_judge"><span lang="en">How biased is an LLM judge?</span><span lang="ko">LLM 심판은 얼마나 편향되어 있는가?</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">What a benchmark score really measures</span><span lang="ko">벤치마크 점수가 실제로 재는 것</span></li><li><span lang="en">Contamination</span><span lang="ko">데이터 오염</span></li><li><span lang="en">LLM-as-judge and its biases</span><span lang="ko">LLM-as-judge와 그 편향</span></li><li><span lang="en">Confidence intervals for scores</span><span lang="ko">점수의 신뢰구간</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><a href="https://llm-textbooks.github.io/"><span lang="en">LLM Textbooks (llm-textbooks.github.io)</span><span lang="ko">LLM Textbooks (llm-textbooks.github.io)</span></a></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../ai-systems/" title="AI Systems and Hardware">← <span lang="en">Ch. 37</span><span lang="ko">37장</span></a><a href="../xai/" title="Explainable AI"><span lang="en">Ch. 39</span><span lang="ko">39장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="06. Search I: Problem Solving by Search · Introduction to AI" data-title-ko="06. 탐색 I: 탐색을 통한 문제 해결 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06. Search I: Problem Solving by Search · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/" aria-current="page"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../search/" aria-current="page" title="Search I: Problem Solving by Search / 탐색 I: 탐색을 통한 문제 해결"><span lang="en">Search</span><span lang="ko">탐색 I</span></a>
+        <a href="../heuristic-search/" title="Search II: Heuristics and Games / 탐색 II: 휴리스틱과 게임"><span lang="en">Search II</span><span lang="ko">탐색 II</span></a>
+        <a href="../optimization/" title="Optimization and Constraint Satisfaction / 최적화와 제약 만족"><span lang="en">Optimization</span><span lang="ko">최적화</span></a>
+        <a href="../logic/" title="Knowledge Representation and Logical Reasoning / 지식 표현과 논리적 추론"><span lang="en">Logic</span><span lang="ko">논리</span></a>
+        <a href="../planning/" title="Automated Planning / 자동 계획"><span lang="en">Planning</span><span lang="ko">계획</span></a>
+        <a href="../probability/" title="Uncertainty and Probabilistic Reasoning / 불확실성과 확률적 추론"><span lang="en">Probability</span><span lang="ko">확률</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 2 · Classical AI — Chapter 6</span><span lang="ko">2부 · 고전 AI — 6장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../math/" title="Mathematics for AI">← <span lang="en">Ch. 5</span><span lang="ko">5장</span></a><a href="../heuristic-search/" title="Search II: Heuristics and Games"><span lang="en">Ch. 7</span><span lang="ko">7장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></h1>
+    <p><span lang="en">Turn a problem into a state space and explore it with breadth-first and depth-first search.</span><span lang="ko">문제를 상태 공간으로 바꾸고 너비 우선·깊이 우선 탐색으로 풀어 본다.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Formulate a problem as states, actions, a transition model, a goal test and action costs.</span><span lang="ko">문제를 상태, 행동, 전이 모델, 목표 검사, 행동 비용으로 기술한다.</span></li>
+        <li><span lang="en">Explain the generic graph-search loop and why a reached set is needed.</span><span lang="ko">일반적인 그래프 탐색 루프와 reached 집합이 필요한 이유를 설명한다.</span></li>
+        <li><span lang="en">Run BFS, DFS and uniform-cost search and predict which path each returns.</span><span lang="ko">BFS, DFS, 균일 비용 탐색을 실행하고, 각각이 돌려줄 경로를 예측한다.</span></li>
+        <li><span lang="en">Compare strategies on completeness, optimality, time and space, including iterative deepening.</span><span lang="ko">반복 심화를 포함해 전략들을 완전성, 최적성, 시간, 공간으로 비교한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Search I: Problem Solving by Search</h2>
+<p>A goal-based agent (Chapter 2) needs to look ahead: which sequence of actions gets me from here to the goal? When the environment is fully observable, deterministic and known, that question becomes a <strong>search problem</strong>. This chapter shows how to state one precisely and how the three basic <em>uninformed</em> strategies — breadth-first, depth-first and uniform-cost — explore it.</p>
+
+<h2>1. Defining a search problem</h2>
+<p>A search problem has five parts:</p>
+<table>
+<tr><th>Part</th><th>Meaning</th><th>Maze example</th></tr>
+<tr><td>States</td><td>every situation the world can be in</td><td>the cell the agent is in</td></tr>
+<tr><td>Initial state</td><td>where the agent starts</td><td>the cell marked S</td></tr>
+<tr><td>Actions</td><td>what can be done in a state</td><td>move up, down, left or right if there is no wall</td></tr>
+<tr><td>Transition model</td><td>the state that results from an action</td><td>the neighbouring cell</td></tr>
+<tr><td>Goal test and action cost</td><td>when we are done, and what each step costs</td><td>reached G; 1 per step, 5 into mud</td></tr>
+</table>
+<p>A <strong>solution</strong> is a sequence of actions from the initial state to a goal; an <strong>optimal</strong> solution has the lowest total path cost. Choosing the right level of <em>abstraction</em> is part of the job: a route planner treats "drive from Seoul to Daejeon" as one action, not as millions of steering movements.</p>
+<p>The states and actions together form the <strong>state space</strong>, a graph. It can be enormous even for a toy: the <a href="#ex-eight_puzzle">8-puzzle</a> has 181,440 reachable boards, the 15-puzzle about 10<sup>13</sup>, and chess around 10<sup>40</sup> positions. We never build the whole graph; we generate states as we go.</p>
+
+<h2>2. The search tree and the frontier</h2>
+<p>All the algorithms in this chapter share one loop:</p>
+<pre><code>frontier = [initial state]          # generated but not yet expanded
+reached  = {initial state}
+while frontier is not empty:
+    node = frontier.pop()            # WHICH node to pop is the whole strategy
+    if goal_test(node): return path to node
+    for child in successors(node):   # "expanding" the node
+        if child not in reached:
+            reached.add(child); frontier.add(child)
+return failure</code></pre>
+<p>The <code>reached</code> set turns tree search into <strong>graph search</strong>: without it, the agent would walk back and forth between two cells forever. The only difference between the strategies is the data structure behind <code>frontier</code>.</p>
+
+<h2>3. Three uninformed strategies</h2>
+<h3>Breadth-first search (BFS) — a FIFO queue</h3>
+<p>Expands all nodes at depth 1, then all at depth 2, and so on. It finds the solution with the <strong>fewest actions</strong>. That is optimal only when every action costs the same: in the <a href="#ex-maze_search">maze</a>, BFS walks straight through the mud (10 steps, cost 22).</p>
+<h3>Depth-first search (DFS) — a LIFO stack</h3>
+<p>Always expands the deepest node, backing up only at dead ends. It needs very little memory (only the current path and its siblings), but the path it returns depends on the order in which actions are listed and can be long: 18 steps in the maze. In an infinite state space it may never return.</p>
+<h3>Uniform-cost search (UCS) — a priority queue ordered by path cost g</h3>
+<p>Expands the cheapest node first, like ripples spreading by cost rather than by number of steps. It is optimal for any positive step costs: it finds the 14-step, cost-14 route around the mud. Dijkstra's algorithm is the same idea. One detail matters: test for the goal when a node is <em>expanded</em>, not when it is generated, or a cheaper path found later is missed.</p>
+
+<div class="key"><p><strong>Same loop, different frontier.</strong> FIFO queue → BFS. LIFO stack → DFS. Priority queue on g → UCS. In Chapter 7, adding a heuristic to the priority gives A*.</p></div>
+
+<h2>4. Comparing strategies</h2>
+<p>We judge a search strategy on four criteria. Here <em>b</em> is the branching factor (successors per state), <em>d</em> the depth of the shallowest solution, <em>m</em> the maximum depth, <em>C*</em> the optimal cost and <em>ε</em> the smallest step cost.</p>
+<table>
+<tr><th></th><th>BFS</th><th>DFS</th><th>UCS</th></tr>
+<tr><td>Complete (always finds a solution if one exists)?</td><td>yes (finite b)</td><td>no in infinite spaces; yes in finite graphs with a reached set</td><td>yes (costs ≥ ε &gt; 0)</td></tr>
+<tr><td>Optimal?</td><td>only if all steps cost the same</td><td>no</td><td>yes</td></tr>
+<tr><td>Time</td><td>O(b<sup>d</sup>)</td><td>O(b<sup>m</sup>)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td></tr>
+<tr><td>Space</td><td>O(b<sup>d</sup>)</td><td>O(bm)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td></tr>
+</table>
+<p>Exponential growth is the central fact of search. With b = 10 and a million nodes per second, depth 8 takes under two minutes, depth 12 about 12 days and depth 16 more than 300 years. Memory usually runs out before time does, which is why BFS's O(b<sup>d</sup>) space is its real weakness.</p>
+<h3>Iterative deepening</h3>
+<p><strong>Iterative deepening DFS</strong> runs DFS with a depth limit of 0, 1, 2, … until it finds a goal. It re-does the shallow levels many times, but because most nodes are at the deepest level the overhead is small. The result: BFS's completeness and optimality for unit costs, with DFS's O(bd) memory. It is the default uninformed method when the depth of the solution is unknown.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Formulate "plan a subway trip in Seoul with the fewest transfers" as a search problem. What are the states? What do actions cost?</li>
+<li>In <code>maze_search.py</code>, reorder the moves in <code>actions()</code>. Which of BFS, DFS and UCS can change their path cost, and which never can? Explain using the table above.</li>
+<li>Change the mud cost from 5 to 1.4. Predict the path UCS will choose, then check.</li>
+<li>Add iterative deepening to <code>eight_puzzle.py</code> and compare the number of states it keeps in memory with BFS on the 14-move puzzle.</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">탐색 I: 탐색을 통한 문제 해결</h2>
+<p>목표 기반 에이전트(2장)는 앞을 내다봐야 합니다. 어떤 행동의 순서가 여기서 목표까지 데려다줄까? 환경이 완전 관측 가능하고, 결정적이며, 알려져 있다면 이 질문은 <strong>탐색 문제</strong>가 됩니다. 이 장에서는 탐색 문제를 정확히 기술하는 법과, 세 가지 기본 <em>무정보</em> 전략인 너비 우선, 깊이 우선, 균일 비용 탐색이 그것을 어떻게 탐험하는지 봅니다.</p>
+
+<h2>1. 탐색 문제 정의하기</h2>
+<p>탐색 문제는 다섯 부분으로 됩니다.</p>
+<table>
+<tr><th>부분</th><th>뜻</th><th>미로의 예</th></tr>
+<tr><td>상태</td><td>세계가 있을 수 있는 모든 상황</td><td>에이전트가 있는 칸</td></tr>
+<tr><td>초기 상태</td><td>에이전트가 출발하는 곳</td><td>S로 표시된 칸</td></tr>
+<tr><td>행동</td><td>한 상태에서 할 수 있는 것</td><td>벽이 없으면 위, 아래, 왼쪽, 오른쪽으로 이동</td></tr>
+<tr><td>전이 모델</td><td>행동의 결과로 오는 상태</td><td>이웃 칸</td></tr>
+<tr><td>목표 검사와 행동 비용</td><td>언제 끝나는지, 걸음마다 비용이 얼마인지</td><td>G에 도착; 한 걸음에 1, 진흙으로 들어가면 5</td></tr>
+</table>
+<p><strong>해</strong>는 초기 상태에서 목표까지 가는 행동의 순서이고, <strong>최적해</strong>는 경로 비용의 합이 가장 작은 해입니다. 알맞은 <em>추상화</em> 수준을 고르는 것도 일의 일부입니다. 경로 계획기는 "서울에서 대전까지 운전"을 수백만 번의 핸들 조작이 아니라 행동 하나로 다룹니다.</p>
+<p>상태와 행동이 모여 그래프인 <strong>상태 공간</strong>을 이룹니다. 장난감 문제도 엄청나게 클 수 있습니다. <a href="#ex-eight_puzzle">8-퍼즐</a>은 도달 가능한 판이 181,440개, 15-퍼즐은 약 10<sup>13</sup>개, 체스는 약 10<sup>40</sup>개의 국면이 있습니다. 그래프 전체를 만들지는 않고, 탐색하면서 상태를 생성합니다.</p>
+
+<h2>2. 탐색 트리와 프런티어</h2>
+<p>이 장의 모든 알고리즘은 같은 루프를 씁니다.</p>
+<pre><code>frontier = [초기 상태]              # 생성했지만 아직 확장하지 않은 노드
+reached  = {초기 상태}
+while frontier가 비어 있지 않으면:
+    node = frontier.pop()            # 어떤 노드를 꺼내느냐가 전략의 전부
+    if goal_test(node): node까지의 경로를 반환
+    for child in successors(node):   # 노드를 "확장"
+        if child not in reached:
+            reached.add(child); frontier.add(child)
+return 실패</code></pre>
+<p><code>reached</code> 집합이 트리 탐색을 <strong>그래프 탐색</strong>으로 바꿉니다. 이것이 없으면 에이전트는 두 칸 사이를 영원히 오갈 수 있습니다. 전략들의 차이는 <code>frontier</code> 뒤에 있는 자료구조 하나뿐입니다.</p>
+
+<h2>3. 세 가지 무정보 전략</h2>
+<h3>너비 우선 탐색(BFS) — FIFO 큐</h3>
+<p>깊이 1의 노드를 모두 확장하고, 그다음 깊이 2의 노드를 모두 확장하는 식입니다. <strong>행동 수가 가장 적은</strong> 해를 찾습니다. 이것은 모든 행동의 비용이 같을 때만 최적입니다. <a href="#ex-maze_search">미로</a>에서 BFS는 진흙을 곧장 지나갑니다 (10걸음, 비용 22).</p>
+<h3>깊이 우선 탐색(DFS) — LIFO 스택</h3>
+<p>항상 가장 깊은 노드를 확장하고, 막다른 곳에서만 되돌아갑니다. 메모리는 아주 적게 씁니다 (현재 경로와 그 형제 노드만). 하지만 돌려주는 경로는 행동을 나열하는 순서에 달려 있고 길어질 수 있습니다. 미로에서는 18걸음입니다. 상태 공간이 무한하면 끝나지 않을 수도 있습니다.</p>
+<h3>균일 비용 탐색(UCS) — 경로 비용 g 순서의 우선순위 큐</h3>
+<p>가장 싼 노드부터 확장합니다. 걸음 수가 아니라 비용에 따라 퍼지는 물결과 같습니다. 단계 비용이 양수이기만 하면 최적이어서, 진흙을 돌아가는 14걸음, 비용 14의 경로를 찾습니다. 다익스트라 알고리즘도 같은 아이디어입니다. 한 가지 세부 사항이 중요합니다. 목표 검사는 노드를 생성할 때가 아니라 <em>확장할</em> 때 해야 합니다. 그렇지 않으면 나중에 찾을 더 싼 경로를 놓칩니다.</p>
+
+<div class="key"><p><strong>같은 루프, 다른 프런티어.</strong> FIFO 큐 → BFS. LIFO 스택 → DFS. g에 대한 우선순위 큐 → UCS. 7장에서 우선순위에 휴리스틱을 더하면 A*가 됩니다.</p></div>
+
+<h2>4. 전략 비교</h2>
+<p>탐색 전략은 네 가지 기준으로 평가합니다. <em>b</em>는 분기 계수(상태당 후속 상태 수), <em>d</em>는 가장 얕은 해의 깊이, <em>m</em>은 최대 깊이, <em>C*</em>는 최적 비용, <em>ε</em>는 가장 작은 단계 비용입니다.</p>
+<table>
+<tr><th></th><th>BFS</th><th>DFS</th><th>UCS</th></tr>
+<tr><td>완전성 (해가 있으면 반드시 찾는가)?</td><td>예 (b가 유한)</td><td>무한 공간에서는 아니오; reached 집합이 있는 유한 그래프에서는 예</td><td>예 (비용 ≥ ε &gt; 0)</td></tr>
+<tr><td>최적성?</td><td>모든 단계 비용이 같을 때만</td><td>아니오</td><td>예</td></tr>
+<tr><td>시간</td><td>O(b<sup>d</sup>)</td><td>O(b<sup>m</sup>)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td></tr>
+<tr><td>공간</td><td>O(b<sup>d</sup>)</td><td>O(bm)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td></tr>
+</table>
+<p>지수적 증가는 탐색의 핵심 사실입니다. b = 10이고 초당 백만 노드를 처리한다면 깊이 8은 2분이 안 걸리지만, 깊이 12는 약 12일, 깊이 16은 300년이 넘게 걸립니다. 보통은 시간보다 메모리가 먼저 바닥나기 때문에, BFS의 진짜 약점은 O(b<sup>d</sup>) 공간입니다.</p>
+<h3>반복 심화 탐색</h3>
+<p><strong>반복 심화 DFS</strong>는 깊이 제한을 0, 1, 2, …로 늘려 가며 목표를 찾을 때까지 DFS를 돌립니다. 얕은 층을 여러 번 다시 탐색하지만, 노드 대부분이 가장 깊은 층에 있으므로 추가 비용은 작습니다. 결과적으로 단위 비용에서 BFS의 완전성과 최적성을, DFS의 O(bd) 메모리로 얻습니다. 해의 깊이를 모를 때 기본으로 쓰는 무정보 방법입니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>"환승이 가장 적은 서울 지하철 경로 계획"을 탐색 문제로 기술하세요. 상태는 무엇이고, 행동의 비용은 무엇인가요?</li>
+<li><code>maze_search.py</code>에서 <code>actions()</code>의 이동 순서를 바꿔 보세요. BFS, DFS, UCS 중 경로 비용이 바뀔 수 있는 것과 절대 바뀌지 않는 것은 무엇인가요? 위의 표로 설명하세요.</li>
+<li>진흙 비용을 5에서 1.4로 바꾸세요. UCS가 고를 경로를 예측한 뒤 확인하세요.</li>
+<li><code>eight_puzzle.py</code>에 반복 심화 탐색을 추가하고, 14수 퍼즐에서 메모리에 두는 상태 수를 BFS와 비교하세요.</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-maze_search">
+        <div class="example-head">
+          <h3><span lang="en">BFS, DFS and UCS in a maze</span><span lang="ko">미로에서 BFS, DFS, UCS</span><code>maze_search.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/search/examples/maze_search.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">One maze with a muddy shortcut. BFS takes the fewest steps, UCS the cheapest route, DFS a long detour.</span><span lang="ko">진흙 지름길이 있는 미로 하나. BFS는 걸음이 가장 적은 길, UCS는 가장 싼 길, DFS는 긴 우회로를 고른다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · maze_search.py</summary>
+          <pre class="code"><code><span class="ln"># Breadth-first, depth-first and uniform-cost search in a maze</span>
+<span class="ln"># The same problem, three strategies. S is the start, G the goal, # a wall,</span>
+<span class="ln"># and ~ is mud that costs 5 to step into (every other step costs 1).</span>
+<span class="ln"># Compare path length, path cost and how many nodes each search expanded.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">from collections import deque</span>
+<span class="ln">import heapq</span>
+<span class="ln"></span>
+<span class="ln">MAZE = &quot;&quot;&quot;</span>
+<span class="ln">#############</span>
+<span class="ln">#...........#</span>
+<span class="ln">#.#####.###.#</span>
+<span class="ln">#S~~~......G#</span>
+<span class="ln">#.#####.#.#.#</span>
+<span class="ln">#.......#...#</span>
+<span class="ln">#############</span>
+<span class="ln">&quot;&quot;&quot;.strip().splitlines()</span>
+<span class="ln"></span>
+<span class="ln">ROWS, COLS = len(MAZE), len(MAZE[0])</span>
+<span class="ln">START = next((r, c) for r in range(ROWS) for c in range(COLS) if MAZE[r][c] == &quot;S&quot;)</span>
+<span class="ln">GOAL = next((r, c) for r in range(ROWS) for c in range(COLS) if MAZE[r][c] == &quot;G&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def actions(state):</span>
+<span class="ln">    &quot;&quot;&quot;Successor function: the four neighbouring cells that are not walls.&quot;&quot;&quot;</span>
+<span class="ln">    r, c = state</span>
+<span class="ln">    for dr, dc in [(0, 1), (0, -1), (-1, 0), (1, 0)]:       # right, left, up, down</span>
+<span class="ln">        nr, nc = r + dr, c + dc</span>
+<span class="ln">        if MAZE[nr][nc] != &quot;#&quot;:</span>
+<span class="ln">            yield (nr, nc)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def step_cost(state):</span>
+<span class="ln">    r, c = state</span>
+<span class="ln">    return 5 if MAZE[r][c] == &quot;~&quot; else 1</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def path_from(parents, node):</span>
+<span class="ln">    path = [node]</span>
+<span class="ln">    while parents[node] is not None:</span>
+<span class="ln">        node = parents[node]</span>
+<span class="ln">        path.append(node)</span>
+<span class="ln">    return path[::-1]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def bfs():</span>
+<span class="ln">    frontier = deque([START])                  # FIFO queue</span>
+<span class="ln">    parents = {START: None}                    # also the &quot;reached&quot; set</span>
+<span class="ln">    expanded = 0</span>
+<span class="ln">    while frontier:</span>
+<span class="ln">        node = frontier.popleft()</span>
+<span class="ln">        expanded += 1</span>
+<span class="ln">        if node == GOAL:</span>
+<span class="ln">            return path_from(parents, node), expanded</span>
+<span class="ln">        for child in actions(node):</span>
+<span class="ln">            if child not in parents:</span>
+<span class="ln">                parents[child] = node</span>
+<span class="ln">                frontier.append(child)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def dfs():</span>
+<span class="ln">    frontier = [START]                         # LIFO stack</span>
+<span class="ln">    parents = {START: None}</span>
+<span class="ln">    expanded = 0</span>
+<span class="ln">    while frontier:</span>
+<span class="ln">        node = frontier.pop()</span>
+<span class="ln">        expanded += 1</span>
+<span class="ln">        if node == GOAL:</span>
+<span class="ln">            return path_from(parents, node), expanded</span>
+<span class="ln">        for child in actions(node):</span>
+<span class="ln">            if child not in parents:</span>
+<span class="ln">                parents[child] = node</span>
+<span class="ln">                frontier.append(child)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def ucs():</span>
+<span class="ln">    frontier = [(0, START)]                    # priority queue ordered by path cost g</span>
+<span class="ln">    parents = {START: None}</span>
+<span class="ln">    best_g = {START: 0}</span>
+<span class="ln">    expanded = 0</span>
+<span class="ln">    while frontier:</span>
+<span class="ln">        g, node = heapq.heappop(frontier)</span>
+<span class="ln">        if g &gt; best_g[node]:</span>
+<span class="ln">            continue                           # an outdated queue entry</span>
+<span class="ln">        expanded += 1</span>
+<span class="ln">        if node == GOAL:                       # goal test when EXPANDED, not when generated</span>
+<span class="ln">            return path_from(parents, node), expanded</span>
+<span class="ln">        for child in actions(node):</span>
+<span class="ln">            new_g = g + step_cost(child)</span>
+<span class="ln">            if new_g &lt; best_g.get(child, float(&quot;inf&quot;)):</span>
+<span class="ln">                best_g[child] = new_g</span>
+<span class="ln">                parents[child] = node</span>
+<span class="ln">                heapq.heappush(frontier, (new_g, child))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def show(path):</span>
+<span class="ln">    grid = [list(row) for row in MAZE]</span>
+<span class="ln">    for r, c in path[1:-1]:</span>
+<span class="ln">        grid[r][c] = &quot;*&quot; if grid[r][c] == &quot;.&quot; else &quot;o&quot;     # o = path through mud</span>
+<span class="ln">    return &quot;\n&quot;.join(&quot;&quot;.join(row) for row in grid)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for name, search in [(&quot;BFS&quot;, bfs), (&quot;DFS&quot;, dfs), (&quot;UCS&quot;, ucs)]:</span>
+<span class="ln">    path, expanded = search()</span>
+<span class="ln">    cost = sum(step_cost(s) for s in path[1:])</span>
+<span class="ln">    print(f&quot;{name}: {len(path) - 1} steps, cost {cost}, expanded {expanded} nodes&quot;)</span>
+<span class="ln">    print(show(path))</span>
+<span class="ln">    print()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># BFS finds the path with the FEWEST STEPS -- straight through the mud.</span>
+<span class="ln"># UCS finds the CHEAPEST path, which is longer but avoids the mud.</span>
+<span class="ln"># DFS finds *a* path -- here a long detour -- and which one depends only on</span>
+<span class="ln"># the order in which actions() lists the moves.</span>
+<span class="ln"># Try: reorder the four moves in actions(). Which results change, and which</span>
+<span class="ln"># never can? (Hint: BFS and UCS are guaranteed something; DFS is not.)</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">BFS: 10 steps, cost 22, expanded 31 nodes
+#############
+#...........#
+#.#####.###.#
+#Sooo******G#
+#.#####.#.#.#
+#.......#...#
+#############
+
+DFS: 18 steps, cost 18, expanded 25 nodes
+#############
+#......*****#
+#.#####*###*#
+#S~~~..*...G#
+#*#####*#.#.#
+#*******#...#
+#############
+
+UCS: 14 steps, cost 14, expanded 34 nodes
+#############
+#***********#
+#*#####.###*#
+#S~~~......G#
+#.#####.#.#.#
+#.......#...#
+#############
+</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-eight_puzzle">
+        <div class="example-head">
+          <h3><span lang="en">The 8-puzzle as a search problem</span><span lang="ko">탐색 문제로서의 8-퍼즐</span><code>eight_puzzle.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/search/examples/eight_puzzle.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Breadth-first search solves four boards, from 2 moves to the hardest 31-move case that touches all 181,440 reachable states.</span><span lang="ko">너비 우선 탐색으로 판 네 개를 푼다. 2수짜리부터 도달 가능한 상태 181,440개를 모두 건드리는 가장 어려운 31수까지.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · eight_puzzle.py</summary>
+          <pre class="code"><code><span class="ln"># The 8-puzzle as a search problem</span>
+<span class="ln"># Slide tiles into the blank (0) until the board reads 1..8 in order.</span>
+<span class="ln"># State = a tuple of 9 numbers. Actions = move the blank up/down/left/right.</span>
+<span class="ln"># Breadth-first search finds the shortest solution -- but look at how many</span>
+<span class="ln"># states it has to touch to get there.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">from collections import deque</span>
+<span class="ln"></span>
+<span class="ln">GOAL = (1, 2, 3,</span>
+<span class="ln">        4, 5, 6,</span>
+<span class="ln">        7, 8, 0)</span>
+<span class="ln"></span>
+<span class="ln">MOVES = {&quot;up&quot;: -3, &quot;down&quot;: 3, &quot;left&quot;: -1, &quot;right&quot;: 1}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def successors(state):</span>
+<span class="ln">    i = state.index(0)</span>
+<span class="ln">    row, col = divmod(i, 3)</span>
+<span class="ln">    for name, delta in MOVES.items():</span>
+<span class="ln">        if (name == &quot;up&quot; and row == 0) or (name == &quot;down&quot; and row == 2):</span>
+<span class="ln">            continue</span>
+<span class="ln">        if (name == &quot;left&quot; and col == 0) or (name == &quot;right&quot; and col == 2):</span>
+<span class="ln">            continue</span>
+<span class="ln">        j = i + delta</span>
+<span class="ln">        board = list(state)</span>
+<span class="ln">        board[i], board[j] = board[j], board[i]</span>
+<span class="ln">        yield name, tuple(board)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def bfs(start):</span>
+<span class="ln">    frontier = deque([start])</span>
+<span class="ln">    parent = {start: None}</span>
+<span class="ln">    while frontier:</span>
+<span class="ln">        state = frontier.popleft()</span>
+<span class="ln">        if state == GOAL:</span>
+<span class="ln">            moves = []</span>
+<span class="ln">            while parent[state] is not None:</span>
+<span class="ln">                state, move = parent[state]</span>
+<span class="ln">                moves.append(move)</span>
+<span class="ln">            return moves[::-1], len(parent)</span>
+<span class="ln">        for move, child in successors(state):</span>
+<span class="ln">            if child not in parent:</span>
+<span class="ln">                parent[child] = (state, move)</span>
+<span class="ln">                frontier.append(child)</span>
+<span class="ln">    return None, len(parent)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def show(state):</span>
+<span class="ln">    return &quot;\n&quot;.join(&quot; &quot;.join(str(t) if t else &quot;_&quot; for t in state[r:r + 3]) for r in (0, 3, 6))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">for start in [(1, 2, 3, 4, 5, 6, 0, 7, 8),</span>
+<span class="ln">              (1, 2, 3, 4, 0, 6, 7, 5, 8),</span>
+<span class="ln">              (8, 1, 3, 4, 0, 2, 7, 6, 5),</span>
+<span class="ln">              (8, 6, 7, 2, 5, 4, 3, 0, 1)]:</span>
+<span class="ln">    moves, reached = bfs(start)</span>
+<span class="ln">    print(show(start))</span>
+<span class="ln">    if moves is None:</span>
+<span class="ln">        print(f&quot;no solution; searched all {reached} reachable states\n&quot;)</span>
+<span class="ln">    else:</span>
+<span class="ln">        print(f&quot;solution: {len(moves)} moves, {reached} states reached&quot;)</span>
+<span class="ln">        print(&quot;  &quot; + &quot; &quot;.join(moves[:12]) + (&quot; ...&quot; if len(moves) &gt; 12 else &quot;&quot;))</span>
+<span class="ln">        print()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># How big is the state space? 9! = 362,880 boards, but only half of them can</span>
+<span class="ln"># reach the goal (a parity argument), so 181,440 states are reachable.</span>
+<span class="ln"># The last start above needs 31 moves -- the hardest case -- and BFS touches</span>
+<span class="ln"># essentially every reachable state to prove that no shorter solution exists.</span>
+<span class="ln"># Try a start with two tiles swapped, e.g. (2, 1, 3, 4, 5, 6, 7, 8, 0).</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">1 2 3
+4 5 6
+_ 7 8
+solution: 2 moves, 14 states reached
+  right right
+
+1 2 3
+4 _ 6
+7 5 8
+solution: 2 moves, 16 states reached
+  down right
+
+8 1 3
+4 _ 2
+7 6 5
+solution: 14 moves, 9021 states reached
+  right down left left up up right down left down right up ...
+
+8 6 7
+2 5 4
+3 _ 1
+solution: 31 moves, 181440 states reached
+  up up left down down right right up up left down left ...
+</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/06-search.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/06-search.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-maze_search"><span lang="en">BFS, DFS and UCS in a maze</span><span lang="ko">미로에서 BFS, DFS, UCS</span></a></li><li><a href="#ex-eight_puzzle"><span lang="en">The 8-puzzle as a search problem</span><span lang="ko">탐색 문제로서의 8-퍼즐</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">States, actions, goal tests and path costs</span><span lang="ko">상태, 행동, 목표 검사, 경로 비용</span></li><li><span lang="en">Search trees vs. graphs</span><span lang="ko">탐색 트리와 그래프</span></li><li><span lang="en">Breadth-first, depth-first and uniform-cost search</span><span lang="ko">너비 우선, 깊이 우선, 균일 비용 탐색</span></li><li><span lang="en">Completeness, optimality, time and space</span><span lang="ko">완전성, 최적성, 시간과 공간</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../math/" title="Mathematics for AI">← <span lang="en">Ch. 5</span><span lang="ko">5장</span></a><a href="../heuristic-search/" title="Search II: Heuristics and Games"><span lang="en">Ch. 7</span><span lang="ko">7장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

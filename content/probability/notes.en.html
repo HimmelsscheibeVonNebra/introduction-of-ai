@@ -1,0 +1,54 @@
+<h2 class="notes-title">Uncertainty and Probabilistic Reasoning</h2>
+<p>Logic (Chapter 9) can say "a pit is in [2,2] or [3,1]" but not which is more likely. Real agents almost never know for sure: sensors are noisy, the world is partially observable, and rules have exceptions. This chapter replaces true/false with <strong>degrees of belief</strong>, using the probability tools from Chapter 5: a naive Bayes classifier you can build in thirty lines, and Bayesian networks that represent large joint distributions compactly.</p>
+
+<h2>1. Why probability?</h2>
+<p>Try writing the rule "toothache ⇒ cavity". It is wrong: toothache can come from gum disease or an abscess. Listing every cause ("toothache ⇒ cavity ∨ gum problem ∨ abscess ∨ …") is endless, and the reverse rule "cavity ⇒ toothache" is not always true either. Probability summarises this <em>laziness</em> (too many exceptions to list) and <em>ignorance</em> (we do not know them all) in one number: P(cavity | toothache) = 0.8.</p>
+<p>A rational agent then chooses the action with the highest <strong>expected utility</strong> — probability of each outcome times how much it is worth — which joins Chapter 2's utility-based agent with this chapter's beliefs.</p>
+
+<h2>2. The tools</h2>
+<ul>
+<li><strong>Joint distribution</strong> P(X, Y, …): the probability of every combination of values. With it, any question can be answered — but with n binary variables it has 2<sup>n</sup> entries.</li>
+<li><strong>Marginalisation</strong>: P(X) = Σ<sub>y</sub> P(X, y).</li>
+<li><strong>Conditional probability</strong>: P(X | Y) = P(X, Y) / P(Y). <strong>Product rule</strong>: P(X, Y) = P(X | Y) P(Y).</li>
+<li><strong>Bayes' rule</strong>: P(cause | effect) = P(effect | cause) P(cause) / P(effect). We usually know the <em>causal</em> direction (how often a disease produces a symptom) and need the <em>diagnostic</em> direction.</li>
+<li><strong>Independence</strong>: X and Y are independent if P(X, Y) = P(X) P(Y). <strong>Conditional independence</strong> — independent once we know Z — is far more common and is what makes large models tractable.</li>
+</ul>
+
+<h2>3. Naive Bayes</h2>
+<p>To classify a document into class C from words w<sub>1</sub> … w<sub>n</sub>, assume the words are conditionally independent given the class:</p>
+<p><strong>P(C | w<sub>1</sub>…w<sub>n</sub>) ∝ P(C) · Π<sub>i</sub> P(w<sub>i</sub> | C)</strong></p>
+<p>The assumption is "naive" — words are certainly not independent — yet the classifier works surprisingly well, trains by simple counting, and was the first widely used spam filter. Two practical details, both in <a href="#ex-naive_bayes_spam">naive_bayes_spam.py</a>:</p>
+<ul>
+<li><strong>Laplace smoothing</strong>: add 1 to every word count, so a word never seen in one class does not make the whole product zero.</li>
+<li><strong>Log probabilities</strong>: multiplying hundreds of small numbers underflows to 0.0; summing their logarithms does not.</li>
+</ul>
+<p>The model also explains itself: the ratio P(word | spam) / P(word | ham) shows which words pushed the decision. "free" is the strongest spam signal in the toy data, "meeting" and "project" the strongest ham signals.</p>
+
+<h2>4. Bayesian networks</h2>
+<p>A <strong>Bayesian network</strong> is a directed acyclic graph: each node is a variable, arrows point from causes to effects, and each node stores a small table P(X | parents(X)). The full joint distribution is the product of these local tables:</p>
+<p><strong>P(x<sub>1</sub>, …, x<sub>n</sub>) = Π<sub>i</sub> P(x<sub>i</sub> | parents(X<sub>i</sub>))</strong></p>
+<p>The classic burglar-alarm network has five Boolean variables. The full joint table would need 2<sup>5</sup> − 1 = 31 numbers; the network needs 10. For a network with 100 variables and at most 3 parents each, the saving is from about 10<sup>30</sup> numbers to 800. The graph's missing arrows encode conditional independence: once you know whether the alarm rang, John's call tells you nothing more about a burglary.</p>
+<h3>Inference</h3>
+<p><a href="#ex-bayes_net">bayes_net.py</a> answers P(Burglary | John calls, Mary calls) three ways:</p>
+<table>
+<tr><th>Method</th><th>How</th><th>Result</th></tr>
+<tr><td>Enumeration (exact)</td><td>sum the joint over the hidden variables, then normalise</td><td>0.2842</td></tr>
+<tr><td>Rejection sampling</td><td>simulate the world, discard samples that disagree with the evidence</td><td>noisy: keeps only about 0.2% of samples</td></tr>
+<tr><td>Likelihood weighting</td><td>fix the evidence, sample the rest, weight each sample by the evidence's likelihood</td><td>close to 0.284 with all samples used</td></tr>
+</table>
+<p>Exact inference is exponential in the worst case, so large networks rely on smarter exact algorithms (variable elimination) or on sampling, including Markov chain Monte Carlo.</p>
+
+<div class="key"><p><strong>Base rates matter.</strong> Even when both neighbours call, a burglary is only about 28% likely, because burglaries are rare and false alarms are not — the same lesson as the medical test in Chapter 5. Ignoring the prior is the most common error in reasoning under uncertainty.</p></div>
+
+<h2>5. Where this leads</h2>
+<p>Probabilistic reasoning runs through the rest of the course: classifiers output probabilities (Part 3), Gaussian mixtures and VAEs are latent-variable models (Chapters 15 and 26), language models are probability distributions over the next token (Chapter 28), robots track their position with probabilistic filters in SLAM (Chapter 36), and reinforcement learning plans in Markov decision processes (Chapter 35).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>P(toothache | cavity) = 0.6, P(cavity) = 0.1, P(toothache) = 0.1. Compute P(cavity | toothache).</li>
+<li>Add ten messages of your own to the naive Bayes training data, including Korean messages. Which words become the strongest signals?</li>
+<li>Use <code>bayes_net.py</code> to compute P(Burglary | John calls, Mary does not call) and P(Earthquake | Alarm). Do the answers match your intuition?</li>
+<li>Draw a Bayesian network for "a student passes the course" with at least four causes. Which conditional independences does your graph claim?</li>
+</ol>
+</div>

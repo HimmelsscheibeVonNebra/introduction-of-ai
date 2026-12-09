@@ -1,0 +1,53 @@
+<h2 class="notes-title">Attention and Transformers</h2>
+<p>The transformer (Vaswani et al., "Attention Is All You Need", 2017) is the architecture behind GPT, Claude, Gemini, modern translation, image generators and protein-structure prediction. Its key operation, <strong>attention</strong>, lets every position in a sequence look directly at every other position, instead of passing information step by step as an RNN does (Chapter 22). This chapter builds attention from its origin to multi-head self-attention, assembles the transformer block, and ends with a lab: training a small GPT that learns addition.</p>
+
+<h2>1. Where attention came from</h2>
+<p>Early neural machine translation used a <strong>sequence-to-sequence</strong> model: an encoder RNN read the whole source sentence into one fixed-size vector, and a decoder RNN produced the translation from it. Long sentences did not fit in one vector. Bahdanau, Cho and Bengio (2014) let the decoder, at every output step, look back at <em>all</em> encoder states and take a weighted average, with weights computed from how relevant each source word is right now. Translation quality on long sentences jumped, and the weights themselves showed which source words were being used — an alignment learned without being taught. The transformer kept the attention and dropped the recurrence.</p>
+
+<h2>2. Attention as soft lookup</h2>
+<p>Think of a dictionary lookup: a <em>query</em> is compared with every <em>key</em>, and the <em>value</em> of the matching key is returned. Attention makes this soft and differentiable: compare the query with every key, turn the similarities into weights with a softmax, and return the weighted average of all values.</p>
+<p><strong>Attention(Q, K, V) = softmax(Q Kᵀ / √d<sub>k</sub>) V</strong></p>
+<ul>
+<li>In <strong>self-attention</strong>, Q, K and V are all computed from the same sequence: each token's embedding x is multiplied by three learned matrices, giving q = xW<sub>Q</sub> ("what am I looking for?"), k = xW<sub>K</sub> ("what do I contain?") and v = xW<sub>V</sub> ("what do I pass on?").</li>
+<li><strong>Scaling by √d<sub>k</sub>.</strong> The dot product of two random d<sub>k</sub>-dimensional vectors has a standard deviation of about √d<sub>k</sub>. In <a href="#ex-attention_numpy">attention_numpy.py</a> it is 2.0 for d<sub>k</sub> = 4 and 30.8 for d<sub>k</sub> = 1024; dividing by √d<sub>k</sub> brings both back to about 1. Without it, the softmax saturates into a near one-hot vector and gradients vanish.</li>
+<li><strong>Causal mask.</strong> A model that generates text left to right must not look at future tokens. Setting the scores above the diagonal to −∞ before the softmax gives them weight exactly 0; in the example every row of the weight matrix sums to 1 and its upper triangle is 0.</li>
+</ul>
+<p>The cost: the T × T score matrix grows with the square of the sequence length. Doubling a context window quadruples attention's work — a central theme of LLM serving (Chapter 30).</p>
+
+<h2>3. Multi-head attention and position</h2>
+<p>One attention pattern cannot capture everything — which noun an adjective modifies, which verb a subject belongs to, where the previous comma was. <strong>Multi-head attention</strong> runs h smaller attentions in parallel, each with its own W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> of size d<sub>model</sub>/h, then concatenates their outputs and mixes them with one more matrix W<sub>O</sub>. The cost is about the same as one full-size head.</p>
+<p>Attention by itself ignores order: the example confirms that permuting the input tokens just permutes the outputs ("permutation-equivariant"). "Dog bites man" and "man bites dog" would look the same. Transformers therefore add <strong>positional information</strong> to the token embeddings: fixed sinusoids in the original paper, learned position embeddings in GPT-2 and in this chapter's lab, and rotary position embeddings (RoPE), which rotate q and k by an angle that depends on position, in most current LLMs.</p>
+
+<h2>4. The transformer block</h2>
+<pre><code>x = x + MultiHeadAttention(LayerNorm(x))   # tokens exchange information
+x = x + MLP(LayerNorm(x))                  # each token is processed on its own</code></pre>
+<table>
+<tr><th>Part</th><th>Role</th></tr>
+<tr><td>Self-attention</td><td>mixes information <em>between</em> positions</td></tr>
+<tr><td>MLP (feed-forward, usually 4× wider, GELU)</td><td>transforms each position independently; holds much of the model's stored knowledge</td></tr>
+<tr><td>Residual connections (x + …)</td><td>give gradients a direct path through dozens of layers (the vanishing-gradient fix of Chapter 20)</td></tr>
+<tr><td>Layer normalisation</td><td>keeps activations at a stable scale; normalises over features, not over the batch</td></tr>
+</table>
+<p>A model is a stack of identical blocks between an embedding layer at the bottom (Chapter 23) and a linear layer at the top that outputs a score for every token in the vocabulary. Three families use the same block: <strong>encoder-only</strong> (BERT; no mask, used for understanding and embeddings, Chapter 32), <strong>encoder–decoder</strong> (the original transformer, T5; translation) and <strong>decoder-only</strong> (GPT and almost all chat models; causal mask, trained to predict the next token).</p>
+<div class="key"><p><strong>Why transformers won:</strong> every position connects to every other in one step, and all positions are processed in parallel during training — a perfect fit for GPUs. RNNs must process tokens one after another.</p></div>
+
+<h2>5. Lab: a tiny GPT that learns addition</h2>
+<p><a href="#ex-tiny_gpt">tiny_gpt.py</a> builds a decoder-only transformer in PyTorch — token and position embeddings, three blocks with four heads, a final layer norm and output layer, 152,204 parameters in all — and trains it on strings like <code>37+48=085</code>. Of the 10,000 possible problems, 1,000 are held out and never shown during training. The loss counts only the three answer digits; to answer, the model generates them one at a time, exactly as a chat model generates words.</p>
+<table>
+<tr><th>Training step</th><th>Loss</th><th>Accuracy on unseen sums</th></tr>
+<tr><td>1</td><td>2.460</td><td>0.010</td></tr>
+<tr><td>250</td><td>0.829</td><td>0.126</td></tr>
+<tr><td>500</td><td>0.089</td><td>0.962</td></tr>
+<tr><td>1,000</td><td>0.001</td><td>1.000</td></tr>
+</table>
+<p>The model was never told how carrying works, yet it adds pairs it has never seen: it has learned a procedure, not a lookup table. This is the same recipe — tokens, embeddings, masked attention, next-token loss — that, with more data, more layers and about a million times more parameters, produces a modern LLM (Chapters 28–29).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>For a sequence of length 4 with d<sub>k</sub> = 2, choose your own Q, K and V and compute causal attention by hand. Check your result with <code>attention_numpy.py</code>.</li>
+<li>Remove the division by √d<sub>k</sub> in <code>attention_numpy.py</code> and use d<sub>k</sub> = 256. What happens to the attention weights?</li>
+<li>In <code>tiny_gpt.py</code>, train on only 500 problems, or set <code>n_layer=1</code> and <code>d=16</code>. When does held-out accuracy fall, and which sums does the model get wrong first?</li>
+<li>Remove the position embedding (<code>self.pos</code>) from the tiny GPT. Predict what happens to accuracy, then test it. Why does "12+34" become ambiguous?</li>
+</ol>
+</div>

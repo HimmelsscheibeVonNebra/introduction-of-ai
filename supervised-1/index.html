@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="13. Supervised Learning I: Regression and Classification · Introduction to AI" data-title-ko="13. 지도학습 I: 회귀와 분류 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13. Supervised Learning I: Regression and Classification · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/" aria-current="page"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../ml-intro/" title="Machine Learning and Data / 머신러닝 개요와 데이터"><span lang="en">ML basics</span><span lang="ko">ML 개요</span></a>
+        <a href="../supervised-1/" aria-current="page" title="Supervised Learning I: Regression and Classification / 지도학습 I: 회귀와 분류"><span lang="en">Supervised I</span><span lang="ko">지도학습 I</span></a>
+        <a href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs / 지도학습 II: 트리, 앙상블, SVM"><span lang="en">Supervised II</span><span lang="ko">지도학습 II</span></a>
+        <a href="../unsupervised/" title="Unsupervised Learning / 비지도학습"><span lang="en">Unsupervised</span><span lang="ko">비지도</span></a>
+        <a href="../evaluation/" title="Model Evaluation and Experiment Design / 모델 평가와 실험 설계"><span lang="en">Evaluation</span><span lang="ko">평가</span></a>
+        <a href="../recommender/" title="Recommender Systems / 추천 시스템"><span lang="en">Recommenders</span><span lang="ko">추천</span></a>
+        <a href="../mlops/" title="Deploying and Operating ML Models (MLOps) / ML 모델의 배포와 운영 (MLOps)"><span lang="en">MLOps</span><span lang="ko">MLOps</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 3 · Machine Learning — Chapter 13</span><span lang="ko">3부 · 머신러닝 — 13장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../ml-intro/" title="Machine Learning and Data">← <span lang="en">Ch. 12</span><span lang="ko">12장</span></a><a href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs"><span lang="en">Ch. 14</span><span lang="ko">14장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></h1>
+    <p><span lang="en">Linear and logistic regression, k-nearest neighbours, and loss functions.</span><span lang="ko">선형·로지스틱 회귀, k-최근접 이웃, 손실 함수.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Fit linear regression by the normal equations and by gradient descent, and evaluate it with MSE and R² against a baseline.</span><span lang="ko">정규 방정식과 경사하강법으로 선형 회귀를 맞추고, 기준선과 비교해 MSE와 R²로 평가한다.</span></li>
+        <li><span lang="en">Explain how ridge and lasso regularisation trade bias for variance.</span><span lang="ko">Ridge와 Lasso 규제가 편향과 분산을 맞바꾸는 방식을 설명한다.</span></li>
+        <li><span lang="en">Describe logistic regression: the sigmoid, cross-entropy loss and linear decision boundaries.</span><span lang="ko">로지스틱 회귀의 시그모이드, 교차 엔트로피 손실, 선형 결정 경계를 설명한다.</span></li>
+        <li><span lang="en">Use k-nearest neighbours, choose k, and explain why scaling and dimensionality matter.</span><span lang="ko">k-최근접 이웃을 쓰고 k를 고르며, 스케일링과 차원이 중요한 이유를 설명한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Supervised Learning I: Regression and Classification</h2>
+<p>This chapter introduces three of the most widely used supervised methods: linear regression for numbers, logistic regression for categories, and k-nearest neighbours for either. Each shows a different idea — a closed-form solution, a loss minimised by gradient descent, and learning by memory — and together they cover the vocabulary every later model uses: loss functions, parameters, decision boundaries and regularisation.</p>
+
+<h2>1. Linear regression</h2>
+<p>Predict a number as a weighted sum of the features:</p>
+<p><strong>ŷ = w<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> + … + w<sub>d</sub>x<sub>d</sub> = w · x</strong> (with x<sub>0</sub> = 1)</p>
+<p>Learning means choosing w to minimise a <strong>loss</strong>. The standard choice is the <strong>mean squared error</strong> (MSE), (1/n) Σ (y<sub>i</sub> − ŷ<sub>i</sub>)², which punishes large errors heavily and has a unique minimum. It can be found two ways:</p>
+<ul>
+<li><strong>Closed form</strong> — set the gradient to zero and solve the <em>normal equations</em> (XᵀX) w = Xᵀy. Exact and fast for a few thousand features.</li>
+<li><strong>Gradient descent</strong> — follow −∇MSE downhill (Chapter 5). Works when the data or the model is too large for the closed form, and is how every neural network is trained.</li>
+</ul>
+<p><a href="#ex-linear_regression">linear_regression.py</a> fits disease progression against body-mass index both ways, and with scikit-learn: all three give y = −117.77 + 10.233 · BMI.</p>
+<h3>How good is it?</h3>
+<p>Always compare with a <strong>baseline</strong>. <strong>R²</strong> = 1 − MSE<sub>model</sub> / MSE<sub>predict the mean</sub> says what fraction of the variance the model explains: 0 means no better than predicting the average, 1 means perfect. BMI alone explains about 16% on the test set; all ten features about 36%. Real outcomes are noisy, and an honest R² of 0.36 can still be useful.</p>
+<h3>Non-linear relationships</h3>
+<p>"Linear" means linear in the <em>parameters</em>, not the inputs. Adding features x², x³, log x or x<sub>1</sub>x<sub>2</sub> lets a linear model fit curves — the polynomials of Chapter 12 are linear regression on powers of x.</p>
+
+<h2>2. Regularisation</h2>
+<p>With many features, least squares can fit noise with large, unstable weights. <strong>Regularisation</strong> adds a penalty on the size of the weights:</p>
+<ul>
+<li><strong>Ridge (L2)</strong>: minimise MSE + λ Σ w<sub>j</sub>². Shrinks all weights towards zero.</li>
+<li><strong>Lasso (L1)</strong>: minimise MSE + λ Σ |w<sub>j</sub>|. Drives some weights to exactly zero — automatic feature selection.</li>
+</ul>
+<p>λ is a hyperparameter chosen on validation data. Regularisation is how we trade a little bias for a lot less variance; the same idea reappears as weight decay in neural networks (Chapter 20).</p>
+
+<h2>3. Logistic regression</h2>
+<p>For classification we want a probability. Pass the linear score through the <strong>sigmoid</strong> σ(z) = 1 / (1 + e<sup>−z</sup>), which squeezes any number into (0, 1):</p>
+<p><strong>P(y = 1 | x) = σ(w · x)</strong></p>
+<p>The loss is <strong>cross-entropy</strong> (log loss): −[y log p + (1 − y) log(1 − p)]. It is small when the model gives high probability to the correct class and very large when it is confidently wrong. Minimising it is maximum likelihood (Chapter 5). There is no closed form, so it is solved by gradient-based optimisation.</p>
+<p>The <strong>decision boundary</strong> — where P = 0.5 — is the set of points with w · x = 0: a straight line in 2-D, a flat plane in more dimensions. With more than two classes, the <em>softmax</em> function generalises the sigmoid; you will meet it again as the last layer of most neural networks.</p>
+
+<h2>4. k-nearest neighbours</h2>
+<p>k-NN does no training at all. To classify a new point, find the k closest training points and let them vote (for regression, average their values). It is a <strong>non-parametric</strong> method: its "model" is the training data itself.</p>
+<ul>
+<li><strong>k controls flexibility.</strong> k = 1 follows every training point and overfits; a very large k smooths everything away. In <a href="#ex-logistic_knn">logistic_knn.py</a>, k = 1 reaches 100% training accuracy but does no better on test data than k = 15, and k = 100 underfits.</li>
+<li><strong>Distance needs scaling.</strong> On the breast-cancer data, k-NN improves from 91.6% to 95.1% just by standardising the features.</li>
+<li><strong>Curse of dimensionality.</strong> In hundreds of dimensions, all points are roughly equally far apart and "nearest" loses its meaning.</li>
+<li>Prediction is slow for big datasets (distance to every point), which is why vector databases build special indexes (Chapter 32).</li>
+</ul>
+
+<h2>5. Comparing the three</h2>
+<table>
+<tr><th></th><th>Linear regression</th><th>Logistic regression</th><th>k-NN</th></tr>
+<tr><td>Task</td><td>regression</td><td>classification</td><td>both</td></tr>
+<tr><td>Boundary / shape</td><td>flat</td><td>straight boundary</td><td>any shape</td></tr>
+<tr><td>Training</td><td>closed form or GD</td><td>gradient-based</td><td>none (store the data)</td></tr>
+<tr><td>Prediction cost</td><td>tiny</td><td>tiny</td><td>grows with the data</td></tr>
+<tr><td>Interpretable?</td><td>yes: each weight</td><td>yes: weights as log-odds</td><td>by example: "these neighbours"</td></tr>
+</table>
+<div class="key"><p><strong>The pattern of the whole course:</strong> choose a model family, define a loss, minimise it on training data, check on held-out data. Every method from here on is a variation on these four steps.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Show that for one feature, the least-squares slope equals cov(x, y) / var(x). Check it numerically on the BMI data.</li>
+<li>In <code>linear_regression.py</code>, try Ridge with α = 0.1, 10 and 1000 on all ten features. Plot test MSE against α.</li>
+<li>Compute the cross-entropy loss when the true class is 1 and the model predicts p = 0.9, 0.5 and 0.01. Why does the last one matter so much?</li>
+<li>In <code>logistic_knn.py</code>, add a feature x<sub>1</sub>·x<sub>2</sub> and x<sub>1</sub>² to logistic regression on the moons data (use <code>PolynomialFeatures</code>). How does its boundary change?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">지도학습 I: 회귀와 분류</h2>
+<p>이 장에서는 가장 널리 쓰이는 지도학습 방법 세 가지를 소개합니다. 숫자를 예측하는 선형 회귀, 범주를 예측하는 로지스틱 회귀, 둘 다 할 수 있는 k-최근접 이웃입니다. 각각은 서로 다른 아이디어 — 닫힌 형태의 해, 경사하강법으로 최소화하는 손실, 기억에 의한 학습 — 를 보여 주며, 함께 뒤에 나올 모든 모델이 쓰는 어휘를 다룹니다. 손실 함수, 매개변수, 결정 경계, 규제입니다.</p>
+
+<h2>1. 선형 회귀</h2>
+<p>특징의 가중합으로 숫자를 예측합니다.</p>
+<p><strong>ŷ = w<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> + … + w<sub>d</sub>x<sub>d</sub> = w · x</strong> (x<sub>0</sub> = 1)</p>
+<p>학습은 <strong>손실</strong>을 최소화하는 w를 고르는 것입니다. 표준 선택은 <strong>평균제곱오차</strong>(MSE) (1/n) Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²입니다. 큰 오차에 무거운 벌을 주고, 최솟값이 하나뿐입니다. 두 가지 방법으로 찾을 수 있습니다.</p>
+<ul>
+<li><strong>닫힌 형태</strong> — 기울기를 0으로 놓고 <em>정규 방정식</em> (XᵀX) w = Xᵀy를 풉니다. 특징이 수천 개 정도라면 정확하고 빠릅니다.</li>
+<li><strong>경사하강법</strong> — −∇MSE를 따라 내려갑니다 (5장). 데이터나 모델이 닫힌 형태로 풀기에 너무 클 때 쓰며, 모든 신경망이 이렇게 학습합니다.</li>
+</ul>
+<p><a href="#ex-linear_regression">linear_regression.py</a>는 체질량지수로 질병 진행을 예측하는 직선을 두 방법과 scikit-learn으로 맞춥니다. 셋 모두 y = −117.77 + 10.233 · BMI를 냅니다.</p>
+<h3>얼마나 좋은가?</h3>
+<p>항상 <strong>기준선</strong>과 비교하세요. <strong>R²</strong> = 1 − MSE<sub>모델</sub> / MSE<sub>평균 예측</sub>은 모델이 분산의 몇 퍼센트를 설명하는지 말해 줍니다. 0이면 평균을 예측하는 것과 다를 바 없고, 1이면 완벽합니다. BMI 하나로는 테스트 세트에서 약 16%, 특징 열 개로는 약 36%를 설명합니다. 실제 결과에는 잡음이 많아서, 정직하게 잰 R² 0.36도 쓸모가 있을 수 있습니다.</p>
+<h3>비선형 관계</h3>
+<p>"선형"은 입력이 아니라 <em>매개변수</em>에 대해 선형이라는 뜻입니다. x², x³, log x, x<sub>1</sub>x<sub>2</sub> 같은 특징을 추가하면 선형 모델도 곡선을 맞출 수 있습니다. 12장의 다항식은 x의 거듭제곱에 대한 선형 회귀입니다.</p>
+
+<h2>2. 규제</h2>
+<p>특징이 많으면 최소제곱법은 크고 불안정한 가중치로 잡음까지 맞출 수 있습니다. <strong>규제</strong>는 가중치 크기에 벌점을 더합니다.</p>
+<ul>
+<li><strong>Ridge (L2)</strong>: MSE + λ Σ w<sub>j</sub>²를 최소화합니다. 모든 가중치를 0 쪽으로 줄입니다.</li>
+<li><strong>Lasso (L1)</strong>: MSE + λ Σ |w<sub>j</sub>|를 최소화합니다. 일부 가중치를 정확히 0으로 만듭니다 — 자동 특징 선택.</li>
+</ul>
+<p>λ는 검증 데이터로 고르는 하이퍼파라미터입니다. 규제는 편향을 조금 늘리는 대신 분산을 크게 줄이는 방법이며, 신경망에서는 가중치 감쇠(20장)로 다시 나옵니다.</p>
+
+<h2>3. 로지스틱 회귀</h2>
+<p>분류에서는 확률을 원합니다. 선형 점수를 어떤 수든 (0, 1) 사이로 눌러 주는 <strong>시그모이드</strong> σ(z) = 1 / (1 + e<sup>−z</sup>)에 통과시킵니다.</p>
+<p><strong>P(y = 1 | x) = σ(w · x)</strong></p>
+<p>손실은 <strong>교차 엔트로피</strong>(로그 손실) −[y log p + (1 − y) log(1 − p)]입니다. 모델이 정답 클래스에 높은 확률을 주면 작고, 자신 있게 틀리면 매우 커집니다. 이를 최소화하는 것은 최대가능도입니다 (5장). 닫힌 형태가 없으므로 기울기 기반 최적화로 풉니다.</p>
+<p>P = 0.5인 곳, 즉 <strong>결정 경계</strong>는 w · x = 0인 점들의 집합입니다. 2차원에서는 직선, 그 이상에서는 평평한 평면입니다. 클래스가 둘보다 많으면 <em>소프트맥스</em> 함수가 시그모이드를 일반화합니다. 대부분의 신경망 마지막 층에서 다시 만납니다.</p>
+
+<h2>4. k-최근접 이웃</h2>
+<p>k-NN은 학습을 전혀 하지 않습니다. 새 점을 분류할 때 가장 가까운 학습 점 k개를 찾아 투표하게 합니다 (회귀라면 값의 평균). <strong>비모수</strong> 방법이라서 학습 데이터 자체가 "모델"입니다.</p>
+<ul>
+<li><strong>k가 유연성을 정한다.</strong> k = 1은 모든 학습 점을 따라가 과적합하고, 아주 큰 k는 모든 것을 뭉개 버립니다. <a href="#ex-logistic_knn">logistic_knn.py</a>에서 k = 1은 학습 정확도 100%에 이르지만 테스트에서는 k = 15보다 낫지 않고, k = 100은 과소적합합니다.</li>
+<li><strong>거리에는 스케일링이 필요하다.</strong> 유방암 데이터에서 특징을 표준화하기만 해도 k-NN의 정확도가 91.6%에서 95.1%로 오릅니다.</li>
+<li><strong>차원의 저주.</strong> 차원이 수백 개면 모든 점이 대략 비슷하게 떨어져 있어서 "가장 가까움"이 의미를 잃습니다.</li>
+<li>데이터가 크면 예측이 느립니다 (모든 점까지의 거리). 그래서 벡터 데이터베이스는 특별한 인덱스를 만듭니다 (32장).</li>
+</ul>
+
+<h2>5. 세 방법 비교</h2>
+<table>
+<tr><th></th><th>선형 회귀</th><th>로지스틱 회귀</th><th>k-NN</th></tr>
+<tr><td>과제</td><td>회귀</td><td>분류</td><td>둘 다</td></tr>
+<tr><td>경계 / 모양</td><td>평평함</td><td>직선 경계</td><td>어떤 모양이든</td></tr>
+<tr><td>학습</td><td>닫힌 형태 또는 경사하강법</td><td>기울기 기반</td><td>없음 (데이터 저장)</td></tr>
+<tr><td>예측 비용</td><td>아주 작음</td><td>아주 작음</td><td>데이터와 함께 커짐</td></tr>
+<tr><td>해석 가능성</td><td>예: 가중치 하나하나</td><td>예: 로그 오즈로서의 가중치</td><td>예시로: "이 이웃들"</td></tr>
+</table>
+<div class="key"><p><strong>과목 전체의 패턴:</strong> 모델 계열을 고르고, 손실을 정의하고, 학습 데이터에서 최소화하고, 떼어 둔 데이터로 확인한다. 여기서부터 나오는 모든 방법은 이 네 단계의 변형입니다.</p></div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>특징이 하나일 때 최소제곱 기울기가 cov(x, y) / var(x)와 같음을 보이고, BMI 데이터에서 수치로 확인하세요.</li>
+<li><code>linear_regression.py</code>에서 특징 열 개로 Ridge를 α = 0.1, 10, 1000으로 시도하세요. α에 따른 테스트 MSE를 그려 보세요.</li>
+<li>정답 클래스가 1이고 모델이 p = 0.9, 0.5, 0.01을 예측할 때 교차 엔트로피 손실을 계산하세요. 마지막 경우가 왜 그렇게 중요한가요?</li>
+<li><code>logistic_knn.py</code>에서 moons 데이터의 로지스틱 회귀에 특징 x<sub>1</sub>·x<sub>2</sub>와 x<sub>1</sub>²를 추가하세요 (<code>PolynomialFeatures</code> 사용). 경계가 어떻게 바뀌나요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-linear_regression">
+        <div class="example-head">
+          <h3><span lang="en">Linear regression three ways</span><span lang="ko">세 가지 방법의 선형 회귀</span><code>linear_regression.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/supervised-1/examples/linear_regression.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">The same line from the normal equations, gradient descent and scikit-learn, then R² with one feature, ten features and ridge.</span><span lang="ko">정규 방정식, 경사하강법, scikit-learn으로 같은 직선을 얻고, 특징 하나, 열 개, Ridge의 R²를 비교한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · linear_regression.py</summary>
+          <pre class="code"><code><span class="ln"># Linear regression three ways</span>
+<span class="ln"># Predict disease progression one year later from body-mass index (the</span>
+<span class="ln"># scikit-learn diabetes dataset, 442 patients). Fit the same line with the</span>
+<span class="ln"># closed-form least-squares solution, with gradient descent, and with</span>
+<span class="ln"># scikit-learn -- they must agree.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.datasets import load_diabetes</span>
+<span class="ln">from sklearn.linear_model import LinearRegression, Ridge</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln"></span>
+<span class="ln">data = load_diabetes(scaled=False)</span>
+<span class="ln">bmi = data.data[:, data.feature_names.index(&quot;bmi&quot;)]</span>
+<span class="ln">y = data.target</span>
+<span class="ln">print(f&quot;{len(y)} patients, BMI {bmi.min():.1f}-{bmi.max():.1f}, target {y.min():.0f}-{y.max():.0f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 1. Closed form: add a column of ones for the intercept, then solve the</span>
+<span class="ln">#    normal equations (X^T X) w = X^T y.</span>
+<span class="ln">X = np.column_stack([np.ones_like(bmi), bmi])</span>
+<span class="ln">w_closed = np.linalg.solve(X.T @ X, X.T @ y)</span>
+<span class="ln"></span>
+<span class="ln"># 2. Gradient descent on the mean squared error. Standardise the feature</span>
+<span class="ln">#    first, or the steps would have to be tiny.</span>
+<span class="ln">mu, sd = bmi.mean(), bmi.std()</span>
+<span class="ln">Xs = np.column_stack([np.ones_like(bmi), (bmi - mu) / sd])</span>
+<span class="ln">w = np.zeros(2)</span>
+<span class="ln">for step in range(500):</span>
+<span class="ln">    grad = 2 / len(y) * Xs.T @ (Xs @ w - y)</span>
+<span class="ln">    w -= 0.1 * grad</span>
+<span class="ln">w_gd = np.array([w[0] - w[1] * mu / sd, w[1] / sd])     # back to BMI units</span>
+<span class="ln"></span>
+<span class="ln"># 3. scikit-learn</span>
+<span class="ln">lr = LinearRegression().fit(bmi.reshape(-1, 1), y)</span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;closed form:      y = {w_closed[0]:8.2f} + {w_closed[1]:.3f} * BMI&quot;)</span>
+<span class="ln">print(f&quot;gradient descent: y = {w_gd[0]:8.2f} + {w_gd[1]:.3f} * BMI&quot;)</span>
+<span class="ln">print(f&quot;scikit-learn:     y = {lr.intercept_:8.2f} + {lr.coef_[0]:.3f} * BMI&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># How good is it? Use all 10 features and compare with a constant baseline.</span>
+<span class="ln">X_train, X_test, y_train, y_test = train_test_split(data.data, y, random_state=0)</span>
+<span class="ln">baseline_mse = np.mean((y_test - y_train.mean()) ** 2)</span>
+<span class="ln">for name, model in [(&quot;BMI only&quot;, None), (&quot;all 10 features&quot;, LinearRegression()),</span>
+<span class="ln">                    (&quot;all 10 + ridge&quot;, Ridge(alpha=1.0))]:</span>
+<span class="ln">    if model is None:</span>
+<span class="ln">        model = LinearRegression().fit(X_train[:, [2]], y_train)</span>
+<span class="ln">        pred = model.predict(X_test[:, [2]])</span>
+<span class="ln">    else:</span>
+<span class="ln">        pred = model.fit(X_train, y_train).predict(X_test)</span>
+<span class="ln">    mse = np.mean((y_test - pred) ** 2)</span>
+<span class="ln">    r2 = 1 - mse / baseline_mse</span>
+<span class="ln">    print(f&quot;{name:16} test MSE {mse:7.0f}   R^2 vs. predicting the mean: {r2:.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">fig, ax = plt.subplots(figsize=(6, 3.6))</span>
+<span class="ln">ax.scatter(bmi, y, s=10, alpha=0.5, color=&quot;#4f46c8&quot;, label=&quot;patients&quot;)</span>
+<span class="ln">grid = np.linspace(bmi.min(), bmi.max(), 2)</span>
+<span class="ln">ax.plot(grid, w_closed[0] + w_closed[1] * grid, color=&quot;#d9480f&quot;, linewidth=2, label=&quot;least-squares line&quot;)</span>
+<span class="ln">ax.set_xlabel(&quot;body-mass index (kg/m²)&quot;)</span>
+<span class="ln">ax.set_ylabel(&quot;disease progression after 1 year&quot;)</span>
+<span class="ln">ax.legend()</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;linreg.png&quot;, dpi=110)</span>
+<span class="ln">print(&quot;saved linreg.png&quot;)</span>
+<span class="ln"># notebook-only: plt.show()</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">442 patients, BMI 18.0-42.2, target 25-346
+closed form:      y =  -117.77 + 10.233 * BMI
+gradient descent: y =  -117.77 + 10.233 * BMI
+scikit-learn:     y =  -117.77 + 10.233 * BMI
+BMI only         test MSE    4181   R^2 vs. predicting the mean: 0.16
+all 10 features  test MSE    3180   R^2 vs. predicting the mean: 0.36
+all 10 + ridge   test MSE    3188   R^2 vs. predicting the mean: 0.36
+saved linreg.png</pre>
+        </details><figure><img src="../content/supervised-1/examples/linreg.png" alt="Linear regression three ways" loading="lazy"></figure>
+      </article>
+      <article class="example" id="ex-logistic_knn">
+        <div class="example-head">
+          <h3><span lang="en">Logistic regression vs. k-nearest neighbours</span><span lang="ko">로지스틱 회귀 대 k-최근접 이웃</span><code>logistic_knn.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/supervised-1/examples/logistic_knn.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Decision boundaries on curved toy data for k = 1, 15 and 100, then breast-cancer diagnosis with and without feature scaling.</span><span lang="ko">곡선 모양 장난감 데이터에서 k = 1, 15, 100의 결정 경계를 그리고, 특징 스케일링 유무에 따른 유방암 진단 정확도를 비교한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · logistic_knn.py</summary>
+          <pre class="code"><code><span class="ln"># Classification: logistic regression vs. k-nearest neighbours</span>
+<span class="ln"># Logistic regression draws one straight boundary and outputs a probability.</span>
+<span class="ln"># k-NN draws no boundary at all: it lets the k closest training points vote.</span>
+<span class="ln"># First on a curved 2-D toy problem we can draw, then on real medical data.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.datasets import load_breast_cancer, make_moons</span>
+<span class="ln">from sklearn.linear_model import LogisticRegression</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln">from sklearn.neighbors import KNeighborsClassifier</span>
+<span class="ln">from sklearn.pipeline import make_pipeline</span>
+<span class="ln">from sklearn.preprocessing import StandardScaler</span>
+<span class="ln"></span>
+<span class="ln">X, y = make_moons(n_samples=300, noise=0.35, random_state=0)</span>
+<span class="ln">X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)</span>
+<span class="ln"></span>
+<span class="ln">models = {</span>
+<span class="ln">    &quot;logistic regression&quot;: LogisticRegression(),</span>
+<span class="ln">    &quot;k-NN, k=1&quot;: KNeighborsClassifier(1),</span>
+<span class="ln">    &quot;k-NN, k=15&quot;: KNeighborsClassifier(15),</span>
+<span class="ln">    &quot;k-NN, k=100&quot;: KNeighborsClassifier(100),</span>
+<span class="ln">}</span>
+<span class="ln">for name, model in models.items():</span>
+<span class="ln">    model.fit(X_train, y_train)</span>
+<span class="ln">    print(f&quot;{name:20} train {model.score(X_train, y_train):.2f}   test {model.score(X_test, y_test):.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">xx, yy = np.meshgrid(np.linspace(-2, 3, 300), np.linspace(-1.5, 2, 300))</span>
+<span class="ln">grid = np.column_stack([xx.ravel(), yy.ravel()])</span>
+<span class="ln">fig, axes = plt.subplots(1, 4, figsize=(12, 3), sharey=True)</span>
+<span class="ln">for ax, (name, model) in zip(axes, models.items()):</span>
+<span class="ln">    zz = model.predict_proba(grid)[:, 1].reshape(xx.shape)</span>
+<span class="ln">    ax.contourf(xx, yy, zz, levels=20, cmap=&quot;RdBu&quot;, alpha=0.7)</span>
+<span class="ln">    ax.contour(xx, yy, zz, levels=[0.5], colors=&quot;black&quot;, linewidths=1)</span>
+<span class="ln">    ax.scatter(X_train[:, 0], X_train[:, 1], c=y_train, cmap=&quot;RdBu&quot;, edgecolor=&quot;k&quot;, s=12)</span>
+<span class="ln">    ax.set_title(name)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;boundaries.png&quot;, dpi=100)</span>
+<span class="ln">print(&quot;saved boundaries.png&quot;)</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Real data: 569 breast-tissue samples, 30 measured features, benign or malignant.</span>
+<span class="ln">data = load_breast_cancer()</span>
+<span class="ln">X_train, X_test, y_train, y_test = train_test_split(</span>
+<span class="ln">    data.data, data.target, random_state=0, stratify=data.target)</span>
+<span class="ln">for name, clf in [(&quot;logistic regression, scaled&quot;, make_pipeline(StandardScaler(), LogisticRegression())),</span>
+<span class="ln">                  (&quot;k-NN, k=5, raw features&quot;, KNeighborsClassifier(5)),</span>
+<span class="ln">                  (&quot;k-NN, k=5, scaled&quot;, make_pipeline(StandardScaler(), KNeighborsClassifier(5)))]:</span>
+<span class="ln">    clf.fit(X_train, y_train)</span>
+<span class="ln">    print(f&quot;{name:28} test accuracy {clf.score(X_test, y_test):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># k=1 memorises the training set (train accuracy 1.00) and overfits; k=100</span>
+<span class="ln"># smooths everything into one blob. Notice also that k-NN improves when the</span>
+<span class="ln"># features are scaled: &quot;nearest&quot; means nothing when one feature is measured</span>
+<span class="ln"># in thousands and another in fractions.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">logistic regression  train 0.82   test 0.81
+k-NN, k=1            train 1.00   test 0.87
+k-NN, k=15           train 0.92   test 0.88
+k-NN, k=100          train 0.84   test 0.80
+saved boundaries.png
+logistic regression, scaled  test accuracy 0.958
+k-NN, k=5, raw features      test accuracy 0.916
+k-NN, k=5, scaled            test accuracy 0.951</pre>
+        </details><figure><img src="../content/supervised-1/examples/boundaries.png" alt="Logistic regression vs. k-nearest neighbours" loading="lazy"></figure>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/13-supervised-1.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/13-supervised-1.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-linear_regression"><span lang="en">Linear regression three ways</span><span lang="ko">세 가지 방법의 선형 회귀</span></a></li><li><a href="#ex-logistic_knn"><span lang="en">Logistic regression vs. k-nearest neighbours</span><span lang="ko">로지스틱 회귀 대 k-최근접 이웃</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Linear regression and least squares</span><span lang="ko">선형 회귀와 최소제곱</span></li><li><span lang="en">Logistic regression</span><span lang="ko">로지스틱 회귀</span></li><li><span lang="en">k-nearest neighbours</span><span lang="ko">k-최근접 이웃</span></li><li><span lang="en">Loss functions and regularisation</span><span lang="ko">손실 함수와 규제</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../ml-intro/" title="Machine Learning and Data">← <span lang="en">Ch. 12</span><span lang="ko">12장</span></a><a href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs"><span lang="en">Ch. 14</span><span lang="ko">14장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

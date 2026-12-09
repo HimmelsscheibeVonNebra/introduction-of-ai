@@ -1,0 +1,60 @@
+<h2 class="notes-title">Trustworthy Evaluation</h2>
+<p>"Model X scores 72% on the benchmark, two points ahead of Model Y." Sentences like this decide which model gets deployed, published or bought. Chapter 16 introduced evaluation metrics and held-out test sets; this chapter asks when a reported score can actually be trusted. Three things go wrong again and again with modern models: the test items leaked into the training data, the difference between two models is smaller than the noise, and the "grader" is itself a model with biases of its own. Each has a practical check. This chapter follows the treatment of trustworthy evaluation in <em>LLM Textbooks</em>, volume 2.</p>
+
+<h2>1. What does a score measure?</h2>
+<p>A benchmark score is an average over a particular, finite set of items, written in a particular format and graded by a particular rule. It is evidence about the ability you care about only to the extent that:</p>
+<table>
+<tr><th>Assumption</th><th>How it fails</th></tr>
+<tr><td>the items are new to the model</td><td>contamination: items or their answers were in the training data (section 2)</td></tr>
+<tr><td>the set is large enough</td><td>sampling noise: a different set of items would give a different score (section 3)</td></tr>
+<tr><td>the grading is correct</td><td>a brittle answer-matching rule, or a biased judge model (section 4)</td></tr>
+<tr><td>the items represent the real task</td><td>the benchmark is narrower, easier or differently formatted than real use</td></tr>
+<tr><td>the setup is the same for every model</td><td>different prompts, few-shot examples or sampling settings (Chapter 31)</td></tr>
+</table>
+<p>When a measure becomes a target, it stops being a good measure (Goodhart's law). Once a benchmark is popular, models are tuned — deliberately or not — toward it, and its score drifts away from the ability it was built to measure. Report <em>how</em> you evaluated (prompt, settings, number of items, grader) along with the number, so others can reproduce it.</p>
+
+<h2>2. Contamination</h2>
+<p>Large models are pretrained on huge web crawls (Chapter 28), and benchmark questions are published on the web. If a test item, or its answer, appears in the training data, the model may simply <em>recall</em> it, and the score measures memory rather than ability. Contamination is hard to rule out because training data is often enormous and not fully documented.</p>
+<p>A common detection method is <strong>n-gram overlap</strong>: break every test item into sequences of n consecutive words, and check what fraction of them also appear anywhere in the training data. In <a href="#ex-contamination_ci">contamination_ci.py</a>, a 400-item benchmark of word problems has had a quarter of its items (100) copied from a training set of 3,000. Flagging items whose 8-gram overlap is at least 0.8 caught all 100 leaked items, plus 2 false alarms. But note the average overlap of <em>fresh</em> items: 0.53 — leaked items averaged 1.00. The fresh items were generated from the same templates as the training data, so they share many phrases naturally. Overlap is a matter of degree, and the threshold decides how many false alarms you accept.</p>
+<p>The simulated Model A recalls the answer to a leaked item 95% of the time; otherwise it is weaker than Model B. The result:</p>
+<table>
+<tr><th></th><th>All 400 items</th><th>Clean items only</th></tr>
+<tr><td>Model A</td><td>0.715</td><td>0.628</td></tr>
+<tr><td>Model B</td><td>0.662</td><td>0.681</td></tr>
+</table>
+<p>On the full benchmark A wins by five points; on the clean items B is ahead. Remedies: decontaminate test sets against the training data when you can see it; report scores on clean and flagged items separately; create fresh test items after the model's training cut-off; keep held-out test sets private; and check for suspicious signs, such as a model completing a test question word for word from its first few words.</p>
+
+<h2>3. Confidence intervals and paired comparisons</h2>
+<p>Even with no contamination, a score computed on a few hundred items is noisy: a different sample of items of the same kind would give a somewhat different number. The <strong>bootstrap</strong> estimates this without any formula: resample the items <em>with replacement</em> many times, recompute the score each time, and take the middle 95% of the results as a confidence interval.</p>
+<p>On the clean items, the script gives Model A 0.628 with 95% CI [0.574, 0.681] and Model B 0.681 with [0.628, 0.735]. The intervals overlap. To compare two models properly, use a <strong>paired bootstrap</strong>: resample <em>items</em>, and on each resample compute B's score minus A's score on the <em>same</em> items. Pairing removes the variation that comes from some items being easier than others for both models. The result: B − A = +0.054, 95% CI [−0.020, +0.128], with B ahead in 92% of resamples.</p>
+<div class="key"><p><strong>A score without an interval is incomplete, and a ranking without a paired test is a guess.</strong> Here the interval for the difference includes zero, so the honest conclusion is "no reliable difference on this benchmark" — not "B is better", and certainly not "A is better", which is what the contaminated full benchmark suggested. More items narrow the interval; with a few hundred items, differences of a few points are usually within the noise.</p></div>
+<p>The same thinking applies whenever randomness is involved: report the spread across several training seeds or sampling runs, not the best one, and correct for multiple comparisons when testing many models or many benchmarks at once.</p>
+
+<h2>4. LLM-as-judge</h2>
+<p>Open-ended answers — summaries, explanations, chat replies — have no single correct string to match. A common solution is to ask a strong language model to act as a <strong>judge</strong>: show it the question and two answers, and ask which is better. It is fast and cheap, but judges have well-documented biases:</p>
+<table>
+<tr><th>Bias</th><th>What the judge does</th></tr>
+<tr><td>Position bias</td><td>prefers whichever answer is shown first (or second)</td></tr>
+<tr><td>Verbosity bias</td><td>prefers longer answers, regardless of quality</td></tr>
+<tr><td>Self-preference</td><td>prefers answers written by its own model family</td></tr>
+</table>
+<p><a href="#ex-llm_judge">llm_judge.py</a> uses a <em>simulated</em> judge with these three biases built in, on 1,000 answer pairs whose true quality is known — a real judge's biases are unknown and must be measured. Judged once, with answer 0 always first, the judge agreed with the truth on 0.794 of pairs (Cohen's kappa 0.587, agreement corrected for chance). It chose the first answer 65% of the time, although the first answer was truly better in only 51% of pairs.</p>
+<p>The simplest test for position bias is to <strong>swap the order</strong> and judge again. A consistent judge gives the same verdict; this one changed its verdict on 30% of pairs. Two mitigations:</p>
+<table>
+<tr><th>Method</th><th>Pairs used</th><th>Agreement with truth</th></tr>
+<tr><td>one order only</td><td>100%</td><td>0.794 (kappa 0.587)</td></tr>
+<tr><td>average both orders</td><td>100%</td><td>0.850 (kappa 0.700)</td></tr>
+<tr><td>keep only order-consistent verdicts</td><td>70%</td><td>0.915</td></tr>
+</table>
+<p>Swapping removes position bias but not the others. Among the pairs the averaged judge still got wrong, it had chosen the longer answer 89% of the time (50% would mean no length bias). Among the 441 pairs with exactly one answer from its own family, it picked its own family's answer 65% of the time, though that answer was truly better in only 52%. Remedies: use a judge from a different model family, control for length or instruct the judge to ignore it, give the judge a rubric or reference answers, and above all <strong>validate the judge against human labels</strong> on a sample — measuring agreement and kappa exactly as the script does — before trusting it on the rest. Human raters need the same care: clear guidelines, several raters per item, and inter-rater agreement reported.</p>
+<p>Evaluation does not end here. Chapter 39 asks <em>why</em> a model gives an answer, and Chapter 40 asks how to evaluate whether it is safe — both rely on the habits of this chapter.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>contamination_ci.py</code>, change the overlap threshold to 0.5 and to 0.95. How many items are flagged, and how many false alarms are there? Which threshold would you use, and why?</li>
+<li>Increase the number of fresh benchmark items to 3,000 and rerun. What happens to the confidence interval for B − A? Is the difference now reliable?</li>
+<li>In <code>llm_judge.py</code>, set <code>position_bias=0</code>. How do the flip rate and single-order agreement change? Then set <code>self_pref=0</code> and <code>verbosity=0</code> as well: what agreement does noise alone allow?</li>
+<li>Your team wants to compare two chatbots using an LLM judge on 200 prompts. Write an evaluation plan that addresses contamination, confidence intervals and judge bias, and says how you would validate the judge.</li>
+</ol>
+</div>

@@ -1,0 +1,45 @@
+{
+  "objectives": {
+    "en": [
+      "Compare greedy decoding, temperature, top-k and top-p sampling and choose one for a task.",
+      "Explain prefill and decode, and how they set time to first token and inter-token latency.",
+      "Describe what the KV cache saves, compute its memory cost and name ways to reduce it.",
+      "Quantise weights to 8 or 4 bits, explain per-channel scales, and reason about latency, throughput, batching and goodput."
+    ],
+    "ko": [
+      "탐욕 디코딩, 온도, top-k, top-p 표본추출을 비교하고, 과제에 맞게 고른다.",
+      "Prefill과 decode를 설명하고, 이들이 첫 토큰까지의 시간과 토큰 사이 지연시간을 정하는 방식을 설명한다.",
+      "KV 캐시가 절약하는 것을 설명하고, 메모리 비용을 계산하며, 줄이는 방법을 말한다.",
+      "가중치를 8비트나 4비트로 양자화하고 채널 단위 스케일을 설명하며, 지연시간, 처리량, 배칭, 굿풋을 따진다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "sampling",
+      "file": "sampling.py",
+      "title": { "en": "Greedy, temperature, top-k and top-p", "ko": "탐욕, 온도, top-k, top-p" },
+      "summary": {
+        "en": "One next-token distribution under three temperatures, then 20 texts per decoding rule: greedy loops, high temperature drifts, top-k/top-p balance.",
+        "ko": "다음 토큰 분포 하나를 세 가지 온도로 보고, 디코딩 규칙마다 텍스트 20개를 만든다. 탐욕은 반복하고, 높은 온도는 흐트러지며, top-k/top-p는 균형을 잡는다."
+      }
+    },
+    {
+      "name": "kv_cache",
+      "file": "kv_cache.py",
+      "title": { "en": "The KV cache, prefill and decode", "ko": "KV 캐시, prefill과 decode" },
+      "summary": {
+        "en": "A small decoder generates the same tokens with and without a KV cache; timings for prefill vs. decode, and cache memory for long contexts.",
+        "ko": "작은 디코더가 KV 캐시가 있을 때와 없을 때 같은 토큰을 생성한다. prefill과 decode의 시간, 긴 문맥에서의 캐시 메모리를 잰다."
+      }
+    },
+    {
+      "name": "quantization",
+      "file": "quantization.py",
+      "title": { "en": "Quantisation to 8, 4 and fewer bits", "ko": "8비트, 4비트, 그 이하로의 양자화" },
+      "summary": {
+        "en": "Per-tensor vs. per-channel scales on weights with outliers, a classifier's accuracy from int8 down to int2, and memory for a 7B model.",
+        "ko": "이상치가 있는 가중치에서 행렬 단위와 채널 단위 스케일을 비교하고, int8에서 int2까지 분류기 정확도와 7B 모델의 메모리를 본다."
+      }
+    }
+  ]
+}

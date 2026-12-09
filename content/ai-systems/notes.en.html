@@ -1,0 +1,66 @@
+<h2 class="notes-title">AI Systems: Hardware, Scale and Cost</h2>
+<p>Every model in this course is, in the end, a long list of multiplications and additions running on real hardware. Whether a model can be trained at all, how long it takes, how many machines it needs and what it costs are questions about <em>systems</em>, not about learning theory. This chapter gives you the few mental models that answer most of those questions: the roofline, the main ways to split work across devices, and back-of-the-envelope estimates for memory, compute, energy and cost. Chapter 30 covered serving; here we look underneath it.</p>
+
+<h2>1. Why GPUs? Parallelism and bandwidth</h2>
+<p>A CPU has a few powerful cores built for branching, general-purpose code. A GPU has thousands of simpler arithmetic units that run the same instruction on many numbers at once, which is exactly what a matrix multiplication needs. Modern accelerators (GPUs, TPUs and the matrix units in recent CPUs) also have special hardware for low-precision matrix maths — 16-bit and 8-bit formats — which is much faster than 32-bit or 64-bit arithmetic.</p>
+<p>But arithmetic is only half the story. Numbers have to be <em>moved</em> from memory to the arithmetic units, and memory bandwidth grows far more slowly than arithmetic speed. The <strong>roofline model</strong> combines both. For each operation compute its <strong>arithmetic intensity</strong>:</p>
+<pre><code>intensity = FLOPs performed / bytes moved from memory
+attainable FLOP/s = min(peak FLOP/s, intensity × memory bandwidth)</code></pre>
+<table>
+<tr><th>Operation</th><th>FLOPs</th><th>Bytes (float32)</th><th>Intensity</th></tr>
+<tr><td>vector add, <code>c = a + b</code>, length n</td><td>n</td><td>12n (read two, write one)</td><td>0.083 — fixed</td></tr>
+<tr><td>matrix multiply, n×n</td><td>2n³</td><td>12n² (three matrices)</td><td>n/6 — grows with n</td></tr>
+</table>
+<p>Low intensity means the arithmetic units sit idle waiting for data: the operation is <strong>memory-bound</strong>. High intensity means it is <strong>compute-bound</strong>. <a href="#ex-roofline">roofline.py</a> measures both on whatever machine runs it. On the shared CPU used to write these notes (results vary from run to run), vector addition of 10 million numbers reached only a few GFLOP/s, while large matrix multiplications reached roughly 100–300 GFLOP/s — about fifty times more, on the same chip. Small vectors that fit in the cache ran faster than large ones, because cache bandwidth is higher than main-memory bandwidth.</p>
+<p>The same script compares number formats at n = 1024. float64 ran at roughly half the speed of float32, and bfloat16 ran several times faster than float32 — but only because this particular CPU has matrix units for bf16. On a CPU without them, bf16 can even be slower. Always measure on your own hardware.</p>
+<div class="key"><p><strong>Speed is limited by whichever runs out first: arithmetic or memory bandwidth.</strong> Large matrix multiplications are compute-bound and benefit from accelerators and low precision; element-wise operations, normalisation and token-by-token decoding are memory-bound, and are sped up by moving fewer bytes (fusing operations, smaller number formats, batching), not by more FLOP/s.</p></div>
+<p>This explains several things you met earlier. Training uses large batches partly to raise intensity. Generating one token at a time (Chapter 30) is memory-bound: every step reads all the weights to produce one token, which is why batching many users together and quantising weights both help so much.</p>
+
+<h2>2. Distributed training</h2>
+<p>When a model or its data no longer fits one device, the work is split. There are four basic ways, usually combined:</p>
+<table>
+<tr><th>Strategy</th><th>What is split</th><th>What must be communicated</th></tr>
+<tr><td><strong>Data parallel</strong></td><td>the batch: each device holds a full copy of the model and processes a slice</td><td>gradients, averaged across devices after every step (all-reduce)</td></tr>
+<tr><td><strong>Tensor parallel</strong></td><td>individual weight matrices, by rows or columns</td><td>partial results inside every layer — needs very fast links</td></tr>
+<tr><td><strong>Pipeline parallel</strong></td><td>the layers: device 1 runs layers 1–8, device 2 runs 9–16, …</td><td>activations between stages; micro-batches keep all stages busy</td></tr>
+<tr><td><strong>Sharded (ZeRO / FSDP)</strong></td><td>weights, gradients and optimiser state of a data-parallel run</td><td>shards are gathered just before use and released afterwards</td></tr>
+</table>
+<p>Data parallelism works because the gradient of an average loss is the average of the gradients. In <a href="#ex-data_parallel_memory">data_parallel_memory.py</a>, a batch of 256 is split across four simulated workers of 64 examples each. Averaging their four gradients gives the full-batch gradient up to a largest difference of about 2×10⁻⁸ — floating-point rounding. Each step, every worker must exchange 2,762 numbers (10.8 KiB): one per parameter. For a model with billions of parameters this exchange — an <strong>all-reduce</strong> — is gigabytes per step, which is why the network between accelerators matters as much as the accelerators themselves.</p>
+
+<h2>3. Memory: what has to fit</h2>
+<p>A quick rule for training with the Adam optimiser in mixed precision: about <strong>16 bytes per parameter</strong> before activations — 2 for bf16 weights, 2 for bf16 gradients, 4 for an fp32 master copy of the weights, and 8 for Adam's two fp32 moment estimates. Inference only needs the weights: 2 bytes per parameter in bf16, about half a byte with 4-bit quantisation.</p>
+<table>
+<tr><th>Model</th><th>Training (no activations)</th><th>Inference, bf16</th><th>Inference, int4</th></tr>
+<tr><td>125M</td><td>2.0 GB</td><td>0.2 GB</td><td>0.1 GB</td></tr>
+<tr><td>1.3B</td><td>20.8 GB</td><td>2.6 GB</td><td>0.7 GB</td></tr>
+<tr><td>7B</td><td>112 GB</td><td>14 GB</td><td>3.5 GB</td></tr>
+<tr><td>70B</td><td>1,120 GB</td><td>140 GB</td><td>35 GB</td></tr>
+</table>
+<p>Training even a 7B model in this way does not fit on a single accelerator, which is why sharding (section 2) is standard. Activations add more on top, depending on batch size and sequence length; <em>activation checkpointing</em> recomputes them during the backward pass instead of storing them, trading compute for memory.</p>
+<p>Serving has its own memory cost: the <strong>KV cache</strong> (Chapter 30) stores keys and values for every layer and every token in every running request:</p>
+<pre><code>KV cache bytes = 2 × layers × d_model × tokens × batch × bytes per number</code></pre>
+<p>For 32 layers, d_model 4,096, 4,096 tokens and a batch of 8 in bf16, the script gives 17.2 GB — more than the 14 GB of the 7B model's weights. Long contexts and many concurrent users are limited by the cache, not by the model.</p>
+
+<h2>4. Edge devices and on-device inference</h2>
+<p>Phones, laptops, cars and robots (Chapter 36) run models locally to avoid network delay, to keep data private, to work offline and to save server cost. The constraints are tight: a few gigabytes of memory shared with everything else, limited battery, and heat. The table in section 3 shows why <strong>quantisation</strong> (Chapter 30) matters most here: at 4 bits a 7B model's weights shrink from 14 GB to 3.5 GB. Other tools are <strong>pruning</strong> (removing weights or whole channels that contribute little), <strong>distillation</strong> (training a small model to imitate a large one), and choosing architectures designed for mobile chips. Many devices now include a neural processing unit (NPU) — a small matrix accelerator — and because decoding is memory-bound (section 1), fewer bytes per weight translate almost directly into more tokens per second.</p>
+
+<h2>5. Compute, energy and cost</h2>
+<p>A widely used estimate for training a transformer: about <strong>6 FLOPs per parameter per training token</strong> — 2 for the forward pass and 4 for the backward pass:</p>
+<pre><code>training FLOPs ≈ 6 × N (parameters) × D (tokens)</code></pre>
+<p>To turn FLOPs into time, divide by what the hardware actually achieves: peak speed times <em>utilisation</em>, which is often well under half once communication and memory-bound steps are counted. The script uses clearly labelled <strong>assumptions</strong>, not real prices: an accelerator with 400 TFLOP/s peak, 40% utilisation, 700 W, and $2 per accelerator-hour.</p>
+<table>
+<tr><th>Run</th><th>FLOPs</th><th>Accelerator-hours</th><th>Energy</th><th>Cost (under the assumptions)</th></tr>
+<tr><td>125M params, 2.5B tokens</td><td>1.9×10¹⁸</td><td>3</td><td>2 kWh</td><td>about $7</td></tr>
+<tr><td>7B params, 2T tokens</td><td>8.4×10²²</td><td>about 146,000</td><td>about 102,000 kWh</td><td>about $292,000</td></tr>
+</table>
+<p>The energy figure counts only the accelerators; cooling, CPUs, networking and storage add more, and failed or repeated runs and hyperparameter searches multiply the total. Real prices and power draws vary widely and change quickly. The point of the estimate is the scaling: cost grows with parameters × tokens, so doubling both multiplies it by four. And training is paid once, while inference is paid for every request — for a widely used model, serving can cost more over its lifetime than training did. Recording compute and energy alongside results (Chapter 18) is becoming part of responsible reporting.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Run <code>roofline.py</code> on your own computer or on a Colab GPU. Where does the line between memory-bound and compute-bound fall? How does bf16 compare with float32 there?</li>
+<li>In <code>data_parallel_memory.py</code>, split the batch across 8 workers instead of 4, with one worker getting fewer examples than the others. Does the simple average still equal the full-batch gradient? How do you fix it?</li>
+<li>A model has 13B parameters. Estimate the memory to train it with Adam in mixed precision, and to serve it in bf16 and in 4 bits. How many 80 GB accelerators does each need at minimum?</li>
+<li>Halve <code>ASSUMED_UTILISATION</code> and rerun. Then estimate the training cost of a 70B model on 15T tokens under the script's assumptions. Which assumption would you most want to check before believing the number?</li>
+</ol>
+</div>

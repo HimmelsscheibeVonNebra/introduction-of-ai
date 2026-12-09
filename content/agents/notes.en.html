@@ -1,0 +1,99 @@
+<h2 class="notes-title">Intelligent Agents</h2>
+<p>Chapter 1 chose the rational-agent view of AI. This chapter defines its terms — agent, environment, performance measure, rationality — and sorts agents into a handful of designs. You will meet every one of these designs again later in the course.</p>
+
+<h2>1. Agents and environments</h2>
+<p>An <strong>agent</strong> is anything that perceives its environment through <strong>sensors</strong> and acts on it through <strong>actuators</strong>. A robot vacuum senses dirt and bumps and acts with wheels and a brush. A spam filter perceives an email and acts by moving it. An LLM coding agent perceives files and command output and acts by editing files and running commands.</p>
+<figure>
+<svg viewBox="0 0 560 170" width="560" role="img" aria-label="An agent receives percepts from the environment through sensors and sends actions through actuators.">
+  <rect x="20" y="30" width="200" height="110" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="120" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Agent</text>
+  <text x="120" y="88" text-anchor="middle" font-size="13" fill="currentColor">agent program</text>
+  <text x="120" y="106" text-anchor="middle" font-size="13" fill="currentColor">(+ internal state)</text>
+  <rect x="340" y="30" width="200" height="110" rx="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="440" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Environment</text>
+  <path d="M340 60 H230" stroke="#4f46c8" stroke-width="2.5" marker-end="url(#a1)"/>
+  <text x="285" y="52" text-anchor="middle" font-size="13" fill="currentColor">percepts</text>
+  <path d="M220 115 H330" stroke="#d9480f" stroke-width="2.5" marker-end="url(#a2)"/>
+  <text x="275" y="135" text-anchor="middle" font-size="13" fill="currentColor">actions</text>
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4f46c8"/></marker>
+    <marker id="a2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d9480f"/></marker>
+  </defs>
+</svg>
+<figcaption>The agent–environment loop. Sensors turn the world into percepts; actuators turn decisions into actions.</figcaption>
+</figure>
+<p>The <strong>percept sequence</strong> is everything the agent has perceived so far. Mathematically, an agent's behaviour is an <strong>agent function</strong> that maps percept sequences to actions. In practice we write an <strong>agent program</strong> that implements that function on real hardware with limited memory and time.</p>
+
+<h2>2. Performance measures and rationality</h2>
+<p>To call an agent good, we need a <strong>performance measure</strong> — a score for the sequence of environment states the agent causes. Choose it carefully. If a vacuum is scored by "dirt sucked up", a clever agent could dump dirt and suck it up again. A better rule: <em>measure what you want in the environment, not how you think the agent should behave.</em></p>
+<div class="key">
+<p><strong>Rational agent.</strong> For every possible percept sequence, a rational agent chooses the action that is <em>expected</em> to maximise its performance measure, given the evidence in the percept sequence and whatever built-in knowledge it has.</p>
+</div>
+<p>Three consequences:</p>
+<ul>
+<li><strong>Rational is not omniscient.</strong> An agent that crosses the road after looking both ways and is hit by a falling plane door was still rational. Rationality maximises <em>expected</em> performance.</li>
+<li><strong>Rationality depends on the measure.</strong> The <a href="#ex-agent_comparison">agent comparison</a> shows the same reflex agent tied for first when moving is free and finishing <em>below a random agent</em> when each move costs energy.</li>
+<li><strong>Rational agents gather information and learn.</strong> Looking before crossing, or exploring an unknown map, is part of acting rationally.</li>
+</ul>
+
+<h2>3. Describing a task: PEAS</h2>
+<p>Before designing an agent, write down its <strong>P</strong>erformance measure, <strong>E</strong>nvironment, <strong>A</strong>ctuators and <strong>S</strong>ensors.</p>
+<table>
+<tr><th>Agent</th><th>Performance</th><th>Environment</th><th>Actuators</th><th>Sensors</th></tr>
+<tr><td>Robot vacuum</td><td>clean floor, low energy, no collisions</td><td>rooms, furniture, people, pets</td><td>wheels, brush, suction</td><td>bump, cliff and dirt sensors, camera</td></tr>
+<tr><td>Self-driving taxi</td><td>safe, legal, fast, comfortable, profitable</td><td>roads, traffic, pedestrians, weather</td><td>steering, throttle, brake, signals</td><td>cameras, LiDAR, radar, GPS, odometry</td></tr>
+<tr><td>Spam filter</td><td>few missed spam, very few lost real emails</td><td>a user's mailbox, senders</td><td>label, move to folder</td><td>email text, headers, sender history</td></tr>
+<tr><td>LLM coding agent</td><td>tests pass, request met, nothing unsafe done</td><td>a code repository, a shell, a user</td><td>edit files, run commands, ask the user</td><td>file contents, command output, user messages</td></tr>
+</table>
+
+<h2>4. Properties of environments</h2>
+<p>The right agent design depends on the environment. Seven questions classify it:</p>
+<table>
+<tr><th>Property</th><th>Easier</th><th>Harder</th><th>Example of the harder side</th></tr>
+<tr><td>Observability</td><td>fully observable</td><td>partially observable</td><td>poker: you cannot see others' cards</td></tr>
+<tr><td>Agents</td><td>single agent</td><td>multi-agent (cooperative or competitive)</td><td>driving among other drivers</td></tr>
+<tr><td>Outcomes</td><td>deterministic</td><td>stochastic</td><td>a robot's wheels slip</td></tr>
+<tr><td>Episodes</td><td>episodic (each decision independent)</td><td>sequential (decisions affect the future)</td><td>chess</td></tr>
+<tr><td>Change</td><td>static</td><td>dynamic (changes while you think)</td><td>traffic</td></tr>
+<tr><td>States and time</td><td>discrete</td><td>continuous</td><td>steering angle</td></tr>
+<tr><td>Rules</td><td>known</td><td>unknown (must be learned)</td><td>a new video game</td></tr>
+</table>
+<p>The real world is the hard case on every line. Much of AI is about which simplifications are safe to make.</p>
+
+<h2>5. Five agent designs</h2>
+<h3>Simple reflex agents</h3>
+<p>Act on the current percept only, with condition–action rules: <em>if dirty then suck</em>. Fast and simple, but they fail when the right action depends on something not visible right now. The <a href="#ex-vacuum_world">vacuum world trace</a> shows a reflex agent that keeps shuttling between two clean squares forever.</p>
+<h3>Model-based reflex agents</h3>
+<p>Keep an <strong>internal state</strong> — a model of the parts of the world they cannot currently see — and update it with each percept. The model-based vacuum remembers that the other square was clean and stops. Its weakness: the model can go stale (try dirt that regrows in the comparison example).</p>
+<h3>Goal-based agents</h3>
+<p>Know what state they want to reach and consider <em>future</em> consequences of actions: "if I turn left, where will I be?" This requires <strong>search</strong> and <strong>planning</strong> (Chapters 6–10).</p>
+<h3>Utility-based agents</h3>
+<p>Goals are yes/no; a <strong>utility function</strong> says <em>how good</em> a state is, so the agent can trade off speed against safety, or choose under uncertainty by maximising <em>expected</em> utility (Chapter 11, Chapter 35).</p>
+<h3>Learning agents</h3>
+<p>Any of the above can be made to improve with experience. A learning agent has four parts: a <strong>performance element</strong> (chooses actions), a <strong>critic</strong> (says how well it is doing against the performance standard), a <strong>learning element</strong> (changes the performance element) and a <strong>problem generator</strong> (suggests exploratory actions). Parts 3–6 of the course are about learning elements.</p>
+
+<pre><code>def model_based_agent(percept):
+    state = update_state(state, last_action, percept, model)
+    rule = match(state, rules)
+    action = rule.action
+    return action</code></pre>
+
+<h2>6. Where agents appear later</h2>
+<table>
+<tr><th>Design</th><th>Chapters</th></tr>
+<tr><td>Goal-based search and planning</td><td>6–10 (search, optimisation, logic, planning)</td></tr>
+<tr><td>Utility under uncertainty</td><td>11 (probability), 35 (reinforcement learning)</td></tr>
+<tr><td>Learning agents</td><td>12–29 (machine learning, deep learning, LLMs)</td></tr>
+<tr><td>LLM agents with tools</td><td>33–34</td></tr>
+<tr><td>Embodied agents</td><td>36 (robotics)</td></tr>
+</table>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Write a PEAS description for an exam-proctoring camera system and for a music recommendation app.</li>
+<li>Classify chess with a clock, a medical-diagnosis assistant and an online English tutor along the seven environment properties.</li>
+<li>In <code>agent_comparison.py</code>, set <code>regrow = 0.5</code> and <code>move_cost = 0.2</code>. Which agent wins? Explain using the idea of a stale internal model.</li>
+<li>Design a performance measure for a self-driving taxi that a "clever" agent could <em>not</em> game. What would an agent do if you scored it only by fares collected?</li>
+</ol>
+</div>

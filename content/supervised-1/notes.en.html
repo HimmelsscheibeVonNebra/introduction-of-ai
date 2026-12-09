@@ -1,0 +1,60 @@
+<h2 class="notes-title">Supervised Learning I: Regression and Classification</h2>
+<p>This chapter introduces three of the most widely used supervised methods: linear regression for numbers, logistic regression for categories, and k-nearest neighbours for either. Each shows a different idea — a closed-form solution, a loss minimised by gradient descent, and learning by memory — and together they cover the vocabulary every later model uses: loss functions, parameters, decision boundaries and regularisation.</p>
+
+<h2>1. Linear regression</h2>
+<p>Predict a number as a weighted sum of the features:</p>
+<p><strong>ŷ = w<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> + … + w<sub>d</sub>x<sub>d</sub> = w · x</strong> (with x<sub>0</sub> = 1)</p>
+<p>Learning means choosing w to minimise a <strong>loss</strong>. The standard choice is the <strong>mean squared error</strong> (MSE), (1/n) Σ (y<sub>i</sub> − ŷ<sub>i</sub>)², which punishes large errors heavily and has a unique minimum. It can be found two ways:</p>
+<ul>
+<li><strong>Closed form</strong> — set the gradient to zero and solve the <em>normal equations</em> (XᵀX) w = Xᵀy. Exact and fast for a few thousand features.</li>
+<li><strong>Gradient descent</strong> — follow −∇MSE downhill (Chapter 5). Works when the data or the model is too large for the closed form, and is how every neural network is trained.</li>
+</ul>
+<p><a href="#ex-linear_regression">linear_regression.py</a> fits disease progression against body-mass index both ways, and with scikit-learn: all three give y = −117.77 + 10.233 · BMI.</p>
+<h3>How good is it?</h3>
+<p>Always compare with a <strong>baseline</strong>. <strong>R²</strong> = 1 − MSE<sub>model</sub> / MSE<sub>predict the mean</sub> says what fraction of the variance the model explains: 0 means no better than predicting the average, 1 means perfect. BMI alone explains about 16% on the test set; all ten features about 36%. Real outcomes are noisy, and an honest R² of 0.36 can still be useful.</p>
+<h3>Non-linear relationships</h3>
+<p>"Linear" means linear in the <em>parameters</em>, not the inputs. Adding features x², x³, log x or x<sub>1</sub>x<sub>2</sub> lets a linear model fit curves — the polynomials of Chapter 12 are linear regression on powers of x.</p>
+
+<h2>2. Regularisation</h2>
+<p>With many features, least squares can fit noise with large, unstable weights. <strong>Regularisation</strong> adds a penalty on the size of the weights:</p>
+<ul>
+<li><strong>Ridge (L2)</strong>: minimise MSE + λ Σ w<sub>j</sub>². Shrinks all weights towards zero.</li>
+<li><strong>Lasso (L1)</strong>: minimise MSE + λ Σ |w<sub>j</sub>|. Drives some weights to exactly zero — automatic feature selection.</li>
+</ul>
+<p>λ is a hyperparameter chosen on validation data. Regularisation is how we trade a little bias for a lot less variance; the same idea reappears as weight decay in neural networks (Chapter 20).</p>
+
+<h2>3. Logistic regression</h2>
+<p>For classification we want a probability. Pass the linear score through the <strong>sigmoid</strong> σ(z) = 1 / (1 + e<sup>−z</sup>), which squeezes any number into (0, 1):</p>
+<p><strong>P(y = 1 | x) = σ(w · x)</strong></p>
+<p>The loss is <strong>cross-entropy</strong> (log loss): −[y log p + (1 − y) log(1 − p)]. It is small when the model gives high probability to the correct class and very large when it is confidently wrong. Minimising it is maximum likelihood (Chapter 5). There is no closed form, so it is solved by gradient-based optimisation.</p>
+<p>The <strong>decision boundary</strong> — where P = 0.5 — is the set of points with w · x = 0: a straight line in 2-D, a flat plane in more dimensions. With more than two classes, the <em>softmax</em> function generalises the sigmoid; you will meet it again as the last layer of most neural networks.</p>
+
+<h2>4. k-nearest neighbours</h2>
+<p>k-NN does no training at all. To classify a new point, find the k closest training points and let them vote (for regression, average their values). It is a <strong>non-parametric</strong> method: its "model" is the training data itself.</p>
+<ul>
+<li><strong>k controls flexibility.</strong> k = 1 follows every training point and overfits; a very large k smooths everything away. In <a href="#ex-logistic_knn">logistic_knn.py</a>, k = 1 reaches 100% training accuracy but does no better on test data than k = 15, and k = 100 underfits.</li>
+<li><strong>Distance needs scaling.</strong> On the breast-cancer data, k-NN improves from 91.6% to 95.1% just by standardising the features.</li>
+<li><strong>Curse of dimensionality.</strong> In hundreds of dimensions, all points are roughly equally far apart and "nearest" loses its meaning.</li>
+<li>Prediction is slow for big datasets (distance to every point), which is why vector databases build special indexes (Chapter 32).</li>
+</ul>
+
+<h2>5. Comparing the three</h2>
+<table>
+<tr><th></th><th>Linear regression</th><th>Logistic regression</th><th>k-NN</th></tr>
+<tr><td>Task</td><td>regression</td><td>classification</td><td>both</td></tr>
+<tr><td>Boundary / shape</td><td>flat</td><td>straight boundary</td><td>any shape</td></tr>
+<tr><td>Training</td><td>closed form or GD</td><td>gradient-based</td><td>none (store the data)</td></tr>
+<tr><td>Prediction cost</td><td>tiny</td><td>tiny</td><td>grows with the data</td></tr>
+<tr><td>Interpretable?</td><td>yes: each weight</td><td>yes: weights as log-odds</td><td>by example: "these neighbours"</td></tr>
+</table>
+<div class="key"><p><strong>The pattern of the whole course:</strong> choose a model family, define a loss, minimise it on training data, check on held-out data. Every method from here on is a variation on these four steps.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Show that for one feature, the least-squares slope equals cov(x, y) / var(x). Check it numerically on the BMI data.</li>
+<li>In <code>linear_regression.py</code>, try Ridge with α = 0.1, 10 and 1000 on all ten features. Plot test MSE against α.</li>
+<li>Compute the cross-entropy loss when the true class is 1 and the model predicts p = 0.9, 0.5 and 0.01. Why does the last one matter so much?</li>
+<li>In <code>logistic_knn.py</code>, add a feature x<sub>1</sub>·x<sub>2</sub> and x<sub>1</sub>² to logistic regression on the moons data (use <code>PolynomialFeatures</code>). How does its boundary change?</li>
+</ol>
+</div>

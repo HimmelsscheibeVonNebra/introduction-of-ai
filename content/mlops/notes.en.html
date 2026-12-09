@@ -1,0 +1,55 @@
+<h2 class="notes-title">Deploying and Operating ML Models (MLOps)</h2>
+<p>Training a model is often the smallest part of putting it to use. A model in a notebook helps nobody; a model in production must be reproducible, packaged, served reliably, watched for decay and retrained safely. <strong>MLOps</strong> — machine-learning operations — is the set of practices that does this. A well-known Google paper (Sculley et al., 2015) showed the ML code as a small box surrounded by much larger boxes: data collection, verification, feature extraction, serving infrastructure, monitoring. This chapter walks through that lifecycle.</p>
+
+<h2>1. The lifecycle</h2>
+<pre><code>data → features → train → evaluate → register → deploy → serve → monitor
+  ↑                                                                 │
+  └──────────────────────── retrain ←───────────────────────────────┘</code></pre>
+<p>It is a loop, not a line. The world changes, so a deployed model is never finished.</p>
+
+<h2>2. Experiment tracking and the model registry</h2>
+<p>Months later you will be asked: which model made this prediction, trained on which data, with which code and settings, and how good was it? Answer it by recording, for every training run:</p>
+<ul>
+<li>code version (the git commit), hyperparameters and random seeds;</li>
+<li>a fingerprint (hash) or version of the training data;</li>
+<li>library and environment versions;</li>
+<li>evaluation metrics and plots.</li>
+</ul>
+<p>Tools such as MLflow or Weights &amp; Biases do this automatically. A <strong>model registry</strong> stores the trained artefacts with versions and a stage (staging, production, archived). <a href="#ex-train_and_serve">train_and_serve.py</a> builds a minimal registry by hand: a folder per version holding the model file and a <em>model card</em> (meta.json) with the data hash, features, their training ranges, metrics and versions. Model cards are also a responsible-AI practice: they say what the model is for and where it should not be used.</p>
+
+<h2>3. Packaging and serving</h2>
+<p>Two common patterns:</p>
+<table>
+<tr><th>Pattern</th><th>How</th><th>Good for</th></tr>
+<tr><td>Batch</td><td>run the model on a schedule over a table; store predictions</td><td>nightly risk scores, weekly recommendations</td></tr>
+<tr><td>Online</td><td>a service answers requests in milliseconds, usually over HTTP</td><td>fraud checks at payment time, search ranking</td></tr>
+</table>
+<p>An online service loads the model once and then, for each request: validates the input (are all features present, with sensible types and ranges?), transforms it with <em>exactly</em> the same preprocessing as in training, predicts, and returns the result with the model version. In the example, the service rejects a request with missing features and flags a value outside the training range rather than silently answering. Packaging the whole pipeline — preprocessing and model together — prevents <strong>training–serving skew</strong>, one of the most common production bugs. Containers (Docker) fix the environment; LLM serving adds its own concerns (Chapter 30).</p>
+<p>Before switching everyone to a new model, roll it out gradually: <em>shadow</em> mode (run it alongside the old one without using its answers), <em>canary</em> release (a small share of traffic), or an A/B test.</p>
+
+<h2>4. Monitoring and drift</h2>
+<p>A model assumes the future looks like its training data. When that stops being true, performance decays — often silently.</p>
+<ul>
+<li><strong>Data drift</strong> (covariate shift): the distribution of inputs changes. New customers, a new sensor, a pandemic.</li>
+<li><strong>Concept drift</strong>: the relationship between inputs and the label changes. Fraudsters adapt; what counted as spam last year does not this year.</li>
+</ul>
+<p>Labels often arrive late or never, so monitor what you can see immediately — the inputs and the prediction distribution — and accuracy whenever labels arrive. <a href="#ex-drift_monitor">drift_monitor.py</a> uses two tools:</p>
+<ul>
+<li>the <strong>Population Stability Index</strong> (PSI) compares the binned distribution of a feature with the training data (rule of thumb: below 0.1 stable, 0.1–0.25 watch, above 0.25 act);</li>
+<li>the <strong>Kolmogorov–Smirnov test</strong> asks whether two samples come from the same distribution. With thousands of samples it flags even tiny, harmless shifts — statistical significance is not practical importance.</li>
+</ul>
+<p>In the simulation, a feature drifts for five months while accuracy hardly moves (the model barely uses it). Then the concept flips: the inputs look exactly as before, yet accuracy falls from 0.79 to 0.34. Input monitoring would never have caught it; only labelled data did.</p>
+<div class="key"><p><strong>Monitor three things:</strong> the inputs (drift), the outputs (the distribution of predictions), and — whenever labels arrive — the actual performance. Alert on each, and decide in advance what triggers retraining.</p></div>
+
+<h2>5. Retraining and rollback</h2>
+<p>Retrain on a schedule, when monitoring triggers, or continuously. Automate it with the same pipeline used originally, evaluate the new model against the current one on recent data, and keep the old version in the registry so you can roll back in seconds if the new one misbehaves. Beware feedback loops: a model whose predictions change the data it is later trained on (recommenders, credit decisions, predictive policing) can reinforce its own mistakes.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Add a "v2" model to <code>train_and_serve.py</code> trained with all 30 features. Make the service choose the version from a configuration value, and log the version with every prediction.</li>
+<li>List five checks the service should make on an incoming request for a loan-approval model.</li>
+<li>In <code>drift_monitor.py</code>, retrain the model on month-8 data and rerun months 9–12. What happens to accuracy? What should a team do <em>before</em> retraining?</li>
+<li>Describe a feedback loop in a system you use every day, and one way to break it.</li>
+</ol>
+</div>

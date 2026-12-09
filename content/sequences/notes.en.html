@@ -1,0 +1,76 @@
+<h2 class="notes-title">Time Series and Speech</h2>
+<p>Sentences, sensor readings, stock prices, speech and music are <strong>sequences</strong>: the order matters and the length varies. A fully connected network or a CNN takes a fixed-size input. <strong>Recurrent neural networks</strong> (RNNs) read a sequence one step at a time and carry a <em>hidden state</em> — a memory — from step to step. This chapter builds an RNN language model from scratch, shows why plain RNNs forget, introduces the LSTM and GRU that fixed it, and applies them to text generation, translation, forecasting and speech. It also prepares the ground for attention and transformers (Chapter 24), which replaced RNNs in most of these tasks.</p>
+
+<h2>1. Recurrent neural networks</h2>
+<p>At each time step t an RNN combines the current input x<sub>t</sub> with its previous hidden state h<sub>t−1</sub>:</p>
+<p><strong>h<sub>t</sub> = tanh(W<sub>xh</sub> x<sub>t</sub> + W<sub>hh</sub> h<sub>t−1</sub> + b)</strong>, &nbsp; output y<sub>t</sub> = W<sub>hy</sub> h<sub>t</sub></p>
+<p>The same weights are used at every step — weight sharing across <em>time</em>, as a CNN shares weights across <em>space</em> (Chapter 21). The hidden state is the network's only memory: everything it knows about the past must be squeezed into one vector.</p>
+<h3>Backpropagation through time</h3>
+<p>To train an RNN, <em>unroll</em> it over T steps: it becomes a deep feed-forward network with T layers that share weights. Backpropagation (Chapter 19) then runs backwards through every step — <strong>backpropagation through time</strong> (BPTT). For long sequences we cut the unrolling into windows (here T = 25) and carry the hidden state across windows without backpropagating through the cut: <em>truncated BPTT</em>. Because gradients can grow explosively over many steps, we also <strong>clip</strong> them to a maximum size.</p>
+
+<h2>2. A character-level language model</h2>
+<p>A <strong>language model</strong> assigns a probability to the next symbol given everything before it. <a href="#ex-char_rnn">char_rnn.py</a> implements one in NumPy: one-hot characters in, a softmax over the 19 possible characters out, cross-entropy loss, BPTT, gradient clipping and AdaGrad (Chapter 20).</p>
+<table>
+<tr><th>Training step</th><th>Loss per character</th><th>Sample</th></tr>
+<tr><td>1</td><td>2.944 (= ln 19, pure guessing)</td><td>random letters</td></tr>
+<tr><td>300</td><td>0.341</td><td>words and a few misspellings</td></tr>
+<tr><td>1,000</td><td>0.028</td><td>whole phrases from the training text</td></tr>
+<tr><td>3,000</td><td>0.069</td><td>fluent sentences</td></tr>
+</table>
+<h3>Generating text</h3>
+<p>To generate, feed in a start character, sample the next character from the predicted distribution, feed that back in, and repeat. The <strong>temperature</strong> divides the scores before the softmax: below 1 the model plays safe and repeats its most likely text; above 1 it takes more risks and makes more errors. Large language models generate text exactly this way, one token at a time (Chapter 30). The training text here is tiny, so the model mostly reproduces it — a reminder that fluent output can be memorisation.</p>
+
+<h2>3. Why plain RNNs forget</h2>
+<p>The gradient that connects an output to an input k steps earlier is a product of k factors, one per step. If those factors are mostly smaller than 1, the product shrinks exponentially: the <strong>vanishing gradient</strong>. If they are larger than 1, it explodes (which clipping handles). <a href="#ex-lstm_memory">lstm_memory.py</a> measures it directly on untrained networks:</p>
+<table>
+<tr><th>Sequence length</th><th>RNN</th><th>LSTM</th></tr>
+<tr><td>5</td><td>3.0e-02</td><td>3.9e-02</td></tr>
+<tr><td>20</td><td>1.3e-05</td><td>2.2e-03</td></tr>
+<tr><td>50</td><td>8.1e-12</td><td>2.3e-05</td></tr>
+<tr><td>100</td><td>3.0e-21</td><td>4.0e-08</td></tr>
+</table>
+<p>(Size of the gradient of the last output with respect to the first input.) After 50 steps the RNN's signal is about a million times weaker than the LSTM's. An RNN can therefore learn short-range patterns but struggles to connect, say, the subject at the start of a long sentence to the verb at its end.</p>
+
+<h2>4. LSTM and GRU</h2>
+<p>The <strong>long short-term memory</strong> (LSTM, Hochreiter &amp; Schmidhuber, 1997) adds a separate <em>cell state</em> c<sub>t</sub> and three <strong>gates</strong> — small sigmoid layers that output values between 0 and 1:</p>
+<ul>
+<li><strong>forget gate</strong> f — how much of the old cell state to keep;</li>
+<li><strong>input gate</strong> i — how much new information to write;</li>
+<li><strong>output gate</strong> o — how much of the cell to reveal as the hidden state.</li>
+</ul>
+<p><strong>c<sub>t</sub> = f ⊙ c<sub>t−1</sub> + i ⊙ g</strong>, &nbsp; h<sub>t</sub> = o ⊙ tanh(c<sub>t</sub>)</p>
+<p>The key is the <em>addition</em>: when the forget gate is near 1, the cell state — and its gradient — passes from step to step almost unchanged, like the residual connections of ResNet (Chapter 21). The example initialises the forget-gate bias to 1 so the cell starts out remembering, a common practice. The <strong>GRU</strong> (2014) merges the gates into two (update and reset) and drops the separate cell; it has fewer parameters and often performs similarly.</p>
+
+<div class="key"><p><strong>Gates are learned switches for memory.</strong> An additive path through time lets information and gradients survive many steps — the idea that made recurrent networks practical, and that returns as the residual stream of transformers.</p></div>
+
+<h2>5. Sequence-to-sequence models</h2>
+<p>Translation maps one sequence to another of a different length. A <strong>seq2seq</strong> model (2014) uses two RNNs: an <em>encoder</em> reads the input sentence into its final hidden state, and a <em>decoder</em> generates the output sentence from it, one token at a time, each step fed the previous output. The weakness is obvious: the entire input sentence must fit through one fixed-size vector. <strong>Attention</strong> (2015) let the decoder look back at <em>all</em> encoder states and choose which to focus on at each step. That idea, taken to its conclusion, is the transformer (Chapter 24).</p>
+
+<h2>6. Time-series forecasting</h2>
+<p>Forecasting electricity demand, traffic or sales is sequence prediction on numbers. Three rules matter more than the choice of model:</p>
+<ol>
+<li><strong>Split by time.</strong> Train on the past, test on the future; a random split leaks the future (Chapter 16).</li>
+<li><strong>Beat the naive baselines.</strong> "Same as last hour" and "same as this hour yesterday" (seasonal naive) are often very hard to beat.</li>
+<li><strong>Know the noise floor.</strong> No model can predict the random part.</li>
+</ol>
+<p>In the example, on a series with a daily and a weekly cycle plus noise, the mean absolute errors are: last hour 0.745, same hour yesterday 0.932, an LSTM reading the last 48 hours 0.493 — against a best possible value of about 0.399 set by the noise. Classical statistical models (ARIMA, exponential smoothing) and gradient-boosted trees on lag features (Chapter 14) are strong competitors in practice; deep models shine with many related series and rich inputs.</p>
+
+<h2>7. Speech recognition basics</h2>
+<p>Speech is a sequence of air-pressure samples, typically 16,000 per second. A recogniser works in stages:</p>
+<ol>
+<li>Cut the audio into short overlapping frames (about 25 ms) and turn each into a <strong>spectrogram</strong> — how much energy there is at each frequency, usually on the perceptual <em>mel</em> scale.</li>
+<li>An acoustic model (once HMMs with Gaussian mixtures, then RNNs/LSTMs, now mostly transformers) maps the frames to characters or sub-word tokens.</li>
+<li>Because the audio and the text have different lengths and the alignment is unknown, training uses a loss such as <strong>CTC</strong> (connectionist temporal classification) or an encoder–decoder with attention.</li>
+<li>A language model helps choose between sound-alike outputs ("recognise speech" vs. "wreck a nice beach").</li>
+</ol>
+<p>Modern systems such as Whisper (2022) are encoder–decoder transformers trained on hundreds of thousands of hours of audio (Chapter 27).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>char_rnn.py</code>, sample with temperatures 0.2, 1.0 and 2.0. Describe the difference and explain it using the softmax.</li>
+<li>Change the hidden size H from 64 to 8. What happens to the final loss and to the samples? Why?</li>
+<li>In <code>lstm_memory.py</code>, remove the forget-gate initialisation (leave the bias at its default). How do the LSTM's gradient sizes change at length 50 and 100?</li>
+<li>Add a third baseline to the forecasting part: the average of the same hour on each of the last 7 days. Does it beat the LSTM? What does that tell you?</li>
+</ol>
+</div>

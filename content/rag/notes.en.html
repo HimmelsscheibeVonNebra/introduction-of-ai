@@ -1,0 +1,55 @@
+<h2 class="notes-title">Retrieval-Augmented Generation</h2>
+<p>A language model answers from what it absorbed during training (Chapter 28). That knowledge has a cut-off date, does not include your organisation's documents, and comes without sources. <strong>Retrieval-augmented generation</strong> (RAG) fixes all three: first <em>retrieve</em> passages relevant to the question from a document collection, then put them into the prompt (Chapter 31) and ask the model to answer <em>from them</em>, citing what it used. The answer can only be as good as what was retrieved, so most of this chapter is about the retrieval half — and about deciding when a retrieved passage actually counts as evidence.</p>
+
+<h2>1. The pipeline</h2>
+<pre><code>offline:  documents → clean → chunk → embed / index → store
+online:   question → (rewrite) → retrieve top-k → rerank → prompt with passages → answer + citations → check</code></pre>
+<table>
+<tr><th>Stage</th><th>Decision</th><th>Typical failure</th></tr>
+<tr><td>Chunking</td><td>how big, how much overlap, split on what</td><td>the answer is cut in half across two chunks</td></tr>
+<tr><td>Indexing</td><td>keyword index, vectors, or both</td><td>a synonym or a rare code name is never matched</td></tr>
+<tr><td>Retrieval</td><td>how many passages (k)</td><td>the right passage is ranked 11th and never seen</td></tr>
+<tr><td>Generation</td><td>prompt format, citation rules</td><td>the model ignores the passages or invents a source</td></tr>
+<tr><td>Checking</td><td>what counts as support</td><td>a real quote is attached to a false claim</td></tr>
+</table>
+
+<h2>2. Chunking and embedding</h2>
+<p>Documents are split into <strong>chunks</strong> small enough to embed precisely and to quote, and large enough to carry a complete statement. A common default is a few hundred tokens with some <em>overlap</em>, so a sentence cut at a boundary still appears whole in one chunk. Better still is splitting on structure: headings, paragraphs, list items, table rows. Store metadata with every chunk — source, section, date, access rights — because the answer must cite it and some users may not be allowed to see it.</p>
+<p>In <a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a>, 25 short documents become 43 chunks of 24 words with an overlap of 8. Each chunk then gets an <strong>embedding</strong> (Chapter 23): a vector such that passages with similar meaning lie close together.</p>
+
+<h2>3. Keyword, dense and hybrid search</h2>
+<h3>Keyword search: BM25</h3>
+<p>BM25, the classic search-engine ranking function, scores a chunk by the query words it contains, weighting rare words more (inverse document frequency), with diminishing returns for repeated words and a correction for chunk length. It is fast, needs no training, and is excellent for exact terms: names, error codes, product numbers. It cannot match a word that is not there.</p>
+<h3>Dense (vector) search</h3>
+<p>Embed the question with the same model and return the chunks whose vectors have the highest cosine similarity (Chapter 5). Dense search can match "money dried up" to "funding was cut" — <em>if</em> the embedding model has learned that they mean the same thing. With millions of chunks, exact comparison with every vector is too slow, so <strong>vector databases</strong> use approximate nearest-neighbour indexes that trade a little recall for a lot of speed.</p>
+<h3>Hybrid search and reranking</h3>
+<p><strong>Reciprocal rank fusion</strong> (RRF) merges several rankings by adding 1/(k + rank) for each list a chunk appears in. It uses only ranks, so BM25 scores and cosine similarities never need to be put on the same scale. A <strong>reranker</strong> then rescores only the top 10–50 candidates with a slower, more careful model — typically a <em>cross-encoder</em> that reads question and passage together.</p>
+<p>The example measures each variant on twelve questions, several deliberately paraphrased:</p>
+<table>
+<tr><th>System</th><th>recall@1</th><th>recall@3</th><th>MRR</th></tr>
+<tr><td>BM25</td><td>0.33</td><td>0.42</td><td>0.44</td></tr>
+<tr><td>dense (LSA, 40 dimensions)</td><td>0.25</td><td>0.42</td><td>0.39</td></tr>
+<tr><td>hybrid (RRF)</td><td>0.33</td><td>0.42</td><td>0.43</td></tr>
+<tr><td>hybrid + rerank</td><td>0.33</td><td>0.50</td><td>0.45</td></tr>
+<tr><td>query expansion + hybrid</td><td>0.92</td><td>1.00</td><td>0.96</td></tr>
+</table>
+<p>Three lessons. First, paraphrased questions defeat both BM25 and a dense model trained on only 43 chunks; real embedding models are trained on billions of sentences precisely to bridge such gaps. Second, fusion and reranking help on some questions and hurt on others — measure on your own questions. Third, the last row is too good to be true: the thesaurus used for query expansion was written while looking at these questions. That is leakage (Chapter 16), and a fair test needs new questions.</p>
+
+<h2>4. Graph-based retrieval</h2>
+<p>Some questions need facts that are spread over several documents: "Which researcher who attended the Dartmouth workshop later criticised the perceptron?" No single chunk contains the answer. <strong>Graph-based retrieval</strong> builds a knowledge graph of entities and relations from the documents (Chapter 25), retrieves the relevant entities, follows edges to connected facts, and gives the model the resulting subgraph — or summaries of communities in the graph — as context. It is strongest for multi-hop and "summarise everything about X" questions, at the cost of an expensive and error-prone extraction step.</p>
+
+<h2>5. When does a retrieved passage count as evidence?</h2>
+<p>Retrieval returns passages that are <em>similar</em> to the question. Similar is not the same as <em>supporting</em>. <a href="#ex-grounded_answers">grounded_answers.py</a> takes eight answers proposed by a scripted stand-in generator and accepts one only if the cited passage was retrieved, the quoted evidence appears in it word for word, and every number and name in the answer appears in the quote. Four of eight pass. The checker catches a wrong year next to a real quote, a fabricated quote, a citation to the wrong passage, and it abstains on a question the collection does not cover.</p>
+<p>But one accepted answer is false: asked whether AlphaGo relied on search rather than learning, the "model" quotes a real sentence — from the passage about Deep Blue. Retrieved, quoted exactly, and still not evidence for the claim.</p>
+<div class="key"><p><strong>Evidence means the passage supports the specific claim</strong> — about the right subject, at the right time, without contradiction elsewhere — not merely that it was retrieved or contains matching words. String checks catch fabrication; judging support needs an entailment model or an LLM judge, which must itself be evaluated (Chapter 38).</p></div>
+<p>Practical rules: tell the model to answer only from the passages and to say "not found" otherwise; require a citation per claim; show citations to users so they can check; log retrieved passages with every answer; and evaluate retrieval (recall@k, MRR) and answers (faithfulness to sources, correctness) separately, so you know which half to fix.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>retrieval_pipeline.py</code>, change the chunk size to 12 and to 60 words. How do the number of chunks and the scores change? Explain the trade-off.</li>
+<li>Write three new paraphrased questions without looking at the thesaurus, add them, and rerun. What happens to the "query expansion" row now?</li>
+<li>Extend <code>check()</code> in <code>grounded_answers.py</code> so that the subject of the question must appear in the quoted passage. Which answers change?</li>
+<li>Design an evaluation for a RAG assistant over your university's regulations: what questions, what gold labels, which metrics for retrieval and which for answers?</li>
+</ol>
+</div>

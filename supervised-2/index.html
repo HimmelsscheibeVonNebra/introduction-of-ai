@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="14. Supervised Learning II: Trees, Ensembles and SVMs · Introduction to AI" data-title-ko="14. 지도학습 II: 트리, 앙상블, SVM · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14. Supervised Learning II: Trees, Ensembles and SVMs · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/" aria-current="page"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../ml-intro/" title="Machine Learning and Data / 머신러닝 개요와 데이터"><span lang="en">ML basics</span><span lang="ko">ML 개요</span></a>
+        <a href="../supervised-1/" title="Supervised Learning I: Regression and Classification / 지도학습 I: 회귀와 분류"><span lang="en">Supervised I</span><span lang="ko">지도학습 I</span></a>
+        <a href="../supervised-2/" aria-current="page" title="Supervised Learning II: Trees, Ensembles and SVMs / 지도학습 II: 트리, 앙상블, SVM"><span lang="en">Supervised II</span><span lang="ko">지도학습 II</span></a>
+        <a href="../unsupervised/" title="Unsupervised Learning / 비지도학습"><span lang="en">Unsupervised</span><span lang="ko">비지도</span></a>
+        <a href="../evaluation/" title="Model Evaluation and Experiment Design / 모델 평가와 실험 설계"><span lang="en">Evaluation</span><span lang="ko">평가</span></a>
+        <a href="../recommender/" title="Recommender Systems / 추천 시스템"><span lang="en">Recommenders</span><span lang="ko">추천</span></a>
+        <a href="../mlops/" title="Deploying and Operating ML Models (MLOps) / ML 모델의 배포와 운영 (MLOps)"><span lang="en">MLOps</span><span lang="ko">MLOps</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 3 · Machine Learning — Chapter 14</span><span lang="ko">3부 · 머신러닝 — 14장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../supervised-1/" title="Supervised Learning I: Regression and Classification">← <span lang="en">Ch. 13</span><span lang="ko">13장</span></a><a href="../unsupervised/" title="Unsupervised Learning"><span lang="en">Ch. 15</span><span lang="ko">15장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></h1>
+    <p><span lang="en">Decision trees, random forests, gradient boosting and support vector machines.</span><span lang="ko">결정 트리, 랜덤 포레스트, 그래디언트 부스팅, 서포트 벡터 머신.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Grow a decision tree with Gini impurity, read its rules and control overfitting by limiting depth.</span><span lang="ko">지니 불순도로 결정 트리를 키우고, 규칙을 읽고, 깊이 제한으로 과적합을 조절한다.</span></li>
+        <li><span lang="en">Explain why ensembles work and how bagging, random forests and gradient boosting differ.</span><span lang="ko">앙상블이 통하는 이유와 배깅, 랜덤 포레스트, 그래디언트 부스팅의 차이를 설명한다.</span></li>
+        <li><span lang="en">Describe the maximum-margin idea of SVMs, support vectors, the soft margin and the kernel trick.</span><span lang="ko">SVM의 최대 여백 아이디어, 서포트 벡터, 소프트 마진, 커널 트릭을 설명한다.</span></li>
+        <li><span lang="en">Compare models fairly with cross-validation and choose sensible defaults for tabular data.</span><span lang="ko">교차검증으로 모델을 공정하게 비교하고, 표 데이터에 알맞은 기본값을 고른다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Supervised Learning II: Trees, Ensembles and SVMs</h2>
+<p>Chapter 13's models draw straight boundaries or memorise. This chapter covers models that carve the input space into regions (decision trees), combine many weak models into a strong one (random forests and gradient boosting), and find the widest possible margin between classes, bent by kernels (support vector machines). For tables of numbers — the most common data in business and science — boosted trees remain the method to beat.</p>
+
+<h2>1. Decision trees</h2>
+<p>A decision tree asks a sequence of yes/no questions about single features — "colour intensity ≤ 3.46?" — and each leaf gives a prediction. It handles numbers and categories, needs no scaling, and a small tree can be read and checked by a person. <a href="#ex-decision_tree">decision_tree.py</a> learns this rule set for three wine cultivars:</p>
+<pre><code>color_intensity ≤ 3.46                        → cultivar 1
+color_intensity > 3.46, flavanoids ≤ 1.58     → cultivar 2
+color_intensity > 3.46, flavanoids > 1.58     → cultivar 0</code></pre>
+<h3>Choosing the questions</h3>
+<p>At each node the algorithm tries every feature and threshold and picks the split that makes the children purest. Purity is measured by <strong>Gini impurity</strong>, 1 − Σ p<sub>k</sub>² (0 when a node holds one class), or by <strong>entropy</strong>, −Σ p<sub>k</sub> log p<sub>k</sub>. It is a greedy search: the best split now, never revisited. For regression trees, the leaves predict the mean and the split minimises squared error.</p>
+<h3>Overfitting</h3>
+<p>Grown without limits, a tree keeps splitting until every leaf is pure — memorising noise. On the breast-cancer data, test accuracy peaks at depth 4 (93.6%) and falls to 90.6% for the unlimited tree, which is perfect on training data. Limits on depth or on the minimum samples per leaf, or pruning after growth, are the tree's regularisation. Trees are also <em>unstable</em>: a small change in the data can produce a very different tree.</p>
+
+<h2>2. Ensembles: many trees</h2>
+<p>If several models make <em>independent</em> errors, a majority vote is right more often than any one of them. Ensembles create that diversity deliberately.</p>
+<h3>Bagging and random forests</h3>
+<p><strong>Bagging</strong> (bootstrap aggregating) trains each tree on a random sample of the rows, drawn with replacement, and averages their predictions. A <strong>random forest</strong> adds one more source of randomness: each split considers only a random subset of the features. The trees are deep (low bias, high variance); averaging hundreds of them removes most of the variance. Forests need little tuning and give a <em>feature importance</em> for free.</p>
+<h3>Boosting</h3>
+<p><strong>Gradient boosting</strong> builds trees one after another. Each new, shallow tree is fitted to the errors (more precisely, the negative gradient of the loss) of the ensemble so far, and added with a small weight — the learning rate. Bagging reduces variance; boosting reduces bias. Implementations such as XGBoost, LightGBM and CatBoost win most competitions on tabular data and are widely used in industry.</p>
+
+<h2>3. Support vector machines</h2>
+<p>Of all lines that separate two classes, which is best? The SVM chooses the one with the <strong>widest margin</strong> — the largest distance to the nearest points of each class. Those nearest points are the <strong>support vectors</strong>; the other points do not affect the boundary at all. A wide margin tends to generalise well. When classes overlap, a <em>soft margin</em> allows some points inside the margin, with a penalty controlled by the hyperparameter C.</p>
+<h3>The kernel trick</h3>
+<p>Data that cannot be separated by a line in the original space often can be in a higher-dimensional one (add x<sub>1</sub>², x<sub>2</sub>², x<sub>1</sub>x<sub>2</sub>, …). The SVM's training only needs dot products between points, and a <strong>kernel</strong> function computes the dot product in the high-dimensional space without ever building it. The RBF (Gaussian) kernel corresponds to an infinite-dimensional space and produces smooth curved boundaries.</p>
+
+<h2>4. Comparing them</h2>
+<p><a href="#ex-ensembles_svm">ensembles_svm.py</a> runs 5-fold cross-validation:</p>
+<table>
+<tr><th>Model</th><th>Moons (curved)</th><th>Breast cancer</th></tr>
+<tr><td>Decision tree</td><td>0.857</td><td>0.917</td></tr>
+<tr><td>Random forest</td><td>0.878</td><td>0.960</td></tr>
+<tr><td>Gradient boosting</td><td>0.868</td><td>0.963</td></tr>
+<tr><td>SVM, linear</td><td>0.848</td><td>0.972</td></tr>
+<tr><td>SVM, RBF</td><td>0.900</td><td>0.974</td></tr>
+</table>
+<p>No method wins everywhere. The linear SVM is the weakest on curved data and among the best when a straight boundary suffices; the single tree is the weakest on both. This is the "no free lunch" principle: which model is best depends on the problem, which is why we always compare on held-out data.</p>
+<div class="key"><p><strong>Practical defaults for tabular data:</strong> start with a regularised linear model as a baseline, then try a random forest and a gradient-boosted model. Reach for neural networks when the data is images, sound or text — Part 4.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Compute by hand the Gini impurity of a node with 40 samples of class A and 10 of class B, and of its two children after a split into (30 A, 0 B) and (10 A, 10 B). Was the split worthwhile?</li>
+<li>In <code>ensembles_svm.py</code>, change the number of trees in the random forest to 1, 10, 50 and 500. Plot accuracy against the number of trees.</li>
+<li>Try the RBF SVM with C = 0.01, 1 and 100 on the moons data. Which value overfits?</li>
+<li>Why does a decision tree not need feature scaling, while an SVM does?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">지도학습 II: 트리, 앙상블, SVM</h2>
+<p>13장의 모델은 직선 경계를 긋거나 데이터를 외웁니다. 이 장에서는 입력 공간을 여러 영역으로 나누는 모델(결정 트리), 약한 모델 여러 개를 합쳐 강한 모델을 만드는 방법(랜덤 포레스트와 그래디언트 부스팅), 그리고 클래스 사이에 가장 넓은 여백을 찾고 커널로 그 경계를 구부리는 모델(서포트 벡터 머신)을 다룹니다. 업무와 과학에서 가장 흔한 데이터인 숫자 표에서는 지금도 부스팅 트리가 넘어서야 할 기준입니다.</p>
+
+<h2>1. 결정 트리</h2>
+<p>결정 트리는 특징 하나에 대한 예/아니오 질문을 차례로 던지고 — "색 강도 ≤ 3.46?" — 각 잎이 예측을 내놓습니다. 숫자와 범주를 모두 다루고, 스케일링이 필요 없으며, 작은 트리는 사람이 읽고 검증할 수 있습니다. <a href="#ex-decision_tree">decision_tree.py</a>는 와인 품종 세 가지에 대해 이런 규칙을 배웁니다.</p>
+<pre><code>color_intensity ≤ 3.46                        → 품종 1
+color_intensity > 3.46, flavanoids ≤ 1.58     → 품종 2
+color_intensity > 3.46, flavanoids > 1.58     → 품종 0</code></pre>
+<h3>질문 고르기</h3>
+<p>각 노드에서 알고리즘은 모든 특징과 임곗값을 시도해 자식 노드를 가장 순수하게 만드는 분할을 고릅니다. 순수도는 <strong>지니 불순도</strong> 1 − Σ p<sub>k</sub>²(한 클래스만 있으면 0)나 <strong>엔트로피</strong> −Σ p<sub>k</sub> log p<sub>k</sub>로 잽니다. 지금 당장 가장 좋은 분할을 고르고 다시 돌아보지 않는 탐욕적 탐색입니다. 회귀 트리에서는 잎이 평균을 예측하고, 분할은 제곱 오차를 최소화합니다.</p>
+<h3>과적합</h3>
+<p>제한 없이 키우면 트리는 모든 잎이 순수해질 때까지 계속 나뉘어 잡음까지 외웁니다. 유방암 데이터에서 테스트 정확도는 깊이 4에서 가장 높고(93.6%), 학습 데이터에서는 완벽한 무제한 트리에서 90.6%로 떨어집니다. 깊이나 잎당 최소 샘플 수의 제한, 또는 다 키운 뒤의 가지치기가 트리의 규제입니다. 트리는 <em>불안정</em>하기도 합니다. 데이터가 조금만 바뀌어도 아주 다른 트리가 나올 수 있습니다.</p>
+
+<h2>2. 앙상블: 많은 트리</h2>
+<p>여러 모델이 <em>서로 독립적인</em> 오류를 낸다면, 다수결은 그중 어느 하나보다도 더 자주 맞습니다. 앙상블은 그런 다양성을 일부러 만들어 냅니다.</p>
+<h3>배깅과 랜덤 포레스트</h3>
+<p><strong>배깅</strong>(부트스트랩 집계)은 각 트리를 행을 중복 허용으로 무작위 추출한 표본에서 학습하고, 예측을 평균합니다. <strong>랜덤 포레스트</strong>는 무작위성을 하나 더합니다. 각 분할에서 특징의 무작위 부분 집합만 고려합니다. 트리는 깊어서(낮은 편향, 높은 분산) 하나하나는 불안정하지만, 수백 개를 평균하면 분산의 대부분이 사라집니다. 포레스트는 조정할 것이 적고 <em>특징 중요도</em>도 덤으로 줍니다.</p>
+<h3>부스팅</h3>
+<p><strong>그래디언트 부스팅</strong>은 트리를 하나씩 차례로 만듭니다. 새로 만드는 얕은 트리는 지금까지 앙상블의 오차(정확히는 손실의 음의 기울기)에 맞춰 학습하고, 작은 가중치, 즉 학습률을 곱해 더해집니다. 배깅은 분산을 줄이고, 부스팅은 편향을 줄입니다. XGBoost, LightGBM, CatBoost 같은 구현은 표 데이터 대회 대부분에서 우승하며 산업에서도 널리 쓰입니다.</p>
+
+<h2>3. 서포트 벡터 머신</h2>
+<p>두 클래스를 가르는 모든 직선 가운데 어느 것이 가장 좋을까요? SVM은 <strong>여백이 가장 넓은</strong> 직선, 즉 각 클래스의 가장 가까운 점까지의 거리가 가장 큰 직선을 고릅니다. 그 가장 가까운 점들이 <strong>서포트 벡터</strong>이며, 나머지 점은 경계에 전혀 영향을 주지 않습니다. 넓은 여백은 일반화가 잘 되는 경향이 있습니다. 클래스가 겹치면 <em>소프트 마진</em>이 일부 점을 여백 안에 허용하고, 그 벌점을 하이퍼파라미터 C로 조절합니다.</p>
+<h3>커널 트릭</h3>
+<p>원래 공간에서 직선으로 가를 수 없는 데이터도 더 높은 차원(x<sub>1</sub>², x<sub>2</sub>², x<sub>1</sub>x<sub>2</sub>, … 추가)에서는 가를 수 있는 경우가 많습니다. SVM의 학습에는 점들 사이의 내적만 필요하고, <strong>커널</strong> 함수는 고차원 공간을 실제로 만들지 않고 그 공간에서의 내적을 계산합니다. RBF(가우스) 커널은 무한 차원 공간에 해당하며 매끄럽게 휜 경계를 만듭니다.</p>
+
+<h2>4. 비교</h2>
+<p><a href="#ex-ensembles_svm">ensembles_svm.py</a>는 5겹 교차검증을 실행합니다.</p>
+<table>
+<tr><th>모델</th><th>Moons (곡선)</th><th>유방암</th></tr>
+<tr><td>결정 트리</td><td>0.857</td><td>0.917</td></tr>
+<tr><td>랜덤 포레스트</td><td>0.878</td><td>0.960</td></tr>
+<tr><td>그래디언트 부스팅</td><td>0.868</td><td>0.963</td></tr>
+<tr><td>SVM, 선형</td><td>0.848</td><td>0.972</td></tr>
+<tr><td>SVM, RBF</td><td>0.900</td><td>0.974</td></tr>
+</table>
+<p>모든 곳에서 이기는 방법은 없습니다. 선형 SVM은 곡선 데이터에서는 가장 약하지만, 직선 경계로 충분한 곳에서는 최상위권입니다. 단일 트리는 두 문제 모두에서 가장 약합니다. 이것이 "공짜 점심은 없다" 원리입니다. 어떤 모델이 최선인지는 문제에 달려 있고, 그래서 항상 떼어 둔 데이터로 비교합니다.</p>
+<div class="key"><p><strong>표 데이터의 실용적 기본값:</strong> 규제된 선형 모델을 기준선으로 시작하고, 랜덤 포레스트와 그래디언트 부스팅 모델을 시도한다. 데이터가 이미지, 소리, 텍스트라면 신경망을 쓴다 — 4부.</p></div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>클래스 A 40개, B 10개인 노드와, 이를 (A 30, B 0)과 (A 10, B 10)으로 나눈 두 자식 노드의 지니 불순도를 손으로 계산하세요. 할 만한 분할이었나요?</li>
+<li><code>ensembles_svm.py</code>에서 랜덤 포레스트의 트리 수를 1, 10, 50, 500으로 바꾸고, 트리 수에 따른 정확도를 그려 보세요.</li>
+<li>moons 데이터에서 RBF SVM을 C = 0.01, 1, 100으로 시도하세요. 어느 값이 과적합하나요?</li>
+<li>결정 트리는 왜 특징 스케일링이 필요 없고, SVM은 왜 필요한가요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-decision_tree">
+        <div class="example-head">
+          <h3><span lang="en">Decision trees: readable rules from data</span><span lang="ko">결정 트리: 데이터에서 배운 읽을 수 있는 규칙</span><code>decision_tree.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/supervised-2/examples/decision_tree.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A depth-2 tree for wine cultivars printed as rules, the first split checked by hand, and test accuracy against depth on breast-cancer data.</span><span lang="ko">와인 품종을 가르는 깊이 2 트리를 규칙으로 출력하고, 첫 분할을 손으로 확인하며, 유방암 데이터에서 깊이에 따른 테스트 정확도를 본다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · decision_tree.py</summary>
+          <pre class="code"><code><span class="ln"># Decision trees: readable rules learned from data</span>
+<span class="ln"># A tree asks one yes/no question about one feature at each node, choosing</span>
+<span class="ln"># the question that makes the resulting groups purest (lowest Gini impurity).</span>
+<span class="ln"># Trained on the wine dataset: 178 wines from three cultivars, 13 chemical</span>
+<span class="ln"># measurements.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.datasets import load_wine</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln">from sklearn.tree import DecisionTreeClassifier, export_text</span>
+<span class="ln"></span>
+<span class="ln">data = load_wine()</span>
+<span class="ln">X_train, X_test, y_train, y_test = train_test_split(</span>
+<span class="ln">    data.data, data.target, test_size=0.3, random_state=1, stratify=data.target)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def gini(labels):</span>
+<span class="ln">    _, counts = np.unique(labels, return_counts=True)</span>
+<span class="ln">    p = counts / counts.sum()</span>
+<span class="ln">    return 1 - np.sum(p ** 2)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;Gini impurity of the whole training set: {gini(y_train):.3f}  (0 = pure)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)</span>
+<span class="ln">print(&quot;\nA depth-2 tree, as rules:&quot;)</span>
+<span class="ln">print(export_text(tree, feature_names=list(data.feature_names)))</span>
+<span class="ln">print(f&quot;test accuracy: {tree.score(X_test, y_test):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># Check the first split by hand: how pure are the two sides?</span>
+<span class="ln">f = tree.tree_.feature[0]</span>
+<span class="ln">t = tree.tree_.threshold[0]</span>
+<span class="ln">left, right = y_train[X_train[:, f] &lt;= t], y_train[X_train[:, f] &gt; t]</span>
+<span class="ln">weighted = (len(left) * gini(left) + len(right) * gini(right)) / len(y_train)</span>
+<span class="ln">print(f&quot;\nfirst split: {data.feature_names[f]} &lt;= {t:.2f}&quot;)</span>
+<span class="ln">print(f&quot;  Gini left {gini(left):.3f}, right {gini(right):.3f}, weighted {weighted:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># How deep should a tree be? The wine problem is easy; use the harder</span>
+<span class="ln"># breast-cancer data (569 samples, 30 features) to see the trade-off.</span>
+<span class="ln">from sklearn.datasets import load_breast_cancer</span>
+<span class="ln">Xc, yc = load_breast_cancer(return_X_y=True)</span>
+<span class="ln">Xc_train, Xc_test, yc_train, yc_test = train_test_split(Xc, yc, test_size=0.3, random_state=3, stratify=yc)</span>
+<span class="ln">print(&quot;\nbreast cancer:  depth  leaves  train acc  test acc&quot;)</span>
+<span class="ln">for depth in [1, 2, 3, 4, 6, 8, None]:</span>
+<span class="ln">    m = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(Xc_train, yc_train)</span>
+<span class="ln">    print(f&quot;               {str(depth):&gt;5}  {m.get_n_leaves():&gt;6}  {m.score(Xc_train, yc_train):9.3f}  {m.score(Xc_test, yc_test):8.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># An unlimited tree keeps splitting until every leaf is pure: perfect on the</span>
+<span class="ln"># training data, but it memorises noise. Limiting the depth (or the minimum</span>
+<span class="ln"># samples per leaf) is the tree's version of regularisation. Small trees are</span>
+<span class="ln"># also something a person can read and check -- see Chapter 39.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">Gini impurity of the whole training set: 0.657  (0 = pure)
+
+A depth-2 tree, as rules:
+|--- color_intensity &lt;= 3.46
+|   |--- class: 1
+|--- color_intensity &gt;  3.46
+|   |--- flavanoids &lt;= 1.58
+|   |   |--- class: 2
+|   |--- flavanoids &gt;  1.58
+|   |   |--- class: 0
+
+test accuracy: 0.889
+
+first split: color_intensity &lt;= 3.46
+  Gini left 0.000, right 0.593, weighted 0.402
+
+breast cancer:  depth  leaves  train acc  test acc
+                   1       2      0.920     0.918
+                   2       4      0.957     0.895
+                   3       8      0.975     0.924
+                   4      12      0.987     0.936
+                   6      16      1.000     0.906
+                   8      16      1.000     0.906
+                None      16      1.000     0.906</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-ensembles_svm">
+        <div class="example-head">
+          <h3><span lang="en">Many trees and bent boundaries</span><span lang="ko">많은 트리와 휘어진 경계</span><code>ensembles_svm.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/supervised-2/examples/ensembles_svm.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Tree, random forest, gradient boosting and linear/RBF SVMs compared by 5-fold cross-validation on two problems, plus feature importances.</span><span lang="ko">트리, 랜덤 포레스트, 그래디언트 부스팅, 선형/RBF SVM을 두 문제에서 5겹 교차검증으로 비교하고, 특징 중요도를 본다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · ensembles_svm.py</summary>
+          <pre class="code"><code><span class="ln"># Many trees beat one tree; kernels bend a straight line</span>
+<span class="ln"># Compare a single decision tree, a random forest (bagging), gradient</span>
+<span class="ln"># boosting and support vector machines with 5-fold cross-validation on two</span>
+<span class="ln"># problems: curved 2-D &quot;moons&quot; and the breast-cancer data.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.datasets import load_breast_cancer, make_moons</span>
+<span class="ln">from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier</span>
+<span class="ln">from sklearn.model_selection import cross_val_score</span>
+<span class="ln">from sklearn.pipeline import make_pipeline</span>
+<span class="ln">from sklearn.preprocessing import StandardScaler</span>
+<span class="ln">from sklearn.svm import SVC</span>
+<span class="ln">from sklearn.tree import DecisionTreeClassifier</span>
+<span class="ln"></span>
+<span class="ln">problems = {</span>
+<span class="ln">    &quot;moons&quot;: make_moons(n_samples=400, noise=0.3, random_state=0),</span>
+<span class="ln">    &quot;breast cancer&quot;: load_breast_cancer(return_X_y=True),</span>
+<span class="ln">}</span>
+<span class="ln">models = {</span>
+<span class="ln">    &quot;decision tree&quot;: DecisionTreeClassifier(random_state=0),</span>
+<span class="ln">    &quot;random forest (200 trees)&quot;: RandomForestClassifier(n_estimators=200, random_state=0),</span>
+<span class="ln">    &quot;gradient boosting&quot;: GradientBoostingClassifier(random_state=0),</span>
+<span class="ln">    &quot;SVM, linear kernel&quot;: make_pipeline(StandardScaler(), SVC(kernel=&quot;linear&quot;)),</span>
+<span class="ln">    &quot;SVM, RBF kernel&quot;: make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;)),</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;{'model':27}&quot; + &quot;&quot;.join(f&quot;{p:&gt;18}&quot; for p in problems))</span>
+<span class="ln">for name, model in models.items():</span>
+<span class="ln">    row = []</span>
+<span class="ln">    for X, y in problems.values():</span>
+<span class="ln">        scores = cross_val_score(model, X, y, cv=5)</span>
+<span class="ln">        row.append(f&quot;{scores.mean():.3f} ± {scores.std():.3f}&quot;)</span>
+<span class="ln">    print(f&quot;{name:27}&quot; + &quot;&quot;.join(f&quot;{r:&gt;18}&quot; for r in row))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Why does averaging trees help? Each tree in a forest sees a bootstrap</span>
+<span class="ln"># sample of the rows and a random subset of features, so their errors are</span>
+<span class="ln"># partly independent -- and independent errors cancel when you vote.</span>
+<span class="ln">X, y = problems[&quot;breast cancer&quot;]</span>
+<span class="ln">forest = RandomForestClassifier(n_estimators=200, random_state=0).fit(X, y)</span>
+<span class="ln">trees = forest.estimators_</span>
+<span class="ln">single = [t.predict(X) for t in trees[:25]]</span>
+<span class="ln">agree = np.mean([np.mean(a == b) for i, a in enumerate(single) for b in single[i + 1:]])</span>
+<span class="ln">print(f&quot;\naverage agreement between two trees of the forest: {agree:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># Which features does the forest rely on most?</span>
+<span class="ln">names = load_breast_cancer().feature_names</span>
+<span class="ln">top = np.argsort(forest.feature_importances_)[::-1][:5]</span>
+<span class="ln">print(&quot;most important features:&quot;, [(str(names[i]), round(float(forest.feature_importances_[i]), 3)) for i in top])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Read the table: on the curved moons the linear SVM is stuck with a straight</span>
+<span class="ln"># line, while the RBF kernel and the ensembles can bend. On breast cancer a</span>
+<span class="ln"># straight line is already enough, so the linear SVM is among the best, and</span>
+<span class="ln"># the single tree is the weakest model on both problems. Averaging many trees</span>
+<span class="ln"># fixes most of what is wrong with one. For tabular data, random forests and</span>
+<span class="ln"># boosted trees are strong defaults.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">model                                   moons     breast cancer
+decision tree                   0.857 ± 0.041     0.917 ± 0.016
+random forest (200 trees)       0.878 ± 0.031     0.960 ± 0.019
+gradient boosting               0.868 ± 0.019     0.963 ± 0.021
+SVM, linear kernel              0.848 ± 0.051     0.972 ± 0.009
+SVM, RBF kernel                 0.900 ± 0.040     0.974 ± 0.015
+
+average agreement between two trees of the forest: 0.956
+most important features: [('worst concave points', 0.137), ('worst perimeter', 0.126), ('worst radius', 0.123), ('worst area', 0.111), ('mean concave points', 0.094)]</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/14-supervised-2.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/14-supervised-2.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-decision_tree"><span lang="en">Decision trees: readable rules from data</span><span lang="ko">결정 트리: 데이터에서 배운 읽을 수 있는 규칙</span></a></li><li><a href="#ex-ensembles_svm"><span lang="en">Many trees and bent boundaries</span><span lang="ko">많은 트리와 휘어진 경계</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Decision trees and impurity</span><span lang="ko">결정 트리와 불순도</span></li><li><span lang="en">Bagging and random forests</span><span lang="ko">배깅과 랜덤 포레스트</span></li><li><span lang="en">Gradient boosting</span><span lang="ko">그래디언트 부스팅</span></li><li><span lang="en">Support vector machines and kernels</span><span lang="ko">서포트 벡터 머신과 커널</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../supervised-1/" title="Supervised Learning I: Regression and Classification">← <span lang="en">Ch. 13</span><span lang="ko">13장</span></a><a href="../unsupervised/" title="Unsupervised Learning"><span lang="en">Ch. 15</span><span lang="ko">15장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

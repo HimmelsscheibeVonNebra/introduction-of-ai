@@ -1,0 +1,53 @@
+<h2 class="notes-title">Multi-Agent Systems and Agent Operations</h2>
+<p>One agent with one context window runs into limits on long or broad tasks: the context fills up, one role must do everything, and one failure stops the whole job. <strong>Multi-agent systems</strong> split the work: an orchestrator delegates subtasks to specialised workers, which share results and coordinate. That brings new problems that are familiar from distributed systems and from human teams: who is responsible for what, how shared state stays consistent, what happens after a crash, and how anyone can tell what actually happened. This chapter is about operating agents, not just building them.</p>
+
+<h2>1. Delegation and responsibility</h2>
+<table>
+<tr><th>Pattern</th><th>How it works</th><th>Good for</th></tr>
+<tr><td>Orchestrator–workers</td><td>one agent plans, delegates subtasks, checks and assembles results</td><td>research, reports, code changes across many files</td></tr>
+<tr><td>Pipeline</td><td>each agent does one stage and hands over to the next</td><td>extract → transform → review workflows</td></tr>
+<tr><td>Debate / critique</td><td>agents propose and criticise each other's answers</td><td>finding errors, checking claims</td></tr>
+<tr><td>Parallel fan-out</td><td>the same task split into independent pieces</td><td>searching many sources, processing many files</td></tr>
+</table>
+<p>Delegating a task does not delegate the responsibility for it. In <a href="#ex-orchestrator">orchestrator.py</a> the orchestrator gives three topics to a researcher, a writer and a reviewer, and uses nothing it has not checked: the reviewer rejects the first "attention" draft because it dropped a fact, and the writer has to try again. The same rule applies to humans supervising agents: whoever deploys the system owns its outcomes. Each delegation should state the task, the inputs, the expected output, the permissions (Chapter 33) and how the result will be checked.</p>
+
+<h2>2. Shared state and coordination</h2>
+<p>Agents coordinate through shared state: a <strong>blackboard</strong>, a task queue, a database or a shared folder. Shared state needs rules:</p>
+<ul>
+<li><strong>Ownership</strong> — who may write which part.</li>
+<li><strong>Versions</strong> — detect when an agent writes based on a stale read. In the example, two writers read the same version of an entry; the first write succeeds and the second is rejected as a conflict instead of silently overwriting it.</li>
+<li><strong>Provenance</strong> — record who wrote each entry and from what inputs, so an error can be traced back.</li>
+</ul>
+<p>More agents are not automatically better. Every hand-off loses context, errors from one agent become inputs for the next, and agents can repeat each other's work or wait on each other. Add agents when tasks are genuinely independent or need different tools or permissions, and measure whether the result improves.</p>
+
+<h2>3. Logs, checkpoints and recovery</h2>
+<p>Long runs fail part-way: timeouts, rate limits, lost connections, restarts. Starting over wastes time and money and, worse, repeats side effects. The standard tools come from databases and distributed systems:</p>
+<ul>
+<li>a <strong>journal</strong> — an append-only log of completed steps, flushed to disk as each step finishes;</li>
+<li><strong>checkpoints</strong> — snapshots of state from which a run can resume;</li>
+<li><strong>idempotency</strong> — designing steps so that running them twice has the same effect as running them once, for example by attaching a stable idempotency key to every external request.</li>
+</ul>
+<p><a href="#ex-checkpoint_recovery">checkpoint_recovery.py</a> grades five reports and emails each student, then crashes right after emailing the third student but before recording that step. On resume, the journal skips the 5 finished steps, so only 2 gradings and 3 emails are redone. Without idempotency keys, the student whose email was in flight receives it twice; with keys, the mail system ignores the repeat.</p>
+<div class="key"><p><strong>Assume every step can be interrupted and re-run.</strong> Record progress durably, make external actions idempotent, and design each step so that "run it again" is safe.</p></div>
+
+<h2>4. Tracing and evaluating agents</h2>
+<p>A final answer says little about how it was produced. A <strong>trace</strong> records every step as a span: which agent, which task, when it started and ended, what it cost, whether it succeeded. The example's trace shows 11 spans over 33 simulated time units and 6,800 (made-up) tokens, including one rejected review that cost an extra round. Traces answer the operational questions:</p>
+<table>
+<tr><th>Question</th><th>Metric</th></tr>
+<tr><td>Did it work?</td><td>task success rate on a fixed set of test tasks; review rejections</td></tr>
+<tr><td>What did it cost?</td><td>tokens, tool calls, money per task</td></tr>
+<tr><td>How long did it take?</td><td>wall-clock time; the critical path through dependent steps</td></tr>
+<tr><td>Was it safe?</td><td>refused or denied actions, policy violations, side effects outside the plan</td></tr>
+<tr><td>Is it stable?</td><td>variation across repeated runs of the same task</td></tr>
+</table>
+<p>The trace also shows where to improve: the three research steps in the example do not depend on each other and could run in parallel, cutting wall-clock time at the same token cost. Evaluate agents on whole trajectories, repeat runs because results vary, and keep the traces — the same monitoring discipline as Chapter 18, applied to systems that act. Chapter 38 returns to trustworthy evaluation and Chapter 40 to safety.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>orchestrator.py</code>, let the writer also drop a fact from "search" in its first attempt. How do the trace and the totals change?</li>
+<li>Rewrite the orchestrator so that the three research steps run "in parallel" on the simulated clock. What is the new total time, and does the token cost change?</li>
+<li>In <code>checkpoint_recovery.py</code>, crash after emailing "choi" instead. How many steps are skipped on resume, and who receives a duplicate without keys?</li>
+<li>For a multi-agent system that writes and submits weekly reports, list which steps must be idempotent, which need human approval, and what you would put in the trace.</li>
+</ol>
+</div>

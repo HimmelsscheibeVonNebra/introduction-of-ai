@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="09. Knowledge Representation and Logical Reasoning · Introduction to AI" data-title-ko="09. 지식 표현과 논리적 추론 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09. Knowledge Representation and Logical Reasoning · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/" aria-current="page"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../search/" title="Search I: Problem Solving by Search / 탐색 I: 탐색을 통한 문제 해결"><span lang="en">Search</span><span lang="ko">탐색 I</span></a>
+        <a href="../heuristic-search/" title="Search II: Heuristics and Games / 탐색 II: 휴리스틱과 게임"><span lang="en">Search II</span><span lang="ko">탐색 II</span></a>
+        <a href="../optimization/" title="Optimization and Constraint Satisfaction / 최적화와 제약 만족"><span lang="en">Optimization</span><span lang="ko">최적화</span></a>
+        <a href="../logic/" aria-current="page" title="Knowledge Representation and Logical Reasoning / 지식 표현과 논리적 추론"><span lang="en">Logic</span><span lang="ko">논리</span></a>
+        <a href="../planning/" title="Automated Planning / 자동 계획"><span lang="en">Planning</span><span lang="ko">계획</span></a>
+        <a href="../probability/" title="Uncertainty and Probabilistic Reasoning / 불확실성과 확률적 추론"><span lang="en">Probability</span><span lang="ko">확률</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 2 · Classical AI — Chapter 9</span><span lang="ko">2부 · 고전 AI — 9장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../optimization/" title="Optimization and Constraint Satisfaction">← <span lang="en">Ch. 8</span><span lang="ko">8장</span></a><a href="../planning/" title="Automated Planning"><span lang="en">Ch. 10</span><span lang="ko">10장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></h1>
+    <p><span lang="en">Represent what an agent knows and derive new facts with logic.</span><span lang="ko">에이전트가 아는 것을 표현하고 논리로 새 사실을 이끌어 낸다.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Explain the knowledge-based agent and the difference between declarative and procedural knowledge.</span><span lang="ko">지식 기반 에이전트와, 선언적 지식과 절차적 지식의 차이를 설명한다.</span></li>
+        <li><span lang="en">Write sentences in propositional and first-order logic and decide entailment by model checking.</span><span lang="ko">명제 논리와 1차 논리로 문장을 쓰고, 모델 검사로 함의를 판정한다.</span></li>
+        <li><span lang="en">Run forward and backward chaining on a rule base and explain when to use each.</span><span lang="ko">규칙 베이스에서 전방 연쇄와 후방 연쇄를 실행하고, 각각을 언제 쓰는지 설명한다.</span></li>
+        <li><span lang="en">Describe expert systems and ontologies and explain why rule-based AI proved brittle.</span><span lang="ko">전문가 시스템과 온톨로지를 설명하고, 규칙 기반 AI가 깨지기 쉬웠던 이유를 설명한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Knowledge Representation and Logical Reasoning</h2>
+<p>A search agent knows its world only through a hand-written successor function. A <strong>knowledge-based agent</strong> instead keeps a <em>knowledge base</em> (KB) of facts and rules written in a formal language, adds what it perceives, and derives what it needs by <strong>inference</strong>. This chapter introduces the two most important logics, the main inference methods, and the rule-based expert systems that were AI's first commercial success.</p>
+
+<h2>1. Knowledge-based agents</h2>
+<pre><code>def kb_agent(percept):
+    TELL(kb, sentence describing percept, t)
+    action = ASK(kb, "what should I do at time t?")
+    TELL(kb, sentence describing action, t)
+    return action</code></pre>
+<p>The design is <strong>declarative</strong>: you tell the agent what is true, not how to act, and a general inference procedure works out the consequences. Knowledge can be added or corrected without rewriting the program.</p>
+
+<h2>2. Propositional logic</h2>
+<p><strong>Syntax</strong>: atomic symbols (P, B11) combined with ¬ (not), ∧ (and), ∨ (or), ⇒ (implies) and ⇔ (if and only if).</p>
+<p><strong>Semantics</strong>: a <em>model</em> assigns true or false to every symbol; the truth tables of the connectives then fix the truth of every sentence. Note that P ⇒ Q is false only when P is true and Q is false.</p>
+<p>The central idea is <strong>entailment</strong>: KB ⊨ α means α is true in every model in which the KB is true. If the agent's KB entails "no pit in [1,2]", that square is safe — in every world consistent with what it knows.</p>
+<h3>Inference by model checking</h3>
+<p>The simplest sound and complete method enumerates all 2<sup>n</sup> models. <a href="#ex-model_checking">model_checking.py</a> does this for a corner of the Wumpus cave: from "no breeze in [1,1]" and "breeze in [2,1]", the KB entails that [1,2] and [2,1] are safe and that there is a pit in [2,2] or [3,1] — but it entails neither "pit in [2,2]" nor its negation. The agent knows that it does not know. Enumeration is exponential, so practical systems use <strong>theorem proving</strong> (applying inference rules such as <em>modus ponens</em>: from α ⇒ β and α, infer β) or SAT solvers, which decide satisfiability of formulas with millions of variables.</p>
+
+<h2>3. First-order logic</h2>
+<p>Propositional logic needs one symbol per fact: "pit in [1,1]", "pit in [1,2]", … First-order logic (FOL) adds <strong>objects</strong>, <strong>relations</strong> and <strong>functions</strong>, with <strong>quantifiers</strong>:</p>
+<pre><code>∀x  Student(x) ∧ Enrolled(x, AI) ⇒ Submits(x, LabReport)
+∃y  Robot(y) ∧ In(y, Lab)
+∀s  Breezy(s) ⇔ ∃r Adjacent(r, s) ∧ Pit(r)</code></pre>
+<p>One FOL sentence can replace thousands of propositional ones. Inference in FOL uses <strong>unification</strong> (finding substitutions that make two expressions identical, e.g. x = Mina) and is <em>semi-decidable</em>: if α is entailed, a proof will be found, but if it is not, the search may never end. Prolog and the rule engines inside many business systems are built on a restricted, efficient subset.</p>
+
+<h2>4. Rules: forward and backward chaining</h2>
+<p>Many knowledge bases consist of <strong>definite clauses</strong>: rules of the form <em>premise₁ ∧ … ∧ premiseₙ ⇒ conclusion</em>, plus facts. For these, two efficient inference methods are complete:</p>
+<table>
+<tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr>
+<tr><td>Direction</td><td>from facts towards conclusions (data-driven)</td><td>from the query back to facts (goal-driven)</td></tr>
+<tr><td>Fires</td><td>every rule whose premises are known</td><td>only rules that could prove the current goal</td></tr>
+<tr><td>Good for</td><td>monitoring, reacting to new data</td><td>answering specific questions, diagnosis</td></tr>
+<tr><td>Example</td><td>production systems, business rules</td><td>Prolog</td></tr>
+</table>
+<p><a href="#ex-expert_system">expert_system.py</a> runs both on an animal-identification knowledge base and prints the reasoning trace. That trace is a real advantage of rule systems: every conclusion comes with an explanation.</p>
+
+<h2>5. Expert systems, ontologies — and their limits</h2>
+<p>In the 1970s–80s, <strong>expert systems</strong> captured specialist knowledge as hundreds or thousands of rules. MYCIN diagnosed blood infections; XCON configured DEC computer orders and saved the company millions per year. Building them required <em>knowledge engineers</em> to interview experts and encode their rules.</p>
+<p><strong>Ontologies</strong> organise the concepts of a domain into categories and relations (Dog ⊂ Mammal ⊂ Animal; partOf, locatedIn). They live on today in knowledge graphs such as Wikidata and in the schemas behind search engines — and return in Chapter 25 (graphs) and Chapter 32 (graph-based retrieval).</p>
+<div class="key"><p><strong>Why the boom ended:</strong> rules are brittle. They fail silently outside the cases their authors thought of, cannot handle uncertainty well, and become expensive to maintain as they grow. Learning from data (Part 3) and probability (Chapter 11) were the answers — but today's LLM agents increasingly pair learned models with explicit rules and knowledge for exactly the reliability and explanations logic provides.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Write truth tables for P ⇒ Q and ¬P ∨ Q. What do you notice?</li>
+<li>In <code>model_checking.py</code>, add the percept "breeze in [1,2]" with its rule. Which new facts does the KB entail?</li>
+<li>Translate into first-order logic: "Every course has at least one instructor" and "No student takes two courses at the same time".</li>
+<li>Add rules for "zebra" and "giraffe" to <code>expert_system.py</code>. Then find an input for which forward chaining derives a conclusion you consider wrong. Which rule is to blame?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">지식 표현과 논리적 추론</h2>
+<p>탐색 에이전트는 손으로 작성한 후속 함수를 통해서만 세계를 압니다. 반면 <strong>지식 기반 에이전트</strong>는 형식 언어로 쓴 사실과 규칙의 <em>지식 베이스</em>(KB)를 두고, 지각한 것을 추가하며, 필요한 것을 <strong>추론</strong>으로 이끌어 냅니다. 이 장에서는 가장 중요한 두 가지 논리, 주요 추론 방법, 그리고 AI 최초의 상업적 성공이었던 규칙 기반 전문가 시스템을 소개합니다.</p>
+
+<h2>1. 지식 기반 에이전트</h2>
+<pre><code>def kb_agent(percept):
+    TELL(kb, 지각을 기술하는 문장, t)
+    action = ASK(kb, "시각 t에 무엇을 해야 하나?")
+    TELL(kb, 행동을 기술하는 문장, t)
+    return action</code></pre>
+<p>이 설계는 <strong>선언적</strong>입니다. 어떻게 행동할지가 아니라 무엇이 참인지를 알려 주면, 범용 추론 절차가 결과를 따져 냅니다. 프로그램을 고쳐 쓰지 않고도 지식을 더하거나 바로잡을 수 있습니다.</p>
+
+<h2>2. 명제 논리</h2>
+<p><strong>구문</strong>: 원자 기호(P, B11)를 ¬(부정), ∧(그리고), ∨(또는), ⇒(함의), ⇔(동치)로 결합합니다.</p>
+<p><strong>의미</strong>: <em>모델</em>은 모든 기호에 참 또는 거짓을 할당하고, 연결사의 진리표가 모든 문장의 참값을 정합니다. P ⇒ Q는 P가 참이고 Q가 거짓일 때만 거짓이라는 점에 주의하세요.</p>
+<p>핵심 개념은 <strong>함의(entailment)</strong>입니다. KB ⊨ α는 KB가 참인 모든 모델에서 α가 참이라는 뜻입니다. 에이전트의 KB가 "[1,2]에 구덩이가 없다"를 함의하면, 에이전트가 아는 것과 모순되지 않는 모든 세계에서 그 칸은 안전합니다.</p>
+<h3>모델 검사에 의한 추론</h3>
+<p>가장 단순하면서 건전하고 완전한 방법은 2<sup>n</sup>개의 모델을 모두 나열하는 것입니다. <a href="#ex-model_checking">model_checking.py</a>는 웜퍼스 동굴의 한 구석에서 이를 실행합니다. "[1,1]에 바람 없음"과 "[2,1]에 바람 있음"으로부터, KB는 [1,2]와 [2,1]이 안전하고 [2,2]나 [3,1]에 구덩이가 있음을 함의합니다. 하지만 "[2,2]에 구덩이"도, 그 부정도 함의하지 않습니다. 에이전트는 자신이 모른다는 것을 압니다. 나열은 지수적이므로 실용 시스템은 <strong>정리 증명</strong>(α ⇒ β와 α에서 β를 이끄는 <em>전건 긍정</em> 같은 추론 규칙 적용)이나, 변수가 수백만 개인 식의 충족 가능성을 판정하는 SAT 풀이기를 씁니다.</p>
+
+<h2>3. 1차 논리</h2>
+<p>명제 논리는 사실마다 기호가 하나씩 필요합니다: "[1,1]에 구덩이", "[1,2]에 구덩이", … 1차 논리(FOL)는 <strong>객체</strong>, <strong>관계</strong>, <strong>함수</strong>와 <strong>한정사</strong>를 더합니다.</p>
+<pre><code>∀x  Student(x) ∧ Enrolled(x, AI) ⇒ Submits(x, LabReport)
+∃y  Robot(y) ∧ In(y, Lab)
+∀s  Breezy(s) ⇔ ∃r Adjacent(r, s) ∧ Pit(r)</code></pre>
+<p>FOL 문장 하나가 명제 문장 수천 개를 대신할 수 있습니다. FOL의 추론은 <strong>단일화</strong>(두 식을 같게 만드는 치환을 찾는 것, 예: x = Mina)를 쓰며 <em>준결정 가능</em>합니다. α가 함의된다면 증명을 찾지만, 그렇지 않으면 탐색이 끝나지 않을 수 있습니다. Prolog와 많은 업무 시스템 안의 규칙 엔진은 제한적이지만 효율적인 부분 집합 위에 만들어졌습니다.</p>
+
+<h2>4. 규칙: 전방 연쇄와 후방 연쇄</h2>
+<p>많은 지식 베이스는 <strong>한정 절</strong>, 즉 <em>전제₁ ∧ … ∧ 전제ₙ ⇒ 결론</em> 형태의 규칙과 사실로 이루어집니다. 이런 KB에는 효율적이면서 완전한 추론 방법이 두 가지 있습니다.</p>
+<table>
+<tr><th></th><th>전방 연쇄</th><th>후방 연쇄</th></tr>
+<tr><td>방향</td><td>사실에서 결론으로 (데이터 주도)</td><td>질문에서 사실로 거슬러 (목표 주도)</td></tr>
+<tr><td>발화하는 규칙</td><td>전제가 알려진 모든 규칙</td><td>현재 목표를 증명할 수 있는 규칙만</td></tr>
+<tr><td>잘 맞는 곳</td><td>감시, 새 데이터에 반응하기</td><td>특정 질문에 답하기, 진단</td></tr>
+<tr><td>예</td><td>프로덕션 시스템, 업무 규칙</td><td>Prolog</td></tr>
+</table>
+<p><a href="#ex-expert_system">expert_system.py</a>는 동물 식별 지식 베이스에서 두 방법을 모두 실행하고 추론 과정을 출력합니다. 이 추적이 규칙 시스템의 진짜 장점입니다. 모든 결론에 설명이 따라옵니다.</p>
+
+<h2>5. 전문가 시스템, 온톨로지 — 그리고 한계</h2>
+<p>1970–80년대 <strong>전문가 시스템</strong>은 전문 지식을 수백, 수천 개의 규칙으로 담았습니다. MYCIN은 혈액 감염을 진단했고, XCON은 DEC 컴퓨터 주문 구성을 맡아 회사에 해마다 수백만 달러를 절약해 주었습니다. 이런 시스템을 만들려면 <em>지식 공학자</em>가 전문가를 인터뷰해 규칙을 기록해야 했습니다.</p>
+<p><strong>온톨로지</strong>는 한 분야의 개념을 범주와 관계로 정리합니다 (Dog ⊂ Mammal ⊂ Animal; partOf, locatedIn). 지금은 Wikidata 같은 지식 그래프와 검색 엔진 뒤의 스키마로 살아 있으며, 25장(그래프)과 32장(그래프 기반 검색)에서 다시 나옵니다.</p>
+<div class="key"><p><strong>붐이 끝난 이유:</strong> 규칙은 깨지기 쉽습니다. 작성자가 생각하지 못한 경우에는 조용히 실패하고, 불확실성을 잘 다루지 못하며, 커질수록 유지 비용이 커집니다. 데이터로부터의 학습(3부)과 확률(11장)이 그 해답이었습니다. 하지만 오늘날의 LLM 에이전트는 논리가 주는 신뢰성과 설명 때문에 학습된 모델을 명시적 규칙, 지식과 점점 더 많이 결합하고 있습니다.</p></div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>P ⇒ Q와 ¬P ∨ Q의 진리표를 쓰세요. 무엇을 알 수 있나요?</li>
+<li><code>model_checking.py</code>에 지각 "[1,2]에 바람 있음"과 그 규칙을 추가하세요. KB가 새로 함의하는 사실은 무엇인가요?</li>
+<li>1차 논리로 옮기세요: "모든 강좌에는 적어도 한 명의 강사가 있다", "어떤 학생도 같은 시간에 두 강좌를 듣지 않는다".</li>
+<li><code>expert_system.py</code>에 "얼룩말"과 "기린" 규칙을 추가하세요. 그다음 전방 연쇄가 틀렸다고 생각되는 결론을 내는 입력을 찾으세요. 어느 규칙이 문제인가요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-model_checking">
+        <div class="example-head">
+          <h3><span lang="en">Entailment by model checking</span><span lang="ko">모델 검사로 함의 판정하기</span><code>model_checking.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/logic/examples/model_checking.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Enumerate every model of a small Wumpus-world KB to find which squares are provably safe — and which questions the agent cannot answer.</span><span lang="ko">작은 웜퍼스 세계 KB의 모든 모델을 나열해 어느 칸이 안전한지 증명하고, 에이전트가 답할 수 없는 질문도 찾는다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · model_checking.py</summary>
+          <pre class="code"><code><span class="ln"># Entailment by model checking</span>
+<span class="ln"># A knowledge base (KB) entails a sentence a if a is true in EVERY model</span>
+<span class="ln"># (assignment of true/false to the symbols) in which the KB is true.</span>
+<span class="ln"># With n symbols there are 2^n models, so we can simply check them all.</span>
+<span class="ln">#</span>
+<span class="ln"># The world: a small corner of the Wumpus cave. A square is breezy exactly</span>
+<span class="ln"># when a neighbouring square has a pit. The agent stands in [1,1], feels no</span>
+<span class="ln"># breeze, moves to [2,1] and feels a breeze. Where are the pits?</span>
+<span class="ln">#</span>
+<span class="ln">#   [1,2] [2,2]</span>
+<span class="ln">#   [1,1] [2,1] [3,1]</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"></span>
+<span class="ln">SYMBOLS = [&quot;P12&quot;, &quot;P22&quot;, &quot;P21&quot;, &quot;P31&quot;, &quot;B11&quot;, &quot;B21&quot;]   # P = pit, B = breeze</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def kb(m):</span>
+<span class="ln">    &quot;&quot;&quot;The knowledge base, written as a Python function of one model m.&quot;&quot;&quot;</span>
+<span class="ln">    rules = [</span>
+<span class="ln">        m[&quot;B11&quot;] == (m[&quot;P12&quot;] or m[&quot;P21&quot;]),            # B11 &lt;=&gt; (P12 v P21)</span>
+<span class="ln">        m[&quot;B21&quot;] == (m[&quot;P22&quot;] or m[&quot;P31&quot;]),            # B21 &lt;=&gt; (P22 v P31) (P11 is known safe)</span>
+<span class="ln">    ]</span>
+<span class="ln">    percepts = [not m[&quot;B11&quot;], m[&quot;B21&quot;]]                # observed: no breeze in [1,1], breeze in [2,1]</span>
+<span class="ln">    return all(rules) and all(percepts)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def entails(kb, sentence):</span>
+<span class="ln">    models_of_kb = 0</span>
+<span class="ln">    for values in product([True, False], repeat=len(SYMBOLS)):</span>
+<span class="ln">        m = dict(zip(SYMBOLS, values))</span>
+<span class="ln">        if kb(m):</span>
+<span class="ln">            models_of_kb += 1</span>
+<span class="ln">            if not sentence(m):</span>
+<span class="ln">                return False, models_of_kb</span>
+<span class="ln">    return True, models_of_kb</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">questions = {</span>
+<span class="ln">    &quot;no pit in [1,2]&quot;:          lambda m: not m[&quot;P12&quot;],</span>
+<span class="ln">    &quot;no pit in [2,1]&quot;:          lambda m: not m[&quot;P21&quot;],</span>
+<span class="ln">    &quot;pit in [2,2]&quot;:             lambda m: m[&quot;P22&quot;],</span>
+<span class="ln">    &quot;no pit in [2,2]&quot;:          lambda m: not m[&quot;P22&quot;],</span>
+<span class="ln">    &quot;pit in [2,2] or in [3,1]&quot;: lambda m: m[&quot;P22&quot;] or m[&quot;P31&quot;],</span>
+<span class="ln">}</span>
+<span class="ln">for text, sentence in questions.items():</span>
+<span class="ln">    result, _ = entails(kb, sentence)</span>
+<span class="ln">    print(f&quot;KB entails '{text}'? {result}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># List the models of the KB: every world consistent with what the agent knows.</span>
+<span class="ln">print(&quot;\nmodels of the KB:&quot;)</span>
+<span class="ln">for values in product([True, False], repeat=len(SYMBOLS)):</span>
+<span class="ln">    m = dict(zip(SYMBOLS, values))</span>
+<span class="ln">    if kb(m):</span>
+<span class="ln">        print(&quot;  &quot; + &quot;  &quot;.join(f&quot;{s}={'T' if m[s] else 'F'}&quot; for s in SYMBOLS))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Three models remain. In all of them [1,2] and [2,1] are safe, so the agent</span>
+<span class="ln"># KNOWS it can go there. &quot;Pit in [2,2]&quot; is true in some models and false in</span>
+<span class="ln"># others: neither it nor its negation is entailed -- the agent does not know.</span>
+<span class="ln"># Chapter 11 attaches probabilities to exactly this kind of uncertainty.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">KB entails 'no pit in [1,2]'? True
+KB entails 'no pit in [2,1]'? True
+KB entails 'pit in [2,2]'? False
+KB entails 'no pit in [2,2]'? False
+KB entails 'pit in [2,2] or in [3,1]'? True
+
+models of the KB:
+  P12=F  P22=T  P21=F  P31=T  B11=F  B21=T
+  P12=F  P22=T  P21=F  P31=F  B11=F  B21=T
+  P12=F  P22=F  P21=F  P31=T  B11=F  B21=T</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-expert_system">
+        <div class="example-head">
+          <h3><span lang="en">A tiny expert system</span><span lang="ko">작은 전문가 시스템</span><code>expert_system.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/logic/examples/expert_system.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Identify an animal with forward chaining (all consequences) and backward chaining (one question), each with a printed explanation.</span><span lang="ko">전방 연쇄(모든 결론)와 후방 연쇄(질문 하나)로 동물을 식별하고, 각각의 설명을 출력한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · expert_system.py</summary>
+          <pre class="code"><code><span class="ln"># A tiny expert system: forward and backward chaining</span>
+<span class="ln"># Knowledge is stored as if-then rules (definite clauses). Forward chaining</span>
+<span class="ln"># starts from known facts and fires rules until nothing new appears</span>
+<span class="ln"># (data-driven). Backward chaining starts from a question and works back to</span>
+<span class="ln"># the facts it needs (goal-driven). Both print how they reached the answer.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">RULES = [</span>
+<span class="ln">    ({&quot;has_hair&quot;}, &quot;mammal&quot;),</span>
+<span class="ln">    ({&quot;gives_milk&quot;}, &quot;mammal&quot;),</span>
+<span class="ln">    ({&quot;has_feathers&quot;}, &quot;bird&quot;),</span>
+<span class="ln">    ({&quot;flies&quot;, &quot;lays_eggs&quot;}, &quot;bird&quot;),</span>
+<span class="ln">    ({&quot;mammal&quot;, &quot;eats_meat&quot;}, &quot;carnivore&quot;),</span>
+<span class="ln">    ({&quot;mammal&quot;, &quot;has_pointed_teeth&quot;, &quot;has_claws&quot;}, &quot;carnivore&quot;),</span>
+<span class="ln">    ({&quot;carnivore&quot;, &quot;tawny&quot;, &quot;dark_spots&quot;}, &quot;cheetah&quot;),</span>
+<span class="ln">    ({&quot;carnivore&quot;, &quot;tawny&quot;, &quot;black_stripes&quot;}, &quot;tiger&quot;),</span>
+<span class="ln">    ({&quot;bird&quot;, &quot;does_not_fly&quot;, &quot;long_neck&quot;}, &quot;ostrich&quot;),</span>
+<span class="ln">    ({&quot;bird&quot;, &quot;swims&quot;, &quot;does_not_fly&quot;}, &quot;penguin&quot;),</span>
+<span class="ln">]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def forward_chain(facts):</span>
+<span class="ln">    facts = set(facts)</span>
+<span class="ln">    changed = True</span>
+<span class="ln">    while changed:</span>
+<span class="ln">        changed = False</span>
+<span class="ln">        for premises, conclusion in RULES:</span>
+<span class="ln">            if premises &lt;= facts and conclusion not in facts:</span>
+<span class="ln">                print(f&quot;  fire: {' &amp; '.join(sorted(premises))}  -&gt;  {conclusion}&quot;)</span>
+<span class="ln">                facts.add(conclusion)</span>
+<span class="ln">                changed = True</span>
+<span class="ln">    return facts</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def backward_chain(goal, facts, depth=0):</span>
+<span class="ln">    pad = &quot;  &quot; * (depth + 1)</span>
+<span class="ln">    if goal in facts:</span>
+<span class="ln">        print(f&quot;{pad}{goal}: known fact&quot;)</span>
+<span class="ln">        return True</span>
+<span class="ln">    for premises, conclusion in RULES:</span>
+<span class="ln">        if conclusion == goal:</span>
+<span class="ln">            print(f&quot;{pad}{goal}: try rule {' &amp; '.join(sorted(premises))}&quot;)</span>
+<span class="ln">            if all(backward_chain(p, facts, depth + 1) for p in sorted(premises)):</span>
+<span class="ln">                return True</span>
+<span class="ln">    print(f&quot;{pad}{goal}: cannot prove&quot;)</span>
+<span class="ln">    return False</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">observations = {&quot;has_hair&quot;, &quot;has_pointed_teeth&quot;, &quot;has_claws&quot;, &quot;tawny&quot;, &quot;black_stripes&quot;}</span>
+<span class="ln">print(&quot;forward chaining from&quot;, sorted(observations))</span>
+<span class="ln">derived = forward_chain(observations)</span>
+<span class="ln">print(&quot;new conclusions:&quot;, sorted(derived - observations))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">print(&quot;\nbackward chaining: is it a cheetah?&quot;)</span>
+<span class="ln">print(&quot;answer:&quot;, backward_chain(&quot;cheetah&quot;, observations))</span>
+<span class="ln">print(&quot;\nbackward chaining: is it a tiger?&quot;)</span>
+<span class="ln">print(&quot;answer:&quot;, backward_chain(&quot;tiger&quot;, observations))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Forward chaining derived everything it could, relevant or not. Backward</span>
+<span class="ln"># chaining only explored rules that could lead to the question. Both are</span>
+<span class="ln"># complete for definite clauses -- but notice what the system cannot do: an</span>
+<span class="ln"># animal with no rule (a dolphin) or a missing observation leaves it silent.</span>
+<span class="ln"># This brittleness ended the expert-system boom of the 1980s (Chapter 1).</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">forward chaining from ['black_stripes', 'has_claws', 'has_hair', 'has_pointed_teeth', 'tawny']
+  fire: has_hair  -&gt;  mammal
+  fire: has_claws &amp; has_pointed_teeth &amp; mammal  -&gt;  carnivore
+  fire: black_stripes &amp; carnivore &amp; tawny  -&gt;  tiger
+new conclusions: ['carnivore', 'mammal', 'tiger']
+
+backward chaining: is it a cheetah?
+  cheetah: try rule carnivore &amp; dark_spots &amp; tawny
+    carnivore: try rule eats_meat &amp; mammal
+      eats_meat: cannot prove
+    carnivore: try rule has_claws &amp; has_pointed_teeth &amp; mammal
+      has_claws: known fact
+      has_pointed_teeth: known fact
+      mammal: try rule has_hair
+        has_hair: known fact
+    dark_spots: cannot prove
+  cheetah: cannot prove
+answer: False
+
+backward chaining: is it a tiger?
+  tiger: try rule black_stripes &amp; carnivore &amp; tawny
+    black_stripes: known fact
+    carnivore: try rule eats_meat &amp; mammal
+      eats_meat: cannot prove
+    carnivore: try rule has_claws &amp; has_pointed_teeth &amp; mammal
+      has_claws: known fact
+      has_pointed_teeth: known fact
+      mammal: try rule has_hair
+        has_hair: known fact
+    tawny: known fact
+answer: True</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/09-logic.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/09-logic.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-model_checking"><span lang="en">Entailment by model checking</span><span lang="ko">모델 검사로 함의 판정하기</span></a></li><li><a href="#ex-expert_system"><span lang="en">A tiny expert system</span><span lang="ko">작은 전문가 시스템</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Propositional logic and inference</span><span lang="ko">명제 논리와 추론</span></li><li><span lang="en">First-order logic</span><span lang="ko">1차 논리</span></li><li><span lang="en">Rules, forward and backward chaining</span><span lang="ko">규칙, 전방·후방 연쇄</span></li><li><span lang="en">Expert systems and ontologies</span><span lang="ko">전문가 시스템과 온톨로지</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../optimization/" title="Optimization and Constraint Satisfaction">← <span lang="en">Ch. 8</span><span lang="ko">8장</span></a><a href="../planning/" title="Automated Planning"><span lang="en">Ch. 10</span><span lang="ko">10장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

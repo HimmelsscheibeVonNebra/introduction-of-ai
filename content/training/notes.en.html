@@ -1,0 +1,65 @@
+<h2 class="notes-title">Training Deep Networks</h2>
+<p>Chapter 19 trained a small network with plain gradient descent. Deeper networks are harder to train: the loss surface has long narrow valleys, signals fade or explode as they pass through many layers, and models overfit. This chapter collects the techniques that make deep learning work in practice — better optimisers, learning-rate schedules, careful initialisation, normalisation and regularisation — and then opens up the machinery every framework is built on: <strong>automatic differentiation</strong>, which you will build yourself in about a hundred lines, following <em>Deep Learning from Scratch 3</em>.</p>
+
+<h2>1. Optimisers</h2>
+<p>All optimisers use the gradient g of the loss with respect to the parameters w; they differ in how they turn g into a step.</p>
+<table>
+<tr><th>Optimiser</th><th>Update</th><th>Idea</th></tr>
+<tr><td>SGD</td><td>w ← w − η g</td><td>step straight downhill</td></tr>
+<tr><td>Momentum</td><td>v ← βv − η g; w ← w + v</td><td>a ball rolling downhill builds speed along consistent directions and damps zig-zags</td></tr>
+<tr><td>AdaGrad</td><td>h ← h + g²; w ← w − η g / √h</td><td>each parameter gets its own step size; parameters with large past gradients take smaller steps</td></tr>
+<tr><td>Adam</td><td>momentum (m) + per-parameter scale (v), both bias-corrected</td><td>combines the two ideas; the most common default</td></tr>
+<tr><td>AdamW</td><td>Adam + weight decay applied directly to w</td><td>the standard for transformers and LLMs</td></tr>
+</table>
+<p><a href="#ex-optimizers">optimizers.py</a> runs each for 30 steps from the same start on f(x, y) = x²/20 + y², a valley 20 times steeper across than along. SGD zig-zags across it and ends at f = 0.0133; Momentum overshoots along the valley floor (f = 0.0479); AdaGrad gives the steep and the flat direction different step sizes and gets closest (f = 0.0007); Adam (f = 0.1022) is still settling at step 30. No optimiser wins everywhere — on real networks Adam and AdamW are the usual starting point, and well-tuned SGD with momentum is still used for many vision models.</p>
+<h3>Learning-rate schedules</h3>
+<p>The learning rate is the single most important hyperparameter. A common recipe: a short <strong>warm-up</strong> (increase from almost zero over the first few hundred steps, so early, noisy gradients do no damage), then <strong>decay</strong> — step-wise, or along a cosine curve to near zero by the end of training. Large steps explore early; small steps settle into a good minimum late.</p>
+
+<h2>2. Initialisation</h2>
+<p>A signal passing through many layers is multiplied by many weight matrices. If the weights are a little too small, it shrinks to nothing; a little too large, it explodes or pushes tanh and sigmoid units into saturation, where their gradient is almost zero. <a href="#ex-init_and_batchnorm">init_and_batchnorm.py</a> pushes random inputs through 10 layers of 100 units:</p>
+<table>
+<tr><th>Weights</th><th>tanh, std of last layer</th><th>ReLU, std of last layer</th></tr>
+<tr><td>std 0.01</td><td>1.05 × 10<sup>−10</sup> (vanished)</td><td>4.11 × 10<sup>−12</sup> (vanished)</td></tr>
+<tr><td>std 1.0</td><td>0.958 — but 78% of units saturated</td><td>2.42 × 10<sup>8</sup> (exploded)</td></tr>
+<tr><td>Xavier, 1/√n</td><td>0.227</td><td>0.0172 (slowly fading)</td></tr>
+<tr><td>He, √(2/n)</td><td>0.553</td><td>1.41 (stable)</td></tr>
+</table>
+<p>The rule: <strong>Xavier (Glorot)</strong> initialisation, standard deviation 1/√n, keeps the variance constant for tanh and sigmoid; <strong>He</strong> initialisation, √(2/n), compensates for ReLU zeroing half of its inputs. Here n is the number of inputs to the layer.</p>
+
+<h2>3. Normalisation and regularisation</h2>
+<h3>Batch normalisation</h3>
+<p><strong>Batch normalisation</strong> standardises each unit's output over the mini-batch to mean 0 and variance 1, then applies a learned scale and shift. In the example every initialisation — even std 0.01 and std 1.0 — ends with a last-layer standard deviation of about 0.59 once batch norm is added. Training becomes far less sensitive to the initial weights and tolerates larger learning rates. At test time the running averages from training are used instead of batch statistics. <strong>Layer normalisation</strong>, which normalises over the features of one example instead of the batch, is the version used in transformers (Chapter 24).</p>
+<h3>Regularisation</h3>
+<ul>
+<li><strong>Weight decay</strong>: penalise large weights (the L2 penalty of Chapter 13); AdamW applies it directly to the weights.</li>
+<li><strong>Dropout</strong>: during training, set a random fraction of units (e.g. 50%) to zero at every step, so the network cannot rely on any one unit — like training a large ensemble of thinned networks. At test time all units are used.</li>
+<li><strong>Early stopping</strong> and <strong>data augmentation</strong> (shifted, flipped or cropped copies of images, Chapter 21) work for any model.</li>
+</ul>
+<h3>Hyperparameter search</h3>
+<p>Learning rate, batch size, weight decay, dropout rate, width and depth must be chosen on <em>validation</em> data (Chapter 12). Search the learning rate and weight decay on a log scale (10<sup>−5</sup> … 10<sup>−1</sup>); <strong>random search</strong> usually beats a grid, because it tries more distinct values of the parameters that matter. Start with short runs and narrow the range.</p>
+
+<h2>4. Automatic differentiation</h2>
+<p>Writing a <code>backward()</code> for every layer (Chapter 19) does not scale. Frameworks such as PyTorch record every operation as your code runs — a <strong>define-by-run</strong> computational graph — and differentiate it automatically. <a href="#ex-mini_autograd">mini_autograd.py</a> builds such a framework:</p>
+<ul>
+<li>A <code>Variable</code> holds data, a gradient and a pointer to the <code>Function</code> that created it.</li>
+<li>Each <code>Function</code> (add, multiply, power, matmul, sum) has a <code>forward</code> on numbers and a <code>backward</code> that applies its local derivative.</li>
+<li><code>backward()</code> walks the graph from the output in reverse order of creation (by <em>generation</em>), accumulating gradients — so a variable used twice gets the sum of both contributions.</li>
+</ul>
+<p>Because the graph is built by running ordinary Python, loops and if-statements just work: a loop that multiplies by x three times correctly gives d(x⁴)/dx = 108 at x = 3. The same 100 lines then fit y = 5 + 2x by gradient descent (result: 4.999 + 1.988x).</p>
+<h3>Higher-order derivatives and Newton's method</h3>
+<p>If the backward pass itself is recorded as a graph (<code>create_graph=True</code>), it can be differentiated again, giving second derivatives. <strong>Newton's method</strong> uses them: x ← x − f′(x)/f″(x). On f(x) = x⁴ − 2x², starting from x = 2, it reaches the minimum at x = 1 to six decimal places in five steps, where gradient descent would need many more. Second derivatives are too expensive for networks with millions of parameters, which is why first-order methods like Adam dominate.</p>
+<div class="key"><p><strong>A framework is an autograd engine plus fast tensor operations.</strong> Everything you write in PyTorch from Chapter 21 on is building a graph that a backward pass like this one differentiates.</p></div>
+
+<h2>5. Vanishing and exploding gradients, GPUs and precision</h2>
+<p>The same products that make activations vanish or explode act on gradients flowing backwards. Remedies seen in this course: ReLU-family activations, He initialisation, normalisation, <strong>residual connections</strong> (x + f(x), which give gradients a direct path, Chapter 24), gated units such as LSTMs (Chapter 22), and <strong>gradient clipping</strong> (rescale the gradient when its norm is too large).</p>
+<p>Training is dominated by large matrix multiplications, which GPUs execute thousands at a time (Chapter 37). <strong>Mixed precision</strong> stores and multiplies most numbers in 16-bit formats (float16 or bfloat16) instead of 32-bit, roughly halving memory and speeding up computation, while keeping a 32-bit master copy of the weights so tiny updates are not rounded away.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>optimizers.py</code>, raise SGD's learning rate from 0.95 to 1.05. What happens, and why? (Hint: look at the y direction, where the gradient is 2y.)</li>
+<li>Add a 10-layer sigmoid network to <code>init_and_batchnorm.py</code>. Which initialisation keeps its activations healthy?</li>
+<li>Add <code>exp</code> and <code>sin</code> functions to <code>mini_autograd.py</code> and check d/dx[sin(x)·eˣ] at x = 1 against the derivative worked out by hand.</li>
+<li>In <code>two_layer_net.py</code> (Chapter 19), replace the SGD update with Adam. Does it reach 96% test accuracy in fewer epochs?</li>
+</ol>
+</div>

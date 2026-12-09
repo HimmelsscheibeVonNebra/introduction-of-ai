@@ -1,0 +1,61 @@
+<h2 class="notes-title">Search I: Problem Solving by Search</h2>
+<p>A goal-based agent (Chapter 2) needs to look ahead: which sequence of actions gets me from here to the goal? When the environment is fully observable, deterministic and known, that question becomes a <strong>search problem</strong>. This chapter shows how to state one precisely and how the three basic <em>uninformed</em> strategies — breadth-first, depth-first and uniform-cost — explore it.</p>
+
+<h2>1. Defining a search problem</h2>
+<p>A search problem has five parts:</p>
+<table>
+<tr><th>Part</th><th>Meaning</th><th>Maze example</th></tr>
+<tr><td>States</td><td>every situation the world can be in</td><td>the cell the agent is in</td></tr>
+<tr><td>Initial state</td><td>where the agent starts</td><td>the cell marked S</td></tr>
+<tr><td>Actions</td><td>what can be done in a state</td><td>move up, down, left or right if there is no wall</td></tr>
+<tr><td>Transition model</td><td>the state that results from an action</td><td>the neighbouring cell</td></tr>
+<tr><td>Goal test and action cost</td><td>when we are done, and what each step costs</td><td>reached G; 1 per step, 5 into mud</td></tr>
+</table>
+<p>A <strong>solution</strong> is a sequence of actions from the initial state to a goal; an <strong>optimal</strong> solution has the lowest total path cost. Choosing the right level of <em>abstraction</em> is part of the job: a route planner treats "drive from Seoul to Daejeon" as one action, not as millions of steering movements.</p>
+<p>The states and actions together form the <strong>state space</strong>, a graph. It can be enormous even for a toy: the <a href="#ex-eight_puzzle">8-puzzle</a> has 181,440 reachable boards, the 15-puzzle about 10<sup>13</sup>, and chess around 10<sup>40</sup> positions. We never build the whole graph; we generate states as we go.</p>
+
+<h2>2. The search tree and the frontier</h2>
+<p>All the algorithms in this chapter share one loop:</p>
+<pre><code>frontier = [initial state]          # generated but not yet expanded
+reached  = {initial state}
+while frontier is not empty:
+    node = frontier.pop()            # WHICH node to pop is the whole strategy
+    if goal_test(node): return path to node
+    for child in successors(node):   # "expanding" the node
+        if child not in reached:
+            reached.add(child); frontier.add(child)
+return failure</code></pre>
+<p>The <code>reached</code> set turns tree search into <strong>graph search</strong>: without it, the agent would walk back and forth between two cells forever. The only difference between the strategies is the data structure behind <code>frontier</code>.</p>
+
+<h2>3. Three uninformed strategies</h2>
+<h3>Breadth-first search (BFS) — a FIFO queue</h3>
+<p>Expands all nodes at depth 1, then all at depth 2, and so on. It finds the solution with the <strong>fewest actions</strong>. That is optimal only when every action costs the same: in the <a href="#ex-maze_search">maze</a>, BFS walks straight through the mud (10 steps, cost 22).</p>
+<h3>Depth-first search (DFS) — a LIFO stack</h3>
+<p>Always expands the deepest node, backing up only at dead ends. It needs very little memory (only the current path and its siblings), but the path it returns depends on the order in which actions are listed and can be long: 18 steps in the maze. In an infinite state space it may never return.</p>
+<h3>Uniform-cost search (UCS) — a priority queue ordered by path cost g</h3>
+<p>Expands the cheapest node first, like ripples spreading by cost rather than by number of steps. It is optimal for any positive step costs: it finds the 14-step, cost-14 route around the mud. Dijkstra's algorithm is the same idea. One detail matters: test for the goal when a node is <em>expanded</em>, not when it is generated, or a cheaper path found later is missed.</p>
+
+<div class="key"><p><strong>Same loop, different frontier.</strong> FIFO queue → BFS. LIFO stack → DFS. Priority queue on g → UCS. In Chapter 7, adding a heuristic to the priority gives A*.</p></div>
+
+<h2>4. Comparing strategies</h2>
+<p>We judge a search strategy on four criteria. Here <em>b</em> is the branching factor (successors per state), <em>d</em> the depth of the shallowest solution, <em>m</em> the maximum depth, <em>C*</em> the optimal cost and <em>ε</em> the smallest step cost.</p>
+<table>
+<tr><th></th><th>BFS</th><th>DFS</th><th>UCS</th></tr>
+<tr><td>Complete (always finds a solution if one exists)?</td><td>yes (finite b)</td><td>no in infinite spaces; yes in finite graphs with a reached set</td><td>yes (costs ≥ ε &gt; 0)</td></tr>
+<tr><td>Optimal?</td><td>only if all steps cost the same</td><td>no</td><td>yes</td></tr>
+<tr><td>Time</td><td>O(b<sup>d</sup>)</td><td>O(b<sup>m</sup>)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td></tr>
+<tr><td>Space</td><td>O(b<sup>d</sup>)</td><td>O(bm)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td></tr>
+</table>
+<p>Exponential growth is the central fact of search. With b = 10 and a million nodes per second, depth 8 takes under two minutes, depth 12 about 12 days and depth 16 more than 300 years. Memory usually runs out before time does, which is why BFS's O(b<sup>d</sup>) space is its real weakness.</p>
+<h3>Iterative deepening</h3>
+<p><strong>Iterative deepening DFS</strong> runs DFS with a depth limit of 0, 1, 2, … until it finds a goal. It re-does the shallow levels many times, but because most nodes are at the deepest level the overhead is small. The result: BFS's completeness and optimality for unit costs, with DFS's O(bd) memory. It is the default uninformed method when the depth of the solution is unknown.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Formulate "plan a subway trip in Seoul with the fewest transfers" as a search problem. What are the states? What do actions cost?</li>
+<li>In <code>maze_search.py</code>, reorder the moves in <code>actions()</code>. Which of BFS, DFS and UCS can change their path cost, and which never can? Explain using the table above.</li>
+<li>Change the mud cost from 5 to 1.4. Predict the path UCS will choose, then check.</li>
+<li>Add iterative deepening to <code>eight_puzzle.py</code> and compare the number of states it keeps in memory with BFS on the 14-move puzzle.</li>
+</ol>
+</div>

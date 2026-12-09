@@ -1,0 +1,84 @@
+<h2 class="notes-title">Reinforcement Learning</h2>
+<p>In supervised learning (Chapter 13) every example comes with the right answer. In <strong>reinforcement learning</strong> (RL) nobody gives the answer: an <em>agent</em> (Chapter 2) acts in an <em>environment</em>, receives a numerical <em>reward</em>, and must discover by trial and error which actions lead to the most reward over time. Rewards can be delayed — a chess move is only judged at the end of the game — and the agent's own choices decide which data it ever sees. This chapter builds RL up in the order of <em>Deep Learning from Scratch 4</em>: bandits, Markov decision processes and dynamic programming, learning from experience (Monte Carlo and temporal difference), and finally neural networks (DQN and policy gradients).</p>
+
+<h2>1. The agent–environment loop</h2>
+<pre><code>state s_t → agent chooses action a_t → environment returns reward r_t+1 and next state s_t+1 → …</code></pre>
+<p>The agent's behaviour is a <strong>policy</strong> π(a | s). Its goal is to maximise the <strong>return</strong>, the discounted sum of future rewards G<sub>t</sub> = r<sub>t+1</sub> + γ r<sub>t+2</sub> + γ² r<sub>t+3</sub> + …, where the discount factor 0 ≤ γ &lt; 1 makes near rewards worth more than distant ones and keeps the sum finite. Two functions summarise how good things are under a policy: the <strong>state value</strong> V<sub>π</sub>(s), the expected return from s, and the <strong>action value</strong> Q<sub>π</sub>(s, a), the expected return after taking a in s and following π afterwards.</p>
+
+<h2>2. Bandits: exploration versus exploitation</h2>
+<p>The simplest RL problem has one state. A <strong>multi-armed bandit</strong> is a row of slot machines, each paying a random reward with an unknown mean. The agent estimates each arm's mean from its own pulls (an incremental average, Q ← Q + (r − Q)/n). Always pulling the arm that currently looks best — <em>exploitation</em> — can lock onto a mediocre arm forever; trying others — <em>exploration</em> — costs reward now but improves the estimates.</p>
+<ul>
+<li><strong>ε-greedy</strong>: with probability ε pick a random arm, otherwise the best-looking one.</li>
+<li><strong>UCB</strong> (upper confidence bound): pick the arm maximising Q(a) + c √(ln t / N(a)). Arms pulled rarely get a large bonus, so exploration is directed at what is uncertain rather than random.</li>
+</ul>
+<p><a href="#ex-bandit_and_dp">bandit_and_dp.py</a> averages 500 runs of 1000 pulls on a 10-armed bandit whose best arm pays 1.536 on average:</p>
+<table>
+<tr><th>Strategy</th><th>Average reward per pull (last 100 pulls)</th></tr>
+<tr><td>greedy (ε = 0)</td><td>1.030</td></tr>
+<tr><td>ε = 0.01</td><td>1.298</td></tr>
+<tr><td>ε = 0.1</td><td>1.374</td></tr>
+<tr><td>UCB, c = 2</td><td>1.483</td></tr>
+</table>
+<p>Pure greed is worst by far; a little exploration helps a lot; directed exploration (UCB) comes closest to the best arm. The same trade-off reappears in every RL method below, and in A/B testing and recommendation systems.</p>
+
+<h2>3. Markov decision processes and dynamic programming</h2>
+<p>With more than one state, an action also changes <em>where you are</em>. A <strong>Markov decision process</strong> (MDP) specifies states, actions, transition probabilities P(s' | s, a), rewards and γ; "Markov" means the next state depends only on the current state and action, not on the history (compare Chapter 11). The optimal values satisfy the <strong>Bellman optimality equation</strong>:</p>
+<pre><code>V*(s) = max_a  Σ_s' P(s'|s,a) [ r(s,a,s') + γ V*(s') ]</code></pre>
+<p>When the model P and r is known, <strong>dynamic programming</strong> solves it — this is planning (Chapter 10), not yet learning.</p>
+<ul>
+<li><strong>Value iteration</strong> turns the equation into an update and sweeps all states until values stop changing; the greedy policy with respect to V* is optimal.</li>
+<li><strong>Policy iteration</strong> alternates <em>evaluation</em> (compute V<sub>π</sub> for the current policy) and <em>improvement</em> (make π greedy with respect to V<sub>π</sub>) until the policy no longer changes.</li>
+</ul>
+<p>On the 3×4 gridworld of the example (apple +1, bomb −1, one wall, γ = 0.9), value iteration converges in 4 sweeps and policy iteration in 5 improvement steps, and the two give the same policy. The values tell the story: 1.000 next to the apple, then 0.900, 0.810, 0.729, and 0.656 at the start in the bottom-left corner — each step away multiplies by γ.</p>
+
+<h2>4. Learning from experience: Monte Carlo and TD</h2>
+<p>Usually the model is unknown: the agent must learn from sampled episodes. Because it has no P to look ahead with, it learns <em>action values</em> Q(s, a) directly and acts ε-greedily on them.</p>
+<ul>
+<li><strong>Monte Carlo</strong> (MC) waits until the episode ends and moves Q(s, a) toward the actual return G. Unbiased, but it learns nothing until an episode finishes, and returns are noisy.</li>
+<li><strong>Temporal difference</strong> (TD) learning updates after every step using its own estimate of the rest — <em>bootstrapping</em>: Q(s,a) ← Q(s,a) + α [r + γ Q(s', ·) − Q(s,a)].</li>
+<li><strong>SARSA</strong> (on-policy) uses Q(s', a'), the action the ε-greedy agent will <em>actually</em> take next.</li>
+<li><strong>Q-learning</strong> (off-policy) uses max<sub>a'</sub> Q(s', a'), the value of the <em>best</em> next action, whatever the agent actually does.</li>
+</ul>
+<p><a href="#ex-td_cliff">td_cliff.py</a> runs these on the classic 4×12 cliff: −1 per step, −100 and back to the start for stepping off the cliff, ε = 0.1, 500 episodes.</p>
+<table>
+<tr><th>Method</th><th>Reward per episode (last 100)</th><th>Greedy route learned</th></tr>
+<tr><td>SARSA (30 runs)</td><td>−26.2</td><td>17 steps, along the top, far from the edge</td></tr>
+<tr><td>Q-learning (30 runs)</td><td>−52.1</td><td>13 steps, right along the cliff edge (optimal)</td></tr>
+<tr><td>Monte Carlo (10 runs)</td><td>−511.4</td><td>50 steps, does not reach the goal</td></tr>
+</table>
+<p>Q-learning learns the shortest route because its target assumes perfect behaviour afterwards. But the agent still explores 10% of the time, and on the edge a random step is a fall — so it earns <em>less</em> while learning. SARSA's target includes its own exploration, so it learns that the edge is dangerous <em>for an agent that sometimes stumbles</em> and keeps a safe distance. This matters for robots (Chapter 36): a robot that learns on real hardware pays for every fall. Monte Carlo fails here: early episodes wander for hundreds of steps before ending, and it learns only once they end.</p>
+<div class="key"><p><strong>On-policy methods learn the value of what the agent actually does; off-policy methods learn the value of acting optimally.</strong> Q-learning finds the optimal route but performs worse while it is still exploring; SARSA finds a safer route that is better for an agent that keeps exploring. Which you want depends on whether mistakes during learning are cheap.</p></div>
+
+<h2>5. Deep RL: DQN</h2>
+<p>Tables have one entry per state. Backgammon, Atari screens or a robot's joint angles have far too many states to list, so the table is replaced by a <strong>function approximator</strong>, a neural network Q(s, a; θ) trained to reduce the TD error. Naively this is unstable: consecutive samples are highly correlated, and the target moves every time the network changes. <strong>DQN</strong> (Mnih et al., 2015, playing Atari from pixels) adds two fixes:</p>
+<ul>
+<li>an <strong>experience replay buffer</strong> stores past transitions and trains on random mini-batches, breaking correlations and reusing data;</li>
+<li>a <strong>target network</strong>, a frozen copy refreshed only every so often, computes the TD target r + γ max Q<sub>target</sub>(s', a').</li>
+</ul>
+<p>In <a href="#ex-dqn_reinforce">dqn_reinforce.py</a> a 32-unit network with both fixes learns the gridworld in 300 episodes: its greedy policy reaches the apple in the optimal 5 steps, and its value for the start state is 0.656 — the same number dynamic programming gave. Later refinements include Double DQN (reduces over-estimation from the max), dueling networks and prioritised replay.</p>
+
+<h2>6. Policy gradients and actor-critic</h2>
+<p>Instead of learning values and acting greedily, one can parameterise the policy π<sub>θ</sub>(a | s) directly and climb the gradient of expected return. The <strong>policy gradient theorem</strong> gives</p>
+<pre><code>∇θ J = E[ Σ_t ∇θ log πθ(a_t | s_t) · G_t ]</code></pre>
+<p>— make actions that were followed by high return more likely. <strong>REINFORCE</strong> estimates this from whole episodes. Its gradient is very noisy, so one subtracts a <strong>baseline</strong> b(s) (usually a learned value V(s)) and uses the <em>advantage</em> G<sub>t</sub> − b(s<sub>t</sub>); this does not change the expected gradient but reduces its variance. In the example (5 seeds, 400 episodes) the baseline cut the spread of the gradient size from 1.37 to 0.85. The average return over the last 50 episodes was 0.616 without and 0.521 with the baseline, both below the maximum 0.656 because the policy still samples actions — lower variance did not translate into a higher score in this short run, a useful reminder to measure rather than assume.</p>
+<p>When the baseline is itself learned by TD, the method is <strong>actor-critic</strong>: the actor (policy) chooses, the critic (value function) judges. Well-known descendants:</p>
+<table>
+<tr><th>Method</th><th>Idea</th></tr>
+<tr><td>A2C / A3C</td><td>advantage actor-critic, many parallel environments (A3C asynchronously)</td></tr>
+<tr><td>DDPG, SAC</td><td>actor-critic for continuous actions such as motor torques</td></tr>
+<tr><td>TRPO</td><td>limit each policy update to a small trust region</td></tr>
+<tr><td>PPO</td><td>a simpler clipped version of the same idea; the workhorse of RLHF for language models (Chapter 29)</td></tr>
+</table>
+
+<h2>7. Where RL works, and where it is hard</h2>
+<p>Successes include games (TD-Gammon, Atari, AlphaGo and AlphaZero combining RL with tree search from Chapter 6), chip placement, data-centre cooling, robot locomotion trained in simulation, and the fine-tuning of language models from human or AI feedback. The difficulties are equally real: RL is sample-hungry (millions of episodes), sensitive to seeds and hyperparameters, and optimises exactly the reward it is given — a misspecified reward is exploited (<em>reward hacking</em>, Chapter 29). Simulators help, but policies trained in simulation must survive the <em>sim-to-real gap</em> (Chapter 36).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>bandit_and_dp.py</code>, set <code>GAMMA</code> to 0.5 and to 0.99. How do the values and the number of sweeps change? Does the policy change?</li>
+<li>In <code>td_cliff.py</code>, set ε to 0.01, or decay it toward 0 over the episodes. Do SARSA and Q-learning end up on the same route? Why?</li>
+<li>In <code>dqn_reinforce.py</code>, use <code>qnet</code> instead of <code>target</code> in the TD target, and shrink the replay buffer to 64. Is learning still stable?</li>
+<li>Design a reward function for a robot vacuum. Describe one way the robot could earn high reward without actually cleaning, and how you would prevent it.</li>
+</ol>
+</div>

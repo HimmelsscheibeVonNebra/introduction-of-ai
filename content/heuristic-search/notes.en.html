@@ -1,0 +1,52 @@
+<h2 class="notes-title">Search II: Heuristics and Games</h2>
+<p>Uninformed search (Chapter 6) explores in every direction because it knows nothing about where the goal is. This chapter adds knowledge in the form of a <strong>heuristic</strong> — an estimate of the remaining cost — and shows how A* uses it to search far less while keeping optimality. The second half turns to <strong>games</strong>, where an opponent chooses every other move.</p>
+
+<h2>1. Heuristics</h2>
+<p>A heuristic function <strong>h(n)</strong> estimates the cost of the cheapest path from node n to a goal. It must be cheap to compute. On a grid, the <em>Manhattan distance</em> |Δrow| + |Δcol| ignores walls; on a road map, the straight-line distance ignores roads. Both are found the same way: <strong>relax the problem</strong> (remove a constraint) and solve the easier version exactly.</p>
+<p>For the 8-puzzle, two classic heuristics come from relaxing "a tile can only slide into the adjacent blank":</p>
+<ul>
+<li>h<sub>1</sub> = number of misplaced tiles (any tile may jump anywhere);</li>
+<li>h<sub>2</sub> = sum of the tiles' Manhattan distances (tiles may move through each other).</li>
+</ul>
+<p>h<sub>2</sub> ≥ h<sub>1</sub> for every state — h<sub>2</sub> <em>dominates</em> h<sub>1</sub> — so it is closer to the true cost and A* with h<sub>2</sub> never expands more nodes.</p>
+
+<h2>2. Greedy best-first search and A*</h2>
+<p>Both use the Chapter 6 loop with a priority queue; only the priority f(n) changes.</p>
+<table>
+<tr><th>Strategy</th><th>f(n)</th><th>Behaviour</th></tr>
+<tr><td>Uniform-cost</td><td>g(n)</td><td>optimal, but expands in every direction</td></tr>
+<tr><td>Greedy best-first</td><td>h(n)</td><td>fast, heads straight for the goal, <em>not</em> optimal</td></tr>
+<tr><td><strong>A*</strong></td><td>g(n) + h(n)</td><td>estimated cost of the best solution through n; optimal with a good h</td></tr>
+<tr><td>Weighted A*</td><td>g(n) + w·h(n), w &gt; 1</td><td>faster; cost at most w × optimal</td></tr>
+</table>
+<p>In <a href="#ex-astar_grid">astar_grid.py</a>, the start sits beside a long wall with a gap at the top and another at the bottom. Greedy search sees that moving down reduces h and follows the wall the long way round (cost 15). A* finds the cost-13 path and expands 41 cells; UCS finds the same path but expands 178.</p>
+
+<h2>3. When is A* optimal?</h2>
+<ul>
+<li>A heuristic is <strong>admissible</strong> if it never overestimates: h(n) ≤ true cost to the goal. With an admissible h, A* is optimal (as a tree search).</li>
+<li>A heuristic is <strong>consistent</strong> if h(n) ≤ cost(n, n′) + h(n′) for every step — a triangle inequality. Consistency implies admissibility, and with it A* graph search never needs to re-open a node.</li>
+</ul>
+<p>Manhattan distance on a 4-connected grid with unit costs is both. Multiply it by 3 and it can overestimate; weighted A* then returns the longer path in the example. Trading optimality for speed like this is common in practice — in games, robot motion planning and route finding.</p>
+<div class="key"><p><strong>A* in one line:</strong> expand the node with the smallest g + h; if h never overestimates, the first goal you expand is reached by an optimal path.</p></div>
+
+<h2>4. Adversarial search: games</h2>
+<p>In a two-player, turn-taking, zero-sum game with perfect information (tic-tac-toe, chess, Go), the agent must plan against an opponent who will choose the reply that is worst for it. Name the players MAX and MIN. A <strong>utility</strong> function scores finished games, e.g. +1, 0, −1.</p>
+<h3>Minimax</h3>
+<pre><code>minimax(s) = utility(s)                                  if s is terminal
+           = max over actions a of minimax(result(s, a))  if MAX moves
+           = min over actions a of minimax(result(s, a))  if MIN moves</code></pre>
+<p>Minimax is a depth-first search of the whole game tree. In <a href="#ex-tictactoe_minimax">tictactoe_minimax.py</a> it visits 549,946 nodes to prove the empty board is worth 0: perfect play always draws.</p>
+<h3>Alpha-beta pruning</h3>
+<p>Keep two bounds while searching: α, the best value MAX can already guarantee, and β, the best value MIN can guarantee. As soon as α ≥ β at a node, the players will never let the game reach it, so the rest of its children can be skipped. Alpha-beta returns <em>exactly</em> the minimax value; in the example it visits 18,297 nodes instead of 549,946. With good move ordering the effective branching factor drops to about √b, which doubles the depth searchable in the same time.</p>
+<h3>Real games</h3>
+<p>Chess is far too large to search to the end, so programs stop at a fixed depth and apply an <strong>evaluation function</strong> — a heuristic estimate of who is winning (material, mobility, king safety). Deep Blue (1997) did this with special hardware. For Go, whose branching factor is about 250, <strong>Monte Carlo tree search</strong> estimates a position's value by playing many random or learned games to the end; AlphaGo (2016) combined it with neural networks that learned the evaluation (Chapter 35).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Is "straight-line (Euclidean) distance" admissible on a 4-connected grid? Is it better or worse than Manhattan distance there? Explain.</li>
+<li>In <code>astar_grid.py</code>, extend the wall to the top row. Predict the path cost of each strategy, then run it.</li>
+<li>Add the 8-puzzle heuristic h<sub>2</sub> (sum of Manhattan distances) to A* and compare the number of states it reaches with BFS on the 31-move board from Chapter 6.</li>
+<li>In <code>tictactoe_minimax.py</code>, try the moves in the order 4, 0, 2, 6, 8, 1, 3, 5, 7 (centre, corners, edges). How many nodes does alpha-beta visit now? Why?</li>
+</ol>
+</div>

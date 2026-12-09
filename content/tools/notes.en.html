@@ -1,0 +1,74 @@
+<h2 class="notes-title">Tools for AI: Python, NumPy and Jupyter</h2>
+<p>Every chapter in this course comes with a notebook. This chapter sets up how you will work: running notebooks in Google Colab, thinking in NumPy arrays instead of loops, drawing results with matplotlib, and making experiments that someone else can repeat. It assumes you already know basic Python (variables, lists, loops, functions).</p>
+
+<h2>1. Notebooks and Google Colab</h2>
+<p>A <strong>notebook</strong> mixes text, code and results in one document. Code lives in <em>cells</em>; you run a cell with <kbd>Shift</kbd>+<kbd>Enter</kbd>, and its output appears below it. <strong>Google Colab</strong> runs notebooks in the cloud for free, with NumPy, pandas, scikit-learn, matplotlib and PyTorch already installed — nothing to install on your computer. Each chapter page has an <em>Open in Colab</em> button.</p>
+<h3>The one trap: hidden state</h3>
+<p>All cells share one Python process, the <strong>kernel</strong>. Variables survive between cells, and you can run cells in any order. That is convenient and dangerous: a notebook can work for you only because you once ran a cell that you later deleted.</p>
+<ul>
+<li>Before you submit, use <em>Runtime → Restart and run all</em>. If it fails, your notebook was depending on hidden state.</li>
+<li>Keep imports and settings in the first cells.</li>
+<li>For later chapters that train neural networks, choose <em>Runtime → Change runtime type → GPU</em>.</li>
+</ul>
+<h3>Useful notebook commands</h3>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>!pip install package</code></td><td>install a package into the current runtime</td></tr>
+<tr><td><code>%timeit expr</code></td><td>time an expression over many runs</td></tr>
+<tr><td><code>?np.mean</code></td><td>show the documentation of a function</td></tr>
+<tr><td><code>!nvidia-smi</code></td><td>show the GPU, if the runtime has one</td></tr>
+</table>
+
+<h2>2. NumPy arrays</h2>
+<p>AI works with large tables of numbers: images are grids of pixels, datasets are rows of features, neural networks are matrices of weights. NumPy's <code>ndarray</code> stores such numbers in one block of memory, all of one type, and operates on all of them at once. Four ideas cover most of what you need (run <a href="#ex-numpy_basics">numpy_basics.py</a>):</p>
+<h3>Shape and dtype</h3>
+<p><code>a.shape</code> is a tuple of sizes, one per dimension (axis). A table of 5 students × 3 assignments has shape <code>(5, 3)</code>. A batch of 32 colour images of 28×28 pixels has shape <code>(32, 28, 28, 3)</code>. <code>a.dtype</code> is the element type, e.g. <code>int64</code> or <code>float32</code>. Most bugs in AI code are shape bugs, so print shapes often.</p>
+<h3>Indexing, slicing and masks</h3>
+<pre><code>scores[0]            # first row
+scores[:, 2]         # third column
+scores[1:3, :2]      # rows 1-2, columns 0-1
+scores[scores > 85]  # elements where the condition is True</code></pre>
+<h3>Axes</h3>
+<p>Reductions such as <code>sum</code>, <code>mean</code> and <code>max</code> take an <code>axis</code>. <code>axis=0</code> collapses the rows (one result per column); <code>axis=1</code> collapses the columns (one result per row).</p>
+<h3>Broadcasting</h3>
+<p>When two arrays have different shapes, NumPy compares them from the last dimension backwards. Two sizes are compatible if they are equal or one of them is 1 (or missing); the smaller array is then stretched without copying. So <code>(5, 3) - (3,)</code> subtracts the same three column means from every row. This is how the example standardises scores in one line.</p>
+<div class="key"><p><strong>Rule of thumb.</strong> If you are writing a Python <code>for</code> loop over the elements of an array, there is probably a NumPy expression that does it faster.</p></div>
+
+<h2>3. Why vectorised code is faster</h2>
+<p>In <a href="#ex-vectorization">vectorization.py</a>, computing 200,000 distances takes tens of milliseconds in a Python loop and a few milliseconds in NumPy. The loop asks the Python interpreter to look up types and create objects for every number; NumPy runs a compiled loop in C over contiguous memory and can use the CPU's vector instructions. Deep-learning libraries push the same idea further onto GPUs (Chapter 37).</p>
+
+<h2>4. Plotting with matplotlib</h2>
+<p>Look at your data and your results — numbers alone hide mistakes. The pattern used throughout this course:</p>
+<pre><code>import matplotlib.pyplot as plt
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(x, y, label="model")
+ax.set_xlabel("epoch"); ax.set_ylabel("loss"); ax.legend()
+plt.show()            # in a notebook
+fig.savefig("loss.png", dpi=120)   # for a report</code></pre>
+<p>Always label axes and include units. A plot without labels cannot be checked by anyone else, including you next week.</p>
+
+<h2>5. Reproducibility</h2>
+<p>An experiment is only useful if it can be repeated. Three habits:</p>
+<ul>
+<li><strong>Seed your randomness.</strong> <code>rng = np.random.default_rng(42)</code> gives the same "random" numbers every run. Later chapters also seed PyTorch.</li>
+<li><strong>Record versions.</strong> <code>np.__version__</code>, or <code>!pip freeze</code> in Colab. Results can change between library versions.</li>
+<li><strong>Restart and run all</strong> before you trust a result.</li>
+</ul>
+<h3>The lab-report format for this course</h3>
+<p>Every lab report follows the same four parts:</p>
+<ol>
+<li><strong>Hypothesis</strong> — what you expect to happen, and why.</li>
+<li><strong>Measurement</strong> — what you ran (code, seed, versions) and what you observed.</li>
+<li><strong>First mismatch</strong> — the first point where the observation differed from your expectation. Do not skip this; it is where learning happens.</li>
+<li><strong>Conclusion</strong> — what you now believe, and what experiment would prove you wrong.</li>
+</ol>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>numpy_basics.py</code>, compute each student's best assignment score and the index of that assignment (<code>max</code> and <code>argmax</code> along the right axis).</li>
+<li>Predict the shape of <code>np.ones((4, 1)) + np.ones((3,))</code>, then check. Explain using the broadcasting rule.</li>
+<li>Rewrite the distance computation in <code>vectorization.py</code> for 3-D points. How much of the code changes?</li>
+<li>Add the function <code>softplus(x) = log(1 + e^x)</code> to the activation plot. Which existing curve does it resemble, and where does it differ?</li>
+</ol>
+</div>

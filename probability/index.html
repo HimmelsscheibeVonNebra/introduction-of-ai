@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="11. Uncertainty and Probabilistic Reasoning · Introduction to AI" data-title-ko="11. 불확실성과 확률적 추론 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11. Uncertainty and Probabilistic Reasoning · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/" aria-current="page"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../search/" title="Search I: Problem Solving by Search / 탐색 I: 탐색을 통한 문제 해결"><span lang="en">Search</span><span lang="ko">탐색 I</span></a>
+        <a href="../heuristic-search/" title="Search II: Heuristics and Games / 탐색 II: 휴리스틱과 게임"><span lang="en">Search II</span><span lang="ko">탐색 II</span></a>
+        <a href="../optimization/" title="Optimization and Constraint Satisfaction / 최적화와 제약 만족"><span lang="en">Optimization</span><span lang="ko">최적화</span></a>
+        <a href="../logic/" title="Knowledge Representation and Logical Reasoning / 지식 표현과 논리적 추론"><span lang="en">Logic</span><span lang="ko">논리</span></a>
+        <a href="../planning/" title="Automated Planning / 자동 계획"><span lang="en">Planning</span><span lang="ko">계획</span></a>
+        <a href="../probability/" aria-current="page" title="Uncertainty and Probabilistic Reasoning / 불확실성과 확률적 추론"><span lang="en">Probability</span><span lang="ko">확률</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 2 · Classical AI — Chapter 11</span><span lang="ko">2부 · 고전 AI — 11장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../planning/" title="Automated Planning">← <span lang="en">Ch. 10</span><span lang="ko">10장</span></a><a href="../ml-intro/" title="Machine Learning and Data"><span lang="en">Ch. 12</span><span lang="ko">12장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></h1>
+    <p><span lang="en">Reason when facts are uncertain: Bayes' rule, naive Bayes and Bayesian networks.</span><span lang="ko">사실이 불확실할 때 추론하기: 베이즈 정리, 나이브 베이즈, 베이지안 네트워크.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Explain why agents need probability instead of logic alone, and what expected utility adds.</span><span lang="ko">에이전트에게 논리만이 아니라 확률이 필요한 이유와, 기대 효용이 더해 주는 것을 설명한다.</span></li>
+        <li><span lang="en">Use joint distributions, marginalisation, conditional probability, Bayes' rule and conditional independence.</span><span lang="ko">결합 분포, 주변화, 조건부 확률, 베이즈 정리, 조건부 독립을 쓴다.</span></li>
+        <li><span lang="en">Build a naive Bayes classifier with Laplace smoothing and log probabilities.</span><span lang="ko">라플라스 평활과 로그 확률을 쓰는 나이브 베이즈 분류기를 만든다.</span></li>
+        <li><span lang="en">Read a Bayesian network, compute a query exactly by enumeration and approximately by sampling.</span><span lang="ko">베이지안 네트워크를 읽고, 질의를 열거로 정확하게, 샘플링으로 근사적으로 계산한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Uncertainty and Probabilistic Reasoning</h2>
+<p>Logic (Chapter 9) can say "a pit is in [2,2] or [3,1]" but not which is more likely. Real agents almost never know for sure: sensors are noisy, the world is partially observable, and rules have exceptions. This chapter replaces true/false with <strong>degrees of belief</strong>, using the probability tools from Chapter 5: a naive Bayes classifier you can build in thirty lines, and Bayesian networks that represent large joint distributions compactly.</p>
+
+<h2>1. Why probability?</h2>
+<p>Try writing the rule "toothache ⇒ cavity". It is wrong: toothache can come from gum disease or an abscess. Listing every cause ("toothache ⇒ cavity ∨ gum problem ∨ abscess ∨ …") is endless, and the reverse rule "cavity ⇒ toothache" is not always true either. Probability summarises this <em>laziness</em> (too many exceptions to list) and <em>ignorance</em> (we do not know them all) in one number: P(cavity | toothache) = 0.8.</p>
+<p>A rational agent then chooses the action with the highest <strong>expected utility</strong> — probability of each outcome times how much it is worth — which joins Chapter 2's utility-based agent with this chapter's beliefs.</p>
+
+<h2>2. The tools</h2>
+<ul>
+<li><strong>Joint distribution</strong> P(X, Y, …): the probability of every combination of values. With it, any question can be answered — but with n binary variables it has 2<sup>n</sup> entries.</li>
+<li><strong>Marginalisation</strong>: P(X) = Σ<sub>y</sub> P(X, y).</li>
+<li><strong>Conditional probability</strong>: P(X | Y) = P(X, Y) / P(Y). <strong>Product rule</strong>: P(X, Y) = P(X | Y) P(Y).</li>
+<li><strong>Bayes' rule</strong>: P(cause | effect) = P(effect | cause) P(cause) / P(effect). We usually know the <em>causal</em> direction (how often a disease produces a symptom) and need the <em>diagnostic</em> direction.</li>
+<li><strong>Independence</strong>: X and Y are independent if P(X, Y) = P(X) P(Y). <strong>Conditional independence</strong> — independent once we know Z — is far more common and is what makes large models tractable.</li>
+</ul>
+
+<h2>3. Naive Bayes</h2>
+<p>To classify a document into class C from words w<sub>1</sub> … w<sub>n</sub>, assume the words are conditionally independent given the class:</p>
+<p><strong>P(C | w<sub>1</sub>…w<sub>n</sub>) ∝ P(C) · Π<sub>i</sub> P(w<sub>i</sub> | C)</strong></p>
+<p>The assumption is "naive" — words are certainly not independent — yet the classifier works surprisingly well, trains by simple counting, and was the first widely used spam filter. Two practical details, both in <a href="#ex-naive_bayes_spam">naive_bayes_spam.py</a>:</p>
+<ul>
+<li><strong>Laplace smoothing</strong>: add 1 to every word count, so a word never seen in one class does not make the whole product zero.</li>
+<li><strong>Log probabilities</strong>: multiplying hundreds of small numbers underflows to 0.0; summing their logarithms does not.</li>
+</ul>
+<p>The model also explains itself: the ratio P(word | spam) / P(word | ham) shows which words pushed the decision. "free" is the strongest spam signal in the toy data, "meeting" and "project" the strongest ham signals.</p>
+
+<h2>4. Bayesian networks</h2>
+<p>A <strong>Bayesian network</strong> is a directed acyclic graph: each node is a variable, arrows point from causes to effects, and each node stores a small table P(X | parents(X)). The full joint distribution is the product of these local tables:</p>
+<p><strong>P(x<sub>1</sub>, …, x<sub>n</sub>) = Π<sub>i</sub> P(x<sub>i</sub> | parents(X<sub>i</sub>))</strong></p>
+<p>The classic burglar-alarm network has five Boolean variables. The full joint table would need 2<sup>5</sup> − 1 = 31 numbers; the network needs 10. For a network with 100 variables and at most 3 parents each, the saving is from about 10<sup>30</sup> numbers to 800. The graph's missing arrows encode conditional independence: once you know whether the alarm rang, John's call tells you nothing more about a burglary.</p>
+<h3>Inference</h3>
+<p><a href="#ex-bayes_net">bayes_net.py</a> answers P(Burglary | John calls, Mary calls) three ways:</p>
+<table>
+<tr><th>Method</th><th>How</th><th>Result</th></tr>
+<tr><td>Enumeration (exact)</td><td>sum the joint over the hidden variables, then normalise</td><td>0.2842</td></tr>
+<tr><td>Rejection sampling</td><td>simulate the world, discard samples that disagree with the evidence</td><td>noisy: keeps only about 0.2% of samples</td></tr>
+<tr><td>Likelihood weighting</td><td>fix the evidence, sample the rest, weight each sample by the evidence's likelihood</td><td>close to 0.284 with all samples used</td></tr>
+</table>
+<p>Exact inference is exponential in the worst case, so large networks rely on smarter exact algorithms (variable elimination) or on sampling, including Markov chain Monte Carlo.</p>
+
+<div class="key"><p><strong>Base rates matter.</strong> Even when both neighbours call, a burglary is only about 28% likely, because burglaries are rare and false alarms are not — the same lesson as the medical test in Chapter 5. Ignoring the prior is the most common error in reasoning under uncertainty.</p></div>
+
+<h2>5. Where this leads</h2>
+<p>Probabilistic reasoning runs through the rest of the course: classifiers output probabilities (Part 3), Gaussian mixtures and VAEs are latent-variable models (Chapters 15 and 26), language models are probability distributions over the next token (Chapter 28), robots track their position with probabilistic filters in SLAM (Chapter 36), and reinforcement learning plans in Markov decision processes (Chapter 35).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>P(toothache | cavity) = 0.6, P(cavity) = 0.1, P(toothache) = 0.1. Compute P(cavity | toothache).</li>
+<li>Add ten messages of your own to the naive Bayes training data, including Korean messages. Which words become the strongest signals?</li>
+<li>Use <code>bayes_net.py</code> to compute P(Burglary | John calls, Mary does not call) and P(Earthquake | Alarm). Do the answers match your intuition?</li>
+<li>Draw a Bayesian network for "a student passes the course" with at least four causes. Which conditional independences does your graph claim?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">불확실성과 확률적 추론</h2>
+<p>논리(9장)는 "[2,2]나 [3,1]에 구덩이가 있다"라고 말할 수 있지만, 어느 쪽이 더 그럴듯한지는 말하지 못합니다. 실제 에이전트는 확실히 아는 경우가 거의 없습니다. 센서에는 잡음이 있고, 세계는 부분적으로만 관측되며, 규칙에는 예외가 있습니다. 이 장에서는 참/거짓을 5장의 확률 도구로 표현한 <strong>믿음의 정도</strong>로 바꿉니다. 서른 줄로 만들 수 있는 나이브 베이즈 분류기와, 큰 결합 분포를 간결하게 나타내는 베이지안 네트워크를 다룹니다.</p>
+
+<h2>1. 왜 확률인가?</h2>
+<p>"치통 ⇒ 충치"라는 규칙을 써 보세요. 틀렸습니다. 치통은 잇몸병이나 농양에서도 옵니다. 원인을 모두 나열하는 것("치통 ⇒ 충치 ∨ 잇몸 문제 ∨ 농양 ∨ …")은 끝이 없고, 반대 방향의 규칙 "충치 ⇒ 치통"도 항상 참은 아닙니다. 확률은 이 <em>게으름</em>(나열하기에는 예외가 너무 많다)과 <em>무지</em>(모든 예외를 알지 못한다)를 숫자 하나로 요약합니다: P(충치 | 치통) = 0.8.</p>
+<p>그러면 합리적 에이전트는 <strong>기대 효용</strong>, 즉 각 결과의 확률과 그 결과의 가치를 곱한 값이 가장 높은 행동을 고릅니다. 2장의 효용 기반 에이전트와 이 장의 믿음이 여기서 만납니다.</p>
+
+<h2>2. 도구</h2>
+<ul>
+<li><strong>결합 분포</strong> P(X, Y, …): 값의 모든 조합에 대한 확률. 이것만 있으면 어떤 질문에도 답할 수 있지만, 이진 변수가 n개면 항목이 2<sup>n</sup>개입니다.</li>
+<li><strong>주변화</strong>: P(X) = Σ<sub>y</sub> P(X, y).</li>
+<li><strong>조건부 확률</strong>: P(X | Y) = P(X, Y) / P(Y). <strong>곱셈 규칙</strong>: P(X, Y) = P(X | Y) P(Y).</li>
+<li><strong>베이즈 정리</strong>: P(원인 | 결과) = P(결과 | 원인) P(원인) / P(결과). 보통 우리는 <em>인과</em> 방향(병이 얼마나 자주 증상을 일으키는지)을 알고, <em>진단</em> 방향이 필요합니다.</li>
+<li><strong>독립</strong>: P(X, Y) = P(X) P(Y)이면 X와 Y는 독립입니다. Z를 알고 나면 독립이 되는 <strong>조건부 독립</strong>이 훨씬 흔하며, 큰 모형을 다룰 수 있게 해 주는 것이 바로 이것입니다.</li>
+</ul>
+
+<h2>3. 나이브 베이즈</h2>
+<p>단어 w<sub>1</sub> … w<sub>n</sub>으로 문서의 클래스 C를 분류하기 위해, 클래스가 주어지면 단어들이 조건부 독립이라고 가정합니다.</p>
+<p><strong>P(C | w<sub>1</sub>…w<sub>n</sub>) ∝ P(C) · Π<sub>i</sub> P(w<sub>i</sub> | C)</strong></p>
+<p>이 가정은 "순진"합니다. 단어는 분명 독립이 아닙니다. 그런데도 이 분류기는 놀랄 만큼 잘 작동하고, 단순히 세는 것으로 학습하며, 처음으로 널리 쓰인 스팸 필터였습니다. <a href="#ex-naive_bayes_spam">naive_bayes_spam.py</a>에는 실용적인 세부 사항 두 가지가 들어 있습니다.</p>
+<ul>
+<li><strong>라플라스 평활</strong>: 모든 단어 수에 1을 더해, 한 클래스에서 본 적 없는 단어 하나가 곱 전체를 0으로 만들지 않게 합니다.</li>
+<li><strong>로그 확률</strong>: 작은 수 수백 개를 곱하면 0.0으로 언더플로가 나지만, 로그를 더하면 그렇지 않습니다.</li>
+</ul>
+<p>이 모형은 스스로를 설명하기도 합니다. P(단어 | 스팸) / P(단어 | 정상) 비율은 어떤 단어가 결정을 밀었는지 보여 줍니다. 장난감 데이터에서 가장 강한 스팸 신호는 "free", 가장 강한 정상 메일 신호는 "meeting"과 "project"입니다.</p>
+
+<h2>4. 베이지안 네트워크</h2>
+<p><strong>베이지안 네트워크</strong>는 방향성 비순환 그래프입니다. 각 노드는 변수이고, 화살표는 원인에서 결과로 향하며, 각 노드는 작은 표 P(X | 부모(X))를 저장합니다. 전체 결합 분포는 이 지역 표들의 곱입니다.</p>
+<p><strong>P(x<sub>1</sub>, …, x<sub>n</sub>) = Π<sub>i</sub> P(x<sub>i</sub> | 부모(X<sub>i</sub>))</strong></p>
+<p>고전적인 도난 경보기 네트워크에는 불리언 변수 다섯 개가 있습니다. 전체 결합 표에는 2<sup>5</sup> − 1 = 31개의 숫자가 필요하지만 네트워크에는 10개면 됩니다. 변수 100개에 부모가 최대 3개인 네트워크라면 약 10<sup>30</sup>개에서 800개로 줄어듭니다. 그래프에 없는 화살표가 조건부 독립을 나타냅니다. 경보가 울렸는지 알고 나면, 존의 전화는 도둑에 대해 더 알려 주는 것이 없습니다.</p>
+<h3>추론</h3>
+<p><a href="#ex-bayes_net">bayes_net.py</a>는 P(도둑 | 존이 전화, 메리가 전화)를 세 가지 방법으로 구합니다.</p>
+<table>
+<tr><th>방법</th><th>방식</th><th>결과</th></tr>
+<tr><td>열거 (정확)</td><td>숨은 변수에 대해 결합 확률을 더한 뒤 정규화</td><td>0.2842</td></tr>
+<tr><td>기각 샘플링</td><td>세계를 시뮬레이션하고, 증거와 맞지 않는 표본은 버린다</td><td>잡음이 크다: 표본의 약 0.2%만 남는다</td></tr>
+<tr><td>가능도 가중</td><td>증거는 고정하고 나머지를 표본추출해, 증거의 가능도로 각 표본에 가중치를 준다</td><td>모든 표본을 써서 0.284에 가깝다</td></tr>
+</table>
+<p>정확 추론은 최악의 경우 지수적이므로, 큰 네트워크는 더 영리한 정확 알고리즘(변수 소거)이나 마르코프 연쇄 몬테카를로를 포함한 샘플링에 의존합니다.</p>
+
+<div class="key"><p><strong>기저율이 중요하다.</strong> 이웃 두 명이 모두 전화해도 도둑이 들었을 확률은 약 28%에 불과합니다. 도둑은 드물고 오경보는 그렇지 않기 때문입니다. 5장의 의료 검사와 같은 교훈입니다. 사전 확률을 무시하는 것은 불확실성 아래 추론에서 가장 흔한 오류입니다.</p></div>
+
+<h2>5. 이어지는 곳</h2>
+<p>확률적 추론은 과목의 나머지 전체를 관통합니다. 분류기는 확률을 출력하고(3부), 가우스 혼합과 VAE는 잠재 변수 모형이며(15장, 26장), 언어 모델은 다음 토큰에 대한 확률 분포이고(28장), 로봇은 SLAM에서 확률 필터로 위치를 추적하며(36장), 강화학습은 마르코프 결정 과정에서 계획합니다(35장).</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>P(치통 | 충치) = 0.6, P(충치) = 0.1, P(치통) = 0.1일 때 P(충치 | 치통)을 계산하세요.</li>
+<li>나이브 베이즈 학습 데이터에 한국어 메시지를 포함해 직접 만든 메시지 열 개를 추가하세요. 어떤 단어가 가장 강한 신호가 되나요?</li>
+<li><code>bayes_net.py</code>로 P(도둑 | 존은 전화, 메리는 전화 안 함)과 P(지진 | 경보)를 계산하세요. 답이 직관과 맞나요?</li>
+<li>"학생이 과목을 통과한다"에 대한 베이지안 네트워크를 원인 네 개 이상으로 그리세요. 그 그래프는 어떤 조건부 독립을 주장하나요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-naive_bayes_spam">
+        <div class="example-head">
+          <h3><span lang="en">A naive Bayes spam filter from scratch</span><span lang="ko">처음부터 만드는 나이브 베이즈 스팸 필터</span><code>naive_bayes_spam.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/probability/examples/naive_bayes_spam.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Train by counting words, classify four messages, and list the words that push hardest towards spam and towards ham.</span><span lang="ko">단어를 세어 학습하고, 메시지 네 개를 분류하고, 스팸과 정상 메일 쪽으로 가장 강하게 미는 단어를 보여 준다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · naive_bayes_spam.py</summary>
+          <pre class="code"><code><span class="ln"># A naive Bayes spam filter from scratch</span>
+<span class="ln"># Bayes' rule:  P(spam | words) is proportional to P(spam) * P(words | spam).</span>
+<span class="ln"># The &quot;naive&quot; assumption: given the class, words appear independently, so</span>
+<span class="ln"># P(words | spam) = product of P(word | spam). Laplace smoothing (+1) keeps a</span>
+<span class="ln"># never-seen word from forcing a probability to zero.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import math</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"></span>
+<span class="ln">TRAIN = [</span>
+<span class="ln">    (&quot;spam&quot;, &quot;win a free prize now&quot;),</span>
+<span class="ln">    (&quot;spam&quot;, &quot;free money claim your prize&quot;),</span>
+<span class="ln">    (&quot;spam&quot;, &quot;cheap pills free shipping now&quot;),</span>
+<span class="ln">    (&quot;spam&quot;, &quot;you won a free vacation claim now&quot;),</span>
+<span class="ln">    (&quot;ham&quot;,  &quot;meeting moved to monday morning&quot;),</span>
+<span class="ln">    (&quot;ham&quot;,  &quot;can you review my draft before the meeting&quot;),</span>
+<span class="ln">    (&quot;ham&quot;,  &quot;lunch on monday with the project team&quot;),</span>
+<span class="ln">    (&quot;ham&quot;,  &quot;the lecture notes are now online&quot;),</span>
+<span class="ln">    (&quot;ham&quot;,  &quot;please send the project report by friday&quot;),</span>
+<span class="ln">]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def train(data):</span>
+<span class="ln">    class_counts = Counter(label for label, _ in data)</span>
+<span class="ln">    word_counts = {label: Counter() for label in class_counts}</span>
+<span class="ln">    for label, text in data:</span>
+<span class="ln">        word_counts[label].update(text.split())</span>
+<span class="ln">    vocab = {w for counts in word_counts.values() for w in counts}</span>
+<span class="ln">    return class_counts, word_counts, vocab</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def log_posteriors(text, model):</span>
+<span class="ln">    class_counts, word_counts, vocab = model</span>
+<span class="ln">    total = sum(class_counts.values())</span>
+<span class="ln">    scores = {}</span>
+<span class="ln">    for label in class_counts:</span>
+<span class="ln">        n_words = sum(word_counts[label].values())</span>
+<span class="ln">        score = math.log(class_counts[label] / total)              # log prior</span>
+<span class="ln">        for w in text.split():</span>
+<span class="ln">            p = (word_counts[label][w] + 1) / (n_words + len(vocab))  # Laplace smoothing</span>
+<span class="ln">            score += math.log(p)                                   # sum of logs, not product</span>
+<span class="ln">        scores[label] = score</span>
+<span class="ln">    return scores</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def classify(text, model):</span>
+<span class="ln">    scores = log_posteriors(text, model)</span>
+<span class="ln">    # turn log scores back into probabilities that sum to 1</span>
+<span class="ln">    top = max(scores.values())</span>
+<span class="ln">    exp = {k: math.exp(v - top) for k, v in scores.items()}</span>
+<span class="ln">    z = sum(exp.values())</span>
+<span class="ln">    return {k: v / z for k, v in exp.items()}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">model = train(TRAIN)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">for text in [&quot;claim your free prize&quot;,</span>
+<span class="ln">             &quot;project meeting on friday&quot;,</span>
+<span class="ln">             &quot;free lunch with the team on monday&quot;,</span>
+<span class="ln">             &quot;the notes are free to download now&quot;]:</span>
+<span class="ln">    probs = classify(text, model)</span>
+<span class="ln">    label = max(probs, key=probs.get)</span>
+<span class="ln">    print(f&quot;{probs['spam']:6.1%} spam  -&gt; {label:4}  '{text}'&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Which words push hardest towards spam? Compare P(word | spam) / P(word | ham).</span>
+<span class="ln">class_counts, word_counts, vocab = model</span>
+<span class="ln">n = {c: sum(word_counts[c].values()) for c in class_counts}</span>
+<span class="ln">ratio = {w: ((word_counts[&quot;spam&quot;][w] + 1) / (n[&quot;spam&quot;] + len(vocab))) /</span>
+<span class="ln">            ((word_counts[&quot;ham&quot;][w] + 1) / (n[&quot;ham&quot;] + len(vocab))) for w in vocab}</span>
+<span class="ln">top = sorted(ratio, key=ratio.get, reverse=True)</span>
+<span class="ln">print(&quot;most spam-like:&quot;, [(w, round(ratio[w], 1)) for w in top[:5]])</span>
+<span class="ln">print(&quot;most ham-like: &quot;, [(w, round(ratio[w], 2)) for w in top[-5:]])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Why log probabilities? Multiplying hundreds of small numbers underflows to</span>
+<span class="ln"># 0.0 in floating point; adding their logs does not. Try: remove the &quot;+ 1&quot;</span>
+<span class="ln"># smoothing and classify &quot;free lunch with the team on monday&quot;. What goes wrong?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output"> 99.3% spam  -&gt; spam  'claim your free prize'
+  4.1% spam  -&gt; ham   'project meeting on friday'
+  5.1% spam  -&gt; ham   'free lunch with the team on monday'
+ 39.0% spam  -&gt; ham   'the notes are free to download now'
+most spam-like: [('free', 5.9), ('a', 3.5), ('prize', 3.5), ('claim', 3.5), ('shipping', 2.4)]
+most ham-like:  [('draft', 0.59), ('meeting', 0.39), ('monday', 0.39), ('project', 0.39), ('the', 0.24)]</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-bayes_net">
+        <div class="example-head">
+          <h3><span lang="en">A Bayesian network: the burglar alarm</span><span lang="ko">베이지안 네트워크: 도난 경보기</span><code>bayes_net.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/probability/examples/bayes_net.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">P(burglary | both neighbours call) by exact enumeration, rejection sampling and likelihood weighting — about 28%.</span><span lang="ko">P(도둑 | 이웃 둘 다 전화)를 정확한 열거, 기각 샘플링, 가능도 가중으로 구한다. 약 28%.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · bayes_net.py</summary>
+          <pre class="code"><code><span class="ln"># A Bayesian network: the burglar alarm</span>
+<span class="ln"># Five variables: Burglary and Earthquake can each set off the Alarm; neighbours</span>
+<span class="ln"># John and Mary call when they hear it (sometimes wrongly). The network stores</span>
+<span class="ln"># only small local tables, yet answers any question such as</span>
+<span class="ln">#   P(Burglary | John calls and Mary calls).</span>
+<span class="ln"># We answer it exactly (enumeration) and approximately (two sampling methods).</span>
+<span class="ln">#</span>
+<span class="ln">#   Burglary   Earthquake</span>
+<span class="ln">#        \       /</span>
+<span class="ln">#         Alarm</span>
+<span class="ln">#        /     \</span>
+<span class="ln">#   JohnCalls  MaryCalls</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import itertools</span>
+<span class="ln">import random</span>
+<span class="ln"></span>
+<span class="ln">P_B = 0.001</span>
+<span class="ln">P_E = 0.002</span>
+<span class="ln">P_A = {(True, True): 0.95, (True, False): 0.94, (False, True): 0.29, (False, False): 0.001}</span>
+<span class="ln">P_J = {True: 0.90, False: 0.05}          # P(John calls | Alarm)</span>
+<span class="ln">P_M = {True: 0.70, False: 0.01}          # P(Mary calls | Alarm)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def p(value, prob_true):</span>
+<span class="ln">    return prob_true if value else 1 - prob_true</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def joint(b, e, a, j, m):</span>
+<span class="ln">    &quot;&quot;&quot;Chain rule along the network: each variable given only its parents.&quot;&quot;&quot;</span>
+<span class="ln">    return p(b, P_B) * p(e, P_E) * p(a, P_A[(b, e)]) * p(j, P_J[a]) * p(m, P_M[a])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Exact inference by enumeration: sum the joint over the hidden variables.</span>
+<span class="ln">def enumerate_query(j=True, m=True):</span>
+<span class="ln">    totals = {True: 0.0, False: 0.0}</span>
+<span class="ln">    for b, e, a in itertools.product([True, False], repeat=3):</span>
+<span class="ln">        totals[b] += joint(b, e, a, j, m)</span>
+<span class="ln">    return totals[True] / (totals[True] + totals[False])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">exact = enumerate_query()</span>
+<span class="ln">print(f&quot;exact:              P(burglary | john, mary) = {exact:.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Approximate inference 1: rejection sampling. Simulate the world many times,</span>
+<span class="ln"># keep only samples where John AND Mary called.</span>
+<span class="ln">def sample_world(rng):</span>
+<span class="ln">    b = rng.random() &lt; P_B</span>
+<span class="ln">    e = rng.random() &lt; P_E</span>
+<span class="ln">    a = rng.random() &lt; P_A[(b, e)]</span>
+<span class="ln">    return b, e, a, rng.random() &lt; P_J[a], rng.random() &lt; P_M[a]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def rejection_sampling(n, rng):</span>
+<span class="ln">    kept = burglaries = 0</span>
+<span class="ln">    for _ in range(n):</span>
+<span class="ln">        b, e, a, j, m = sample_world(rng)</span>
+<span class="ln">        if j and m:</span>
+<span class="ln">            kept += 1</span>
+<span class="ln">            burglaries += b</span>
+<span class="ln">    return burglaries / kept if kept else float(&quot;nan&quot;), kept</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Approximate inference 2: likelihood weighting. Fix the evidence, sample the</span>
+<span class="ln"># rest, and weight each sample by how likely the evidence was.</span>
+<span class="ln">def likelihood_weighting(n, rng):</span>
+<span class="ln">    weights = {True: 0.0, False: 0.0}</span>
+<span class="ln">    for _ in range(n):</span>
+<span class="ln">        b = rng.random() &lt; P_B</span>
+<span class="ln">        e = rng.random() &lt; P_E</span>
+<span class="ln">        a = rng.random() &lt; P_A[(b, e)]</span>
+<span class="ln">        weights[b] += P_J[a] * P_M[a]</span>
+<span class="ln">    return weights[True] / (weights[True] + weights[False])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">rng = random.Random(42)</span>
+<span class="ln">for n in [10_000, 100_000, 1_000_000]:</span>
+<span class="ln">    est, kept = rejection_sampling(n, rng)</span>
+<span class="ln">    lw = likelihood_weighting(n, rng)</span>
+<span class="ln">    print(f&quot;n={n:&gt;9,}  rejection: {est:.4f} (kept {kept:,} samples)   likelihood weighting: {lw:.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Even when both neighbours call, a burglary is only about 28% likely: burglaries</span>
+<span class="ln"># are rare (prior 0.1%) and false alarms are not. Rejection sampling throws</span>
+<span class="ln"># away almost every sample because the evidence is rare; likelihood weighting</span>
+<span class="ln"># uses all of them. Try: what is P(burglary | john calls, mary does not)?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">exact:              P(burglary | john, mary) = 0.2842
+n=   10,000  rejection: 0.1250 (kept 24 samples)   likelihood weighting: 0.2194
+n=  100,000  rejection: 0.2788 (kept 208 samples)   likelihood weighting: 0.2923
+n=1,000,000  rejection: 0.2617 (kept 2,033 samples)   likelihood weighting: 0.2825</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/11-probability.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/11-probability.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-naive_bayes_spam"><span lang="en">A naive Bayes spam filter from scratch</span><span lang="ko">처음부터 만드는 나이브 베이즈 스팸 필터</span></a></li><li><a href="#ex-bayes_net"><span lang="en">A Bayesian network: the burglar alarm</span><span lang="ko">베이지안 네트워크: 도난 경보기</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Conditional probability and Bayes' rule</span><span lang="ko">조건부 확률과 베이즈 정리</span></li><li><span lang="en">Naive Bayes classification</span><span lang="ko">나이브 베이즈 분류</span></li><li><span lang="en">Bayesian networks</span><span lang="ko">베이지안 네트워크</span></li><li><span lang="en">Exact and approximate inference</span><span lang="ko">정확 추론과 근사 추론</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../planning/" title="Automated Planning">← <span lang="en">Ch. 10</span><span lang="ko">10장</span></a><a href="../ml-intro/" title="Machine Learning and Data"><span lang="en">Ch. 12</span><span lang="ko">12장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

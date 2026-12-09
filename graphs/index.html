@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="25. Graphs and Graph Neural Networks · Introduction to AI" data-title-ko="25. 그래프와 그래프 신경망 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>25. Graphs and Graph Neural Networks · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/" aria-current="page"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../neural-nets/" title="Neural Network Foundations / 신경망 기초"><span lang="en">Neural nets</span><span lang="ko">신경망</span></a>
+        <a href="../training/" title="Training Deep Networks / 딥러닝 학습 기법"><span lang="en">Training</span><span lang="ko">학습 기법</span></a>
+        <a href="../vision/" title="Computer Vision / 컴퓨터 비전"><span lang="en">Vision</span><span lang="ko">비전</span></a>
+        <a href="../sequences/" title="Time Series and Speech / 시계열과 음성"><span lang="en">Sequences</span><span lang="ko">시퀀스</span></a>
+        <a href="../nlp/" title="Natural Language Processing Basics / 자연어처리 기초"><span lang="en">NLP</span><span lang="ko">NLP</span></a>
+        <a href="../transformers/" title="Attention and Transformers / 어텐션과 트랜스포머"><span lang="en">Transformers</span><span lang="ko">트랜스포머</span></a>
+        <a href="../graphs/" aria-current="page" title="Graphs and Graph Neural Networks / 그래프와 그래프 신경망"><span lang="en">Graphs</span><span lang="ko">그래프</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 4 · Deep Learning — Chapter 25</span><span lang="ko">4부 · 딥러닝 — 25장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../transformers/" title="Attention and Transformers">← <span lang="en">Ch. 24</span><span lang="ko">24장</span></a><a href="../generative/" title="Generative Models"><span lang="en">Ch. 26</span><span lang="ko">26장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></h1>
+    <p><span lang="en">Knowledge graphs and graph neural networks.</span><span lang="ko">지식 그래프와 그래프 신경망.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Represent a graph with an adjacency matrix and name the node, link and graph-level tasks.</span><span lang="ko">인접 행렬로 그래프를 표현하고, 노드·링크·그래프 수준의 과제를 구별한다.</span></li>
+        <li><span lang="en">Store facts as knowledge-graph triples and answer one-hop, transitive and path queries with evidence.</span><span lang="ko">사실을 지식 그래프 삼중항으로 저장하고, 한 단계·전이적·경로 질의에 근거와 함께 답한다.</span></li>
+        <li><span lang="en">Explain message passing and the GCN layer, and relate it to CNNs and attention.</span><span lang="ko">메시지 전달과 GCN 층을 설명하고, CNN 및 어텐션과의 관계를 설명한다.</span></li>
+        <li><span lang="en">Train a GCN from two labels by semi-supervised learning and discuss homophily, over-smoothing and other limits.</span><span lang="ko">레이블 두 개로 GCN을 준지도학습하고, 동질성, 과평활화 등 한계를 논의한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Graphs and Graph Neural Networks</h2>
+<p>Images are grids, text is a sequence, but much of the world is a <strong>network</strong>: friends and followers, atoms and bonds, roads and junctions, papers and citations, users and products. This chapter treats graphs as data. The first half stores knowledge as a graph and answers questions by following edges; the second half learns from graph structure with <strong>graph neural networks</strong> (GNNs), whose core operation — each node gathering messages from its neighbours — is a close relative of the attention of Chapter 24.</p>
+
+<h2>1. Graphs as data</h2>
+<p>A graph G = (V, E) has <strong>nodes</strong> V and <strong>edges</strong> E. Edges can be directed (A follows B) or undirected (A and B are friends), weighted (road length) or typed (born_in, located_in). Nodes and edges can carry features: an atom's element, a user's age, a road's speed limit.</p>
+<p>The standard numeric form is the <strong>adjacency matrix</strong> A, with A<sub>ij</sub> = 1 if i and j are connected. Its row i lists i's neighbours; the number of neighbours is the node's <strong>degree</strong>. Large real graphs are sparse — most entries are 0 — so they are stored as edge lists.</p>
+<table>
+<tr><th>Task</th><th>Question</th><th>Example</th></tr>
+<tr><td>Node classification</td><td>what is this node?</td><td>which side did each club member join; is this account a bot?</td></tr>
+<tr><td>Link prediction</td><td>should these two nodes be connected?</td><td>friend suggestions, drug–target interactions, recommendation</td></tr>
+<tr><td>Graph classification</td><td>what is this whole graph?</td><td>is this molecule toxic?</td></tr>
+</table>
+
+<h2>2. Knowledge graphs</h2>
+<p>A <strong>knowledge graph</strong> stores facts as (subject, relation, object) <em>triples</em>: (Alan Turing, born_in, London). It is the scalable descendant of the ontologies of Chapter 9; Wikidata and the graphs behind search engines hold hundreds of millions of facts. <a href="#ex-knowledge_graph">knowledge_graph.py</a> builds one from 18 facts about AI history and answers three kinds of question:</p>
+<ul>
+<li><strong>One hop</strong>: "What did Alan Turing do?" — follow the outgoing edges.</li>
+<li><strong>Transitive chains</strong>: GPT is_a transformer is_a neural network.</li>
+<li><strong>Connections</strong>: breadth-first search (Chapter 6) finds the shortest path from Frank Rosenblatt to Marvin Minsky — through the perceptron and the book that criticised it.</li>
+</ul>
+<p>The appeal is that every answer comes with its <em>evidence path</em>. The limit is coverage: the graph knows only what was put into it. That is why modern systems combine knowledge graphs with language models — the graph supplies verifiable facts, the model supplies language (graph-based retrieval, Chapter 32). Graphs can also be embedded: methods such as TransE learn a vector per entity and relation so that <em>subject + relation ≈ object</em>, the graph version of word vectors (Chapter 23).</p>
+
+<h2>3. Message passing</h2>
+<p>How can a network learn from a graph? Not with a CNN, which needs a grid, nor an MLP, which needs a fixed input order: graphs have neither. The answer is <strong>message passing</strong>. In each layer, every node:</p>
+<ol>
+<li>collects messages (feature vectors) from its neighbours,</li>
+<li>aggregates them with an order-independent function (sum, mean or max),</li>
+<li>combines the result with its own features and passes it through a learned transformation.</li>
+</ol>
+<p>After k layers, a node's representation summarises its k-hop neighbourhood. The same weights are shared by every node — just as a CNN shares filters across positions — so the network works for graphs of any size.</p>
+<h3>Graph convolutional networks (GCN)</h3>
+<p>The GCN of Kipf and Welling (2017) writes one layer as a matrix product:</p>
+<p><strong>H<sup>(l+1)</sup> = ReLU( Â H<sup>(l)</sup> W<sup>(l)</sup> )</strong>, where Â = D<sup>−½</sup>(A + I)D<sup>−½</sup></p>
+<p>Adding I lets each node keep its own features; the D<sup>−½</sup> factors normalise by degree so high-degree nodes do not dominate. Other GNNs differ in how they weight neighbours: <strong>GraphSAGE</strong> samples them for very large graphs, and <strong>graph attention networks</strong> learn attention weights over neighbours. A transformer is, in fact, message passing on a fully connected graph of tokens.</p>
+
+<h2>4. Learning from two labels</h2>
+<p>Zachary's karate club (1977) is the classic small social network: 34 members, 78 friendships, and a real split into two clubs after a dispute between the instructor (node 0) and the administrator (node 33). In <a href="#ex-gcn_karate">gcn_karate.py</a> we reveal only those two members' sides:</p>
+<table>
+<tr><th>Method</th><th>Correct on all 34 members</th></tr>
+<tr><td>Label propagation (average over neighbours, no learning)</td><td>97%</td></tr>
+<tr><td>Two-layer GCN in NumPy, trained on 2 labelled nodes</td><td>97%</td></tr>
+</table>
+<p>The one member both get wrong has 2 friends on the side they joined and 3 on the other. This is <strong>semi-supervised learning</strong>: a handful of labels plus the graph's structure, under the assumption that connected nodes tend to be alike (<em>homophily</em>). When that assumption fails — in fraud networks, fraudsters connect to honest accounts on purpose — simple GNNs struggle.</p>
+
+<div class="key"><p><strong>Structure is information.</strong> Who is connected to whom often predicts more than any feature of the node itself.</p></div>
+
+<h2>5. Applications and limits</h2>
+<ul>
+<li><strong>Science</strong>: predicting molecular properties, protein structure (AlphaFold's network reasons over relations between residues), materials discovery.</li>
+<li><strong>Recommendation</strong>: user–item graphs (Chapter 17); large platforms use GNN-based recommenders.</li>
+<li><strong>Transport and logistics</strong>: traffic forecasting on road graphs, route planning.</li>
+<li><strong>Security</strong>: fraud rings and bot networks.</li>
+</ul>
+<p>Limits: stacking many layers makes all node representations alike (<em>over-smoothing</em>); information from far away is squeezed through few edges (<em>over-squashing</em>); and huge graphs need sampling and careful engineering.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Ask <code>knowledge_graph.py</code> how "Alan Turing" is connected to "GPT". Add one true fact that creates a connection and explain the path it produces.</li>
+<li>Write the adjacency matrix of a triangle with one extra node attached to a corner. Compute Â by hand.</li>
+<li>In <code>gcn_karate.py</code>, reveal a third label (choose any member). Does accuracy change? Try revealing only node 0: what happens, and why?</li>
+<li>Give one real network where homophily holds and one where it does not. What would a GNN learn in each?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">그래프와 그래프 신경망</h2>
+<p>이미지는 격자이고 텍스트는 순서열이지만, 세상의 많은 것은 <strong>네트워크</strong>입니다. 친구와 팔로워, 원자와 결합, 도로와 교차로, 논문과 인용, 사용자와 상품이 그렇습니다. 이 장에서는 그래프를 데이터로 다룹니다. 전반부에서는 지식을 그래프로 저장하고 간선을 따라가며 질문에 답합니다. 후반부에서는 <strong>그래프 신경망</strong>(GNN)으로 그래프 구조에서 학습합니다. GNN의 핵심 연산 — 각 노드가 이웃에게서 메시지를 모으는 것 — 은 24장의 어텐션과 가까운 친척입니다.</p>
+
+<h2>1. 데이터로서의 그래프</h2>
+<p>그래프 G = (V, E)는 <strong>노드</strong> V와 <strong>간선</strong> E로 이루어집니다. 간선은 방향이 있거나(A가 B를 팔로우) 없을 수 있고(A와 B는 친구), 가중치가 있거나(도로 길이) 종류가 있을 수 있습니다(born_in, located_in). 노드와 간선은 특징을 가질 수 있습니다. 원자의 원소, 사용자의 나이, 도로의 제한 속도 같은 것입니다.</p>
+<p>표준적인 수치 표현은 <strong>인접 행렬</strong> A로, i와 j가 연결되어 있으면 A<sub>ij</sub> = 1입니다. i번째 행은 i의 이웃 목록이고, 이웃의 수가 노드의 <strong>차수</strong>입니다. 실제 큰 그래프는 희소해서(대부분의 항목이 0) 간선 목록으로 저장합니다.</p>
+<table>
+<tr><th>과제</th><th>질문</th><th>예</th></tr>
+<tr><td>노드 분류</td><td>이 노드는 무엇인가?</td><td>각 클럽 회원은 어느 쪽에 갔나; 이 계정은 봇인가?</td></tr>
+<tr><td>링크 예측</td><td>이 두 노드는 연결되어야 하나?</td><td>친구 추천, 약물–표적 상호작용, 추천 시스템</td></tr>
+<tr><td>그래프 분류</td><td>이 그래프 전체는 무엇인가?</td><td>이 분자는 독성이 있는가?</td></tr>
+</table>
+
+<h2>2. 지식 그래프</h2>
+<p><strong>지식 그래프</strong>는 사실을 (주어, 관계, 목적어) <em>삼중항</em>으로 저장합니다: (Alan Turing, born_in, London). 9장 온톨로지의 확장 가능한 후손으로, Wikidata와 검색 엔진 뒤의 그래프에는 수억 개의 사실이 들어 있습니다. <a href="#ex-knowledge_graph">knowledge_graph.py</a>는 AI 역사에 관한 사실 18개로 그래프를 만들고 세 종류의 질문에 답합니다.</p>
+<ul>
+<li><strong>한 단계</strong>: "앨런 튜링은 무엇을 했나?" — 나가는 간선을 따라간다.</li>
+<li><strong>전이적 연쇄</strong>: GPT is_a transformer is_a neural network.</li>
+<li><strong>연결</strong>: 너비 우선 탐색(6장)으로 프랭크 로젠블랫에서 마빈 민스키까지 가장 짧은 경로를 찾는다 — 퍼셉트론과, 그것을 비판한 책을 거쳐서.</li>
+</ul>
+<p>장점은 모든 답에 <em>근거 경로</em>가 따라온다는 것입니다. 한계는 범위입니다. 그래프는 넣어 준 것만 압니다. 그래서 현대 시스템은 지식 그래프와 언어 모델을 결합합니다. 그래프는 검증 가능한 사실을, 모델은 언어를 담당합니다 (그래프 기반 검색, 32장). 그래프도 임베딩할 수 있습니다. TransE 같은 방법은 엔티티와 관계마다 벡터를 학습해 <em>주어 + 관계 ≈ 목적어</em>가 되게 합니다. 단어 벡터(23장)의 그래프 버전입니다.</p>
+
+<h2>3. 메시지 전달</h2>
+<p>신경망은 그래프에서 어떻게 배울까요? 격자가 필요한 CNN도, 고정된 입력 순서가 필요한 MLP도 쓸 수 없습니다. 그래프에는 둘 다 없습니다. 답은 <strong>메시지 전달</strong>입니다. 각 층에서 모든 노드는:</p>
+<ol>
+<li>이웃에게서 메시지(특징 벡터)를 모으고,</li>
+<li>순서와 무관한 함수(합, 평균, 최댓값)로 집계하고,</li>
+<li>그 결과를 자기 특징과 합쳐 학습된 변환에 통과시킵니다.</li>
+</ol>
+<p>k개 층을 지나면 노드의 표현은 k단계 이웃을 요약합니다. CNN이 위치마다 필터를 공유하듯 모든 노드가 같은 가중치를 공유하므로, 어떤 크기의 그래프에도 쓸 수 있습니다.</p>
+<h3>그래프 합성곱 신경망 (GCN)</h3>
+<p>Kipf와 Welling(2017)의 GCN은 한 층을 행렬곱으로 씁니다.</p>
+<p><strong>H<sup>(l+1)</sup> = ReLU( Â H<sup>(l)</sup> W<sup>(l)</sup> )</strong>, 여기서 Â = D<sup>−½</sup>(A + I)D<sup>−½</sup></p>
+<p>I를 더하면 각 노드가 자기 특징을 유지하고, D<sup>−½</sup> 항은 차수로 정규화해 차수가 큰 노드가 지배하지 않게 합니다. 다른 GNN은 이웃에 가중치를 주는 방식이 다릅니다. <strong>GraphSAGE</strong>는 아주 큰 그래프를 위해 이웃을 표본추출하고, <strong>그래프 어텐션 네트워크</strong>는 이웃에 대한 어텐션 가중치를 학습합니다. 사실 트랜스포머는 토큰들로 이루어진 완전 연결 그래프 위의 메시지 전달입니다.</p>
+
+<h2>4. 레이블 두 개로 배우기</h2>
+<p>재커리의 가라테 클럽(1977)은 고전적인 작은 소셜 네트워크입니다. 회원 34명, 친분 78개, 그리고 강사(노드 0)와 관리자(노드 33)의 분쟁 뒤 실제로 두 클럽으로 갈라졌습니다. <a href="#ex-gcn_karate">gcn_karate.py</a>에서는 이 두 사람이 어느 쪽인지만 알려 줍니다.</p>
+<table>
+<tr><th>방법</th><th>34명 전체에 대한 정답률</th></tr>
+<tr><td>레이블 전파 (이웃 평균, 학습 없음)</td><td>97%</td></tr>
+<tr><td>NumPy로 만든 2층 GCN, 레이블 2개로 학습</td><td>97%</td></tr>
+</table>
+<p>둘 다 틀리는 한 명은 자신이 간 쪽에 친구 2명, 반대쪽에 3명이 있습니다. 이것이 <strong>준지도학습</strong>입니다. 연결된 노드는 비슷한 경향이 있다(<em>동질성</em>)는 가정 아래, 몇 안 되는 레이블과 그래프 구조로 배웁니다. 이 가정이 깨지면 — 사기 네트워크에서 사기범은 일부러 정직한 계정과 연결합니다 — 단순한 GNN은 고전합니다.</p>
+
+<div class="key"><p><strong>구조가 곧 정보다.</strong> 누가 누구와 연결되어 있는지가 노드 자신의 어떤 특징보다 더 많은 것을 예측하는 경우가 많다.</p></div>
+
+<h2>5. 응용과 한계</h2>
+<ul>
+<li><strong>과학</strong>: 분자 성질 예측, 단백질 구조(알파폴드의 신경망은 잔기 사이의 관계를 추론합니다), 소재 발견.</li>
+<li><strong>추천</strong>: 사용자–항목 그래프(17장); 대형 플랫폼은 GNN 기반 추천 시스템을 씁니다.</li>
+<li><strong>교통과 물류</strong>: 도로 그래프 위의 교통량 예측, 경로 계획.</li>
+<li><strong>보안</strong>: 사기 조직과 봇 네트워크 탐지.</li>
+</ul>
+<p>한계: 층을 많이 쌓으면 모든 노드의 표현이 비슷해지고(<em>과평활화</em>), 멀리서 오는 정보가 적은 간선에 짓눌리며(<em>과압축</em>), 거대한 그래프에는 표본추출과 세심한 공학이 필요합니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>knowledge_graph.py</code>에 "Alan Turing"이 "GPT"와 어떻게 연결되는지 물어보세요. 연결을 만드는 참인 사실 하나를 추가하고, 그로 인해 생기는 경로를 설명하세요.</li>
+<li>삼각형의 한 꼭짓점에 노드 하나가 더 붙은 그래프의 인접 행렬을 쓰고, Â를 손으로 계산하세요.</li>
+<li><code>gcn_karate.py</code>에서 레이블을 하나 더 공개하세요(아무 회원이나). 정확도가 바뀌나요? 노드 0만 공개하면 어떻게 되고, 왜 그런가요?</li>
+<li>동질성이 성립하는 실제 네트워크 하나와 성립하지 않는 네트워크 하나를 드세요. 각각에서 GNN은 무엇을 배울까요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-knowledge_graph">
+        <div class="example-head">
+          <h3><span lang="en">A small knowledge graph</span><span lang="ko">작은 지식 그래프</span><code>knowledge_graph.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/graphs/examples/knowledge_graph.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">18 facts about AI history as triples: one-hop queries, is_a and located_in chains, and the shortest evidence path between two people.</span><span lang="ko">AI 역사에 관한 사실 18개를 삼중항으로 저장하고, 한 단계 질의, is_a·located_in 연쇄, 두 사람 사이의 가장 짧은 근거 경로를 찾는다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · knowledge_graph.py</summary>
+          <pre class="code"><code><span class="ln"># A small knowledge graph: facts as (subject, relation, object) triples</span>
+<span class="ln"># Knowledge graphs store facts as edges between entities. Questions become</span>
+<span class="ln"># graph queries: follow one edge, or chain several (&quot;multi-hop&quot;). This is the</span>
+<span class="ln"># structured knowledge of Chapter 9 in a form that scales to millions of</span>
+<span class="ln"># facts (Wikidata holds hundreds of millions), and that graph-based RAG uses</span>
+<span class="ln"># (Chapter 32).</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">from collections import defaultdict, deque</span>
+<span class="ln"></span>
+<span class="ln">triples = [</span>
+<span class="ln">    (&quot;Alan Turing&quot;, &quot;born_in&quot;, &quot;London&quot;),</span>
+<span class="ln">    (&quot;Alan Turing&quot;, &quot;worked_at&quot;, &quot;University of Manchester&quot;),</span>
+<span class="ln">    (&quot;Alan Turing&quot;, &quot;proposed&quot;, &quot;Turing test&quot;),</span>
+<span class="ln">    (&quot;John McCarthy&quot;, &quot;coined&quot;, &quot;artificial intelligence&quot;),</span>
+<span class="ln">    (&quot;John McCarthy&quot;, &quot;organised&quot;, &quot;Dartmouth workshop&quot;),</span>
+<span class="ln">    (&quot;Dartmouth workshop&quot;, &quot;held_in&quot;, &quot;1956&quot;),</span>
+<span class="ln">    (&quot;Frank Rosenblatt&quot;, &quot;invented&quot;, &quot;perceptron&quot;),</span>
+<span class="ln">    (&quot;Marvin Minsky&quot;, &quot;co-authored&quot;, &quot;Perceptrons (book)&quot;),</span>
+<span class="ln">    (&quot;Perceptrons (book)&quot;, &quot;criticised&quot;, &quot;perceptron&quot;),</span>
+<span class="ln">    (&quot;Marvin Minsky&quot;, &quot;attended&quot;, &quot;Dartmouth workshop&quot;),</span>
+<span class="ln">    (&quot;Geoffrey Hinton&quot;, &quot;popularised&quot;, &quot;backpropagation&quot;),</span>
+<span class="ln">    (&quot;backpropagation&quot;, &quot;trains&quot;, &quot;neural network&quot;),</span>
+<span class="ln">    (&quot;perceptron&quot;, &quot;is_a&quot;, &quot;neural network&quot;),</span>
+<span class="ln">    (&quot;transformer&quot;, &quot;is_a&quot;, &quot;neural network&quot;),</span>
+<span class="ln">    (&quot;GPT&quot;, &quot;is_a&quot;, &quot;transformer&quot;),</span>
+<span class="ln">    (&quot;London&quot;, &quot;located_in&quot;, &quot;United Kingdom&quot;),</span>
+<span class="ln">    (&quot;University of Manchester&quot;, &quot;located_in&quot;, &quot;Manchester&quot;),</span>
+<span class="ln">    (&quot;Manchester&quot;, &quot;located_in&quot;, &quot;United Kingdom&quot;),</span>
+<span class="ln">]</span>
+<span class="ln"></span>
+<span class="ln">out_edges = defaultdict(list)</span>
+<span class="ln">in_edges = defaultdict(list)</span>
+<span class="ln">for s, r, o in triples:</span>
+<span class="ln">    out_edges[s].append((r, o))</span>
+<span class="ln">    in_edges[o].append((r, s))</span>
+<span class="ln">entities = set(out_edges) | set(in_edges)</span>
+<span class="ln">print(f&quot;{len(triples)} facts about {len(entities)} entities&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># One-hop queries</span>
+<span class="ln">def query(subject=None, relation=None, obj=None):</span>
+<span class="ln">    return [(s, r, o) for s, r, o in triples</span>
+<span class="ln">            if (subject is None or s == subject) and (relation is None or r == relation)</span>
+<span class="ln">            and (obj is None or o == obj)]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(&quot;\nWhat did Alan Turing do?&quot;)</span>
+<span class="ln">for _, r, o in query(subject=&quot;Alan Turing&quot;):</span>
+<span class="ln">    print(f&quot;  {r} -&gt; {o}&quot;)</span>
+<span class="ln">print(&quot;Who attended or organised the Dartmouth workshop?&quot;,</span>
+<span class="ln">      [s for s, r, o in query(obj=&quot;Dartmouth workshop&quot;)])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Transitive reasoning: is_a and located_in chain.</span>
+<span class="ln">def chain(start, relation):</span>
+<span class="ln">    result, frontier = [], [start]</span>
+<span class="ln">    while frontier:</span>
+<span class="ln">        node = frontier.pop()</span>
+<span class="ln">        for r, o in out_edges[node]:</span>
+<span class="ln">            if r == relation and o not in result:</span>
+<span class="ln">                result.append(o)</span>
+<span class="ln">                frontier.append(o)</span>
+<span class="ln">    return result</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(&quot;\nGPT is a ...&quot;, chain(&quot;GPT&quot;, &quot;is_a&quot;))</span>
+<span class="ln">print(&quot;University of Manchester is located in ...&quot;, chain(&quot;University of Manchester&quot;, &quot;located_in&quot;))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># How are two entities connected? Breadth-first search over edges in both</span>
+<span class="ln"># directions (Chapter 6) finds the shortest explanation path.</span>
+<span class="ln">def explain(a, b):</span>
+<span class="ln">    parent = {a: None}</span>
+<span class="ln">    q = deque([a])</span>
+<span class="ln">    while q:</span>
+<span class="ln">        node = q.popleft()</span>
+<span class="ln">        if node == b:</span>
+<span class="ln">            break</span>
+<span class="ln">        for r, o in out_edges[node]:</span>
+<span class="ln">            if o not in parent:</span>
+<span class="ln">                parent[o] = (node, r, &quot;-&gt;&quot;)</span>
+<span class="ln">                q.append(o)</span>
+<span class="ln">        for r, s in in_edges[node]:</span>
+<span class="ln">            if s not in parent:</span>
+<span class="ln">                parent[s] = (node, r, &quot;&lt;-&quot;)</span>
+<span class="ln">                q.append(s)</span>
+<span class="ln">    if b not in parent:</span>
+<span class="ln">        return None</span>
+<span class="ln">    steps, node = [], b</span>
+<span class="ln">    while parent[node] is not None:</span>
+<span class="ln">        prev, r, d = parent[node]</span>
+<span class="ln">        steps.append(f&quot;{prev} -{r}-&gt; {node}&quot; if d == &quot;-&gt;&quot; else f&quot;{node} -{r}-&gt; {prev}&quot;)</span>
+<span class="ln">        node = prev</span>
+<span class="ln">    return steps[::-1]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for a, b in [(&quot;Frank Rosenblatt&quot;, &quot;Marvin Minsky&quot;), (&quot;GPT&quot;, &quot;Geoffrey Hinton&quot;)]:</span>
+<span class="ln">    print(f&quot;\nHow is {a} connected to {b}?&quot;)</span>
+<span class="ln">    for step in explain(a, b):</span>
+<span class="ln">        print(&quot;  &quot;, step)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Every answer comes with its evidence path -- something a language model's</span>
+<span class="ln"># free-text answer does not give you. The weakness: the graph only knows</span>
+<span class="ln"># what was put into it, so missing edges mean missing answers. Try: ask how</span>
+<span class="ln"># &quot;Alan Turing&quot; is connected to &quot;GPT&quot;. What edge would you add?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">18 facts about 19 entities
+
+What did Alan Turing do?
+  born_in -&gt; London
+  worked_at -&gt; University of Manchester
+  proposed -&gt; Turing test
+Who attended or organised the Dartmouth workshop? ['John McCarthy', 'Marvin Minsky']
+
+GPT is a ... ['transformer', 'neural network']
+University of Manchester is located in ... ['Manchester', 'United Kingdom']
+
+How is Frank Rosenblatt connected to Marvin Minsky?
+   Frank Rosenblatt -invented-&gt; perceptron
+   Perceptrons (book) -criticised-&gt; perceptron
+   Marvin Minsky -co-authored-&gt; Perceptrons (book)
+
+How is GPT connected to Geoffrey Hinton?
+   GPT -is_a-&gt; transformer
+   transformer -is_a-&gt; neural network
+   backpropagation -trains-&gt; neural network
+   Geoffrey Hinton -popularised-&gt; backpropagation</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-gcn_karate">
+        <div class="example-head">
+          <h3><span lang="en">A GCN from scratch: the karate club</span><span lang="ko">처음부터 만드는 GCN: 가라테 클럽</span><code>gcn_karate.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/graphs/examples/gcn_karate.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Label propagation and a hand-written two-layer GCN predict the 1977 club split for all 34 members from just two labels.</span><span lang="ko">레이블 전파와 손으로 짠 2층 GCN이 레이블 두 개만으로 1977년 클럽 분열에서 34명 전원의 선택을 예측한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · gcn_karate.py</summary>
+          <pre class="code"><code><span class="ln"># A graph neural network from scratch: Zachary's karate club</span>
+<span class="ln"># In 1977 a university karate club of 34 members split into two after a</span>
+<span class="ln"># dispute between the instructor (node 0) and the administrator (node 33).</span>
+<span class="ln"># The graph records who interacted with whom outside the club. Given ONLY</span>
+<span class="ln"># those two members' sides, can a graph convolutional network (GCN) predict</span>
+<span class="ln"># which side everyone else joined? Each layer lets every node average</span>
+<span class="ln"># information from its neighbours -- &quot;message passing&quot;.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import networkx as nx</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">G = nx.karate_club_graph()</span>
+<span class="ln">n = G.number_of_nodes()</span>
+<span class="ln">truth = np.array([0 if G.nodes[i][&quot;club&quot;] == &quot;Mr. Hi&quot; else 1 for i in range(n)])</span>
+<span class="ln">print(f&quot;{n} members, {G.number_of_edges()} friendships; final split {np.bincount(truth).tolist()}&quot;)</span>
+<span class="ln"></span>
+<span class="ln">A = nx.to_numpy_array(G, nodelist=range(n))</span>
+<span class="ln">A_hat = A + np.eye(n)                                  # add self-loops: keep your own features</span>
+<span class="ln">d = A_hat.sum(axis=1)</span>
+<span class="ln">A_norm = A_hat / np.sqrt(np.outer(d, d))               # symmetric normalisation D^-1/2 (A+I) D^-1/2</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Message passing without any learning: start with the two labelled members</span>
+<span class="ln"># and repeatedly average over neighbours (label propagation).</span>
+<span class="ln">scores = np.zeros((n, 2))</span>
+<span class="ln">scores[0, 0] = scores[33, 1] = 1</span>
+<span class="ln">for _ in range(10):</span>
+<span class="ln">    scores = A_norm @ scores</span>
+<span class="ln">    scores[0], scores[33] = [1, 0], [0, 1]             # keep the known labels fixed</span>
+<span class="ln">pred_prop = scores.argmax(axis=1)</span>
+<span class="ln">print(f&quot;label propagation alone: {np.mean(pred_prop == truth):.0%} correct&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A two-layer GCN:  H1 = ReLU(A_norm X W1),  out = A_norm H1 W2.</span>
+<span class="ln"># Features X = identity (each node only knows who it is); trained with</span>
+<span class="ln"># cross-entropy on the TWO labelled nodes; gradients written out by hand.</span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">X = np.eye(n)</span>
+<span class="ln">W1 = rng.normal(0, 0.1, (n, 16))</span>
+<span class="ln">W2 = rng.normal(0, 0.1, (16, 2))</span>
+<span class="ln">labelled = np.array([0, 33])</span>
+<span class="ln">y = truth[labelled]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def forward(W1, W2):</span>
+<span class="ln">    Z1 = A_norm @ X @ W1</span>
+<span class="ln">    H1 = np.maximum(Z1, 0)</span>
+<span class="ln">    logits = A_norm @ H1 @ W2</span>
+<span class="ln">    p = np.exp(logits - logits.max(1, keepdims=True))</span>
+<span class="ln">    return Z1, H1, p / p.sum(1, keepdims=True)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">lr = 0.2</span>
+<span class="ln">for step in range(1, 201):</span>
+<span class="ln">    Z1, H1, P = forward(W1, W2)</span>
+<span class="ln">    G_logits = np.zeros_like(P)</span>
+<span class="ln">    G_logits[labelled] = P[labelled]</span>
+<span class="ln">    G_logits[labelled, y] -= 1</span>
+<span class="ln">    G_logits /= len(labelled)</span>
+<span class="ln">    dW2 = (A_norm @ H1).T @ G_logits</span>
+<span class="ln">    dH1 = A_norm.T @ G_logits @ W2.T</span>
+<span class="ln">    dW1 = (A_norm @ X).T @ (dH1 * (Z1 &gt; 0))</span>
+<span class="ln">    W1 -= lr * (dW1 + 5e-4 * W1)</span>
+<span class="ln">    W2 -= lr * (dW2 + 5e-4 * W2)</span>
+<span class="ln">    if step in (1, 50, 200):</span>
+<span class="ln">        acc = np.mean(P.argmax(1) == truth)</span>
+<span class="ln">        print(f&quot;step {step:3}: accuracy on all 34 members {acc:.0%}&quot;)</span>
+<span class="ln"></span>
+<span class="ln">_, H1, P = forward(W1, W2)</span>
+<span class="ln">wrong = np.flatnonzero(P.argmax(1) != truth)</span>
+<span class="ln">print(&quot;misclassified members:&quot;, wrong.tolist(), &quot;(their friendships are split between the two sides)&quot;</span>
+<span class="ln">      if len(wrong) else &quot;&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Two labels were enough because friendship structure carries the signal:</span>
+<span class="ln"># people mostly joined the side their friends joined. The same message-</span>
+<span class="ln"># passing idea classifies molecules (atoms = nodes, bonds = edges), detects</span>
+<span class="ln"># fraud rings in payment graphs, and powers recommendation on user-item</span>
+<span class="ln"># graphs (Chapter 17).</span>
+<span class="ln">for i in wrong:</span>
+<span class="ln">    nbrs = list(G.neighbors(int(i)))</span>
+<span class="ln">    print(f&quot;member {i}: true side {truth[i]}, friends on side 0: {sum(truth[j] == 0 for j in nbrs)}, &quot;</span>
+<span class="ln">          f&quot;side 1: {sum(truth[j] == 1 for j in nbrs)}&quot;)</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">34 members, 78 friendships; final split [17, 17]
+label propagation alone: 97% correct
+step   1: accuracy on all 34 members 85%
+step  50: accuracy on all 34 members 97%
+step 200: accuracy on all 34 members 97%
+misclassified members: [8] (their friendships are split between the two sides)
+member 8: true side 0, friends on side 0: 2, side 1: 3</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/25-graphs.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/25-graphs.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-knowledge_graph"><span lang="en">A small knowledge graph</span><span lang="ko">작은 지식 그래프</span></a></li><li><a href="#ex-gcn_karate"><span lang="en">A GCN from scratch: the karate club</span><span lang="ko">처음부터 만드는 GCN: 가라테 클럽</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Graphs as data</span><span lang="ko">데이터로서의 그래프</span></li><li><span lang="en">Knowledge graphs</span><span lang="ko">지식 그래프</span></li><li><span lang="en">Message passing and GNNs</span><span lang="ko">메시지 전달과 GNN</span></li><li><span lang="en">Applications: molecules, social networks, recommendation</span><span lang="ko">응용: 분자, 소셜 네트워크, 추천</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../transformers/" title="Attention and Transformers">← <span lang="en">Ch. 24</span><span lang="ko">24장</span></a><a href="../generative/" title="Generative Models"><span lang="en">Ch. 26</span><span lang="ko">26장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

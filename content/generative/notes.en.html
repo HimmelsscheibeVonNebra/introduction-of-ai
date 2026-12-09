@@ -1,0 +1,65 @@
+<h2 class="notes-title">Generative Models</h2>
+<p>Most models so far answered a question about an input: which class, what number. A <strong>generative model</strong> learns the distribution of the data itself, p(x), well enough to produce new examples — faces that never existed, molecules nobody has made, the next word of a sentence. This chapter follows the path of <em>Deep Learning from Scratch 5</em>: from maximum likelihood to latent-variable models, then to the three families behind today's image, audio and video generators — VAEs, GANs and diffusion models.</p>
+
+<h2>1. Generative and discriminative models</h2>
+<table>
+<tr><th></th><th>Discriminative</th><th>Generative</th></tr>
+<tr><td>Learns</td><td>p(y | x): the label given the input</td><td>p(x), or p(x | y): the data itself</td></tr>
+<tr><td>Can</td><td>classify, predict</td><td>sample new data, estimate how likely an input is, fill in missing parts</td></tr>
+<tr><td>Examples</td><td>logistic regression, CNN classifiers</td><td>Gaussian mixtures, VAEs, GANs, diffusion models, language models</td></tr>
+</table>
+<p>A language model is generative too: it learns p(next token | previous tokens), and multiplying those gives p(text) (Chapter 28).</p>
+
+<h2>2. From maximum likelihood to latent variables</h2>
+<p>The basic recipe is <strong>maximum likelihood</strong> (Chapter 5): choose parameters θ that make the training data most probable. For simple data one Gaussian is enough. Real data — images, sounds — are far too complex for any formula, so we assume each example was produced from a hidden <strong>latent variable</strong> z: first pick z (which digit, which style), then generate x from it.</p>
+<p><strong>p(x) = ∫ p(x | z) p(z) dz</strong></p>
+<p>The Gaussian mixture of Chapter 15 is the simplest case: z says which cluster. EM fitted it because the posterior p(z | x) could be computed exactly. With a neural network as p(x | z), it cannot — which is the problem the VAE solves.</p>
+
+<h2>3. Variational autoencoders</h2>
+<p>A VAE adds an <strong>encoder</strong> q(z | x) that guesses the latent code of an input, next to the <strong>decoder</strong> p(x | z). Training maximises the <strong>evidence lower bound</strong> (ELBO), a lower bound on log p(x):</p>
+<p><strong>ELBO = E<sub>q(z|x)</sub>[ log p(x | z) ] − KL( q(z | x) ‖ p(z) )</strong></p>
+<ul>
+<li>The first term says <em>reconstruct the input well</em>.</li>
+<li>The second keeps the codes close to the prior p(z) = N(0, I), so that random z later decode to sensible outputs.</li>
+<li>The <strong>reparameterisation trick</strong> writes z = μ + σ·ε with ε ~ N(0, I), so gradients can flow through the random sampling step.</li>
+</ul>
+<p><a href="#ex-vae_digits">vae_digits.py</a> trains a VAE with a two-number latent code on the 8×8 digits. −ELBO falls from 33.03 to 24.47 per image (22.01 reconstruction + 2.45 KL). The latent space organises itself by digit without ever seeing a label, random codes decode to new digits, and walking in a straight line from the average "0" to the average "7" morphs one into the other. Samples are blurry: two numbers cannot hold much detail, and VAEs tend to average over possibilities. <strong>Hierarchical VAEs</strong> stack several levels of latent variables — coarse layout first, fine detail later — to get sharper results.</p>
+
+<h2>4. Generative adversarial networks</h2>
+<p>A GAN (Goodfellow et al., 2014) trains two networks against each other. The <strong>generator</strong> turns random noise into fake examples; the <strong>discriminator</strong> tries to tell fakes from real data. The generator is trained to fool the discriminator. At equilibrium the fakes are indistinguishable from real data. GANs produced the first strikingly realistic faces, but training is unstable and they can suffer <em>mode collapse</em> — producing only a few kinds of output. Diffusion models have largely replaced them for images, though GAN-style losses are still used inside other systems.</p>
+
+<h2>5. Diffusion models</h2>
+<p>A diffusion model learns to reverse a gradual noising process.</p>
+<ul>
+<li><strong>Forward process</strong> (fixed, no learning): over T steps, add a little Gaussian noise each time until the data become pure noise. Any step t can be reached in one jump: x<sub>t</sub> = √ᾱ<sub>t</sub> x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) ε.</li>
+<li><strong>Training</strong>: pick a data point and a random step, add noise, and train a network to <strong>predict the noise ε</strong> that was added — a simple regression loss.</li>
+<li><strong>Generation</strong>: start from pure noise and repeatedly subtract the predicted noise, step by step back to data.</li>
+</ul>
+<p><a href="#ex-diffusion_2d">diffusion_2d.py</a> does this with T = 100 on 2-D "two moons" data. With the schedule used, 95.5% of the signal remains after 10 steps, 27.7% after 50 and 0.5% after 100. A small MLP learns to predict the noise (loss from 0.985 to 0.180), and sampling turns noise back into moon-shaped point clouds.</p>
+<h3>Conditioning and guidance</h3>
+<p>To control <em>what</em> is generated, feed a condition c — a class, or a text embedding — into the denoiser. <strong>Classifier-free guidance</strong> trains the same network sometimes with and sometimes without c, and at sampling time pushes the prediction further in the direction "with c" minus "without c". In the example, asking for moon 0 gives 98.5% of points on the right moon without guidance and 100% with guidance 1, with the mean distance to real data falling from 0.042 to 0.026. Guidance 3 over-sharpens: a thin arc that overshoots past the tips (distance 0.044). Image generators expose the same trade-off as a "guidance scale" slider.</p>
+<h3>Stable Diffusion and flow matching</h3>
+<p><strong>Latent diffusion</strong> (the design behind Stable Diffusion) runs the diffusion process not on pixels but in the compressed latent space of an autoencoder, which makes it far cheaper; a text encoder (Chapter 27) supplies the condition; the denoiser is a U-Net or a transformer. <strong>Flow matching</strong> learns a velocity field that moves noise to data along straight-ish paths, needing fewer sampling steps; several recent image and video models use it.</p>
+
+<div class="key"><p><strong>All three families learn to turn simple randomness into data.</strong> They differ in how they are trained: VAEs by a likelihood bound, GANs by a game, diffusion models by learning to remove noise.</p></div>
+
+<h2>6. Comparison</h2>
+<table>
+<tr><th></th><th>VAE</th><th>GAN</th><th>Diffusion</th></tr>
+<tr><td>Training</td><td>stable</td><td>often unstable</td><td>stable</td></tr>
+<tr><td>Sample quality</td><td>blurrier</td><td>sharp</td><td>sharp and diverse</td></tr>
+<tr><td>Sampling speed</td><td>one pass</td><td>one pass</td><td>many steps (fewer with distillation or flow matching)</td></tr>
+<tr><td>Likelihood estimate</td><td>yes (a bound)</td><td>no</td><td>yes (a bound)</td></tr>
+<tr><td>Useful latent space</td><td>yes</td><td>partly</td><td>no explicit one</td></tr>
+</table>
+<p>Generated media raise questions of consent, copyright and misinformation; Chapter 41 returns to them.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>vae_digits.py</code>, remove the KL term from the loss. What happens to the latent-space plot and to samples from random z? Explain.</li>
+<li>Show that if q(z | x) = N(μ, σ²) and p(z) = N(0, 1) in one dimension, the KL term equals −½(1 + log σ² − μ² − σ²).</li>
+<li>In <code>diffusion_2d.py</code>, reduce T to 20 (keep the noise reaching ~0 at the last step). How do the samples change?</li>
+<li>A text-to-image system produces images of one style no matter the prompt. Which failure from this chapter does that resemble, and how might guidance make it better or worse?</li>
+</ol>
+</div>

@@ -1,0 +1,59 @@
+<h2 class="notes-title">Recommender Systems</h2>
+<p>The AI you meet most often is not a chatbot. It is the system choosing the next video, the products on a shopping page, the songs in a playlist and the posts in a feed. A <strong>recommender system</strong> predicts which items a user will value and ranks them. This chapter covers the two classic approaches, the matrix-factorisation idea behind modern systems, and the side effects that make recommenders a social issue as well as a technical one.</p>
+
+<h2>1. The problem</h2>
+<p>Picture a <strong>ratings matrix</strong> with one row per user and one column per item. Almost all of it is empty: a typical user has rated a tiny fraction of the catalogue. The task is to fill in the blanks well enough to rank the unseen items for each user.</p>
+<p>Feedback comes in two forms. <strong>Explicit</strong> feedback is a rating or a like — clear but rare. <strong>Implicit</strong> feedback is a click, a purchase, watch time — plentiful but ambiguous: not clicking may mean "not interested" or "never saw it".</p>
+
+<h2>2. Content-based recommendation</h2>
+<p>Describe each item by features — genre, keywords, an embedding of its text or image — and build a profile of each user from the items they liked. Recommend items whose features are close to the profile (cosine similarity, Chapter 5).</p>
+<ul>
+<li>+ Works for brand-new items, as long as they have features.</li>
+<li>+ Explanations are natural: "because you liked other robotics courses".</li>
+<li>− Recommends more of the same; never surprises.</li>
+<li>− Needs good item features.</li>
+</ul>
+
+<h2>3. Collaborative filtering</h2>
+<p>Ignore what the items <em>are</em>; use only who liked what. "People who agreed with you in the past will agree with you in the future."</p>
+<h3>User-based</h3>
+<p>To predict user u's rating of item i, find the users most similar to u (by their ratings on items both have rated) who have rated i, and take a similarity-weighted average of their ratings. Subtract each user's mean rating first, so that a generous rater's 4 and a strict rater's 4 are not treated as equal. In <a href="#ex-collaborative_filtering">collaborative_filtering.py</a>, Mina's two most similar classmates both rated Deep Learning highly, so the predicted rating is 4.7.</p>
+<h3>Item-based</h3>
+<p>Turn it around: find items similar to i (rated alike by the same users) among those u has rated. Item similarities change slowly and there are usually fewer items than users, so they can be precomputed — the approach Amazon described in 2003.</p>
+<p>Collaborative filtering discovers non-obvious connections that no feature describes. Its weakness is the <strong>cold-start problem</strong>: a new user has no ratings to compare, and a new item has no ratings to be compared by.</p>
+
+<h2>4. Matrix factorisation</h2>
+<p>Assume each user and each item can be described by k hidden <strong>latent factors</strong> — perhaps "how technical", "how creative" — and that a rating is roughly the dot product of the two vectors plus biases:</p>
+<p><strong>r̂<sub>ui</sub> = μ + b<sub>u</sub> + b<sub>i</sub> + p<sub>u</sub> · q<sub>i</sub></strong></p>
+<p>μ is the global average, b<sub>u</sub> a user's tendency to rate high or low, b<sub>i</sub> an item's general popularity. All parameters are learned by stochastic gradient descent on the known ratings, with L2 regularisation (Chapter 13). Nobody names the factors; the model discovers them. This approach was central to the winning entries of the Netflix Prize (2006–2009).</p>
+<p><a href="#ex-matrix_factorization">matrix_factorization.py</a> simulates 300 users and 120 items with 3 true hidden factors:</p>
+<table>
+<tr><th>Model</th><th>Test RMSE</th></tr>
+<tr><td>global mean</td><td>0.986</td></tr>
+<tr><td>item average</td><td>0.920</td></tr>
+<tr><td>MF, k = 1</td><td>0.835</td></tr>
+<tr><td>MF, k = 3</td><td>0.431</td></tr>
+<tr><td>MF, k = 10</td><td>0.501</td></tr>
+<tr><td>MF, k = 30</td><td>0.527</td></tr>
+</table>
+<p>The best k matches the true number of factors; larger k fits the training ratings better and the test ratings worse — overfitting again. Modern systems replace the dot product with neural networks and add content features and context (time, device, session), but the idea of learned user and item embeddings remains at their core — and returns in Chapter 23 as word embeddings.</p>
+
+<h2>5. Evaluating and the side effects</h2>
+<p>Rating error (RMSE) is easy to compute but not what users experience. Systems are also judged on ranking metrics (precision@k, recall@k, NDCG), and ultimately by online A/B tests: do users find what they want, come back, stay satisfied?</p>
+<ul>
+<li><strong>Popularity bias.</strong> Popular items get more ratings, so the model learns them better and recommends them more, so they become more popular. In the example, half of all top-10 recommendations come from the 20% most popular items.</li>
+<li><strong>Filter bubbles.</strong> Recommending only what matches past behaviour narrows what people see. Diversity, novelty and serendipity are deliberate design goals.</li>
+<li><strong>Optimising the wrong target.</strong> A system that maximises watch time may promote content that is engaging but harmful. The performance measure (Chapter 2) is a value judgement.</li>
+<li><strong>Privacy.</strong> Ratings and clicks reveal a great deal about a person (Chapter 41).</li>
+</ul>
+<div class="key"><p><strong>A recommender is an agent acting on its users.</strong> What it optimises shapes what millions of people read, watch and buy.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Add yourself as a new row in <code>collaborative_filtering.py</code> with five ratings. Which courses are recommended for you, and who are your nearest neighbours?</li>
+<li>Remove the mean-centring from the user-based method. How do Mina's predictions change? Explain.</li>
+<li>In <code>matrix_factorization.py</code>, set the regularisation to 0 and to 0.5 for k = 10. What happens to the test RMSE?</li>
+<li>Propose one change to a video platform's performance measure that would reduce harmful recommendations, and one way it could be gamed.</li>
+</ol>
+</div>

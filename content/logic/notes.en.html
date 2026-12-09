@@ -1,0 +1,50 @@
+<h2 class="notes-title">Knowledge Representation and Logical Reasoning</h2>
+<p>A search agent knows its world only through a hand-written successor function. A <strong>knowledge-based agent</strong> instead keeps a <em>knowledge base</em> (KB) of facts and rules written in a formal language, adds what it perceives, and derives what it needs by <strong>inference</strong>. This chapter introduces the two most important logics, the main inference methods, and the rule-based expert systems that were AI's first commercial success.</p>
+
+<h2>1. Knowledge-based agents</h2>
+<pre><code>def kb_agent(percept):
+    TELL(kb, sentence describing percept, t)
+    action = ASK(kb, "what should I do at time t?")
+    TELL(kb, sentence describing action, t)
+    return action</code></pre>
+<p>The design is <strong>declarative</strong>: you tell the agent what is true, not how to act, and a general inference procedure works out the consequences. Knowledge can be added or corrected without rewriting the program.</p>
+
+<h2>2. Propositional logic</h2>
+<p><strong>Syntax</strong>: atomic symbols (P, B11) combined with ¬ (not), ∧ (and), ∨ (or), ⇒ (implies) and ⇔ (if and only if).</p>
+<p><strong>Semantics</strong>: a <em>model</em> assigns true or false to every symbol; the truth tables of the connectives then fix the truth of every sentence. Note that P ⇒ Q is false only when P is true and Q is false.</p>
+<p>The central idea is <strong>entailment</strong>: KB ⊨ α means α is true in every model in which the KB is true. If the agent's KB entails "no pit in [1,2]", that square is safe — in every world consistent with what it knows.</p>
+<h3>Inference by model checking</h3>
+<p>The simplest sound and complete method enumerates all 2<sup>n</sup> models. <a href="#ex-model_checking">model_checking.py</a> does this for a corner of the Wumpus cave: from "no breeze in [1,1]" and "breeze in [2,1]", the KB entails that [1,2] and [2,1] are safe and that there is a pit in [2,2] or [3,1] — but it entails neither "pit in [2,2]" nor its negation. The agent knows that it does not know. Enumeration is exponential, so practical systems use <strong>theorem proving</strong> (applying inference rules such as <em>modus ponens</em>: from α ⇒ β and α, infer β) or SAT solvers, which decide satisfiability of formulas with millions of variables.</p>
+
+<h2>3. First-order logic</h2>
+<p>Propositional logic needs one symbol per fact: "pit in [1,1]", "pit in [1,2]", … First-order logic (FOL) adds <strong>objects</strong>, <strong>relations</strong> and <strong>functions</strong>, with <strong>quantifiers</strong>:</p>
+<pre><code>∀x  Student(x) ∧ Enrolled(x, AI) ⇒ Submits(x, LabReport)
+∃y  Robot(y) ∧ In(y, Lab)
+∀s  Breezy(s) ⇔ ∃r Adjacent(r, s) ∧ Pit(r)</code></pre>
+<p>One FOL sentence can replace thousands of propositional ones. Inference in FOL uses <strong>unification</strong> (finding substitutions that make two expressions identical, e.g. x = Mina) and is <em>semi-decidable</em>: if α is entailed, a proof will be found, but if it is not, the search may never end. Prolog and the rule engines inside many business systems are built on a restricted, efficient subset.</p>
+
+<h2>4. Rules: forward and backward chaining</h2>
+<p>Many knowledge bases consist of <strong>definite clauses</strong>: rules of the form <em>premise₁ ∧ … ∧ premiseₙ ⇒ conclusion</em>, plus facts. For these, two efficient inference methods are complete:</p>
+<table>
+<tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr>
+<tr><td>Direction</td><td>from facts towards conclusions (data-driven)</td><td>from the query back to facts (goal-driven)</td></tr>
+<tr><td>Fires</td><td>every rule whose premises are known</td><td>only rules that could prove the current goal</td></tr>
+<tr><td>Good for</td><td>monitoring, reacting to new data</td><td>answering specific questions, diagnosis</td></tr>
+<tr><td>Example</td><td>production systems, business rules</td><td>Prolog</td></tr>
+</table>
+<p><a href="#ex-expert_system">expert_system.py</a> runs both on an animal-identification knowledge base and prints the reasoning trace. That trace is a real advantage of rule systems: every conclusion comes with an explanation.</p>
+
+<h2>5. Expert systems, ontologies — and their limits</h2>
+<p>In the 1970s–80s, <strong>expert systems</strong> captured specialist knowledge as hundreds or thousands of rules. MYCIN diagnosed blood infections; XCON configured DEC computer orders and saved the company millions per year. Building them required <em>knowledge engineers</em> to interview experts and encode their rules.</p>
+<p><strong>Ontologies</strong> organise the concepts of a domain into categories and relations (Dog ⊂ Mammal ⊂ Animal; partOf, locatedIn). They live on today in knowledge graphs such as Wikidata and in the schemas behind search engines — and return in Chapter 25 (graphs) and Chapter 32 (graph-based retrieval).</p>
+<div class="key"><p><strong>Why the boom ended:</strong> rules are brittle. They fail silently outside the cases their authors thought of, cannot handle uncertainty well, and become expensive to maintain as they grow. Learning from data (Part 3) and probability (Chapter 11) were the answers — but today's LLM agents increasingly pair learned models with explicit rules and knowledge for exactly the reliability and explanations logic provides.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Write truth tables for P ⇒ Q and ¬P ∨ Q. What do you notice?</li>
+<li>In <code>model_checking.py</code>, add the percept "breeze in [1,2]" with its rule. Which new facts does the KB entail?</li>
+<li>Translate into first-order logic: "Every course has at least one instructor" and "No student takes two courses at the same time".</li>
+<li>Add rules for "zebra" and "giraffe" to <code>expert_system.py</code>. Then find an input for which forward chaining derives a conclusion you consider wrong. Which rule is to blame?</li>
+</ol>
+</div>

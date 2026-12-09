@@ -1,0 +1,58 @@
+<h2 class="notes-title">Explainable AI</h2>
+<p>A loan is refused, a scan is flagged, a CV is ranked last. The person affected, the engineer debugging the model and the regulator checking it all ask the same question: <em>why?</em> Explainable AI (XAI) is the set of methods for answering it. This chapter covers the most widely used ones, runs them on a tabular model and an image model, and spends as much time on their failures as on their successes, because an explanation that looks convincing but is wrong can do more harm than none.</p>
+
+<h2>1. Interpretable models vs. post-hoc explanations</h2>
+<p>Some models are <strong>interpretable by design</strong>: a short decision tree, a linear or logistic model with a handful of features, a scoring rule (Chapter 13). You can read the whole model. Others — gradient-boosted ensembles, deep networks — are not, so we explain them <strong>post hoc</strong>, by probing the trained model from outside.</p>
+<table>
+<tr><th></th><th>Global (the whole model)</th><th>Local (one decision)</th></tr>
+<tr><td>Interpretable by design</td><td>coefficients, the tree itself</td><td>follow the path / add up the terms</td></tr>
+<tr><td>Post hoc</td><td>permutation importance, partial dependence</td><td>Shapley values, counterfactuals, saliency maps</td></tr>
+</table>
+<p>For high-stakes tabular decisions, an interpretable model is often almost as accurate as a black box, and its explanation is the model itself rather than an approximation of it. Post-hoc methods are needed where such models fall short — images, text, very complex interactions.</p>
+
+<h2>2. Feature importance and SHAP</h2>
+<p><a href="#ex-explain_tabular">explain_tabular.py</a> trains a gradient-boosted classifier (test accuracy 0.699) on 4,000 synthetic loan applicants with five features. The repayment rule uses income, debt ratio, years employed and late payments; <em>age is not used at all</em>.</p>
+<h3>Permutation importance (global)</h3>
+<p>Shuffle one feature's column in the test set, breaking its link to the outcome, and measure how much accuracy drops. Late payments come first (+0.089), then debt ratio (+0.064), income (+0.055) and years employed (+0.020); age gets +0.001, correctly near zero. The method is model-agnostic and cheap, but it answers "how much does the model <em>rely</em> on this feature?", not "does this feature cause the outcome?".</p>
+<h3>Shapley values (local)</h3>
+<p>For one prediction, how much did each feature contribute? Game theory's <strong>Shapley value</strong> treats features as players and the prediction as the payout: a feature's share is its average marginal contribution over all orders in which features could be added, where "absent" features are filled in from a background sample. The shares always add up exactly to the prediction minus the average prediction. SHAP is the popular library and family of approximations; with five features we can compute the exact values.</p>
+<p>For one applicant (3 late payments, debt ratio 0.41, income 28.2) the model predicts P(repaid) = 0.039 against an average of 0.543. The Shapley values are late payments −0.286, income −0.118, debt ratio −0.070, years employed −0.024 and age −0.006; they sum to −0.505, exactly the gap.</p>
+<h3>Partial dependence and counterfactuals</h3>
+<p>A <strong>partial dependence</strong> plot sets one feature to each value for <em>every</em> row and averages the predictions: here P(repaid) falls from 0.682 with no late payments to 0.511, 0.327, 0.176 and stays at 0.176 for 4. A <strong>counterfactual</strong> explanation answers "what is the smallest change that would flip the decision?" — useful to the applicant because it is actionable. Our simple search finds that three fewer late payments and a debt ratio 0.15 lower (six steps) raise P(repaid) to 0.629.</p>
+<div class="key"><p><strong>Each method answers a different question.</strong> Permutation importance: what does the model rely on overall? Shapley values: how is this prediction split among the features? Partial dependence: how does the average prediction move with one feature? Counterfactual: what would have to change for a different decision? None of them says what causes the real-world outcome.</p></div>
+
+<h2>3. Saliency maps</h2>
+<p>For images, the "features" are pixels. <a href="#ex-saliency_maps">saliency_maps.py</a> trains a small CNN on 8×8 digits (test accuracy 0.983) and computes three maps for one test image of a 3:</p>
+<ul>
+<li><strong>Gradient</strong>: how much the class score changes for a small change in each pixel.</li>
+<li><strong>Gradient × input</strong>: the gradient multiplied by the pixel value, so blank pixels get zero.</li>
+<li><strong>Occlusion</strong>: cover a 2×2 patch and measure how much the score drops — slower but easy to understand.</li>
+</ul>
+<p>More refined variants (integrated gradients, SmoothGrad, Grad-CAM for the last convolution layer) follow the same ideas. The maps look plausible: the bright regions lie on the strokes of the 3.</p>
+
+<h2>4. When explanations mislead</h2>
+<h3>The sanity check</h3>
+<p>Adebayo et al. (2018) proposed a simple test: if a map looks the same for a network with <em>random</em> weights, it is not explaining what the model learned. In our run, the rank correlation between trained-model and random-model maps is +0.37 for the gradient, +0.82 for occlusion and +0.95 for gradient×input — and gradient×input has a correlation of +0.95 with the raw pixels alone. It is mostly showing the image, not the model. Occlusion scores high partly because blank patches give zero in both maps.</p>
+<h3>Correlated features</h3>
+<p>Add <code>salary_band</code>, a near-copy of income (correlation 0.98), and refit. Permutation importance now gives income +0.015 and salary_band +0.022, where income alone had +0.055. The model can use either, so shuffling one costs little: both look unimportant although the information matters. Shapley values split credit between correlated features in similarly arbitrary ways, and filling in "absent" features independently creates unrealistic inputs (a high salary band with a low income).</p>
+<h3>Other traps</h3>
+<ul>
+<li><strong>Unrealistic or unfair counterfactuals</strong>: "be older" or "change your postcode" may flip a decision but is not actionable — and may reveal a problem with the model.</li>
+<li><strong>Fooling</strong>: models can be built to give innocent-looking explanations while relying on a sensitive feature.</li>
+<li><strong>Confirmation bias</strong>: people accept a map that matches their expectations without testing it.</li>
+<li><strong>Chain-of-thought text</strong> from a language model (Chapter 31) is not necessarily a faithful account of how the answer was computed.</li>
+</ul>
+
+<h2>5. Mechanistic interpretability (preview)</h2>
+<p>Attribution methods treat the network as a black box with inputs and outputs. <strong>Mechanistic interpretability</strong> opens the box and tries to find the algorithm inside: which neurons, attention heads and circuits implement a behaviour. Tools include <em>probing</em> (training a small classifier on hidden activations to see whether a concept is represented), <em>activation patching</em> (copying activations from one input into another to see which components matter), and <em>sparse autoencoders</em> that decompose activations into many interpretable <em>features</em>. Findings include induction heads that copy patterns in transformers (Chapter 24) and features for concepts that can be switched on to change a model's behaviour. The field is young; it already supports debugging and safety research (Chapter 40), but a complete account of a large model is far away.</p>
+<p>Practical rules: prefer an interpretable model when accuracy allows; say which question an explanation answers; check for correlated features before trusting importance; run a randomisation sanity check on any saliency method; and show explanations to the people who will use them to see whether they actually help decisions (Chapter 38).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>explain_tabular.py</code>, compute Shapley values for an applicant the model approves. Which features push the prediction up, and do the values still sum to the gap from the average?</li>
+<li>Allow the counterfactual search to change age as well. Does it find a shorter path? Would "be older" be an acceptable explanation to give an applicant?</li>
+<li>Run the occlusion map in <code>saliency_maps.py</code> with patch size 1 and 4, and compute the sanity-check correlation using only the drawn (non-zero) pixels. What changes?</li>
+<li>A hospital wants to deploy an image classifier and show clinicians a heat map with every prediction. Write three checks you would require before the maps are shown.</li>
+</ol>
+</div>

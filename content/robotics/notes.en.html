@@ -1,0 +1,97 @@
+<h2 class="notes-title">Robotics</h2>
+<p>A robot is an agent (Chapter 2) with a body: it senses the physical world, decides, and acts on it with motors. That body changes everything. Sensors are noisy and partial, actions do not have exactly the intended effect, the world keeps moving while the robot thinks, and mistakes can break hardware or hurt people. Robotics is therefore the part of AI where <em>uncertainty</em> (Chapter 11) is unavoidable and where search, planning, probability and learning all have to work together in real time.</p>
+
+<h2>1. The sense–plan–act loop</h2>
+<pre><code>sensors → perception (what is around me?) → localisation &amp; mapping (where am I?) → planning (where should I go?) → control (which motor commands?) → actuators</code></pre>
+<table>
+<tr><th>Sensors</th><th>What they measure</th><th>Weak points</th></tr>
+<tr><td>Wheel encoders, IMU</td><td>own motion (odometry), acceleration, rotation</td><td>errors accumulate over time</td></tr>
+<tr><td>LiDAR</td><td>distances along many beams (a 2-D or 3-D point cloud)</td><td>glass, rain, cost</td></tr>
+<tr><td>Cameras</td><td>colour images; depth with stereo or learned models</td><td>lighting, no direct distance</td></tr>
+<tr><td>Radar, ultrasonic</td><td>distance and speed of objects</td><td>low resolution</td></tr>
+<tr><td>GNSS (GPS)</td><td>global position outdoors</td><td>metres of error, lost indoors and in tunnels</td></tr>
+</table>
+<p>Actuators are mostly electric motors driving wheels, joints or grippers. A wheeled base is described by its <em>pose</em> (x, y, heading θ); an arm by its joint angles, with <em>kinematics</em> mapping joint angles to the hand's position and <em>inverse kinematics</em> solving the reverse.</p>
+
+<h2>2. Localisation: where am I?</h2>
+<p>The simplest estimate is <strong>dead reckoning</strong>: add up the motions reported by the wheel encoders. Each step has a small error, and nothing ever corrects it, so the error grows without bound. The fix is a <strong>Bayes filter</strong> that alternates two steps — the same predict/update cycle as the hidden Markov models of Chapter 11:</p>
+<ul>
+<li><strong>predict</strong>: move the belief according to the motion model; uncertainty grows;</li>
+<li><strong>update</strong>: weight the belief by how well it explains the measurement (e.g. ranges to known landmarks); uncertainty shrinks.</li>
+</ul>
+<p>The <strong>Kalman filter</strong> represents the belief as a single Gaussian (mean and covariance) and is exact for linear models with Gaussian noise; the <strong>extended Kalman filter</strong> (EKF) linearises non-linear motion and measurement models at the current estimate. A <strong>particle filter</strong> (Monte Carlo localisation) represents the belief by hundreds of sampled poses, weights them by the measurement likelihood and resamples; it handles any shape of belief, including several hypotheses at once, at higher computational cost.</p>
+<p><a href="#ex-localization">localization.py</a> drives a robot two laps (104 s) around a 10 m room with noisy, slightly biased odometry and four range beacons with 0.3 m noise:</p>
+<table>
+<tr><th>Estimator</th><th>Mean position error</th><th>Final error</th></tr>
+<tr><td>dead reckoning</td><td>0.87 m</td><td>1.17 m</td></tr>
+<tr><td>extended Kalman filter</td><td>0.10 m</td><td>0.17 m</td></tr>
+<tr><td>particle filter (500 particles)</td><td>0.07 m</td><td>0.02 m</td></tr>
+</table>
+<p>Both filters end up more accurate than any single range reading, because they combine many readings with a model of how the robot moves. Dead reckoning's loop comes out rotated and shifted: a small heading error early on bends everything after it.</p>
+<div class="key"><p><strong>A robot never knows its state; it maintains a belief.</strong> Prediction from its own motion makes the belief spread; measurements of the world pull it back. Filters that combine both — Kalman, particle, and their SLAM extensions — are what keep a robot from getting lost.</p></div>
+
+<h2>3. Mapping and SLAM</h2>
+<p>An <strong>occupancy grid</strong> divides the world into cells, each holding the probability that it is occupied. Every range beam carries two pieces of evidence: the cells it passed through are probably free, and the cell where it stopped is probably occupied. Storing <em>log-odds</em> log(p/(1−p)) turns Bayes' rule into simple addition, so many noisy beams can vote. In <a href="#ex-map_plan_follow">map_plan_follow.py</a>, nine simulated LiDAR scans of 120 beams produce a 50 × 50 map with 2097 free, 346 occupied and 57 unknown cells (mostly the inside of boxes, which no beam can reach); 99.9% of the cells the map has an opinion on agree with the true world.</p>
+<p>That example assumes the scan positions are known. In reality the robot needs a map to localise and a pose to build the map — <strong>SLAM</strong> (simultaneous localisation and mapping) does both at once. Modern systems build a <em>pose graph</em>: nodes are robot poses, edges are odometry and scan-matching constraints, and when the robot recognises a place it has seen before (<em>loop closure</em>) the graph is optimised to spread the accumulated error. Visual SLAM does the same with camera features.</p>
+
+<h2>4. Planning and control</h2>
+<p>Path planning is search (Chapters 6–7) in the robot's <strong>configuration space</strong>. For a round robot on a grid this is easy to build: <em>inflate</em> every obstacle by the robot's radius and plan for a point. <strong>A*</strong> with the straight-line distance as an admissible heuristic then finds a shortest path. In the example, with unknown cells treated as blocked and a 0.3 m robot radius, A* expands 691 cells and finds a 15.27 m route through the two gaps between start and goal, which are only 8.0 m apart in a straight line. For arms with many joints, grids become impossibly large and <em>sampling-based</em> planners such as RRT and PRM connect random collision-free configurations instead.</p>
+<p>A path is not a motor command. A <strong>controller</strong> turns the difference between where the robot is and where it should be into commands, many times per second:</p>
+<ul>
+<li><strong>PID</strong>: command = K<sub>p</sub>·error + K<sub>i</sub>·∫error + K<sub>d</sub>·d(error)/dt — proportional reaction, integral to remove steady offsets, derivative to damp oscillation. Used everywhere from motor speed to drone attitude.</li>
+<li><strong>Pure pursuit</strong>: pick the path point one <em>lookahead</em> distance ahead and steer along the circular arc that reaches it. A short lookahead tracks tightly but wobbles; a long one is smooth but cuts corners.</li>
+<li><strong>Model predictive control</strong> (MPC): repeatedly optimise the next few seconds of commands against a model, execute the first, and re-plan.</li>
+</ul>
+<p>With a 0.5 m lookahead and noisy motor speeds, the example's pure-pursuit controller reaches the goal in 30.0 s, stays on average 8.1 cm (at most 21.3 cm) from the planned path and never touches a wall — the inflation margin absorbs the corner cutting.</p>
+
+<h2>5. ROS 2: how robot software is put together</h2>
+<p>Real robots run dozens of programs at once: drivers, perception, localisation, planning, control, logging, visualisation. <strong>ROS 2</strong> (Robot Operating System 2, not actually an operating system but middleware) is the de facto standard for connecting them.</p>
+<table>
+<tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td>Node</td><td>one process (or component) with one job, e.g. a LiDAR driver or a planner</td></tr>
+<tr><td>Topic</td><td>a named, typed stream of messages, e.g. <code>/scan</code> (<code>sensor_msgs/LaserScan</code>) or <code>/cmd_vel</code> (<code>geometry_msgs/Twist</code>)</td></tr>
+<tr><td>Publish / subscribe</td><td>nodes publish to topics and subscribe to topics without knowing who is on the other end; discovery is automatic (over DDS)</td></tr>
+<tr><td>Services, actions</td><td>request/response calls; actions are long-running goals with feedback and cancellation (e.g. "navigate to pose")</td></tr>
+<tr><td>QoS</td><td>quality-of-service settings per topic: <em>reliable</em> vs <em>best effort</em> delivery, queue depth, durability (whether late joiners get the last message) — sensor streams usually use best effort, commands and maps reliable</td></tr>
+<tr><td>tf2</td><td>the tree of coordinate frames (<code>map</code> → <code>odom</code> → <code>base_link</code> → <code>laser</code>) with time stamps, so any node can ask "where was the laser in the map frame at time t?"</td></tr>
+<tr><td>Parameters, launch files</td><td>configuration of each node, and scripts that start a whole system together</td></tr>
+</table>
+<p>A minimal node in Python (<code>rclpy</code>) that subscribes to LiDAR scans and publishes a velocity command — a simple "stop if something is close" behaviour:</p>
+<pre><code>import rclpy
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
+from geometry_msgs.msg import Twist
+
+class SafetyStop(Node):
+    def __init__(self):
+        super().__init__("safety_stop")
+        self.declare_parameter("min_distance", 0.5)
+        self.pub = self.create_publisher(Twist, "/cmd_vel", 10)        # reliable, depth 10
+        self.create_subscription(LaserScan, "/scan", self.on_scan,
+                                 qos_profile_sensor_data)              # best effort
+    def on_scan(self, scan):
+        nearest = min(r for r in scan.ranges if r &gt; scan.range_min)
+        cmd = Twist()
+        cmd.linear.x = 0.0 if nearest &lt; self.get_parameter("min_distance").value else 0.3
+        self.pub.publish(cmd)
+
+rclpy.init()
+rclpy.spin(SafetyStop())</code></pre>
+<p>Around this core sits an ecosystem: <strong>Nav2</strong> (map server, AMCL particle-filter localisation, planner and controller servers, behaviour trees), <strong>slam_toolbox</strong> for 2-D SLAM, <strong>MoveIt</strong> for arm motion planning, <strong>RViz</strong> for visualisation, <strong>rosbag</strong> for recording and replaying data, and simulators such as Gazebo. The two examples of this chapter correspond to AMCL and to the map → planner → controller pipeline of Nav2.</p>
+
+<h2>6. Learning in robotics</h2>
+<p>Classical pipelines are engineered module by module; learning enters at every level. Perception uses deep networks (Chapter 21) for detection and segmentation. <strong>Reinforcement learning</strong> (Chapter 35) trains locomotion and manipulation policies, almost always in simulation first because real trial and error is slow and dangerous — the cliff example showed how an exploring agent pays for its mistakes. Policies must then cross the <strong>sim-to-real gap</strong>; <em>domain randomisation</em> (varying friction, masses, lighting in simulation) makes them robust to the differences. <strong>Imitation learning</strong> learns from human demonstrations (teleoperation) instead of rewards. Most recently, <strong>vision-language-action models</strong> extend large multimodal models (Chapter 27) to output robot actions, so one model can follow instructions like "put the cup in the sink" across many tasks — promising, but still far less reliable than the language models they build on.</p>
+
+<h2>7. Autonomous driving</h2>
+<p>A self-driving car is the sense–plan–act loop at highway speed. Its stack mirrors this chapter: sensor fusion of cameras, LiDAR and radar; perception of lanes, vehicles, pedestrians and signs; localisation against a high-definition map; <em>prediction</em> of what every other road user will do; behaviour and motion planning; and control of steering, throttle and brakes. SAE levels range from 0 (no automation) through 2 (driver assistance; the human must supervise) to 4 (no driver needed within a defined operating area) and 5 (anywhere). Robotaxi services operate at level 4 in selected cities. The hardest part is the <em>long tail</em> of rare situations — unusual vehicles, construction zones, people behaving unexpectedly — which is why safety cases, simulation of millions of scenarios, redundancy and remote assistance matter as much as the models (see Chapter 37 on building AI systems and Chapter 38 on evaluation).</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>localization.py</code>, set <code>RANGE_NOISE</code> to 2.0, then keep only one beacon. How do the two filters' errors change? Why does one beacon not determine a position?</li>
+<li>Start the particle filter with particles spread uniformly over the whole room (the robot does not know where it is). Does it still find the robot? Could the EKF do this?</li>
+<li>In <code>map_plan_follow.py</code>, set <code>LOOKAHEAD</code> to 0.2 and 1.5, and <code>ROBOT_RADIUS</code> to 0.1. When does the robot hit a wall, and why?</li>
+<li>Sketch the ROS 2 nodes and topics for a delivery robot that maps a building, localises, plans routes and stops for people. Which topics would you make best effort and which reliable?</li>
+</ol>
+</div>

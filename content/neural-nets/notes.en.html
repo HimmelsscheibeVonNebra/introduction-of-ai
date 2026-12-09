@@ -1,0 +1,55 @@
+<h2 class="notes-title">Neural Network Foundations</h2>
+<p>Part 3's models need someone to choose good features. A <strong>neural network</strong> learns its own features: each layer turns the previous layer's output into a new representation, and the last layer makes the prediction. This chapter builds networks from the bottom up, following <em>Deep Learning from Scratch</em>: the perceptron and its limit, activation functions, the forward pass, loss functions, gradients by numerical differentiation and then by <strong>backpropagation</strong>, and finally a complete two-layer network written in NumPy from small layer classes.</p>
+
+<h2>1. From perceptrons to layers</h2>
+<p>A <strong>perceptron</strong> computes a weighted sum of its inputs plus a bias and outputs 1 if it is positive: y = step(w · x + b). That is a straight-line boundary (Chapter 13), so it can learn AND and OR but never XOR (Chapter 1). The fix is to <strong>stack</strong> units: a hidden layer computes several weighted sums, and the next layer combines them. A <strong>multilayer perceptron</strong> (MLP) with one hidden layer can represent XOR — and, with enough hidden units, approximate any continuous function (the <em>universal approximation theorem</em>).</p>
+<p>In <a href="#ex-xor_backprop">xor_backprop.py</a>, four hidden tanh units learn XOR: the outputs end at 0.000, 0.999, 0.999 and 0.002. The printed hidden representation shows why it works: the hidden layer moves the four corners to new positions where a single straight line <em>can</em> separate the two classes.</p>
+
+<h2>2. Activation functions</h2>
+<p>Without a non-linear function between layers, two layers collapse into one: W<sub>2</sub>(W<sub>1</sub>x) = (W<sub>2</sub>W<sub>1</sub>)x is still linear. The <strong>activation function</strong> supplies the bend.</p>
+<table>
+<tr><th>Function</th><th>Formula</th><th>Range</th><th>Notes</th></tr>
+<tr><td>Step</td><td>1 if z &gt; 0 else 0</td><td>{0, 1}</td><td>the original perceptron; derivative is 0 almost everywhere, so it cannot be trained by gradients</td></tr>
+<tr><td>Sigmoid</td><td>1 / (1 + e<sup>−z</sup>)</td><td>(0, 1)</td><td>smooth; saturates at both ends, so gradients vanish</td></tr>
+<tr><td>tanh</td><td>(e<sup>z</sup> − e<sup>−z</sup>) / (e<sup>z</sup> + e<sup>−z</sup>)</td><td>(−1, 1)</td><td>zero-centred sigmoid; still saturates</td></tr>
+<tr><td>ReLU</td><td>max(0, z)</td><td>[0, ∞)</td><td>cheap, does not saturate for z &gt; 0; the default in most networks</td></tr>
+<tr><td>GELU</td><td>z · Φ(z)</td><td>≈ [−0.17, ∞)</td><td>a smooth ReLU used in transformers (Chapter 24)</td></tr>
+</table>
+
+<h2>3. The forward pass, softmax and the loss</h2>
+<p>For a two-layer classifier the <strong>forward pass</strong> is three lines:</p>
+<pre><code>h      = relu(x @ W1 + b1)       # hidden layer
+scores = h @ W2 + b2             # one score ("logit") per class
+p      = softmax(scores)         # probabilities that sum to 1</code></pre>
+<p><strong>Softmax</strong> turns scores into probabilities: p<sub>k</sub> = e<sup>s<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>j</sub></sup>. Subtract the largest score first so e<sup>s</sup> never overflows; it does not change the result. The loss for classification is <strong>cross-entropy</strong>, −log p<sub>correct</sub>, averaged over the batch — the same loss as logistic regression (Chapter 13). For regression, use mean squared error.</p>
+<p>A network is trained with <strong>mini-batches</strong>: compute the loss and its gradient on, say, 32 random examples, update, repeat. One pass through all training data is an <strong>epoch</strong>.</p>
+
+<h2>4. Gradients: numerical and by backpropagation</h2>
+<p>Gradient descent (Chapter 5) needs ∂L/∂w for every weight. The simplest method is the <strong>numerical gradient</strong>: nudge one weight by ±h and measure the change in the loss. It needs two forward passes <em>per weight</em> — fine for 17 weights in the XOR net, hopeless for millions.</p>
+<p><strong>Backpropagation</strong> computes every gradient in one backward pass, about as cheap as one forward pass. Draw the computation as a <strong>computational graph</strong>: each node is a simple operation (multiply, add, ReLU, softmax). Each node only needs to know its <em>local</em> derivative. Going backwards from the loss, every node multiplies the gradient arriving from above by its local derivative and passes the result down — the chain rule, applied node by node.</p>
+<table>
+<tr><th>Node</th><th>Forward</th><th>Backward (given upstream gradient d)</th></tr>
+<tr><td>Add</td><td>z = x + y</td><td>dx = d, dy = d (copies the gradient)</td></tr>
+<tr><td>Multiply</td><td>z = x · y</td><td>dx = d · y, dy = d · x (swaps the inputs)</td></tr>
+<tr><td>Affine</td><td>Y = XW + b</td><td>dX = dY Wᵀ, dW = Xᵀ dY, db = Σ dY</td></tr>
+<tr><td>ReLU</td><td>y = max(0, x)</td><td>dx = d where x &gt; 0, else 0</td></tr>
+<tr><td>Softmax + cross-entropy</td><td>L = −log p<sub>t</sub></td><td>ds = p − onehot(t) (a remarkably simple result)</td></tr>
+</table>
+<p>Always check a hand-written backward pass with a <strong>gradient check</strong>: compare it with the numerical gradient. In the XOR example the largest relative difference for any parameter is below 4 × 10<sup>−10</sup>. A bug would show up as a difference of 10<sup>−2</sup> or more.</p>
+<div class="key"><p><strong>Backpropagation is the chain rule on a graph.</strong> Every deep-learning framework (Chapter 20) does exactly this, automatically, for any graph your code builds.</p></div>
+
+<h2>5. A network built from layers</h2>
+<p>Following <em>Deep Learning from Scratch</em>, <a href="#ex-two_layer_net">two_layer_net.py</a> writes each layer as a small class with <code>forward()</code> and <code>backward()</code>: <code>Affine</code>, <code>ReLU</code> and <code>SoftmaxWithLoss</code>. A network is a list of layers; the forward pass calls them in order, backpropagation calls <code>backward()</code> in reverse. Adding a layer means adding one class.</p>
+<p>Trained with plain SGD (learning rate 0.1, batches of 32) on the 8×8 digits, the network goes from 9.8% test accuracy (chance) to 77.4% after one epoch and 96.7% after thirty; 18 of 540 test digits remain wrong, several of them 8s. The weights start as small random numbers scaled by √(2/n) — <em>He initialisation</em>, explained in Chapter 20. Starting all weights at zero would make every hidden unit identical forever.</p>
+<h3>Local minima</h3>
+<p>The loss surface of a network is not a bowl. With a different random start (<code>default_rng(0)</code>) the XOR network stalls at a loss of about 0.35, with two answers stuck near 0.5. In large networks such bad minima are rare in practice, but the starting point and the optimiser matter — the subject of Chapter 20.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Draw the computational graph of L = (wx + b − y)² and compute ∂L/∂w and ∂L/∂b by passing gradients backwards through it. Check with the numerical gradient.</li>
+<li>Change the hidden activation of <code>xor_backprop.py</code> from tanh to ReLU (remember its derivative in <code>backward</code>). Does the gradient check still pass? How many seeds out of ten solve XOR?</li>
+<li>In <code>two_layer_net.py</code>, try 10, 50 and 200 hidden units. Plot test accuracy against size. Where does overfitting begin?</li>
+<li>Show that softmax(s + c) = softmax(s) for any constant c. Why does the code subtract the maximum score?</li>
+</ol>
+</div>

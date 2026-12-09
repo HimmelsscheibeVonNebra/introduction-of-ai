@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="17. Recommender Systems · Introduction to AI" data-title-ko="17. 추천 시스템 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17. Recommender Systems · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/" aria-current="page"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../ml-intro/" title="Machine Learning and Data / 머신러닝 개요와 데이터"><span lang="en">ML basics</span><span lang="ko">ML 개요</span></a>
+        <a href="../supervised-1/" title="Supervised Learning I: Regression and Classification / 지도학습 I: 회귀와 분류"><span lang="en">Supervised I</span><span lang="ko">지도학습 I</span></a>
+        <a href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs / 지도학습 II: 트리, 앙상블, SVM"><span lang="en">Supervised II</span><span lang="ko">지도학습 II</span></a>
+        <a href="../unsupervised/" title="Unsupervised Learning / 비지도학습"><span lang="en">Unsupervised</span><span lang="ko">비지도</span></a>
+        <a href="../evaluation/" title="Model Evaluation and Experiment Design / 모델 평가와 실험 설계"><span lang="en">Evaluation</span><span lang="ko">평가</span></a>
+        <a href="../recommender/" aria-current="page" title="Recommender Systems / 추천 시스템"><span lang="en">Recommenders</span><span lang="ko">추천</span></a>
+        <a href="../mlops/" title="Deploying and Operating ML Models (MLOps) / ML 모델의 배포와 운영 (MLOps)"><span lang="en">MLOps</span><span lang="ko">MLOps</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 3 · Machine Learning — Chapter 17</span><span lang="ko">3부 · 머신러닝 — 17장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../evaluation/" title="Model Evaluation and Experiment Design">← <span lang="en">Ch. 16</span><span lang="ko">16장</span></a><a href="../mlops/" title="Deploying and Operating ML Models (MLOps)"><span lang="en">Ch. 18</span><span lang="ko">18장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></h1>
+    <p><span lang="en">The AI students use every day: collaborative filtering, content-based recommendation and matrix factorisation.</span><span lang="ko">매일 쓰는 AI: 협업 필터링, 콘텐츠 기반 추천, 행렬 분해.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Describe the ratings matrix, explicit and implicit feedback, and the cold-start problem.</span><span lang="ko">평점 행렬, 명시적·암묵적 피드백, 콜드 스타트 문제를 설명한다.</span></li>
+        <li><span lang="en">Compare content-based recommendation with user- and item-based collaborative filtering.</span><span lang="ko">콘텐츠 기반 추천과 사용자 기반·항목 기반 협업 필터링을 비교한다.</span></li>
+        <li><span lang="en">Explain matrix factorisation with biases and latent factors and train it with SGD.</span><span lang="ko">편향과 잠재 요인을 가진 행렬 분해를 설명하고 SGD로 학습한다.</span></li>
+        <li><span lang="en">Evaluate recommenders and discuss popularity bias, filter bubbles and the choice of objective.</span><span lang="ko">추천 시스템을 평가하고, 인기 편향, 필터 버블, 목표 선택의 문제를 논의한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Recommender Systems</h2>
+<p>The AI you meet most often is not a chatbot. It is the system choosing the next video, the products on a shopping page, the songs in a playlist and the posts in a feed. A <strong>recommender system</strong> predicts which items a user will value and ranks them. This chapter covers the two classic approaches, the matrix-factorisation idea behind modern systems, and the side effects that make recommenders a social issue as well as a technical one.</p>
+
+<h2>1. The problem</h2>
+<p>Picture a <strong>ratings matrix</strong> with one row per user and one column per item. Almost all of it is empty: a typical user has rated a tiny fraction of the catalogue. The task is to fill in the blanks well enough to rank the unseen items for each user.</p>
+<p>Feedback comes in two forms. <strong>Explicit</strong> feedback is a rating or a like — clear but rare. <strong>Implicit</strong> feedback is a click, a purchase, watch time — plentiful but ambiguous: not clicking may mean "not interested" or "never saw it".</p>
+
+<h2>2. Content-based recommendation</h2>
+<p>Describe each item by features — genre, keywords, an embedding of its text or image — and build a profile of each user from the items they liked. Recommend items whose features are close to the profile (cosine similarity, Chapter 5).</p>
+<ul>
+<li>+ Works for brand-new items, as long as they have features.</li>
+<li>+ Explanations are natural: "because you liked other robotics courses".</li>
+<li>− Recommends more of the same; never surprises.</li>
+<li>− Needs good item features.</li>
+</ul>
+
+<h2>3. Collaborative filtering</h2>
+<p>Ignore what the items <em>are</em>; use only who liked what. "People who agreed with you in the past will agree with you in the future."</p>
+<h3>User-based</h3>
+<p>To predict user u's rating of item i, find the users most similar to u (by their ratings on items both have rated) who have rated i, and take a similarity-weighted average of their ratings. Subtract each user's mean rating first, so that a generous rater's 4 and a strict rater's 4 are not treated as equal. In <a href="#ex-collaborative_filtering">collaborative_filtering.py</a>, Mina's two most similar classmates both rated Deep Learning highly, so the predicted rating is 4.7.</p>
+<h3>Item-based</h3>
+<p>Turn it around: find items similar to i (rated alike by the same users) among those u has rated. Item similarities change slowly and there are usually fewer items than users, so they can be precomputed — the approach Amazon described in 2003.</p>
+<p>Collaborative filtering discovers non-obvious connections that no feature describes. Its weakness is the <strong>cold-start problem</strong>: a new user has no ratings to compare, and a new item has no ratings to be compared by.</p>
+
+<h2>4. Matrix factorisation</h2>
+<p>Assume each user and each item can be described by k hidden <strong>latent factors</strong> — perhaps "how technical", "how creative" — and that a rating is roughly the dot product of the two vectors plus biases:</p>
+<p><strong>r̂<sub>ui</sub> = μ + b<sub>u</sub> + b<sub>i</sub> + p<sub>u</sub> · q<sub>i</sub></strong></p>
+<p>μ is the global average, b<sub>u</sub> a user's tendency to rate high or low, b<sub>i</sub> an item's general popularity. All parameters are learned by stochastic gradient descent on the known ratings, with L2 regularisation (Chapter 13). Nobody names the factors; the model discovers them. This approach was central to the winning entries of the Netflix Prize (2006–2009).</p>
+<p><a href="#ex-matrix_factorization">matrix_factorization.py</a> simulates 300 users and 120 items with 3 true hidden factors:</p>
+<table>
+<tr><th>Model</th><th>Test RMSE</th></tr>
+<tr><td>global mean</td><td>0.986</td></tr>
+<tr><td>item average</td><td>0.920</td></tr>
+<tr><td>MF, k = 1</td><td>0.835</td></tr>
+<tr><td>MF, k = 3</td><td>0.431</td></tr>
+<tr><td>MF, k = 10</td><td>0.501</td></tr>
+<tr><td>MF, k = 30</td><td>0.527</td></tr>
+</table>
+<p>The best k matches the true number of factors; larger k fits the training ratings better and the test ratings worse — overfitting again. Modern systems replace the dot product with neural networks and add content features and context (time, device, session), but the idea of learned user and item embeddings remains at their core — and returns in Chapter 23 as word embeddings.</p>
+
+<h2>5. Evaluating and the side effects</h2>
+<p>Rating error (RMSE) is easy to compute but not what users experience. Systems are also judged on ranking metrics (precision@k, recall@k, NDCG), and ultimately by online A/B tests: do users find what they want, come back, stay satisfied?</p>
+<ul>
+<li><strong>Popularity bias.</strong> Popular items get more ratings, so the model learns them better and recommends them more, so they become more popular. In the example, half of all top-10 recommendations come from the 20% most popular items.</li>
+<li><strong>Filter bubbles.</strong> Recommending only what matches past behaviour narrows what people see. Diversity, novelty and serendipity are deliberate design goals.</li>
+<li><strong>Optimising the wrong target.</strong> A system that maximises watch time may promote content that is engaging but harmful. The performance measure (Chapter 2) is a value judgement.</li>
+<li><strong>Privacy.</strong> Ratings and clicks reveal a great deal about a person (Chapter 41).</li>
+</ul>
+<div class="key"><p><strong>A recommender is an agent acting on its users.</strong> What it optimises shapes what millions of people read, watch and buy.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Add yourself as a new row in <code>collaborative_filtering.py</code> with five ratings. Which courses are recommended for you, and who are your nearest neighbours?</li>
+<li>Remove the mean-centring from the user-based method. How do Mina's predictions change? Explain.</li>
+<li>In <code>matrix_factorization.py</code>, set the regularisation to 0 and to 0.5 for k = 10. What happens to the test RMSE?</li>
+<li>Propose one change to a video platform's performance measure that would reduce harmful recommendations, and one way it could be gamed.</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">추천 시스템</h2>
+<p>가장 자주 만나는 AI는 챗봇이 아닙니다. 다음 영상, 쇼핑 페이지의 상품, 재생 목록의 노래, 피드의 게시물을 고르는 시스템입니다. <strong>추천 시스템</strong>은 사용자가 어떤 항목을 좋아할지 예측하고 순위를 매깁니다. 이 장에서는 두 가지 고전적 접근, 현대 시스템의 바탕인 행렬 분해 아이디어, 그리고 추천 시스템을 기술 문제이자 사회 문제로 만드는 부작용을 다룹니다.</p>
+
+<h2>1. 문제</h2>
+<p>사용자마다 행 하나, 항목마다 열 하나인 <strong>평점 행렬</strong>을 떠올려 보세요. 거의 전부가 비어 있습니다. 보통 사용자는 전체 목록의 아주 작은 일부만 평가합니다. 과제는 빈칸을 충분히 잘 채워서, 사용자마다 아직 보지 않은 항목의 순위를 매기는 것입니다.</p>
+<p>피드백은 두 가지입니다. <strong>명시적</strong> 피드백은 평점이나 좋아요로, 분명하지만 드뭅니다. <strong>암묵적</strong> 피드백은 클릭, 구매, 시청 시간으로, 많지만 모호합니다. 클릭하지 않은 것은 "관심 없음"일 수도, "본 적 없음"일 수도 있습니다.</p>
+
+<h2>2. 콘텐츠 기반 추천</h2>
+<p>각 항목을 장르, 키워드, 텍스트나 이미지의 임베딩 같은 특징으로 기술하고, 사용자가 좋아한 항목들로 사용자 프로필을 만듭니다. 특징이 프로필과 가까운 항목을 추천합니다 (코사인 유사도, 5장).</p>
+<ul>
+<li>+ 특징만 있으면 갓 나온 항목에도 쓸 수 있다.</li>
+<li>+ 설명이 자연스럽다: "다른 로봇 강좌를 좋아하셨으니까".</li>
+<li>− 비슷한 것만 더 추천한다. 놀라움이 없다.</li>
+<li>− 좋은 항목 특징이 필요하다.</li>
+</ul>
+
+<h2>3. 협업 필터링</h2>
+<p>항목이 <em>무엇인지</em>는 무시하고, 누가 무엇을 좋아했는지만 씁니다. "과거에 나와 의견이 같았던 사람은 앞으로도 같을 것이다."</p>
+<h3>사용자 기반</h3>
+<p>사용자 u의 항목 i 평점을 예측하려면, i를 평가한 사용자 중에서 (둘 다 평가한 항목의 평점으로 볼 때) u와 가장 비슷한 사용자들을 찾고, 그들의 평점을 유사도로 가중 평균합니다. 먼저 각 사용자의 평균 평점을 빼서, 후한 사람의 4점과 짠 사람의 4점을 같게 취급하지 않도록 합니다. <a href="#ex-collaborative_filtering">collaborative_filtering.py</a>에서 미나와 가장 비슷한 두 친구가 모두 딥러닝에 높은 점수를 주었으므로, 예측 평점은 4.7입니다.</p>
+<h3>항목 기반</h3>
+<p>방향을 뒤집어, u가 평가한 항목 가운데 i와 비슷한(같은 사용자들이 비슷하게 평가한) 항목을 찾습니다. 항목 사이의 유사도는 천천히 변하고 보통 항목이 사용자보다 적으므로 미리 계산해 둘 수 있습니다. 아마존이 2003년에 소개한 방식입니다.</p>
+<p>협업 필터링은 어떤 특징으로도 기술되지 않는, 뜻밖의 연결을 발견합니다. 약점은 <strong>콜드 스타트 문제</strong>입니다. 새 사용자는 비교할 평점이 없고, 새 항목은 비교당할 평점이 없습니다.</p>
+
+<h2>4. 행렬 분해</h2>
+<p>각 사용자와 항목을 k개의 숨은 <strong>잠재 요인</strong> — 이를테면 "얼마나 기술적인가", "얼마나 창의적인가" — 으로 기술할 수 있고, 평점은 대략 두 벡터의 내적에 편향을 더한 것이라고 가정합니다.</p>
+<p><strong>r̂<sub>ui</sub> = μ + b<sub>u</sub> + b<sub>i</sub> + p<sub>u</sub> · q<sub>i</sub></strong></p>
+<p>μ는 전체 평균, b<sub>u</sub>는 사용자가 점수를 후하게 또는 짜게 주는 경향, b<sub>i</sub>는 항목의 전반적 인기입니다. 모든 매개변수는 알려진 평점에 대해 L2 규제(13장)를 곁들인 확률적 경사하강법으로 학습합니다. 요인에 이름을 붙이는 사람은 없고, 모델이 스스로 찾아냅니다. 이 방식은 넷플릭스 프라이즈(2006–2009) 우승 팀들의 핵심이었습니다.</p>
+<p><a href="#ex-matrix_factorization">matrix_factorization.py</a>는 실제 숨은 요인이 3개인 사용자 300명과 항목 120개를 시뮬레이션합니다.</p>
+<table>
+<tr><th>모델</th><th>테스트 RMSE</th></tr>
+<tr><td>전체 평균</td><td>0.986</td></tr>
+<tr><td>항목 평균</td><td>0.920</td></tr>
+<tr><td>행렬 분해, k = 1</td><td>0.835</td></tr>
+<tr><td>행렬 분해, k = 3</td><td>0.431</td></tr>
+<tr><td>행렬 분해, k = 10</td><td>0.501</td></tr>
+<tr><td>행렬 분해, k = 30</td><td>0.527</td></tr>
+</table>
+<p>가장 좋은 k는 실제 요인 수와 같습니다. k가 커지면 학습 평점에는 더 잘 맞고 테스트 평점에는 덜 맞습니다. 또다시 과적합입니다. 현대 시스템은 내적을 신경망으로 바꾸고 콘텐츠 특징과 맥락(시간, 기기, 세션)을 더하지만, 학습된 사용자·항목 임베딩이라는 아이디어는 여전히 그 핵심에 있고, 23장에서 단어 임베딩으로 다시 나옵니다.</p>
+
+<h2>5. 평가와 부작용</h2>
+<p>평점 오차(RMSE)는 계산하기 쉽지만 사용자가 경험하는 것과는 다릅니다. 시스템은 순위 지표(precision@k, recall@k, NDCG)로도 평가하며, 최종적으로는 온라인 A/B 테스트로 판단합니다. 사용자가 원하는 것을 찾는가, 다시 오는가, 만족하는가?</p>
+<ul>
+<li><strong>인기 편향.</strong> 인기 있는 항목은 평점이 더 많아서 모델이 더 잘 배우고, 그래서 더 많이 추천되고, 그래서 더 인기를 얻습니다. 예제에서 상위 10개 추천의 절반이 가장 인기 있는 20%의 항목에서 나옵니다.</li>
+<li><strong>필터 버블.</strong> 과거 행동과 맞는 것만 추천하면 사람들이 보는 세계가 좁아집니다. 다양성, 새로움, 뜻밖의 발견은 의도적인 설계 목표입니다.</li>
+<li><strong>잘못된 목표의 최적화.</strong> 시청 시간을 최대화하는 시스템은 몰입도는 높지만 해로운 콘텐츠를 밀어 줄 수 있습니다. 성능 척도(2장)는 가치 판단입니다.</li>
+<li><strong>프라이버시.</strong> 평점과 클릭은 한 사람에 대해 많은 것을 드러냅니다 (41장).</li>
+</ul>
+<div class="key"><p><strong>추천 시스템은 사용자에게 행동하는 에이전트입니다.</strong> 무엇을 최적화하느냐가 수백만 명이 무엇을 읽고, 보고, 사는지를 바꿉니다.</p></div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>collaborative_filtering.py</code>에 평점 다섯 개를 가진 새 행으로 나를 추가하세요. 어떤 강좌가 추천되고, 가장 가까운 이웃은 누구인가요?</li>
+<li>사용자 기반 방법에서 평균 빼기를 없애 보세요. 미나의 예측은 어떻게 바뀌나요? 설명하세요.</li>
+<li><code>matrix_factorization.py</code>에서 k = 10일 때 규제를 0과 0.5로 바꾸세요. 테스트 RMSE는 어떻게 되나요?</li>
+<li>해로운 추천을 줄이도록 동영상 플랫폼의 성능 척도를 바꾸는 방안 하나와, 그것이 악용될 수 있는 방식 하나를 제안하세요.</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-collaborative_filtering">
+        <div class="example-head">
+          <h3><span lang="en">Collaborative filtering</span><span lang="ko">협업 필터링</span><code>collaborative_filtering.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/recommender/examples/collaborative_filtering.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Eight students, eight courses: user-based and item-based predictions with mean-centred cosine similarity, and a ranked list per student.</span><span lang="ko">학생 여덟 명, 강좌 여덟 개. 평균을 뺀 코사인 유사도로 사용자 기반, 항목 기반 예측을 하고 학생마다 추천 순위를 낸다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · collaborative_filtering.py</summary>
+          <pre class="code"><code><span class="ln"># Collaborative filtering: &quot;people like you also liked...&quot;</span>
+<span class="ln"># Eight students rated eight courses from 1 to 5 (0 = not taken). Predict a</span>
+<span class="ln"># missing rating from the ratings of SIMILAR USERS (user-based) or from the</span>
+<span class="ln"># user's ratings of SIMILAR ITEMS (item-based). No information about the</span>
+<span class="ln"># courses themselves is used -- only the pattern of ratings.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">courses = [&quot;Python&quot;, &quot;Databases&quot;, &quot;AI&quot;, &quot;Deep Learning&quot;, &quot;Robotics&quot;, &quot;Design&quot;, &quot;Marketing&quot;, &quot;Statistics&quot;]</span>
+<span class="ln">students = [&quot;Mina&quot;, &quot;Joon&quot;, &quot;Sara&quot;, &quot;Leo&quot;, &quot;Yuna&quot;, &quot;Omar&quot;, &quot;Hana&quot;, &quot;Tom&quot;]</span>
+<span class="ln">R = np.array([</span>
+<span class="ln">    #Py  DB  AI  DL  Rob Des Mkt Stat</span>
+<span class="ln">    [5,  4,  5,  0,  4,  1,  0,  4],   # Mina</span>
+<span class="ln">    [4,  5,  4,  5,  0,  0,  1,  5],   # Joon</span>
+<span class="ln">    [5,  0,  5,  5,  5,  1,  1,  0],   # Sara</span>
+<span class="ln">    [1,  2,  0,  1,  1,  5,  5,  2],   # Leo</span>
+<span class="ln">    [0,  1,  1,  0,  2,  5,  4,  1],   # Yuna</span>
+<span class="ln">    [2,  1,  2,  1,  0,  4,  5,  0],   # Omar</span>
+<span class="ln">    [4,  4,  0,  4,  4,  2,  0,  4],   # Hana</span>
+<span class="ln">    [1,  0,  2,  2,  1,  4,  0,  2],   # Tom</span>
+<span class="ln">], dtype=float)</span>
+<span class="ln">rated = R &gt; 0</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cosine(a, b, mask):</span>
+<span class="ln">    a, b = a[mask], b[mask]</span>
+<span class="ln">    if len(a) == 0:</span>
+<span class="ln">        return 0.0</span>
+<span class="ln">    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def centred(R):</span>
+<span class="ln">    &quot;&quot;&quot;Subtract each user's mean rating, so 'generous' and 'strict' raters compare fairly.&quot;&quot;&quot;</span>
+<span class="ln">    means = np.array([R[u, rated[u]].mean() for u in range(len(R))])</span>
+<span class="ln">    return np.where(rated, R - means[:, None], 0.0), means</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def predict_user_based(u, i, k=3):</span>
+<span class="ln">    C, means = centred(R)</span>
+<span class="ln">    sims = [(cosine(C[u], C[v], rated[u] &amp; rated[v]), v)</span>
+<span class="ln">            for v in range(len(R)) if v != u and rated[v, i]]</span>
+<span class="ln">    top = sorted(sims, reverse=True)[:k]</span>
+<span class="ln">    num = sum(s * C[v, i] for s, v in top)</span>
+<span class="ln">    den = sum(abs(s) for s, _ in top)</span>
+<span class="ln">    return means[u] + (num / den if den else 0.0), top</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">u, i = students.index(&quot;Mina&quot;), courses.index(&quot;Deep Learning&quot;)</span>
+<span class="ln">pred, neighbours = predict_user_based(u, i)</span>
+<span class="ln">print(f&quot;Predicted rating of {students[u]} for {courses[i]}: {pred:.2f}&quot;)</span>
+<span class="ln">print(&quot;  most similar students who took it:&quot;,</span>
+<span class="ln">      [(students[v], round(s, 2)) for s, v in neighbours])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def predict_item_based(u, i, k=3):</span>
+<span class="ln">    C, means = centred(R)</span>
+<span class="ln">    sims = [(cosine(C[:, i], C[:, j], rated[:, i] &amp; rated[:, j]), j)</span>
+<span class="ln">            for j in range(R.shape[1]) if j != i and rated[u, j]]</span>
+<span class="ln">    top = sorted(sims, reverse=True)[:k]</span>
+<span class="ln">    num = sum(s * C[u, j] for s, j in top)</span>
+<span class="ln">    den = sum(abs(s) for s, _ in top)</span>
+<span class="ln">    return means[u] + (num / den if den else 0.0), top</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">pred, similar = predict_item_based(u, i)</span>
+<span class="ln">print(f&quot;\nItem-based prediction for {students[u]} / {courses[i]}: {pred:.2f}&quot;)</span>
+<span class="ln">print(&quot;  courses most similar to it:&quot;, [(courses[j], round(s, 2)) for s, j in similar])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Recommend: predict every course a student has not taken and rank them.</span>
+<span class="ln">for name in [&quot;Mina&quot;, &quot;Yuna&quot;, &quot;Tom&quot;]:</span>
+<span class="ln">    u = students.index(name)</span>
+<span class="ln">    preds = [(predict_user_based(u, i)[0], courses[i]) for i in range(len(courses)) if not rated[u, i]]</span>
+<span class="ln">    print(f&quot;\nfor {name}: &quot; + &quot;, &quot;.join(f&quot;{c} ({p:.1f})&quot; for p, c in sorted(preds, reverse=True)))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The cold-start problem: a new student with no ratings has no neighbours,</span>
+<span class="ln"># and a new course nobody has taken has no similar items. Real systems</span>
+<span class="ln"># start such users with popular items or ask a few questions first.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">Predicted rating of Mina for Deep Learning: 4.67
+  most similar students who took it: [('Hana', 0.96), ('Sara', 0.94), ('Joon', 0.14)]
+
+Item-based prediction for Mina / Deep Learning: 4.00
+  courses most similar to it: [('Databases', 0.91), ('Robotics', 0.89), ('Statistics', 0.85)]
+
+for Mina: Deep Learning (4.7), Marketing (1.2)
+
+for Yuna: Python (1.4), Deep Learning (1.3)
+
+for Tom: Marketing (4.3), Databases (1.0)</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-matrix_factorization">
+        <div class="example-head">
+          <h3><span lang="en">Matrix factorisation: learning hidden tastes</span><span lang="ko">행렬 분해: 숨은 취향 학습하기</span><code>matrix_factorization.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/recommender/examples/matrix_factorization.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">SGD matrix factorisation beats two baselines on simulated ratings; the true number of factors wins; popular items crowd the top-10.</span><span lang="ko">시뮬레이션 평점에서 SGD 행렬 분해가 두 기준선을 이긴다. 실제 요인 수가 가장 좋고, 인기 항목이 상위 10개를 차지한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · matrix_factorization.py</summary>
+          <pre class="code"><code><span class="ln"># Matrix factorisation: learning hidden tastes</span>
+<span class="ln"># Assume each user u and each item i has a short vector of hidden factors,</span>
+<span class="ln"># p_u and q_i, and a rating is roughly their dot product plus biases:</span>
+<span class="ln">#     r_ui ~ mu + b_u + b_i + p_u . q_i</span>
+<span class="ln"># Learn all of them with stochastic gradient descent on the known ratings,</span>
+<span class="ln"># then predict the unknown ones. This idea won the Netflix Prize (2009).</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">n_users, n_items, true_k = 300, 120, 3</span>
+<span class="ln"></span>
+<span class="ln"># Simulated world: hidden tastes and item properties, plus popularity.</span>
+<span class="ln">U_true = rng.normal(0, 1, (n_users, true_k))</span>
+<span class="ln">V_true = rng.normal(0, 1, (n_items, true_k))</span>
+<span class="ln">item_pop = rng.normal(0, 0.5, n_items)</span>
+<span class="ln">full = 3.2 + item_pop + 0.6 * U_true @ V_true.T + rng.normal(0, 0.3, (n_users, n_items))</span>
+<span class="ln">full = full.clip(1, 5)</span>
+<span class="ln"></span>
+<span class="ln"># Users rate only about 15% of items -- and popular items get rated more often.</span>
+<span class="ln">p_seen = 0.15 * np.exp(item_pop) / np.exp(item_pop).mean()</span>
+<span class="ln">observed = rng.random((n_users, n_items)) &lt; p_seen</span>
+<span class="ln">users, items = np.nonzero(observed)</span>
+<span class="ln">ratings = full[users, items]</span>
+<span class="ln">order = rng.permutation(len(ratings))</span>
+<span class="ln">split = int(0.8 * len(order))</span>
+<span class="ln">train, test = order[:split], order[split:]</span>
+<span class="ln">print(f&quot;{n_users} users x {n_items} items, {len(ratings)} known ratings ({observed.mean():.1%} of the matrix)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def rmse(pred, idx):</span>
+<span class="ln">    return float(np.sqrt(np.mean((pred - ratings[idx]) ** 2)))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">mu = ratings[train].mean()</span>
+<span class="ln">print(f&quot;\nbaseline 'global mean':       test RMSE {rmse(np.full(len(test), mu), test):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln">item_mean = np.array([ratings[train][items[train] == i].mean() if (items[train] == i).any() else mu</span>
+<span class="ln">                      for i in range(n_items)])</span>
+<span class="ln">print(f&quot;baseline 'item average':      test RMSE {rmse(item_mean[items[test]], test):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def train_mf(k, epochs=150, lr=0.02, reg=0.05):</span>
+<span class="ln">    P = rng.normal(0, 0.1, (n_users, k))</span>
+<span class="ln">    Q = rng.normal(0, 0.1, (n_items, k))</span>
+<span class="ln">    bu, bi = np.zeros(n_users), np.zeros(n_items)</span>
+<span class="ln">    for _ in range(epochs):</span>
+<span class="ln">        for t in rng.permutation(train):</span>
+<span class="ln">            u, i, r = users[t], items[t], ratings[t]</span>
+<span class="ln">            err = r - (mu + bu[u] + bi[i] + P[u] @ Q[i])</span>
+<span class="ln">            bu[u] += lr * (err - reg * bu[u])</span>
+<span class="ln">            bi[i] += lr * (err - reg * bi[i])</span>
+<span class="ln">            P[u], Q[i] = P[u] + lr * (err * Q[i] - reg * P[u]), Q[i] + lr * (err * P[u] - reg * Q[i])</span>
+<span class="ln">    predict = lambda idx: mu + bu[users[idx]] + bi[items[idx]] + np.sum(P[users[idx]] * Q[items[idx]], axis=1)</span>
+<span class="ln">    return predict, P, Q, bi</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for k in [1, 3, 10, 30]:</span>
+<span class="ln">    predict, P, Q, _ = train_mf(k)</span>
+<span class="ln">    print(f&quot;matrix factorisation, k={k:&lt;2}    train RMSE {rmse(predict(train), train):.3f}   test RMSE {rmse(predict(test), test):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Popularity bias: what fraction of the top-10 recommendations come from the</span>
+<span class="ln"># 20% most popular items?</span>
+<span class="ln">predict, P, Q, bi = train_mf(3)</span>
+<span class="ln">scores = mu + bi[None, :] + P @ Q.T                     # user bias does not change a user's ranking</span>
+<span class="ln">popular = set(np.argsort(item_pop)[-n_items // 5:])</span>
+<span class="ln">top10 = np.argsort(np.where(observed, -np.inf, scores), axis=1)[:, -10:]</span>
+<span class="ln">share = np.mean([i in popular for row in top10 for i in row])</span>
+<span class="ln">print(f&quot;\nshare of top-10 recommendations from the 20% most popular items: {share:.0%}&quot;)</span>
+<span class="ln">print(&quot;(if recommendations ignored popularity, it would be about 20%)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The model beats both baselines, and k=3 -- the true number of hidden</span>
+<span class="ln"># factors -- fits best. Larger k fits the training ratings more closely but</span>
+<span class="ln"># not the test ratings. Popular items get more ratings AND higher learned</span>
+<span class="ln"># biases, so they crowd the top of the list: the rich get richer. Try:</span>
+<span class="ln"># predict with the factors only (drop bi) and recompute the share.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">300 users x 120 items, 5365 known ratings (14.9% of the matrix)
+
+baseline 'global mean':       test RMSE 0.986
+baseline 'item average':      test RMSE 0.920
+matrix factorisation, k=1     train RMSE 0.679   test RMSE 0.835
+matrix factorisation, k=3     train RMSE 0.269   test RMSE 0.431
+matrix factorisation, k=10    train RMSE 0.192   test RMSE 0.501
+matrix factorisation, k=30    train RMSE 0.155   test RMSE 0.527
+
+share of top-10 recommendations from the 20% most popular items: 50%
+(if recommendations ignored popularity, it would be about 20%)</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/17-recommender.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/17-recommender.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-collaborative_filtering"><span lang="en">Collaborative filtering</span><span lang="ko">협업 필터링</span></a></li><li><a href="#ex-matrix_factorization"><span lang="en">Matrix factorisation: learning hidden tastes</span><span lang="ko">행렬 분해: 숨은 취향 학습하기</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Collaborative filtering</span><span lang="ko">협업 필터링</span></li><li><span lang="en">Content-based recommendation</span><span lang="ko">콘텐츠 기반 추천</span></li><li><span lang="en">Matrix factorisation</span><span lang="ko">행렬 분해</span></li><li><span lang="en">Cold start, popularity bias and filter bubbles</span><span lang="ko">콜드 스타트, 인기 편향, 필터 버블</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../evaluation/" title="Model Evaluation and Experiment Design">← <span lang="en">Ch. 16</span><span lang="ko">16장</span></a><a href="../mlops/" title="Deploying and Operating ML Models (MLOps)"><span lang="en">Ch. 18</span><span lang="ko">18장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+test accuracy 0.699
+
+permutation importance (accuracy drop when the column is shuffled):
+  late_payments   +0.089
+  debt_ratio      +0.064
+  income          +0.055
+  years_employed  +0.020
+  age             +0.001
+
+applicant: income=28.22, debt_ratio=0.41, years_employed=2.19, late_payments=3.00, age=40.02
+average prediction 0.543  ->  this applicant 0.039
+  late_payments   -0.286
+  income          -0.118
+  debt_ratio      -0.070
+  years_employed  -0.024
+  age             -0.006
+sum of Shapley values -0.505 = prediction - average -0.505
+
+partial dependence of P(repaid) on late_payments:
+  late_payments=0: 0.682
+  late_payments=1: 0.511
+  late_payments=2: 0.327
+  late_payments=3: 0.176
+  late_payments=4: 0.176
+
+counterfactual: 6 changes -> P(repaid) 0.629
+  one fewer late payment x3; debt ratio -0.05 x3
+
+with a correlated copy (corr 0.98):
+  income                   +0.015
+  salary_band              +0.022
+  income (alone, before)   +0.055

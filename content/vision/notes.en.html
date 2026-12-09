@@ -1,0 +1,71 @@
+<h2 class="notes-title">Computer Vision</h2>
+<p>An 8×8 digit has 64 pixels; a phone photo has twelve million, each with three colours. Feeding them into a fully connected network (Chapter 19) would need billions of weights and would treat a cat in the top-left corner as a completely different problem from a cat in the bottom-right. <strong>Convolutional neural networks</strong> (CNNs) build two facts about images into the architecture: nearby pixels belong together, and the same pattern can appear anywhere. This chapter explains convolution and pooling, implements them in NumPy, introduces <strong>PyTorch</strong> as the framework for the rest of the course, and surveys the architectures and tasks of modern vision.</p>
+
+<h2>1. Convolution</h2>
+<p>A <strong>filter</strong> (or kernel) is a small grid of weights, typically 3×3. It slides over the image; at every position it multiplies its weights with the pixels underneath and sums the result. The output — a <strong>feature map</strong> — is large where the image looks like the filter.</p>
+<pre><code>vertical-edge filter (Sobel)      input patch        output value
+  -1  0  1                       0  0  9           (-1·0 + 0·0 + 1·9)
+  -2  0  2          ×            0  0  9     →   + (-2·0 + 0·0 + 2·9)
+  -1  0  1                       0  0  9         + (-1·0 + 0·0 + 1·9) = 36</code></pre>
+<p>Three settings control the output size: <strong>padding</strong> (zeros added around the border, so a 3×3 filter with padding 1 keeps the size), <strong>stride</strong> (how far the filter moves each step) and the filter size. For input size H, filter k, padding p and stride s, the output size is (H + 2p − k) / s + 1. With colour images every filter has one 3×3 slice per input channel, and a layer applies many filters, each producing one output channel.</p>
+<p>Two properties make convolution efficient:</p>
+<ul>
+<li><strong>Local connectivity</strong> — each output looks at a small neighbourhood, not the whole image.</li>
+<li><strong>Weight sharing</strong> — the same filter is used at every position, so a 3×3 filter on a colour image has only 27 weights however large the image is.</li>
+</ul>
+<p>In <a href="#ex-conv_im2col">conv_im2col.py</a>, four hand-made filters — vertical edges, horizontal edges, identity and blur — are applied to a handwritten digit. In a CNN nobody designs the filters: they are learned by backpropagation, and the first layer of a trained network typically ends up with edge and colour detectors much like these.</p>
+
+<h2>2. Making it fast: im2col</h2>
+<p>Written as nested loops (images × filters × rows × columns), convolution is easy to read and slow. <strong>im2col</strong> ("image to columns") copies every patch the filter will visit into one row of a matrix. The whole convolution then becomes a single matrix multiplication between that patch matrix and the matrix of flattened filters — the operation CPUs and GPUs do fastest. In the example both versions give identical outputs, and the im2col version is dozens of times faster on 200 images (your timings will vary). The price is memory: each pixel is copied up to k×k times. GPU libraries use refined versions of the same idea.</p>
+
+<h2>3. Pooling</h2>
+<p>A <strong>pooling</strong> layer shrinks each feature map. <strong>Max pooling</strong> with a 2×2 window keeps the largest value in each window: in the example the four 8×8 feature maps become 4×4, a quarter of the values. Pooling has no weights. It reduces computation, makes later layers see a larger part of the image, and adds a little tolerance to small shifts — if a feature moves by one pixel within a window, the maximum is unchanged.</p>
+
+<h2>4. A CNN in PyTorch</h2>
+<p>From this chapter on we use <strong>PyTorch</strong>. Its tensors work like NumPy arrays, and its autograd does exactly what our mini framework in Chapter 20 did: every operation records itself, and <code>loss.backward()</code> computes all gradients. A typical CNN stacks <em>convolution → ReLU → pooling</em> blocks, then flattens and ends with a fully connected layer:</p>
+<pre><code>nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),   # 8×8 → 4×4
+nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),  # 4×4 → 2×2
+nn.Flatten(), nn.Linear(32 * 2 * 2, 10)</code></pre>
+<p><a href="#ex-cnn_vs_mlp">cnn_vs_mlp.py</a> trains this CNN (6,090 parameters) and a fully connected MLP of similar size (7,210 parameters) on the digits. On centred test digits they are close: 98.5% and 97.8%. Then every test image is shifted by a single pixel. The CNN keeps 66.7% on average; the MLP drops to 45.5%. The MLP has separate weights for each pixel position, so a shifted digit looks like a new pattern; the CNN reuses the same filters everywhere. (Neither is fully shift-invariant on 8×8 images, where one pixel is a large move — real systems also train on shifted, flipped and cropped copies, called <em>data augmentation</em>.)</p>
+<p>As the layers go deeper, feature maps get smaller and more numerous: early layers detect edges, middle layers textures and parts, late layers whole objects.</p>
+
+<h2>5. Classic architectures</h2>
+<table>
+<tr><th>Network</th><th>Year</th><th>What it introduced</th></tr>
+<tr><td>LeNet-5</td><td>1998</td><td>the conv–pool–fully-connected pattern; read handwritten digits on bank cheques</td></tr>
+<tr><td>AlexNet</td><td>2012</td><td>deep CNN trained on GPUs with ReLU and dropout; won ImageNet by a wide margin and started the deep-learning boom (Chapter 1)</td></tr>
+<tr><td>VGG</td><td>2014</td><td>depth from many small 3×3 filters stacked in a simple, uniform design</td></tr>
+<tr><td>ResNet</td><td>2015</td><td><strong>residual connections</strong> (output = x + F(x)) let gradients flow through 100+ layers; the same idea is in every transformer (Chapter 24)</td></tr>
+</table>
+<p>Since 2020, <em>vision transformers</em> that split an image into patches and apply attention compete with CNNs, especially when trained on very large datasets (Chapter 27).</p>
+
+<h2>6. Transfer learning</h2>
+<p>Training a large CNN from scratch needs millions of labelled images. Fortunately, the features a network learns on a big general dataset such as ImageNet — edges, textures, shapes — are useful for almost any image task. <strong>Transfer learning</strong> reuses them:</p>
+<ol>
+<li>Download a network pretrained on a large dataset.</li>
+<li>Replace its last layer with a new one for your classes.</li>
+<li>Train only the new layer (<em>feature extraction</em>), or also the last few layers with a small learning rate (<em>fine-tuning</em>).</li>
+</ol>
+<p>With a few hundred labelled images per class this often beats any model trained from scratch. The same pattern — pretrain on large general data, adapt to a small specific task — is how large language models are used (Chapters 28–29).</p>
+
+<h2>7. Beyond classification</h2>
+<table>
+<tr><th>Task</th><th>Output</th><th>Example use</th></tr>
+<tr><td>Classification</td><td>one label per image</td><td>"this X-ray shows pneumonia"</td></tr>
+<tr><td>Object detection</td><td>a box and a label for every object</td><td>pedestrians and cars for a self-driving car (YOLO, Faster R-CNN)</td></tr>
+<tr><td>Semantic segmentation</td><td>a label for every pixel</td><td>road vs. sidewalk vs. building (U-Net)</td></tr>
+<tr><td>Instance segmentation</td><td>a separate mask for each object</td><td>counting individual cells in a microscope image</td></tr>
+</table>
+<p>Detection is evaluated by how well predicted boxes overlap the true ones (intersection over union) and summarised as mean average precision. Segmentation and detection are the eyes of the robots in Chapter 36.</p>
+
+<div class="key"><p><strong>Why CNNs work:</strong> local filters, shared across positions, stacked into a hierarchy — small patterns combine into larger ones. This prior about images lets a CNN learn from far less data than a network that has to discover it.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>A 32×32 colour image goes through a convolution layer with 16 filters of size 5×5, padding 2, stride 1. What is the output shape, and how many weights (including biases) does the layer have? Compare with a fully connected layer producing the same number of outputs.</li>
+<li>In <code>conv_im2col.py</code>, design a 3×3 filter that detects diagonal strokes and show its response on a digit "7".</li>
+<li>In <code>cnn_vs_mlp.py</code>, train both networks on randomly shifted copies of the training images (data augmentation). How do their shifted-test accuracies change?</li>
+<li>A hospital has 300 labelled skin images. Explain why transfer learning is a better plan than training a CNN from scratch, and what could still go wrong (think of Chapter 16).</li>
+</ol>
+</div>

@@ -1,0 +1,29 @@
+reviewer rejected 'attention', attempt 1: missing ['A causal mask hides future tokens.']
+
+study guide:
+## search
+BFS expands the shallowest node first. UCS expands the cheapest node first. A* adds a heuristic h to the path cost g.
+## probability
+Bayes' rule reverses a conditional probability. Base rates matter.
+## attention
+Attention averages values weighted by query-key similarity. A causal mask hides future tokens. Scores are divided by sqrt(d_k).
+
+blackboard: conflict on 'draft/search': writer B wrote from an old version
+
+trace (simulated time units):
+  researcher research search            ok       |###
+  writer     write search (try 1)       ok       |   ####
+  reviewer   review search              ok       |       ##
+  researcher research probability       ok       |         ###
+  writer     write probability (try 1)  ok       |            ####
+  reviewer   review probability         ok       |                ##
+  researcher research attention         ok       |                  ###
+  writer     write attention (try 1)    ok       |                     ####
+  reviewer   review attention           rejected |                         ##
+  writer     write attention (try 2)    ok       |                           ####
+  reviewer   review attention           ok       |                               ##
+
+  researcher busy  9 time units,  3200 tokens
+  writer     busy 16 time units,  2400 tokens
+  reviewer   busy  8 time units,  1200 tokens
+total: 33 time units, 6800 tokens, 1 rejected review(s)

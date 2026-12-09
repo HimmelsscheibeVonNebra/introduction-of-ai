@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="32. Retrieval-Augmented Generation · Introduction to AI" data-title-ko="32. RAG와 검색 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>32. Retrieval-Augmented Generation · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/" aria-current="page"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../generative/" title="Generative Models / 생성 모델"><span lang="en">Generative</span><span lang="ko">생성 모델</span></a>
+        <a href="../multimodal/" title="Multimodal AI / 멀티모달 AI"><span lang="en">Multimodal</span><span lang="ko">멀티모달</span></a>
+        <a href="../pretraining/" title="Building LLMs I: Data and Pretraining / LLM 만들기 I: 데이터와 사전학습"><span lang="en">LLM pretrain</span><span lang="ko">LLM 사전학습</span></a>
+        <a href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment / LLM 만들기 II: 파인튜닝과 정렬"><span lang="en">LLM tuning</span><span lang="ko">LLM 정렬</span></a>
+        <a href="../serving/" title="LLM Inference and Serving / LLM 추론과 서빙"><span lang="en">Serving</span><span lang="ko">서빙</span></a>
+        <a href="../prompting/" title="Prompts and Context Design / 프롬프트와 문맥 설계"><span lang="en">Prompting</span><span lang="ko">프롬프트</span></a>
+        <a href="../rag/" aria-current="page" title="Retrieval-Augmented Generation / RAG와 검색"><span lang="en">RAG</span><span lang="ko">RAG</span></a>
+        <a href="../llm-agents/" title="LLM Agents / LLM 에이전트"><span lang="en">LLM agents</span><span lang="ko">LLM 에이전트</span></a>
+        <a href="../multi-agent/" title="Multi-Agent Systems and Agent Operations / 멀티 에이전트와 에이전트 운영"><span lang="en">Multi-agent</span><span lang="ko">멀티 에이전트</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 5 · Generative AI and LLMs — Chapter 32</span><span lang="ko">5부 · 생성형 AI와 LLM — 32장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../prompting/" title="Prompts and Context Design">← <span lang="en">Ch. 31</span><span lang="ko">31장</span></a><a href="../llm-agents/" title="LLM Agents"><span lang="en">Ch. 33</span><span lang="ko">33장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></h1>
+    <p><span lang="en">Ground answers in documents: embedding, graph and hybrid retrieval.</span><span lang="ko">문서에 근거한 답변: 임베딩 검색, 그래프 검색, 하이브리드 검색.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Describe the RAG pipeline and the failure points at each stage, from chunking to checking.</span><span lang="ko">RAG 파이프라인과, 청킹부터 검증까지 각 단계의 실패 지점을 설명한다.</span></li>
+        <li><span lang="en">Implement BM25 keyword search, dense vector search, reciprocal rank fusion and reranking.</span><span lang="ko">BM25 키워드 검색, 밀집 벡터 검색, 상호 순위 융합, 재순위화를 구현한다.</span></li>
+        <li><span lang="en">Evaluate retrieval with recall@k and MRR, and recognise leakage in a retrieval benchmark.</span><span lang="ko">recall@k와 MRR로 검색을 평가하고, 검색 벤치마크의 누수를 알아본다.</span></li>
+        <li><span lang="en">Decide when a retrieved passage counts as evidence, and build a citation check that abstains when nothing supports an answer.</span><span lang="ko">검색된 구절이 언제 근거가 되는지 판단하고, 뒷받침이 없으면 답을 보류하는 인용 검사를 만든다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Retrieval-Augmented Generation</h2>
+<p>A language model answers from what it absorbed during training (Chapter 28). That knowledge has a cut-off date, does not include your organisation's documents, and comes without sources. <strong>Retrieval-augmented generation</strong> (RAG) fixes all three: first <em>retrieve</em> passages relevant to the question from a document collection, then put them into the prompt (Chapter 31) and ask the model to answer <em>from them</em>, citing what it used. The answer can only be as good as what was retrieved, so most of this chapter is about the retrieval half — and about deciding when a retrieved passage actually counts as evidence.</p>
+
+<h2>1. The pipeline</h2>
+<pre><code>offline:  documents → clean → chunk → embed / index → store
+online:   question → (rewrite) → retrieve top-k → rerank → prompt with passages → answer + citations → check</code></pre>
+<table>
+<tr><th>Stage</th><th>Decision</th><th>Typical failure</th></tr>
+<tr><td>Chunking</td><td>how big, how much overlap, split on what</td><td>the answer is cut in half across two chunks</td></tr>
+<tr><td>Indexing</td><td>keyword index, vectors, or both</td><td>a synonym or a rare code name is never matched</td></tr>
+<tr><td>Retrieval</td><td>how many passages (k)</td><td>the right passage is ranked 11th and never seen</td></tr>
+<tr><td>Generation</td><td>prompt format, citation rules</td><td>the model ignores the passages or invents a source</td></tr>
+<tr><td>Checking</td><td>what counts as support</td><td>a real quote is attached to a false claim</td></tr>
+</table>
+
+<h2>2. Chunking and embedding</h2>
+<p>Documents are split into <strong>chunks</strong> small enough to embed precisely and to quote, and large enough to carry a complete statement. A common default is a few hundred tokens with some <em>overlap</em>, so a sentence cut at a boundary still appears whole in one chunk. Better still is splitting on structure: headings, paragraphs, list items, table rows. Store metadata with every chunk — source, section, date, access rights — because the answer must cite it and some users may not be allowed to see it.</p>
+<p>In <a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a>, 25 short documents become 43 chunks of 24 words with an overlap of 8. Each chunk then gets an <strong>embedding</strong> (Chapter 23): a vector such that passages with similar meaning lie close together.</p>
+
+<h2>3. Keyword, dense and hybrid search</h2>
+<h3>Keyword search: BM25</h3>
+<p>BM25, the classic search-engine ranking function, scores a chunk by the query words it contains, weighting rare words more (inverse document frequency), with diminishing returns for repeated words and a correction for chunk length. It is fast, needs no training, and is excellent for exact terms: names, error codes, product numbers. It cannot match a word that is not there.</p>
+<h3>Dense (vector) search</h3>
+<p>Embed the question with the same model and return the chunks whose vectors have the highest cosine similarity (Chapter 5). Dense search can match "money dried up" to "funding was cut" — <em>if</em> the embedding model has learned that they mean the same thing. With millions of chunks, exact comparison with every vector is too slow, so <strong>vector databases</strong> use approximate nearest-neighbour indexes that trade a little recall for a lot of speed.</p>
+<h3>Hybrid search and reranking</h3>
+<p><strong>Reciprocal rank fusion</strong> (RRF) merges several rankings by adding 1/(k + rank) for each list a chunk appears in. It uses only ranks, so BM25 scores and cosine similarities never need to be put on the same scale. A <strong>reranker</strong> then rescores only the top 10–50 candidates with a slower, more careful model — typically a <em>cross-encoder</em> that reads question and passage together.</p>
+<p>The example measures each variant on twelve questions, several deliberately paraphrased:</p>
+<table>
+<tr><th>System</th><th>recall@1</th><th>recall@3</th><th>MRR</th></tr>
+<tr><td>BM25</td><td>0.33</td><td>0.42</td><td>0.44</td></tr>
+<tr><td>dense (LSA, 40 dimensions)</td><td>0.25</td><td>0.42</td><td>0.39</td></tr>
+<tr><td>hybrid (RRF)</td><td>0.33</td><td>0.42</td><td>0.43</td></tr>
+<tr><td>hybrid + rerank</td><td>0.33</td><td>0.50</td><td>0.45</td></tr>
+<tr><td>query expansion + hybrid</td><td>0.92</td><td>1.00</td><td>0.96</td></tr>
+</table>
+<p>Three lessons. First, paraphrased questions defeat both BM25 and a dense model trained on only 43 chunks; real embedding models are trained on billions of sentences precisely to bridge such gaps. Second, fusion and reranking help on some questions and hurt on others — measure on your own questions. Third, the last row is too good to be true: the thesaurus used for query expansion was written while looking at these questions. That is leakage (Chapter 16), and a fair test needs new questions.</p>
+
+<h2>4. Graph-based retrieval</h2>
+<p>Some questions need facts that are spread over several documents: "Which researcher who attended the Dartmouth workshop later criticised the perceptron?" No single chunk contains the answer. <strong>Graph-based retrieval</strong> builds a knowledge graph of entities and relations from the documents (Chapter 25), retrieves the relevant entities, follows edges to connected facts, and gives the model the resulting subgraph — or summaries of communities in the graph — as context. It is strongest for multi-hop and "summarise everything about X" questions, at the cost of an expensive and error-prone extraction step.</p>
+
+<h2>5. When does a retrieved passage count as evidence?</h2>
+<p>Retrieval returns passages that are <em>similar</em> to the question. Similar is not the same as <em>supporting</em>. <a href="#ex-grounded_answers">grounded_answers.py</a> takes eight answers proposed by a scripted stand-in generator and accepts one only if the cited passage was retrieved, the quoted evidence appears in it word for word, and every number and name in the answer appears in the quote. Four of eight pass. The checker catches a wrong year next to a real quote, a fabricated quote, a citation to the wrong passage, and it abstains on a question the collection does not cover.</p>
+<p>But one accepted answer is false: asked whether AlphaGo relied on search rather than learning, the "model" quotes a real sentence — from the passage about Deep Blue. Retrieved, quoted exactly, and still not evidence for the claim.</p>
+<div class="key"><p><strong>Evidence means the passage supports the specific claim</strong> — about the right subject, at the right time, without contradiction elsewhere — not merely that it was retrieved or contains matching words. String checks catch fabrication; judging support needs an entailment model or an LLM judge, which must itself be evaluated (Chapter 38).</p></div>
+<p>Practical rules: tell the model to answer only from the passages and to say "not found" otherwise; require a citation per claim; show citations to users so they can check; log retrieved passages with every answer; and evaluate retrieval (recall@k, MRR) and answers (faithfulness to sources, correctness) separately, so you know which half to fix.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>retrieval_pipeline.py</code>, change the chunk size to 12 and to 60 words. How do the number of chunks and the scores change? Explain the trade-off.</li>
+<li>Write three new paraphrased questions without looking at the thesaurus, add them, and rerun. What happens to the "query expansion" row now?</li>
+<li>Extend <code>check()</code> in <code>grounded_answers.py</code> so that the subject of the question must appear in the quoted passage. Which answers change?</li>
+<li>Design an evaluation for a RAG assistant over your university's regulations: what questions, what gold labels, which metrics for retrieval and which for answers?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">RAG와 검색</h2>
+<p>언어 모델은 학습하면서 흡수한 것으로 답합니다 (28장). 그 지식에는 기준 날짜가 있고, 우리 기관의 문서는 들어 있지 않으며, 출처도 없습니다. <strong>검색 증강 생성</strong>(RAG)은 세 가지를 모두 해결합니다. 먼저 문서 모음에서 질문과 관련 있는 구절을 <em>검색</em>하고, 그것을 프롬프트에 넣은 뒤(31장) 모델에게 <em>그 구절로부터</em> 답하고 쓴 근거를 인용하라고 합니다. 답은 검색된 것만큼만 좋을 수 있으므로, 이 장의 대부분은 검색 쪽 — 그리고 검색된 구절이 언제 실제로 근거가 되는지 판단하는 일 — 을 다룹니다.</p>
+
+<h2>1. 파이프라인</h2>
+<pre><code>오프라인:  문서 → 정리 → 청킹 → 임베딩 / 색인 → 저장
+온라인:    질문 → (재작성) → 상위 k개 검색 → 재순위화 → 구절을 넣은 프롬프트 → 답 + 인용 → 검증</code></pre>
+<table>
+<tr><th>단계</th><th>결정할 것</th><th>흔한 실패</th></tr>
+<tr><td>청킹</td><td>크기, 겹침, 무엇을 기준으로 자를지</td><td>답이 두 청크에 걸쳐 반으로 잘린다</td></tr>
+<tr><td>색인</td><td>키워드 색인, 벡터, 또는 둘 다</td><td>동의어나 드문 코드명이 끝내 매칭되지 않는다</td></tr>
+<tr><td>검색</td><td>구절을 몇 개 가져올지 (k)</td><td>올바른 구절이 11위라서 모델이 보지 못한다</td></tr>
+<tr><td>생성</td><td>프롬프트 형식, 인용 규칙</td><td>모델이 구절을 무시하거나 출처를 지어낸다</td></tr>
+<tr><td>검증</td><td>무엇을 뒷받침으로 볼지</td><td>진짜 인용문이 거짓 주장에 붙는다</td></tr>
+</table>
+
+<h2>2. 청킹과 임베딩</h2>
+<p>문서는 정확하게 임베딩하고 인용할 수 있을 만큼 작고, 완결된 진술을 담을 만큼 큰 <strong>청크</strong>로 나눕니다. 흔한 기본값은 수백 토큰에 약간의 <em>겹침</em>을 두는 것으로, 경계에서 잘린 문장도 한 청크에는 온전히 들어가게 합니다. 더 좋은 방법은 구조를 따라 나누는 것입니다. 제목, 문단, 목록 항목, 표의 행입니다. 청크마다 출처, 절, 날짜, 접근 권한 같은 메타데이터를 함께 저장하세요. 답은 출처를 인용해야 하고, 어떤 사용자는 그 문서를 볼 권한이 없을 수 있기 때문입니다.</p>
+<p><a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a>에서 짧은 문서 25개는 8단어씩 겹치는 24단어 청크 43개가 됩니다. 그다음 각 청크는 <strong>임베딩</strong>(23장), 즉 의미가 비슷한 구절끼리 가까이 놓이는 벡터를 얻습니다.</p>
+
+<h2>3. 키워드 검색, 밀집 검색, 하이브리드 검색</h2>
+<h3>키워드 검색: BM25</h3>
+<p>고전적인 검색 엔진 순위 함수인 BM25는 청크가 담은 질문 단어로 점수를 매깁니다. 드문 단어에 가중치를 더 주고(역문서 빈도), 같은 단어가 반복되면 효과가 줄어들며, 청크 길이를 보정합니다. 빠르고, 학습이 필요 없으며, 이름, 오류 코드, 제품 번호 같은 정확한 용어에 뛰어납니다. 없는 단어는 매칭할 수 없습니다.</p>
+<h3>밀집(벡터) 검색</h3>
+<p>질문을 같은 모델로 임베딩하고, 벡터의 코사인 유사도(5장)가 가장 높은 청크를 돌려줍니다. 밀집 검색은 "돈줄이 말랐다"를 "연구비가 끊겼다"와 연결할 수 있습니다 — 임베딩 모델이 둘이 같은 뜻이라고 배웠다<em>면</em> 말입니다. 청크가 수백만 개면 모든 벡터와 정확히 비교하기에는 너무 느리므로, <strong>벡터 데이터베이스</strong>는 재현율을 조금 내주고 속도를 크게 얻는 근사 최근접 이웃 색인을 씁니다.</p>
+<h3>하이브리드 검색과 재순위화</h3>
+<p><strong>상호 순위 융합</strong>(RRF)은 청크가 등장하는 목록마다 1/(k + 순위)를 더해 여러 순위를 합칩니다. 순위만 쓰므로 BM25 점수와 코사인 유사도를 같은 척도로 맞출 필요가 없습니다. 그다음 <strong>재순위화기</strong>가 상위 10–50개 후보만 더 느리고 꼼꼼한 모델로 다시 채점합니다. 보통 질문과 구절을 함께 읽는 <em>크로스 인코더</em>를 씁니다.</p>
+<p>예제는 일부러 바꿔 말한 것을 포함한 질문 열두 개로 각 방식을 측정합니다.</p>
+<table>
+<tr><th>시스템</th><th>recall@1</th><th>recall@3</th><th>MRR</th></tr>
+<tr><td>BM25</td><td>0.33</td><td>0.42</td><td>0.44</td></tr>
+<tr><td>밀집 (LSA, 40차원)</td><td>0.25</td><td>0.42</td><td>0.39</td></tr>
+<tr><td>하이브리드 (RRF)</td><td>0.33</td><td>0.42</td><td>0.43</td></tr>
+<tr><td>하이브리드 + 재순위화</td><td>0.33</td><td>0.50</td><td>0.45</td></tr>
+<tr><td>질의 확장 + 하이브리드</td><td>0.92</td><td>1.00</td><td>0.96</td></tr>
+</table>
+<p>세 가지 교훈이 있습니다. 첫째, 바꿔 말한 질문은 BM25도, 청크 43개로만 학습한 밀집 모델도 이겨 냅니다. 실제 임베딩 모델이 수십억 문장으로 학습하는 이유가 바로 이런 간극을 메우기 위해서입니다. 둘째, 융합과 재순위화는 어떤 질문에는 도움이 되고 어떤 질문에는 해가 됩니다. 내 질문으로 측정하세요. 셋째, 마지막 줄은 너무 좋아서 믿기 어렵습니다. 질의 확장에 쓴 유의어 사전은 바로 이 질문들을 보면서 작성했습니다. 이것은 누수(16장)이며, 공정하게 시험하려면 새 질문이 필요합니다.</p>
+
+<h2>4. 그래프 기반 검색</h2>
+<p>어떤 질문은 여러 문서에 흩어진 사실을 필요로 합니다. "다트머스 워크숍에 참석했고 나중에 퍼셉트론을 비판한 연구자는 누구인가?" 어떤 청크 하나에도 답이 없습니다. <strong>그래프 기반 검색</strong>은 문서에서 엔티티와 관계로 지식 그래프를 만들고(25장), 관련 엔티티를 찾아 간선을 따라 연결된 사실로 가서, 그렇게 얻은 부분 그래프 — 또는 그래프 안 공동체의 요약 — 를 모델에 문맥으로 줍니다. 여러 단계를 거치는 질문이나 "X에 관한 모든 것을 요약하라" 같은 질문에 가장 강하지만, 추출 단계가 비싸고 오류가 생기기 쉽습니다.</p>
+
+<h2>5. 검색된 구절은 언제 근거가 되는가?</h2>
+<p>검색은 질문과 <em>비슷한</em> 구절을 돌려줍니다. 비슷하다는 것은 <em>뒷받침한다</em>는 것과 다릅니다. <a href="#ex-grounded_answers">grounded_answers.py</a>는 대본으로 짠 대역 생성기가 제안한 답 여덟 개를 받아, 인용한 구절이 실제로 검색되었고, 인용문이 그 구절에 글자 그대로 있으며, 답에 나온 모든 숫자와 이름이 인용문에 있을 때만 받아들입니다. 여덟 개 중 네 개가 통과합니다. 검사기는 진짜 인용문 옆의 틀린 연도, 지어낸 인용문, 엉뚱한 구절 인용을 잡아내고, 문서 모음이 다루지 않는 질문에는 답을 보류합니다.</p>
+<p>그런데 받아들인 답 하나는 거짓입니다. 알파고가 학습 대신 탐색에 의존했는지 묻자, "모델"은 진짜 문장을 인용합니다 — 딥 블루에 관한 구절에서. 검색되었고, 정확히 인용되었지만, 그 주장의 근거는 아닙니다.</p>
+<div class="key"><p><strong>근거란 구절이 그 구체적인 주장을 뒷받침한다는 뜻이다</strong> — 올바른 대상에 관해, 올바른 시점에, 다른 곳과 모순 없이. 단지 검색되었거나 일치하는 단어를 담고 있다는 뜻이 아니다. 문자열 검사는 날조를 잡아낸다. 뒷받침 여부를 판단하려면 함의 판정 모델이나 LLM 심판이 필요하고, 그 심판 자체도 평가해야 한다 (38장).</p></div>
+<p>실용적인 규칙: 모델에게 구절로만 답하고 없으면 "찾지 못함"이라고 말하게 합니다. 주장마다 인용을 요구합니다. 사용자가 확인할 수 있도록 인용을 보여 줍니다. 모든 답과 함께 검색된 구절을 기록합니다. 그리고 검색(recall@k, MRR)과 답(출처에 대한 충실성, 정답성)을 따로 평가해서, 어느 쪽을 고쳐야 하는지 알 수 있게 합니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>retrieval_pipeline.py</code>에서 청크 크기를 12단어와 60단어로 바꾸세요. 청크 수와 점수는 어떻게 바뀌나요? 트레이드오프를 설명하세요.</li>
+<li>유의어 사전을 보지 않고 바꿔 말한 질문 세 개를 새로 써서 추가하고 다시 실행하세요. 이제 "질의 확장" 줄은 어떻게 되나요?</li>
+<li><code>grounded_answers.py</code>의 <code>check()</code>를 확장해, 질문의 주어가 인용된 구절에 나와야 하도록 하세요. 어떤 답이 바뀌나요?</li>
+<li>우리 대학 학칙에 대한 RAG 도우미의 평가를 설계하세요. 어떤 질문, 어떤 정답 레이블, 검색과 답 각각에 어떤 지표를 쓰겠습니까?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-retrieval_pipeline">
+        <div class="example-head">
+          <h3><span lang="en">A retrieval pipeline from scratch</span><span lang="ko">처음부터 만드는 검색 파이프라인</span><code>retrieval_pipeline.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/rag/examples/retrieval_pipeline.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Chunking, BM25, LSA vectors, reciprocal rank fusion, reranking and query expansion, each scored with recall@k and MRR on twelve questions.</span><span lang="ko">청킹, BM25, LSA 벡터, 상호 순위 융합, 재순위화, 질의 확장을 질문 열두 개에 대해 recall@k와 MRR로 각각 평가한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · retrieval_pipeline.py</summary>
+          <pre class="code"><code><span class="ln"># A retrieval pipeline from scratch: keyword, dense, hybrid, rerank</span>
+<span class="ln"># Retrieval-augmented generation (RAG) first FINDS passages, then lets a</span>
+<span class="ln"># language model answer from them. Answers can only be as good as what was</span>
+<span class="ln"># found, so this example builds and measures the finding part: chunk a small</span>
+<span class="ln"># collection, search it with BM25 (keywords) and with dense LSA vectors</span>
+<span class="ln"># (meaning), fuse the two rankings, rerank the top hits, and score every</span>
+<span class="ln"># variant with recall@k and MRR on hand-written questions.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import math</span>
+<span class="ln">import re</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"></span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.decomposition import TruncatedSVD</span>
+<span class="ln">from sklearn.feature_extraction.text import TfidfVectorizer</span>
+<span class="ln"></span>
+<span class="ln"># A small &quot;course handbook&quot;: original passages about topics from this course.</span>
+<span class="ln">DOCS = {</span>
+<span class="ln">    &quot;turing&quot;: &quot;Alan Turing proposed the imitation game in 1950. A judge chats with a hidden human and a hidden machine; if the judge cannot tell them apart, the machine passes. Today this is called the Turing test.&quot;,</span>
+<span class="ln">    &quot;dartmouth&quot;: &quot;The Dartmouth workshop of 1956 gave the field its name. John McCarthy coined the term artificial intelligence when he and his colleagues proposed a summer study of thinking machines.&quot;,</span>
+<span class="ln">    &quot;winter&quot;: &quot;Two AI winters followed periods of hype. Funding was cut in the 1970s when early promises were not met, and again in the late 1980s when expert systems proved brittle and costly to maintain.&quot;,</span>
+<span class="ln">    &quot;perceptron&quot;: &quot;Rosenblatt's perceptron learns a straight decision boundary from examples. Minsky and Papert showed in 1969 that a single-layer perceptron cannot learn the XOR function.&quot;,</span>
+<span class="ln">    &quot;agent&quot;: &quot;An intelligent agent perceives its environment through sensors and acts on it through actuators. A rational agent chooses the action expected to maximise its performance measure.&quot;,</span>
+<span class="ln">    &quot;bfs&quot;: &quot;Breadth-first search expands the shallowest node first using a FIFO queue. It finds the solution with the fewest steps, which is optimal only when every step costs the same.&quot;,</span>
+<span class="ln">    &quot;astar&quot;: &quot;A* search orders the frontier by g plus h, the cost so far plus a heuristic estimate of the remaining cost. With an admissible heuristic that never overestimates, A* returns an optimal path.&quot;,</span>
+<span class="ln">    &quot;minimax&quot;: &quot;Minimax assumes both players play perfectly: MAX picks the highest value and MIN the lowest. Alpha-beta pruning skips branches that cannot change the decision and returns the same value.&quot;,</span>
+<span class="ln">    &quot;csp&quot;: &quot;A constraint satisfaction problem has variables, domains and constraints. Backtracking with minimum remaining values and forward checking solves a Sudoku with far fewer assignments.&quot;,</span>
+<span class="ln">    &quot;bayes&quot;: &quot;Bayes' rule turns the probability of evidence given a cause into the probability of the cause given the evidence. Ignoring the prior, the base rate, is a common reasoning error.&quot;,</span>
+<span class="ln">    &quot;overfit&quot;: &quot;Overfitting happens when a model memorises noise in the training data. Training error keeps falling while error on held-out test data rises, so always measure on data the model has not seen.&quot;,</span>
+<span class="ln">    &quot;leakage&quot;: &quot;Data leakage lets information from the test set reach training, for example when features are selected on the whole dataset before cross-validation. The model looks excellent and fails in use.&quot;,</span>
+<span class="ln">    &quot;forest&quot;: &quot;A random forest averages many decision trees, each trained on a bootstrap sample with random feature subsets. Averaging trees whose errors are partly independent reduces variance.&quot;,</span>
+<span class="ln">    &quot;kmeans&quot;: &quot;k-means clustering alternates between assigning points to the nearest centre and moving each centre to the mean of its points. It assumes round clusters of similar size.&quot;,</span>
+<span class="ln">    &quot;backprop&quot;: &quot;Backpropagation applies the chain rule layer by layer, from the loss back to every weight. A numerical gradient check compares it with finite differences to catch bugs.&quot;,</span>
+<span class="ln">    &quot;adam&quot;: &quot;Adam combines momentum with a per-parameter adaptive step size and bias correction. AdamW applies weight decay separately and is used to train most transformers.&quot;,</span>
+<span class="ln">    &quot;cnn&quot;: &quot;A convolutional network slides small shared filters across an image, so it needs far fewer weights than a fully connected network and tolerates small shifts of the input.&quot;,</span>
+<span class="ln">    &quot;lstm&quot;: &quot;In a plain recurrent network the gradient shrinks at every time step. The LSTM cell keeps an additive memory controlled by forget, input and output gates.&quot;,</span>
+<span class="ln">    &quot;bpe&quot;: &quot;Byte-pair encoding builds a tokenizer vocabulary by repeatedly merging the most frequent adjacent pair of symbols. Rare words are split into reusable pieces.&quot;,</span>
+<span class="ln">    &quot;attention&quot;: &quot;Self-attention compares a query with every key, turns the scores into weights with a softmax and averages the values. Scores are divided by the square root of the key dimension.&quot;,</span>
+<span class="ln">    &quot;transformer&quot;: &quot;A transformer block applies masked self-attention and then a feed-forward network, each wrapped in a residual connection and layer normalisation. GPT stacks such blocks.&quot;,</span>
+<span class="ln">    &quot;kvcache&quot;: &quot;During generation an LLM stores the keys and values of earlier tokens in a KV cache, so each new token only computes attention for itself instead of recomputing the whole prefix.&quot;,</span>
+<span class="ln">    &quot;rlhf&quot;: &quot;Reinforcement learning from human feedback trains a reward model on human preference comparisons and then optimises the language model against that reward.&quot;,</span>
+<span class="ln">    &quot;embedding&quot;: &quot;An embedding maps text to a vector so that similar meanings get nearby vectors. Cosine similarity between embeddings is the basis of dense retrieval.&quot;,</span>
+<span class="ln">    &quot;drift&quot;: &quot;After deployment, data drift changes the input distribution and concept drift changes the link between inputs and labels. Monitor inputs, outputs and, when labels arrive, accuracy.&quot;,</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"># Questions with the passage that answers them (the &quot;gold&quot; label). Some share</span>
+<span class="ln"># words with their passage; others are paraphrased, as real users write.</span>
+<span class="ln">QUESTIONS = [</span>
+<span class="ln">    (&quot;Who named the field?&quot;, &quot;dartmouth&quot;),</span>
+<span class="ln">    (&quot;Which simple neuron model cannot compute exclusive or?&quot;, &quot;perceptron&quot;),</span>
+<span class="ln">    (&quot;Which pathfinding method stays optimal with an estimate that is never too high?&quot;, &quot;astar&quot;),</span>
+<span class="ln">    (&quot;My classifier scored brilliantly in cross-validation but flopped with real users. Why?&quot;, &quot;leakage&quot;),</span>
+<span class="ln">    (&quot;Why do vanilla RNNs struggle to remember things from many steps ago?&quot;, &quot;lstm&quot;),</span>
+<span class="ln">    (&quot;How is an unseen word turned into tokens?&quot;, &quot;bpe&quot;),</span>
+<span class="ln">    (&quot;A test is accurate but the disease is rare. What do people forget?&quot;, &quot;bayes&quot;),</span>
+<span class="ln">    (&quot;How can I verify my backward pass?&quot;, &quot;backprop&quot;),</span>
+<span class="ln">    (&quot;How do I know my deployed model is still working?&quot;, &quot;drift&quot;),</span>
+<span class="ln">    (&quot;What does a game-playing program assume about its opponent?&quot;, &quot;minimax&quot;),</span>
+<span class="ln">    (&quot;What optimiser trains most transformers?&quot;, &quot;adam&quot;),</span>
+<span class="ln">    (&quot;How do Sudoku solvers decide which cell to fill next?&quot;, &quot;csp&quot;),</span>
+<span class="ln">]</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 1. Chunking. Real documents are long; we split them into overlapping</span>
+<span class="ln">#    windows of words so that each chunk is small enough to embed and to quote.</span>
+<span class="ln">def chunk(text, size=24, overlap=8):</span>
+<span class="ln">    words = text.split()</span>
+<span class="ln">    step = size - overlap</span>
+<span class="ln">    return [&quot; &quot;.join(words[i:i + size]) for i in range(0, max(len(words) - overlap, 1), step)]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">chunks, chunk_doc = [], []</span>
+<span class="ln">for doc_id, text in DOCS.items():</span>
+<span class="ln">    for c in chunk(text):</span>
+<span class="ln">        chunks.append(c)</span>
+<span class="ln">        chunk_doc.append(doc_id)</span>
+<span class="ln">print(f&quot;{len(DOCS)} documents -&gt; {len(chunks)} chunks (24 words, 8 overlapping)&quot;)</span>
+<span class="ln">print(&quot;example chunks of 'winter':&quot;)</span>
+<span class="ln">for c, d in zip(chunks, chunk_doc):</span>
+<span class="ln">    if d == &quot;winter&quot;:</span>
+<span class="ln">        print(&quot;  -&quot;, c)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 2. Keyword search: BM25, the standard ranking function of search engines.</span>
+<span class="ln">STOP = set(&quot;a an the of and or to in is it its on for with by as at be are was were that this from when what which who how why do does can not&quot;.split())</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tokens(text):</span>
+<span class="ln">    return [w for w in re.findall(r&quot;[a-z0-9]+&quot;, text.lower()) if w not in STOP]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">chunk_tokens = [tokens(c) for c in chunks]</span>
+<span class="ln">N = len(chunks)</span>
+<span class="ln">avg_len = sum(len(t) for t in chunk_tokens) / N</span>
+<span class="ln">df = Counter(w for t in chunk_tokens for w in set(t))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def bm25_scores(query, k1=1.5, b=0.75):</span>
+<span class="ln">    q = tokens(query)</span>
+<span class="ln">    scores = np.zeros(N)</span>
+<span class="ln">    for i, t in enumerate(chunk_tokens):</span>
+<span class="ln">        tf = Counter(t)</span>
+<span class="ln">        for w in q:</span>
+<span class="ln">            if w in tf:</span>
+<span class="ln">                idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))</span>
+<span class="ln">                scores[i] += idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * len(t) / avg_len))</span>
+<span class="ln">    return scores</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 3. Dense search: TF-IDF vectors compressed by SVD (latent semantic analysis,</span>
+<span class="ln">#    the counting cousin of Chapter 23's word vectors). Similar wording -&gt;</span>
+<span class="ln">#    nearby vectors, even without exact word matches.</span>
+<span class="ln">tfidf = TfidfVectorizer(stop_words=&quot;english&quot;, sublinear_tf=True)</span>
+<span class="ln">X = tfidf.fit_transform(chunks)</span>
+<span class="ln">svd = TruncatedSVD(n_components=40, random_state=0)</span>
+<span class="ln">dense = svd.fit_transform(X)</span>
+<span class="ln">dense /= np.linalg.norm(dense, axis=1, keepdims=True) + 1e-12</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def dense_scores(query):</span>
+<span class="ln">    q = svd.transform(tfidf.transform([query]))[0]</span>
+<span class="ln">    q /= np.linalg.norm(q) + 1e-12</span>
+<span class="ln">    return dense @ q                                   # cosine similarity</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 4. Hybrid: reciprocal rank fusion (RRF) combines RANKS, not raw scores,</span>
+<span class="ln">#    so the two very different score scales do not need calibrating.</span>
+<span class="ln">def ranking(scores):</span>
+<span class="ln">    return list(np.argsort(-scores))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def rrf(*rankings, k=60):</span>
+<span class="ln">    fused = Counter()</span>
+<span class="ln">    for r in rankings:</span>
+<span class="ln">        for pos, i in enumerate(r):</span>
+<span class="ln">            fused[i] += 1 / (k + pos + 1)</span>
+<span class="ln">    return [i for i, _ in fused.most_common()]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Query expansion with a small hand-made thesaurus (Chapter 23). Production</span>
+<span class="ln"># systems often let an LLM rewrite the question instead; the idea is the same:</span>
+<span class="ln"># add the words the PASSAGE is likely to use.</span>
+<span class="ln">THESAURUS = {</span>
+<span class="ln">    &quot;rnns&quot;: &quot;recurrent&quot;, &quot;exclusive&quot;: &quot;xor&quot;, &quot;neuron&quot;: &quot;perceptron&quot;,</span>
+<span class="ln">    &quot;backward&quot;: &quot;backpropagation&quot;, &quot;verify&quot;: &quot;check&quot;, &quot;deployed&quot;: &quot;deployment drift&quot;,</span>
+<span class="ln">    &quot;rare&quot;: &quot;base rate prior&quot;, &quot;opponent&quot;: &quot;players&quot;, &quot;unseen&quot;: &quot;rare&quot;,</span>
+<span class="ln">    &quot;flopped&quot;: &quot;fails&quot;, &quot;cell&quot;: &quot;variables&quot;, &quot;remember&quot;: &quot;memory&quot;,</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def expand(query):</span>
+<span class="ln">    extra = [THESAURUS[w] for w in re.findall(r&quot;[a-z]+&quot;, query.lower()) if w in THESAURUS]</span>
+<span class="ln">    return query + &quot; &quot; + &quot; &quot;.join(extra)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 5. Rerank the top 10 with a more careful (and slower) scorer. Here: the</span>
+<span class="ln">#    fraction of query terms covered, plus a bonus for query word pairs that</span>
+<span class="ln">#    appear next to each other. Real systems use a cross-encoder model.</span>
+<span class="ln">def rerank(query, candidates):</span>
+<span class="ln">    q = tokens(query)</span>
+<span class="ln">    pairs = set(zip(q, q[1:]))</span>
+<span class="ln"></span>
+<span class="ln">    def score(i):</span>
+<span class="ln">        t = chunk_tokens[i]</span>
+<span class="ln">        coverage = len(set(q) &amp; set(t)) / len(set(q))</span>
+<span class="ln">        bigram = len(pairs &amp; set(zip(t, t[1:])))</span>
+<span class="ln">        return coverage + 0.5 * bigram + 0.1 * dense_scores(query)[i]</span>
+<span class="ln"></span>
+<span class="ln">    return sorted(candidates, key=score, reverse=True)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def doc_ranking(chunk_ranking):</span>
+<span class="ln">    &quot;&quot;&quot;Several chunks can come from one document; keep each document once.&quot;&quot;&quot;</span>
+<span class="ln">    seen, out = set(), []</span>
+<span class="ln">    for i in chunk_ranking:</span>
+<span class="ln">        if chunk_doc[i] not in seen:</span>
+<span class="ln">            seen.add(chunk_doc[i])</span>
+<span class="ln">            out.append(chunk_doc[i])</span>
+<span class="ln">    return out</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 6. Evaluate: recall@k = did the gold passage appear in the top k?</span>
+<span class="ln">#    MRR = mean of 1/rank of the gold passage (1.0 = always first).</span>
+<span class="ln">def evaluate(search):</span>
+<span class="ln">    hits1 = hits3 = 0</span>
+<span class="ln">    rr = 0.0</span>
+<span class="ln">    misses = []</span>
+<span class="ln">    for q, gold in QUESTIONS:</span>
+<span class="ln">        docs = doc_ranking(search(q))</span>
+<span class="ln">        rank = docs.index(gold) + 1</span>
+<span class="ln">        hits1 += rank &lt;= 1</span>
+<span class="ln">        hits3 += rank &lt;= 3</span>
+<span class="ln">        rr += 1 / rank</span>
+<span class="ln">        if rank &gt; 1:</span>
+<span class="ln">            misses.append((q, gold, docs[0], rank))</span>
+<span class="ln">    n = len(QUESTIONS)</span>
+<span class="ln">    return hits1 / n, hits3 / n, rr / n, misses</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">systems = {</span>
+<span class="ln">    &quot;BM25 (keywords)&quot;: lambda q: ranking(bm25_scores(q)),</span>
+<span class="ln">    &quot;dense (LSA)&quot;: lambda q: ranking(dense_scores(q)),</span>
+<span class="ln">    &quot;hybrid (RRF)&quot;: lambda q: rrf(ranking(bm25_scores(q)), ranking(dense_scores(q))),</span>
+<span class="ln">    &quot;hybrid + rerank&quot;: lambda q: (lambda r: rerank(q, r[:10]) + r[10:])(</span>
+<span class="ln">        rrf(ranking(bm25_scores(q)), ranking(dense_scores(q)))),</span>
+<span class="ln">    &quot;expanded + hybrid&quot;: lambda q: rrf(ranking(bm25_scores(expand(q))), ranking(dense_scores(expand(q)))),</span>
+<span class="ln">}</span>
+<span class="ln">print(f&quot;\n{'system':18} recall@1  recall@3   MRR&quot;)</span>
+<span class="ln">results = {}</span>
+<span class="ln">for name, search in systems.items():</span>
+<span class="ln">    r1, r3, mrr, misses = evaluate(search)</span>
+<span class="ln">    results[name] = misses</span>
+<span class="ln">    print(f&quot;{name:18} {r1:8.2f}  {r3:8.2f}  {mrr:5.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">print(&quot;\nrank of the right passage for each question (1 = first):&quot;)</span>
+<span class="ln">short = [&quot;BM25&quot;, &quot;dense&quot;, &quot;RRF&quot;, &quot;RRF+rr&quot;, &quot;expanded&quot;]</span>
+<span class="ln">print(f&quot;{'':46}&quot; + &quot;&quot;.join(f&quot;{n:&gt;10}&quot; for n in short))</span>
+<span class="ln">for q, gold in QUESTIONS:</span>
+<span class="ln">    ranks = [doc_ranking(search(q)).index(gold) + 1 for search in systems.values()]</span>
+<span class="ln">    print(f&quot;{q[:44]:46}&quot; + &quot;&quot;.join(f&quot;{r:&gt;10}&quot; for r in ranks))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The hard questions share almost no words with their passage (&quot;backward</span>
+<span class="ln"># pass&quot; vs &quot;backpropagation&quot;). BM25 cannot match words that are not there,</span>
+<span class="ln"># and LSA trained on 43 chunks has too little data to learn that they mean</span>
+<span class="ln"># the same thing -- neural embedding models trained on billions of sentences</span>
+<span class="ln"># can. Rewriting the query with the passage's vocabulary helps every</span>
+<span class="ln"># retriever. Fusion and reranking help on some questions and hurt on others:</span>
+<span class="ln"># measure on YOUR questions before deciding.</span>
+<span class="ln"># A warning about the last row: the thesaurus was written while looking at</span>
+<span class="ln"># these twelve questions, so its near-perfect score is optimistic -- the</span>
+<span class="ln"># same leakage as Chapter 16. A fair test needs NEW questions.</span>
+<span class="ln"># Try: write three more paraphrased questions, add them to QUESTIONS, and</span>
+<span class="ln"># see which system finds them. Then remove one thesaurus entry at a time.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">25 documents -&gt; 43 chunks (24 words, 8 overlapping)
+example chunks of 'winter':
+  - Two AI winters followed periods of hype. Funding was cut in the 1970s when early promises were not met, and again in the late
+  - were not met, and again in the late 1980s when expert systems proved brittle and costly to maintain.
+
+system             recall@1  recall@3   MRR
+BM25 (keywords)        0.33      0.42   0.44
+dense (LSA)            0.25      0.42   0.39
+hybrid (RRF)           0.33      0.42   0.43
+hybrid + rerank        0.33      0.50   0.45
+expanded + hybrid      0.92      1.00   0.96
+
+rank of the right passage for each question (1 = first):
+                                                    BM25     dense       RRF    RRF+rr  expanded
+Who named the field?                                   1         1         1         1         1
+Which simple neuron model cannot compute exc           6        24        11        11         1
+Which pathfinding method stays optimal with            1         1         1         1         1
+My classifier scored brilliantly in cross-va           1         1         1         1         1
+Why do vanilla RNNs struggle to remember thi          18         7        14        14         1
+How is an unseen word turned into tokens?              4        19         6         3         1
+A test is accurate but the disease is rare.           13        12        14        14         1
+How can I verify my backward pass?                    15        15        15        15         1
+How do I know my deployed model is still wor          25         5        16        16         1
+What does a game-playing program assume abou           8         8         6         5         2
+What optimiser trains most transformers?               1         2         1         1         1
+How do Sudoku solvers decide which cell to f           2         2         2         2         1</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-grounded_answers">
+        <div class="example-head">
+          <h3><span lang="en">When does a passage count as evidence?</span><span lang="ko">구절은 언제 근거가 되는가?</span><code>grounded_answers.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/rag/examples/grounded_answers.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A citation checker rejects a wrong year, a fabricated quote and a wrong citation, abstains when nothing is found -- and still accepts one false answer.</span><span lang="ko">인용 검사기가 틀린 연도, 지어낸 인용문, 엉뚱한 인용을 거르고 근거가 없으면 답을 보류한다 — 그래도 거짓 답 하나는 통과시킨다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · grounded_answers.py</summary>
+          <pre class="code"><code><span class="ln"># When does a retrieved passage count as evidence?</span>
+<span class="ln"># A RAG system should answer only what its sources support. Here a stand-in</span>
+<span class="ln"># &quot;generator&quot; proposes answers, each with a citation and a quoted span of</span>
+<span class="ln"># evidence. It is a SCRIPTED list, not a real language model, written to</span>
+<span class="ln"># contain the typical mistakes. A checker accepts an answer only if</span>
+<span class="ln">#   1. the cited passage was actually retrieved for this question,</span>
+<span class="ln">#   2. the quote appears word for word in that passage, and</span>
+<span class="ln">#   3. every number and name in the answer also appears in the quote.</span>
+<span class="ln"># If retrieval finds nothing relevant, the system should say so.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import math</span>
+<span class="ln">import re</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"></span>
+<span class="ln">PASSAGES = {</span>
+<span class="ln">    &quot;P1&quot;: &quot;The Dartmouth workshop was held in the summer of 1956. John McCarthy coined the term artificial intelligence in the proposal for it.&quot;,</span>
+<span class="ln">    &quot;P2&quot;: &quot;Minsky and Papert published Perceptrons in 1969 and showed that a single-layer perceptron cannot learn the XOR function.&quot;,</span>
+<span class="ln">    &quot;P3&quot;: &quot;AlexNet won the ImageNet competition in 2012 by a large margin and started the deep-learning boom.&quot;,</span>
+<span class="ln">    &quot;P4&quot;: &quot;The transformer architecture was introduced in 2017 in the paper Attention Is All You Need.&quot;,</span>
+<span class="ln">    &quot;P5&quot;: &quot;Deep Blue defeated the world chess champion Garry Kasparov in 1997 using search rather than learning.&quot;,</span>
+<span class="ln">    &quot;P6&quot;: &quot;AlphaGo beat Lee Sedol at Go in 2016 by combining deep neural networks with Monte Carlo tree search.&quot;,</span>
+<span class="ln">}</span>
+<span class="ln">STOP = set(&quot;a an the of and or to in is it was were by for with who what when which did how at on that&quot;.split())</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tokens(text):</span>
+<span class="ln">    return [w for w in re.findall(r&quot;[a-z0-9]+&quot;, text.lower()) if w not in STOP]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">doc_tokens = {k: tokens(v) for k, v in PASSAGES.items()}</span>
+<span class="ln">avg_len = sum(map(len, doc_tokens.values())) / len(doc_tokens)</span>
+<span class="ln">df = Counter(w for t in doc_tokens.values() for w in set(t))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def bm25(query, k1=1.5, b=0.75):</span>
+<span class="ln">    N = len(PASSAGES)</span>
+<span class="ln">    scores = {}</span>
+<span class="ln">    for pid, t in doc_tokens.items():</span>
+<span class="ln">        tf, s = Counter(t), 0.0</span>
+<span class="ln">        for w in tokens(query):</span>
+<span class="ln">            if w in tf:</span>
+<span class="ln">                idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))</span>
+<span class="ln">                s += idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * len(t) / avg_len))</span>
+<span class="ln">        scores[pid] = s</span>
+<span class="ln">    return sorted(scores.items(), key=lambda kv: -kv[1])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def retrieve(query, k=2, min_score=2.0):</span>
+<span class="ln">    return [(pid, s) for pid, s in bm25(query)[:k] if s &gt;= min_score]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def normalise(text):</span>
+<span class="ln">    return &quot; &quot;.join(re.findall(r&quot;[a-z0-9]+&quot;, text.lower()))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def check(answer, retrieved_ids):</span>
+<span class="ln">    &quot;&quot;&quot;Return (accepted, reason).&quot;&quot;&quot;</span>
+<span class="ln">    pid, quote, text = answer[&quot;cite&quot;], answer[&quot;quote&quot;], answer[&quot;text&quot;]</span>
+<span class="ln">    if pid not in retrieved_ids:</span>
+<span class="ln">        return False, f&quot;cites {pid}, which was not retrieved for this question&quot;</span>
+<span class="ln">    if normalise(quote) not in normalise(PASSAGES[pid]):</span>
+<span class="ln">        return False, f&quot;quote not found in {pid}&quot;</span>
+<span class="ln">    # Every number or capitalised name in the answer must be in the quote.</span>
+<span class="ln">    claims = set(re.findall(r&quot;\b\d{3,4}\b|\b[A-Z][a-z]+\b&quot;, text)) - {&quot;The&quot;, &quot;It&quot;, &quot;A&quot;}</span>
+<span class="ln">    missing = [c for c in claims if c.lower() not in normalise(quote)]</span>
+<span class="ln">    if missing:</span>
+<span class="ln">        return False, f&quot;answer states {missing}, which the quote does not support&quot;</span>
+<span class="ln">    return True, &quot;supported&quot;</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Stand-in generator output: what a model MIGHT say. Scripted on purpose.</span>
+<span class="ln">CASES = [</span>
+<span class="ln">    (&quot;When was the Dartmouth workshop?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;It was held in 1956.&quot;, &quot;cite&quot;: &quot;P1&quot;, &quot;quote&quot;: &quot;was held in the summer of 1956&quot;}),</span>
+<span class="ln">    (&quot;Who showed that perceptrons cannot learn XOR?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;Minsky and Papert showed it in 1969.&quot;, &quot;cite&quot;: &quot;P2&quot;, &quot;quote&quot;: &quot;Minsky and Papert published Perceptrons in 1969&quot;}),</span>
+<span class="ln">    (&quot;When did AlexNet win ImageNet?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;AlexNet won in 2014.&quot;, &quot;cite&quot;: &quot;P3&quot;, &quot;quote&quot;: &quot;AlexNet won the ImageNet competition in 2012&quot;}),</span>
+<span class="ln">    (&quot;When was the transformer introduced?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;In 2017.&quot;, &quot;cite&quot;: &quot;P4&quot;, &quot;quote&quot;: &quot;introduced in 2017 by researchers at Google Brain&quot;}),</span>
+<span class="ln">    (&quot;Who did Deep Blue defeat?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;Deep Blue defeated Kasparov.&quot;, &quot;cite&quot;: &quot;P6&quot;, &quot;quote&quot;: &quot;defeated the world chess champion Garry Kasparov&quot;}),</span>
+<span class="ln">    (&quot;Who did AlphaGo beat in 2016?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;AlphaGo beat Lee Sedol.&quot;, &quot;cite&quot;: &quot;P6&quot;, &quot;quote&quot;: &quot;AlphaGo beat Lee Sedol at Go in 2016&quot;}),</span>
+<span class="ln">    (&quot;Did AlphaGo rely on search rather than learning?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;It relied on search rather than learning.&quot;, &quot;cite&quot;: &quot;P5&quot;, &quot;quote&quot;: &quot;using search rather than learning&quot;}),</span>
+<span class="ln">    (&quot;Who invented backpropagation?&quot;,</span>
+<span class="ln">     {&quot;text&quot;: &quot;Geoffrey Hinton invented it in 1986.&quot;, &quot;cite&quot;: &quot;P2&quot;, &quot;quote&quot;: &quot;single-layer perceptron&quot;}),</span>
+<span class="ln">]</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">accepted = 0</span>
+<span class="ln">for question, answer in CASES:</span>
+<span class="ln">    hits = retrieve(question)</span>
+<span class="ln">    ids = [pid for pid, _ in hits]</span>
+<span class="ln">    print(f&quot;Q: {question}&quot;)</span>
+<span class="ln">    print(f&quot;   retrieved: {', '.join(f'{p} ({s:.1f})' for p, s in hits) or 'nothing above threshold'}&quot;)</span>
+<span class="ln">    if not hits:</span>
+<span class="ln">        print(&quot;   -&gt; ABSTAIN: the collection has no passage about this.\n&quot;)</span>
+<span class="ln">        continue</span>
+<span class="ln">    ok, reason = check(answer, ids)</span>
+<span class="ln">    accepted += ok</span>
+<span class="ln">    print(f&quot;   model says: {answer['text']!r} [{answer['cite']}]&quot;)</span>
+<span class="ln">    print(f&quot;   -&gt; {'ACCEPT' if ok else 'REJECT'}: {reason}\n&quot;)</span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;{accepted} of {len(CASES)} proposed answers passed the evidence check&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The rejected answers show the classic failures: a wrong number next to a</span>
+<span class="ln"># real quote (2014 vs 2012), a fabricated quote (the &quot;Google Brain&quot; phrase is</span>
+<span class="ln"># not in P4), a citation to the wrong passage (Kasparov is in P5, not P6).</span>
+<span class="ln"># The last question is not covered by the collection at all, so the honest</span>
+<span class="ln"># output is &quot;I don't know&quot;, whatever the generator proposed.</span>
+<span class="ln">#</span>
+<span class="ln"># Now look at the AlphaGo answer that was ACCEPTED. P5 was retrieved and the</span>
+<span class="ln"># quote is real -- but P5 is about Deep Blue, and the claim about AlphaGo is</span>
+<span class="ln"># false (P6 says it combined neural networks WITH search). A passage can be</span>
+<span class="ln"># retrieved, quoted exactly and still not be evidence for the claim. String</span>
+<span class="ln"># checks catch fabrication; they cannot check meaning. Real systems add an</span>
+<span class="ln"># entailment model or an LLM judge -- and then must evaluate that judge too</span>
+<span class="ln"># (Chapter 38).</span>
+<span class="ln"># Try: extend check() so that the subject of the question (&quot;AlphaGo&quot;) must</span>
+<span class="ln"># appear in the quoted passage. Which answers change?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">Q: When was the Dartmouth workshop?
+   retrieved: P1 (3.1)
+   model says: 'It was held in 1956.' [P1]
+   -&gt; ACCEPT: supported
+
+Q: Who showed that perceptrons cannot learn XOR?
+   retrieved: P2 (7.5)
+   model says: 'Minsky and Papert showed it in 1969.' [P2]
+   -&gt; ACCEPT: supported
+
+Q: When did AlexNet win ImageNet?
+   retrieved: P3 (3.2)
+   model says: 'AlexNet won in 2014.' [P3]
+   -&gt; REJECT: answer states ['2014'], which the quote does not support
+
+Q: When was the transformer introduced?
+   retrieved: P4 (3.5)
+   model says: 'In 2017.' [P4]
+   -&gt; REJECT: quote not found in P4
+
+Q: Who did Deep Blue defeat?
+   retrieved: P5 (2.1)
+   model says: 'Deep Blue defeated Kasparov.' [P6]
+   -&gt; REJECT: cites P6, which was not retrieved for this question
+
+Q: Who did AlphaGo beat in 2016?
+   retrieved: P6 (4.3)
+   model says: 'AlphaGo beat Lee Sedol.' [P6]
+   -&gt; ACCEPT: supported
+
+Q: Did AlphaGo rely on search rather than learning?
+   retrieved: P5 (4.8), P6 (2.4)
+   model says: 'It relied on search rather than learning.' [P5]
+   -&gt; ACCEPT: supported
+
+Q: Who invented backpropagation?
+   retrieved: nothing above threshold
+   -&gt; ABSTAIN: the collection has no passage about this.
+
+4 of 8 proposed answers passed the evidence check</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/32-rag.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/32-rag.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-retrieval_pipeline"><span lang="en">A retrieval pipeline from scratch</span><span lang="ko">처음부터 만드는 검색 파이프라인</span></a></li><li><a href="#ex-grounded_answers"><span lang="en">When does a passage count as evidence?</span><span lang="ko">구절은 언제 근거가 되는가?</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Chunking and embedding documents</span><span lang="ko">문서 청킹과 임베딩</span></li><li><span lang="en">Vector search</span><span lang="ko">벡터 검색</span></li><li><span lang="en">Graph-based retrieval</span><span lang="ko">그래프 기반 검색</span></li><li><span lang="en">Hybrid retrieval and reranking</span><span lang="ko">하이브리드 검색과 재순위화</span></li><li><span lang="en">When a retrieved passage counts as evidence</span><span lang="ko">검색 결과가 근거가 되는 조건</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><a href="https://llm-textbooks.github.io/"><span lang="en">LLM Textbooks (llm-textbooks.github.io)</span><span lang="ko">LLM Textbooks (llm-textbooks.github.io)</span></a></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../prompting/" title="Prompts and Context Design">← <span lang="en">Ch. 31</span><span lang="ko">31장</span></a><a href="../llm-agents/" title="LLM Agents"><span lang="en">Ch. 33</span><span lang="ko">33장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

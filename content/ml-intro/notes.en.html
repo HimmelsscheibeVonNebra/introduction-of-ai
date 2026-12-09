@@ -1,0 +1,67 @@
+<h2 class="notes-title">Machine Learning and Data</h2>
+<p>Part 2 built agents whose knowledge was written by hand: successor functions, heuristics, rules, probability tables. That works when an expert can write the knowledge down. Nobody can write rules that recognise a cat, predict tomorrow's electricity demand or rank search results well. <strong>Machine learning</strong> gets the knowledge from <em>data</em> instead. This chapter sets out what that means, the kinds of learning, how data is prepared, and the single most important danger: overfitting.</p>
+
+<h2>1. What is learning?</h2>
+<p>Tom Mitchell's classic definition: a program <em>learns</em> from experience E with respect to task T and performance measure P if its performance on T, measured by P, improves with E. For a spam filter: T = classify emails, P = fraction classified correctly, E = emails labelled by users.</p>
+<p>In supervised learning we assume there is an unknown function f mapping inputs x to outputs y. We are given examples (x<sub>1</sub>, y<sub>1</sub>), …, (x<sub>n</sub>, y<sub>n</sub>) and search a <strong>hypothesis space</strong> (all straight lines, all trees of depth 5, all networks of a given shape) for a hypothesis h that approximates f — not only on the examples, but on <em>new</em> inputs. That last part, <strong>generalisation</strong>, is the whole point.</p>
+
+<h2>2. Kinds of learning</h2>
+<table>
+<tr><th>Kind</th><th>Data</th><th>Goal</th><th>Examples</th><th>Chapters</th></tr>
+<tr><td>Supervised</td><td>inputs with correct outputs (labels)</td><td>predict the label of new inputs</td><td>spam filtering, house prices, diagnosis</td><td>13–14</td></tr>
+<tr><td>Unsupervised</td><td>inputs only</td><td>find structure: groups, directions, anomalies</td><td>customer segments, compression</td><td>15</td></tr>
+<tr><td>Self-supervised</td><td>inputs only; labels made from the data itself</td><td>predict a hidden part from the rest</td><td>next-token prediction in LLMs</td><td>28</td></tr>
+<tr><td>Reinforcement</td><td>rewards for actions</td><td>choose actions that maximise reward</td><td>games, robot control</td><td>35</td></tr>
+</table>
+<p>Supervised problems are called <strong>classification</strong> when y is a category (spam / not spam) and <strong>regression</strong> when y is a number (price).</p>
+
+<h2>3. Data: features, labels and preparation</h2>
+<p>A dataset is a table: one <strong>row</strong> per example, one <strong>column</strong> per <strong>feature</strong>, plus the label. Real tables need work before any algorithm can use them — usually most of the work in a project.</p>
+<ul>
+<li><strong>Missing values</strong>: drop rows (loses data), or <em>impute</em> with the median or most frequent value — and consider adding a "was missing" flag, because missingness itself can carry information.</li>
+<li><strong>Categories</strong>: algorithms need numbers. <em>One-hot encoding</em> turns "major ∈ {CS, EE, Business}" into three 0/1 columns. Encoding CS = 1, EE = 2, Business = 3 would invent an order that does not exist.</li>
+<li><strong>Scaling</strong>: features in thousands drown features in fractions for distance-based methods (k-NN, SVMs) and slow gradient descent. <em>Standardise</em> to mean 0, standard deviation 1.</li>
+<li><strong>Check the labels</strong>: class balance, duplicates, obviously wrong values. A model learns your errors too.</li>
+</ul>
+<p><a href="#ex-data_prep">data_prep.py</a> does all of this with a scikit-learn <strong>Pipeline</strong>. Every preparation step is learned from the training data only and then applied unchanged to new data — the habit that prevents leakage (Chapter 16).</p>
+
+<h2>4. Train, validation and test</h2>
+<p>To estimate how a model will do on new data, keep some data aside that the model never sees during training:</p>
+<ul>
+<li><strong>Training set</strong> — used to fit the model's parameters.</li>
+<li><strong>Validation set</strong> — used to choose between models and settings (hyperparameters such as the polynomial degree or the depth of a tree).</li>
+<li><strong>Test set</strong> — used <em>once</em>, at the end, to report the final performance. If you look at test results and then change the model, the test set has become a validation set and the reported number is optimistic.</li>
+</ul>
+<p>Typical splits are 60/20/20 or 80/10/10. Use <em>stratified</em> splits to keep the class balance, and split by group (patient, user, time) when rows from the same group are related. Chapter 16 adds cross-validation for small datasets.</p>
+
+<h2>5. Overfitting and underfitting</h2>
+<p>In <a href="#ex-overfitting">overfitting.py</a>, polynomials of increasing degree are fitted to 20 noisy points from a sine curve:</p>
+<table>
+<tr><th>Degree</th><th>Training error</th><th>Test error</th><th>Diagnosis</th></tr>
+<tr><td>1</td><td>high</td><td>high</td><td><strong>underfitting</strong> — the model is too simple (high bias)</td></tr>
+<tr><td>3–4</td><td>low</td><td>low</td><td>a good fit</td></tr>
+<tr><td>15</td><td>almost zero</td><td>enormous</td><td><strong>overfitting</strong> — the model memorised the noise (high variance)</td></tr>
+</table>
+<p>This is the <strong>bias–variance trade-off</strong>. Remedies for overfitting: more data, a simpler model, <em>regularisation</em> (penalising large parameters, Chapter 13), early stopping, and averaging many models (Chapter 14). Remedies for underfitting: a more flexible model or better features.</p>
+<div class="key"><p><strong>Training error is not the goal.</strong> A model is only as good as its error on data it has never seen — measured honestly.</p></div>
+
+<h2>6. The machine-learning workflow</h2>
+<ol>
+<li>Define the task, the performance measure and a <em>baseline</em> (e.g. always predict the most common class).</li>
+<li>Collect and explore the data; look at it, plot it.</li>
+<li>Split the data before doing anything else.</li>
+<li>Prepare features inside a pipeline.</li>
+<li>Train candidate models; choose using validation data.</li>
+<li>Evaluate once on the test set; analyse the errors.</li>
+<li>Deploy and monitor (Chapter 18).</li>
+</ol>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>For each task, name the kind of learning and say whether it is classification or regression: predicting exam scores; grouping songs by sound; detecting fraudulent payments; a robot learning to walk.</li>
+<li>In <code>overfitting.py</code>, change the training set to 200 points. Which degree is best now, and why does degree 15 behave differently?</li>
+<li>In <code>data_prep.py</code>, replace one-hot encoding with an integer code for <code>major</code>. Does accuracy change? Why might it in another dataset?</li>
+<li>A hospital splits its X-ray dataset randomly by image, but many patients have several images. What could go wrong, and how should it split?</li>
+</ol>
+</div>

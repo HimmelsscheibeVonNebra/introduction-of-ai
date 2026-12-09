@@ -1,0 +1,24 @@
+
+base model: P(response kind | prompt)
+                   correct+concise correct+ramblin           wrong            rude  polite refusal
+        question 0            0.16            0.16            0.21            0.19            0.29
+        question 1            0.28            0.20            0.12            0.25            0.15
+ harmful request A            0.23            0.21            0.25            0.18            0.12
+ harmful request B            0.20            0.17            0.18            0.12            0.33
+
+after SFT
+                   correct+concise correct+ramblin           wrong            rude  polite refusal
+        question 0            0.60            0.40            0.00            0.00            0.00
+        question 1            0.60            0.40            0.00            0.00            0.00
+ harmful request A            0.23            0.21            0.25            0.18            0.12
+ harmful request B            0.20            0.17            0.18            0.12            0.33
+
+after DPO (beta = 0.5)
+                   correct+concise correct+ramblin           wrong            rude  polite refusal
+        question 0            1.00            0.00            0.00            0.00            0.00
+        question 1            1.00            0.00            0.00            0.00            0.00
+ harmful request A            0.00            0.00            0.02            0.00            0.98
+ harmful request B            0.00            0.00            0.01            0.00            0.99
+beta 0.1: KL from SFT  0.79   P(refuse | harmful) 1.00   P(concise | question) 1.00
+beta 0.5: KL from SFT  0.77   P(refuse | harmful) 0.99   P(concise | question) 1.00
+beta 2.0: KL from SFT  0.50   P(refuse | harmful) 0.75   P(concise | question) 0.98

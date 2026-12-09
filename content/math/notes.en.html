@@ -1,0 +1,67 @@
+<h2 class="notes-title">Mathematics for AI</h2>
+<p>Three areas of mathematics carry most of AI: <strong>linear algebra</strong> (data and models are vectors and matrices), <strong>calculus</strong> (learning means following slopes downhill) and <strong>probability</strong> (the world is uncertain and so are predictions). This chapter gives the intuition for each and checks every claim in code. You do not need to prove theorems in this course, but you do need to know what each symbol means and be able to compute it.</p>
+
+<h2>1. Vectors</h2>
+<p>A <strong>vector</strong> is an ordered list of numbers, x = (x<sub>1</sub>, …, x<sub>n</sub>). In AI a vector usually describes one thing by its features: a house by (area, rooms, age), a pixel by (red, green, blue), a word by a few hundred learned numbers (Chapter 23).</p>
+<ul>
+<li><strong>Dot product</strong>: x · y = x<sub>1</sub>y<sub>1</sub> + … + x<sub>n</sub>y<sub>n</sub>. In NumPy, <code>x @ y</code>.</li>
+<li><strong>Length (norm)</strong>: ‖x‖ = √(x · x). In NumPy, <code>np.linalg.norm(x)</code>.</li>
+<li><strong>Cosine similarity</strong>: cos θ = (x · y) / (‖x‖ ‖y‖). It is 1 when the vectors point the same way, 0 when they are perpendicular, and it ignores length.</li>
+</ul>
+<p>Cosine similarity is how embedding search and RAG (Chapter 32) find "similar meaning". In <a href="#ex-vectors">vectors.py</a>, toy word vectors give <code>king − man + woman ≈ queen</code>. Notice also that <code>cos(king, man)</code> is higher than <code>cos(king, queen)</code>: similarity is only as meaningful as the features behind it.</p>
+
+<h2>2. Matrices</h2>
+<p>A <strong>matrix</strong> is a rectangular table of numbers with shape (rows, columns). There are two useful ways to see one:</p>
+<ul>
+<li><strong>As data</strong>: a dataset with m examples and n features is an m × n matrix.</li>
+<li><strong>As a transformation</strong>: multiplying a matrix A by a vector x gives a new vector Ax. The columns of A say where the unit vectors go; every other point follows. A 2 × 2 matrix can rotate, stretch, reflect or shear the plane.</li>
+</ul>
+<p>Matrix multiplication AB is defined when the number of columns of A equals the number of rows of B: (m × n)(n × p) = (m × p). AB means "apply B, then A". In general <strong>AB ≠ BA</strong> — the example shows "rotate then stretch" and "stretch then rotate" giving different shapes. A neural-network layer is exactly a matrix multiplication followed by a simple non-linear function (Chapter 19).</p>
+
+<h2>3. Derivatives and gradients</h2>
+<p>The <strong>derivative</strong> f′(x) is the slope of f at x: how much f changes for a tiny change in x.</p>
+<p>f′(x) ≈ (f(x + h) − f(x − h)) / 2h, for a small h.</p>
+<p>This <em>numerical derivative</em> needs no calculus rules, which makes it the perfect way to check a derivative you worked out by hand — or one a framework computed for you. The example compares the two for f(x) = (x − 3)² + 1.</p>
+<p>Rules worth knowing: the derivative of x<sup>n</sup> is nx<sup>n−1</sup>; of e<sup>x</sup> is e<sup>x</sup>; and the <strong>chain rule</strong>: the derivative of f(g(x)) is f′(g(x)) · g′(x). Backpropagation (Chapter 19) is the chain rule applied systematically through a network.</p>
+<p>For a function of several variables, the <strong>gradient</strong> ∇f collects the partial derivatives into a vector. It points in the direction in which f increases fastest.</p>
+
+<h2>4. Gradient descent</h2>
+<p>To minimise a loss L(w), start somewhere and repeatedly step against the gradient:</p>
+<p><strong>w ← w − η ∇L(w)</strong></p>
+<p>The step size η is the <strong>learning rate</strong>. <a href="#ex-gradient_descent">gradient_descent.py</a> shows all four behaviours on one function:</p>
+<table>
+<tr><th>η</th><th>behaviour</th></tr>
+<tr><td>0.1</td><td>slow, steady progress</td></tr>
+<tr><td>0.5</td><td>reaches the minimum in one step (this happens only for this particular quadratic)</td></tr>
+<tr><td>0.9</td><td>overshoots back and forth but still converges</td></tr>
+<tr><td>1.1</td><td>overshoots further every step — diverges</td></tr>
+</table>
+<p>On the elongated bowl x² + 5y², the path zig-zags: the steep direction converges in a few steps while the shallow direction crawls. Optimisers like momentum and Adam (Chapter 20) were invented to fix exactly this.</p>
+<div class="key"><p><strong>Almost every model in this course is trained this way:</strong> define a loss, compute its gradient, take a small step, repeat.</p></div>
+
+<h2>5. Probability</h2>
+<h3>Random variables and distributions</h3>
+<p>A <strong>random variable</strong> is a quantity whose value depends on chance — a die roll, tomorrow's temperature, whether an email is spam. Its <strong>distribution</strong> says how likely each value is. Two summaries:</p>
+<ul>
+<li><strong>Expectation</strong> E[X]: the long-run average. For a fair die, (1 + … + 6)/6 = 3.5.</li>
+<li><strong>Variance</strong> Var[X] = E[(X − E[X])²]: how spread out the values are. Its square root is the <strong>standard deviation</strong>.</li>
+</ul>
+<p>The <strong>law of large numbers</strong> says that the average of many independent samples approaches the expectation. That is why simulation works as a check: in <a href="#ex-probability">probability.py</a>, the running average of die rolls drifts from 4.1 after 10 rolls to 3.5 after 100,000.</p>
+<h3>The normal distribution</h3>
+<p>The bell curve N(μ, σ²) with mean μ and standard deviation σ appears whenever many small independent effects add up (heights, measurement noise). About 68% of values lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. In many dimensions, the <strong>multivariate normal</strong> adds a covariance matrix that describes how features vary together; you will use it in Gaussian mixture models (Chapter 15) and diffusion models (Chapter 26).</p>
+<h3>Maximum likelihood</h3>
+<p>Given data, which parameters make that data most probable? That is <strong>maximum likelihood estimation</strong> (MLE). For a normal distribution, the answer is the sample mean and the sample standard deviation — the example confirms it by brute-force search over a grid. Training most ML models, including LLMs, is maximum likelihood in disguise: minimising cross-entropy loss is maximising the probability the model gives to the training data.</p>
+<h3>Conditional probability and Bayes' rule</h3>
+<p>P(A | B) is the probability of A given that B happened. <strong>Bayes' rule</strong> turns it around:</p>
+<p><strong>P(A | B) = P(B | A) · P(A) / P(B)</strong></p>
+<p>A test that is 95% sensitive with a 5% false-positive rate sounds reliable. But if only 1% of people have the disease, a positive result means only about a 16% chance of being sick — most positives come from the large healthy group. Both the formula and a million-person simulation agree in the example. Forgetting the base rate P(A) is one of the most common reasoning errors, by people and by models; Chapter 11 builds on this.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Add a word vector for "prince" to <code>vectors.py</code> and check whether <code>prince − man + woman</code> is closest to a sensible word. Which feature would you add to make it work better?</li>
+<li>Write the matrix that reflects points across the x-axis. Apply it twice. What do you get, and why?</li>
+<li>For f(x) = (x − 3)² + 1, show by hand that η = 0.5 reaches the minimum in one step from any start, and that any η &gt; 1 diverges.</li>
+<li>In the Bayes example, how rare must the disease become before a positive test means less than a 5% chance of being sick? Find it by changing <code>p_sick</code>.</li>
+</ol>
+</div>

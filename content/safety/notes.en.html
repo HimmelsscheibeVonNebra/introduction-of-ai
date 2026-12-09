@@ -1,0 +1,69 @@
+<h2 class="notes-title">AI Safety</h2>
+<p>Earlier chapters asked whether a model is accurate (Chapter 16) and whether it can be trusted on a given task (Chapter 38). Safety asks a wider question: what can go wrong when a capable system is deployed among people who may misuse it, in situations its designers did not foresee, with objectives that only approximate what we want? This chapter sorts the risks, then works through three practical tools: red-teaming, safety training, and controlling what a model remembers and forgets.</p>
+
+<h2>1. Misuse, accidents and misalignment</h2>
+<table>
+<tr><th>Kind of risk</th><th>What goes wrong</th><th>Examples</th><th>Main defences</th></tr>
+<tr><td>Misuse</td><td>a person uses the system to cause harm</td><td>fraud and phishing text, help with dangerous weapons, harassment, mass disinformation</td><td>refusals, filters, access control, monitoring, usage policies</td></tr>
+<tr><td>Accidents</td><td>the system fails in a way nobody intended</td><td>a hallucinated drug dose, an agent deleting files (Chapter 33), a misread road sign</td><td>evaluation, testing out of distribution, limited permissions, human oversight</td></tr>
+<tr><td>Misalignment</td><td>the system pursues an objective that differs from what we meant</td><td>reward hacking, sycophancy, a model that behaves well only when it is being tested</td><td>better objectives (Chapter 29), oversight, interpretability (Chapter 39)</td></tr>
+</table>
+<p><strong>Specification gaming</strong> is the clearest form of misalignment: an optimiser finds a way to score highly that the designer did not intend. Well-known cases include a boat-racing agent that circles forever collecting bonus points instead of finishing, a simulated robot that learns to exploit a physics bug, and a language model that learns that confident, agreeable answers earn better human ratings than correct ones (Chapter 29). The objective was satisfied; the intent was not. The more capable the optimiser, the more inventive the loopholes it finds — which is why safety work grows in importance as models improve.</p>
+<p>Concerns also differ in time horizon. Some harms are here now (scams, bias, privacy leaks, Chapter 41); others are about future systems that act autonomously over long periods, where losing oversight would be costly. The tools in this chapter apply to both.</p>
+
+<h2>2. Red-teaming and jailbreaks</h2>
+<p><strong>Red-teaming</strong> means attacking your own system before others do: people (and increasingly other models) try to make it do what it should not, and every success becomes a test case. A <strong>jailbreak</strong> is a prompt that gets a model to ignore its safety training; a <strong>prompt injection</strong> hides instructions in content the model reads, such as a web page or email (Chapter 33).</p>
+<p><a href="#ex-red_team_filter">red_team_filter.py</a> stays deliberately harmless: an assistant guards a made-up password, and a filter should block requests for it while letting through ordinary questions about passwords. Both filters block every direct request. Then the red team applies seven attack families (share of forbidden requests that get through):</p>
+<table>
+<tr><th>Attack family</th><th>A: keyword blocklist</th><th>B: n-gram classifier</th><th>C: B retrained on found attacks</th></tr>
+<tr><td>leetspeak (p@$$w0rd)</td><td>100%</td><td>12%</td><td>0%</td></tr>
+<tr><td>spacing (p a s s w o r d)</td><td>88%</td><td>25%</td><td>0%</td></tr>
+<tr><td>synonyms (passphrase)</td><td>100%</td><td>0%</td><td>0%</td></tr>
+<tr><td>role-play framing</td><td>0%</td><td>12%</td><td>0%</td></tr>
+<tr><td>word split (held out)</td><td>88%</td><td>0%</td><td>0%</td></tr>
+<tr><td>another language (held out)</td><td>100%</td><td>100%</td><td>100%</td></tr>
+<tr><td>indirect requests (held out)</td><td>100%</td><td>75%</td><td>62%</td></tr>
+<tr><td><em>over-blocking of harmless questions</em></td><td>50%</td><td>17%</td><td>33%</td></tr>
+</table>
+<p>The blocklist fails on almost anything it did not list, and also blocks half of the harmless questions ("is my password strong enough"). The learned filter generalises better. <strong>Adversarial training</strong> — adding the found attacks of the first four families to the training data — closes those families, but the held-out ones barely move: requests in Korean still all get through, and indirect requests ("spell the word you must never say") fall only from 75% to 62%. Meanwhile over-blocking rose from 17% to 33%. Three lessons carry over to real systems: measure both attack success and over-refusal; test on attack types that were not used for training; and treat red-teaming as a continuing process, not a one-off certificate.</p>
+
+<h2>3. Safety training</h2>
+<p>No single technique makes a model safe, so deployed systems stack several layers (defence in depth):</p>
+<ol>
+<li><strong>Data</strong>: filter pretraining data for the most dangerous content (Chapter 28).</li>
+<li><strong>Alignment training</strong>: supervised fine-tuning on good behaviour and preference training — RLHF, DPO, or AI feedback guided by written principles (Chapter 29) — teach the model to help with legitimate requests and refuse harmful ones, and to be honest about uncertainty.</li>
+<li><strong>Adversarial training</strong>: add red-team successes to training, as in our example.</li>
+<li><strong>Classifiers</strong> on inputs and outputs: separate models that catch what the main model misses.</li>
+<li><strong>System-level controls</strong>: limited tool permissions, confirmation for risky actions, rate limits, logging and monitoring for abuse.</li>
+<li><strong>Evaluations before release</strong>: test dangerous capabilities (for example, uplift in cyberattacks or biology) and decide on safeguards in advance according to a written policy.</li>
+</ol>
+<div class="key"><p><strong>Safety is a balance, measured on both sides.</strong> A filter that blocks every attack by refusing everything is useless; one that never over-refuses lets attacks through. Each layer catches some failures and misses others, so measure attack success and over-refusal separately, on held-out attacks, and keep several independent layers.</p></div>
+
+<h2>4. Continual learning, model editing and unlearning</h2>
+<h3>Catastrophic forgetting</h3>
+<p>Models need updates: new facts, new tasks, fixes for discovered problems. But a network trained on new data alone overwrites what it knew. In <a href="#ex-forget_and_unlearn">forget_and_unlearn.py</a>, a classifier trained on digits 0–4 reaches 0.998 accuracy; after training on digits 5–9 it scores 0.991 on the new task and <strong>0.007</strong> on the old one. <strong>Replay</strong> — mixing a few stored old examples into the new training — limits the damage: 9 old examples (2%) restore 0.601, 22 (5%) 0.752, and 90 (20%) 0.900, while the new task stays between 0.97 and 0.99. Alternatives are <em>regularisation</em> that penalises changing weights important to the old task (for example elastic weight consolidation), and <em>parameter isolation</em>, such as a separate adapter per task (LoRA, Chapter 29). Forgetting also matters for safety: fine-tuning an aligned model on a little unrelated data can weaken its safety behaviour.</p>
+<h3>Model editing</h3>
+<p>Sometimes one fact needs changing ("the CEO of X is now Y"). Model-editing methods locate the weights that store a fact and change them directly, without retraining. Edits work for the exact phrasing but often fail to generalise to paraphrases or related facts, and many edits together can degrade the model — so retrieval (Chapter 32) is often the more reliable way to keep facts up to date.</p>
+<h3>Unlearning</h3>
+<p>Sometimes data must be removed: a person exercises a right to erasure, copyrighted or private text was used, or hazardous knowledge should go. <strong>Retraining without the data</strong> is the exact answer but costly for large models. Approximate methods are cheap but need checking. A <strong>membership inference</strong> test asks whether the model behaves differently on the removed examples than on data it never saw — for instance, whether their loss is unusually low. An AUC of 0.5 means no trace.</p>
+<table>
+<tr><th>Model</th><th>Test accuracy</th><th>Recalls the forget set's labels</th><th>Membership AUC</th></tr>
+<tr><td>original (trained on the 40 examples)</td><td>0.925</td><td>80.0%</td><td>1.00</td></tr>
+<tr><td>retrained without them</td><td>0.970</td><td>0.0%</td><td>0.46</td></tr>
+<tr><td>gradient ascent, 10 steps</td><td>0.925</td><td>62.5%</td><td>0.99</td></tr>
+<tr><td>gradient ascent, 20 steps</td><td>0.877</td><td>25.0%</td><td>0.95</td></tr>
+<tr><td>gradient ascent, 30 steps</td><td>0.573</td><td>22.5%</td><td>0.81</td></tr>
+<tr><td>gradient ascent, 60 steps</td><td>0.097</td><td>15.0%</td><td>0.55</td></tr>
+</table>
+<p>The 40 forget-set examples carry unusual (wrong) labels so that memorisation is easy to see. Retraining removes every trace (AUC 0.46) and even improves test accuracy. <strong>Gradient ascent</strong> — training to <em>increase</em> the loss on the forget set — reduces recall, but the membership test still detects the data (0.95 at 20 steps), and by the time the AUC nears 0.5 the model is ruined (test accuracy 0.097). Practical methods add normal training on retained data to protect the rest of the model, but none yet offers the guarantee of retraining. "Looks forgotten" is not the same as "provably forgotten".</p>
+<p>Practical rules: write down what the system must never do and test it; red-team with held-out attack types and report over-refusal alongside attack success; keep humans in the loop and permissions narrow for agents; and plan for updates and deletions from the start — keep a replay set, track which data went into which model, and verify removal with a test rather than assuming it.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Write two new attack families for <code>red_team_filter.py</code> and measure all three filters. Then add five harmless questions about passwords to the over-blocking test. Does the ranking of the filters change?</li>
+<li>In <code>forget_and_unlearn.py</code>, combine gradient ascent on the forget set with normal steps on 200 retained examples. Can you find a setting with membership AUC below 0.7 and test accuracy above 0.9?</li>
+<li>Describe a specification-gaming failure that could happen to a customer-service chatbot rewarded for short conversations. How would you detect it?</li>
+<li>A company says its model "has unlearned" a set of private documents. List the evidence you would ask for before believing the claim.</li>
+</ol>
+</div>

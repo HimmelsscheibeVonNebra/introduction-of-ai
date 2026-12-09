@@ -1,0 +1,70 @@
+<h2 class="notes-title">Coding with AI</h2>
+<p>You will write a lot of code in this course, and AI assistants can help you write it faster. They can also hand you code that looks right, runs, passes a test — and is wrong. This chapter is about getting the speed without the errors: what these tools are, how to ask them well, how they fail, and how to verify their output before you rely on it.</p>
+
+<h2>1. Kinds of coding assistance</h2>
+<table>
+<tr><th>Kind</th><th>How you use it</th><th>Good for</th></tr>
+<tr><td>Chat assistant</td><td>describe a task in a conversation; copy the answer</td><td>explanations, small functions, debugging help, learning an API</td></tr>
+<tr><td>Inline completion</td><td>the editor suggests the next lines as you type</td><td>boilerplate, repetitive code, finishing an obvious pattern</td></tr>
+<tr><td>Coding agent</td><td>the assistant reads files, runs commands and edits the project itself</td><td>multi-file changes, running tests, chores across a repository</td></tr>
+</table>
+<p>All three are built on large language models, which generate code by predicting likely next tokens (Chapters 28–30). That explains both their strength — they have seen an enormous amount of code — and their typical weakness: they produce what is <em>plausible</em>, and plausible is not the same as correct. A coding agent is also an agent in the sense of Chapter 2, with actuators that can change your files; Chapter 33 covers permissions and sandboxes.</p>
+
+<h2>2. Asking well</h2>
+<p>The quality of the answer depends heavily on the request. A good request contains:</p>
+<ul>
+<li><strong>Context</strong> — language and version, libraries you use, the surrounding code or data format.</li>
+<li><strong>The exact task</strong> — inputs, outputs, and what "done" means.</li>
+<li><strong>Constraints</strong> — "NumPy only, no loops", "do not change the function signature", "must handle empty input".</li>
+<li><strong>Examples</strong> — a few input/output pairs, including an edge case.</li>
+</ul>
+<pre><code>Weak:   write a median function
+
+Better: Write a Python 3 function median(values: list[float]) -> float.
+        - Even length: return the mean of the two middle values.
+        - Empty list: raise ValueError with a clear message.
+        - Do not modify the caller's list.
+        Examples: [3,1,2] -> 2, [4,1,3,2] -> 2.5, [] -> ValueError.
+        Also give me pytest tests for these cases.</code></pre>
+<p>Asking for tests together with the code is cheap and catches many problems. Asking the model to explain its code line by line is a good way to find out whether <em>you</em> understand it.</p>
+
+<h2>3. How generated code goes wrong</h2>
+<table>
+<tr><th>Failure</th><th>What it looks like</th></tr>
+<tr><td>Missed edge cases</td><td>works for the typical input, fails on empty, even-length, negative, very large or Unicode input</td></tr>
+<tr><td>Invented APIs</td><td>calls a function, argument or package that does not exist — or a package name that someone has registered with malicious code</td></tr>
+<tr><td>Outdated APIs</td><td>uses a function that was renamed or removed in the version you have</td></tr>
+<tr><td>Silently wrong numbers</td><td>off-by-one, wrong axis, integer division, data leakage in an ML pipeline (Chapter 16) — no error, just a wrong result</td></tr>
+<tr><td>Insecure code</td><td>SQL built by string concatenation, secrets hard-coded, user input passed to a shell</td></tr>
+<tr><td>Over-reach</td><td>an agent "fixes" the failing test by changing the test, or edits files you did not ask about</td></tr>
+</table>
+<p>The <a href="#ex-ai_median">median example</a> has the most common failure: it passes the one test it came with and fails on every even-length list.</p>
+
+<h2>4. Verifying before you trust</h2>
+<div class="key"><p><strong>You are responsible for code you submit, whoever wrote it.</strong> If you cannot explain why it is correct, it is not finished.</p></div>
+<ol>
+<li><strong>Read it.</strong> Can you explain each line? Look up any function you do not recognise in the official documentation.</li>
+<li><strong>Run it</strong> on the example in your request, then on edge cases you choose yourself.</li>
+<li><strong>Test properties, not just examples.</strong> A property is something that must hold for <em>every</em> input: a median lies between min and max; sorting twice equals sorting once; shuffling the input does not change a mean. <a href="#ex-property_check">property_check.py</a> generates a thousand random lists, finds a failing one, and shrinks it to <code>[0, -1]</code>.</li>
+<li><strong>Compare with a trusted reference</strong> when one exists (here, Python's <code>statistics.median</code>).</li>
+<li><strong>Review the diff</strong> of any change an agent makes, especially to tests and configuration.</li>
+</ol>
+<p>Note what the property example also shows: the buggy median passes the shuffle property. Passing one check proves little; a set of independent checks proves much more.</p>
+
+<h2>5. Using AI honestly in this course</h2>
+<ul>
+<li>You may use AI assistants for coding unless an assignment says otherwise.</li>
+<li>Keep a short <strong>AI-use log</strong> in each lab report: which tool, what you asked, what you kept, what you changed and why.</li>
+<li>You must be able to explain every line you submit. Oral checks may ask you to.</li>
+<li>Never paste exam questions, other students' work or private data into an AI tool.</li>
+</ul>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Ask an AI assistant for a function that checks whether a string is a palindrome. Before running it, write five test cases, including one with spaces and capital letters and one with Korean text. How many pass?</li>
+<li>Add two more properties to <code>property_check.py</code>: <code>min(v) &lt;= median(v) &lt;= max(v)</code>, and <code>median([x + c for x in v]) == median(v) + c</code>. Predict which one the buggy median fails, then run it. What does the result tell you about choosing properties?</li>
+<li>Ask an assistant to "load a CSV and train a classifier" with scikit-learn. Find one line in the answer that would cause data leakage or a version problem — or explain why there is none.</li>
+<li>Write the AI-use log entry for exercise 1.</li>
+</ol>
+</div>

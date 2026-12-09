@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="08. Optimization and Constraint Satisfaction · Introduction to AI" data-title-ko="08. 최적화와 제약 만족 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08. Optimization and Constraint Satisfaction · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/" aria-current="page"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../search/" title="Search I: Problem Solving by Search / 탐색 I: 탐색을 통한 문제 해결"><span lang="en">Search</span><span lang="ko">탐색 I</span></a>
+        <a href="../heuristic-search/" title="Search II: Heuristics and Games / 탐색 II: 휴리스틱과 게임"><span lang="en">Search II</span><span lang="ko">탐색 II</span></a>
+        <a href="../optimization/" aria-current="page" title="Optimization and Constraint Satisfaction / 최적화와 제약 만족"><span lang="en">Optimization</span><span lang="ko">최적화</span></a>
+        <a href="../logic/" title="Knowledge Representation and Logical Reasoning / 지식 표현과 논리적 추론"><span lang="en">Logic</span><span lang="ko">논리</span></a>
+        <a href="../planning/" title="Automated Planning / 자동 계획"><span lang="en">Planning</span><span lang="ko">계획</span></a>
+        <a href="../probability/" title="Uncertainty and Probabilistic Reasoning / 불확실성과 확률적 추론"><span lang="en">Probability</span><span lang="ko">확률</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 2 · Classical AI — Chapter 8</span><span lang="ko">2부 · 고전 AI — 8장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../heuristic-search/" title="Search II: Heuristics and Games">← <span lang="en">Ch. 7</span><span lang="ko">7장</span></a><a href="../logic/" title="Knowledge Representation and Logical Reasoning"><span lang="en">Ch. 9</span><span lang="ko">9장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></h1>
+    <p><span lang="en">Local search, genetic algorithms and constraint satisfaction problems.</span><span lang="ko">지역 탐색, 유전 알고리즘, 제약 만족 문제.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Describe local minima, plateaus and ridges in a state-space landscape.</span><span lang="ko">상태 공간 지형의 지역 최솟값, 평지, 능선을 설명한다.</span></li>
+        <li><span lang="en">Apply hill climbing, random restarts, simulated annealing and genetic algorithms, and explain when each escapes a trap.</span><span lang="ko">언덕 오르기, 무작위 재시작, 담금질 기법, 유전 알고리즘을 적용하고, 각각이 함정을 벗어나는 방식을 설명한다.</span></li>
+        <li><span lang="en">Formulate a problem as a CSP with variables, domains and constraints.</span><span lang="ko">문제를 변수, 도메인, 제약을 가진 CSP로 기술한다.</span></li>
+        <li><span lang="en">Solve a CSP with backtracking and speed it up with MRV, forward checking and arc consistency.</span><span lang="ko">백트래킹으로 CSP를 풀고, MRV, 전방 검사, 호 일관성으로 속도를 높인다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Optimization and Constraint Satisfaction</h2>
+<p>In Chapters 6–7 the answer was a <em>path</em>. In many problems only the final state matters: a timetable with no clashes, a chip layout with short wires, eight queens that do not attack each other. This chapter covers two ways to find such states: <strong>local search</strong>, which improves one candidate step by step, and <strong>constraint satisfaction</strong>, which exploits the structure of the constraints.</p>
+
+<h2>1. Local search</h2>
+<p>Local search keeps a single current state and repeatedly moves to a neighbouring state. It uses almost no memory and works on huge or continuous spaces, but it does not remember how it got there and gives no guarantee of finding the best state.</p>
+<p>Picture the <strong>state-space landscape</strong>: each state has a height given by an objective (or a cost to minimise). We want the global minimum, but the landscape has traps:</p>
+<ul>
+<li><strong>local minima</strong> — every neighbour is worse, but the state is not the best overall;</li>
+<li><strong>plateaus</strong> — flat regions where all neighbours are equal;</li>
+<li><strong>ridges</strong> — sequences of local minima that are hard to walk along one step at a time.</li>
+</ul>
+
+<h2>2. Hill climbing and its fixes</h2>
+<p><strong>Steepest-descent hill climbing</strong> moves to the best neighbour until no neighbour is better. In <a href="#ex-queens_local_search">queens_local_search.py</a> it solves only about 12% of random 8-queens boards: the rest stop in a local minimum with one or two attacking pairs. Three classic fixes:</p>
+<table>
+<tr><th>Method</th><th>Idea</th><th>8-queens result</th></tr>
+<tr><td>Sideways moves</td><td>allow up to k moves to equally good neighbours to cross plateaus</td><td>≈ 96% solved</td></tr>
+<tr><td>Random restarts</td><td>if stuck, start again from a random state</td><td>100%, about 7 restarts on average</td></tr>
+<tr><td>Simulated annealing</td><td>pick a random neighbour; always accept improvements, accept a worse move with probability e<sup>−Δ/T</sup>; lower the "temperature" T slowly</td><td>≈ 96% solved</td></tr>
+</table>
+<p>Simulated annealing is named after cooling metal slowly so its atoms settle into a low-energy state. Early on, high T lets the search escape local minima; later, low T makes it behave like hill climbing.</p>
+<h3>Genetic algorithms</h3>
+<p>A <strong>genetic algorithm</strong> keeps a <em>population</em> of states. It selects fitter individuals as parents, combines pairs by <strong>crossover</strong> (e.g. the left half of one board with the right half of another) and applies random <strong>mutation</strong>. Crossover helps when good parts of different solutions can be combined independently. Gradient descent (Chapter 5) is local search on a continuous landscape where the slope tells you the best direction.</p>
+
+<h2>3. Constraint satisfaction problems</h2>
+<p>A <strong>CSP</strong> is defined by:</p>
+<ul>
+<li>a set of <strong>variables</strong> X<sub>1</sub> … X<sub>n</sub>;</li>
+<li>a <strong>domain</strong> of possible values for each;</li>
+<li><strong>constraints</strong> that say which combinations are allowed.</li>
+</ul>
+<p>Map colouring: variables are regions, domains are colours, constraints say neighbours differ. Sudoku: 81 variables with domain 1–9 and "all different" constraints on rows, columns and boxes. Timetabling, frequency assignment and configuring products are CSPs too. Because the representation is standard, one general solver handles them all.</p>
+
+<h2>4. Solving CSPs</h2>
+<h3>Backtracking search</h3>
+<p>Assign one variable at a time; after each assignment check the constraints; if a variable has no legal value left, undo the last assignment and try the next value. This is depth-first search, but it never extends an assignment that already breaks a constraint.</p>
+<h3>Making it fast</h3>
+<ul>
+<li><strong>Minimum remaining values (MRV)</strong>: assign next the variable with the fewest legal values — the one most likely to fail, so failures are found early ("fail first").</li>
+<li><strong>Least constraining value</strong>: try first the value that rules out the fewest options for neighbours.</li>
+<li><strong>Forward checking</strong>: after assigning X = v, delete v from the domains of X's neighbours. If a domain becomes empty, backtrack immediately.</li>
+<li><strong>Arc consistency (AC-3)</strong>: propagate further — remove any value that has no compatible value in some neighbour, repeating until nothing changes.</li>
+</ul>
+<p>In <a href="#ex-csp_sudoku">csp_sudoku.py</a>, plain backtracking needs 4,208 assignments for a standard Sudoku, forward checking 516, and MRV with forward checking 51. The answer is the same; the search is 80 times smaller. The same program also shows that the map of Australia can be coloured with three colours but not with two.</p>
+
+<div class="key"><p><strong>Local search or backtracking?</strong> Backtracking with propagation is complete: it finds a solution or proves there is none. Local search (e.g. min-conflicts) is incomplete but can be astonishingly fast on huge problems such as a million-queens board or large scheduling tasks.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Set N = 20 in <code>queens_local_search.py</code>. Which methods still succeed, and how does the running time change?</li>
+<li>Change the cooling rate of simulated annealing to 0.9 and to 0.9995. Explain the change in success rate.</li>
+<li>Formulate your weekly class timetable as a CSP: variables, domains and at least three kinds of constraints.</li>
+<li>Find a Sudoku labelled "hard" and run it through <code>csp_sudoku.py</code>. How does the gap between the three settings change?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">최적화와 제약 만족</h2>
+<p>6–7장에서 답은 <em>경로</em>였습니다. 많은 문제에서는 마지막 상태만 중요합니다. 겹치지 않는 시간표, 배선이 짧은 칩 배치, 서로 공격하지 않는 퀸 여덟 개가 그렇습니다. 이 장은 그런 상태를 찾는 두 가지 방법을 다룹니다. 후보 하나를 한 걸음씩 개선하는 <strong>지역 탐색</strong>과, 제약의 구조를 활용하는 <strong>제약 만족</strong>입니다.</p>
+
+<h2>1. 지역 탐색</h2>
+<p>지역 탐색은 현재 상태 하나만 유지하며 이웃 상태로 거듭 옮겨 갑니다. 메모리를 거의 쓰지 않고 거대하거나 연속적인 공간에서도 돌아가지만, 어떻게 거기 왔는지 기억하지 않고 최선의 상태를 찾는다는 보장도 없습니다.</p>
+<p><strong>상태 공간 지형</strong>을 떠올려 보세요. 각 상태는 목적 함수(또는 최소화할 비용)로 정해지는 높이를 가집니다. 전역 최솟값을 원하지만 지형에는 함정이 있습니다.</p>
+<ul>
+<li><strong>지역 최솟값</strong> — 모든 이웃이 더 나쁘지만 전체에서 최선은 아닌 상태;</li>
+<li><strong>평지(plateau)</strong> — 이웃이 모두 똑같은 평평한 영역;</li>
+<li><strong>능선(ridge)</strong> — 한 걸음씩으로는 따라가기 어려운 지역 최솟값들의 연속.</li>
+</ul>
+
+<h2>2. 언덕 오르기와 그 보완책</h2>
+<p><strong>최급 하강 언덕 오르기</strong>는 더 나은 이웃이 없을 때까지 가장 좋은 이웃으로 옮겨 갑니다. <a href="#ex-queens_local_search">queens_local_search.py</a>에서 이 방법은 무작위 8-퀸 판의 약 12%만 풉니다. 나머지는 공격하는 쌍이 한두 개 남은 지역 최솟값에서 멈춥니다. 고전적인 보완책 세 가지가 있습니다.</p>
+<table>
+<tr><th>방법</th><th>아이디어</th><th>8-퀸 결과</th></tr>
+<tr><td>옆걸음 허용</td><td>평지를 건너도록 똑같이 좋은 이웃으로 k번까지 이동을 허용</td><td>약 96% 성공</td></tr>
+<tr><td>무작위 재시작</td><td>막히면 무작위 상태에서 다시 시작</td><td>100%, 평균 약 7번 재시작</td></tr>
+<tr><td>담금질 기법</td><td>무작위 이웃을 고른다. 개선은 항상 받아들이고, 나빠지는 이동은 확률 e<sup>−Δ/T</sup>로 받아들인다. "온도" T를 천천히 낮춘다</td><td>약 96% 성공</td></tr>
+</table>
+<p>담금질 기법은 금속을 천천히 식혀 원자가 에너지가 낮은 상태로 자리 잡게 하는 데서 이름을 땄습니다. 초반에는 높은 T 덕분에 지역 최솟값을 벗어날 수 있고, 후반에는 낮은 T 때문에 언덕 오르기처럼 행동합니다.</p>
+<h3>유전 알고리즘</h3>
+<p><strong>유전 알고리즘</strong>은 상태의 <em>집단</em>을 유지합니다. 적합도가 높은 개체를 부모로 뽑아 <strong>교차</strong>로 짝을 합치고 (예: 한 판의 왼쪽 절반과 다른 판의 오른쪽 절반), 무작위 <strong>돌연변이</strong>를 가합니다. 교차는 서로 다른 해의 좋은 부분을 독립적으로 합칠 수 있을 때 도움이 됩니다. 경사하강법(5장)은 기울기가 가장 좋은 방향을 알려 주는 연속 지형 위의 지역 탐색입니다.</p>
+
+<h2>3. 제약 만족 문제</h2>
+<p><strong>CSP</strong>는 다음으로 정의됩니다.</p>
+<ul>
+<li><strong>변수</strong>의 집합 X<sub>1</sub> … X<sub>n</sub>;</li>
+<li>각 변수가 가질 수 있는 값의 <strong>도메인</strong>;</li>
+<li>어떤 조합이 허용되는지 말하는 <strong>제약</strong>.</li>
+</ul>
+<p>지도 색칠: 변수는 지역, 도메인은 색, 제약은 이웃끼리 색이 달라야 한다는 것입니다. 스도쿠: 도메인이 1–9인 변수 81개와 행, 열, 상자마다 "모두 다름" 제약입니다. 시간표 짜기, 주파수 할당, 제품 구성도 CSP입니다. 표현이 표준화되어 있기 때문에 범용 풀이기 하나로 모두 풀 수 있습니다.</p>
+
+<h2>4. CSP 풀기</h2>
+<h3>백트래킹 탐색</h3>
+<p>변수를 하나씩 할당하고, 할당할 때마다 제약을 검사합니다. 어떤 변수에 남은 합법적인 값이 없으면 마지막 할당을 되돌리고 다음 값을 시도합니다. 깊이 우선 탐색이지만, 이미 제약을 깨뜨린 할당은 더 이상 확장하지 않습니다.</p>
+<h3>빠르게 만들기</h3>
+<ul>
+<li><strong>최소 잔여 값(MRV)</strong>: 합법적인 값이 가장 적게 남은 변수를 다음에 할당합니다. 실패할 가능성이 가장 큰 변수이므로 실패를 일찍 발견합니다 ("먼저 실패하라").</li>
+<li><strong>최소 제약 값</strong>: 이웃의 선택지를 가장 적게 없애는 값을 먼저 시도합니다.</li>
+<li><strong>전방 검사</strong>: X = v를 할당한 뒤 X의 이웃 도메인에서 v를 지웁니다. 어떤 도메인이 비면 즉시 되돌아갑니다.</li>
+<li><strong>호 일관성(AC-3)</strong>: 더 멀리 전파합니다. 어떤 이웃에도 맞는 값이 없는 값을 지우고, 더 바뀌는 것이 없을 때까지 되풀이합니다.</li>
+</ul>
+<p><a href="#ex-csp_sudoku">csp_sudoku.py</a>에서 일반적인 스도쿠 하나를 푸는 데 단순 백트래킹은 할당 4,208번, 전방 검사는 516번, MRV와 전방 검사를 함께 쓰면 51번이 필요합니다. 답은 같고, 탐색은 80분의 1로 줄어듭니다. 같은 프로그램은 오스트레일리아 지도를 세 가지 색으로는 칠할 수 있지만 두 가지 색으로는 칠할 수 없다는 것도 보여 줍니다.</p>
+
+<div class="key"><p><strong>지역 탐색인가, 백트래킹인가?</strong> 전파를 곁들인 백트래킹은 완전합니다. 해를 찾거나, 해가 없음을 증명합니다. 지역 탐색(예: 최소 충돌)은 불완전하지만, 백만 퀸 문제나 대규모 일정 문제 같은 거대한 문제에서 놀랄 만큼 빠를 수 있습니다.</p></div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>queens_local_search.py</code>에서 N = 20으로 바꾸세요. 어떤 방법이 여전히 성공하고, 실행 시간은 어떻게 바뀌나요?</li>
+<li>담금질 기법의 냉각률을 0.9와 0.9995로 바꿔 보세요. 성공률이 바뀌는 이유를 설명하세요.</li>
+<li>나의 주간 수업 시간표를 CSP로 기술하세요. 변수, 도메인, 그리고 적어도 세 종류의 제약을 쓰세요.</li>
+<li>"어려움"으로 표시된 스도쿠를 하나 찾아 <code>csp_sudoku.py</code>로 풀어 보세요. 세 설정 사이의 차이는 어떻게 바뀌나요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-queens_local_search">
+        <div class="example-head">
+          <h3><span lang="en">Local search on 8-queens</span><span lang="ko">8-퀸 문제의 지역 탐색</span><code>queens_local_search.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/optimization/examples/queens_local_search.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Success rates of hill climbing, sideways moves, simulated annealing and random restarts over 200 random boards.</span><span lang="ko">무작위 판 200개에서 언덕 오르기, 옆걸음 허용, 담금질 기법, 무작위 재시작의 성공률을 비교한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · queens_local_search.py</summary>
+          <pre class="code"><code><span class="ln"># Local search on the 8-queens problem</span>
+<span class="ln"># Place 8 queens on a chessboard so that no two attack each other.</span>
+<span class="ln"># State: one queen per column, board[c] = its row. Cost: number of attacking</span>
+<span class="ln"># pairs (0 = solved). Local search keeps ONE current state and moves to a</span>
+<span class="ln"># neighbour (one queen moved within its column) -- no search tree at all.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"></span>
+<span class="ln">N = 8</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def conflicts(board):</span>
+<span class="ln">    count = 0</span>
+<span class="ln">    for a in range(N):</span>
+<span class="ln">        for b in range(a + 1, N):</span>
+<span class="ln">            if board[a] == board[b] or abs(board[a] - board[b]) == b - a:</span>
+<span class="ln">                count += 1</span>
+<span class="ln">    return count</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def neighbours(board):</span>
+<span class="ln">    for col in range(N):</span>
+<span class="ln">        for row in range(N):</span>
+<span class="ln">            if row != board[col]:</span>
+<span class="ln">                yield board[:col] + (row,) + board[col + 1:]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def random_board(rng):</span>
+<span class="ln">    return tuple(rng.randrange(N) for _ in range(N))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def hill_climbing(rng, max_sideways=0):</span>
+<span class="ln">    &quot;&quot;&quot;Steepest descent: move to the best neighbour (ties broken at random).</span>
+<span class="ln">    Stops at a local minimum, or after too many sideways moves on a plateau.&quot;&quot;&quot;</span>
+<span class="ln">    board = random_board(rng)</span>
+<span class="ln">    sideways = 0</span>
+<span class="ln">    while conflicts(board) &gt; 0:</span>
+<span class="ln">        scored = [(conflicts(n), n) for n in neighbours(board)]</span>
+<span class="ln">        best_cost = min(cost for cost, _ in scored)</span>
+<span class="ln">        if best_cost &gt; conflicts(board):</span>
+<span class="ln">            break                                  # local minimum</span>
+<span class="ln">        if best_cost == conflicts(board):</span>
+<span class="ln">            if sideways &gt;= max_sideways:</span>
+<span class="ln">                break                              # stuck on a plateau</span>
+<span class="ln">            sideways += 1</span>
+<span class="ln">        else:</span>
+<span class="ln">            sideways = 0</span>
+<span class="ln">        board = rng.choice([n for cost, n in scored if cost == best_cost])</span>
+<span class="ln">    return board</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def random_restart(rng, tries=50):</span>
+<span class="ln">    for attempt in range(1, tries + 1):</span>
+<span class="ln">        board = hill_climbing(rng)</span>
+<span class="ln">        if conflicts(board) == 0:</span>
+<span class="ln">            return board, attempt</span>
+<span class="ln">    return board, tries</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def simulated_annealing(rng, t0=2.0, cooling=0.995, steps=5000):</span>
+<span class="ln">    &quot;&quot;&quot;Accept a worse move with probability exp(-delta / T); T slowly drops.&quot;&quot;&quot;</span>
+<span class="ln">    board = random_board(rng)</span>
+<span class="ln">    t = t0</span>
+<span class="ln">    for _ in range(steps):</span>
+<span class="ln">        if conflicts(board) == 0:</span>
+<span class="ln">            break</span>
+<span class="ln">        col, row = rng.randrange(N), rng.randrange(N)</span>
+<span class="ln">        candidate = board[:col] + (row,) + board[col + 1:]</span>
+<span class="ln">        delta = conflicts(candidate) - conflicts(board)</span>
+<span class="ln">        if delta &lt;= 0 or rng.random() &lt; math.exp(-delta / t):</span>
+<span class="ln">            board = candidate</span>
+<span class="ln">        t *= cooling</span>
+<span class="ln">    return board</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">rng = random.Random(0)</span>
+<span class="ln">trials = 200</span>
+<span class="ln">plain = sum(conflicts(hill_climbing(rng)) == 0 for _ in range(trials))</span>
+<span class="ln">side = sum(conflicts(hill_climbing(rng, max_sideways=100)) == 0 for _ in range(trials))</span>
+<span class="ln">anneal = sum(conflicts(simulated_annealing(rng)) == 0 for _ in range(trials))</span>
+<span class="ln">restarts = [random_restart(rng)[1] for _ in range(trials)]</span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;hill climbing                 solved {plain / trials:5.0%} of {trials} random starts&quot;)</span>
+<span class="ln">print(f&quot;hill climbing + sideways      solved {side / trials:5.0%}&quot;)</span>
+<span class="ln">print(f&quot;simulated annealing           solved {anneal / trials:5.0%}&quot;)</span>
+<span class="ln">print(f&quot;random-restart hill climbing  solved 100%, needing {sum(restarts) / trials:.1f} restarts on average&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">board, _ = random_restart(random.Random(1))</span>
+<span class="ln">print(&quot;\none solution:&quot;, board)</span>
+<span class="ln">for row in range(N):</span>
+<span class="ln">    print(&quot; &quot;.join(&quot;Q&quot; if board[col] == row else &quot;.&quot; for col in range(N)))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Plain hill climbing stops at the first local minimum: most random starts end</span>
+<span class="ln"># with one or two attacking pairs left. Allowing sideways moves lets it walk</span>
+<span class="ln"># across plateaus, simulated annealing occasionally accepts a worse move to</span>
+<span class="ln"># escape, and random restarts simply try again from somewhere else.</span>
+<span class="ln"># Try: N = 20. Which method still works, and how long does it take?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">hill climbing                 solved   12% of 200 random starts
+hill climbing + sideways      solved   96%
+simulated annealing           solved   96%
+random-restart hill climbing  solved 100%, needing 7.1 restarts on average
+
+one solution: (4, 6, 0, 2, 7, 5, 3, 1)
+. . Q . . . . .
+. . . . . . . Q
+. . . Q . . . .
+. . . . . . Q .
+Q . . . . . . .
+. . . . . Q . .
+. Q . . . . . .
+. . . . Q . . .</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-csp_sudoku">
+        <div class="example-head">
+          <h3><span lang="en">Map colouring and Sudoku as CSPs</span><span lang="ko">CSP로 푸는 지도 색칠과 스도쿠</span><code>csp_sudoku.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/optimization/examples/csp_sudoku.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Backtracking colours Australia, then solves a Sudoku three ways: plain, with forward checking, and with MRV — from 4,208 assignments down to 51.</span><span lang="ko">백트래킹으로 오스트레일리아를 색칠하고, 스도쿠를 단순 백트래킹, 전방 검사, MRV의 세 방식으로 푼다. 할당 수가 4,208번에서 51번으로 준다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · csp_sudoku.py</summary>
+          <pre class="code"><code><span class="ln"># Constraint satisfaction: map colouring and Sudoku</span>
+<span class="ln"># A CSP has variables, a domain of values for each, and constraints between</span>
+<span class="ln"># them. Backtracking search assigns one variable at a time and undoes an</span>
+<span class="ln"># assignment as soon as it breaks a constraint. Two cheap ideas make it much</span>
+<span class="ln"># faster: choose the variable with the fewest legal values left (MRV), and</span>
+<span class="ln"># after each assignment remove values the neighbours can no longer take</span>
+<span class="ln"># (forward checking).</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Part 1: colour the map of Australia with 3 colours so that neighbouring</span>
+<span class="ln"># regions differ.</span>
+<span class="ln">AUSTRALIA = {</span>
+<span class="ln">    &quot;WA&quot;: [&quot;NT&quot;, &quot;SA&quot;],</span>
+<span class="ln">    &quot;NT&quot;: [&quot;WA&quot;, &quot;SA&quot;, &quot;Q&quot;],</span>
+<span class="ln">    &quot;SA&quot;: [&quot;WA&quot;, &quot;NT&quot;, &quot;Q&quot;, &quot;NSW&quot;, &quot;V&quot;],</span>
+<span class="ln">    &quot;Q&quot;: [&quot;NT&quot;, &quot;SA&quot;, &quot;NSW&quot;],</span>
+<span class="ln">    &quot;NSW&quot;: [&quot;Q&quot;, &quot;SA&quot;, &quot;V&quot;],</span>
+<span class="ln">    &quot;V&quot;: [&quot;SA&quot;, &quot;NSW&quot;],</span>
+<span class="ln">    &quot;T&quot;: [],</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def colour_map(graph, colours):</span>
+<span class="ln">    assignment = {}</span>
+<span class="ln"></span>
+<span class="ln">    def backtrack():</span>
+<span class="ln">        if len(assignment) == len(graph):</span>
+<span class="ln">            return True</span>
+<span class="ln">        var = next(v for v in graph if v not in assignment)</span>
+<span class="ln">        for colour in colours:</span>
+<span class="ln">            if all(assignment.get(n) != colour for n in graph[var]):</span>
+<span class="ln">                assignment[var] = colour</span>
+<span class="ln">                if backtrack():</span>
+<span class="ln">                    return True</span>
+<span class="ln">                del assignment[var]</span>
+<span class="ln">        return False</span>
+<span class="ln"></span>
+<span class="ln">    return assignment if backtrack() else None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(colour_map(AUSTRALIA, [&quot;red&quot;, &quot;green&quot;, &quot;blue&quot;]))</span>
+<span class="ln">print(&quot;with 2 colours:&quot;, colour_map(AUSTRALIA, [&quot;red&quot;, &quot;green&quot;]))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Part 2: Sudoku = 81 variables, domain 1-9, &quot;all different&quot; in every row,</span>
+<span class="ln"># column and 3x3 box.</span>
+<span class="ln">PUZZLE = (</span>
+<span class="ln">    &quot;530070000&quot;</span>
+<span class="ln">    &quot;600195000&quot;</span>
+<span class="ln">    &quot;098000060&quot;</span>
+<span class="ln">    &quot;800060003&quot;</span>
+<span class="ln">    &quot;400803001&quot;</span>
+<span class="ln">    &quot;700020006&quot;</span>
+<span class="ln">    &quot;060000280&quot;</span>
+<span class="ln">    &quot;000419005&quot;</span>
+<span class="ln">    &quot;000080079&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">PEERS = []</span>
+<span class="ln">for i in range(81):</span>
+<span class="ln">    r, c = divmod(i, 9)</span>
+<span class="ln">    box = {(r // 3 * 3 + dr) * 9 + (c // 3 * 3 + dc) for dr in range(3) for dc in range(3)}</span>
+<span class="ln">    row = {r * 9 + k for k in range(9)}</span>
+<span class="ln">    col = {k * 9 + c for k in range(9)}</span>
+<span class="ln">    PEERS.append((box | row | col) - {i})</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def solve(puzzle, use_mrv, use_forward_checking):</span>
+<span class="ln">    domains = [set(range(1, 10)) if ch == &quot;0&quot; else {int(ch)} for ch in puzzle]</span>
+<span class="ln">    if use_forward_checking:                       # propagate the givens once</span>
+<span class="ln">        for i, ch in enumerate(puzzle):</span>
+<span class="ln">            if ch != &quot;0&quot;:</span>
+<span class="ln">                for p in PEERS[i]:</span>
+<span class="ln">                    domains[p].discard(int(ch))</span>
+<span class="ln">    grid = [int(ch) for ch in puzzle]</span>
+<span class="ln">    stats = {&quot;assignments&quot;: 0}</span>
+<span class="ln"></span>
+<span class="ln">    def consistent(i, v):</span>
+<span class="ln">        return all(grid[p] != v for p in PEERS[i])</span>
+<span class="ln"></span>
+<span class="ln">    def backtrack():</span>
+<span class="ln">        empty = [i for i in range(81) if grid[i] == 0]</span>
+<span class="ln">        if not empty:</span>
+<span class="ln">            return True</span>
+<span class="ln">        i = min(empty, key=lambda k: len(domains[k])) if use_mrv else empty[0]</span>
+<span class="ln">        for v in sorted(domains[i]):</span>
+<span class="ln">            if not consistent(i, v):</span>
+<span class="ln">                continue</span>
+<span class="ln">            grid[i] = v</span>
+<span class="ln">            stats[&quot;assignments&quot;] += 1</span>
+<span class="ln">            removed = []</span>
+<span class="ln">            ok = True</span>
+<span class="ln">            if use_forward_checking:</span>
+<span class="ln">                for p in PEERS[i]:</span>
+<span class="ln">                    if grid[p] == 0 and v in domains[p]:</span>
+<span class="ln">                        domains[p].discard(v)</span>
+<span class="ln">                        removed.append(p)</span>
+<span class="ln">                        if not domains[p]:</span>
+<span class="ln">                            ok = False             # a neighbour has no value left</span>
+<span class="ln">            if ok and backtrack():</span>
+<span class="ln">                return True</span>
+<span class="ln">            for p in removed:</span>
+<span class="ln">                domains[p].add(v)</span>
+<span class="ln">            grid[i] = 0</span>
+<span class="ln">        return False</span>
+<span class="ln"></span>
+<span class="ln">    backtrack()</span>
+<span class="ln">    return grid, stats[&quot;assignments&quot;]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for mrv, fc in [(False, False), (False, True), (True, True)]:</span>
+<span class="ln">    grid, n = solve(PUZZLE, mrv, fc)</span>
+<span class="ln">    label = f&quot;MRV={'on ' if mrv else 'off'}  forward checking={'on ' if fc else 'off'}&quot;</span>
+<span class="ln">    print(f&quot;{label}  -&gt; {n:6,} assignments&quot;)</span>
+<span class="ln"></span>
+<span class="ln">print()</span>
+<span class="ln">for r in range(9):</span>
+<span class="ln">    print(&quot; &quot;.join(str(v) for v in grid[r * 9:r * 9 + 9]))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Same answer every time; the number of assignments tells you how much</span>
+<span class="ln"># searching was needed. Try the techniques on a harder puzzle -- puzzles with</span>
+<span class="ln"># fewer givens make the difference between plain backtracking and MRV +</span>
+<span class="ln"># forward checking much larger.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">{'WA': 'red', 'NT': 'green', 'SA': 'blue', 'Q': 'red', 'NSW': 'green', 'V': 'red', 'T': 'red'}
+with 2 colours: None
+MRV=off  forward checking=off  -&gt;  4,208 assignments
+MRV=off  forward checking=on   -&gt;    516 assignments
+MRV=on   forward checking=on   -&gt;     51 assignments
+
+5 3 4 6 7 8 9 1 2
+6 7 2 1 9 5 3 4 8
+1 9 8 3 4 2 5 6 7
+8 5 9 7 6 1 4 2 3
+4 2 6 8 5 3 7 9 1
+7 1 3 9 2 4 8 5 6
+9 6 1 5 3 7 2 8 4
+2 8 7 4 1 9 6 3 5
+3 4 5 2 8 6 1 7 9</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/08-optimization.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/08-optimization.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-queens_local_search"><span lang="en">Local search on 8-queens</span><span lang="ko">8-퀸 문제의 지역 탐색</span></a></li><li><a href="#ex-csp_sudoku"><span lang="en">Map colouring and Sudoku as CSPs</span><span lang="ko">CSP로 푸는 지도 색칠과 스도쿠</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Hill climbing and simulated annealing</span><span lang="ko">언덕 오르기와 담금질 기법</span></li><li><span lang="en">Genetic algorithms</span><span lang="ko">유전 알고리즘</span></li><li><span lang="en">Constraint satisfaction: variables, domains, constraints</span><span lang="ko">제약 만족: 변수, 도메인, 제약</span></li><li><span lang="en">Backtracking and constraint propagation</span><span lang="ko">백트래킹과 제약 전파</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../heuristic-search/" title="Search II: Heuristics and Games">← <span lang="en">Ch. 7</span><span lang="ko">7장</span></a><a href="../logic/" title="Knowledge Representation and Logical Reasoning"><span lang="en">Ch. 9</span><span lang="ko">9장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

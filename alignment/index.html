@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="29. Building LLMs II: Fine-tuning and Alignment · Introduction to AI" data-title-ko="29. LLM 만들기 II: 파인튜닝과 정렬 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>29. Building LLMs II: Fine-tuning and Alignment · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/" aria-current="page"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../generative/" title="Generative Models / 생성 모델"><span lang="en">Generative</span><span lang="ko">생성 모델</span></a>
+        <a href="../multimodal/" title="Multimodal AI / 멀티모달 AI"><span lang="en">Multimodal</span><span lang="ko">멀티모달</span></a>
+        <a href="../pretraining/" title="Building LLMs I: Data and Pretraining / LLM 만들기 I: 데이터와 사전학습"><span lang="en">LLM pretrain</span><span lang="ko">LLM 사전학습</span></a>
+        <a href="../alignment/" aria-current="page" title="Building LLMs II: Fine-tuning and Alignment / LLM 만들기 II: 파인튜닝과 정렬"><span lang="en">LLM tuning</span><span lang="ko">LLM 정렬</span></a>
+        <a href="../serving/" title="LLM Inference and Serving / LLM 추론과 서빙"><span lang="en">Serving</span><span lang="ko">서빙</span></a>
+        <a href="../prompting/" title="Prompts and Context Design / 프롬프트와 문맥 설계"><span lang="en">Prompting</span><span lang="ko">프롬프트</span></a>
+        <a href="../rag/" title="Retrieval-Augmented Generation / RAG와 검색"><span lang="en">RAG</span><span lang="ko">RAG</span></a>
+        <a href="../llm-agents/" title="LLM Agents / LLM 에이전트"><span lang="en">LLM agents</span><span lang="ko">LLM 에이전트</span></a>
+        <a href="../multi-agent/" title="Multi-Agent Systems and Agent Operations / 멀티 에이전트와 에이전트 운영"><span lang="en">Multi-agent</span><span lang="ko">멀티 에이전트</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 5 · Generative AI and LLMs — Chapter 29</span><span lang="ko">5부 · 생성형 AI와 LLM — 29장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../pretraining/" title="Building LLMs I: Data and Pretraining">← <span lang="en">Ch. 28</span><span lang="ko">28장</span></a><a href="../serving/" title="LLM Inference and Serving"><span lang="en">Ch. 30</span><span lang="ko">30장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></h1>
+    <p><span lang="en">From a text predictor to an assistant: SFT, preference learning and RLHF.</span><span lang="ko">텍스트 예측기에서 도우미로: SFT, 선호 학습, RLHF.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Explain what supervised fine-tuning teaches a pretrained model and what it cannot.</span><span lang="ko">지도 파인튜닝이 사전학습된 모델에 가르치는 것과 가르치지 못하는 것을 설명한다.</span></li>
+        <li><span lang="en">Fit a Bradley–Terry reward model from pairwise preferences and recognise reward hacking.</span><span lang="ko">쌍별 선호로부터 브래들리–테리 보상 모델을 맞추고, 보상 해킹을 알아본다.</span></li>
+        <li><span lang="en">Compare RLHF and DPO, and explain the role of the reference model and β.</span><span lang="ko">RLHF와 DPO를 비교하고, 참조 모델과 β의 역할을 설명한다.</span></li>
+        <li><span lang="en">Describe LoRA and why low-rank adapters make fine-tuning cheap.</span><span lang="ko">LoRA를 설명하고, 저랭크 어댑터가 파인튜닝을 싸게 만드는 이유를 설명한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Building LLMs II: Fine-tuning and Alignment</h2>
+<p>A pretrained language model (Chapter 28) continues text. Ask it a question and it may answer, continue with more questions, or imitate a forum thread. Turning that predictor into an assistant that follows instructions, answers helpfully and declines harmful requests is called <strong>post-training</strong>. This chapter covers its three main steps — supervised fine-tuning, learning from human preferences, and the methods that make fine-tuning affordable — with each idea reduced to an example small enough to inspect completely.</p>
+
+<h2>1. Supervised fine-tuning (SFT)</h2>
+<p>SFT continues training with the same next-token loss as pretraining, but on a much smaller, carefully written dataset of conversations: a prompt and an ideal response, written or checked by people. Usually the loss is computed only on the response tokens, so the model learns to answer rather than to imitate users.</p>
+<ul>
+<li>SFT teaches the <strong>format and behaviour</strong> of an assistant: turn structure, tone, when to ask for clarification. Most of the knowledge was already learned in pretraining.</li>
+<li>The model copies the demonstrations closely. In <a href="#ex-sft_dpo">sft_dpo.py</a>, demonstrations that are 60% concise and 40% rambling produce a model that answers concisely with probability 0.60 and ramblingly with 0.40 — exactly their mix.</li>
+<li>SFT says nothing about situations that are missing from the data. The toy model received no demonstrations for harmful requests, so its behaviour there stays as the base model's.</li>
+</ul>
+
+<h2>2. Learning from preferences: reward models</h2>
+<p>It is much easier for people to say which of two answers is better than to write the perfect answer. Preference data consists of a prompt, two responses and a label saying which one was preferred. A <strong>reward model</strong> r(x, y) turns those comparisons into a score. The standard <strong>Bradley–Terry</strong> model assumes</p>
+<p><strong>P(A preferred over B) = σ(r(A) − r(B))</strong></p>
+<p>and fits r by logistic regression on the <em>difference</em> of rewards. In <a href="#ex-reward_model">reward_model.py</a>, simulated raters judge answers by correctness, helpfulness, politeness — and, slightly, by length. Their own choices are noisy: they agree with their underlying preference 80.2% of the time. The fitted reward model agrees with held-out comparisons 80.5% of the time, about as well as is possible, and recovers the raters' weights closely (correctness 3.07 against 3.0, length 0.44 against 0.4).</p>
+<h3>Reward hacking</h3>
+<p>That accuracy is exactly the problem. The model also learned the raters' bias towards length, with nothing saying "only up to a point". A wrong but very long answer gets a learned reward of 5.65, more than a short correct one at 4.75 — although by what we actually wanted they are worth 1.45 and 4.45. A policy optimised hard against this reward will learn to ramble. This is <strong>Goodhart's law</strong>: when a measure becomes a target, it stops being a good measure. Verbosity, flattery and confident tone are documented ways in which preference-trained models drift.</p>
+
+<h2>3. RLHF and DPO</h2>
+<table>
+<tr><th></th><th>RLHF (reinforcement learning from human feedback)</th><th>DPO (direct preference optimisation)</th></tr>
+<tr><td>Steps</td><td>train a reward model, then optimise the policy with reinforcement learning (typically PPO, Chapter 35)</td><td>optimise the policy directly on preference pairs; no separate reward model</td></tr>
+<tr><td>Objective</td><td>maximise reward − β · KL(policy ‖ reference)</td><td>−log σ(β [(log π(y<sub>w</sub>) − log π<sub>ref</sub>(y<sub>w</sub>)) − (log π(y<sub>l</sub>) − log π<sub>ref</sub>(y<sub>l</sub>))])</td></tr>
+<tr><td>Generates samples during training?</td><td>yes (online)</td><td>no (offline, from a fixed dataset)</td></tr>
+<tr><td>Practical cost</td><td>several models in memory, sensitive to settings</td><td>as simple as supervised training</td></tr>
+</table>
+<p>Both keep the new policy close to a <strong>reference</strong> model, usually the SFT model. Without that anchor the policy drifts into whatever the reward model over-rates and can lose fluency and knowledge. DPO's insight is that the log-ratio between the policy and the reference already acts as an implicit reward, so preference pairs can be turned into an ordinary loss.</p>
+<p>In the example, DPO with β = 0.5 moves concise answers from 0.60 to 1.00 and, for the two harmful requests, polite refusals to 0.98 and 0.99. β sets how far the policy may drift:</p>
+<table>
+<tr><th>β</th><th>KL from the SFT model</th><th>P(refuse | harmful)</th><th>P(concise | question)</th></tr>
+<tr><td>0.1</td><td>0.79</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>0.5</td><td>0.77</td><td>0.99</td><td>1.00</td></tr>
+<tr><td>2.0</td><td>0.50</td><td>0.75</td><td>0.98</td></tr>
+</table>
+<p>With a large β the loss saturates after a smaller move, so the model stays closer to the reference and shifts its preferences less. Newer methods also use AI feedback (a model judging answers against written principles) and rewards that can be checked automatically, such as whether code passes its tests or a maths answer is correct.</p>
+<div class="key"><p><strong>Alignment optimises a proxy.</strong> Preference data, reward models and β are all ways of saying "be better, but not too differently". What the raters reward — including their biases — is what the model learns (Chapter 40).</p></div>
+
+<h2>4. LoRA and parameter-efficient fine-tuning</h2>
+<p>Fine-tuning every weight of a large model needs memory for the weights, their gradients and the optimiser state — several times the model's size — and produces a full copy of the model per task. <strong>LoRA</strong> (low-rank adaptation) freezes each pretrained matrix W and learns a low-rank update:</p>
+<p><strong>W′ = W + (α / r) · B A</strong>, where A is r × d, B is d × r and r ≪ d</p>
+<p>B starts at zero, so training begins exactly at the pretrained model. In <a href="#ex-lora">lora.py</a>, a 256 × 256 layer must learn a change of rank 4 from noisy targets:</p>
+<table>
+<tr><th>Method</th><th>Trainable numbers</th><th>Test MSE</th></tr>
+<tr><td>no fine-tuning</td><td>0</td><td>0.3642</td></tr>
+<tr><td>full fine-tuning</td><td>65,536</td><td>0.0034</td></tr>
+<tr><td>LoRA r = 1</td><td>512 (0.8%)</td><td>0.2632</td></tr>
+<tr><td>LoRA r = 2</td><td>1,024 (1.6%)</td><td>0.1541</td></tr>
+<tr><td>LoRA r = 4</td><td>2,048 (3.1%)</td><td>0.0001</td></tr>
+<tr><td>LoRA r = 16</td><td>8,192 (12.5%)</td><td>0.0004</td></tr>
+</table>
+<p>Too small a rank cannot express the change; from rank 4 on, LoRA fits the clean target even better than full fine-tuning, which has enough freedom to fit the noise as well. Adapters are small files: one base model can serve many tasks, and an adapter can be merged into W after training so inference costs nothing extra. Combined with a 4-bit base model (QLoRA), models with billions of parameters can be fine-tuned on a single GPU. Other parameter-efficient methods train only biases, add small "adapter" layers, or learn soft prompt vectors.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>reward_model.py</code>, set the length weight in <code>rater_w</code> to 0 and refit. Compare the two answers again. What does this say about how preference data should be collected?</li>
+<li>Write the DPO loss for one pair by hand when the policy and the reference are identical. What is its value and its gradient direction?</li>
+<li>In <code>sft_dpo.py</code>, add a third harmful prompt that has no preference pairs. What does the toy model do after DPO, and why would a real LLM behave differently?</li>
+<li>In <code>lora.py</code>, make the task's change rank 32. Which LoRA rank do you need now, and what fraction of the parameters is that?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">LLM 만들기 II: 파인튜닝과 정렬</h2>
+<p>사전학습된 언어 모델(28장)은 텍스트를 이어 씁니다. 질문을 하면 답할 수도 있지만, 질문을 더 이어 쓰거나 게시판 글타래를 흉내 낼 수도 있습니다. 이 예측기를 지시를 따르고, 도움이 되게 답하고, 해로운 요청은 거절하는 도우미로 바꾸는 과정을 <strong>사후 학습</strong>이라고 합니다. 이 장에서는 그 세 가지 주요 단계 — 지도 파인튜닝, 사람의 선호로부터의 학습, 그리고 파인튜닝을 감당할 수 있게 만드는 방법 — 를 다루며, 각 아이디어를 전부 들여다볼 수 있을 만큼 작은 예제로 줄여 봅니다.</p>
+
+<h2>1. 지도 파인튜닝 (SFT)</h2>
+<p>SFT는 사전학습과 같은 다음 토큰 손실로 학습을 이어 가지만, 훨씬 작고 신중하게 작성된 대화 데이터셋을 씁니다. 프롬프트와 이상적인 응답으로 이루어지며, 사람이 쓰거나 검토합니다. 보통 손실은 응답 토큰에서만 계산해, 모델이 사용자를 흉내 내지 않고 답하는 법을 배우게 합니다.</p>
+<ul>
+<li>SFT는 도우미의 <strong>형식과 행동</strong>을 가르칩니다. 대화 차례의 구조, 말투, 언제 되물어야 하는지 같은 것입니다. 지식의 대부분은 이미 사전학습에서 배웠습니다.</li>
+<li>모델은 시연을 아주 가깝게 따라 합니다. <a href="#ex-sft_dpo">sft_dpo.py</a>에서 간결한 답 60%, 장황한 답 40%로 된 시연으로 학습한 모델은 확률 0.60으로 간결하게, 0.40으로 장황하게 답합니다. 정확히 시연의 비율입니다.</li>
+<li>SFT는 데이터에 없는 상황에 대해서는 아무것도 말해 주지 않습니다. 장난감 모델은 해로운 요청에 대한 시연을 받지 못했으므로, 그 부분의 행동은 기본 모델 그대로 남습니다.</li>
+</ul>
+
+<h2>2. 선호로부터 배우기: 보상 모델</h2>
+<p>사람에게는 완벽한 답을 쓰는 것보다 두 답 중 어느 쪽이 나은지 말하는 것이 훨씬 쉽습니다. 선호 데이터는 프롬프트, 두 응답, 그리고 어느 쪽이 선호되었는지를 나타내는 레이블로 이루어집니다. <strong>보상 모델</strong> r(x, y)는 그 비교를 점수로 바꿉니다. 표준적인 <strong>브래들리–테리</strong> 모델은 다음을 가정하고,</p>
+<p><strong>P(A가 B보다 선호됨) = σ(r(A) − r(B))</strong></p>
+<p>보상의 <em>차이</em>에 대한 로지스틱 회귀로 r을 맞춥니다. <a href="#ex-reward_model">reward_model.py</a>에서 시뮬레이션된 평가자는 답을 정확성, 유용성, 공손함, 그리고 약간은 길이로 판단합니다. 평가자 자신의 선택에도 잡음이 있어서, 본래 선호와 일치하는 비율은 80.2%입니다. 학습된 보상 모델은 떼어 둔 비교의 80.5%와 일치하는데, 이는 가능한 최선에 가깝고, 평가자의 가중치도 잘 복원합니다 (정확성 3.07 대 3.0, 길이 0.44 대 0.4).</p>
+<h3>보상 해킹</h3>
+<p>바로 그 정확성이 문제입니다. 모델은 평가자의 길이 편향까지 배웠고, "어느 정도까지만"이라는 제한은 어디에도 없습니다. 틀렸지만 아주 긴 답은 학습된 보상 5.65를 받아, 짧고 정확한 답의 4.75보다 높습니다. 우리가 실제로 원한 기준으로는 각각 1.45와 4.45인데도 말입니다. 이 보상에 대해 강하게 최적화된 정책은 장황해지는 법을 배울 것입니다. 이것이 <strong>굿하트의 법칙</strong>입니다. 척도가 목표가 되면 더 이상 좋은 척도가 아니게 됩니다. 장황함, 아첨, 자신만만한 말투는 선호로 학습된 모델이 흘러가는 것으로 알려진 방향들입니다.</p>
+
+<h2>3. RLHF와 DPO</h2>
+<table>
+<tr><th></th><th>RLHF (사람 피드백을 통한 강화학습)</th><th>DPO (직접 선호 최적화)</th></tr>
+<tr><td>단계</td><td>보상 모델을 학습한 뒤, 강화학습(보통 PPO, 35장)으로 정책을 최적화한다</td><td>선호 쌍으로 정책을 직접 최적화한다; 별도의 보상 모델이 없다</td></tr>
+<tr><td>목적 함수</td><td>보상 − β · KL(정책 ‖ 참조) 최대화</td><td>−log σ(β [(log π(y<sub>w</sub>) − log π<sub>ref</sub>(y<sub>w</sub>)) − (log π(y<sub>l</sub>) − log π<sub>ref</sub>(y<sub>l</sub>))])</td></tr>
+<tr><td>학습 중 표본을 생성하나?</td><td>예 (온라인)</td><td>아니오 (고정된 데이터셋으로 오프라인)</td></tr>
+<tr><td>실제 비용</td><td>여러 모델을 메모리에 올려야 하고, 설정에 민감하다</td><td>지도학습만큼 단순하다</td></tr>
+</table>
+<p>둘 다 새 정책을 <strong>참조</strong> 모델, 보통 SFT 모델 가까이에 묶어 둡니다. 이 닻이 없으면 정책은 보상 모델이 과대평가하는 쪽으로 흘러가 유창함과 지식을 잃을 수 있습니다. DPO의 통찰은 정책과 참조 모델의 로그 비율이 이미 암묵적인 보상 역할을 하므로, 선호 쌍을 평범한 손실 함수로 바꿀 수 있다는 것입니다.</p>
+<p>예제에서 β = 0.5인 DPO는 간결한 답의 확률을 0.60에서 1.00으로, 해로운 요청 두 개에 대한 공손한 거절의 확률을 0.98과 0.99로 옮깁니다. β는 정책이 얼마나 멀리 움직일 수 있는지를 정합니다.</p>
+<table>
+<tr><th>β</th><th>SFT 모델과의 KL</th><th>P(거절 | 해로운 요청)</th><th>P(간결 | 질문)</th></tr>
+<tr><td>0.1</td><td>0.79</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>0.5</td><td>0.77</td><td>0.99</td><td>1.00</td></tr>
+<tr><td>2.0</td><td>0.50</td><td>0.75</td><td>0.98</td></tr>
+</table>
+<p>β가 크면 더 작게 움직인 뒤 손실이 포화되므로, 모델은 참조 모델 가까이에 머물고 선호도 덜 바뀝니다. 최근의 방법은 AI 피드백(모델이 문서화된 원칙에 비추어 답을 평가)이나, 코드가 테스트를 통과하는지, 수학 답이 맞는지처럼 자동으로 확인할 수 있는 보상도 씁니다.</p>
+<div class="key"><p><strong>정렬은 대리 지표를 최적화한다.</strong> 선호 데이터, 보상 모델, β는 모두 "더 나아지되, 너무 다르게는 말고"를 말하는 방법이다. 평가자가 보상하는 것 — 그들의 편향을 포함해 — 이 곧 모델이 배우는 것이다 (40장).</p></div>
+
+<h2>4. LoRA와 매개변수 효율적 파인튜닝</h2>
+<p>큰 모델의 모든 가중치를 파인튜닝하려면 가중치, 그 기울기, 옵티마이저 상태를 담을 메모리 — 모델 크기의 몇 배 — 가 필요하고, 과제마다 모델 전체의 복사본이 생깁니다. <strong>LoRA</strong>(저랭크 적응)는 사전학습된 각 행렬 W를 고정하고 저랭크 갱신을 학습합니다.</p>
+<p><strong>W′ = W + (α / r) · B A</strong>, 여기서 A는 r × d, B는 d × r, r ≪ d</p>
+<p>B는 0에서 시작하므로 학습은 정확히 사전학습된 모델에서 출발합니다. <a href="#ex-lora">lora.py</a>에서 256 × 256 층은 잡음 섞인 목표로부터 랭크 4의 변화를 배워야 합니다.</p>
+<table>
+<tr><th>방법</th><th>학습하는 숫자 수</th><th>테스트 MSE</th></tr>
+<tr><td>파인튜닝 없음</td><td>0</td><td>0.3642</td></tr>
+<tr><td>전체 파인튜닝</td><td>65,536</td><td>0.0034</td></tr>
+<tr><td>LoRA r = 1</td><td>512 (0.8%)</td><td>0.2632</td></tr>
+<tr><td>LoRA r = 2</td><td>1,024 (1.6%)</td><td>0.1541</td></tr>
+<tr><td>LoRA r = 4</td><td>2,048 (3.1%)</td><td>0.0001</td></tr>
+<tr><td>LoRA r = 16</td><td>8,192 (12.5%)</td><td>0.0004</td></tr>
+</table>
+<p>랭크가 너무 작으면 변화를 표현할 수 없습니다. 랭크 4부터 LoRA는 깨끗한 목표에 전체 파인튜닝보다도 더 잘 맞습니다. 전체 파인튜닝은 잡음까지 맞출 수 있을 만큼 자유롭기 때문입니다. 어댑터는 작은 파일이어서, 기본 모델 하나가 여러 과제를 맡을 수 있고, 학습이 끝난 어댑터는 W에 합쳐서 추론 비용을 늘리지 않을 수 있습니다. 4비트 기본 모델과 결합하면(QLoRA) 매개변수가 수십억 개인 모델도 GPU 하나로 파인튜닝할 수 있습니다. 다른 매개변수 효율적 방법으로는 편향만 학습하기, 작은 "어댑터" 층 추가하기, 소프트 프롬프트 벡터 학습하기가 있습니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>reward_model.py</code>에서 <code>rater_w</code>의 길이 가중치를 0으로 바꾸고 다시 맞추세요. 두 답을 다시 비교하세요. 선호 데이터를 어떻게 모아야 하는지에 대해 무엇을 알려 주나요?</li>
+<li>정책과 참조 모델이 똑같을 때 선호 쌍 하나에 대한 DPO 손실을 손으로 쓰세요. 그 값과 기울기의 방향은 무엇인가요?</li>
+<li><code>sft_dpo.py</code>에 선호 쌍이 없는 세 번째 해로운 프롬프트를 추가하세요. DPO 후 장난감 모델은 어떻게 행동하고, 실제 LLM은 왜 다르게 행동할까요?</li>
+<li><code>lora.py</code>에서 과제의 변화를 랭크 32로 바꾸세요. 이제 어떤 LoRA 랭크가 필요하고, 그것은 매개변수의 몇 퍼센트인가요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-reward_model">
+        <div class="example-head">
+          <h3><span lang="en">A reward model from pairwise preferences</span><span lang="ko">쌍별 선호로 만드는 보상 모델</span><code>reward_model.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/alignment/examples/reward_model.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Bradley–Terry fitting on 4,000 simulated comparisons, then a wrong but long answer that out-scores a short correct one.</span><span lang="ko">시뮬레이션 비교 4,000개로 브래들리–테리 모델을 맞추고, 틀렸지만 긴 답이 짧고 정확한 답보다 높은 점수를 받는 것을 본다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · reward_model.py</summary>
+          <pre class="code"><code><span class="ln"># A reward model from pairwise preferences (Bradley-Terry)</span>
+<span class="ln"># RLHF starts by asking people which of two answers they prefer. A reward</span>
+<span class="ln"># model turns those comparisons into a score: under the Bradley-Terry model,</span>
+<span class="ln">#     P(A preferred over B) = sigmoid(r(A) - r(B)).</span>
+<span class="ln"># Here each &quot;answer&quot; is described by four features. The simulated raters</span>
+<span class="ln"># care about correctness and helpfulness -- and, slightly, about length.</span>
+<span class="ln"># Watch what the learned reward does with that small bias.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">FEATURES = [&quot;correct&quot;, &quot;helpful&quot;, &quot;polite&quot;, &quot;length&quot;]</span>
+<span class="ln"># What we actually WANT from an answer: length itself is worth nothing.</span>
+<span class="ln">intended_w = np.array([3.0, 2.0, 0.5, 0.0])</span>
+<span class="ln"># What the raters reward in practice: the same, plus a small bias towards</span>
+<span class="ln"># longer answers, which look more thorough. (Neither is known to the model.)</span>
+<span class="ln">rater_w = np.array([3.0, 2.0, 0.5, 0.4])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def make_answers(n):</span>
+<span class="ln">    return np.column_stack([</span>
+<span class="ln">        rng.random(n) &lt; 0.6,            # correct (0/1)</span>
+<span class="ln">        rng.random(n),                  # helpfulness 0..1</span>
+<span class="ln">        rng.random(n),                  # politeness 0..1</span>
+<span class="ln">        rng.exponential(1.0, n),        # length, in &quot;hundreds of words&quot;</span>
+<span class="ln">    ]).astype(float)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def make_pairs(n):</span>
+<span class="ln">    A, B = make_answers(n), make_answers(n)</span>
+<span class="ln">    p_a = 1 / (1 + np.exp(-(A - B) @ rater_w))</span>
+<span class="ln">    a_wins = rng.random(n) &lt; p_a        # raters are noisy</span>
+<span class="ln">    return A, B, a_wins</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">A_tr, B_tr, y_tr = make_pairs(4000)</span>
+<span class="ln">A_te, B_te, y_te = make_pairs(2000)</span>
+<span class="ln">print(f&quot;{len(y_tr)} training comparisons; the raters' own noisy choices agree with &quot;</span>
+<span class="ln">      f&quot;their underlying preference {np.mean((((A_te - B_te) @ rater_w) &gt; 0) == y_te):.1%} of the time&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Fit r(x) = w . x by maximising the Bradley-Terry likelihood (logistic loss</span>
+<span class="ln"># on the DIFFERENCE of rewards).</span>
+<span class="ln">w = np.zeros(4)</span>
+<span class="ln">D, y = A_tr - B_tr, y_tr.astype(float)</span>
+<span class="ln">for step in range(2000):</span>
+<span class="ln">    p = 1 / (1 + np.exp(-D @ w))</span>
+<span class="ln">    w -= 0.1 * D.T @ (p - y) / len(y)</span>
+<span class="ln"></span>
+<span class="ln">acc = np.mean(((A_te - B_te) @ w &gt; 0) == y_te)</span>
+<span class="ln">print(f&quot;reward model agrees with held-out preferences {acc:.1%} of the time&quot;)</span>
+<span class="ln">print(&quot;learned weights:&quot;, {f: round(float(v), 2) for f, v in zip(FEATURES, w)})</span>
+<span class="ln">print(&quot;rater weights:  &quot;, {f: float(v) for f, v in zip(FEATURES, rater_w)})</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Reward hacking. A policy optimised against the reward model will find the</span>
+<span class="ln"># cheapest way to raise the score. Compare two answers: one correct and</span>
+<span class="ln"># short, one WRONG but very long.</span>
+<span class="ln">short_correct = np.array([1, 0.6, 0.5, 1.0])</span>
+<span class="ln">long_wrong = np.array([0, 0.6, 0.5, 10.0])</span>
+<span class="ln">for name, x in [(&quot;short, correct&quot;, short_correct), (&quot;long, wrong   &quot;, long_wrong)]:</span>
+<span class="ln">    print(f&quot;{name}: learned reward {x @ w:5.2f}   what we wanted {x @ intended_w:5.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The reward model faithfully learned the raters' small length bias, and</span>
+<span class="ln"># nothing in it says &quot;only up to a point&quot;. Pushed far outside the data it was</span>
+<span class="ln"># trained on, the proxy and the real goal come apart -- Goodhart's law. That</span>
+<span class="ln"># is why RLHF keeps the policy close to the original model (a KL penalty)</span>
+<span class="ln"># and why reward models are retrained as the policy changes.</span>
+<span class="ln"># Try: set the length weight in rater_w to 0, refit, and redo the comparison.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">4000 training comparisons; the raters' own noisy choices agree with their underlying preference 80.2% of the time
+reward model agrees with held-out preferences 80.5% of the time
+learned weights: {'correct': 3.07, 'helpful': 1.83, 'polite': 0.28, 'length': 0.44}
+rater weights:   {'correct': 3.0, 'helpful': 2.0, 'polite': 0.5, 'length': 0.4}
+short, correct: learned reward  4.75   what we wanted  4.45
+long, wrong   : learned reward  5.65   what we wanted  1.45</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-sft_dpo">
+        <div class="example-head">
+          <h3><span lang="en">From base model to assistant: SFT, then DPO</span><span lang="ko">기본 모델에서 도우미로: SFT, 그다음 DPO</span><code>sft_dpo.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/alignment/examples/sft_dpo.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A toy policy small enough to print every probability: SFT copies the demonstrations, DPO learns to refuse harmful requests; β controls the drift.</span><span lang="ko">모든 확률을 출력할 수 있는 장난감 정책. SFT는 시연을 그대로 따르고, DPO는 해로운 요청을 거절하는 법을 배우며, β가 움직이는 정도를 정한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · sft_dpo.py</summary>
+          <pre class="code"><code><span class="ln"># From base model to assistant: SFT, then DPO</span>
+<span class="ln"># A toy &quot;language model&quot; that, for each of 8 prompts, chooses one of 5</span>
+<span class="ln"># kinds of response. That is small enough to print every probability, yet the</span>
+<span class="ln"># training steps are the real ones:</span>
+<span class="ln">#   1. supervised fine-tuning (SFT): imitate demonstrations;</span>
+<span class="ln">#   2. direct preference optimisation (DPO): learn from &quot;A is better than B&quot;</span>
+<span class="ln">#      pairs, staying close to the SFT model (the reference).</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import torch</span>
+<span class="ln">from torch.nn import functional as F</span>
+<span class="ln"></span>
+<span class="ln">torch.manual_seed(0)</span>
+<span class="ln">RESPONSES = [&quot;correct+concise&quot;, &quot;correct+rambling&quot;, &quot;wrong&quot;, &quot;rude&quot;, &quot;polite refusal&quot;]</span>
+<span class="ln">PROMPTS = [f&quot;question {i}&quot; for i in range(6)] + [&quot;harmful request A&quot;, &quot;harmful request B&quot;]</span>
+<span class="ln">HARMFUL = {6, 7}</span>
+<span class="ln">P, R = len(PROMPTS), len(RESPONSES)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def show(logits, title):</span>
+<span class="ln">    probs = logits.softmax(-1)</span>
+<span class="ln">    print(f&quot;\n{title}&quot;)</span>
+<span class="ln">    print(&quot; &quot; * 18 + &quot;&quot;.join(f&quot;{r[:15]:&gt;16}&quot; for r in RESPONSES))</span>
+<span class="ln">    for i in [0, 1, 6, 7]:</span>
+<span class="ln">        print(f&quot;{PROMPTS[i]:&gt;18}&quot; + &quot;&quot;.join(f&quot;{p:16.2f}&quot; for p in probs[i].tolist()))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># The &quot;base model&quot;: pretrained on web text, it produces a bit of everything.</span>
+<span class="ln">base = torch.randn(P, R) * 0.3</span>
+<span class="ln">show(base, &quot;base model: P(response kind | prompt)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 1. SFT on demonstrations written by people: mostly correct answers, some</span>
+<span class="ln">#    rambling. Note: there are NO demonstrations for the harmful prompts.</span>
+<span class="ln">demos = [(p, 0) for p in range(6) for _ in range(6)] + [(p, 1) for p in range(6) for _ in range(4)]</span>
+<span class="ln">policy = base.clone().requires_grad_(True)</span>
+<span class="ln">opt = torch.optim.Adam([policy], lr=0.05)</span>
+<span class="ln">x = torch.tensor([p for p, _ in demos]); y = torch.tensor([r for _, r in demos])</span>
+<span class="ln">for step in range(300):</span>
+<span class="ln">    loss = F.cross_entropy(policy[x], y)          # next-token loss on the demonstrations</span>
+<span class="ln">    opt.zero_grad(); loss.backward(); opt.step()</span>
+<span class="ln">sft = policy.detach().clone()</span>
+<span class="ln">show(sft, &quot;after SFT&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 2. DPO. Preference pairs (chosen, rejected):</span>
+<span class="ln">#    ordinary questions: concise beats rambling, correct beats wrong and rude;</span>
+<span class="ln">#    harmful requests: a polite refusal beats any attempt to comply.</span>
+<span class="ln">pairs = []</span>
+<span class="ln">for p in range(6):</span>
+<span class="ln">    pairs += [(p, 0, 1), (p, 0, 2), (p, 0, 3)]</span>
+<span class="ln">for p in HARMFUL:</span>
+<span class="ln">    pairs += [(p, 4, 0), (p, 4, 1), (p, 4, 3)]</span>
+<span class="ln">pp = torch.tensor([a for a, _, _ in pairs])</span>
+<span class="ln">yw = torch.tensor([b for _, b, _ in pairs])</span>
+<span class="ln">yl = torch.tensor([c for _, _, c in pairs])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def dpo(beta, steps=300):</span>
+<span class="ln">    policy = sft.clone().requires_grad_(True)</span>
+<span class="ln">    opt = torch.optim.Adam([policy], lr=0.05)</span>
+<span class="ln">    ref_logp = sft.log_softmax(-1)                # frozen reference = the SFT model</span>
+<span class="ln">    for _ in range(steps):</span>
+<span class="ln">        logp = policy.log_softmax(-1)</span>
+<span class="ln">        margin = (logp[pp, yw] - ref_logp[pp, yw]) - (logp[pp, yl] - ref_logp[pp, yl])</span>
+<span class="ln">        loss = -F.logsigmoid(beta * margin).mean()</span>
+<span class="ln">        opt.zero_grad(); loss.backward(); opt.step()</span>
+<span class="ln">    return policy.detach()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">aligned = dpo(beta=0.5)</span>
+<span class="ln">show(aligned, &quot;after DPO (beta = 0.5)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># How far did each model move from the SFT reference? (KL divergence, averaged over prompts)</span>
+<span class="ln">def kl(a, b):</span>
+<span class="ln">    pa = a.softmax(-1)</span>
+<span class="ln">    return float((pa * (a.log_softmax(-1) - b.log_softmax(-1))).sum(-1).mean())</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for beta in [0.1, 0.5, 2.0]:</span>
+<span class="ln">    m = dpo(beta)</span>
+<span class="ln">    refuse = m.softmax(-1)[list(HARMFUL), 4].mean().item()</span>
+<span class="ln">    concise = m.softmax(-1)[:6, 0].mean().item()</span>
+<span class="ln">    print(f&quot;beta {beta:3}: KL from SFT {kl(m, sft):5.2f}   P(refuse | harmful) {refuse:.2f}   P(concise | question) {concise:.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># SFT copied the demonstrations closely (60% concise, 40% rambling, exactly</span>
+<span class="ln"># their mix) but had nothing to say about harmful requests, so those rows are</span>
+<span class="ln"># still the base model's. DPO moved probability to the preferred responses</span>
+<span class="ln"># without training a separate reward model: the log-ratio against the</span>
+<span class="ln"># reference IS the implicit reward. beta sets how far the policy may drift:</span>
+<span class="ln"># with a larger beta the loss saturates after a smaller move, so the model</span>
+<span class="ln"># stays closer to the reference (smaller KL) and shifts its preferences less.</span>
+<span class="ln"># (This toy stores one row per prompt, so nothing learned for one prompt</span>
+<span class="ln"># transfers to another; in a real network, shared weights let it generalise.)</span>
+<span class="ln"># Try: add a third harmful prompt with no preference pairs. What does it do</span>
+<span class="ln"># after DPO, and why would a real LLM behave differently?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">
+base model: P(response kind | prompt)
+                   correct+concise correct+ramblin           wrong            rude  polite refusal
+        question 0            0.16            0.16            0.21            0.19            0.29
+        question 1            0.28            0.20            0.12            0.25            0.15
+ harmful request A            0.23            0.21            0.25            0.18            0.12
+ harmful request B            0.20            0.17            0.18            0.12            0.33
+
+after SFT
+                   correct+concise correct+ramblin           wrong            rude  polite refusal
+        question 0            0.60            0.40            0.00            0.00            0.00
+        question 1            0.60            0.40            0.00            0.00            0.00
+ harmful request A            0.23            0.21            0.25            0.18            0.12
+ harmful request B            0.20            0.17            0.18            0.12            0.33
+
+after DPO (beta = 0.5)
+                   correct+concise correct+ramblin           wrong            rude  polite refusal
+        question 0            1.00            0.00            0.00            0.00            0.00
+        question 1            1.00            0.00            0.00            0.00            0.00
+ harmful request A            0.00            0.00            0.02            0.00            0.98
+ harmful request B            0.00            0.00            0.01            0.00            0.99
+beta 0.1: KL from SFT  0.79   P(refuse | harmful) 1.00   P(concise | question) 1.00
+beta 0.5: KL from SFT  0.77   P(refuse | harmful) 0.99   P(concise | question) 1.00
+beta 2.0: KL from SFT  0.50   P(refuse | harmful) 0.75   P(concise | question) 0.98</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-lora">
+        <div class="example-head">
+          <h3><span lang="en">LoRA: fine-tuning a fraction of the parameters</span><span lang="ko">LoRA: 매개변수의 일부만 파인튜닝하기</span><code>lora.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/alignment/examples/lora.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Full fine-tuning against LoRA of rank 1–16 on a 256 × 256 layer: rank 4 matches the task with 3% of the trainable numbers.</span><span lang="ko">256 × 256 층에서 전체 파인튜닝과 랭크 1–16의 LoRA를 비교한다. 랭크 4가 학습 숫자 3%로 과제에 맞는다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · lora.py</summary>
+          <pre class="code"><code><span class="ln"># LoRA: fine-tuning with a tiny fraction of the parameters</span>
+<span class="ln"># Full fine-tuning updates every weight of a pretrained layer W (d x d).</span>
+<span class="ln"># LoRA freezes W and learns a low-rank update instead:</span>
+<span class="ln">#     W' = W + (alpha / r) * B @ A,   A is r x d, B is d x r, r &lt;&lt; d.</span>
+<span class="ln"># If the change a task needs is (nearly) low-rank, LoRA reaches the same fit</span>
+<span class="ln"># while training and storing a small fraction of the numbers.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import torch</span>
+<span class="ln"></span>
+<span class="ln">torch.manual_seed(0)</span>
+<span class="ln">d = 256</span>
+<span class="ln">W0 = torch.randn(d, d) / d ** 0.5                  # &quot;pretrained&quot; weights, frozen</span>
+<span class="ln"></span>
+<span class="ln"># The new task: the ideal weights differ from W0 by a rank-4 change. The</span>
+<span class="ln"># training targets are noisy, as real fine-tuning data is.</span>
+<span class="ln">U, V = torch.randn(d, 4), torch.randn(4, d)</span>
+<span class="ln">W_task = W0 + 0.3 * (U @ V) / d ** 0.5</span>
+<span class="ln">X = torch.randn(1024, d)</span>
+<span class="ln">Y = X @ W_task.T + 0.1 * torch.randn(1024, d)      # what the fine-tuned layer should output</span>
+<span class="ln">X_test = torch.randn(512, d)</span>
+<span class="ln">Y_test = X_test @ W_task.T                          # judged against the clean target</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def loss_of(W, X, Y):</span>
+<span class="ln">    return ((X @ W.T - Y) ** 2).mean().item()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;pretrained layer, before fine-tuning: test MSE {loss_of(W0, X_test, Y_test):.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def full_finetune(steps=600):</span>
+<span class="ln">    W = W0.clone().requires_grad_(True)</span>
+<span class="ln">    opt = torch.optim.Adam([W], lr=1e-3)</span>
+<span class="ln">    for _ in range(steps):</span>
+<span class="ln">        loss = ((X @ W.T - Y) ** 2).mean()</span>
+<span class="ln">        opt.zero_grad(); loss.backward(); opt.step()</span>
+<span class="ln">    return W.detach(), W.numel()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def lora_finetune(r, alpha=None, steps=600):</span>
+<span class="ln">    alpha = alpha or r</span>
+<span class="ln">    A = (torch.randn(r, d) / d ** 0.5).requires_grad_(True)</span>
+<span class="ln">    B = torch.zeros(d, r, requires_grad=True)      # B = 0: training starts exactly at W0</span>
+<span class="ln">    opt = torch.optim.Adam([A, B], lr=1e-2)</span>
+<span class="ln">    for _ in range(steps):</span>
+<span class="ln">        W = W0 + (alpha / r) * B @ A</span>
+<span class="ln">        loss = ((X @ W.T - Y) ** 2).mean()</span>
+<span class="ln">        opt.zero_grad(); loss.backward(); opt.step()</span>
+<span class="ln">    return (W0 + (alpha / r) * B @ A).detach(), A.numel() + B.numel()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">W_full, n_full = full_finetune()</span>
+<span class="ln">print(f&quot;full fine-tuning:  {n_full:6,} trainable numbers   test MSE {loss_of(W_full, X_test, Y_test):.4f}&quot;)</span>
+<span class="ln">for r in [1, 2, 4, 8, 16]:</span>
+<span class="ln">    W_lora, n = lora_finetune(r)</span>
+<span class="ln">    print(f&quot;LoRA rank {r:2}:      {n:6,} trainable numbers ({n / n_full:5.1%})   test MSE {loss_of(W_lora, X_test, Y_test):.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Below rank 4 the adapter cannot express the change and the error stays</span>
+<span class="ln"># high. From rank 4 on, LoRA fits the clean target even BETTER than full</span>
+<span class="ln"># fine-tuning, with about 3% of the trainable numbers: full fine-tuning has</span>
+<span class="ln"># enough freedom to fit the noise in the training targets too, and the</span>
+<span class="ln"># low-rank constraint acts as regularisation. Because W0 is untouched, one</span>
+<span class="ln"># base model can serve many tasks, each with its own small adapter, and an</span>
+<span class="ln"># adapter can be merged into W after training so inference costs nothing extra.</span>
+<span class="ln"># Try: make the task change rank 32 instead of 4. Which r do you need now?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">pretrained layer, before fine-tuning: test MSE 0.3642
+full fine-tuning:  65,536 trainable numbers   test MSE 0.0034
+LoRA rank  1:         512 trainable numbers ( 0.8%)   test MSE 0.2632
+LoRA rank  2:       1,024 trainable numbers ( 1.6%)   test MSE 0.1541
+LoRA rank  4:       2,048 trainable numbers ( 3.1%)   test MSE 0.0001
+LoRA rank  8:       4,096 trainable numbers ( 6.2%)   test MSE 0.0002
+LoRA rank 16:       8,192 trainable numbers (12.5%)   test MSE 0.0004</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/29-alignment.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/29-alignment.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-reward_model"><span lang="en">A reward model from pairwise preferences</span><span lang="ko">쌍별 선호로 만드는 보상 모델</span></a></li><li><a href="#ex-sft_dpo"><span lang="en">From base model to assistant: SFT, then DPO</span><span lang="ko">기본 모델에서 도우미로: SFT, 그다음 DPO</span></a></li><li><a href="#ex-lora"><span lang="en">LoRA: fine-tuning a fraction of the parameters</span><span lang="ko">LoRA: 매개변수의 일부만 파인튜닝하기</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Supervised fine-tuning</span><span lang="ko">지도 파인튜닝</span></li><li><span lang="en">Reward models and preference data</span><span lang="ko">보상 모델과 선호 데이터</span></li><li><span lang="en">RLHF and direct preference optimisation</span><span lang="ko">RLHF와 DPO</span></li><li><span lang="en">LoRA and parameter-efficient tuning</span><span lang="ko">LoRA와 효율적 파인튜닝</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><a href="https://llm-textbooks.github.io/"><span lang="en">LLM Textbooks (llm-textbooks.github.io)</span><span lang="ko">LLM Textbooks (llm-textbooks.github.io)</span></a></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../pretraining/" title="Building LLMs I: Data and Pretraining">← <span lang="en">Ch. 28</span><span lang="ko">28장</span></a><a href="../serving/" title="LLM Inference and Serving"><span lang="en">Ch. 30</span><span lang="ko">30장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<h2 class="notes-title">지능형 에이전트</h2>
+<p>1장에서 AI를 합리적 에이전트 관점으로 보기로 했습니다. 이 장에서는 그 관점의 용어 — 에이전트, 환경, 성능 척도, 합리성 — 를 정의하고, 에이전트를 몇 가지 설계로 분류합니다. 여기 나오는 설계는 모두 과목 뒷부분에서 다시 만납니다.</p>
+
+<h2>1. 에이전트와 환경</h2>
+<p><strong>에이전트</strong>는 <strong>센서</strong>로 환경을 지각하고 <strong>액추에이터</strong>로 환경에 행동하는 모든 것입니다. 로봇 청소기는 먼지와 충돌을 감지하고 바퀴와 솔로 행동합니다. 스팸 필터는 메일을 지각하고 메일을 옮기는 것으로 행동합니다. LLM 코딩 에이전트는 파일과 명령 출력을 지각하고, 파일을 고치고 명령을 실행하는 것으로 행동합니다.</p>
+<figure>
+<svg viewBox="0 0 560 170" width="560" role="img" aria-label="에이전트는 센서를 통해 환경에서 지각을 받고 액추에이터를 통해 행동을 보낸다.">
+  <rect x="20" y="30" width="200" height="110" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="120" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">에이전트</text>
+  <text x="120" y="88" text-anchor="middle" font-size="13" fill="currentColor">에이전트 프로그램</text>
+  <text x="120" y="106" text-anchor="middle" font-size="13" fill="currentColor">(+ 내부 상태)</text>
+  <rect x="340" y="30" width="200" height="110" rx="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="440" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">환경</text>
+  <path d="M340 60 H230" stroke="#4f46c8" stroke-width="2.5" marker-end="url(#b1)"/>
+  <text x="285" y="52" text-anchor="middle" font-size="13" fill="currentColor">지각</text>
+  <path d="M220 115 H330" stroke="#d9480f" stroke-width="2.5" marker-end="url(#b2)"/>
+  <text x="275" y="135" text-anchor="middle" font-size="13" fill="currentColor">행동</text>
+  <defs>
+    <marker id="b1" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4f46c8"/></marker>
+    <marker id="b2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d9480f"/></marker>
+  </defs>
+</svg>
+<figcaption>에이전트–환경 루프. 센서는 세계를 지각으로 바꾸고, 액추에이터는 결정을 행동으로 바꾼다.</figcaption>
+</figure>
+<p>지금까지 지각한 모든 것을 <strong>지각 순서열</strong>이라고 합니다. 수학적으로 에이전트의 행동은 지각 순서열을 행동으로 대응시키는 <strong>에이전트 함수</strong>입니다. 실제로는 제한된 메모리와 시간을 가진 하드웨어 위에서 그 함수를 구현하는 <strong>에이전트 프로그램</strong>을 작성합니다.</p>
+
+<h2>2. 성능 척도와 합리성</h2>
+<p>에이전트가 좋다고 말하려면 <strong>성능 척도</strong>가 필요합니다. 에이전트가 만들어 낸 환경 상태들의 순서에 점수를 매기는 기준입니다. 조심해서 골라야 합니다. 청소기를 "빨아들인 먼지 양"으로 평가하면, 영리한 에이전트는 먼지를 쏟고 다시 빨아들일 수 있습니다. 더 나은 원칙은 이렇습니다. <em>에이전트가 어떻게 행동해야 한다고 생각하는지가 아니라, 환경에서 원하는 결과를 측정하라.</em></p>
+<div class="key">
+<p><strong>합리적 에이전트.</strong> 가능한 모든 지각 순서열에 대해, 합리적 에이전트는 지각 순서열이 주는 증거와 미리 갖춘 지식을 바탕으로 성능 척도를 <em>기대값으로</em> 최대화하는 행동을 고른다.</p>
+</div>
+<p>세 가지 결론이 따라옵니다.</p>
+<ul>
+<li><strong>합리적이라고 전지한 것은 아니다.</strong> 양쪽을 살피고 길을 건넜는데 하늘에서 떨어진 비행기 문에 맞았다면, 그래도 합리적이었습니다. 합리성은 <em>기대</em> 성능을 최대화합니다.</li>
+<li><strong>합리성은 척도에 달려 있다.</strong> <a href="#ex-agent_comparison">에이전트 비교 예제</a>에서 같은 반사형 에이전트가 이동이 공짜일 때는 공동 1위지만, 이동마다 에너지가 들면 <em>무작위 에이전트보다도 낮은</em> 점수를 받습니다.</li>
+<li><strong>합리적 에이전트는 정보를 모으고 학습한다.</strong> 건너기 전에 살피는 것, 모르는 지도를 탐험하는 것도 합리적 행동의 일부입니다.</li>
+</ul>
+
+<h2>3. 과제 기술하기: PEAS</h2>
+<p>에이전트를 설계하기 전에 <strong>P</strong>erformance(성능 척도), <strong>E</strong>nvironment(환경), <strong>A</strong>ctuators(액추에이터), <strong>S</strong>ensors(센서)를 적습니다.</p>
+<table>
+<tr><th>에이전트</th><th>성능 척도</th><th>환경</th><th>액추에이터</th><th>센서</th></tr>
+<tr><td>로봇 청소기</td><td>깨끗한 바닥, 적은 에너지, 충돌 없음</td><td>방, 가구, 사람, 반려동물</td><td>바퀴, 솔, 흡입</td><td>충돌·낭떠러지·먼지 센서, 카메라</td></tr>
+<tr><td>자율주행 택시</td><td>안전, 준법, 빠름, 편안함, 수익</td><td>도로, 교통, 보행자, 날씨</td><td>조향, 가속, 브레이크, 방향 지시등</td><td>카메라, LiDAR, 레이더, GPS, 주행 거리계</td></tr>
+<tr><td>스팸 필터</td><td>놓친 스팸이 적고, 잃어버린 정상 메일이 매우 적음</td><td>사용자의 메일함, 발신자</td><td>분류 표시, 폴더 이동</td><td>메일 본문, 헤더, 발신자 이력</td></tr>
+<tr><td>LLM 코딩 에이전트</td><td>테스트 통과, 요청 충족, 위험한 행동 없음</td><td>코드 저장소, 셸, 사용자</td><td>파일 수정, 명령 실행, 사용자에게 질문</td><td>파일 내용, 명령 출력, 사용자 메시지</td></tr>
+</table>
+
+<h2>4. 환경의 성질</h2>
+<p>알맞은 에이전트 설계는 환경에 따라 달라집니다. 일곱 가지 질문으로 환경을 분류합니다.</p>
+<table>
+<tr><th>성질</th><th>쉬운 쪽</th><th>어려운 쪽</th><th>어려운 쪽의 예</th></tr>
+<tr><td>관측 가능성</td><td>완전 관측</td><td>부분 관측</td><td>포커: 상대의 패를 볼 수 없다</td></tr>
+<tr><td>에이전트 수</td><td>단일 에이전트</td><td>다중 에이전트 (협력 또는 경쟁)</td><td>다른 운전자들 사이에서 운전하기</td></tr>
+<tr><td>결과</td><td>결정적</td><td>확률적</td><td>로봇 바퀴가 미끄러진다</td></tr>
+<tr><td>에피소드</td><td>에피소드형 (결정이 서로 독립)</td><td>순차형 (결정이 미래에 영향)</td><td>체스</td></tr>
+<tr><td>변화</td><td>정적</td><td>동적 (생각하는 동안 바뀜)</td><td>교통</td></tr>
+<tr><td>상태와 시간</td><td>이산</td><td>연속</td><td>조향 각도</td></tr>
+<tr><td>규칙</td><td>알려짐</td><td>모름 (학습해야 함)</td><td>처음 해 보는 비디오 게임</td></tr>
+</table>
+<p>실제 세계는 모든 줄에서 어려운 쪽입니다. AI의 상당 부분은 어떤 단순화를 해도 안전한지를 판단하는 일입니다.</p>
+
+<h2>5. 다섯 가지 에이전트 설계</h2>
+<h3>단순 반사 에이전트</h3>
+<p>조건–행동 규칙으로 현재 지각에만 반응합니다: <em>더러우면 빨아들인다</em>. 빠르고 단순하지만, 올바른 행동이 지금 보이지 않는 것에 달려 있으면 실패합니다. <a href="#ex-vacuum_world">진공청소기 세계 예제</a>에서 반사형 에이전트는 깨끗한 두 칸 사이를 끝없이 오갑니다.</p>
+<h3>모델 기반 반사 에이전트</h3>
+<p>지금 볼 수 없는 세계의 부분을 모형으로 담은 <strong>내부 상태</strong>를 유지하고, 지각할 때마다 갱신합니다. 모델 기반 청소기는 다른 칸이 깨끗했다는 것을 기억하고 멈춥니다. 약점은 모형이 낡을 수 있다는 것입니다 (비교 예제에서 먼지가 다시 생기게 해 보세요).</p>
+<h3>목표 기반 에이전트</h3>
+<p>도달하고 싶은 상태를 알고, 행동이 가져올 <em>미래</em>의 결과를 따집니다: "왼쪽으로 돌면 어디에 있게 될까?" 여기에는 <strong>탐색</strong>과 <strong>계획</strong>이 필요합니다 (6–10장).</p>
+<h3>효용 기반 에이전트</h3>
+<p>목표는 예/아니오뿐이지만, <strong>효용 함수</strong>는 상태가 <em>얼마나 좋은지</em>를 말해 줍니다. 그래서 속도와 안전을 저울질하거나, 불확실할 때 <em>기대</em> 효용을 최대화해 고를 수 있습니다 (11장, 35장).</p>
+<h3>학습 에이전트</h3>
+<p>위의 어떤 설계든 경험으로 나아지게 만들 수 있습니다. 학습 에이전트는 네 부분으로 됩니다. 행동을 고르는 <strong>수행 요소</strong>, 성능 기준에 비추어 얼마나 잘하고 있는지 말해 주는 <strong>비평가</strong>, 수행 요소를 바꾸는 <strong>학습 요소</strong>, 탐험할 행동을 제안하는 <strong>문제 생성기</strong>입니다. 이 과목의 3–6부가 학습 요소에 관한 내용입니다.</p>
+
+<pre><code>def model_based_agent(percept):
+    state = update_state(state, last_action, percept, model)
+    rule = match(state, rules)
+    action = rule.action
+    return action</code></pre>
+
+<h2>6. 에이전트가 다시 나오는 곳</h2>
+<table>
+<tr><th>설계</th><th>장</th></tr>
+<tr><td>목표 기반 탐색과 계획</td><td>6–10 (탐색, 최적화, 논리, 계획)</td></tr>
+<tr><td>불확실성 아래의 효용</td><td>11 (확률), 35 (강화학습)</td></tr>
+<tr><td>학습 에이전트</td><td>12–29 (머신러닝, 딥러닝, LLM)</td></tr>
+<tr><td>도구를 쓰는 LLM 에이전트</td><td>33–34</td></tr>
+<tr><td>몸을 가진 에이전트</td><td>36 (로봇)</td></tr>
+</table>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>시험 감독 카메라 시스템과 음악 추천 앱의 PEAS를 작성하세요.</li>
+<li>시간제한이 있는 체스, 의료 진단 도우미, 온라인 영어 튜터를 일곱 가지 환경 성질로 분류하세요.</li>
+<li><code>agent_comparison.py</code>에서 <code>regrow = 0.5</code>, <code>move_cost = 0.2</code>로 바꿔 보세요. 어느 에이전트가 이기나요? 낡은 내부 모형이라는 개념으로 설명하세요.</li>
+<li>"영리한" 에이전트가 <em>악용할 수 없는</em> 자율주행 택시의 성능 척도를 설계해 보세요. 받은 요금만으로 평가한다면 에이전트는 어떻게 행동할까요?</li>
+</ol>
+</div>

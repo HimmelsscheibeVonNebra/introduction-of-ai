@@ -1,0 +1,31 @@
+forward chaining from ['black_stripes', 'has_claws', 'has_hair', 'has_pointed_teeth', 'tawny']
+  fire: has_hair  ->  mammal
+  fire: has_claws & has_pointed_teeth & mammal  ->  carnivore
+  fire: black_stripes & carnivore & tawny  ->  tiger
+new conclusions: ['carnivore', 'mammal', 'tiger']
+
+backward chaining: is it a cheetah?
+  cheetah: try rule carnivore & dark_spots & tawny
+    carnivore: try rule eats_meat & mammal
+      eats_meat: cannot prove
+    carnivore: try rule has_claws & has_pointed_teeth & mammal
+      has_claws: known fact
+      has_pointed_teeth: known fact
+      mammal: try rule has_hair
+        has_hair: known fact
+    dark_spots: cannot prove
+  cheetah: cannot prove
+answer: False
+
+backward chaining: is it a tiger?
+  tiger: try rule black_stripes & carnivore & tawny
+    black_stripes: known fact
+    carnivore: try rule eats_meat & mammal
+      eats_meat: cannot prove
+    carnivore: try rule has_claws & has_pointed_teeth & mammal
+      has_claws: known fact
+      has_pointed_teeth: known fact
+      mammal: try rule has_hair
+        has_hair: known fact
+    tawny: known fact
+answer: True

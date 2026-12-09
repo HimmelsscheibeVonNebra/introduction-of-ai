@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="30. LLM Inference and Serving · Introduction to AI" data-title-ko="30. LLM 추론과 서빙 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>30. LLM Inference and Serving · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/" aria-current="page"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../generative/" title="Generative Models / 생성 모델"><span lang="en">Generative</span><span lang="ko">생성 모델</span></a>
+        <a href="../multimodal/" title="Multimodal AI / 멀티모달 AI"><span lang="en">Multimodal</span><span lang="ko">멀티모달</span></a>
+        <a href="../pretraining/" title="Building LLMs I: Data and Pretraining / LLM 만들기 I: 데이터와 사전학습"><span lang="en">LLM pretrain</span><span lang="ko">LLM 사전학습</span></a>
+        <a href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment / LLM 만들기 II: 파인튜닝과 정렬"><span lang="en">LLM tuning</span><span lang="ko">LLM 정렬</span></a>
+        <a href="../serving/" aria-current="page" title="LLM Inference and Serving / LLM 추론과 서빙"><span lang="en">Serving</span><span lang="ko">서빙</span></a>
+        <a href="../prompting/" title="Prompts and Context Design / 프롬프트와 문맥 설계"><span lang="en">Prompting</span><span lang="ko">프롬프트</span></a>
+        <a href="../rag/" title="Retrieval-Augmented Generation / RAG와 검색"><span lang="en">RAG</span><span lang="ko">RAG</span></a>
+        <a href="../llm-agents/" title="LLM Agents / LLM 에이전트"><span lang="en">LLM agents</span><span lang="ko">LLM 에이전트</span></a>
+        <a href="../multi-agent/" title="Multi-Agent Systems and Agent Operations / 멀티 에이전트와 에이전트 운영"><span lang="en">Multi-agent</span><span lang="ko">멀티 에이전트</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 5 · Generative AI and LLMs — Chapter 30</span><span lang="ko">5부 · 생성형 AI와 LLM — 30장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment">← <span lang="en">Ch. 29</span><span lang="ko">29장</span></a><a href="../prompting/" title="Prompts and Context Design"><span lang="en">Ch. 31</span><span lang="ko">31장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></h1>
+    <p><span lang="en">What happens between a request and the first token: sampling, KV cache, quantisation and latency.</span><span lang="ko">요청에서 첫 토큰까지: 샘플링, KV cache, 양자화, 지연시간.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Compare greedy decoding, temperature, top-k and top-p sampling and choose one for a task.</span><span lang="ko">탐욕 디코딩, 온도, top-k, top-p 표본추출을 비교하고, 과제에 맞게 고른다.</span></li>
+        <li><span lang="en">Explain prefill and decode, and how they set time to first token and inter-token latency.</span><span lang="ko">Prefill과 decode를 설명하고, 이들이 첫 토큰까지의 시간과 토큰 사이 지연시간을 정하는 방식을 설명한다.</span></li>
+        <li><span lang="en">Describe what the KV cache saves, compute its memory cost and name ways to reduce it.</span><span lang="ko">KV 캐시가 절약하는 것을 설명하고, 메모리 비용을 계산하며, 줄이는 방법을 말한다.</span></li>
+        <li><span lang="en">Quantise weights to 8 or 4 bits, explain per-channel scales, and reason about latency, throughput, batching and goodput.</span><span lang="ko">가중치를 8비트나 4비트로 양자화하고 채널 단위 스케일을 설명하며, 지연시간, 처리량, 배칭, 굿풋을 따진다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">LLM Inference and Serving</h2>
+<p>A trained model is a file of numbers. Turning it into a service that answers thousands of people quickly and cheaply is an engineering discipline of its own. This chapter follows one request from prompt to answer: how the next token is chosen, why the first token and the later tokens cost different amounts, what the KV cache saves and what it costs, how quantisation shrinks the model, and how servers balance speed for one user against throughput for all of them.</p>
+
+<h2>1. Decoding: choosing the next token</h2>
+<p>At every step the model outputs a probability for every token in its vocabulary. A <strong>decoding rule</strong> turns that distribution into one token:</p>
+<table>
+<tr><th>Rule</th><th>How</th><th>Effect</th></tr>
+<tr><td>Greedy</td><td>always take the most likely token</td><td>deterministic; prone to loops</td></tr>
+<tr><td>Temperature T</td><td>sample from softmax(logits / T)</td><td>T &lt; 1 sharpens, T &gt; 1 flattens the distribution</td></tr>
+<tr><td>Top-k</td><td>sample only among the k most likely tokens</td><td>cuts off the long tail of unlikely tokens</td></tr>
+<tr><td>Top-p (nucleus)</td><td>sample among the smallest set of tokens whose probabilities sum to p</td><td>the cut-off adapts: few tokens when the model is sure, many when it is not</td></tr>
+</table>
+<p>In <a href="#ex-sampling">sampling.py</a>, a small bigram model gives "robot" a probability of 0.24 after "the". At temperature 0.5 the top word rises to 0.43 and the entropy drops from 2.19 to 1.71 nats; at temperature 2 it falls to 0.14 and the entropy rises to 2.88. Generating 20 texts with each rule:</p>
+<table>
+<tr><th>Rule</th><th>Distinct bigrams</th><th>Different texts out of 20</th></tr>
+<tr><td>greedy</td><td>0.20</td><td>1</td></tr>
+<tr><td>sample, T = 0.7</td><td>0.80</td><td>20</td></tr>
+<tr><td>sample, T = 1.5</td><td>0.95</td><td>20</td></tr>
+<tr><td>top-k, k = 3</td><td>0.69</td><td>20</td></tr>
+<tr><td>top-p, p = 0.9</td><td>0.80</td><td>20</td></tr>
+</table>
+<p>Greedy decoding repeats "the robot a student ." forever; high temperature is varied but drifts into nonsense; top-k and top-p keep variety while avoiding the tail. For repeatable results, use temperature 0 (greedy); for creative writing, sample. The same mechanism can also <em>constrain</em> output — masking every token that would break a JSON grammar, for instance (Chapter 31).</p>
+
+<h2>2. Prefill and decode</h2>
+<p>Serving one request has two phases:</p>
+<ul>
+<li><strong>Prefill</strong> processes the whole prompt in one forward pass. All prompt tokens go through the network in parallel, so the hardware works on large matrices and is used efficiently.</li>
+<li><strong>Decode</strong> then produces one token per forward pass, each depending on the one before. Every step must read all the model's weights from memory to do a small amount of arithmetic, so decoding is limited by <em>memory bandwidth</em>, not computing power.</li>
+</ul>
+<p>The two phases map onto the two latency numbers users feel: <strong>time to first token</strong> (TTFT), dominated by prefill and growing with the prompt, and <strong>inter-token latency</strong>, the speed at which the rest of the answer streams. In <a href="#ex-kv_cache">kv_cache.py</a> the prefill of a 256-token prompt costs a few hundredths of a millisecond per token, while each decode step takes well over a millisecond — tens of times more per token (your timings will differ).</p>
+
+<h2>3. The KV cache</h2>
+<p>Attention at a new position needs the keys and values of every earlier token (Chapter 24). Those never change once computed, so servers store them in a <strong>KV cache</strong> and each decode step processes only the new token. In the example the cached and uncached loops produce exactly the same tokens, and the cached one is about ten times faster for 128 new tokens; the gap grows with length, because without a cache every step redoes the whole sequence.</p>
+<p>The price is memory: 2 (keys and values) × layers × tokens × width × bytes per number, <em>per sequence</em>. For an illustrative 32-layer model of width 4096 in 16-bit precision:</p>
+<table>
+<tr><th>Context length</th><th>KV cache per sequence</th></tr>
+<tr><td>4,000 tokens</td><td>2.1 GB</td></tr>
+<tr><td>32,000 tokens</td><td>16.8 GB</td></tr>
+<tr><td>128,000 tokens</td><td>67.1 GB</td></tr>
+</table>
+<p>With long contexts the cache, not the weights, becomes the main memory cost. Remedies include grouped-query attention (several query heads share one key/value head), paging the cache in blocks so memory is not wasted (as in vLLM's PagedAttention), sharing the cache between requests with the same prefix, and quantising the cache itself.</p>
+
+<h2>4. Quantisation</h2>
+<p>Weights trained in 16 or 32 bits can be stored as 8- or 4-bit integers plus a scale factor. Since decoding is limited by reading weights, fewer bytes mean faster tokens as well as less memory. For a model with 7 billion parameters, weights take 28 GB in float32, 14 GB in bfloat16, 7 GB in int8 and 3.5 GB in int4.</p>
+<p><a href="#ex-quantization">quantization.py</a> shows the two things that matter:</p>
+<ul>
+<li><strong>Scale granularity.</strong> A few large outlier weights set the scale for everything when one scale is used for a whole matrix. Relative error at int8 falls from 0.129 per-tensor to 0.026 with one scale per output channel; at int4 from 0.858 to 0.352.</li>
+<li><strong>How much error the network tolerates.</strong> A small digit classifier keeps its 97.2% accuracy at int8, 97.0% at int4 and 96.9% at int3 (per-channel), and collapses to 72.4% at int2.</li>
+</ul>
+<p>Production methods use small groups of weights per scale and calibration data to decide which errors matter most; large language models are more sensitive than this small network, which is why 8 and 4 bits are the common choices.</p>
+
+<h2>5. Latency, throughput and batching</h2>
+<p>A server cares about two things that pull against each other: <strong>latency</strong> for each user (TTFT and inter-token latency) and <strong>throughput</strong> for everyone (tokens per second across all requests). Because decode is memory-bound, processing many sequences in one forward pass — <strong>batching</strong> — costs little more than processing one: the weights are read once for the whole batch. Modern servers use <em>continuous batching</em>, adding new requests to the running batch at every step instead of waiting for a batch to finish, and some run prefill and decode on separate machines because they stress the hardware so differently.</p>
+<div class="key"><p><strong>Measure goodput, not just throughput.</strong> Tokens per second only count if the requests also met their latency targets. A server that doubles throughput by making every user wait twice as long for the first token may serve fewer people well.</p></div>
+<p>The hardware side — GPU memory bandwidth, multi-GPU parallelism, edge devices — continues in Chapter 37.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>In <code>sampling.py</code>, try top-p with p = 0.5 and p = 0.99. Which gives the best balance between variety and sense? Justify with the distinct-bigram numbers and the texts.</li>
+<li>Double the prompt length in <code>kv_cache.py</code>. Which time grows — prefill, decode per token, or both? Explain why.</li>
+<li>Compute the KV cache for 16 simultaneous users with 8,000-token contexts in the illustrative model. How does grouped-query attention with 8 key/value heads instead of 32 change it?</li>
+<li>In <code>quantization.py</code>, use per-tensor scales for the classifier. At how many bits does accuracy collapse now?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">LLM 추론과 서빙</h2>
+<p>학습된 모델은 숫자로 가득한 파일입니다. 그것을 수천 명에게 빠르고 싸게 답하는 서비스로 만드는 일은 그 자체로 하나의 공학 분야입니다. 이 장에서는 요청 하나를 프롬프트에서 답까지 따라갑니다. 다음 토큰을 어떻게 고르는지, 첫 토큰과 그 뒤의 토큰은 왜 비용이 다른지, KV 캐시가 무엇을 절약하고 무엇을 치르는지, 양자화가 모델을 어떻게 줄이는지, 그리고 서버가 한 사용자의 속도와 모두를 위한 처리량 사이에서 어떻게 균형을 잡는지 봅니다.</p>
+
+<h2>1. 디코딩: 다음 토큰 고르기</h2>
+<p>모델은 매 단계 어휘의 모든 토큰에 확률을 출력합니다. <strong>디코딩 규칙</strong>이 그 분포를 토큰 하나로 바꿉니다.</p>
+<table>
+<tr><th>규칙</th><th>방법</th><th>효과</th></tr>
+<tr><td>탐욕(greedy)</td><td>항상 가장 그럴듯한 토큰을 고른다</td><td>결정적이다; 반복에 빠지기 쉽다</td></tr>
+<tr><td>온도 T</td><td>softmax(logits / T)에서 표본추출한다</td><td>T &lt; 1이면 분포가 뾰족해지고, T &gt; 1이면 평평해진다</td></tr>
+<tr><td>Top-k</td><td>가장 그럴듯한 k개 토큰 안에서만 표본추출한다</td><td>그럴듯하지 않은 토큰의 긴 꼬리를 잘라 낸다</td></tr>
+<tr><td>Top-p (nucleus)</td><td>확률 합이 p가 되는 가장 작은 토큰 집합 안에서 표본추출한다</td><td>잘라 내는 기준이 적응한다: 모델이 확신하면 토큰이 적고, 그렇지 않으면 많다</td></tr>
+</table>
+<p><a href="#ex-sampling">sampling.py</a>에서 작은 바이그램 모델은 "the" 다음에 "robot"에 확률 0.24를 줍니다. 온도 0.5에서는 가장 높은 단어의 확률이 0.43으로 오르고 엔트로피는 2.19에서 1.71 nats로 떨어집니다. 온도 2에서는 0.14로 떨어지고 엔트로피는 2.88로 오릅니다. 규칙마다 텍스트 20개를 생성한 결과는 다음과 같습니다.</p>
+<table>
+<tr><th>규칙</th><th>서로 다른 바이그램 비율</th><th>20개 중 서로 다른 텍스트</th></tr>
+<tr><td>탐욕</td><td>0.20</td><td>1</td></tr>
+<tr><td>표본추출, T = 0.7</td><td>0.80</td><td>20</td></tr>
+<tr><td>표본추출, T = 1.5</td><td>0.95</td><td>20</td></tr>
+<tr><td>top-k, k = 3</td><td>0.69</td><td>20</td></tr>
+<tr><td>top-p, p = 0.9</td><td>0.80</td><td>20</td></tr>
+</table>
+<p>탐욕 디코딩은 "the robot a student ."를 끝없이 반복합니다. 높은 온도는 다양하지만 말이 안 되는 쪽으로 흘러갑니다. top-k와 top-p는 꼬리를 피하면서 다양성을 유지합니다. 결과를 되풀이할 수 있어야 하면 온도 0(탐욕)을, 창의적인 글쓰기에는 표본추출을 씁니다. 같은 메커니즘으로 출력을 <em>제약</em>할 수도 있습니다. 예를 들어 JSON 문법을 깨뜨릴 토큰을 모두 가리는 것입니다 (31장).</p>
+
+<h2>2. Prefill과 decode</h2>
+<p>요청 하나를 서빙하는 일에는 두 단계가 있습니다.</p>
+<ul>
+<li><strong>Prefill</strong>은 프롬프트 전체를 순전파 한 번으로 처리합니다. 프롬프트의 모든 토큰이 병렬로 신경망을 지나므로, 하드웨어는 큰 행렬을 다루며 효율적으로 쓰입니다.</li>
+<li>그다음 <strong>decode</strong>는 순전파 한 번에 토큰 하나씩을 만듭니다. 각 토큰은 앞 토큰에 의존합니다. 매 단계 적은 양의 계산을 하려고 모델의 모든 가중치를 메모리에서 읽어야 하므로, decode는 계산 능력이 아니라 <em>메모리 대역폭</em>에 묶입니다.</li>
+</ul>
+<p>두 단계는 사용자가 느끼는 두 가지 지연시간에 대응합니다. Prefill이 지배하며 프롬프트와 함께 커지는 <strong>첫 토큰까지의 시간</strong>(TTFT), 그리고 나머지 답이 흘러나오는 속도인 <strong>토큰 사이 지연시간</strong>입니다. <a href="#ex-kv_cache">kv_cache.py</a>에서 256토큰 프롬프트의 prefill은 토큰당 수백분의 1밀리초가 드는 반면, decode 한 단계는 1밀리초를 훌쩍 넘습니다. 토큰당 수십 배 차이입니다 (시간은 컴퓨터마다 다릅니다).</p>
+
+<h2>3. KV 캐시</h2>
+<p>새 위치에서 어텐션을 하려면 앞선 모든 토큰의 키와 값이 필요합니다(24장). 이들은 한번 계산하면 바뀌지 않으므로, 서버는 <strong>KV 캐시</strong>에 저장하고 decode 단계마다 새 토큰 하나만 처리합니다. 예제에서 캐시를 쓰는 루프와 쓰지 않는 루프는 정확히 같은 토큰을 내고, 새 토큰 128개에서 캐시 쪽이 약 10배 빠릅니다. 캐시가 없으면 매 단계 시퀀스 전체를 다시 계산하므로, 차이는 길이와 함께 커집니다.</p>
+<p>대가는 메모리입니다. <em>시퀀스 하나마다</em> 2(키와 값) × 층 수 × 토큰 수 × 너비 × 숫자당 바이트가 필요합니다. 예시로 층 32개, 너비 4096인 모델을 16비트 정밀도로 쓰면:</p>
+<table>
+<tr><th>문맥 길이</th><th>시퀀스당 KV 캐시</th></tr>
+<tr><td>4,000 토큰</td><td>2.1 GB</td></tr>
+<tr><td>32,000 토큰</td><td>16.8 GB</td></tr>
+<tr><td>128,000 토큰</td><td>67.1 GB</td></tr>
+</table>
+<p>문맥이 길면 가중치가 아니라 캐시가 주된 메모리 비용이 됩니다. 처방으로는 그룹 질의 어텐션(여러 질의 헤드가 키/값 헤드 하나를 공유), 메모리가 낭비되지 않게 캐시를 블록 단위로 페이징하기(vLLM의 PagedAttention처럼), 같은 앞부분을 가진 요청끼리 캐시 공유하기, 캐시 자체를 양자화하기가 있습니다.</p>
+
+<h2>4. 양자화</h2>
+<p>16비트나 32비트로 학습한 가중치를 8비트나 4비트 정수와 스케일 값으로 저장할 수 있습니다. Decode는 가중치 읽기에 묶여 있으므로, 바이트가 줄면 메모리만이 아니라 토큰 속도도 빨라집니다. 매개변수 70억 개인 모델의 가중치는 float32로 28 GB, bfloat16으로 14 GB, int8로 7 GB, int4로 3.5 GB입니다.</p>
+<p><a href="#ex-quantization">quantization.py</a>는 중요한 두 가지를 보여 줍니다.</p>
+<ul>
+<li><strong>스케일의 단위.</strong> 행렬 전체에 스케일 하나를 쓰면, 큰 이상치 가중치 몇 개가 모든 것의 스케일을 정해 버립니다. int8의 상대 오차는 행렬 단위 스케일에서 0.129, 출력 채널마다 스케일을 하나씩 두면 0.026입니다. int4에서는 0.858에서 0.352로 줄어듭니다.</li>
+<li><strong>신경망이 견디는 오차.</strong> 작은 숫자 분류기는 int8에서 정확도 97.2%를 그대로 유지하고, int4에서 97.0%, int3에서 96.9%(채널 단위)이며, int2에서 72.4%로 무너집니다.</li>
+</ul>
+<p>실제 방법은 가중치 작은 묶음마다 스케일을 두고, 보정 데이터로 어떤 오차가 가장 중요한지 정합니다. 대규모 언어 모델은 이 작은 신경망보다 민감하므로, 8비트와 4비트가 흔한 선택입니다.</p>
+
+<h2>5. 지연시간, 처리량, 배칭</h2>
+<p>서버는 서로 당기는 두 가지를 신경 씁니다. 사용자 한 명 한 명의 <strong>지연시간</strong>(TTFT와 토큰 사이 지연시간)과 모두를 위한 <strong>처리량</strong>(모든 요청을 합친 초당 토큰 수)입니다. Decode는 메모리에 묶여 있으므로, 여러 시퀀스를 순전파 한 번에 처리하는 <strong>배칭</strong>은 시퀀스 하나를 처리하는 것보다 비용이 별로 늘지 않습니다. 배치 전체에 대해 가중치를 한 번만 읽으면 되기 때문입니다. 현대 서버는 배치가 끝나기를 기다리지 않고 매 단계 새 요청을 돌아가는 배치에 끼워 넣는 <em>연속 배칭</em>을 쓰며, prefill과 decode가 하드웨어에 주는 부담이 워낙 달라서 둘을 서로 다른 기계에서 돌리기도 합니다.</p>
+<div class="key"><p><strong>처리량만이 아니라 굿풋(goodput)을 재라.</strong> 초당 토큰 수는 그 요청들이 지연시간 목표도 지켰을 때만 의미가 있다. 모든 사용자가 첫 토큰을 두 배 오래 기다리게 해서 처리량을 두 배로 늘린 서버는, 제대로 서비스받는 사람을 오히려 줄일 수 있다.</p></div>
+<p>하드웨어 쪽 이야기 — GPU 메모리 대역폭, 여러 GPU를 쓰는 병렬화, 엣지 기기 — 는 37장에서 이어집니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>sampling.py</code>에서 top-p를 p = 0.5와 p = 0.99로 시도해 보세요. 다양성과 의미 사이의 균형은 어느 쪽이 가장 좋은가요? 서로 다른 바이그램 비율과 텍스트로 근거를 대세요.</li>
+<li><code>kv_cache.py</code>에서 프롬프트 길이를 두 배로 늘리세요. prefill, 토큰당 decode, 둘 다 중 어느 시간이 늘어나나요? 이유를 설명하세요.</li>
+<li>예시 모델에서 8,000토큰 문맥을 가진 사용자 16명이 동시에 쓸 때의 KV 캐시를 계산하세요. 키/값 헤드를 32개 대신 8개 쓰는 그룹 질의 어텐션은 이를 어떻게 바꾸나요?</li>
+<li><code>quantization.py</code>에서 분류기에 행렬 단위 스케일을 쓰세요. 이제 몇 비트에서 정확도가 무너지나요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-sampling">
+        <div class="example-head">
+          <h3><span lang="en">Greedy, temperature, top-k and top-p</span><span lang="ko">탐욕, 온도, top-k, top-p</span><code>sampling.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/serving/examples/sampling.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">One next-token distribution under three temperatures, then 20 texts per decoding rule: greedy loops, high temperature drifts, top-k/top-p balance.</span><span lang="ko">다음 토큰 분포 하나를 세 가지 온도로 보고, 디코딩 규칙마다 텍스트 20개를 만든다. 탐욕은 반복하고, 높은 온도는 흐트러지며, top-k/top-p는 균형을 잡는다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · sampling.py</summary>
+          <pre class="code"><code><span class="ln"># Picking the next token: greedy, temperature, top-k and top-p</span>
+<span class="ln"># A language model outputs a probability for every possible next token; the</span>
+<span class="ln"># DECODING rule decides which one is actually written. To see the effect on</span>
+<span class="ln"># whole texts, we use a small word-level bigram model trained on a few</span>
+<span class="ln"># sentences, then generate with each rule and measure repetition and variety.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">from collections import Counter, defaultdict</span>
+<span class="ln"></span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">text = &quot;&quot;&quot;</span>
+<span class="ln">the robot reads the map and plans a route . the robot follows the route to the lab .</span>
+<span class="ln">the lab is quiet and the robot waits for a student . a student asks the robot a question .</span>
+<span class="ln">the robot answers the question and the student smiles . the student writes a report .</span>
+<span class="ln">the report explains the route and the map . the map shows the lab and the library .</span>
+<span class="ln">a robot in the library reads a book about maps . the book explains how robots plan .</span>
+<span class="ln">&quot;&quot;&quot;.split()</span>
+<span class="ln">vocab = sorted(set(text))</span>
+<span class="ln">idx = {w: i for i, w in enumerate(vocab)}</span>
+<span class="ln">counts = defaultdict(Counter)</span>
+<span class="ln">for a, b in zip(text, text[1:]):</span>
+<span class="ln">    counts[a][b] += 1</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def next_logits(word):</span>
+<span class="ln">    &quot;&quot;&quot;log-probabilities of the next word (add-0.02 smoothing over the vocabulary).&quot;&quot;&quot;</span>
+<span class="ln">    c = np.array([counts[word][w] for w in vocab], dtype=float) + 0.02</span>
+<span class="ln">    return np.log(c / c.sum())</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def decode(logits, rule, rng, T=1.0, k=5, p=0.9):</span>
+<span class="ln">    if rule == &quot;greedy&quot;:</span>
+<span class="ln">        return int(np.argmax(logits))</span>
+<span class="ln">    z = logits / T</span>
+<span class="ln">    probs = np.exp(z - z.max()); probs /= probs.sum()</span>
+<span class="ln">    if rule == &quot;top-k&quot;:</span>
+<span class="ln">        keep = np.argsort(probs)[-k:]</span>
+<span class="ln">        mask = np.zeros_like(probs); mask[keep] = 1</span>
+<span class="ln">        probs = probs * mask</span>
+<span class="ln">    elif rule == &quot;top-p&quot;:</span>
+<span class="ln">        order = np.argsort(probs)[::-1]</span>
+<span class="ln">        cum = np.cumsum(probs[order])</span>
+<span class="ln">        cutoff = order[: np.searchsorted(cum, p) + 1]     # smallest set with mass &gt;= p</span>
+<span class="ln">        mask = np.zeros_like(probs); mask[cutoff] = 1</span>
+<span class="ln">        probs = probs * mask</span>
+<span class="ln">    probs /= probs.sum()</span>
+<span class="ln">    return int(rng.choice(len(probs), p=probs))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># One step, looked at closely: what may follow &quot;the&quot;?</span>
+<span class="ln">l = next_logits(&quot;the&quot;)</span>
+<span class="ln">pr = np.exp(l)</span>
+<span class="ln">top = np.argsort(pr)[::-1][:6]</span>
+<span class="ln">print(&quot;P(next | 'the'):&quot;, &quot;, &quot;.join(f&quot;{vocab[i]} {pr[i]:.2f}&quot; for i in top))</span>
+<span class="ln">for T in [0.5, 1.0, 2.0]:</span>
+<span class="ln">    z = np.exp(l / T); z /= z.sum()</span>
+<span class="ln">    print(f&quot;  temperature {T}: top word {z.max():.2f}, entropy {-(z * np.log(z)).sum():.2f} nats&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">def generate(rule, seed, n=25, **kw):</span>
+<span class="ln">    rng = np.random.default_rng(seed)</span>
+<span class="ln">    w, out = &quot;the&quot;, [&quot;the&quot;]</span>
+<span class="ln">    for _ in range(n):</span>
+<span class="ln">        w = vocab[decode(next_logits(w), rule, rng, **kw)]</span>
+<span class="ln">        out.append(w)</span>
+<span class="ln">    return out</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def distinct2(words):</span>
+<span class="ln">    bigrams = list(zip(words, words[1:]))</span>
+<span class="ln">    return len(set(bigrams)) / len(bigrams)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">settings = [(&quot;greedy&quot;, {}), (&quot;sample T=0.7&quot;, {&quot;T&quot;: 0.7}), (&quot;sample T=1.5&quot;, {&quot;T&quot;: 1.5}),</span>
+<span class="ln">            (&quot;top-k k=3&quot;, {&quot;k&quot;: 3}), (&quot;top-p p=0.9&quot;, {&quot;p&quot;: 0.9})]</span>
+<span class="ln">for name, kw in settings:</span>
+<span class="ln">    rule = name.split()[0] if name.split()[0] in (&quot;greedy&quot;, &quot;top-k&quot;, &quot;top-p&quot;) else &quot;sample&quot;</span>
+<span class="ln">    samples = [generate(rule, s, **kw) for s in range(20)]</span>
+<span class="ln">    d2 = np.mean([distinct2(s) for s in samples])</span>
+<span class="ln">    unique = len({&quot; &quot;.join(s) for s in samples})</span>
+<span class="ln">    print(f&quot;\n{name:13} distinct bigrams {d2:.2f}, {unique:2}/20 different texts&quot;)</span>
+<span class="ln">    print(&quot;   &quot;, &quot; &quot;.join(samples[0]))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Greedy decoding always picks the single most likely word, so it falls into</span>
+<span class="ln"># a loop and every run is identical. Low temperature is safe but repetitive;</span>
+<span class="ln"># high temperature is varied but drifts into nonsense, because the many</span>
+<span class="ln"># unlikely words together get real probability. Top-k and top-p (nucleus)</span>
+<span class="ln"># sampling cut off that long tail and keep the variety. Chat systems usually</span>
+<span class="ln"># expose temperature and top-p; set temperature to 0 for repeatable output.</span>
+<span class="ln"># Try: top-p with p = 0.5 and p = 0.99. Where is the sweet spot?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">P(next | 'the'): robot 0.24, lab 0.15, map 0.15, route 0.10, student 0.10, library 0.10
+  temperature 0.5: top word 0.43, entropy 1.71 nats
+  temperature 1.0: top word 0.24, entropy 2.19 nats
+  temperature 2.0: top word 0.14, entropy 2.88 nats
+
+greedy        distinct bigrams 0.20,  1/20 different texts
+    the robot a student . the robot a student . the robot a student . the robot a student . the robot a student . the
+
+sample T=0.7  distinct bigrams 0.80, 20/20 different texts
+    the robot answers is asks the student smiles . the student writes . the book explains how robots plan . the book about maps . the
+
+sample T=1.5  distinct bigrams 0.95, 20/20 different texts
+    the robot answers a a student writes map shows robots to the . the book plan . the reads answers question . a route quiet map
+
+top-k k=3     distinct bigrams 0.69, 20/20 different texts
+    the robot answers the lab is quiet and the map shows the lab is quiet and plans a student . the lab . the robot reads
+
+top-p p=0.9   distinct bigrams 0.80, 20/20 different texts
+    the robot answers in for plans shows the robot in the route . the book explains how robots plan . the book about maps . the</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-kv_cache">
+        <div class="example-head">
+          <h3><span lang="en">The KV cache, prefill and decode</span><span lang="ko">KV 캐시, prefill과 decode</span><code>kv_cache.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/serving/examples/kv_cache.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A small decoder generates the same tokens with and without a KV cache; timings for prefill vs. decode, and cache memory for long contexts.</span><span lang="ko">작은 디코더가 KV 캐시가 있을 때와 없을 때 같은 토큰을 생성한다. prefill과 decode의 시간, 긴 문맥에서의 캐시 메모리를 잰다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · kv_cache.py</summary>
+          <pre class="code"><code><span class="ln"># The KV cache, prefill and decode</span>
+<span class="ln"># Generating text is a loop: run the model, take one token, append it, repeat.</span>
+<span class="ln"># Done naively, every step recomputes attention keys and values for the WHOLE</span>
+<span class="ln"># sequence so far. A KV cache stores each layer's keys and values, so a new</span>
+<span class="ln"># step only processes the one new token. We build a small decoder (random</span>
+<span class="ln"># weights -- speed is all we measure) and time both ways.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import time</span>
+<span class="ln"></span>
+<span class="ln">import torch</span>
+<span class="ln">from torch import nn</span>
+<span class="ln"></span>
+<span class="ln">torch.manual_seed(0)</span>
+<span class="ln">torch.set_num_threads(2)</span>
+<span class="ln">V, D, H, L = 1000, 256, 4, 4                       # vocab, width, heads, layers</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Layer(nn.Module):</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        super().__init__()</span>
+<span class="ln">        self.qkv, self.out = nn.Linear(D, 3 * D), nn.Linear(D, D)</span>
+<span class="ln">        self.mlp = nn.Sequential(nn.Linear(D, 4 * D), nn.GELU(), nn.Linear(4 * D, D))</span>
+<span class="ln">        self.ln1, self.ln2 = nn.LayerNorm(D), nn.LayerNorm(D)</span>
+<span class="ln"></span>
+<span class="ln">    def forward(self, x, cache=None):</span>
+<span class="ln">        B, T, _ = x.shape</span>
+<span class="ln">        q, k, v = self.qkv(self.ln1(x)).split(D, dim=2)</span>
+<span class="ln">        q, k, v = (t.view(B, T, H, D // H).transpose(1, 2) for t in (q, k, v))</span>
+<span class="ln">        if cache is not None:                      # append new keys/values to the stored ones</span>
+<span class="ln">            if &quot;k&quot; in cache:</span>
+<span class="ln">                k = torch.cat([cache[&quot;k&quot;], k], dim=2)</span>
+<span class="ln">                v = torch.cat([cache[&quot;v&quot;], v], dim=2)</span>
+<span class="ln">            cache[&quot;k&quot;], cache[&quot;v&quot;] = k, v</span>
+<span class="ln">        S = k.shape[2]                             # total length attended over</span>
+<span class="ln">        att = (q @ k.transpose(-2, -1)) / (D // H) ** 0.5</span>
+<span class="ln">        mask = torch.ones(T, S, dtype=torch.bool).tril(diagonal=S - T)</span>
+<span class="ln">        att = att.masked_fill(~mask, float(&quot;-inf&quot;)).softmax(-1)</span>
+<span class="ln">        y = (att @ v).transpose(1, 2).reshape(B, T, D)</span>
+<span class="ln">        x = x + self.out(y)</span>
+<span class="ln">        return x + self.mlp(self.ln2(x))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Decoder(nn.Module):</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        super().__init__()</span>
+<span class="ln">        self.tok, self.pos = nn.Embedding(V, D), nn.Embedding(2048, D)</span>
+<span class="ln">        self.layers = nn.ModuleList(Layer() for _ in range(L))</span>
+<span class="ln">        self.head = nn.Linear(D, V)</span>
+<span class="ln"></span>
+<span class="ln">    def forward(self, idx, caches=None, start=0):</span>
+<span class="ln">        x = self.tok(idx) + self.pos(torch.arange(start, start + idx.shape[1]))</span>
+<span class="ln">        for i, layer in enumerate(self.layers):</span>
+<span class="ln">            x = layer(x, None if caches is None else caches[i])</span>
+<span class="ln">        return self.head(x)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">model = Decoder().eval()</span>
+<span class="ln">prompt = torch.randint(0, V, (1, 256))</span>
+<span class="ln">N_NEW = 128</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">@torch.no_grad()</span>
+<span class="ln">def generate_naive(prompt, n):</span>
+<span class="ln">    idx = prompt</span>
+<span class="ln">    for _ in range(n):</span>
+<span class="ln">        nxt = model(idx)[:, -1].argmax(-1, keepdim=True)   # recompute EVERYTHING</span>
+<span class="ln">        idx = torch.cat([idx, nxt], dim=1)</span>
+<span class="ln">    return idx</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@torch.no_grad()</span>
+<span class="ln">def generate_cached(prompt, n):</span>
+<span class="ln">    caches = [{} for _ in range(L)]</span>
+<span class="ln">    t0 = time.perf_counter()</span>
+<span class="ln">    logits = model(prompt, caches)                            # PREFILL: whole prompt at once</span>
+<span class="ln">    t_prefill = time.perf_counter() - t0</span>
+<span class="ln">    idx = prompt</span>
+<span class="ln">    nxt = logits[:, -1].argmax(-1, keepdim=True)</span>
+<span class="ln">    t0 = time.perf_counter()</span>
+<span class="ln">    for _ in range(n):</span>
+<span class="ln">        idx = torch.cat([idx, nxt], dim=1)</span>
+<span class="ln">        logits = model(nxt, caches, start=idx.shape[1] - 1)  # DECODE: one new token</span>
+<span class="ln">        nxt = logits[:, -1].argmax(-1, keepdim=True)</span>
+<span class="ln">    t_decode = time.perf_counter() - t0</span>
+<span class="ln">    return idx, t_prefill, t_decode</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">t0 = time.perf_counter(); a = generate_naive(prompt, N_NEW); t_naive = time.perf_counter() - t0</span>
+<span class="ln">b, t_prefill, t_decode = generate_cached(prompt, N_NEW)</span>
+<span class="ln">print(f&quot;same tokens with and without the cache: {torch.equal(a[:, :b.shape[1]], b)}&quot;)</span>
+<span class="ln">print(f&quot;without cache: {t_naive:.2f} s for {N_NEW} new tokens&quot;)</span>
+<span class="ln">print(f&quot;with cache:    {t_prefill + t_decode:.2f} s  (prefill of {prompt.shape[1]} tokens {t_prefill * 1000:.0f} ms, &quot;</span>
+<span class="ln">      f&quot;then {t_decode / N_NEW * 1000:.1f} ms per new token)&quot;)</span>
+<span class="ln">print(f&quot;speed-up: {t_naive / (t_prefill + t_decode):.1f}x   (your timings will differ)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Prefill processes many tokens in parallel; decode processes one at a time.</span>
+<span class="ln"># Per token, prefill is far cheaper -- the hardware works on big matrices.</span>
+<span class="ln">print(f&quot;\nper token: prefill {t_prefill / prompt.shape[1] * 1000:.2f} ms vs decode {t_decode / N_NEW * 1000:.2f} ms&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># How big does the cache get? 2 (K and V) x layers x tokens x width x bytes.</span>
+<span class="ln">def kv_bytes(layers, width, tokens, bytes_per=2):</span>
+<span class="ln">    return 2 * layers * tokens * width * bytes_per</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;\nthis toy model, {b.shape[1]} tokens, float32: {kv_bytes(L, D, b.shape[1], 4) / 1e6:.1f} MB&quot;)</span>
+<span class="ln">print(&quot;an illustrative 32-layer model with width 4096, fp16:&quot;)</span>
+<span class="ln">for tokens in [4_000, 32_000, 128_000]:</span>
+<span class="ln">    print(f&quot;  {tokens:&gt;7,} tokens of context -&gt; {kv_bytes(32, 4096, tokens) / 1e9:5.1f} GB per sequence&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The KV cache trades memory for speed. Time to first token is set by</span>
+<span class="ln"># prefill (it grows with the prompt); the speed of the rest is set by decode,</span>
+<span class="ln"># which is limited by reading weights and cache from memory. Long contexts</span>
+<span class="ln"># make the cache, not the weights, the main memory cost -- which is why</span>
+<span class="ln"># servers share and page it, and why models use tricks such as grouped-query</span>
+<span class="ln"># attention (fewer K/V heads) to shrink it.</span>
+<span class="ln"># Try: double the prompt length. Which time grows: prefill, decode, or both?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">same tokens with and without the cache: True
+without cache: 2.62 s for 128 new tokens
+with cache:    0.21 s  (prefill of 256 tokens 14 ms, then 1.6 ms per new token)
+speed-up: 12.2x   (your timings will differ)
+
+per token: prefill 0.05 ms vs decode 1.56 ms
+
+this toy model, 384 tokens, float32: 3.1 MB
+an illustrative 32-layer model with width 4096, fp16:
+    4,000 tokens of context -&gt;   2.1 GB per sequence
+   32,000 tokens of context -&gt;  16.8 GB per sequence
+  128,000 tokens of context -&gt;  67.1 GB per sequence</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-quantization">
+        <div class="example-head">
+          <h3><span lang="en">Quantisation to 8, 4 and fewer bits</span><span lang="ko">8비트, 4비트, 그 이하로의 양자화</span><code>quantization.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/serving/examples/quantization.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Per-tensor vs. per-channel scales on weights with outliers, a classifier's accuracy from int8 down to int2, and memory for a 7B model.</span><span lang="ko">이상치가 있는 가중치에서 행렬 단위와 채널 단위 스케일을 비교하고, int8에서 int2까지 분류기 정확도와 7B 모델의 메모리를 본다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · quantization.py</summary>
+          <pre class="code"><code><span class="ln"># Quantisation: storing weights in 8 or 4 bits</span>
+<span class="ln"># Model weights are usually trained in 16- or 32-bit floating point. Serving</span>
+<span class="ln"># them in 8-bit or 4-bit integers cuts memory 2-8x, and decoding speed is</span>
+<span class="ln"># mostly limited by how many bytes must be read per token. The cost is</span>
+<span class="ln"># rounding error. We quantise the weights of a small trained network and</span>
+<span class="ln"># measure both the error and the accuracy that survives.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import torch</span>
+<span class="ln">from sklearn.datasets import load_digits</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln">from torch import nn</span>
+<span class="ln"></span>
+<span class="ln">torch.manual_seed(0)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def quantize(w, bits, per_channel):</span>
+<span class="ln">    &quot;&quot;&quot;Symmetric integer quantisation: w ~ scale * q, q in [-(2^(b-1)-1), 2^(b-1)-1].&quot;&quot;&quot;</span>
+<span class="ln">    qmax = 2 ** (bits - 1) - 1</span>
+<span class="ln">    if per_channel:                                   # one scale per output row</span>
+<span class="ln">        scale = w.abs().amax(dim=1, keepdim=True) / qmax</span>
+<span class="ln">    else:                                             # one scale for the whole matrix</span>
+<span class="ln">        scale = w.abs().max() / qmax</span>
+<span class="ln">    q = torch.clamp(torch.round(w / scale), -qmax, qmax)</span>
+<span class="ln">    return q * scale                                  # de-quantised, for measuring error</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 1. Error on a random weight matrix with a few large &quot;outlier&quot; values, as</span>
+<span class="ln">#    real LLM weights have.</span>
+<span class="ln">W = torch.randn(512, 512) * 0.02</span>
+<span class="ln">W[torch.rand_like(W) &lt; 0.001] *= 20</span>
+<span class="ln">print(&quot;relative error of the weights (||W - Wq|| / ||W||):&quot;)</span>
+<span class="ln">for bits in [8, 4, 2]:</span>
+<span class="ln">    for pc in [False, True]:</span>
+<span class="ln">        err = ((W - quantize(W, bits, pc)).norm() / W.norm()).item()</span>
+<span class="ln">        print(f&quot;  int{bits} {'per-channel' if pc else 'per-tensor ':11}: {err:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 2. Does the network still work? Train a small classifier on the digits,</span>
+<span class="ln">#    then quantise all its weight matrices and test again.</span>
+<span class="ln">d = load_digits()</span>
+<span class="ln">X_tr, X_te, y_tr, y_te = train_test_split(torch.tensor(d.data / 16, dtype=torch.float32),</span>
+<span class="ln">                                          torch.tensor(d.target), test_size=0.3, random_state=0)</span>
+<span class="ln">net = nn.Sequential(nn.Linear(64, 256), nn.ReLU(), nn.Linear(256, 256), nn.ReLU(), nn.Linear(256, 10))</span>
+<span class="ln">opt = torch.optim.Adam(net.parameters(), lr=1e-3)</span>
+<span class="ln">for _ in range(300):</span>
+<span class="ln">    loss = nn.functional.cross_entropy(net(X_tr), y_tr)</span>
+<span class="ln">    opt.zero_grad(); loss.backward(); opt.step()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def accuracy(model):</span>
+<span class="ln">    with torch.no_grad():</span>
+<span class="ln">        return (model(X_te).argmax(1) == y_te).float().mean().item()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(f&quot;\nfloat32 network: test accuracy {accuracy(net):.3f}&quot;)</span>
+<span class="ln">original = {n: p.detach().clone() for n, p in net.named_parameters() if p.dim() == 2}</span>
+<span class="ln">for bits in [8, 4, 3, 2]:</span>
+<span class="ln">    with torch.no_grad():</span>
+<span class="ln">        for n, p in net.named_parameters():</span>
+<span class="ln">            if n in original:</span>
+<span class="ln">                p.copy_(quantize(original[n], bits, per_channel=True))</span>
+<span class="ln">    print(f&quot;int{bits} weights (per-channel): test accuracy {accuracy(net):.3f}&quot;)</span>
+<span class="ln">with torch.no_grad():</span>
+<span class="ln">    for n, p in net.named_parameters():</span>
+<span class="ln">        if n in original:</span>
+<span class="ln">            p.copy_(original[n])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 3. What it means for an LLM: weight memory = parameters x bytes per weight.</span>
+<span class="ln">print(&quot;\nweight memory for a 7-billion-parameter model:&quot;)</span>
+<span class="ln">for name, bits in [(&quot;float32&quot;, 32), (&quot;bfloat16&quot;, 16), (&quot;int8&quot;, 8), (&quot;int4&quot;, 4)]:</span>
+<span class="ln">    print(f&quot;  {name:9} {7e9 * bits / 8 / 1e9:5.1f} GB&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># For this small network 8, 4 and even 3 bits per channel cost almost no</span>
+<span class="ln"># accuracy; at 2 bits (every weight becomes -1, 0 or +1 times a scale) it</span>
+<span class="ln"># breaks down. Large models are more sensitive, so 8 and 4 bits are the</span>
+<span class="ln"># common choices. Per-channel scales matter because one</span>
+<span class="ln"># outlier would otherwise set the scale for everything. Real 4-bit methods</span>
+<span class="ln"># add finer groups and use calibration data to choose which errors matter.</span>
+<span class="ln"># Try: per-tensor scales in part 2. At how many bits does accuracy collapse?</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">relative error of the weights (||W - Wq|| / ||W||):
+  int8 per-tensor : 0.129
+  int8 per-channel: 0.026
+  int4 per-tensor : 0.858
+  int4 per-channel: 0.352
+  int2 per-tensor : 0.954
+  int2 per-channel: 0.766
+
+float32 network: test accuracy 0.972
+int8 weights (per-channel): test accuracy 0.972
+int4 weights (per-channel): test accuracy 0.970
+int3 weights (per-channel): test accuracy 0.969
+int2 weights (per-channel): test accuracy 0.724
+
+weight memory for a 7-billion-parameter model:
+  float32    28.0 GB
+  bfloat16   14.0 GB
+  int8        7.0 GB
+  int4        3.5 GB</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/30-serving.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/30-serving.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-sampling"><span lang="en">Greedy, temperature, top-k and top-p</span><span lang="ko">탐욕, 온도, top-k, top-p</span></a></li><li><a href="#ex-kv_cache"><span lang="en">The KV cache, prefill and decode</span><span lang="ko">KV 캐시, prefill과 decode</span></a></li><li><a href="#ex-quantization"><span lang="en">Quantisation to 8, 4 and fewer bits</span><span lang="ko">8비트, 4비트, 그 이하로의 양자화</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Decoding and sampling: temperature, top-k, top-p</span><span lang="ko">디코딩과 샘플링: temperature, top-k, top-p</span></li><li><span lang="en">Prefill vs. decode</span><span lang="ko">Prefill과 decode</span></li><li><span lang="en">KV cache</span><span lang="ko">KV cache</span></li><li><span lang="en">Quantisation</span><span lang="ko">양자화</span></li><li><span lang="en">Latency, throughput and batching</span><span lang="ko">지연시간, 처리량, 배칭</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><a href="https://llm-textbooks.github.io/"><span lang="en">LLM Textbooks (llm-textbooks.github.io)</span><span lang="ko">LLM Textbooks (llm-textbooks.github.io)</span></a></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment">← <span lang="en">Ch. 29</span><span lang="ko">29장</span></a><a href="../prompting/" title="Prompts and Context Design"><span lang="en">Ch. 31</span><span lang="ko">31장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

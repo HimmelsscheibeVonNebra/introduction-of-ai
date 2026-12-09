@@ -1,0 +1,57 @@
+<h2 class="notes-title">Natural Language Processing Basics</h2>
+<p>Computers work with numbers; language is made of words. Every NLP system therefore starts with two questions: how do we cut text into units, and how do we turn each unit into numbers that capture its meaning? This chapter answers both, following the path from hand-built dictionaries to counting to learned word vectors (word2vec) — the foundation that every language model in Part 5 still stands on.</p>
+
+<h2>1. Tokenization</h2>
+<p>A <strong>tokenizer</strong> splits text into <em>tokens</em> and maps each to an integer ID. There are three basic choices:</p>
+<table>
+<tr><th>Unit</th><th>Vocabulary</th><th>Problem</th></tr>
+<tr><td>Words</td><td>huge (every form of every word)</td><td>unseen words become "unknown"; "learn", "learner", "learning" share nothing</td></tr>
+<tr><td>Characters</td><td>tiny</td><td>sequences become very long; the model must learn spelling from scratch</td></tr>
+<tr><td><strong>Subwords</strong></td><td>a chosen size, e.g. 32,000–200,000</td><td>the compromise used by almost every modern model</td></tr>
+</table>
+<h3>Byte-pair encoding</h3>
+<p><strong>BPE</strong> learns subwords from data. Start with single characters; repeatedly find the most frequent adjacent pair and merge it into a new token; stop after a fixed number of merges. In <a href="#ex-bpe_tokenizer">bpe_tokenizer.py</a> the first merges are <code>e+n</code> (10 times) and <code>l+o</code>, and after 28 merges whole pieces such as <code>learn</code>, <code>agent</code> and <code>tokeniz</code> are single tokens. New words are built from known pieces: "newest" becomes <code>new + est_</code>, "tokenizers" becomes <code>tokeniz + er + s_</code>, and even "robot", never seen, falls back to characters.</p>
+<p>Production tokenizers run BPE on <strong>bytes</strong> (UTF-8), so any text can be encoded with no "unknown" token. The cost is uneven: "AI" is 2 bytes, but "인공지능" is 4 characters and 12 bytes. Languages that were rare in the tokenizer's training data need more tokens per word, which makes them slower and more expensive to process.</p>
+<div class="key"><p><strong>A language model never sees letters.</strong> It sees token IDs like <code>[learn][ing]</code>. That is why LLMs can write fluent essays yet stumble on "how many r's are in strawberry", reversing a word, or simple character-level puzzles.</p></div>
+
+<h2>2. Representing meaning: from dictionaries to counting</h2>
+<h3>Thesauri</h3>
+<p>The first approach was to write meaning down by hand. WordNet (Princeton, from 1985) organises English words into synonym sets linked by relations such as "is a kind of". It is precise but expensive to build, slow to update ("smartphone" had to be added by someone), and blind to nuance and new usage.</p>
+<h3>Bag-of-words and TF-IDF</h3>
+<p>For documents, the simplest representation counts words and ignores order: a <strong>bag of words</strong>. <strong>TF-IDF</strong> re-weights the counts: term frequency in this document times the log of the inverse fraction of documents containing the term, so that words appearing everywhere ("the", "is") count for little and distinctive words count for a lot. TF-IDF with cosine similarity is still a strong baseline for search, and it is the "keyword" half of hybrid retrieval in Chapter 32.</p>
+<h3>The distributional hypothesis</h3>
+<p>"You shall know a word by the company it keeps" (J. R. Firth, 1957). Words used in similar contexts tend to have similar meanings. To use this, build a <strong>co-occurrence matrix</strong>: how often each word appears within a small window of every other word.</p>
+<ul>
+<li>Raw counts are dominated by frequent words. <strong>Pointwise mutual information</strong>, PMI(x, y) = log P(x, y) / (P(x) P(y)), asks how much more often two words co-occur than chance would predict; <strong>PPMI</strong> keeps only the positive values.</li>
+<li>The PPMI matrix is as wide as the vocabulary and mostly zeros. <strong>SVD</strong> (the same idea as PCA, Chapter 15) compresses each row into a short dense vector.</li>
+</ul>
+<p>In <a href="#ex-word_vectors">word_vectors.py</a>, a generated corpus of 3,600 sentences mentions animals, foods and cities. Nobody tells the method which word is which, yet with 10-dimensional PPMI + SVD vectors the nearest neighbours of "seoul" are london, tokyo, paris and busan, and those of "rice" are noodles, bread and soup.</p>
+
+<h2>3. word2vec: predicting instead of counting</h2>
+<p><strong>word2vec</strong> (Mikolov et al., 2013) learns vectors by training a tiny network on a prediction task:</p>
+<ul>
+<li><strong>CBOW</strong> (continuous bag of words): predict a word from the words around it.</li>
+<li><strong>Skip-gram</strong>: predict the surrounding words from the word in the middle.</li>
+</ul>
+<p>The network's first weight matrix is an <strong>embedding layer</strong>: multiplying a one-hot vector by it just selects one row, so in practice it is a lookup table, and that row <em>is</em> the word's vector. Predicting over the whole vocabulary with a softmax is expensive, so word2vec uses <strong>negative sampling</strong>: for each real (word, context) pair, push the two vectors together, and for a few randomly drawn "negative" words (sampled in proportion to frequency<sup>0.75</sup>), push them apart. This turns one huge multi-class problem into a handful of binary logistic regressions (Chapter 13).</p>
+<p>Trained this way for three epochs, the example's word2vec also groups animals, foods and cities, and picks up finer structure: "apple" ends up closer to "bread" and "soup" (0.99, 0.98) — the other foods the animals eat in the corpus — than to "rice" and "noodles" (0.85, 0.84). Real word2vec models, trained on billions of words with 100–300 dimensions, famously support analogies such as king − man + woman ≈ queen (compare the toy vectors of Chapter 5).</p>
+<table>
+<tr><th></th><th>Count-based (PPMI + SVD)</th><th>Prediction-based (word2vec)</th></tr>
+<tr><td>Training</td><td>count once, one matrix factorisation</td><td>many small SGD steps</td></tr>
+<tr><td>Memory</td><td>vocabulary × vocabulary matrix</td><td>two vocabulary × d matrices</td></tr>
+<tr><td>New data</td><td>recount and refactorise</td><td>keep training</td></tr>
+<tr><td>Quality</td><td colspan="2">similar in practice when tuned well (Levy &amp; Goldberg, 2014 showed they are closely related)</td></tr>
+</table>
+
+<h2>4. From word vectors to language models</h2>
+<p>A word2vec vector is <em>static</em>: "bank" has one vector whether it means a river bank or a savings bank. Recurrent networks (Chapter 22) and then transformers (Chapter 24) compute <strong>contextual</strong> vectors that depend on the whole sentence. But they keep the same first step: a tokenizer, then an embedding layer that turns each token ID into a learned vector. The embeddings of user and item IDs in a recommender (Chapter 17) are the same idea applied to a different vocabulary.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Add ten Korean words to the BPE corpus (e.g. 학습, 학습자, 학습하다, 재학습). Run BPE on characters and then on UTF-8 bytes. Which version learns useful Korean subwords faster, and why?</li>
+<li>Compute TF-IDF by hand for the word "agent" in a set of three short documents of your own. Then explain why "the" gets a weight near zero.</li>
+<li>In <code>word_vectors.py</code>, change the window from 2 to 1 and to 4. How do the nearest neighbours change?</li>
+<li>Give two sentences in which "bank" (or the Korean "배") has different meanings. Why can a single word2vec vector not represent both well?</li>
+</ol>
+</div>

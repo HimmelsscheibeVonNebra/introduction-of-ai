@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="16. Model Evaluation and Experiment Design · Introduction to AI" data-title-ko="16. 모델 평가와 실험 설계 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16. Model Evaluation and Experiment Design · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/" aria-current="page"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../ml-intro/" title="Machine Learning and Data / 머신러닝 개요와 데이터"><span lang="en">ML basics</span><span lang="ko">ML 개요</span></a>
+        <a href="../supervised-1/" title="Supervised Learning I: Regression and Classification / 지도학습 I: 회귀와 분류"><span lang="en">Supervised I</span><span lang="ko">지도학습 I</span></a>
+        <a href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs / 지도학습 II: 트리, 앙상블, SVM"><span lang="en">Supervised II</span><span lang="ko">지도학습 II</span></a>
+        <a href="../unsupervised/" title="Unsupervised Learning / 비지도학습"><span lang="en">Unsupervised</span><span lang="ko">비지도</span></a>
+        <a href="../evaluation/" aria-current="page" title="Model Evaluation and Experiment Design / 모델 평가와 실험 설계"><span lang="en">Evaluation</span><span lang="ko">평가</span></a>
+        <a href="../recommender/" title="Recommender Systems / 추천 시스템"><span lang="en">Recommenders</span><span lang="ko">추천</span></a>
+        <a href="../mlops/" title="Deploying and Operating ML Models (MLOps) / ML 모델의 배포와 운영 (MLOps)"><span lang="en">MLOps</span><span lang="ko">MLOps</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 3 · Machine Learning — Chapter 16</span><span lang="ko">3부 · 머신러닝 — 16장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../unsupervised/" title="Unsupervised Learning">← <span lang="en">Ch. 15</span><span lang="ko">15장</span></a><a href="../recommender/" title="Recommender Systems"><span lang="en">Ch. 17</span><span lang="ko">17장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></h1>
+    <p><span lang="en">Measure models honestly: metrics, cross-validation, leakage and reproducible experiments.</span><span lang="ko">모델을 정직하게 재기: 지표, 교차검증, 데이터 누수, 재현 가능한 실험.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Compute and interpret the confusion matrix, precision, recall, F1 and ROC-AUC, and explain the accuracy paradox.</span><span lang="ko">혼동 행렬, 정밀도, 재현율, F1, ROC-AUC를 계산하고 해석하며, 정확도의 역설을 설명한다.</span></li>
+        <li><span lang="en">Choose a decision threshold from the costs of different errors.</span><span lang="ko">서로 다른 오류의 비용으로 결정 임곗값을 고른다.</span></li>
+        <li><span lang="en">Use k-fold, stratified, group and time-series cross-validation appropriately.</span><span lang="ko">k겹, 층화, 그룹, 시계열 교차검증을 알맞게 쓴다.</span></li>
+        <li><span lang="en">Recognise data leakage, prevent it with pipelines, and compare models against baselines with paired, repeated evaluation.</span><span lang="ko">데이터 누수를 알아보고 파이프라인으로 막으며, 반복된 쌍대 평가로 모델을 기준선과 비교한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Model Evaluation and Experiment Design</h2>
+<p>A model's reported score is a measurement, and measurements can be wrong in two ways: the wrong quantity was measured (98% accuracy on a problem where 98% of cases are negative), or the measurement was contaminated (information from the test data leaked into training). This chapter covers both, plus how to compare models when every score is noisy. It is the chapter that most often separates a working project from an embarrassing one.</p>
+
+<h2>1. Classification metrics</h2>
+<p>Everything starts from the <strong>confusion matrix</strong>:</p>
+<table>
+<tr><th></th><th>predicted positive</th><th>predicted negative</th></tr>
+<tr><th>actually positive</th><td>true positive (TP)</td><td>false negative (FN) — a miss</td></tr>
+<tr><th>actually negative</th><td>false positive (FP) — a false alarm</td><td>true negative (TN)</td></tr>
+</table>
+<table>
+<tr><th>Metric</th><th>Formula</th><th>Question it answers</th></tr>
+<tr><td>Accuracy</td><td>(TP + TN) / all</td><td>How often is the model right?</td></tr>
+<tr><td>Precision</td><td>TP / (TP + FP)</td><td>When it says "positive", how often is it right?</td></tr>
+<tr><td>Recall (sensitivity)</td><td>TP / (TP + FN)</td><td>Of all real positives, how many did it find?</td></tr>
+<tr><td>F1</td><td>2 · P · R / (P + R)</td><td>A single balance of precision and recall</td></tr>
+<tr><td>ROC-AUC</td><td>area under the TPR-vs-FPR curve</td><td>How well do the scores <em>rank</em> positives above negatives, across all thresholds?</td></tr>
+</table>
+<h3>The accuracy paradox</h3>
+<p>In <a href="#ex-metrics_imbalance">metrics_imbalance.py</a> only 2% of cases are positive. A model that always says "no" scores 98.0% accuracy with zero recall. Logistic regression reaches 99.1% accuracy — barely better on paper — while actually finding 63% of positives. With imbalanced classes, report precision, recall and F1 (or the precision–recall curve), never accuracy alone.</p>
+<h3>Thresholds and costs</h3>
+<p>A classifier outputs a score; the threshold turns it into a decision. Lowering the threshold from 0.5 to 0.05 raises recall from 63% to 88% while precision falls from 88% to 35%. AUC (0.971) does not change, because it summarises every threshold at once. The right threshold comes from the <em>costs</em> of each error, not from the data: if a missed fraud costs 50 times a false alarm, the cheapest threshold in the example is 0.04. Class weighting during training moves the operating point in the same way.</p>
+<p>For regression, use MSE or its square root (RMSE, in the units of y), the mean absolute error (less sensitive to outliers) and R² (Chapter 13).</p>
+
+<h2>2. Cross-validation</h2>
+<p>A single train/test split of a small dataset gives a noisy estimate. <strong>k-fold cross-validation</strong> splits the data into k parts, trains on k − 1 and tests on the remaining one, k times, and averages. Every example is used for testing exactly once. Variants: <em>stratified</em> k-fold keeps class proportions; <em>group</em> k-fold keeps all rows of one patient or user in the same fold; <em>time-series</em> splits always test on data later than the training data.</p>
+<p>To tune hyperparameters <em>and</em> estimate performance honestly, use <strong>nested cross-validation</strong> (an inner loop chooses settings, an outer loop measures) — or keep a final test set that is used once.</p>
+
+<h2>3. Data leakage</h2>
+<p><strong>Leakage</strong> is any way information from the test data, or from the future, reaches training. It produces models that look excellent and fail in use. <a href="#ex-leakage_cv">leakage_cv.py</a> shows the classic case: with 5,000 random features and random labels, selecting the 20 "best" features on the full dataset and then cross-validating gives 85% accuracy on pure noise. Doing the selection inside each fold gives the truth: 48%.</p>
+<p>Common sources:</p>
+<ul>
+<li>scaling, imputing or selecting features using statistics from the whole dataset;</li>
+<li>related rows (same patient, same user, near-duplicate images) on both sides of the split;</li>
+<li>features recorded after the outcome ("number of follow-up visits" when predicting a diagnosis);</li>
+<li>random splits of time-ordered data, so the model trains on the future;</li>
+<li>tuning repeatedly against the test set.</li>
+</ul>
+<div class="key"><p><strong>The rule:</strong> anything learned from data — including preprocessing — is learned inside the training fold. Put it in a pipeline and cross-validate the whole pipeline.</p></div>
+
+<h2>4. Baselines and comparing models</h2>
+<p>A score means nothing without a <strong>baseline</strong>: the most frequent class, the mean, yesterday's value, a simple linear model, or the current system. Then ask whether a difference between two models is real or noise. Repeating 5-fold cross-validation with 10 different shuffles moves the logistic-regression estimate between 0.972 and 0.982. Compare models on the <em>same</em> splits (a paired comparison): logistic regression beats the decision tree in all 10 repeats, by 0.052 on average — a difference that does not depend on luck. Report the spread, not just the best number.</p>
+
+<h2>5. Reproducible experiments</h2>
+<ul>
+<li>Fix and record random seeds, data versions and library versions.</li>
+<li>Write down the hypothesis <em>before</em> running the experiment (the course's four-part lab report, Chapter 3).</li>
+<li>Keep a log of every experiment, including failed ones; choosing the best of many runs inflates the result.</li>
+<li>Prefer one change at a time, so you know what caused a difference.</li>
+</ul>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>A cancer screening test has 90% recall and 10% precision. Explain what each number means for a patient, and whether the test is useful.</li>
+<li>In <code>metrics_imbalance.py</code>, find the threshold that maximises F1. Is it the same as the cheapest threshold? Why not?</li>
+<li>In <code>leakage_cv.py</code>, increase the number of noise features from 5,000 to 50,000. What happens to the leaky score, and why?</li>
+<li>You are predicting next month's sales. Design a validation scheme and list two ways leakage could enter.</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">모델 평가와 실험 설계</h2>
+<p>모델이 보고한 점수는 측정값이며, 측정은 두 가지로 틀릴 수 있습니다. 엉뚱한 양을 쟀거나(사례의 98%가 음성인 문제에서 정확도 98%), 측정이 오염되었거나(테스트 데이터의 정보가 학습으로 새어 들어감)입니다. 이 장은 둘 다 다루고, 모든 점수에 잡음이 있을 때 모델을 비교하는 방법도 다룹니다. 제대로 돌아가는 프로젝트와 민망한 프로젝트를 가르는 일이 가장 많은 장입니다.</p>
+
+<h2>1. 분류 지표</h2>
+<p>모든 것은 <strong>혼동 행렬</strong>에서 시작합니다.</p>
+<table>
+<tr><th></th><th>양성으로 예측</th><th>음성으로 예측</th></tr>
+<tr><th>실제 양성</th><td>참 양성 (TP)</td><td>거짓 음성 (FN) — 놓침</td></tr>
+<tr><th>실제 음성</th><td>거짓 양성 (FP) — 오경보</td><td>참 음성 (TN)</td></tr>
+</table>
+<table>
+<tr><th>지표</th><th>식</th><th>답하는 질문</th></tr>
+<tr><td>정확도</td><td>(TP + TN) / 전체</td><td>모델이 얼마나 자주 맞나?</td></tr>
+<tr><td>정밀도</td><td>TP / (TP + FP)</td><td>"양성"이라고 할 때 얼마나 자주 맞나?</td></tr>
+<tr><td>재현율 (민감도)</td><td>TP / (TP + FN)</td><td>실제 양성 중 몇 개를 찾았나?</td></tr>
+<tr><td>F1</td><td>2 · P · R / (P + R)</td><td>정밀도와 재현율의 균형을 하나의 수로</td></tr>
+<tr><td>ROC-AUC</td><td>TPR 대 FPR 곡선 아래 넓이</td><td>모든 임곗값에서, 점수가 양성을 음성보다 얼마나 잘 <em>위에 두나</em>?</td></tr>
+</table>
+<h3>정확도의 역설</h3>
+<p><a href="#ex-metrics_imbalance">metrics_imbalance.py</a>에서 양성은 2%뿐입니다. 항상 "아니오"라고 답하는 모델은 재현율 0으로 정확도 98.0%를 받습니다. 로지스틱 회귀는 정확도 99.1%로 서류상 거의 나아 보이지 않지만, 실제로는 양성의 63%를 찾아냅니다. 클래스가 불균형하면 정확도만이 아니라 정밀도, 재현율, F1(또는 정밀도–재현율 곡선)을 보고하세요.</p>
+<h3>임곗값과 비용</h3>
+<p>분류기는 점수를 내고, 임곗값이 그것을 결정으로 바꿉니다. 임곗값을 0.5에서 0.05로 낮추면 재현율은 63%에서 88%로 오르고 정밀도는 88%에서 35%로 떨어집니다. AUC(0.971)는 바뀌지 않습니다. 모든 임곗값을 한꺼번에 요약하기 때문입니다. 올바른 임곗값은 데이터가 아니라 각 오류의 <em>비용</em>에서 나옵니다. 놓친 부정 거래가 오경보의 50배 비용이라면, 예제에서 가장 싼 임곗값은 0.04입니다. 학습할 때 클래스 가중치를 주는 것도 같은 방식으로 작동점을 옮깁니다.</p>
+<p>회귀에서는 MSE나 그 제곱근(RMSE, y와 같은 단위), 평균절대오차(이상치에 덜 민감), R²(13장)를 씁니다.</p>
+
+<h2>2. 교차검증</h2>
+<p>작은 데이터셋을 학습/테스트로 한 번만 나누면 추정에 잡음이 많습니다. <strong>k겹 교차검증</strong>은 데이터를 k개로 나눠 k − 1개로 학습하고 나머지 하나로 테스트하기를 k번 하고 평균을 냅니다. 모든 예제가 정확히 한 번씩 테스트에 쓰입니다. 변형으로는 클래스 비율을 유지하는 <em>층화</em> k겹, 한 환자나 사용자의 행을 모두 같은 겹에 두는 <em>그룹</em> k겹, 항상 학습 데이터보다 나중의 데이터로 테스트하는 <em>시계열</em> 분할이 있습니다.</p>
+<p>하이퍼파라미터 조정<em>과</em> 정직한 성능 추정을 함께 하려면 <strong>중첩 교차검증</strong>(안쪽 루프는 설정을 고르고, 바깥 루프는 성능을 잰다)을 쓰거나, 한 번만 쓰는 최종 테스트 세트를 남겨 둡니다.</p>
+
+<h2>3. 데이터 누수</h2>
+<p><strong>누수</strong>는 테스트 데이터나 미래의 정보가 학습에 닿는 모든 경로입니다. 누수가 있으면 모델이 훌륭해 보이지만 실제로 쓰면 실패합니다. <a href="#ex-leakage_cv">leakage_cv.py</a>는 고전적인 사례를 보여 줍니다. 무작위 특징 5,000개와 무작위 레이블에서, 전체 데이터로 "가장 좋은" 특징 20개를 고른 뒤 교차검증하면 순수한 잡음에서 정확도 85%가 나옵니다. 각 겹 안에서 선택하면 진실이 나옵니다: 48%.</p>
+<p>흔한 원인:</p>
+<ul>
+<li>전체 데이터의 통계로 스케일링, 대체, 특징 선택하기;</li>
+<li>관련된 행(같은 환자, 같은 사용자, 거의 같은 이미지)이 분할 양쪽에 있는 경우;</li>
+<li>결과 이후에 기록된 특징 (진단을 예측하면서 "추적 방문 횟수"를 쓰는 경우);</li>
+<li>시간 순서 데이터를 무작위로 나눠, 모델이 미래로 학습하는 경우;</li>
+<li>테스트 세트에 대고 거듭 조정하는 경우.</li>
+</ul>
+<div class="key"><p><strong>규칙:</strong> 전처리를 포함해 데이터에서 배우는 모든 것은 학습 겹 안에서 배운다. 파이프라인에 넣고, 파이프라인 전체를 교차검증하라.</p></div>
+
+<h2>4. 기준선과 모델 비교</h2>
+<p><strong>기준선</strong> 없는 점수는 의미가 없습니다. 가장 흔한 클래스, 평균, 어제의 값, 단순 선형 모델, 현재 쓰는 시스템이 기준선이 됩니다. 그다음 두 모델의 차이가 진짜인지 잡음인지 물어야 합니다. 5겹 교차검증을 섞는 방식만 바꿔 10번 반복하면 로지스틱 회귀의 추정치가 0.972와 0.982 사이를 오갑니다. 모델은 <em>같은</em> 분할에서 비교하세요(쌍대 비교). 로지스틱 회귀는 10번 모두 결정 트리를 평균 0.052 차이로 이깁니다. 운에 좌우되지 않는 차이입니다. 가장 좋은 숫자만이 아니라 퍼짐도 보고하세요.</p>
+
+<h2>5. 재현 가능한 실험</h2>
+<ul>
+<li>난수 시드, 데이터 버전, 라이브러리 버전을 고정하고 기록한다.</li>
+<li>실험을 실행하기 <em>전에</em> 가설을 적는다 (이 과목의 네 부분 실습 보고서, 3장).</li>
+<li>실패한 것까지 모든 실험을 기록한다. 많은 실행 중 가장 좋은 것만 고르면 결과가 부풀려진다.</li>
+<li>한 번에 하나만 바꿔, 무엇이 차이를 만들었는지 알 수 있게 한다.</li>
+</ul>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li>어떤 암 선별 검사의 재현율이 90%, 정밀도가 10%입니다. 각 숫자가 환자에게 무엇을 뜻하는지, 이 검사가 쓸모 있는지 설명하세요.</li>
+<li><code>metrics_imbalance.py</code>에서 F1을 최대화하는 임곗값을 찾으세요. 가장 싼 임곗값과 같나요? 왜 다른가요?</li>
+<li><code>leakage_cv.py</code>에서 잡음 특징을 5,000개에서 50,000개로 늘리세요. 누수된 점수는 어떻게 되고, 왜 그런가요?</li>
+<li>다음 달 매출을 예측하려 합니다. 검증 방식을 설계하고, 누수가 들어올 수 있는 경로 두 가지를 적으세요.</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-metrics_imbalance">
+        <div class="example-head">
+          <h3><span lang="en">When 98% accuracy is useless</span><span lang="ko">정확도 98%가 쓸모없을 때</span><code>metrics_imbalance.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/evaluation/examples/metrics_imbalance.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">A 2%-positive problem: the always-no baseline, precision/recall/F1/AUC, a threshold sweep, and the cheapest threshold under unequal costs.</span><span lang="ko">양성이 2%인 문제에서 항상 '아니오' 기준선, 정밀도/재현율/F1/AUC, 임곗값 바꾸기, 비용이 다를 때 가장 싼 임곗값을 본다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · metrics_imbalance.py</summary>
+          <pre class="code"><code><span class="ln"># When 98% accuracy is useless</span>
+<span class="ln"># A fraud-detection-style problem where only 2% of cases are positive.</span>
+<span class="ln"># A model that always says &quot;no&quot; scores 98% accuracy and catches nothing.</span>
+<span class="ln"># Precision, recall, F1 and ROC-AUC tell the real story, and the decision</span>
+<span class="ln"># threshold lets you trade one kind of error for the other.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.datasets import make_classification</span>
+<span class="ln">from sklearn.dummy import DummyClassifier</span>
+<span class="ln">from sklearn.linear_model import LogisticRegression</span>
+<span class="ln">from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,</span>
+<span class="ln">                             precision_score, recall_score, roc_auc_score)</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln"></span>
+<span class="ln">X, y = make_classification(n_samples=20_000, n_features=12, n_informative=5,</span>
+<span class="ln">                           weights=[0.98], flip_y=0, class_sep=1.0, random_state=0)</span>
+<span class="ln">X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)</span>
+<span class="ln">print(f&quot;positives: {y_test.mean():.1%} of the test set ({y_test.sum()} cases)&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def report(name, y_true, y_pred, scores=None):</span>
+<span class="ln">    tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()</span>
+<span class="ln">    auc = f&quot;{roc_auc_score(y_true, scores):.3f}&quot; if scores is not None else &quot;  -  &quot;</span>
+<span class="ln">    print(f&quot;{name:28} acc {accuracy_score(y_true, y_pred):.3f}  &quot;</span>
+<span class="ln">          f&quot;prec {precision_score(y_true, y_pred, zero_division=0):.3f}  &quot;</span>
+<span class="ln">          f&quot;rec {recall_score(y_true, y_pred):.3f}  F1 {f1_score(y_true, y_pred):.3f}  &quot;</span>
+<span class="ln">          f&quot;AUC {auc}   TP {tp:3} FP {fp:4} FN {fn:3}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">always_no = DummyClassifier(strategy=&quot;most_frequent&quot;).fit(X_train, y_train)</span>
+<span class="ln">report(&quot;always 'no'&quot;, y_test, always_no.predict(X_test))</span>
+<span class="ln"></span>
+<span class="ln">model = LogisticRegression(max_iter=1000).fit(X_train, y_train)</span>
+<span class="ln">scores = model.predict_proba(X_test)[:, 1]</span>
+<span class="ln">report(&quot;logistic regression @0.5&quot;, y_test, (scores &gt;= 0.5).astype(int), scores)</span>
+<span class="ln"></span>
+<span class="ln">balanced = LogisticRegression(max_iter=1000, class_weight=&quot;balanced&quot;).fit(X_train, y_train)</span>
+<span class="ln">b_scores = balanced.predict_proba(X_test)[:, 1]</span>
+<span class="ln">report(&quot;class-weighted @0.5&quot;, y_test, (b_scores &gt;= 0.5).astype(int), b_scores)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Moving the threshold trades precision against recall. AUC does not change:</span>
+<span class="ln"># it measures how well the scores RANK positives above negatives, at every</span>
+<span class="ln"># threshold at once.</span>
+<span class="ln">print(&quot;\nthreshold sweep for the plain logistic regression:&quot;)</span>
+<span class="ln">for t in [0.5, 0.3, 0.2, 0.1, 0.05]:</span>
+<span class="ln">    report(f&quot;  threshold {t}&quot;, y_test, (scores &gt;= t).astype(int), scores)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Which threshold is &quot;right&quot; depends on costs, not on the data. If a missed</span>
+<span class="ln"># fraud costs 50 times more than checking a false alarm:</span>
+<span class="ln">costs = {t: 50 * ((scores &lt; t) &amp; (y_test == 1)).sum() + ((scores &gt;= t) &amp; (y_test == 0)).sum()</span>
+<span class="ln">         for t in np.arange(0.02, 0.9, 0.02)}</span>
+<span class="ln">best = min(costs, key=costs.get)</span>
+<span class="ln">print(f&quot;\ncheapest threshold when a miss costs 50x a false alarm: {best:.2f} (total cost {costs[best]})&quot;)</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">positives: 2.0% of the test set (120 cases)
+always 'no'                  acc 0.980  prec 0.000  rec 0.000  F1 0.000  AUC   -     TP   0 FP    0 FN 120
+logistic regression @0.5     acc 0.991  prec 0.884  rec 0.633  F1 0.738  AUC 0.971   TP  76 FP   10 FN  44
+class-weighted @0.5          acc 0.931  prec 0.214  rec 0.917  F1 0.346  AUC 0.979   TP 110 FP  405 FN  10
+
+threshold sweep for the plain logistic regression:
+  threshold 0.5              acc 0.991  prec 0.884  rec 0.633  F1 0.738  AUC 0.971   TP  76 FP   10 FN  44
+  threshold 0.3              acc 0.990  prec 0.785  rec 0.700  F1 0.740  AUC 0.971   TP  84 FP   23 FN  36
+  threshold 0.2              acc 0.988  prec 0.682  rec 0.733  F1 0.707  AUC 0.971   TP  88 FP   41 FN  32
+  threshold 0.1              acc 0.980  prec 0.500  rec 0.825  F1 0.623  AUC 0.971   TP  99 FP   99 FN  21
+  threshold 0.05             acc 0.965  prec 0.347  rec 0.875  F1 0.496  AUC 0.971   TP 105 FP  198 FN  15
+
+cheapest threshold when a miss costs 50x a false alarm: 0.04 (total cost 935)</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-leakage_cv">
+        <div class="example-head">
+          <h3><span lang="en">Data leakage and noisy scores</span><span lang="ko">데이터 누수와 잡음 섞인 점수</span><code>leakage_cv.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/evaluation/examples/leakage_cv.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">85% accuracy on pure noise from feature selection outside cross-validation, then repeated CV and a paired comparison on real data.</span><span lang="ko">교차검증 밖에서 특징을 고르면 순수한 잡음에서 정확도 85%가 나온다. 이어서 실제 데이터로 반복 교차검증과 쌍대 비교를 한다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · leakage_cv.py</summary>
+          <pre class="code"><code><span class="ln"># Data leakage: a model that &quot;works&quot; on pure noise</span>
+<span class="ln"># 100 samples, 5,000 random features, random labels. There is NOTHING to</span>
+<span class="ln"># learn, so honest accuracy must be about 50%. Pick the 20 features most</span>
+<span class="ln"># correlated with the labels -- using ALL the data -- then cross-validate,</span>
+<span class="ln"># and the model looks excellent. Do the selection inside each fold, and the</span>
+<span class="ln"># illusion disappears.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.feature_selection import SelectKBest, f_classif</span>
+<span class="ln">from sklearn.linear_model import LogisticRegression</span>
+<span class="ln">from sklearn.model_selection import cross_val_score</span>
+<span class="ln">from sklearn.pipeline import make_pipeline</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">X = rng.normal(size=(100, 5000))</span>
+<span class="ln">y = rng.integers(0, 2, size=100)</span>
+<span class="ln"></span>
+<span class="ln"># WRONG: feature selection sees every label, including the ones used for testing.</span>
+<span class="ln">X_selected = SelectKBest(f_classif, k=20).fit_transform(X, y)</span>
+<span class="ln">leaky = cross_val_score(LogisticRegression(max_iter=1000), X_selected, y, cv=5)</span>
+<span class="ln">print(f&quot;selection BEFORE cross-validation: {leaky.mean():.2f} ± {leaky.std():.2f}   &lt;- leakage&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># RIGHT: the selection step is part of the model, refitted inside every fold.</span>
+<span class="ln">pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))</span>
+<span class="ln">honest = cross_val_score(pipe, X, y, cv=5)</span>
+<span class="ln">print(f&quot;selection INSIDE each fold:        {honest.mean():.2f} ± {honest.std():.2f}   &lt;- the truth&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Cross-validation is itself a measurement with noise. Repeat it with</span>
+<span class="ln"># different random splits of real data and watch the estimate move.</span>
+<span class="ln">from sklearn.datasets import load_breast_cancer</span>
+<span class="ln">from sklearn.model_selection import KFold</span>
+<span class="ln">from sklearn.preprocessing import StandardScaler</span>
+<span class="ln">from sklearn.tree import DecisionTreeClassifier</span>
+<span class="ln"></span>
+<span class="ln">Xc, yc = load_breast_cancer(return_X_y=True)</span>
+<span class="ln">models = {&quot;logistic regression&quot;: make_pipeline(StandardScaler(), LogisticRegression()),</span>
+<span class="ln">          &quot;decision tree&quot;: DecisionTreeClassifier(random_state=0)}</span>
+<span class="ln">print(&quot;\n5-fold CV accuracy, repeated with 10 different shuffles:&quot;)</span>
+<span class="ln">results = {}</span>
+<span class="ln">for name, model in models.items():</span>
+<span class="ln">    means = [cross_val_score(model, Xc, yc, cv=KFold(5, shuffle=True, random_state=s)).mean()</span>
+<span class="ln">             for s in range(10)]</span>
+<span class="ln">    results[name] = np.array(means)</span>
+<span class="ln">    print(f&quot;  {name:20} {np.mean(means):.3f}  (range {min(means):.3f} - {max(means):.3f})&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A paired comparison: the same 10 shuffles for both models.</span>
+<span class="ln">diff = results[&quot;logistic regression&quot;] - results[&quot;decision tree&quot;]</span>
+<span class="ln">print(f&quot;\nlogistic regression minus tree: {diff.mean():+.3f} on average, &quot;</span>
+<span class="ln">      f&quot;positive in {(diff &gt; 0).sum()} of 10 repeats&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Leakage comes in many disguises: scaling or imputing with statistics from</span>
+<span class="ln"># the whole dataset, the same patient's scans in train and test, features</span>
+<span class="ln"># recorded AFTER the outcome, or tuning hyperparameters on the test set.</span>
+<span class="ln"># The rule: anything learned from data must be learned inside the training fold.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">selection BEFORE cross-validation: 0.85 ± 0.10   &lt;- leakage
+selection INSIDE each fold:        0.48 ± 0.11   &lt;- the truth
+
+5-fold CV accuracy, repeated with 10 different shuffles:
+  logistic regression  0.977  (range 0.972 - 0.982)
+  decision tree        0.925  (range 0.917 - 0.935)
+
+logistic regression minus tree: +0.052 on average, positive in 10 of 10 repeats</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/16-evaluation.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/16-evaluation.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-metrics_imbalance"><span lang="en">When 98% accuracy is useless</span><span lang="ko">정확도 98%가 쓸모없을 때</span></a></li><li><a href="#ex-leakage_cv"><span lang="en">Data leakage and noisy scores</span><span lang="ko">데이터 누수와 잡음 섞인 점수</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Accuracy, precision, recall, F1, ROC-AUC</span><span lang="ko">정확도, 정밀도, 재현율, F1, ROC-AUC</span></li><li><span lang="en">Cross-validation</span><span lang="ko">교차검증</span></li><li><span lang="en">Data leakage</span><span lang="ko">데이터 누수</span></li><li><span lang="en">Baselines and statistical comparison</span><span lang="ko">기준선과 통계적 비교</span></li><li><span lang="en">Reproducibility</span><span lang="ko">재현성</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../unsupervised/" title="Unsupervised Learning">← <span lang="en">Ch. 15</span><span lang="ko">15장</span></a><a href="../recommender/" title="Recommender Systems"><span lang="en">Ch. 17</span><span lang="ko">17장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

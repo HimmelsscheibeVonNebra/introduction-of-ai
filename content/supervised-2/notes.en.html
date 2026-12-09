@@ -1,0 +1,47 @@
+<h2 class="notes-title">Supervised Learning II: Trees, Ensembles and SVMs</h2>
+<p>Chapter 13's models draw straight boundaries or memorise. This chapter covers models that carve the input space into regions (decision trees), combine many weak models into a strong one (random forests and gradient boosting), and find the widest possible margin between classes, bent by kernels (support vector machines). For tables of numbers — the most common data in business and science — boosted trees remain the method to beat.</p>
+
+<h2>1. Decision trees</h2>
+<p>A decision tree asks a sequence of yes/no questions about single features — "colour intensity ≤ 3.46?" — and each leaf gives a prediction. It handles numbers and categories, needs no scaling, and a small tree can be read and checked by a person. <a href="#ex-decision_tree">decision_tree.py</a> learns this rule set for three wine cultivars:</p>
+<pre><code>color_intensity ≤ 3.46                        → cultivar 1
+color_intensity > 3.46, flavanoids ≤ 1.58     → cultivar 2
+color_intensity > 3.46, flavanoids > 1.58     → cultivar 0</code></pre>
+<h3>Choosing the questions</h3>
+<p>At each node the algorithm tries every feature and threshold and picks the split that makes the children purest. Purity is measured by <strong>Gini impurity</strong>, 1 − Σ p<sub>k</sub>² (0 when a node holds one class), or by <strong>entropy</strong>, −Σ p<sub>k</sub> log p<sub>k</sub>. It is a greedy search: the best split now, never revisited. For regression trees, the leaves predict the mean and the split minimises squared error.</p>
+<h3>Overfitting</h3>
+<p>Grown without limits, a tree keeps splitting until every leaf is pure — memorising noise. On the breast-cancer data, test accuracy peaks at depth 4 (93.6%) and falls to 90.6% for the unlimited tree, which is perfect on training data. Limits on depth or on the minimum samples per leaf, or pruning after growth, are the tree's regularisation. Trees are also <em>unstable</em>: a small change in the data can produce a very different tree.</p>
+
+<h2>2. Ensembles: many trees</h2>
+<p>If several models make <em>independent</em> errors, a majority vote is right more often than any one of them. Ensembles create that diversity deliberately.</p>
+<h3>Bagging and random forests</h3>
+<p><strong>Bagging</strong> (bootstrap aggregating) trains each tree on a random sample of the rows, drawn with replacement, and averages their predictions. A <strong>random forest</strong> adds one more source of randomness: each split considers only a random subset of the features. The trees are deep (low bias, high variance); averaging hundreds of them removes most of the variance. Forests need little tuning and give a <em>feature importance</em> for free.</p>
+<h3>Boosting</h3>
+<p><strong>Gradient boosting</strong> builds trees one after another. Each new, shallow tree is fitted to the errors (more precisely, the negative gradient of the loss) of the ensemble so far, and added with a small weight — the learning rate. Bagging reduces variance; boosting reduces bias. Implementations such as XGBoost, LightGBM and CatBoost win most competitions on tabular data and are widely used in industry.</p>
+
+<h2>3. Support vector machines</h2>
+<p>Of all lines that separate two classes, which is best? The SVM chooses the one with the <strong>widest margin</strong> — the largest distance to the nearest points of each class. Those nearest points are the <strong>support vectors</strong>; the other points do not affect the boundary at all. A wide margin tends to generalise well. When classes overlap, a <em>soft margin</em> allows some points inside the margin, with a penalty controlled by the hyperparameter C.</p>
+<h3>The kernel trick</h3>
+<p>Data that cannot be separated by a line in the original space often can be in a higher-dimensional one (add x<sub>1</sub>², x<sub>2</sub>², x<sub>1</sub>x<sub>2</sub>, …). The SVM's training only needs dot products between points, and a <strong>kernel</strong> function computes the dot product in the high-dimensional space without ever building it. The RBF (Gaussian) kernel corresponds to an infinite-dimensional space and produces smooth curved boundaries.</p>
+
+<h2>4. Comparing them</h2>
+<p><a href="#ex-ensembles_svm">ensembles_svm.py</a> runs 5-fold cross-validation:</p>
+<table>
+<tr><th>Model</th><th>Moons (curved)</th><th>Breast cancer</th></tr>
+<tr><td>Decision tree</td><td>0.857</td><td>0.917</td></tr>
+<tr><td>Random forest</td><td>0.878</td><td>0.960</td></tr>
+<tr><td>Gradient boosting</td><td>0.868</td><td>0.963</td></tr>
+<tr><td>SVM, linear</td><td>0.848</td><td>0.972</td></tr>
+<tr><td>SVM, RBF</td><td>0.900</td><td>0.974</td></tr>
+</table>
+<p>No method wins everywhere. The linear SVM is the weakest on curved data and among the best when a straight boundary suffices; the single tree is the weakest on both. This is the "no free lunch" principle: which model is best depends on the problem, which is why we always compare on held-out data.</p>
+<div class="key"><p><strong>Practical defaults for tabular data:</strong> start with a regularised linear model as a baseline, then try a random forest and a gradient-boosted model. Reach for neural networks when the data is images, sound or text — Part 4.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Compute by hand the Gini impurity of a node with 40 samples of class A and 10 of class B, and of its two children after a split into (30 A, 0 B) and (10 A, 10 B). Was the split worthwhile?</li>
+<li>In <code>ensembles_svm.py</code>, change the number of trees in the random forest to 1, 10, 50 and 500. Plot accuracy against the number of trees.</li>
+<li>Try the RBF SVM with C = 0.01, 1 and 100 on the moons data. Which value overfits?</li>
+<li>Why does a decision tree not need feature scaling, while an SVM does?</li>
+</ol>
+</div>

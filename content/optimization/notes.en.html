@@ -1,0 +1,56 @@
+<h2 class="notes-title">Optimization and Constraint Satisfaction</h2>
+<p>In Chapters 6–7 the answer was a <em>path</em>. In many problems only the final state matters: a timetable with no clashes, a chip layout with short wires, eight queens that do not attack each other. This chapter covers two ways to find such states: <strong>local search</strong>, which improves one candidate step by step, and <strong>constraint satisfaction</strong>, which exploits the structure of the constraints.</p>
+
+<h2>1. Local search</h2>
+<p>Local search keeps a single current state and repeatedly moves to a neighbouring state. It uses almost no memory and works on huge or continuous spaces, but it does not remember how it got there and gives no guarantee of finding the best state.</p>
+<p>Picture the <strong>state-space landscape</strong>: each state has a height given by an objective (or a cost to minimise). We want the global minimum, but the landscape has traps:</p>
+<ul>
+<li><strong>local minima</strong> — every neighbour is worse, but the state is not the best overall;</li>
+<li><strong>plateaus</strong> — flat regions where all neighbours are equal;</li>
+<li><strong>ridges</strong> — sequences of local minima that are hard to walk along one step at a time.</li>
+</ul>
+
+<h2>2. Hill climbing and its fixes</h2>
+<p><strong>Steepest-descent hill climbing</strong> moves to the best neighbour until no neighbour is better. In <a href="#ex-queens_local_search">queens_local_search.py</a> it solves only about 12% of random 8-queens boards: the rest stop in a local minimum with one or two attacking pairs. Three classic fixes:</p>
+<table>
+<tr><th>Method</th><th>Idea</th><th>8-queens result</th></tr>
+<tr><td>Sideways moves</td><td>allow up to k moves to equally good neighbours to cross plateaus</td><td>≈ 96% solved</td></tr>
+<tr><td>Random restarts</td><td>if stuck, start again from a random state</td><td>100%, about 7 restarts on average</td></tr>
+<tr><td>Simulated annealing</td><td>pick a random neighbour; always accept improvements, accept a worse move with probability e<sup>−Δ/T</sup>; lower the "temperature" T slowly</td><td>≈ 96% solved</td></tr>
+</table>
+<p>Simulated annealing is named after cooling metal slowly so its atoms settle into a low-energy state. Early on, high T lets the search escape local minima; later, low T makes it behave like hill climbing.</p>
+<h3>Genetic algorithms</h3>
+<p>A <strong>genetic algorithm</strong> keeps a <em>population</em> of states. It selects fitter individuals as parents, combines pairs by <strong>crossover</strong> (e.g. the left half of one board with the right half of another) and applies random <strong>mutation</strong>. Crossover helps when good parts of different solutions can be combined independently. Gradient descent (Chapter 5) is local search on a continuous landscape where the slope tells you the best direction.</p>
+
+<h2>3. Constraint satisfaction problems</h2>
+<p>A <strong>CSP</strong> is defined by:</p>
+<ul>
+<li>a set of <strong>variables</strong> X<sub>1</sub> … X<sub>n</sub>;</li>
+<li>a <strong>domain</strong> of possible values for each;</li>
+<li><strong>constraints</strong> that say which combinations are allowed.</li>
+</ul>
+<p>Map colouring: variables are regions, domains are colours, constraints say neighbours differ. Sudoku: 81 variables with domain 1–9 and "all different" constraints on rows, columns and boxes. Timetabling, frequency assignment and configuring products are CSPs too. Because the representation is standard, one general solver handles them all.</p>
+
+<h2>4. Solving CSPs</h2>
+<h3>Backtracking search</h3>
+<p>Assign one variable at a time; after each assignment check the constraints; if a variable has no legal value left, undo the last assignment and try the next value. This is depth-first search, but it never extends an assignment that already breaks a constraint.</p>
+<h3>Making it fast</h3>
+<ul>
+<li><strong>Minimum remaining values (MRV)</strong>: assign next the variable with the fewest legal values — the one most likely to fail, so failures are found early ("fail first").</li>
+<li><strong>Least constraining value</strong>: try first the value that rules out the fewest options for neighbours.</li>
+<li><strong>Forward checking</strong>: after assigning X = v, delete v from the domains of X's neighbours. If a domain becomes empty, backtrack immediately.</li>
+<li><strong>Arc consistency (AC-3)</strong>: propagate further — remove any value that has no compatible value in some neighbour, repeating until nothing changes.</li>
+</ul>
+<p>In <a href="#ex-csp_sudoku">csp_sudoku.py</a>, plain backtracking needs 4,208 assignments for a standard Sudoku, forward checking 516, and MRV with forward checking 51. The answer is the same; the search is 80 times smaller. The same program also shows that the map of Australia can be coloured with three colours but not with two.</p>
+
+<div class="key"><p><strong>Local search or backtracking?</strong> Backtracking with propagation is complete: it finds a solution or proves there is none. Local search (e.g. min-conflicts) is incomplete but can be astonishingly fast on huge problems such as a million-queens board or large scheduling tasks.</p></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Set N = 20 in <code>queens_local_search.py</code>. Which methods still succeed, and how does the running time change?</li>
+<li>Change the cooling rate of simulated annealing to 0.9 and to 0.9995. Explain the change in success rate.</li>
+<li>Formulate your weekly class timetable as a CSP: variables, domains and at least three kinds of constraints.</li>
+<li>Find a Sudoku labelled "hard" and run it through <code>csp_sudoku.py</code>. How does the gap between the three settings change?</li>
+</ol>
+</div>

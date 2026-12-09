@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="18. Deploying and Operating ML Models (MLOps) · Introduction to AI" data-title-ko="18. ML 모델의 배포와 운영 (MLOps) · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18. Deploying and Operating ML Models (MLOps) · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">03</span><span lang="en">Tools for AI: Python, NumPy and Jupyter</span><span lang="ko">AI를 위한 도구: Python, NumPy, Jupyter</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">04</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../math/"><span class="toc-num">05</span><span lang="en">Mathematics for AI</span><span lang="ko">AI를 위한 수학</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">06</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">07</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">08</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">09</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">10</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">11</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">12</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">13</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">14</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">15</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">16</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">17</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/" aria-current="page"><span class="toc-num">18</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">19</span><span lang="en">Neural Network Foundations</span><span lang="ko">신경망 기초</span></a></li>
+          <li><a href="../training/"><span class="toc-num">20</span><span lang="en">Training Deep Networks</span><span lang="ko">딥러닝 학습 기법</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">21</span><span lang="en">Computer Vision</span><span lang="ko">컴퓨터 비전</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">22</span><span lang="en">Time Series and Speech</span><span lang="ko">시계열과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">23</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">24</span><span lang="en">Attention and Transformers</span><span lang="ko">어텐션과 트랜스포머</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">25</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">26</span><span lang="en">Generative Models</span><span lang="ko">생성 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">27</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">28</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">29</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">30</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">31</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">32</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">33</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">34</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">35</span><span lang="en">Reinforcement Learning</span><span lang="ko">강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">36</span><span lang="en">Robot AI</span><span lang="ko">로봇 AI</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">37</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">38</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">39</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">40</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">41</span><span lang="en">AI, Ethics and Society</span><span lang="ko">AI 윤리와 사회</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../ml-intro/" title="Machine Learning and Data / 머신러닝 개요와 데이터"><span lang="en">ML basics</span><span lang="ko">ML 개요</span></a>
+        <a href="../supervised-1/" title="Supervised Learning I: Regression and Classification / 지도학습 I: 회귀와 분류"><span lang="en">Supervised I</span><span lang="ko">지도학습 I</span></a>
+        <a href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs / 지도학습 II: 트리, 앙상블, SVM"><span lang="en">Supervised II</span><span lang="ko">지도학습 II</span></a>
+        <a href="../unsupervised/" title="Unsupervised Learning / 비지도학습"><span lang="en">Unsupervised</span><span lang="ko">비지도</span></a>
+        <a href="../evaluation/" title="Model Evaluation and Experiment Design / 모델 평가와 실험 설계"><span lang="en">Evaluation</span><span lang="ko">평가</span></a>
+        <a href="../recommender/" title="Recommender Systems / 추천 시스템"><span lang="en">Recommenders</span><span lang="ko">추천</span></a>
+        <a href="../mlops/" aria-current="page" title="Deploying and Operating ML Models (MLOps) / ML 모델의 배포와 운영 (MLOps)"><span lang="en">MLOps</span><span lang="ko">MLOps</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 3 · Machine Learning — Chapter 18</span><span lang="ko">3부 · 머신러닝 — 18장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../recommender/" title="Recommender Systems">← <span lang="en">Ch. 17</span><span lang="ko">17장</span></a><a href="../neural-nets/" title="Neural Network Foundations"><span lang="en">Ch. 19</span><span lang="ko">19장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></h1>
+    <p><span lang="en">From notebook to service: experiment tracking, model serving and monitoring for drift.</span><span lang="ko">노트북에서 서비스로: 실험 추적, 모델 서빙, 드리프트 감시.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Describe the ML lifecycle as a loop from data to monitoring and retraining.</span><span lang="ko">데이터에서 감시와 재학습까지 이어지는 순환으로 ML 생애 주기를 설명한다.</span></li>
+        <li><span lang="en">Track experiments and version models with a registry and a model card.</span><span lang="ko">레지스트리와 모델 카드로 실험을 추적하고 모델 버전을 관리한다.</span></li>
+        <li><span lang="en">Serve a packaged pipeline with input validation, and roll out new versions safely.</span><span lang="ko">입력 검증을 갖춘 파이프라인을 서빙하고, 새 버전을 안전하게 배포한다.</span></li>
+        <li><span lang="en">Detect data and concept drift with PSI, the KS test and labelled performance, and plan retraining and rollback.</span><span lang="ko">PSI, KS 검정, 레이블이 붙은 성능으로 데이터 드리프트와 개념 드리프트를 탐지하고, 재학습과 롤백을 계획한다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Deploying and Operating ML Models (MLOps)</h2>
+<p>Training a model is often the smallest part of putting it to use. A model in a notebook helps nobody; a model in production must be reproducible, packaged, served reliably, watched for decay and retrained safely. <strong>MLOps</strong> — machine-learning operations — is the set of practices that does this. A well-known Google paper (Sculley et al., 2015) showed the ML code as a small box surrounded by much larger boxes: data collection, verification, feature extraction, serving infrastructure, monitoring. This chapter walks through that lifecycle.</p>
+
+<h2>1. The lifecycle</h2>
+<pre><code>data → features → train → evaluate → register → deploy → serve → monitor
+  ↑                                                                 │
+  └──────────────────────── retrain ←───────────────────────────────┘</code></pre>
+<p>It is a loop, not a line. The world changes, so a deployed model is never finished.</p>
+
+<h2>2. Experiment tracking and the model registry</h2>
+<p>Months later you will be asked: which model made this prediction, trained on which data, with which code and settings, and how good was it? Answer it by recording, for every training run:</p>
+<ul>
+<li>code version (the git commit), hyperparameters and random seeds;</li>
+<li>a fingerprint (hash) or version of the training data;</li>
+<li>library and environment versions;</li>
+<li>evaluation metrics and plots.</li>
+</ul>
+<p>Tools such as MLflow or Weights &amp; Biases do this automatically. A <strong>model registry</strong> stores the trained artefacts with versions and a stage (staging, production, archived). <a href="#ex-train_and_serve">train_and_serve.py</a> builds a minimal registry by hand: a folder per version holding the model file and a <em>model card</em> (meta.json) with the data hash, features, their training ranges, metrics and versions. Model cards are also a responsible-AI practice: they say what the model is for and where it should not be used.</p>
+
+<h2>3. Packaging and serving</h2>
+<p>Two common patterns:</p>
+<table>
+<tr><th>Pattern</th><th>How</th><th>Good for</th></tr>
+<tr><td>Batch</td><td>run the model on a schedule over a table; store predictions</td><td>nightly risk scores, weekly recommendations</td></tr>
+<tr><td>Online</td><td>a service answers requests in milliseconds, usually over HTTP</td><td>fraud checks at payment time, search ranking</td></tr>
+</table>
+<p>An online service loads the model once and then, for each request: validates the input (are all features present, with sensible types and ranges?), transforms it with <em>exactly</em> the same preprocessing as in training, predicts, and returns the result with the model version. In the example, the service rejects a request with missing features and flags a value outside the training range rather than silently answering. Packaging the whole pipeline — preprocessing and model together — prevents <strong>training–serving skew</strong>, one of the most common production bugs. Containers (Docker) fix the environment; LLM serving adds its own concerns (Chapter 30).</p>
+<p>Before switching everyone to a new model, roll it out gradually: <em>shadow</em> mode (run it alongside the old one without using its answers), <em>canary</em> release (a small share of traffic), or an A/B test.</p>
+
+<h2>4. Monitoring and drift</h2>
+<p>A model assumes the future looks like its training data. When that stops being true, performance decays — often silently.</p>
+<ul>
+<li><strong>Data drift</strong> (covariate shift): the distribution of inputs changes. New customers, a new sensor, a pandemic.</li>
+<li><strong>Concept drift</strong>: the relationship between inputs and the label changes. Fraudsters adapt; what counted as spam last year does not this year.</li>
+</ul>
+<p>Labels often arrive late or never, so monitor what you can see immediately — the inputs and the prediction distribution — and accuracy whenever labels arrive. <a href="#ex-drift_monitor">drift_monitor.py</a> uses two tools:</p>
+<ul>
+<li>the <strong>Population Stability Index</strong> (PSI) compares the binned distribution of a feature with the training data (rule of thumb: below 0.1 stable, 0.1–0.25 watch, above 0.25 act);</li>
+<li>the <strong>Kolmogorov–Smirnov test</strong> asks whether two samples come from the same distribution. With thousands of samples it flags even tiny, harmless shifts — statistical significance is not practical importance.</li>
+</ul>
+<p>In the simulation, a feature drifts for five months while accuracy hardly moves (the model barely uses it). Then the concept flips: the inputs look exactly as before, yet accuracy falls from 0.79 to 0.34. Input monitoring would never have caught it; only labelled data did.</p>
+<div class="key"><p><strong>Monitor three things:</strong> the inputs (drift), the outputs (the distribution of predictions), and — whenever labels arrive — the actual performance. Alert on each, and decide in advance what triggers retraining.</p></div>
+
+<h2>5. Retraining and rollback</h2>
+<p>Retrain on a schedule, when monitoring triggers, or continuously. Automate it with the same pipeline used originally, evaluate the new model against the current one on recent data, and keep the old version in the registry so you can roll back in seconds if the new one misbehaves. Beware feedback loops: a model whose predictions change the data it is later trained on (recommenders, credit decisions, predictive policing) can reinforce its own mistakes.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Add a "v2" model to <code>train_and_serve.py</code> trained with all 30 features. Make the service choose the version from a configuration value, and log the version with every prediction.</li>
+<li>List five checks the service should make on an incoming request for a loan-approval model.</li>
+<li>In <code>drift_monitor.py</code>, retrain the model on month-8 data and rerun months 9–12. What happens to accuracy? What should a team do <em>before</em> retraining?</li>
+<li>Describe a feedback loop in a system you use every day, and one way to break it.</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">ML 모델의 배포와 운영 (MLOps)</h2>
+<p>모델을 실제로 쓰는 일에서 학습은 가장 작은 부분인 경우가 많습니다. 노트북 안의 모델은 아무에게도 도움이 되지 않습니다. 실제 서비스의 모델은 재현 가능해야 하고, 묶여서 배포되어야 하며, 안정적으로 서빙되고, 성능 저하를 감시받고, 안전하게 재학습되어야 합니다. <strong>MLOps</strong>(머신러닝 운영)는 이를 위한 실천 방법의 모음입니다. 잘 알려진 구글 논문(Sculley 외, 2015)은 ML 코드를 훨씬 큰 상자들 — 데이터 수집, 검증, 특징 추출, 서빙 인프라, 모니터링 — 에 둘러싸인 작은 상자로 그렸습니다. 이 장에서는 그 생애 주기를 따라갑니다.</p>
+
+<h2>1. 생애 주기</h2>
+<pre><code>데이터 → 특징 → 학습 → 평가 → 등록 → 배포 → 서빙 → 감시
+  ↑                                                    │
+  └───────────────────── 재학습 ←──────────────────────┘</code></pre>
+<p>직선이 아니라 순환입니다. 세상이 바뀌므로 배포된 모델은 끝나지 않습니다.</p>
+
+<h2>2. 실험 추적과 모델 레지스트리</h2>
+<p>몇 달 뒤 누군가 묻습니다. 이 예측은 어느 모델이, 어떤 데이터로, 어떤 코드와 설정으로 학습되어 만들었고, 성능은 얼마였나요? 모든 학습 실행마다 다음을 기록해 두면 답할 수 있습니다.</p>
+<ul>
+<li>코드 버전(git 커밋), 하이퍼파라미터, 난수 시드;</li>
+<li>학습 데이터의 지문(해시)이나 버전;</li>
+<li>라이브러리와 환경 버전;</li>
+<li>평가 지표와 그래프.</li>
+</ul>
+<p>MLflow나 Weights &amp; Biases 같은 도구가 이를 자동으로 해 줍니다. <strong>모델 레지스트리</strong>는 학습된 결과물을 버전과 단계(스테이징, 운영, 보관)와 함께 저장합니다. <a href="#ex-train_and_serve">train_and_serve.py</a>는 최소한의 레지스트리를 직접 만듭니다. 버전마다 폴더를 두고, 모델 파일과 함께 데이터 해시, 특징, 특징의 학습 범위, 지표, 버전을 담은 <em>모델 카드</em>(meta.json)를 저장합니다. 모델 카드는 책임 있는 AI의 실천이기도 합니다. 모델이 무엇을 위한 것이고 어디에 쓰면 안 되는지 밝혀 줍니다.</p>
+
+<h2>3. 패키징과 서빙</h2>
+<p>흔한 패턴 두 가지가 있습니다.</p>
+<table>
+<tr><th>패턴</th><th>방식</th><th>잘 맞는 곳</th></tr>
+<tr><td>배치</td><td>정해진 시간에 표 전체에 모델을 돌리고 예측을 저장한다</td><td>야간 위험 점수, 주간 추천</td></tr>
+<tr><td>온라인</td><td>서비스가 보통 HTTP로 요청에 밀리초 단위로 답한다</td><td>결제 시점의 부정 거래 검사, 검색 순위</td></tr>
+</table>
+<p>온라인 서비스는 모델을 한 번 불러온 뒤, 요청마다 입력을 검증하고(특징이 모두 있고, 자료형과 범위가 그럴듯한가?), 학습 때와 <em>정확히</em> 같은 전처리로 변환하고, 예측하고, 모델 버전과 함께 결과를 돌려줍니다. 예제의 서비스는 특징이 빠진 요청은 거절하고, 학습 범위를 벗어난 값은 조용히 답하는 대신 경고를 붙입니다. 전처리와 모델을 함께 묶어 배포하면 실제 서비스에서 가장 흔한 버그 가운데 하나인 <strong>학습–서빙 불일치</strong>를 막을 수 있습니다. 컨테이너(Docker)는 실행 환경을 고정합니다. LLM 서빙에는 별도의 고려 사항이 있습니다 (30장).</p>
+<p>모두를 새 모델로 바꾸기 전에 점진적으로 배포하세요. <em>섀도</em> 모드(기존 모델과 나란히 돌리되 답은 쓰지 않음), <em>카나리</em> 배포(트래픽의 일부만), 또는 A/B 테스트가 있습니다.</p>
+
+<h2>4. 감시와 드리프트</h2>
+<p>모델은 미래가 학습 데이터와 비슷하다고 가정합니다. 그 가정이 깨지면 성능이 떨어지며, 대개는 조용히 떨어집니다.</p>
+<ul>
+<li><strong>데이터 드리프트</strong>(공변량 이동): 입력의 분포가 바뀝니다. 새로운 고객, 새 센서, 팬데믹.</li>
+<li><strong>개념 드리프트</strong>: 입력과 레이블 사이의 관계가 바뀝니다. 사기범은 적응하고, 작년의 스팸이 올해는 스팸이 아닙니다.</li>
+</ul>
+<p>레이블은 늦게 오거나 아예 오지 않는 경우가 많으므로, 바로 볼 수 있는 것 — 입력과 예측의 분포 — 을 감시하고, 레이블이 오는 대로 정확도도 확인합니다. <a href="#ex-drift_monitor">drift_monitor.py</a>는 두 도구를 씁니다.</p>
+<ul>
+<li><strong>모집단 안정성 지수</strong>(PSI)는 특징의 구간별 분포를 학습 데이터와 비교합니다 (경험 법칙: 0.1 미만이면 안정, 0.1–0.25면 주시, 0.25 초과면 조치);</li>
+<li><strong>콜모고로프–스미르노프 검정</strong>은 두 표본이 같은 분포에서 왔는지 묻습니다. 표본이 수천 개면 아주 작고 해롭지 않은 이동까지 잡아냅니다. 통계적 유의성은 실제 중요성과 다릅니다.</li>
+</ul>
+<p>시뮬레이션에서 한 특징이 다섯 달 동안 이동하지만 정확도는 거의 변하지 않습니다 (모델이 그 특징을 거의 쓰지 않기 때문). 그러다 개념이 뒤집힙니다. 입력은 전과 똑같아 보이는데 정확도가 0.79에서 0.34로 떨어집니다. 입력 감시로는 결코 잡을 수 없었고, 레이블이 붙은 데이터만이 잡아냈습니다.</p>
+<div class="key"><p><strong>세 가지를 감시하라:</strong> 입력(드리프트), 출력(예측의 분포), 그리고 레이블이 올 때마다 실제 성능. 각각에 경보를 걸고, 무엇이 재학습을 촉발할지 미리 정해 두라.</p></div>
+
+<h2>5. 재학습과 롤백</h2>
+<p>정해진 주기로, 감시가 신호를 줄 때, 또는 계속해서 재학습합니다. 처음과 같은 파이프라인으로 자동화하고, 새 모델을 최근 데이터에서 현재 모델과 비교 평가하며, 새 모델이 이상하게 행동하면 몇 초 만에 되돌릴 수 있도록 이전 버전을 레지스트리에 남겨 둡니다. 피드백 루프를 조심하세요. 모델의 예측이 나중에 학습할 데이터를 바꾸는 시스템(추천, 신용 결정, 예측 치안)은 자기 실수를 강화할 수 있습니다.</p>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><code>train_and_serve.py</code>에 30개 특징 전부로 학습한 "v2" 모델을 추가하세요. 서비스가 설정 값에 따라 버전을 고르게 하고, 예측마다 버전을 기록하게 하세요.</li>
+<li>대출 승인 모델의 서비스가 들어오는 요청에 대해 해야 할 검사 다섯 가지를 적으세요.</li>
+<li><code>drift_monitor.py</code>에서 8번째 달 데이터로 모델을 재학습하고 9–12번째 달을 다시 실행하세요. 정확도는 어떻게 되나요? 팀은 재학습하기 <em>전에</em> 무엇을 해야 하나요?</li>
+<li>매일 쓰는 시스템에서 피드백 루프 하나를 기술하고, 그것을 끊는 방법 하나를 제안하세요.</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-train_and_serve">
+        <div class="example-head">
+          <h3><span lang="en">From notebook to service</span><span lang="ko">노트북에서 서비스로</span><code>train_and_serve.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/mlops/examples/train_and_serve.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Save a model with a model card in a tiny registry, load it like a service, and validate requests: missing features and out-of-range values.</span><span lang="ko">작은 레지스트리에 모델 카드와 함께 모델을 저장하고, 서비스처럼 불러와 요청을 검증한다: 빠진 특징, 범위를 벗어난 값.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · train_and_serve.py</summary>
+          <pre class="code"><code><span class="ln"># From notebook to service: package, version, validate, serve</span>
+<span class="ln"># A model that only exists inside a notebook cannot be used by anyone else.</span>
+<span class="ln"># This script trains a pipeline, saves it TOGETHER with the metadata needed</span>
+<span class="ln"># to trust it later (data fingerprint, library versions, metrics, expected</span>
+<span class="ln"># inputs), then loads it the way a web service would and validates every</span>
+<span class="ln"># request before predicting.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import hashlib</span>
+<span class="ln">import json</span>
+<span class="ln">import platform</span>
+<span class="ln">from datetime import datetime, timezone</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">import joblib</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import sklearn</span>
+<span class="ln">from sklearn.datasets import load_breast_cancer</span>
+<span class="ln">from sklearn.ensemble import RandomForestClassifier</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln"></span>
+<span class="ln">data = load_breast_cancer()</span>
+<span class="ln">FEATURES = [&quot;mean radius&quot;, &quot;mean texture&quot;, &quot;mean smoothness&quot;, &quot;worst concave points&quot;, &quot;worst area&quot;]</span>
+<span class="ln">cols = [list(data.feature_names).index(f) for f in FEATURES]</span>
+<span class="ln">X, y = data.data[:, cols], data.target</span>
+<span class="ln">X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0, stratify=y)</span>
+<span class="ln"></span>
+<span class="ln">model = RandomForestClassifier(n_estimators=100, random_state=0).fit(X_train, y_train)</span>
+<span class="ln">accuracy = model.score(X_test, y_test)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Save the model and a &quot;model card&quot; with everything needed to reproduce and check it.</span>
+<span class="ln">out = Path(&quot;model_registry&quot;) / &quot;cancer-rf&quot; / &quot;v1&quot;</span>
+<span class="ln">out.mkdir(parents=True, exist_ok=True)</span>
+<span class="ln">joblib.dump(model, out / &quot;model.joblib&quot;)</span>
+<span class="ln">meta = {</span>
+<span class="ln">    &quot;name&quot;: &quot;cancer-rf&quot;,</span>
+<span class="ln">    &quot;version&quot;: &quot;v1&quot;,</span>
+<span class="ln">    &quot;trained_at&quot;: datetime.now(timezone.utc).strftime(&quot;%Y-%m-%d&quot;),</span>
+<span class="ln">    &quot;data_sha256&quot;: hashlib.sha256(X_train.tobytes()).hexdigest()[:16],</span>
+<span class="ln">    &quot;n_train&quot;: len(X_train),</span>
+<span class="ln">    &quot;features&quot;: FEATURES,</span>
+<span class="ln">    &quot;feature_ranges&quot;: {f: [float(X_train[:, j].min()), float(X_train[:, j].max())] for j, f in enumerate(FEATURES)},</span>
+<span class="ln">    &quot;metrics&quot;: {&quot;test_accuracy&quot;: round(accuracy, 4)},</span>
+<span class="ln">    &quot;versions&quot;: {&quot;python&quot;: platform.python_version().rsplit(&quot;.&quot;, 1)[0], &quot;scikit-learn&quot;: sklearn.__version__.rsplit(&quot;.&quot;, 1)[0]},</span>
+<span class="ln">    &quot;classes&quot;: {&quot;0&quot;: &quot;malignant&quot;, &quot;1&quot;: &quot;benign&quot;},</span>
+<span class="ln">}</span>
+<span class="ln">(out / &quot;meta.json&quot;).write_text(json.dumps(meta, indent=2))</span>
+<span class="ln">print(&quot;saved&quot;, sorted(p.name for p in out.iterdir()))</span>
+<span class="ln">print(json.dumps({k: meta[k] for k in [&quot;name&quot;, &quot;version&quot;, &quot;data_sha256&quot;, &quot;metrics&quot;]}, indent=2))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># --- what the serving process does: load once, then answer requests ---</span>
+<span class="ln">class ModelService:</span>
+<span class="ln">    def __init__(self, folder):</span>
+<span class="ln">        self.model = joblib.load(folder / &quot;model.joblib&quot;)</span>
+<span class="ln">        self.meta = json.loads((folder / &quot;meta.json&quot;).read_text())</span>
+<span class="ln"></span>
+<span class="ln">    def predict(self, request: dict) -&gt; dict:</span>
+<span class="ln">        missing = [f for f in self.meta[&quot;features&quot;] if f not in request]</span>
+<span class="ln">        if missing:</span>
+<span class="ln">            return {&quot;error&quot;: f&quot;missing features: {missing}&quot;}</span>
+<span class="ln">        x = np.array([[float(request[f]) for f in self.meta[&quot;features&quot;]]])</span>
+<span class="ln">        warnings = [f for j, f in enumerate(self.meta[&quot;features&quot;])</span>
+<span class="ln">                    if not self.meta[&quot;feature_ranges&quot;][f][0] &lt;= x[0, j] &lt;= self.meta[&quot;feature_ranges&quot;][f][1]]</span>
+<span class="ln">        p = self.model.predict_proba(x)[0]</span>
+<span class="ln">        label = self.meta[&quot;classes&quot;][str(int(p.argmax()))]</span>
+<span class="ln">        result = {&quot;prediction&quot;: label, &quot;confidence&quot;: round(float(p.max()), 3),</span>
+<span class="ln">                  &quot;model&quot;: f&quot;{self.meta['name']}:{self.meta['version']}&quot;}</span>
+<span class="ln">        if warnings:</span>
+<span class="ln">            result[&quot;warning&quot;] = f&quot;outside the training range: {warnings}&quot;</span>
+<span class="ln">        return result</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">service = ModelService(out)</span>
+<span class="ln">typical = dict(zip(FEATURES, X_test[0]))</span>
+<span class="ln">print(&quot;\nrequest 1:&quot;, service.predict(typical))</span>
+<span class="ln">print(&quot;request 2:&quot;, service.predict({&quot;mean radius&quot;: 14.1}))</span>
+<span class="ln">odd = dict(typical, **{&quot;worst area&quot;: 9000.0})</span>
+<span class="ln">print(&quot;request 3:&quot;, service.predict(odd))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># In production the same class would sit behind an HTTP endpoint (FastAPI,</span>
+<span class="ln"># Flask -- Python Lab Chapter 14) or a batch job. The registry folder makes</span>
+<span class="ln"># &quot;which model made this prediction?&quot; answerable months later, and the</span>
+<span class="ln"># saved feature ranges are the first line of defence against drift</span>
+<span class="ln"># (next example).</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">saved ['meta.json', 'model.joblib']
+{
+  &quot;name&quot;: &quot;cancer-rf&quot;,
+  &quot;version&quot;: &quot;v1&quot;,
+  &quot;data_sha256&quot;: &quot;4f495f3299ab5d6b&quot;,
+  &quot;metrics&quot;: {
+    &quot;test_accuracy&quot;: 0.9371
+  }
+}
+
+request 1: {'prediction': 'benign', 'confidence': 0.88, 'model': 'cancer-rf:v1'}
+request 2: {'error': &quot;missing features: ['mean texture', 'mean smoothness', 'worst concave points', 'worst area']&quot;}
+request 3: {'prediction': 'benign', 'confidence': 0.55, 'model': 'cancer-rf:v1', 'warning': &quot;outside the training range: ['worst area']&quot;}</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-drift_monitor">
+        <div class="example-head">
+          <h3><span lang="en">Monitoring for drift</span><span lang="ko">드리프트 감시하기</span><code>drift_monitor.py</code></h3>
+          <span class="example-links"><a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/mlops/examples/drift_monitor.py"><span lang="en">Source</span><span lang="ko">소스</span></a></span>
+          <p><span lang="en">Twelve months in production: input drift raises PSI with little harm, then a concept change halves accuracy while the inputs look unchanged.</span><span lang="ko">운영 12개월: 입력 드리프트는 PSI를 올리지만 피해는 적고, 이어서 개념이 바뀌면 입력은 그대로인데 정확도가 절반으로 떨어진다.</span></p>
+        </div>
+        <details>
+          <summary><span lang="en">Code</span><span lang="ko">코드</span> · drift_monitor.py</summary>
+          <pre class="code"><code><span class="ln"># Monitoring for drift</span>
+<span class="ln"># A model is trained on last year's data and deployed. Month by month the</span>
+<span class="ln"># incoming data changes (DATA drift), and later the relationship between</span>
+<span class="ln"># inputs and the label changes too (CONCEPT drift). Labels arrive late, so we</span>
+<span class="ln"># watch the INPUTS with the Population Stability Index (PSI) and a</span>
+<span class="ln"># Kolmogorov-Smirnov test, and check accuracy whenever labels do arrive.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from scipy.stats import ks_2samp</span>
+<span class="ln">from sklearn.linear_model import LogisticRegression</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def make_month(n, shift=0.0, concept=0.0):</span>
+<span class="ln">    &quot;&quot;&quot;Two features; the label depends mostly on x1. `shift` moves the</span>
+<span class="ln">    distribution of x0; `concept` changes how the label depends on x1.&quot;&quot;&quot;</span>
+<span class="ln">    x0 = rng.normal(50 + shift, 10, n)</span>
+<span class="ln">    x1 = rng.normal(0, 1, n)</span>
+<span class="ln">    logit = 0.05 * (x0 - 50) + (2.0 - concept) * x1</span>
+<span class="ln">    y = (rng.random(n) &lt; 1 / (1 + np.exp(-logit))).astype(int)</span>
+<span class="ln">    return np.column_stack([x0, x1]), y</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def psi(expected, actual, bins=10):</span>
+<span class="ln">    &quot;&quot;&quot;Population Stability Index. Rule of thumb: &lt;0.1 stable, 0.1-0.25 watch, &gt;0.25 act.&quot;&quot;&quot;</span>
+<span class="ln">    edges = np.quantile(expected, np.linspace(0, 1, bins + 1))</span>
+<span class="ln">    edges[0], edges[-1] = -np.inf, np.inf</span>
+<span class="ln">    e = np.histogram(expected, edges)[0] / len(expected) + 1e-6</span>
+<span class="ln">    a = np.histogram(actual, edges)[0] / len(actual) + 1e-6</span>
+<span class="ln">    return float(np.sum((a - e) * np.log(a / e)))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">X_ref, y_ref = make_month(5000)</span>
+<span class="ln">model = LogisticRegression().fit(X_ref, y_ref)</span>
+<span class="ln">print(f&quot;accuracy at deployment: {model.score(X_ref, y_ref):.3f}\n&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># months 3-7: x0 drifts upwards, then stays; from month 8 the concept flips</span>
+<span class="ln">schedule = [(m, 3.0 * min(max(0, m - 2), 5), 4.0 if m &gt;= 8 else 0.0) for m in range(1, 13)]</span>
+<span class="ln">print(&quot;month  PSI(x0)  KS p(x0)  PSI(x1)  accuracy  action&quot;)</span>
+<span class="ln">for month, shift, concept in schedule:</span>
+<span class="ln">    X, y = make_month(2000, shift, concept)</span>
+<span class="ln">    p0 = psi(X_ref[:, 0], X[:, 0])</span>
+<span class="ln">    p1 = psi(X_ref[:, 1], X[:, 1])</span>
+<span class="ln">    ks_p = ks_2samp(X_ref[:, 0], X[:, 0]).pvalue</span>
+<span class="ln">    acc = model.score(X, y)</span>
+<span class="ln">    if acc &lt; 0.70:</span>
+<span class="ln">        action = &quot;accuracy alarm: retrain&quot;</span>
+<span class="ln">    elif p0 &gt; 0.25:</span>
+<span class="ln">        action = &quot;input drift: investigate&quot;</span>
+<span class="ln">    elif p0 &gt; 0.1:</span>
+<span class="ln">        action = &quot;watch&quot;</span>
+<span class="ln">    else:</span>
+<span class="ln">        action = &quot;&quot;</span>
+<span class="ln">    print(f&quot;{month:&gt;5}  {p0:7.3f}  {ks_p:8.3f}  {p1:7.3f}  {acc:8.3f}  {action}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Months 3-7: feature x0 drifts. PSI rises and the KS test flags the shift,</span>
+<span class="ln"># yet accuracy barely moves -- the model hardly uses x0. Input drift is a</span>
+<span class="ln"># warning, not proof of failure. From month 8 the CONCEPT changes: the</span>
+<span class="ln"># inputs look exactly as before (PSI unchanged), but accuracy collapses.</span>
+<span class="ln"># Only labelled data reveals that.</span>
+<span class="ln"># Try: retrain on month-8 data and rerun months 9-12.</span></code></pre>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">accuracy at deployment: 0.788
+
+month  PSI(x0)  KS p(x0)  PSI(x1)  accuracy  action
+    1    0.012     0.298    0.005     0.780  
+    2    0.007     0.798    0.005     0.775  
+    3    0.122     0.000    0.012     0.781  watch
+    4    0.371     0.000    0.012     0.792  input drift: investigate
+    5    0.730     0.000    0.007     0.798  input drift: investigate
+    6    1.316     0.000    0.004     0.789  input drift: investigate
+    7    1.937     0.000    0.012     0.791  input drift: investigate
+    8    2.051     0.000    0.004     0.344  accuracy alarm: retrain
+    9    2.158     0.000    0.007     0.336  accuracy alarm: retrain
+   10    1.983     0.000    0.014     0.324  accuracy alarm: retrain
+   11    1.965     0.000    0.005     0.337  accuracy alarm: retrain
+   12    2.025     0.000    0.009     0.320  accuracy alarm: retrain</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/18-mlops.ipynb"><span lang="en">Open in Colab</span><span lang="ko">Colab에서 열기</span></a>
+        <a class="btn" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/18-mlops.ipynb"><span lang="en">View notebook</span><span lang="ko">노트북 보기</span></a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-train_and_serve"><span lang="en">From notebook to service</span><span lang="ko">노트북에서 서비스로</span></a></li><li><a href="#ex-drift_monitor"><span lang="en">Monitoring for drift</span><span lang="ko">드리프트 감시하기</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Experiment tracking and model registries</span><span lang="ko">실험 추적과 모델 레지스트리</span></li><li><span lang="en">Packaging and serving a model</span><span lang="ko">모델 패키징과 서빙</span></li><li><span lang="en">Data and concept drift</span><span lang="ko">데이터 드리프트와 개념 드리프트</span></li><li><span lang="en">Monitoring and retraining</span><span lang="ko">모니터링과 재학습</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../recommender/" title="Recommender Systems">← <span lang="en">Ch. 17</span><span lang="ko">17장</span></a><a href="../neural-nets/" title="Neural Network Foundations"><span lang="en">Ch. 19</span><span lang="ko">19장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

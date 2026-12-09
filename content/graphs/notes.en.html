@@ -1,0 +1,64 @@
+<h2 class="notes-title">Graphs and Graph Neural Networks</h2>
+<p>Images are grids, text is a sequence, but much of the world is a <strong>network</strong>: friends and followers, atoms and bonds, roads and junctions, papers and citations, users and products. This chapter treats graphs as data. The first half stores knowledge as a graph and answers questions by following edges; the second half learns from graph structure with <strong>graph neural networks</strong> (GNNs), whose core operation — each node gathering messages from its neighbours — is a close relative of the attention of Chapter 24.</p>
+
+<h2>1. Graphs as data</h2>
+<p>A graph G = (V, E) has <strong>nodes</strong> V and <strong>edges</strong> E. Edges can be directed (A follows B) or undirected (A and B are friends), weighted (road length) or typed (born_in, located_in). Nodes and edges can carry features: an atom's element, a user's age, a road's speed limit.</p>
+<p>The standard numeric form is the <strong>adjacency matrix</strong> A, with A<sub>ij</sub> = 1 if i and j are connected. Its row i lists i's neighbours; the number of neighbours is the node's <strong>degree</strong>. Large real graphs are sparse — most entries are 0 — so they are stored as edge lists.</p>
+<table>
+<tr><th>Task</th><th>Question</th><th>Example</th></tr>
+<tr><td>Node classification</td><td>what is this node?</td><td>which side did each club member join; is this account a bot?</td></tr>
+<tr><td>Link prediction</td><td>should these two nodes be connected?</td><td>friend suggestions, drug–target interactions, recommendation</td></tr>
+<tr><td>Graph classification</td><td>what is this whole graph?</td><td>is this molecule toxic?</td></tr>
+</table>
+
+<h2>2. Knowledge graphs</h2>
+<p>A <strong>knowledge graph</strong> stores facts as (subject, relation, object) <em>triples</em>: (Alan Turing, born_in, London). It is the scalable descendant of the ontologies of Chapter 9; Wikidata and the graphs behind search engines hold hundreds of millions of facts. <a href="#ex-knowledge_graph">knowledge_graph.py</a> builds one from 18 facts about AI history and answers three kinds of question:</p>
+<ul>
+<li><strong>One hop</strong>: "What did Alan Turing do?" — follow the outgoing edges.</li>
+<li><strong>Transitive chains</strong>: GPT is_a transformer is_a neural network.</li>
+<li><strong>Connections</strong>: breadth-first search (Chapter 6) finds the shortest path from Frank Rosenblatt to Marvin Minsky — through the perceptron and the book that criticised it.</li>
+</ul>
+<p>The appeal is that every answer comes with its <em>evidence path</em>. The limit is coverage: the graph knows only what was put into it. That is why modern systems combine knowledge graphs with language models — the graph supplies verifiable facts, the model supplies language (graph-based retrieval, Chapter 32). Graphs can also be embedded: methods such as TransE learn a vector per entity and relation so that <em>subject + relation ≈ object</em>, the graph version of word vectors (Chapter 23).</p>
+
+<h2>3. Message passing</h2>
+<p>How can a network learn from a graph? Not with a CNN, which needs a grid, nor an MLP, which needs a fixed input order: graphs have neither. The answer is <strong>message passing</strong>. In each layer, every node:</p>
+<ol>
+<li>collects messages (feature vectors) from its neighbours,</li>
+<li>aggregates them with an order-independent function (sum, mean or max),</li>
+<li>combines the result with its own features and passes it through a learned transformation.</li>
+</ol>
+<p>After k layers, a node's representation summarises its k-hop neighbourhood. The same weights are shared by every node — just as a CNN shares filters across positions — so the network works for graphs of any size.</p>
+<h3>Graph convolutional networks (GCN)</h3>
+<p>The GCN of Kipf and Welling (2017) writes one layer as a matrix product:</p>
+<p><strong>H<sup>(l+1)</sup> = ReLU( Â H<sup>(l)</sup> W<sup>(l)</sup> )</strong>, where Â = D<sup>−½</sup>(A + I)D<sup>−½</sup></p>
+<p>Adding I lets each node keep its own features; the D<sup>−½</sup> factors normalise by degree so high-degree nodes do not dominate. Other GNNs differ in how they weight neighbours: <strong>GraphSAGE</strong> samples them for very large graphs, and <strong>graph attention networks</strong> learn attention weights over neighbours. A transformer is, in fact, message passing on a fully connected graph of tokens.</p>
+
+<h2>4. Learning from two labels</h2>
+<p>Zachary's karate club (1977) is the classic small social network: 34 members, 78 friendships, and a real split into two clubs after a dispute between the instructor (node 0) and the administrator (node 33). In <a href="#ex-gcn_karate">gcn_karate.py</a> we reveal only those two members' sides:</p>
+<table>
+<tr><th>Method</th><th>Correct on all 34 members</th></tr>
+<tr><td>Label propagation (average over neighbours, no learning)</td><td>97%</td></tr>
+<tr><td>Two-layer GCN in NumPy, trained on 2 labelled nodes</td><td>97%</td></tr>
+</table>
+<p>The one member both get wrong has 2 friends on the side they joined and 3 on the other. This is <strong>semi-supervised learning</strong>: a handful of labels plus the graph's structure, under the assumption that connected nodes tend to be alike (<em>homophily</em>). When that assumption fails — in fraud networks, fraudsters connect to honest accounts on purpose — simple GNNs struggle.</p>
+
+<div class="key"><p><strong>Structure is information.</strong> Who is connected to whom often predicts more than any feature of the node itself.</p></div>
+
+<h2>5. Applications and limits</h2>
+<ul>
+<li><strong>Science</strong>: predicting molecular properties, protein structure (AlphaFold's network reasons over relations between residues), materials discovery.</li>
+<li><strong>Recommendation</strong>: user–item graphs (Chapter 17); large platforms use GNN-based recommenders.</li>
+<li><strong>Transport and logistics</strong>: traffic forecasting on road graphs, route planning.</li>
+<li><strong>Security</strong>: fraud rings and bot networks.</li>
+</ul>
+<p>Limits: stacking many layers makes all node representations alike (<em>over-smoothing</em>); information from far away is squeezed through few edges (<em>over-squashing</em>); and huge graphs need sampling and careful engineering.</p>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>Ask <code>knowledge_graph.py</code> how "Alan Turing" is connected to "GPT". Add one true fact that creates a connection and explain the path it produces.</li>
+<li>Write the adjacency matrix of a triangle with one extra node attached to a corner. Compute Â by hand.</li>
+<li>In <code>gcn_karate.py</code>, reveal a third label (choose any member). Does accuracy change? Try revealing only node 0: what happens, and why?</li>
+<li>Give one real network where homophily holds and one where it does not. What would a GNN learn in each?</li>
+</ol>
+</div>
