@@ -121,6 +121,14 @@
 <div class="intuition">
 <p>When you learn to ride a bicycle, nobody tells you "turn the handlebars exactly 3 degrees". You wobble, you fall, and at some point your body finds the balance. Reinforcement learning is a way to let a computer learn like that.</p>
 </div>
+<div class="story">
+<h3>MENACE, the learning machine made of matchboxes (1961)</h3>
+<p>In 1961 the British scientist Donald Michie built a machine that learned, using matchboxes instead of a computer. It played noughts and crosses (tic-tac-toe, the game of O's and X's on a 3 by 3 board). For every board position the machine could meet there was one matchbox; once mirrored and rotated boards were counted as the same, about 300 boxes were needed. Inside each box were coloured beads, and each colour stood for one move: "play on this square".</p>
+<p>The machine chose its moves simply. It opened the box that matched the board, pulled out one bead at random, and played on that bead's square. When the game was over, every box that had been used was told the result. After a win, three more beads of the same colour went in; after a draw, one more; after a loss, the bead that was drawn was not put back. No teacher told the machine the "right move". There was only the result. Even so, good moves gained beads game after game, and the story goes that after about twenty games against Michie it began to draw. The machine was called MENACE, for Matchbox Educable Noughts and Crosses Engine.</p>
+<figure class="story-figure"><img src="../content/rl/media/story.en.png" alt="Left: three matchboxes, each showing a noughts-and-crosses board and the three moves that hold the most beads. Right: a graph in which the share of wins slowly rises and the share of losses falls as more games are played."><figcaption>This is a small simulation made for this page, not Michie's own record (one box per board, and a random opponent). Watch the share of wins rise as beads pile up.</figcaption></figure>
+<p>This is the chapter's <strong>reinforcement learning</strong>. The machine is not shown answers. It tries, receives a result (a reward), and does the actions that worked more often. Adding and removing beads changes how likely each action is according to the reward, and drawing a bead at random keeps some exploration in the game.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Matchbox_Educable_Noughts_and_Crosses_Engine">Wikipedia — Matchbox Educable Noughts and Crosses Engine</a> · <a href="https://people.csail.mit.edu/brooks/idocs/matchbox.pdf">Michie — Experiments on the mechanization of game-learning (MIT archive copy)</a></p>
+</div>
 <p>Supervised learning, which you have already seen, hands over many "question and answer" pairs and asks the computer to find the rule. But many jobs have no answer sheet. In Go, you only learn whether a move was good when the game ends. When a robot walks, nobody knows the "correct joint angle" for every instant. In such jobs the only way is to <strong>try, look at the result, and slowly get better</strong>.</p>
 <p>Reinforcement learning is used for game-playing AI in Go and video games, for robots that walk and grasp, for controlling data-centre cooling, and even for polishing chat assistants towards what people prefer. This chapter teaches the smallest ideas behind all of that, and you will compute them yourself with a few numbers. The next chapter (<a class="xref" href="../deep-rl/" title="Deep Reinforcement Learning">Chapter 45</a>) adds neural networks on top.</p>
 
@@ -338,6 +346,14 @@ SCCCCCCCCCCG</code></pre>
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>자전거를 배울 때 누가 "핸들을 정확히 3도 꺾어라"라고 정답을 알려 주지는 않습니다. 넘어지고, 비틀거리고, 어느 순간 균형이 잡히면서 몸이 배웁니다. 강화학습은 컴퓨터가 이렇게 배우게 하는 방법입니다.</p>
+</div>
+<div class="story">
+<h3>성냥갑으로 만든 학습 기계, 메나스 (1961년)</h3>
+<p>1961년 영국의 과학자 도널드 미치는 컴퓨터 대신 성냥갑으로 학습하는 기계를 만들었습니다. 틱택토(가로세로 3칸에 O와 X를 놓는 놀이)에서 기계가 마주칠 수 있는 판의 모양마다 성냥갑을 하나씩 두었습니다. 대칭인 판을 하나로 묶고도 약 300개가 필요했습니다. 상자 안에는 색색의 구슬이 들어 있었고, 구슬 색깔 하나가 "이 칸에 두기"라는 수 하나를 뜻했습니다.</p>
+<p>기계가 수를 고르는 방법은 간단했습니다. 지금 판에 맞는 상자를 열고 구슬을 하나 무작위로 꺼내, 그 색깔의 칸에 둡니다. 한 판이 끝나면 쓴 상자마다 결과를 알려 줍니다. 이겼으면 같은 색 구슬을 세 개 더 넣고, 비겼으면 한 개 더 넣고, 졌으면 꺼낸 구슬을 돌려놓지 않습니다. 이 기계에는 "정답 수"를 알려 주는 선생님이 없습니다. 결과만 있습니다. 그런데도 판을 거듭할수록 좋은 수의 구슬이 늘어, 미치와 두면서 스무 판쯤 지나자 비기기 시작했다고 전해집니다. 기계의 이름은 MENACE(성냥갑으로 만든 학습 가능한 틱택토 기계)입니다.</p>
+<figure class="story-figure"><img src="../content/rl/media/story.ko.png" alt="왼쪽에는 틱택토 판이 그려진 성냥갑 세 개와 각 상자 안에서 구슬이 가장 많은 수 세 가지가 있다. 오른쪽 그래프에서는 학습이 진행될수록 이기는 비율의 선이 서서히 오르고 지는 비율의 선이 내려간다."><figcaption>미치의 실제 기록이 아니라 이 글을 위해 만든 작은 시뮬레이션입니다(판마다 상자를 따로 두었고 상대는 무작위로 둡니다). 구슬이 쌓이면서 이기는 비율이 오르는 것을 보세요.</figcaption></figure>
+<p>이것이 이 장의 <strong>강화학습</strong>입니다. 정답을 배우는 것이 아니라 "해 보고, 결과(보상)를 받고, 잘된 행동을 더 자주 하게" 됩니다. 구슬을 넣고 빼는 일이 보상에 따라 행동의 가능성을 바꾸는 것이고, 구슬을 무작위로 뽑는 일에는 탐험이 들어 있습니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Matchbox_Educable_Noughts_and_Crosses_Engine">Wikipedia — Matchbox Educable Noughts and Crosses Engine</a> · <a href="https://people.csail.mit.edu/brooks/idocs/matchbox.pdf">Michie — Experiments on the mechanization of game-learning (MIT archive copy)</a></p>
 </div>
 <p>지금까지 본 지도 학습은 "문제와 정답" 짝을 잔뜩 주고 규칙을 찾게 했습니다. 하지만 세상에는 정답표가 없는 일이 많습니다. 바둑에서 지금 둔 한 수가 좋은 수인지는 대국이 끝나야 알 수 있고, 로봇이 걸을 때 모든 순간의 "정답 관절 각도"를 아는 사람은 없습니다. 이런 일에서는 <strong>해 보고, 결과를 보고, 점점 나아지는</strong> 수밖에 없습니다.</p>
 <p>강화학습은 바둑·비디오 게임을 하는 AI, 로봇의 걷기와 잡기, 데이터센터 냉각 조절, 그리고 대화형 AI를 사람이 선호하는 방향으로 다듬는 일에까지 쓰입니다. 이 장은 그 모든 것의 바탕이 되는 가장 작은 아이디어들을 숫자 몇 개로 직접 계산해 보며 익힙니다. 다음 장(<a class="xref" href="../deep-rl/" title="심층 강화학습">45장</a>)에서는 여기에 신경망을 붙입니다.</p>

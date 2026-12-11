@@ -126,6 +126,14 @@
 <div class="intuition">
 <p>Imagine playing a film of snow settling on the ground backwards. Snow slowly lifts off a snow-covered landscape, and the trees and houses underneath come back into view. A diffusion model is an AI that has learned to "lift the snow". It starts from a screen of static in which nothing is recognisable (noise), and as the noise is lifted bit by bit, a picture appears.</p>
 </div>
+<div class="story">
+<h3>Pollen jitters: Brownian motion (1827 and 1905)</h3>
+<p>In 1827 the Scottish botanist Robert Brown looked through a microscope at pollen floating in water. Tiny particles from the pollen were jiggling about without a pause, as if they were alive. Brown tried the same with the pollen of other plants, and also with coal dust, glass dust and ordinary dust. They all jiggled the same way. So he concluded that the motion did not come from life. But he could not say what caused it, and he died in 1858 without an explanation.</p>
+<p>The answer came 78 years later. In 1905 Albert Einstein explained that the molecules of the water keep bombarding the particle from every side. Each hit pushes it a little in some direction. When many small random steps add up, the particle drifts farther and farther from where it started as time passes. Einstein also gave a formula for how fast it spreads, and Jean Perrin's experiments showed that the formula was right, which was taken as evidence that molecules really exist.</p>
+<figure class="story-figure"><img src="../content/diffusion/media/story.en.png" alt="Left: the irregular paths of six particles that start at one point, and the end points of 3000 particles from the same start, spread out like a round cloud. Right: a graph of the typical distance from the start against the number of steps, almost on top of a square-root curve."><figcaption>Even if they start in the same place, each particle takes its own path, and over time they spread out like a round cloud. This picture is a computer simulation.</figcaption></figure>
+<p>The "diffusion" in diffusion models takes its name from this very phenomenon. Add a little random noise to a picture again and again, and it scatters until it is unrecognisable, just as the particles spread. That is the forward process in this chapter. A diffusion model learns to run that scattering backwards.</p>
+<p class="story-source">Sources: <a href="https://www.aps.org/apsnews/2016/08/robert-brown-molecular-motion-pollen">APS News — Robert Brown and the molecular motion of pollen</a> · <a href="https://en.wikipedia.org/wiki/Brownian_motion">Wikipedia — Brownian motion</a></p>
+</div>
 <p>Many tools that draw a picture from a text prompt, make video or synthesise sound use this method. The GANs of the previous chapter once produced strikingly realistic faces, but they were touchy to train. Diffusion models train steadily and give sharp, varied results, so they have replaced GANs for most image work. The examples here are small, 2-D points and 8×8 pictures, but the ideas are the ones big systems use.</p>
 
 <h2>1. Adding noise: the forward process</h2>
@@ -301,6 +309,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>흰 눈이 소복이 쌓이는 모습을 거꾸로 돌려 본다고 상상해 보세요. 눈이 덮인 풍경에서 눈이 조금씩 걷히면, 그 아래 나무와 집이 다시 드러납니다. 확산 모델은 이 "눈을 걷어 내는 일"을 배운 AI입니다. 아무것도 알아볼 수 없는 지직거리는 화면(노이즈)에서 시작해 눈을 조금씩 걷으면 그림이 나타납니다.</p>
+</div>
+<div class="story">
+<h3>꽃가루 알갱이의 떨림, 브라운 운동 (1827년·1905년)</h3>
+<p>1827년 스코틀랜드의 식물학자 로버트 브라운은 현미경으로 물에 뜬 꽃가루를 들여다보았습니다. 꽃가루에서 나온 아주 작은 알갱이들이 쉬지 않고 이리저리 떨고 있었습니다. 마치 살아 있는 것 같았습니다. 브라운은 다른 식물의 꽃가루는 물론이고 석탄 가루, 유리 가루, 먼지로도 같은 실험을 해 보았고, 똑같이 떨렸습니다. 그래서 살아 있어서 움직이는 것은 아니라고 결론지었습니다. 하지만 왜 떠는지는 설명하지 못한 채 1858년에 세상을 떠났습니다.</p>
+<p>답은 78년 뒤에 나왔습니다. 1905년 알베르트 아인슈타인은 물속의 분자들이 알갱이를 사방에서 끊임없이 때리기 때문이라고 설명했습니다. 한 번 맞을 때마다 알갱이는 어느 쪽으로든 조금 밀립니다. 이런 작은 무작위 걸음이 쌓이면 시간이 지날수록 알갱이는 출발점에서 점점 멀리 퍼집니다. 아인슈타인은 퍼지는 정도를 계산하는 식도 내놓았고, 장 페랭의 실험이 이 식이 맞다는 것을 보여 주어 분자가 실제로 있다는 증거로 받아들여졌습니다.</p>
+<figure class="story-figure"><img src="../content/diffusion/media/story.ko.png" alt="왼쪽은 한 점에서 출발한 알갱이 여섯 개의 불규칙한 이동 경로와, 같은 점에서 출발한 3000개 알갱이의 도착 위치가 둥근 구름처럼 퍼진 모습. 오른쪽은 걸음 수에 따른 평균적인 이동 거리 그래프로, 제곱근 곡선과 거의 겹친다."><figcaption>같은 곳에서 출발해도 알갱이마다 다른 길을 가고, 시간이 지나면 둥근 구름처럼 퍼집니다. 이 그림은 컴퓨터로 만든 시뮬레이션입니다.</figcaption></figure>
+<p>확산 모델의 "확산"이 바로 이 현상에서 온 이름입니다. 그림에 작은 무작위 노이즈를 조금씩 더해 가면, 알갱이가 퍼지듯 그림이 점점 알아볼 수 없게 흩어집니다. 이 장의 순방향 과정이 그것입니다. 확산 모델은 이 흩어짐을 거꾸로 돌리는 법을 배웁니다.</p>
+<p class="story-source">출처: <a href="https://www.aps.org/apsnews/2016/08/robert-brown-molecular-motion-pollen">APS News — Robert Brown and the molecular motion of pollen</a> · <a href="https://en.wikipedia.org/wiki/Brownian_motion">Wikipedia — Brownian motion</a></p>
 </div>
 <p>글을 입력하면 그림을 그려 주는 도구, 영상을 만드는 도구, 소리를 합성하는 도구의 상당수가 이 방식을 씁니다. 앞 장에서 본 GAN은 한때 놀랄 만큼 사실적인 얼굴을 만들었지만 학습이 까다로웠습니다. 확산 모델은 학습이 안정적이고 결과가 선명하며 다양해서 이미지 분야에서 GAN을 대부분 대신하게 되었습니다. 이 장의 예제는 2차원 점과 8×8 그림처럼 작지만, 큰 시스템이 쓰는 생각은 같습니다.</p>
 

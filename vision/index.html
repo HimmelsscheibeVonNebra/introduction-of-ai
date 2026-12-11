@@ -129,6 +129,14 @@
 <div class="intuition">
 <p>Face unlock on a phone, an assistant that helps read X-rays, a self-driving car noticing a pedestrian: all of these look at a picture and work out what is in it. A person sees a cat at a glance, but to a computer the picture is a table of millions of numbers. Convolution is the most successful way to find the cat in that table.</p>
 </div>
+<div class="story">
+<h3>The cell that knew angles, found by accident (1959)</h3>
+<p>In the late 1950s the American neuroscientists David Hubel and Torsten Wiesel recorded the electrical signal of a single nerve cell in a cat's visual cortex and asked: what must a picture contain to make this cell respond? They projected spots of light from a glass slide, but for a long while the cell hardly reacted.</p>
+<p>Then, as they were changing the slide, the recording equipment suddenly crackled. The cell was answering not to the spot but to the faint line of shadow cast by the slide's edge. They found that the cell responded most when the line lay at one particular angle, and less and less as the angle changed. Such cells are called "simple cells". For this work the two shared the 1981 Nobel Prize in Physiology or Medicine.</p>
+<figure class="story-figure"><img src="../content/vision/media/story.en.png" alt="Top: six bars tilted from 0 to 150 degrees in steps of 30, with only the 60-degree bar in red. Bottom: a bell-shaped curve of the cell's response against the bar's angle, highest at 60 degrees."><figcaption>A sketch of the idea, not measured data. This cell is most active for a line near 60 degrees and goes quiet as the angle moves away.</figcaption></figure>
+<p>The convolution filters of this chapter resemble exactly such a cell. A filter slides a small window over the picture and asks, "is there a line in this direction here?", and each filter, like each cell, answers strongly to one kind of pattern. CNNs are known to have been inspired by this research.</p>
+<p class="story-source">Sources: <a href="https://www.the-scientist.com/a-serendipitous-shadow-brought-the-brain-s-visual-pathways-to-light-73037">The Scientist — A Serendipitous Shadow Brought the Brain's Visual Pathways to Light</a> · <a href="https://hub.jhu.edu/2015/07/14/golden-goose-award-wiesel-hubel">Johns Hopkins Hub — Golden Goose Award: Wiesel and Hubel</a> · <a href="https://en.wikipedia.org/wiki/Convolutional_neural_network">Wikipedia — Convolutional neural network</a></p>
+</div>
 <p>A small 8×8 digit picture has 64 pixels. A phone photo has about twelve million pixels, and every pixel has three numbers (red, green, blue). Feeding that into the plain network of <a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a> (every input connected to every neuron) would need billions of weights. Worse, a plain network treats a cat in the top-left corner and a cat in the bottom-right corner as <strong>two completely different problems</strong>.</p>
 <p>A <strong>convolutional neural network (CNN)</strong> builds two pieces of common sense about pictures into its structure. First, pixels that are close together belong together. Second, the same pattern can appear anywhere in the picture. Thanks to these two ideas a CNN learns far better with far fewer weights.</p>
 
@@ -317,6 +325,14 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>스마트폰의 얼굴 인식, 병원의 X선 판독 보조, 자율주행차의 보행자 감지는 모두 "사진을 보고 무언가를 알아내는" 일입니다. 사람은 사진 속 고양이를 한눈에 알아보지만, 컴퓨터에게 사진은 숫자 수백만 개의 표일 뿐입니다. 이 숫자 표에서 고양이를 찾아내는 가장 성공적인 방법이 합성곱입니다.</p>
+</div>
+<div class="story">
+<h3>우연히 발견한 "각도를 아는 세포" (1959년)</h3>
+<p>1950년대 말 미국의 신경과학자 데이비드 허블과 토르스텐 비셀은 고양이의 시각 피질에서 신경세포 하나의 전기 신호를 기록하며 이런 질문을 했습니다. 눈에 보이는 무엇이 이 세포를 반응하게 할까요? 둘은 유리 슬라이드에 점 모양의 빛을 그려 비춰 보았지만, 한참 동안 세포는 거의 반응하지 않았습니다.</p>
+<p>그러다 슬라이드를 갈아 끼우던 순간, 기록 장치에서 갑자기 신호음이 터져 나왔습니다. 세포가 반응한 것은 점이 아니라 슬라이드 가장자리가 만든 흐릿한 그림자의 선이었습니다. 확인해 보니 이 세포는 선이 특정한 각도로 놓였을 때 가장 크게 반응했고, 각도가 달라지면 반응이 줄었습니다. 이런 세포를 "단순 세포"라고 부릅니다. 두 사람은 이 연구로 1981년 노벨 생리의학상을 받았습니다.</p>
+<figure class="story-figure"><img src="../content/vision/media/story.ko.png" alt="위쪽에는 0도부터 150도까지 30도 간격으로 기울어진 막대 여섯 개가 있고 60도 막대만 붉은색이다. 아래쪽에는 막대의 각도에 따른 세포의 반응을 나타낸 종 모양 곡선이 있고, 60도에서 가장 높다."><figcaption>실제 측정값이 아니라 아이디어를 그린 스케치입니다. 이 세포는 60도 근처의 선에서 가장 활발하고, 각도가 벗어날수록 조용해집니다.</figcaption></figure>
+<p>이 장의 합성곱 필터가 바로 이 세포를 닮았습니다. 작은 창으로 사진을 훑으며 "여기에 이 방향의 선이 있는가?"를 묻는 것이 필터이고, 필터 하나는 세포 하나처럼 한 가지 무늬에만 크게 반응합니다. CNN은 이 연구에서 영감을 받았다고 알려져 있습니다.</p>
+<p class="story-source">출처: <a href="https://www.the-scientist.com/a-serendipitous-shadow-brought-the-brain-s-visual-pathways-to-light-73037">The Scientist — A Serendipitous Shadow Brought the Brain's Visual Pathways to Light</a> · <a href="https://hub.jhu.edu/2015/07/14/golden-goose-award-wiesel-hubel">Johns Hopkins Hub — Golden Goose Award: Wiesel and Hubel</a> · <a href="https://en.wikipedia.org/wiki/Convolutional_neural_network">Wikipedia — Convolutional neural network</a></p>
 </div>
 <p>8×8 크기의 작은 숫자 그림은 픽셀이 64개입니다. 그런데 휴대폰 사진은 픽셀이 천이백만 개쯤 되고, 픽셀마다 빨강·초록·파랑 세 숫자가 있습니다. 이것을 <a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>의 일반 신경망(모든 입력이 모든 뉴런에 연결된 신경망)에 그대로 넣으면 가중치가 수십억 개 필요합니다. 더 나쁜 점이 있습니다. 일반 신경망은 사진의 왼쪽 위에 있는 고양이와 오른쪽 아래에 있는 고양이를 <strong>완전히 다른 문제</strong>로 취급합니다.</p>
 <p><strong>합성곱 신경망(CNN)</strong>은 사진에 대한 두 가지 상식을 구조 안에 넣어 둡니다. 첫째, 가까이 있는 픽셀끼리 의미가 있습니다. 둘째, 같은 무늬는 사진 어디에서나 나타날 수 있습니다. 이 두 상식 덕분에 CNN은 훨씬 적은 가중치로 훨씬 잘 배웁니다.</p>

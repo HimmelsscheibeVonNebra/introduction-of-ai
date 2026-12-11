@@ -129,6 +129,14 @@
 <div class="intuition">
 <p>Suppose you want to build an AI that spots skin cancer in photos. Labelling the patients' photos (benign or malignant) must be done by a specialist, so it is expensive and you can gather only a few hundred. But a CNN normally needs millions of pictures to learn well. The usual remedy is to "take a network that has already learned to see from some other large dataset and adjust it a little". A person who can ride a bicycle learns to ride a motorbike much faster, too.</p>
 </div>
+<div class="story">
+<h3>ImageNet 2012: the year the error fell off a cliff</h3>
+<p>The ImageNet challenge was held every year. A program learned from about 1.28 million photos and was then tested on naming the object in a photo from 1,000 possible names. The score was the "top-5 error": the program names five candidates, and if the true name is not among them, the answer counts as wrong.</p>
+<p>The winners of 2010 and 2011 used features designed by hand, and their errors were 28.2% and 25.8%, an improvement of a few percent per year. Then in 2012 AlexNet, a convolutional network by Krizhevsky, Sutskever and Hinton, won with an error of 16.4%. The runner-up (26.2%) was almost ten percentage points behind. The secret was to let the network learn how to look at pictures from the data itself, and to train that large network on GPUs. After that a CNN won every year, and in 2015 ResNet brought the error down to 3.57%.</p>
+<figure class="story-figure"><img src="../content/vision-apps/media/story.en.png" alt="A bar chart of the winning top-5 error of the ImageNet challenge from 2010 to 2015: 28.2%, 25.8%, 16.4%, 11.7%, 6.7% and 3.57%. The 2012 AlexNet bar is highlighted in red."><figcaption>The error falls most steeply from 2011 to 2012. The red bar is AlexNet. The values come from the challenge report and the ResNet paper.</figcaption></figure>
+<p>The transfer learning in this chapter is the next scene of this story. A network that learned to see on ImageNet can be taken to another task and adjusted a little, and it still works well. Today it is the starting point of many vision applications.</p>
+<p class="story-source">Sources: <a href="https://arxiv.org/abs/1409.0575">Russakovsky et al. — ImageNet Large Scale Visual Recognition Challenge (arXiv)</a> · <a href="https://arxiv.org/abs/1512.03385">He et al. — Deep Residual Learning for Image Recognition (arXiv)</a> · <a href="https://en.wikipedia.org/wiki/ImageNet">Wikipedia — ImageNet</a></p>
+</div>
 <p>Also, in real applications a single answer such as "this picture is a cat" is often not enough. A self-driving car must know <em>where</em> the pedestrian is, and a doctor wants to see <em>which pixels</em> are the tumour. This chapter introduces the tools for such jobs.</p>
 
 <h2>1. Four famous CNN designs as ideas</h2>
@@ -301,6 +309,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>피부 사진으로 피부암을 가려내는 AI를 만든다고 해 봅시다. 환자 사진에 이름표(양성/악성)를 붙이는 일은 전문의가 해야 해서 비싸고, 모을 수 있는 사진은 몇백 장입니다. 그런데 CNN은 보통 사진이 수백만 장 있어야 잘 배웁니다. 이때 쓰는 방법이 "이미 다른 큰 데이터로 사진 보는 법을 배운 신경망을 가져와서 조금만 고쳐 쓰는 것"입니다. 사람도 자전거를 탈 줄 알면 오토바이를 훨씬 빨리 배웁니다.</p>
+</div>
+<div class="story">
+<h3>ImageNet 2012: 오류율이 뚝 떨어진 해</h3>
+<p>ImageNet 대회는 해마다 열렸습니다. 사진 약 128만 장으로 배운 프로그램이 1,000가지 물체 이름 중 사진 속 물체를 맞히는 시험입니다. 점수는 "top-5 오류율"로 매겼습니다. 프로그램이 정답 후보 다섯 개를 대는데, 그 안에 진짜 이름이 없으면 틀린 것으로 칩니다.</p>
+<p>2010년과 2011년의 1위는 사람이 손으로 설계한 특징을 쓰는 방법이었고, 오류율은 각각 28.2%, 25.8%였습니다. 한 해에 몇 퍼센트씩 조금씩 나아지는 정도였습니다. 그런데 2012년에 크리제프스키, 수츠케버, 힌턴의 합성곱 신경망 AlexNet이 오류율 16.4%로 1위에 올랐습니다. 2위(26.2%)와는 열 퍼센트포인트 가까이 차이가 났고, 비결은 사진을 보는 방법 자체를 데이터로부터 배우게 한 것, 그리고 그 큰 신경망을 GPU로 훈련한 것이었습니다. 이후 1위는 해마다 CNN이 차지했고 2015년에는 ResNet이 3.57%까지 낮췄습니다.</p>
+<figure class="story-figure"><img src="../content/vision-apps/media/story.ko.png" alt="2010년부터 2015년까지 ImageNet 대회 1위 팀의 top-5 오류율을 나타낸 막대그래프. 28.2%, 25.8%, 16.4%, 11.7%, 6.7%, 3.57%로 줄어들며 2012년 AlexNet 막대가 붉은색으로 강조되어 있다."><figcaption>2011년에서 2012년으로 넘어갈 때 오류율이 가장 크게 떨어집니다. 붉은 막대가 AlexNet입니다. 막대 값은 대회 보고서와 ResNet 논문에서 확인한 수치입니다.</figcaption></figure>
+<p>이 장의 전이 학습은 이 이야기의 다음 장면입니다. ImageNet으로 사진 보는 법을 배운 신경망은 다른 과제로 가져가 조금만 고쳐 써도 잘 동작하고, 오늘날 많은 비전 응용의 출발점이 되었습니다.</p>
+<p class="story-source">출처: <a href="https://arxiv.org/abs/1409.0575">Russakovsky 외 — ImageNet Large Scale Visual Recognition Challenge (arXiv)</a> · <a href="https://arxiv.org/abs/1512.03385">He 외 — Deep Residual Learning for Image Recognition (arXiv)</a> · <a href="https://en.wikipedia.org/wiki/ImageNet">Wikipedia — ImageNet</a></p>
 </div>
 <p>또 실제 응용에서는 "이 사진은 고양이"라고 한 마디 답하는 것으로 부족한 경우가 많습니다. 자율주행차는 보행자가 <em>어디에</em> 있는지 알아야 하고, 의사는 종양이 <em>어느 픽셀들</em>인지 보고 싶어 합니다. 이 장은 그런 일에 쓰는 도구를 소개합니다.</p>
 

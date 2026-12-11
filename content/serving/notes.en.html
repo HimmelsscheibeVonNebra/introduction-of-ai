@@ -16,6 +16,14 @@
 <dt>token</dt><dd>the unit in which a model reads and writes text: a word or a piece of a word (<a data-ch="nlp"></a>)</dd>
 <dt>vocabulary</dt><dd>the list of all tokens the model can use</dd>
 </dl></div>
+<div class="story">
+<h3>Erlang and the Copenhagen telephone exchange (1909)</h3>
+<p>In the early 1900s, telephones were spreading fast in Copenhagen, Denmark. The mathematician Agner Krarup Erlang worked for the Copenhagen Telephone Company from 1908. The exchange had a constant worry. How many lines should it install? Too few, and callers wait. Too many, and expensive lines sit idle.</p>
+<p>Erlang is said to have taken his own measurements instead of staying at his desk. In a 1909 paper he showed that when calls arrive at random, their number follows the Poisson distribution. In papers of 1917 and 1920 he went on to give formulas for how often calls are lost and how long callers wait. His name lives on in "erlang", the unit of telephone traffic.</p>
+<figure class="story-figure"><img src="media/story.en.png" alt="A line chart. The horizontal axis is load, the share of time the line is busy. The vertical axis is the average wait. At 50% load the wait is one call length, at 90% it is nine, and near 100% the curve climbs almost straight up."><figcaption>The red line is the average wait when call lengths vary at random: 1x at 50% load and 9x at 90%. The lines come from formulas and the dots from a small simulation run by the script that drew this picture.</figcaption></figure>
+<p>LLM serving is the same problem. Requests arrive at random, and a GPU can handle only so much at once. When a server is nearly full, a small delay makes the line grow very fast. That is why it pays to leave some spare room instead of filling a server to 100%, and the talk of latency, throughput and goodput in section 5 starts from this curve.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Agner_Krarup_Erlang">Wikipedia — Agner Krarup Erlang</a> · <a href="https://en.wikipedia.org/wiki/Queueing_theory">Wikipedia — Queueing theory</a></p>
+</div>
 
 <h2>1. Decoding: choosing the next token</h2>
 <div class="intuition">

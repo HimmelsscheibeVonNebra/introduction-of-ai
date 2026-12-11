@@ -129,6 +129,14 @@
 <div class="intuition">
 <p>"Yesterday I went to the cinema with a friend, and it was really ___." To fill in the blank you must remember the beginning of the sentence. Text, speech, music, share prices and sensor readings are all <strong>data where order matters</strong>. Change the order and the meaning changes, and the length is different every time.</p>
 </div>
+<div class="story">
+<h3>Markov counts the letters of Eugene Onegin (1913)</h3>
+<p>In January 1913 the Russian mathematician Andrey Markov presented an experiment at the Academy of Sciences in St. Petersburg. He took the first 20,000 letters of Pushkin's verse novel <em>Eugene Onegin</em>, removed the spaces and punctuation, and counted, with pencil and paper, only whether each letter was a vowel or a consonant. There were 8,638 vowels and 11,362 consonants.</p>
+<p>What Markov really wanted to know was the order. If about 43% of the letters are vowels, then, if letters came out independently of one another, a vowel right after a vowel should also have a chance of about 43%. But only 1,104 pairs were two vowels in a row. From these counts the chance of a vowel after a vowel works out to about 0.128, and of a vowel after a consonant to about 0.663. The chance of the next letter depends on what the previous letter was. Such a chain, where the next state depends on the current one, is today called a Markov chain.</p>
+<figure class="story-figure"><img src="../content/sequences/media/story.en.png" alt="Two states, vowel and consonant, joined by arrows. Vowel to consonant is labelled 0.872, consonant to vowel 0.663, vowel to vowel 0.128 and consonant to consonant 0.337."><figcaption>The probabilities were computed by this script from Markov's counts (8,638 vowels, 11,362 consonants, 1,104 vowel-vowel pairs, 3,827 consonant-consonant pairs, 15,069 mixed pairs). A vowel is usually followed by a consonant.</figcaption></figure>
+<p>The recurrent network of this chapter can be seen as a widening of this idea. A Markov chain remembers only the one letter just before, while an RNN reads ordered data by passing on a <em>memory</em> of everything read so far from one step to the next.</p>
+<p class="story-source">Sources: <a href="https://www.americanscientist.org/node/3483">American Scientist — First Links in the Markov Chain</a> · <a href="https://spectrum.ieee.org/andrey-markov-and-claude-shannon-built-the-first-language-generation-models">IEEE Spectrum — Andrey Markov and Claude Shannon Built the First Language Generation Models</a></p>
+</div>
 <p>An image network or a plain network takes an input of a fixed size all at once. But a sentence can be short or long, and you can only understand the end if you remember what you saw before. A <strong>recurrent neural network (RNN)</strong> reads a sequence one step at a time and hands a <em>memory</em> on to the next step. Today's chatbots are mostly built with <a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>, but the problem transformers set out to solve ("how do we hold on to early information in a long sequence?") can only be seen clearly if you understand RNNs and LSTMs. This chapter is the starting point.</p>
 
 <h2>1. The RNN: carrying a memory, reading one step at a time</h2>
@@ -303,6 +311,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>"나는 어제 친구와 영화를 봤는데, 그것은 정말 ___." 빈칸에 들어갈 말을 맞히려면 문장의 앞부분을 기억해야 합니다. 글, 말소리, 음악, 주가, 센서 값은 모두 <strong>순서가 중요한 데이터</strong>입니다. 순서를 바꾸면 뜻이 달라지고, 길이도 제각각입니다.</p>
+</div>
+<div class="story">
+<h3>마르코프가 《예브게니 오네긴》의 글자를 세다 (1913년)</h3>
+<p>1913년 1월 러시아의 수학자 안드레이 마르코프는 상트페테르부르크의 과학 아카데미에서 한 가지 실험을 발표했습니다. 푸시킨의 운문 소설 《예브게니 오네긴》의 첫 글자 20,000개에서 띄어쓰기와 문장부호를 지우고, 글자가 모음인지 자음인지만 연필로 세었습니다. 모음은 8,638개, 자음은 11,362개였습니다.</p>
+<p>마르코프가 정말 궁금했던 것은 순서였습니다. 모음이 전체의 약 43%라면, 글자가 서로 무관하게 나온다고 할 때 모음 바로 뒤에 모음이 올 확률도 43%쯤이어야 합니다. 그런데 모음이 이어진 짝은 1,104쌍뿐이었습니다. 이 수로 확률을 계산하면 모음 다음에 모음이 올 확률은 약 0.128, 자음 다음에 모음이 올 확률은 약 0.663입니다. 앞 글자가 무엇이었는지에 따라 다음 글자의 확률이 달라지는 것입니다. 이렇게 "지금 상태에 따라 다음 상태가 정해지는" 연쇄를 오늘날 마르코프 연쇄라고 부릅니다.</p>
+<figure class="story-figure"><img src="../content/sequences/media/story.ko.png" alt="모음과 자음 두 상태가 화살표로 이어진 그림. 모음에서 자음으로 0.872, 자음에서 모음으로 0.663, 모음에서 모음으로 0.128, 자음에서 자음으로 0.337이라고 적혀 있다."><figcaption>마르코프가 센 개수(모음 8,638, 자음 11,362, 모음끼리의 짝 1,104, 자음끼리의 짝 3,827, 서로 다른 짝 15,069)로 이 스크립트가 계산한 확률입니다. 모음 뒤에는 대개 자음이 옵니다.</figcaption></figure>
+<p>이 장의 순환 신경망은 이 아이디어를 넓힌 것으로 볼 수 있습니다. 마르코프의 연쇄는 바로 앞 글자 하나만 기억하지만, RNN은 지금까지 읽은 내용을 담은 <em>기억</em>을 한 단계씩 다음으로 넘기며 순서가 있는 데이터를 읽습니다.</p>
+<p class="story-source">출처: <a href="https://www.americanscientist.org/node/3483">American Scientist — First Links in the Markov Chain</a> · <a href="https://spectrum.ieee.org/andrey-markov-and-claude-shannon-built-the-first-language-generation-models">IEEE Spectrum — Andrey Markov and Claude Shannon Built the First Language Generation Models</a></p>
 </div>
 <p>이미지 신경망이나 일반 신경망은 크기가 정해진 입력을 한 번에 받습니다. 하지만 문장은 짧을 수도 길 수도 있고, 앞에서 본 것을 기억해야 뒤를 이해할 수 있습니다. <strong>순환 신경망(RNN)</strong>은 순서열을 한 단계씩 읽으면서 <em>기억</em>을 다음 단계로 넘겨주는 신경망입니다. 오늘날 대화형 AI는 대부분 <a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>로 만들지만, 트랜스포머가 풀려고 한 문제("긴 순서열에서 앞의 정보를 어떻게 붙잡을까")는 RNN과 LSTM을 이해해야 정확히 보입니다. 이 장은 그 출발점입니다.</p>
 

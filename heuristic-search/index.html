@@ -122,6 +122,14 @@
 <div class="intuition">
 <p>Say you are looking for a friend's house in a neighbourhood you have never visited. Nobody walks down every single alley. You think "it is roughly to the north-east" and try the streets that lead that way first. Giving the computer this <strong>hunch</strong> as a number is the first topic of this chapter.</p>
 </div>
+<div class="story">
+<h3>The robot Shakey and the birth of A* search (1968)</h3>
+<p>In the mid-1960s, researchers at Stanford Research Institute (SRI) in the United States were building a wheeled robot that could decide for itself what to do. They called it Shakey, because it shook as it moved. Its world held rooms, corridors, doors and light switches. Given a command such as "push the block off the platform", Shakey could break the job into steps by itself. Finding a way around obstacles in a room was one of those steps.</p>
+<p>If path finding is slow, the robot has to think for a long time before every move. So Peter Hart, Nils Nilsson and Bertram Raphael worked out a way to look at the places that seem closest to the goal first, instead of sweeping over every route, and published it in a 1968 paper. You add the distance travelled so far to an estimate of the distance still to go, and always look at the smallest total first. This is <strong>A*</strong>, and as long as the estimate is never too big, it is guaranteed to find a shortest path.</p>
+<figure class="story-figure"><img src="../content/heuristic-search/media/story.en.png" alt="Two copies of the same grid map. Both show the same red shortest path from a start on the left to a goal on the right, around two walls. In the left map, 203 cells explored without a heuristic fill most of the map in orange. In the right map, the 95 cells explored by A* form a band between start and goal."><figcaption>On the same map, both methods find a shortest path of 23 steps. But without a heuristic the search looks at 203 cells, while A* looks at only 95. The counts come from the program.</figcaption></figure>
+<p>The A* search in this chapter is exactly this story. Thanks to the <strong>heuristic</strong>, the estimate of the distance to the goal, the search does not spread in every direction but heads toward the goal. A* is still used today in navigation apps and in path finding in games.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/A*_search_algorithm">Wikipedia — A* search algorithm</a> · <a href="https://en.wikipedia.org/wiki/Shakey_the_robot">Wikipedia — Shakey the robot</a></p>
+</div>
 <p>Navigation apps, path finding for characters in video games and the routes of warehouse robots all use A* search or a variant of it. Uniform-cost search from the previous chapter also finds the shortest path, but it spreads out in every direction like a ripple, so on a big map it is far too slow. One good estimate can cut the number of places to look at by a large factor.</p>
 <p>The second topic is <strong>games</strong>. In path finding the world stands still, but in Go or chess an opponent makes moves to ruin your plan. Minimax turns the thought "if I play here, my opponent will play the move that hurts most, and then I will…" into an exact calculation. Deep Blue, which beat the world chess champion in 1997, and AlphaGo, which beat Lee Sedol in 2016, both stand on the ideas of this chapter.</p>
 
@@ -328,6 +336,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>처음 가 보는 동네에서 친구 집을 찾는다고 해 봅시다. 골목을 하나도 빠짐없이 다 돌아보는 사람은 없습니다. "친구 집은 대략 북동쪽"이라는 감을 가지고 그쪽으로 난 길부터 가 봅니다. 이 <strong>감</strong>을 컴퓨터에게 숫자로 주는 것이 이 장의 첫 번째 주제입니다.</p>
+</div>
+<div class="story">
+<h3>로봇 셰이키와 A* 탐색의 탄생 (1968년)</h3>
+<p>1960년대 중반, 미국 스탠퍼드 연구소(SRI)의 연구자들은 스스로 생각해서 움직이는 바퀴 달린 로봇을 만들고 있었습니다. 이름은 셰이키입니다. 움직일 때마다 덜덜 떨려서 붙은 이름이라고 합니다. 셰이키는 방, 복도, 문, 전등 스위치가 있는 세계에서 "상자를 저 위로 밀어 올려"와 같은 명령을 받으면, 해야 할 일을 스스로 여러 단계로 나눌 수 있었습니다. 방 안의 장애물을 피해 가는 길을 찾는 것도 그 가운데 하나였습니다.</p>
+<p>길 찾기가 느리면 로봇은 한 걸음 가기 전에 한참을 생각해야 합니다. 그래서 피터 하트, 닐스 닐손, 버트럼 래피얼은 길을 빠짐없이 훑지 않고 "목표에 가까워 보이는 쪽"을 먼저 살피는 방법을 다듬었고, 1968년 논문으로 발표했습니다. 지금까지 온 거리에 목표까지 남은 거리의 어림값을 더해서 가장 작은 곳부터 살펴보는 방법입니다. 이것이 <strong>A*</strong>이고, 어림값이 지나치게 크지만 않으면 최단 경로를 보장합니다.</p>
+<figure class="story-figure"><img src="../content/heuristic-search/media/story.ko.png" alt="같은 격자 지도 두 장. 둘 다 왼쪽의 출발점에서 오른쪽의 목표점까지 벽 두 개를 돌아 가는 같은 빨간 최단 경로가 있다. 왼쪽 지도는 휴리스틱 없이 살펴본 칸 203개가 지도 대부분을 주황색으로 채우고, 오른쪽 지도는 A*가 살펴본 칸 95개가 출발점과 목표점 사이의 띠 모양으로만 칠해져 있다."><figcaption>같은 지도에서 두 방법이 찾은 최단 경로는 23걸음으로 똑같습니다. 하지만 휴리스틱 없이는 칸 203개를, A*는 95개만 살펴봅니다. 숫자는 프로그램이 센 값입니다.</figcaption></figure>
+<p>이 장의 A* 탐색이 바로 이 이야기입니다. 목표까지 남은 거리를 어림하는 <strong>휴리스틱</strong> 덕분에 탐색은 사방으로 퍼지지 않고 목표를 향해 갑니다. A*는 지금도 내비게이션과 게임 속 길 찾기에서 쓰입니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/A*_search_algorithm">Wikipedia — A* search algorithm</a> · <a href="https://en.wikipedia.org/wiki/Shakey_the_robot">Wikipedia — Shakey the robot</a></p>
 </div>
 <p>내비게이션 앱, 게임 속 캐릭터의 길 찾기, 창고 로봇의 이동 경로가 모두 이 장의 A* 탐색이나 그 변형을 씁니다. 앞 장의 균일 비용 탐색도 최단 경로를 찾지만, 물결처럼 모든 방향으로 퍼지기 때문에 지도가 커지면 너무 느립니다. 좋은 어림값 하나가 살펴볼 곳을 몇 분의 일로 줄여 줍니다.</p>
 <p>두 번째 주제는 <strong>게임</strong>입니다. 길 찾기에서는 세상이 가만히 있지만, 바둑이나 체스에서는 상대가 내 계획을 망치려고 수를 둡니다. "내가 여기에 두면, 상대는 가장 아픈 곳에 둘 것이고, 그러면 나는…" 하고 생각하는 방법을 정확한 계산으로 바꾼 것이 미니맥스입니다. 1997년 체스 세계 챔피언을 이긴 딥 블루도, 2016년 이세돌 9단을 이긴 알파고도 이 장의 아이디어 위에 서 있습니다.</p>

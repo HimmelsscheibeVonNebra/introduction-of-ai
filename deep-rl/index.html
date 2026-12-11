@@ -122,6 +122,14 @@
 <div class="intuition">
 <p>The last chapter learned with a table holding "one number per square". For a 12-square grid, that was fine. But think of a video-game screen, a Go board, or the joint angles of a robot arm. There are more possible situations than atoms in the universe, so the table can neither be built nor filled.</p>
 </div>
+<div class="story">
+<h3>TD-Gammon, the neural network that taught itself backgammon (early 1990s)</h3>
+<p>Backgammon is an old board game in which you roll dice and move your checkers. In the early 1990s Gerald Tesauro at IBM's research lab was building a neural network to play it. Earlier he had shown a network the moves of strong players and asked it to copy them, but his new experiment was different: the network played against itself. When a game ended, it was told only whether it had won or lost, and it nudged its own "chance of winning" guesses a little for each position.</p>
+<p>The basic experiment began with no backgammon knowledge at all. Even so, basic tactics are reported to have appeared within a few thousand games and more refined ideas after tens of thousands. Later versions added hand-made helper information and trained for longer (one version on about one and a half million games of self-play). In 1993 it played 40 games against the top player Bill Robertie and lost by a single point. Something else surprised people. For about 30 years experts had played the same move with certain dice rolls, but TD-Gammon preferred a different one. After Robertie wrote about the analysis, top players began copying it, and the move soon became the standard.</p>
+<figure class="story-figure"><img src="../content/deep-rl/media/story.en.png" alt="Left: a sketch of the self-play loop. The neural network guesses the chance of winning, picks the move that looks best, plays a whole game against itself, receives the result, nudges its guesses, and goes round again. Right: a bar chart of net points lost to top human players by three versions in 1991, 1992 and 1993, falling from 13 to 7 to 1."><figcaption>The left side is a sketch of the idea. The right side uses numbers from Tesauro's article: as the versions improved, they lost fewer points to top humans (the number of games is written above each bar).</figcaption></figure>
+<p>This is the chapter's <strong>deep reinforcement learning</strong>. Instead of the last chapter's table, a neural network guesses "how good is this situation", and the result (the reward) corrects that guess. It is also an early forerunner of the Go AIs: with no answers given, playing itself was enough to find moves that people had not known.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/TD-Gammon">Wikipedia — TD-Gammon</a> · <a href="https://www.bkgm.com/articles/tesauro/tdl.html">Tesauro — Temporal Difference Learning and TD-Gammon (Communications of the ACM, 1995)</a></p>
+</div>
 <p>The fix is "learn a rule instead of a table". Similar situations should have similar values, so we use a <strong>neural network</strong> that takes the situation as input and guesses the value. Combining reinforcement learning with deep learning like this is called <strong>deep reinforcement learning</strong>. It lies behind famous results such as AIs that learn video games from nothing but screen pixels, and Go-playing AIs. The same ideas are also used today to polish chat assistants towards what people like.</p>
 
 <h2>1. From a table to a neural network</h2>
@@ -277,6 +285,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>앞 장의 방법은 "칸마다 숫자 하나"를 적어 둔 표로 배웠습니다. 12칸짜리 격자에서는 훌륭했습니다. 그런데 비디오 게임 화면, 바둑판, 로봇 팔의 관절 각도를 생각해 보세요. 가능한 상황이 우주의 원자 수만큼 많아서 표를 만들 수도, 채울 수도 없습니다.</p>
+</div>
+<div class="story">
+<h3>스스로 백개먼을 익힌 신경망, TD-개먼 (1990년대 초)</h3>
+<p>백개먼은 주사위를 굴려 말을 움직이는 오래된 보드게임입니다. 1990년대 초 IBM 연구소의 제럴드 테사우로는 이 게임을 두는 신경망을 만들고 있었습니다. 처음에는 사람 고수의 수를 보여 주고 따라 하게 했지만, 그의 새 실험은 방식이 달랐습니다. 신경망이 자기 자신과 게임을 두게 한 것입니다. 한 판이 끝나면 이겼는지 졌는지만 알려 주고, 망이 판마다 내놓는 "이길 확률" 추측을 조금씩 고치게 했습니다.</p>
+<p>기본 실험의 망은 백개먼 지식 없이 시작했습니다. 그런데도 몇천 판 만에 기본 전술이, 수만 판 뒤에는 더 세련된 개념이 나타났다고 합니다. 이후 버전은 사람이 만든 보조 정보를 더하고 더 오래 학습해서(한 버전은 150만 판 가량 자기 대국), 1993년에는 세계 최고수 빌 로버티와 40판을 두어 1점 차이로 졌습니다. 더 놀라운 일도 있었습니다. 고수들은 30년쯤 특정 주사위 눈에서 같은 수만 두어 왔는데, TD-개먼은 다른 수를 더 좋게 보았습니다. 로버티가 이 분석을 글로 소개하자 최고수들이 따라 두기 시작했고, 그 수는 곧 표준이 되었습니다.</p>
+<figure class="story-figure"><img src="../content/deep-rl/media/story.ko.png" alt="왼쪽은 자기 대국 고리를 그린 개념도: 신경망이 이길 확률을 추측하고, 가장 좋아 보이는 수를 고르고, 자기 자신과 한 판을 두고, 결과를 받아 추측을 고친 뒤 다시 처음으로 돌아간다. 오른쪽 막대그래프는 1991, 1992, 1993년 세 버전이 사람 최고수에게 잃은 점수가 13, 7, 1점으로 줄어드는 것을 보여 준다."><figcaption>왼쪽은 아이디어를 그린 개념도입니다. 오른쪽은 테사우로의 논문에 실린 숫자로, 버전이 나아질수록 사람 최고수에게 잃는 점수가 줄었습니다(판 수는 막대 위에 적었습니다).</figcaption></figure>
+<p>이 장의 <strong>심층 강화학습</strong>이 바로 이런 모습입니다. 이전 장의 표 대신 신경망이 "이 상황이 얼마나 좋은지"를 추측하고, 결과(보상)로 그 추측을 고쳐 나갑니다. 또 정답 없이 스스로 두는 것만으로도 사람이 몰랐던 수를 찾을 수 있다는 점에서 이후 바둑 AI의 선배라고 할 수 있습니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/TD-Gammon">Wikipedia — TD-Gammon</a> · <a href="https://www.bkgm.com/articles/tesauro/tdl.html">Tesauro — Temporal Difference Learning and TD-Gammon (Communications of the ACM, 1995)</a></p>
 </div>
 <p>해결책은 "표 대신 규칙을 배우자"입니다. 비슷한 상황은 비슷한 값을 가질 테니, 상황을 입력받아 값을 추측하는 <strong>신경망</strong>을 쓰는 것입니다. 이렇게 강화학습과 딥러닝을 합친 것이 <strong>심층 강화학습</strong>이고, 화면의 픽셀만 보고 비디오 게임을 배우는 AI와 바둑 AI 같은 유명한 성과의 바탕입니다. 또 오늘날 대화형 AI를 사람이 좋아하는 방향으로 다듬는 데에도 같은 아이디어가 쓰입니다.</p>
 

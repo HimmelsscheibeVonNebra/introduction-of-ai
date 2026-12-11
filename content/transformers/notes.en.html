@@ -8,6 +8,14 @@
 <div class="intuition">
 <p>The transformer (Vaswani et al., "Attention Is All You Need", 2017) is the architecture behind GPT, Claude, Gemini, modern translation, image generators and protein-structure prediction. The name may sound unfamiliar, but inside is only one kind of block stacked layer on layer. Understand one kind of toy brick and you can understand a huge model made of dozens of them.</p>
 </div>
+<div class="story">
+<h3>"Attention Is All You Need" (2017)</h3>
+<p>On 12 June 2017 eight researchers working at Google (Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser and Polosukhin) released a paper. Its title was "Attention Is All You Need". Until then, translation models added attention on top of recurrent networks, which read a text one word after another. This paper removed the recurrent network completely and built the model from attention alone.</p>
+<p>The new model was called the "Transformer". According to Wikipedia, one of the authors, Jakob Uszkoreit, simply liked the sound of the word. The title is said to be a play on the Beatles song "All You Need Is Love". The results were strong too. The paper reports a BLEU score just over 28 on English-to-German translation, more than 2 points above the previous best, and its English-to-French model trained for three and a half days on eight GPUs, a small fraction of the cost of earlier top models.</p>
+<figure class="story-figure"><img src="media/story.en.png" alt="A horizontal timeline from 2017 to 2023. Marked: the Transformer paper in June 2017, GPT-1 in June 2018, BERT in October 2018, GPT-2 in February 2019, GPT-3 in May 2020, ChatGPT released on 30 November 2022, and GPT-4 in March 2023."><figcaption>A timeline that starts with one paper and, within a few years, reaches GPT-4. The dates are the paper's release date and the announcement dates.</figcaption></figure>
+<p>That paper is the subject of this chapter. The Transformer is attention stacked into blocks, and the GPT models on the timeline are all built on this design. In this chapter we follow one such block by hand and train a small GPT ourselves.</p>
+<p class="story-source">Sources: <a href="https://arxiv.org/abs/1706.03762">arXiv — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">Wikipedia — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Generative_pre-trained_transformer">Wikipedia — Generative pre-trained transformer</a> · <a href="https://arxiv.org/abs/1810.04805">arXiv — BERT</a></p>
+</div>
 <p>In this chapter we follow one block by hand and watch how the numbers change. Then we train a small GPT with 150,000 parameters, so that when it receives the characters "37+48=" it continues with "085". This is the same principle by which a chatbot continues text, only much smaller.</p>
 
 <h2>1. Attention does not know order, so we add position information</h2>

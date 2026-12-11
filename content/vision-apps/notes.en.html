@@ -8,6 +8,14 @@
 <div class="intuition">
 <p>Suppose you want to build an AI that spots skin cancer in photos. Labelling the patients' photos (benign or malignant) must be done by a specialist, so it is expensive and you can gather only a few hundred. But a CNN normally needs millions of pictures to learn well. The usual remedy is to "take a network that has already learned to see from some other large dataset and adjust it a little". A person who can ride a bicycle learns to ride a motorbike much faster, too.</p>
 </div>
+<div class="story">
+<h3>ImageNet 2012: the year the error fell off a cliff</h3>
+<p>The ImageNet challenge was held every year. A program learned from about 1.28 million photos and was then tested on naming the object in a photo from 1,000 possible names. The score was the "top-5 error": the program names five candidates, and if the true name is not among them, the answer counts as wrong.</p>
+<p>The winners of 2010 and 2011 used features designed by hand, and their errors were 28.2% and 25.8%, an improvement of a few percent per year. Then in 2012 AlexNet, a convolutional network by Krizhevsky, Sutskever and Hinton, won with an error of 16.4%. The runner-up (26.2%) was almost ten percentage points behind. The secret was to let the network learn how to look at pictures from the data itself, and to train that large network on GPUs. After that a CNN won every year, and in 2015 ResNet brought the error down to 3.57%.</p>
+<figure class="story-figure"><img src="media/story.en.png" alt="A bar chart of the winning top-5 error of the ImageNet challenge from 2010 to 2015: 28.2%, 25.8%, 16.4%, 11.7%, 6.7% and 3.57%. The 2012 AlexNet bar is highlighted in red."><figcaption>The error falls most steeply from 2011 to 2012. The red bar is AlexNet. The values come from the challenge report and the ResNet paper.</figcaption></figure>
+<p>The transfer learning in this chapter is the next scene of this story. A network that learned to see on ImageNet can be taken to another task and adjusted a little, and it still works well. Today it is the starting point of many vision applications.</p>
+<p class="story-source">Sources: <a href="https://arxiv.org/abs/1409.0575">Russakovsky et al. — ImageNet Large Scale Visual Recognition Challenge (arXiv)</a> · <a href="https://arxiv.org/abs/1512.03385">He et al. — Deep Residual Learning for Image Recognition (arXiv)</a> · <a href="https://en.wikipedia.org/wiki/ImageNet">Wikipedia — ImageNet</a></p>
+</div>
 <p>Also, in real applications a single answer such as "this picture is a cat" is often not enough. A self-driving car must know <em>where</em> the pedestrian is, and a doctor wants to see <em>which pixels</em> are the tumour. This chapter introduces the tools for such jobs.</p>
 
 <h2>1. Four famous CNN designs as ideas</h2>

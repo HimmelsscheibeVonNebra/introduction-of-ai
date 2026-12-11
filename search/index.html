@@ -122,6 +122,14 @@
 <div class="intuition">
 <p>When you look for the exit of an unfamiliar building, you choose a corridor and walk down it, and if it is a dead end you come back and try another. Trying <strong>the possible ways one by one</strong> is search. Search on a computer is the same thing, done in a fixed order and without missing anything.</p>
 </div>
+<div class="story">
+<h3>Theseus and Ariadne's thread (Greek myth), and Trémaux's way through a maze (19th century)</h3>
+<p>Greek myth tells this story. King Minos of Crete had a labyrinth built to hold the monster called the Minotaur, a place nobody could leave once inside. When the hero Theseus went in to fight the monster, the king's daughter Ariadne gave him a ball of thread. As the story goes, Theseus tied one end to the entrance, unrolled the thread as he walked in, and after defeating the monster followed it back out.</p>
+<p>The thread is a very good picture of a computer search. It records exactly "the path from the entrance to where you stand now". At a dead end, you wind the thread back to the last fork and try another way. In the 19th century the French telegraph engineer Charles Trémaux is credited with a method that works without any thread: mark the passages you walk through, and never enter a passage already marked twice. It goes down one way as far as it can and turns back when stuck, which is what we now call <strong>depth-first search</strong>.</p>
+<figure class="story-figure"><img src="../content/search/media/story.en.png" alt="A grid maze. A red line (the thread) runs from the entrance to the exit, and several orange branches go into dead ends marked with X and come back. On the right: 34 cells visited, thread length 18 steps, 6 dead ends, 15 steps back."><figcaption>A maze made by the computer, walked depth-first. The red line is the thread, orange is where we went in and came back, and X marks a dead end. The numbers were counted by the program.</figcaption></figure>
+<p>This is what search in this chapter is: try one possible path at a time, and when stuck, come back and try another. The thread's "path so far" is the path in a search, and remembering the forks to return to is the stack of depth-first search, which you will meet in section 3.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Theseus">Wikipedia — Theseus</a> · <a href="https://en.wikipedia.org/wiki/Maze-solving_algorithm">Wikipedia — Maze-solving algorithm</a></p>
+</div>
 <p>Route finding in a navigation app, the movement of characters in games, solving puzzles and planning robot motions are all search. More broadly, most problems of the kind "find, among many possibilities, one that fits the conditions" can be rewritten as search. The ideas of this chapter are the foundation of the next ones: A* search and games in <a class="xref" href="../heuristic-search/" title="Search II: Heuristics and Games">Chapter 10</a>, and planning in <a class="xref" href="../planning/" title="Automated Planning">Chapter 13</a>.</p>
 <p>One fact matters most in this chapter. <strong>All these search methods use the same loop, and differ only in how they choose the next place to look at.</strong> Once you see that, there is no need to memorise three separate searches.</p>
 
@@ -296,6 +304,14 @@ return failure</code></pre>
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>낯선 건물에서 출구를 찾을 때, 우리는 복도를 하나 골라 걸어가 보고, 막다른 곳이면 되돌아와서 다른 복도를 시도합니다. 이렇게 <strong>"가능한 길을 하나씩 시험해 보는 것"</strong>이 탐색입니다. 컴퓨터가 하는 탐색은 이것을 빠뜨림 없이, 순서를 정해서 하는 것뿐입니다.</p>
+</div>
+<div class="story">
+<h3>테세우스와 아리아드네의 실 (그리스 신화), 트레모의 미로 풀이법 (19세기)</h3>
+<p>그리스 신화에 이런 이야기가 있습니다. 크레타섬의 미노스 왕은 괴물 미노타우로스를 가두려고 한 번 들어가면 나올 수 없는 미궁을 지었습니다. 영웅 테세우스가 괴물을 잡으러 들어가게 되자, 왕의 딸 아리아드네가 실타래를 건넵니다. 테세우스는 실 끝을 입구에 묶고 풀면서 안으로 들어갔고, 괴물을 물리친 뒤 실을 따라 되돌아 나왔다고 전해집니다.</p>
+<p>이 실은 컴퓨터 탐색의 아주 좋은 비유입니다. 실은 "입구에서 지금 서 있는 곳까지 온 길"을 그대로 기록합니다. 막다른 곳에 닿으면 실을 감으며 갈림길까지 돌아와 다른 길을 시도하면 됩니다. 19세기 프랑스의 통신 기술자 샤를 트레모는 실 없이도 미로를 빠져나오는 방법을 만들었다고 전해집니다. 지나간 길목에 표시를 남기고, 이미 두 번 표시한 길은 다시 들어가지 않는 규칙입니다. 이 방법은 먼저 한 길을 끝까지 가 보고 막히면 돌아오는 방식이며, 오늘날 <strong>깊이 우선 탐색</strong>으로 불리는 것과 같습니다.</p>
+<figure class="story-figure"><img src="../content/search/media/story.ko.png" alt="격자 미로 하나. 입구에서 출구까지 빨간 선(실)이 이어지고, 주황색 가지 여러 개가 막다른 곳(X 표시)으로 들어갔다가 되돌아온 길을 보여 준다. 오른쪽에 가 본 칸 34개, 실의 길이 18걸음, 막다른 곳 6군데, 되돌아온 걸음 15번이 적혀 있다."><figcaption>컴퓨터가 만든 미로를 깊이 우선으로 걸어 본 모습입니다. 빨간 선이 실이고, 주황색은 들어갔다가 되돌아온 길, X는 막다른 곳입니다. 숫자는 프로그램이 직접 센 값입니다.</figcaption></figure>
+<p>이 장의 탐색이 바로 이것입니다. 가능한 길을 하나씩 시험하고, 막히면 돌아와서 다른 길을 시도하는 것. 실이 기록하는 "지금까지 온 길"이 탐색에서의 경로이고, 되돌아갈 갈림길을 기억해 두는 것이 3절에서 배울 깊이 우선 탐색의 스택입니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Theseus">Wikipedia — Theseus</a> · <a href="https://en.wikipedia.org/wiki/Maze-solving_algorithm">Wikipedia — Maze-solving algorithm</a></p>
 </div>
 <p>내비게이션의 길 찾기, 게임 속 캐릭터의 이동, 퍼즐 풀이, 로봇의 동작 계획은 모두 탐색입니다. 더 넓게 보면 "여러 가능성 가운데 조건에 맞는 것을 찾는" 문제는 대부분 탐색으로 바꿔 쓸 수 있습니다. 이 장의 아이디어는 이어지는 장들(<a class="xref" href="../heuristic-search/" title="탐색 II: 휴리스틱과 게임">10장</a>의 A* 탐색과 게임, <a class="xref" href="../planning/" title="자동 계획">13장</a>의 계획 세우기)의 토대가 됩니다.</p>
 <p>이 장에서 가장 중요한 사실은 하나입니다. <strong>탐색 방법들은 모두 같은 루프를 쓰고, 다음에 어느 곳을 살펴볼지 고르는 방법만 다릅니다.</strong> 이것만 이해하면 세 가지 탐색을 따로 외울 필요가 없습니다.</p>

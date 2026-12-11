@@ -8,6 +8,14 @@
 <div class="intuition">
 <p>Say you are making a class timetable. No teacher can be in two classes at once, and one room cannot hold two classes. What we want is not "the way to get there" but <strong>the timetable itself, one that obeys all the rules</strong>. Unlike path finding, only "the final picture" matters.</p>
 </div>
+<div class="story">
+<h3>The eight queens puzzle (1848 to 1850)</h3>
+<p>In 1848 the German chess composer Max Bezzel posed a puzzle: place eight queens on a chessboard so that no two of them can capture each other. A queen can take any piece in the same row, the same column or the same diagonal, so every queen needs all four of those lines to be free of other queens. In 1850 Franz Nauck published 92 solutions and also stretched the puzzle to boards with more queens. Mathematicians including Gauss are said to have worked on it too.</p>
+<p>What is striking is how many candidates there are. Putting eight queens on 64 squares in any way at all can be done in more than four billion ways. Only 92 of them obey the rules (12 if a rotated or mirrored board counts as the same one). That is far too many for a person to check one by one, and a random placement almost never works.</p>
+<figure class="story-figure"><img src="media/story.en.png" alt="Left: a chessboard with eight queens, each in a different row and column, as one solution. Right: a large number 92 with what the program counted: 40,320 arrangements with one queen per column were checked, and 12 remain if rotations and mirror images count as one."><figcaption>On the left is one solution: no two queens meet along any row, column or diagonal. The numbers on the right were counted by the program.</figcaption></figure>
+<p>This is the kind of problem this chapter is about. The goal is not "the road that leads there" but <strong>the arrangement itself</strong> that satisfies every rule. Eight queens is the main example we will solve later with local search and backtracking.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">Wikipedia — Eight queens puzzle</a> · <a href="https://matemateca.ime.usp.br/acervo/problema_das_rainhas_ingles.html">Matemateca (IME-USP) — The 8 Queens problem</a></p>
+</div>
 <p>Timetables, chip wiring layouts, dispatching delivery vehicles, sharing out radio frequencies and scheduling a factory are all problems of this kind. There are too many candidates (even one timetable has an astronomical number of possibilities) to check them one by one. So we need two clever tricks: improving a candidate step by step (local search), and using the rules to throw out impossible candidates early (constraint satisfaction).</p>
 
 <h2>1. Local search: improving from where you stand</h2>

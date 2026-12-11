@@ -86,6 +86,14 @@
 <dt>worker</dt><dd>one device (a GPU) that has taken a share of the work</dd>
 <dt>all-reduce</dt><dd>the communication in which every worker's values (here, gradients) are gathered, averaged and the result given back to everyone</dd>
 </dl></div>
+<div class="story">
+<h3>Amdahl's law: why more processors do not always mean faster (1967)</h3>
+<p>In 1967 the computer designer Gene Amdahl presented a short paper at a conference. Its title asked whether the single-processor approach was still the right way to get large-scale computing power, and it cast doubt on the popular idea of "just join many processors together". He had looked at real programs. The "housekeeping" of organising and managing data made up about 40 percent of the instructions that were run, and it seemed to have to be done in order, so it was hard to split.</p>
+<p>So he reasoned as follows. Even if such parts are handed to another processor, the whole job tops out at about 5 to 7 times the speed of doing everything in order. For the entire job to get faster, the parts that cannot be split must get faster too. Writing this idea as a formula gives what is now called Amdahl's law. If a share s of the work cannot be split, no number of processors can speed things up by more than 1/s times. If only 5 percent cannot be split, the limit is 20 times.</p>
+<figure class="story-figure"><img src="media/story.en.png" alt="A line graph with the number of processors (1 to about 16 thousand) on the horizontal axis and speedup on the vertical axis. Five lines, for 50, 25, 10, 5 and 1 percent of the work that cannot be split, first follow the ideal straight line and then flatten out at 2, 4, 10, 20 and 100 times."><figcaption>These curves are computed from the formula. Beyond a few dozen processors each line goes flat, and the smaller the unsplittable share, the higher the ceiling.</figcaption></figure>
+<p>The same thing happens in this chapter's <strong>distributed training</strong>. Doubling the GPUs does not double the training speed if some parts cannot be split, such as time spent communicating and waiting, or reading data. So when you split a job, ask not only "how much can be split?" but also "how much cannot?"</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Amdahl%27s_law">Wikipedia — Amdahl's law</a> · <a href="https://www3.cs.stonybrook.edu/~rezaul/Spring-2019/CSE613/reading/Amdahl-1967.pdf">Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (AFIPS 1967)</a></p>
+</div>
 <p>There are four basic ways to split, usually combined:</p>
 <table>
 <tr><th>Strategy</th><th>What is split</th><th>What must be communicated</th></tr>

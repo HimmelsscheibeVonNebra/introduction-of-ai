@@ -8,6 +8,14 @@
 <div class="intuition">
 <p>Imagine walking down a foggy mountain to the bottom of a valley. You can feel the slope under your feet, but you have no map. You know which way to go (the gradient), yet you must still decide the length of your steps, where to start, and how to walk differently on steep and gentle ground. If these choices are bad, you tumble off a cliff, or spend ages on a flat stretch.</p>
 </div>
+<div class="story">
+<h3>Cauchy's way downhill (1847)</h3>
+<p>The method for walking down a foggy mountain came, surprisingly, from astronomy. In October 1847 the French mathematician Augustin-Louis Cauchy submitted a short note to the Academy of Sciences in Paris. To work out the orbit of a heavenly body, one had to solve equations with six unknowns. Instead of eliminating the unknowns one at a time by hard calculation, Cauchy wondered whether they could be found all at once.</p>
+<p>His answer goes like this. If all the equations hold, the sum of the squares of "left side minus right side" is zero. So change the values to make that sum as small as possible. Start from any values, find the direction in which the sum grows fastest where you stand, and walk a little the opposite way. If the step is not too big, the sum goes down, and repeating this brings you close to the bottom. This is the first record of what we now call gradient descent. The follow-up paper Cauchy promised never appeared. Hadamard proposed a similar method in 1907, and Curry studied its convergence in 1944.</p>
+<figure class="story-figure"><img src="media/story.en.png" alt="A contour map of an oval valley. A red path of dots starts at the upper left and changes direction a little at each step as it approaches a star at the valley floor in the middle. Distant contour lines are faded by fog."><figcaption>The walker feels only the slope under the feet. The red path is the computed result of nine equal-sized steps; because the valley is long and narrow, it zigzags at first.</figcaption></figure>
+<p>The SGD of this chapter is exactly this step. Look for where the loss is lower and move against the gradient by the step size. If the step is too big you bounce off the opposite wall; if too small it takes forever. Momentum and Adam are ways to walk those steps better.</p>
+<p class="story-source">Sources: <a href="https://ems.press/content/book-chapter-files/27368?nt=1">Lemaréchal — Cauchy and the Gradient Method (EMS Press)</a> · <a href="https://en.wikipedia.org/wiki/Gradient_descent">Wikipedia — Gradient descent</a></p>
+</div>
 <p>Training a neural network is exactly the same. With the same data and the same network, a bad choice of optimizer and starting weights means training does not work at all, or takes days. A good choice finishes in minutes. Even the training of today's large language models uses tools from this chapter, such as AdamW and the cosine schedule, almost unchanged.</p>
 
 <h2>1. SGD: one step against the gradient</h2>

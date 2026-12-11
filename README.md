@@ -16,6 +16,8 @@ content/<장 id>/                작성된 장 (meta.json이 있으면 "공개"�
   examples/<이름>.ko.py         같은 코드, 한국어 주석
   examples/<이름>.out           실행 결과 (scripts/run-examples.py가 만듦)
   examples/*.png                예제가 저장한 그림
+  media/story.py                "옛날 이야기" 그림을 그리는 스크립트 (scripts/storyfig.py 사용)
+  media/story.ko.png, .en.png   그 그림 (한국어판, 영어판)
 notebooks/en/NN-<장 id>.ipynb   영어 Colab 노트북 (scripts/make-notebooks.py가 만듦)
 notebooks/ko/NN-<장 id>.ipynb   한국어 Colab 노트북 (.ko.py와 한국어 해설 사용)
 index.html, <장 id>/index.html, 404.html   생성된 페이지 (scripts/gen-pages.mjs)
@@ -32,6 +34,7 @@ css/style.css, js/lang.js       스타일과 언어 전환 (Python Lab에서 가
    - `<div class="terms"><dl><dt>용어</dt><dd>풀이</dd></dl></div>` 용어 풀이
    - `<p class="formula">수식</p>` 바로 뒤에 `<p class="read">읽는 법: …</p>`
    - `<div class="key">` 요약, `<div class="exercise">` 연습 문제
+   - `<div class="story">` 옛날 이야기: 제목(`<h3>`), 이야기, `<figure class="story-figure"><img src="media/story.ko.png" …>`, 출처(`<p class="story-source">`). 그림은 `media/story.py`로 직접 그리고(사진·그림 복제 금지), `python3 content/<장 id>/media/story.py`로 만듭니다.
    - 다른 장은 `<a data-ch="장 id"></a>`로만 가리킵니다. "N장" 번호는 페이지를 만들 때 채워지므로 장을 나누거나 옮겨도 맞게 바뀝니다.
 2. 예제 파일 규칙
    - 첫 주석 블록: 첫 줄은 제목, 나머지는 노트북의 설명 셀이 됩니다.

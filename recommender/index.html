@@ -123,6 +123,14 @@
 <div class="intuition">
 <p>The AI we meet most often every day is not a chatbot but a recommender system. It does for millions of people at once what a bookshop owner does when saying, "You liked that novel last time, didn't you? You will like this one too."</p>
 </div>
+<div class="story">
+<h3>The Netflix Prize (2006-2009)</h3>
+<p>The story of recommenders starts in 1992 with Tapestry, an experimental system at Xerox PARC. E-mail and news articles were pouring in all the time, so the researchers let people use each other's reactions to what they had read (interesting, not interesting) as a filter. You could ask, for instance, "show me only the articles Smith marked as good." That idea was named collaborative filtering.</p>
+<p>Fourteen years later, in October 2006, Netflix opened a contest. It released over 100 million movie ratings and promised $1 million to the team whose predictions had 10% less error than its own system, Cinematch. By late 2007 the leading team was in the 8% range, and after that progress got slower and slower. On 26 June 2009 the team BellKor's Pragmatic Chaos passed 10%. Then a rival team, The Ensemble, closed in, and by the closing day in July the two scores were almost the same. The scores on the hidden test set tied, and under the rule that the earlier submission wins, BellKor's team, which had submitted 20 minutes earlier, got the prize.</p>
+<figure class="story-figure"><img src="../content/recommender/media/story.en.png" alt="Line chart of improvement over Netflix's system: 0% at the start in 2006, about 8.4% in 2007, about 9.4% in 2008, about 10.05% in June 2009 and 10.10% on the closing day. A red dashed line marks the 10% goal."><figcaption>Most of the gain came in the first year; getting from 8% to 10% took another year and a half. The steps are not to a time scale. The improvements are computed from the published error values.</figcaption></figure>
+<p>This story shows the two faces of this chapter. On one side is collaborative filtering, filling my blanks with other people's scores. On the other is the modelling race to shave a little more off the prediction error. The leading teams raised their scores by blending dozens of prediction methods.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Netflix_Prize">Wikipedia — Netflix Prize</a> · <a href="https://en.wikipedia.org/wiki/Recommender_system">Wikipedia — Recommender system</a> · <a href="https://www.computerhistory.org/collections/catalog/102804040">Computer History Museum — Using Collaborative Filtering to Weave an Information Tapestry (1992)</a> · <a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/parc/techReports/CSL-92-10_Using_Collaborative_Filtering_to_Weave_an_Information_Tapestry.pdf">Xerox PARC report CSL-92-10</a></p>
+</div>
 <p>Recommenders are everywhere: video, music, shopping, news, finding friends. And choosing what to show one person is also choosing what millions of people read, watch and buy. So this chapter covers the technique (how to predict) together with a social question (what the goal should be).</p>
 
 <h2>1. The problem: filling in the blanks of a score table</h2>
@@ -286,6 +294,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>우리가 하루에 가장 자주 만나는 AI는 챗봇이 아니라 추천 시스템입니다. 동네 책방 주인이 "지난번에 그 소설 좋아하셨죠? 이 책도 좋아하실 거예요" 하고 권해 주는 일을, 컴퓨터가 수백만 명에게 동시에 해 주는 것입니다.</p>
+</div>
+<div class="story">
+<h3>넷플릭스 프라이즈 (2006~2009년)</h3>
+<p>추천 시스템 이야기는 1992년 제록스 파크(PARC)의 실험 시스템 '태피스트리'에서 시작됩니다. 이메일과 뉴스 글이 쉴 새 없이 쏟아지자, 연구자들은 사람들이 읽고 남긴 반응(관심 있음, 없음)을 서로 걸러 내는 데 쓰자고 했습니다. 예를 들어 "김 씨가 좋다고 표시한 글만 보여 줘"라고 요청할 수 있었습니다. 이 방식에 붙은 이름이 협업 필터링입니다.</p>
+<p>그로부터 14년 뒤인 2006년 10월, 넷플릭스는 대회를 열었습니다. 1억 건이 넘는 영화 평점을 공개하고, 자사 추천 시스템 '시네매치'보다 예측 오차를 10% 줄이는 팀에게 상금 100만 달러를 주겠다고 했습니다. 2007년 말 선두 팀은 8%대까지 따라붙었고, 이후의 진전은 점점 느려졌습니다. 2009년 6월 26일에 BellKor's Pragmatic Chaos 팀이 10%를 넘겼습니다. 그러자 경쟁 팀 '앙상블'이 바짝 따라붙어 7월 마감일에는 두 팀의 점수가 거의 같아졌습니다. 시험용 점수가 같았기 때문에 더 먼저 제출한 팀이 이긴다는 규칙에 따라, 20분 먼저 제출한 BellKor 팀이 상금을 받았습니다.</p>
+<figure class="story-figure"><img src="../content/recommender/media/story.ko.png" alt="꺾은선그래프. 넷플릭스 시스템 대비 개선율이 2006년 시작 때 0%에서 2007년 약 8.4%, 2008년 약 9.4%, 2009년 6월 약 10.05%로 오르고, 마감일에는 10.10%에 이른다. 10% 목표선이 붉은 점선으로 그려져 있다."><figcaption>첫 해에 대부분을 해냈고, 8%에서 10%까지는 1년 반이 더 걸렸습니다. 간격은 시간에 비례하지 않습니다. 개선율은 공개된 오차값으로 계산했습니다.</figcaption></figure>
+<p>이 이야기는 이 장의 두 얼굴을 보여 줍니다. 한쪽에는 '남들의 점수로 내 빈칸을 채운다'는 협업 필터링이 있고, 다른 쪽에는 예측 오차를 조금이라도 더 줄이려는 모델링 경쟁이 있습니다. 대회에서 앞선 팀들은 수십 가지 예측 방법을 섞어서 점수를 올렸습니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Netflix_Prize">Wikipedia — Netflix Prize</a> · <a href="https://en.wikipedia.org/wiki/Recommender_system">Wikipedia — Recommender system</a> · <a href="https://www.computerhistory.org/collections/catalog/102804040">Computer History Museum — Using Collaborative Filtering to Weave an Information Tapestry (1992)</a> · <a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/parc/techReports/CSL-92-10_Using_Collaborative_Filtering_to_Weave_an_Information_Tapestry.pdf">Xerox PARC report CSL-92-10</a></p>
 </div>
 <p>추천 시스템은 영상, 음악, 쇼핑, 뉴스, 친구 찾기 어디에나 있습니다. 그리고 한 사람에게 보여 줄 것을 고르는 일은, 수백만 명이 무엇을 읽고 보고 사는지를 정하는 일이기도 합니다. 그래서 이 장은 기술(어떻게 예측하나)과 함께 사회적 문제(무엇을 목표로 삼아야 하나)도 다룹니다.</p>
 

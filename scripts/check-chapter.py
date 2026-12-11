@@ -149,6 +149,40 @@ def check(cid):
             if n["en"] != n["ko"]:
                 W(f"notes: {n['en']} '{box}' in English but {n['ko']} in Korean")
 
+    # ---------- stories from history and their pictures ----------
+    stories = {}
+    for lang in ("en", "ko"):
+        path = folder / f"notes.{lang}.html"
+        if not path.exists():
+            continue
+        html = path.read_text(encoding="utf-8")
+        for m in re.finditer(r'(?:src|href)="(media/[^"]+)"', html):
+            if not (folder / m.group(1)).exists():
+                E(f"notes.{lang}: {m.group(1)} does not exist")
+            elif m.group(1).endswith(".png") and f".{'en' if lang == 'ko' else 'ko'}.png" in m.group(1):
+                W(f"notes.{lang}: shows {m.group(1)}, the picture made for the other language")
+        boxes = re.findall(r'<div class="story">(.*?)</div>\s*(?=<|$)', html, flags=re.S)
+        stories[lang] = len(re.findall(r'<div class="story">', html))
+        for body in boxes:
+            if "<h3>" not in body:
+                E(f"notes.{lang}: a story box has no <h3> title")
+            fig = re.search(r'<figure class="story-figure">\s*<img src="media/[^"]+" alt="([^"]*)"', body)
+            if not fig:
+                E(f"notes.{lang}: a story box has no <figure class=\"story-figure\"><img src=\"media/...\" alt=\"...\">")
+            elif not fig.group(1).strip():
+                E(f"notes.{lang}: a story picture has empty alt text")
+            if "<figcaption>" not in body:
+                E(f"notes.{lang}: a story picture has no <figcaption>")
+            if not re.search(r'class="story-source".*?href="https?://', body, flags=re.S):
+                E(f"notes.{lang}: a story box needs <p class=\"story-source\"> with at least one link")
+    if stories and stories.get("en") != stories.get("ko"):
+        E(f"notes: {stories.get('en')} story boxes in English but {stories.get('ko')} in Korean")
+    if stories and not any(stories.values()):
+        W("notes: no story from history (<div class=\"story\">)")
+    media = folder / "media"
+    if media.exists() and not list(media.glob("*.py")):
+        W("media/ has pictures but no script that draws them")
+
     # ---------- meta and examples ----------
     obj = meta.get("objectives", {})
     if set(obj) != {"en", "ko"} or len(obj["en"]) != len(obj["ko"]):

@@ -69,6 +69,8 @@ const byId = Object.fromEntries(chapters.map((c) => [c.id, c]));
 for (const ch of chapters) {
   if (!ch.ready) continue;
   for (const lang of ["en", "ko"]) {
+    // pictures kept next to the notes (content/<id>/media/) are referenced as src="media/..."
+    ch.notes[lang] = ch.notes[lang].replace(/(src|href)="media\//g, `$1="../content/${ch.id}/media/`);
     ch.notes[lang] = ch.notes[lang].replace(/<a data-ch="([\w-]+)"><\/a>/g, (_, id) => {
       const t = byId[id];
       if (!t) throw new Error(`unknown chapter ref ${id} in ${ch.id}`);

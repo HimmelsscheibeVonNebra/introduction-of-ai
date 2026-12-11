@@ -123,6 +123,14 @@
 <div class="intuition">
 <p>A bank judges loan applications, a hospital sorts patients by risk from test values, a shop predicts the next action from purchase history. All of these are <strong>data like a spreadsheet, with rows and columns</strong>. For such tables, the models in this chapter are still the most dependable choice. If neural networks are strong on photos and text, tree-based models are strong on tables.</p>
 </div>
+<div class="story">
+<h3>Fisher's 150 iris flowers (1936)</h3>
+<p>In the early 1930s the botanist Edgar Anderson was studying three related kinds of iris on the Gaspé Peninsula in Canada. To put numbers on how alike and how different the flowers were, he measured the length and width of each flower's sepal and petal, in centimetres. He measured 50 flowers from each of three species (setosa, versicolor and virginica), 150 in all. Two of the species were collected in the same pasture on the Gaspé Peninsula, and all were measured under the same conditions.</p>
+<p>In 1936 the British statistician Ronald Fisher took this table and used it as an example in his paper "The use of multiple measurements in taxonomic problems". He showed how the four measurements could be used together to tell the three species apart. This small table of 150 rows has been a favourite example in statistics and machine-learning classes for almost ninety years, and it still ships with scikit-learn. Setosa separates from the other two at a glance, but versicolor and virginica overlap a little.</p>
+<figure class="story-figure"><img src="../content/supervised-2/media/story.en.png" alt="A scatter plot with petal length across and petal width up. The three species are dots of different shapes and colours. The setosa group at lower left is cut off by one horizontal dashed line (width about 1 cm), and the versicolor group in the middle is almost separated from virginica above by a second dashed line (width about 1.8 cm)."><figcaption>This is the real iris data bundled with scikit-learn. The two dashed lines are questions found by a depth-2 decision tree that the picture's code fits; it gets 96 percent of the 150 flowers right.</figcaption></figure>
+<p>The <strong>decision tree</strong> you will learn in this chapter splits a table like this with a few questions, such as "is the petal width under 1 cm?". The lines in the picture are those questions. (Fisher's own method was linear discriminant analysis, not a decision tree; the tree in the picture is something we ran on the same data.)</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Iris_flower_data_set">Wikipedia — Iris flower data set</a> · <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html">scikit-learn — Toy datasets (Iris plants dataset)</a></p>
+</div>
 <p>Another important point is that they can be <strong>explained</strong>. A small decision tree becomes rules a person can read and check, such as "if colour intensity is at most 3.46, it is cultivar 1". That helps when you must give a reason to someone whose loan was refused (<a class="xref" href="../xai/" title="Explainable AI">Chapter 50</a>).</p>
 
 <h2>1. Decision trees: split by asking questions, like twenty questions</h2>
@@ -305,6 +313,14 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>은행이 대출 신청서를 심사하고, 병원이 검사 수치로 위험도를 가리고, 쇼핑몰이 구매 기록으로 다음 행동을 예측합니다. 모두 <strong>엑셀 표처럼 행과 열이 있는 데이터</strong>입니다. 이런 표 데이터에서는 이 장의 모델들이 지금도 가장 믿음직한 선택입니다. 신경망이 사진과 글에서 강하다면, 표에서는 트리 계열이 강합니다.</p>
+</div>
+<div class="story">
+<h3>피셔의 붓꽃 150송이 (1936년)</h3>
+<p>1930년대 초, 식물학자 에드거 앤더슨은 캐나다 가스페 반도의 붓꽃 세 종을 연구하고 있었습니다. 꽃이 서로 얼마나 닮았고 얼마나 다른지를 숫자로 나타내려고, 꽃마다 꽃받침과 꽃잎의 길이와 너비를 센티미터 단위로 쟀습니다. 세 종(세토사, 버시컬러, 버지니카)에서 50송이씩, 모두 150송이였습니다. 두 종은 가스페 반도의 같은 풀밭에서 모았고, 모두 같은 조건에서 쟀다고 합니다.</p>
+<p>1936년 영국의 통계학자 로널드 피셔는 이 표를 가져다가 논문 「분류 문제에서 여러 측정값의 사용」에서 예제로 썼습니다. 측정값 네 개를 함께 써서 세 종을 가려내는 식을 만들 수 있는지 보여 준 것입니다. 이 150행짜리 작은 표는 그 뒤로 거의 90년 동안 통계와 기계 학습 수업의 단골 예제가 되었고, 지금도 scikit-learn에 기본으로 들어 있습니다. 세토사는 다른 두 종과 한눈에 갈리지만, 버시컬러와 버지니카는 서로 조금 겹칩니다.</p>
+<figure class="story-figure"><img src="../content/supervised-2/media/story.ko.png" alt="꽃잎 길이를 가로, 꽃잎 너비를 세로로 한 산점도. 세 종이 서로 다른 모양과 색의 점으로 찍혀 있다. 왼쪽 아래의 세토사 무리는 가로 점선 하나(너비 약 1센티미터)로 갈리고, 가운데의 버시컬러와 위쪽의 버지니카는 두 번째 점선(너비 약 1.8센티미터)으로 거의 갈린다."><figcaption>scikit-learn에 들어 있는 실제 붓꽃 자료입니다. 점선 두 개는 이 그림을 그리는 코드가 깊이 2짜리 결정 트리로 찾은 질문(분할선)이고, 150송이 중 96퍼센트를 맞힙니다.</figcaption></figure>
+<p>이 장에서 배울 <strong>결정 트리</strong>는 이런 표를 "꽃잎 너비가 1센티미터보다 작습니까?" 같은 질문 몇 개로 나누는 모델입니다. 그림의 선들이 바로 그 질문입니다. (피셔 본인이 쓴 방법은 결정 트리가 아니라 선형 판별 분석이었고, 그림의 트리는 같은 자료로 우리가 새로 해 본 것입니다.)</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Iris_flower_data_set">Wikipedia — Iris flower data set</a> · <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html">scikit-learn — Toy datasets (Iris plants dataset)</a></p>
 </div>
 <p>또 하나 중요한 점은 <strong>설명할 수 있다</strong>는 것입니다. 작은 결정 트리는 "색 강도가 3.46 이하이면 1번 품종"처럼 사람이 읽고 확인할 수 있는 규칙이 됩니다. 대출을 거절당한 사람에게 이유를 말해 줘야 하는 상황에서 큰 도움이 됩니다 (<a class="xref" href="../xai/" title="설명 가능한 AI">50장</a>).</p>
 

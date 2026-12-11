@@ -122,6 +122,14 @@
 <div class="intuition">
 <p>Say you are making a class timetable. No teacher can be in two classes at once, and one room cannot hold two classes. What we want is not "the way to get there" but <strong>the timetable itself, one that obeys all the rules</strong>. Unlike path finding, only "the final picture" matters.</p>
 </div>
+<div class="story">
+<h3>The eight queens puzzle (1848 to 1850)</h3>
+<p>In 1848 the German chess composer Max Bezzel posed a puzzle: place eight queens on a chessboard so that no two of them can capture each other. A queen can take any piece in the same row, the same column or the same diagonal, so every queen needs all four of those lines to be free of other queens. In 1850 Franz Nauck published 92 solutions and also stretched the puzzle to boards with more queens. Mathematicians including Gauss are said to have worked on it too.</p>
+<p>What is striking is how many candidates there are. Putting eight queens on 64 squares in any way at all can be done in more than four billion ways. Only 92 of them obey the rules (12 if a rotated or mirrored board counts as the same one). That is far too many for a person to check one by one, and a random placement almost never works.</p>
+<figure class="story-figure"><img src="../content/optimization/media/story.en.png" alt="Left: a chessboard with eight queens, each in a different row and column, as one solution. Right: a large number 92 with what the program counted: 40,320 arrangements with one queen per column were checked, and 12 remain if rotations and mirror images count as one."><figcaption>On the left is one solution: no two queens meet along any row, column or diagonal. The numbers on the right were counted by the program.</figcaption></figure>
+<p>This is the kind of problem this chapter is about. The goal is not "the road that leads there" but <strong>the arrangement itself</strong> that satisfies every rule. Eight queens is the main example we will solve later with local search and backtracking.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">Wikipedia — Eight queens puzzle</a> · <a href="https://matemateca.ime.usp.br/acervo/problema_das_rainhas_ingles.html">Matemateca (IME-USP) — The 8 Queens problem</a></p>
+</div>
 <p>Timetables, chip wiring layouts, dispatching delivery vehicles, sharing out radio frequencies and scheduling a factory are all problems of this kind. There are too many candidates (even one timetable has an astronomical number of possibilities) to check them one by one. So we need two clever tricks: improving a candidate step by step (local search), and using the rules to throw out impossible candidates early (constraint satisfaction).</p>
 
 <h2>1. Local search: improving from where you stand</h2>
@@ -293,6 +301,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>수업 시간표를 짠다고 해 봅시다. 어떤 교수님도 두 수업에 동시에 계실 수 없고, 한 교실에 수업이 두 개 있을 수 없습니다. 우리가 원하는 것은 "거기까지 가는 길"이 아니라 <strong>규칙을 모두 지키는 시간표 그 자체</strong>입니다. 이런 문제는 길 찾기와 달리 "마지막 모습"만 중요합니다.</p>
+</div>
+<div class="story">
+<h3>여덟 여왕 퍼즐 (1848~1850년)</h3>
+<p>1848년 독일의 체스 문제 작가 막스 베첼이 퍼즐 하나를 냈습니다. 체스판에 퀸 여덟 개를 놓되, 어느 두 퀸도 서로 잡을 수 없게 하라는 것입니다. 퀸은 같은 가로줄, 같은 세로줄, 같은 대각선에 있는 말을 잡을 수 있으니, 퀸마다 가로세로 대각선이 모두 비어 있어야 합니다. 1850년에는 프란츠 나우크가 해를 92가지 내놓았고, 퀸 수를 늘린 문제로도 넓혔습니다. 가우스를 비롯한 수학자들도 이 문제를 붙들었다고 합니다.</p>
+<p>놀라운 것은 후보의 수입니다. 퀸 8개를 64칸에 아무렇게나 놓는 방법은 약 44억 가지입니다. 그중 규칙을 모두 지키는 것은 92가지뿐입니다(돌리거나 뒤집은 것을 같은 것으로 보면 12가지). 사람이 하나하나 따져 보기엔 너무 많고, 아무렇게나 놓아서는 거의 맞지 않습니다.</p>
+<figure class="story-figure"><img src="../content/optimization/media/story.ko.png" alt="왼쪽은 체스판 위에 퀸 여덟 개가 서로 다른 행과 열에 놓인 해 하나. 오른쪽에는 큰 숫자 92와 함께 프로그램이 센 결과가 적혀 있다: 열마다 하나씩 놓는 40,320가지를 검사했고, 돌리거나 뒤집은 것을 같게 보면 12가지."><figcaption>왼쪽이 해 하나입니다. 퀸 여덟 개가 어느 줄에서도, 어느 대각선에서도 마주치지 않습니다. 오른쪽 숫자는 프로그램이 직접 세었습니다.</figcaption></figure>
+<p>이 장이 다루는 문제가 바로 이런 종류입니다. 목표는 "그 자리까지 가는 길"이 아니라 규칙을 모두 만족하는 <strong>배치 그 자체</strong>입니다. 8-퀸은 뒤에서 지역 탐색과 백트래킹으로 풀어 볼 대표 예제입니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">Wikipedia — Eight queens puzzle</a> · <a href="https://matemateca.ime.usp.br/acervo/problema_das_rainhas_ingles.html">Matemateca (IME-USP) — The 8 Queens problem</a></p>
 </div>
 <p>시간표, 반도체 배선 설계, 택배 차량의 배차, 통신 주파수 나누기, 공장 일정 짜기가 모두 이런 문제입니다. 후보가 너무 많아서(시간표 하나만 해도 경우의 수가 천문학적입니다) 하나씩 다 따져 볼 수 없습니다. 그래서 영리하게 고쳐 나가거나(지역 탐색), 규칙으로 불가능한 후보를 일찍 잘라내는(제약 만족) 두 가지 요령이 필요합니다.</p>
 

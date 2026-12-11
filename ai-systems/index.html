@@ -200,6 +200,14 @@
 <dt>worker</dt><dd>one device (a GPU) that has taken a share of the work</dd>
 <dt>all-reduce</dt><dd>the communication in which every worker's values (here, gradients) are gathered, averaged and the result given back to everyone</dd>
 </dl></div>
+<div class="story">
+<h3>Amdahl's law: why more processors do not always mean faster (1967)</h3>
+<p>In 1967 the computer designer Gene Amdahl presented a short paper at a conference. Its title asked whether the single-processor approach was still the right way to get large-scale computing power, and it cast doubt on the popular idea of "just join many processors together". He had looked at real programs. The "housekeeping" of organising and managing data made up about 40 percent of the instructions that were run, and it seemed to have to be done in order, so it was hard to split.</p>
+<p>So he reasoned as follows. Even if such parts are handed to another processor, the whole job tops out at about 5 to 7 times the speed of doing everything in order. For the entire job to get faster, the parts that cannot be split must get faster too. Writing this idea as a formula gives what is now called Amdahl's law. If a share s of the work cannot be split, no number of processors can speed things up by more than 1/s times. If only 5 percent cannot be split, the limit is 20 times.</p>
+<figure class="story-figure"><img src="../content/ai-systems/media/story.en.png" alt="A line graph with the number of processors (1 to about 16 thousand) on the horizontal axis and speedup on the vertical axis. Five lines, for 50, 25, 10, 5 and 1 percent of the work that cannot be split, first follow the ideal straight line and then flatten out at 2, 4, 10, 20 and 100 times."><figcaption>These curves are computed from the formula. Beyond a few dozen processors each line goes flat, and the smaller the unsplittable share, the higher the ceiling.</figcaption></figure>
+<p>The same thing happens in this chapter's <strong>distributed training</strong>. Doubling the GPUs does not double the training speed if some parts cannot be split, such as time spent communicating and waiting, or reading data. So when you split a job, ask not only "how much can be split?" but also "how much cannot?"</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Amdahl%27s_law">Wikipedia — Amdahl's law</a> · <a href="https://www3.cs.stonybrook.edu/~rezaul/Spring-2019/CSE613/reading/Amdahl-1967.pdf">Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (AFIPS 1967)</a></p>
+</div>
 <p>There are four basic ways to split, usually combined:</p>
 <table>
 <tr><th>Strategy</th><th>What is split</th><th>What must be communicated</th></tr>
@@ -406,6 +414,14 @@
 <dt>워커 (worker)</dt><dd>일을 나눠 맡은 장치(GPU) 하나</dd>
 <dt>all-reduce</dt><dd>모든 워커가 가진 값(여기서는 기울기)을 모아서 평균을 내고, 그 결과를 모두에게 다시 나눠 주는 통신</dd>
 </dl></div>
+<div class="story">
+<h3>암달의 법칙: 프로세서를 늘려도 빨라지지 않는 이유 (1967년)</h3>
+<p>1967년 컴퓨터 설계자 진 암달은 학회에서 짧은 글 한 편을 발표했습니다. 제목은 "큰 규모의 계산 능력을 얻는 데 단일 프로세서 방식이 여전히 옳은가"였고, 당시 한창 거론되던 "프로세서를 여러 개 이어 붙이면 되지 않을까"라는 생각에 의문을 던지는 글이었습니다. 그는 실제 프로그램들을 살펴보았습니다. 자료를 정리하고 관리하는 "집안일"이 실행되는 명령의 40퍼센트쯤을 차지했고, 이 일은 순서대로 해야 해서 나누기 어려워 보였습니다.</p>
+<p>그래서 그는 이렇게 보았습니다. 이런 부분을 다른 프로세서에 맡겨도 전체 속도는 순차 처리의 5~7배 정도에서 막힙니다. 일 전체가 빨라지려면 나눌 수 없는 부분도 함께 빨라져야 합니다. 이 생각을 식으로 쓴 것이 오늘날 암달의 법칙입니다. 나눌 수 없는 일이 전체의 s라면, 프로세서가 아무리 많아도 빨라지는 정도는 1/s배를 넘지 못합니다. 5퍼센트만 나눌 수 없어도 한계는 20배입니다.</p>
+<figure class="story-figure"><img src="../content/ai-systems/media/story.ko.png" alt="가로축은 프로세서 수(1에서 약 1만 6천까지), 세로축은 빨라진 정도를 나타낸 선 그래프. 나눌 수 없는 일이 50, 25, 10, 5, 1퍼센트인 다섯 선은 처음에는 이상적인 직선을 따라 오르다가 각각 2배, 4배, 10배, 20배, 100배에서 평평해진다."><figcaption>식으로 계산한 그래프입니다. 프로세서가 몇십 개를 넘으면 선이 평평해지고, 나눌 수 없는 일이 적을수록 한계가 높아집니다.</figcaption></figure>
+<p>이 장의 <strong>분산 학습</strong>에서도 같은 일이 벌어집니다. GPU를 두 배로 늘려도 통신하고 기다리는 시간, 데이터를 읽는 시간처럼 나눌 수 없는 부분이 남아 있으면 학습은 두 배로 빨라지지 않습니다. 그래서 일을 나눌 때는 "얼마나 나눌 수 있나"뿐 아니라 "나눌 수 없는 부분이 얼마인가"를 함께 봐야 합니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Amdahl%27s_law">Wikipedia — Amdahl's law</a> · <a href="https://www3.cs.stonybrook.edu/~rezaul/Spring-2019/CSE613/reading/Amdahl-1967.pdf">Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (AFIPS 1967)</a></p>
+</div>
 <p>나누는 방법은 크게 네 가지이고, 보통 섞어서 씁니다.</p>
 <table>
 <tr><th>방법</th><th>무엇을 나누나</th><th>무엇을 주고받아야 하나</th></tr>

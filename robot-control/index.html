@@ -122,6 +122,14 @@
 <div class="intuition">
 <p>A navigation app decides "which road to take", but it is the driver who turns the wheel and presses the pedal. For a robot too, "which road to take" (planning) and "how to move the motors so as to stay on that road" (control) are different jobs. Both must be done well for the robot to reach its destination.</p>
 </div>
+<div class="story">
+<h3>Watt's flyball governor and Maxwell's "On Governors" (1788, 1868)</h3>
+<p>A steam engine slows down when its work gets heavier and speeds up when it gets lighter, which is a poor way to drive factory machines. In 1788 James Watt fitted a centrifugal governor to his engine to deal with this. A device with the same idea had been used earlier, in the 17th century, to regulate windmills and water wheels. The governor is two balls hung on a spindle that the engine turns. When the engine speeds up, the balls swing outward and upward, and that motion closes the steam valve, which slows the engine. When the engine slows down, the balls drop and the valve opens. Nobody has to hold the valve; the engine keeps its own speed.</p>
+<p>But as engines got faster, governors began to cause trouble. They could over-correct, the valve opening and closing again and again, and the engine ran roughly. In 1868 the physicist James Clerk Maxwell took on the problem with mathematics in his paper "On Governors". He wrote the governor's motion as equations and showed that it is stable only if wobbles die away instead of growing. The paper is now counted as a classic of control theory.</p>
+<figure class="story-figure"><img src="../content/robot-control/media/story.en.png" alt="Left: a sketch of a governor with two balls hung by arms from a spinning spindle, a sleeve that slides up and down, and a steam valve joined to the sleeve. Right: the same thing as a feedback loop of boxes and arrows: wanted speed, error, valve setting, engine and actual speed, and an arrow that measures the speed and feeds it back to the error."><figcaption>The governor on the left is a simplified sketch that shows the principle, not its real size or shape. The right side redraws the same device as a loop of "measure and feed back".</figcaption></figure>
+<p>The governor is where this chapter's <strong>feedback control</strong> first shows itself. It measures the result (speed), compares it with the wanted value, and uses the error to decide the next action (the valve). Controlling a robot's wheel speed or arm joint with P, PI or PID has the same structure. And as Maxwell showed, if the correction is too strong the system only wobbles, so the settings must be chosen with care.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Centrifugal_governor">Wikipedia — Centrifugal governor</a> · <a href="https://www.ee.cityu.edu.hk/~gchen/pdf/JCMaxwell.pdf">Chen — J. C. Maxwell and "On Governors" (City University of Hong Kong)</a></p>
+</div>
 <p>In the last chapter the robot estimated its position and built a map. A map alone cannot yet move anything. The robot must find a way, follow that way accurately, and dozens of programs must run without getting in each other's way. A vacuum robot sweeping a room around the furniture, a drone hovering in one spot, a self-driving car keeping to the middle of its lane: all of them are built from this chapter's contents.</p>
 
 <h2>1. Path planning</h2>
@@ -308,6 +316,14 @@ rclpy.spin(SafetyStop())</code></pre>
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>내비게이션 앱은 "어느 길로 갈까"를 정해 주지만, 핸들을 돌리고 가속 페달을 밟는 것은 운전자입니다. 로봇도 마찬가지로 "어느 길로 갈까"(계획)와 "그 길을 벗어나지 않게 모터를 어떻게 움직일까"(제어)가 서로 다른 일입니다. 둘 다 잘해야 로봇이 목적지에 도착합니다.</p>
+</div>
+<div class="story">
+<h3>와트의 원심 조속기와 맥스웰의 「조속기에 관하여」 (1788년, 1868년)</h3>
+<p>증기 기관은 일이 많아지면 느려지고 적어지면 빨라져서, 공장 기계를 돌리기에는 속도가 들쭉날쭉했습니다. 1788년 제임스 와트는 이 문제를 풀려고 기관에 원심 조속기를 달았습니다. 같은 원리의 장치는 앞서 17세기에 풍차와 물레방아를 조절하는 데 쓰였다고 합니다. 조속기는 기관이 돌리는 축에 공 두 개를 매단 모양입니다. 기관이 빨라지면 공이 바깥으로 올라가고, 그 움직임이 증기 밸브를 닫아서 기관을 늦춥니다. 반대로 느려지면 공이 내려와 밸브가 열립니다. 사람이 밸브를 잡고 있지 않아도 기관이 스스로 속도를 지킵니다.</p>
+<p>그런데 기관이 빨라지자 조속기가 말썽을 부렸습니다. 지나치게 고치려다 밸브가 열렸다 닫혔다 하며 기관이 덜컹거리기도 했습니다. 1868년 물리학자 제임스 클러크 맥스웰은 「조속기에 관하여」라는 논문에서 이 문제를 수학으로 따졌습니다. 조속기의 움직임을 식으로 쓰고, 흔들림이 점점 커지지 않고 잦아들어야 안정이라는 것을 보였습니다. 오늘날 제어 이론의 고전으로 꼽히는 논문입니다.</p>
+<figure class="story-figure"><img src="../content/robot-control/media/story.ko.png" alt="왼쪽은 회전하는 축에 팔 두 개로 매달린 공 두 개와 위아래로 움직이는 고리, 고리에 연결된 증기 밸브를 그린 조속기 스케치. 오른쪽은 같은 일을 네모 상자와 화살표로 그린 피드백 고리: 원하는 속도, 오차, 밸브 조절, 엔진과 실제 속도, 그리고 속도를 재서 오차로 되돌아가는 화살표."><figcaption>왼쪽 조속기 스케치는 실제 크기나 모양이 아니라 원리를 보이려고 단순하게 그렸습니다. 오른쪽은 같은 장치를 "재서 되돌리는" 고리로 다시 그린 것입니다.</figcaption></figure>
+<p>조속기는 이 장의 <strong>피드백 제어</strong>가 처음 모습을 드러낸 곳입니다. 결과(속도)를 재서 원하는 값과 비교하고, 그 오차로 다음 행동(밸브)을 정합니다. 로봇의 바퀴 속도나 팔 관절을 P, PI, PID로 제어하는 일도 같은 구조입니다. 또 맥스웰이 가르쳐 주었듯 되돌리는 정도가 너무 세면 흔들리기만 하므로 값을 잘 맞추어야 합니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Centrifugal_governor">Wikipedia — Centrifugal governor</a> · <a href="https://www.ee.cityu.edu.hk/~gchen/pdf/JCMaxwell.pdf">Chen — J. C. Maxwell and "On Governors" (City University of Hong Kong)</a></p>
 </div>
 <p>앞 장에서 로봇은 자기 위치를 추정하고 지도를 만들었습니다. 그 지도만으로는 아직 움직일 수 없습니다. 길을 찾고, 그 길을 따라 정확히 움직이고, 수십 개의 프로그램이 서로 어긋나지 않게 돌아가야 합니다. 청소 로봇이 가구를 피해 방을 훑고, 드론이 한 자리에 가만히 떠 있고, 자율주행차가 차선 가운데를 달리는 일이 모두 이 장의 내용으로 이루어집니다.</p>
 

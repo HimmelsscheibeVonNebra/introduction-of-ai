@@ -8,6 +8,14 @@
 <div class="intuition">
 <p>트랜스포머(Vaswani 외, "Attention Is All You Need", 2017)는 GPT, Claude, Gemini, 현대 기계 번역, 이미지 생성기, 단백질 구조 예측 뒤에 있는 구조입니다. 이름이 낯설어도 안에 있는 것은 같은 블록을 층층이 쌓은 것뿐입니다. 레고 블록 한 종류를 이해하면, 블록을 수십 개 쌓은 거대한 모델도 이해할 수 있습니다.</p>
 </div>
+<div class="story">
+<h3>"Attention Is All You Need" (2017년)</h3>
+<p>2017년 6월 12일, 구글에서 일하던 연구자 여덟 명(Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin)이 논문 한 편을 공개했습니다. 제목은 "Attention Is All You Need", 곧 "어텐션만 있으면 된다"였습니다. 그때까지 번역 모델은 글을 단어 순서대로 하나씩 읽는 순환 신경망 위에 어텐션을 얹어 쓰고 있었습니다. 이 논문은 순환 신경망을 아예 빼고 어텐션만으로 모델을 만들었습니다.</p>
+<p>새 모델에는 "트랜스포머"라는 이름이 붙었습니다. 위키백과에 따르면 저자 중 야코프 우스코라이트가 이 단어의 어감이 마음에 들어서 골랐다고 합니다. 논문 제목은 비틀스 노래 "All You Need Is Love"를 떠올리게 하는 말장난이라고 합니다. 성적도 좋았습니다. 논문에 따르면 영어를 독일어로 옮기는 시험에서 28점이 조금 넘는 BLEU 점수로 이전 최고 기록을 2점 넘게 앞섰고, 영어를 프랑스어로 옮기는 모델은 GPU 8개로 사흘 반 학습했습니다. 이전의 최고 모델들보다 훨씬 적은 학습 비용입니다.</p>
+<figure class="story-figure"><img src="media/story.ko.png" alt="2017년부터 2023년까지의 가로 연표. 2017년 6월 트랜스포머 논문, 2018년 6월 GPT-1, 2018년 10월 BERT, 2019년 2월 GPT-2, 2020년 5월 GPT-3, 2022년 11월 30일 ChatGPT 공개, 2023년 3월 GPT-4가 표시되어 있다."><figcaption>논문 한 편에서 시작해 몇 년 사이에 GPT-4까지 이어진 연표입니다. 날짜는 논문 공개일과 발표일입니다.</figcaption></figure>
+<p>이 논문이 바로 이 장의 주인공입니다. 어텐션을 블록으로 쌓아 올린 구조가 트랜스포머이고, 연표의 GPT 계열 모델도 모두 이 구조를 바탕으로 합니다. 이 장에서는 그 블록 하나를 손으로 따라가 보고 작은 GPT를 직접 학습시킵니다.</p>
+<p class="story-source">출처: <a href="https://arxiv.org/abs/1706.03762">arXiv — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">Wikipedia — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Generative_pre-trained_transformer">Wikipedia — Generative pre-trained transformer</a> · <a href="https://arxiv.org/abs/1810.04805">arXiv — BERT</a></p>
+</div>
 <p>이 장에서는 블록 하나를 손으로 따라가며 숫자가 어떻게 변하는지 봅니다. 그리고 매개변수 15만 개짜리 작은 GPT가 "37+48="이라는 글자를 받고 "085"를 이어 쓰게 되는 과정을 직접 학습시킵니다. 챗봇이 글을 이어 쓰는 방식과 원리가 같으며, 규모만 작습니다.</p>
 
 <h2>1. 순서를 모르는 어텐션과 위치 정보</h2>

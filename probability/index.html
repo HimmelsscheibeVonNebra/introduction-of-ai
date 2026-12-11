@@ -123,6 +123,14 @@
 <div class="intuition">
 <p>In real life almost nothing is certain. So a sensible person does not say "it is definitely true or false" but "probably so, about 80%", and changes that number when new information arrives. An AI has to do the same.</p>
 </div>
+<div class="story">
+<h3>Three doors and thousands of letters (1975-1991)</h3>
+<p>There is a puzzle based on the American TV game show <em>Let's Make a Deal</em>. There are three doors. Behind one is a car; behind the other two are goats. You choose a door. The host, who knows what is behind each door, then opens another door that hides a goat and asks: "Do you want to switch?" The statistician Steve Selvin first discussed the problem in a 1975 letter to the journal <em>The American Statistician</em>, and it came to be called the "Monty Hall problem" after the show's host.</p>
+<p>It became famous in September 1990. In her <em>Parade</em> magazine column "Ask Marilyn", Marilyn vos Savant answered a reader's question by saying that switching wins two times out of three. Letters poured in. By her own estimate there were about 10,000, and close to 1,000 of the angry ones carried PhD signatures. Most said she was wrong. In 1991 <em>The New York Times</em> reported on the argument, and Monty Hall himself tried it with cardboard doors and agreed that switching was right.</p>
+<figure class="story-figure"><img src="../content/probability/media/story.en.png" alt="On the left, three doors. The one I picked, door 1, has a 1/3 chance of the car, and the other two doors together have 2/3. On the right, a bar chart of a computer simulation of 10,000 games: staying wins about 33 percent, switching about 67 percent."><figcaption>The bars on the right come from a simulation of 10,000 games, run by the script that draws this picture. The first door stays at 1/3; the other 2/3 moves onto the one door left.</figcaption></figure>
+<p>Many people got it wrong because they missed that the host's opening a door gave them new information. The <strong>conditional probability and Bayes' rule</strong> in this chapter are about exactly this: how to change a probability when new information arrives. Where intuition is easily fooled, it helps to check with a calculation or a simulation.</p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Monty_Hall_problem">Wikipedia — Monty Hall problem</a> · <a href="https://www.nytimes.com/1991/07/21/us/behind-monty-hall-s-doors-puzzle-debate-and-answer.html">The New York Times — Behind Monty Hall's Doors: Puzzle, Debate and Answer?</a></p>
+</div>
 <p>A weather forecast says "70% chance of rain tomorrow". It does not say "it will rain". A medical test result, the decision of your mail app to filter a message as spam, a self-driving car guessing how likely the object ahead is a person: all of these are judgments made without 100% certainty. In the real world very little is certain.</p>
 <p>But the logic of <a class="xref" href="../logic/" title="Knowledge Representation and Logical Reasoning">Chapter 12</a> could only say "true" or "false". Real AI needs a way to say "probably, about 80%". This chapter teaches that. The tools reach into spam filters, medical decision support, correcting noisy sensors, and even language models such as ChatGPT ("how likely is each possible next word?").</p>
 
@@ -366,6 +374,14 @@
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>현실에서 확실한 것은 거의 없습니다. 그래서 똑똑한 사람은 "무조건 맞다/틀리다"가 아니라 "아마 이럴 거야, 80% 정도로"라고 말하고, 새로운 정보를 얻으면 그 숫자를 고칩니다. AI도 똑같이 해야 합니다.</p>
+</div>
+<div class="story">
+<h3>문 세 개, 그리고 수천 통의 편지 (1975~1991년)</h3>
+<p>미국의 TV 퀴즈쇼 「거래를 합시다(Let's Make a Deal)」를 바탕으로 한 문제가 있습니다. 문이 세 개 있고, 한 문 뒤에는 자동차가, 나머지 두 문 뒤에는 염소가 있습니다. 내가 문 하나를 고르면, 어느 문 뒤에 무엇이 있는지 아는 진행자가 염소가 있는 다른 문 하나를 열어 보여 줍니다. 그리고 묻습니다. "문을 바꾸시겠습니까?" 이 문제는 1975년 통계학자 스티브 셀빈이 학술지 『The American Statistician』에 보낸 편지에서 처음 다루었고, 진행자 이름을 따서 '몬티 홀 문제'로 불리게 되었습니다.</p>
+<p>문제가 크게 알려진 것은 1990년 9월입니다. 잡지 『Parade』의 칼럼 "Ask Marilyn"에서 마릴린 보스 사반트가 독자의 질문에 "바꾸면 3분의 2의 확률로 이긴다"고 답했습니다. 그러자 독자 편지가 쏟아졌습니다. 본인 추정으로 약 1만 통이었고, 박사 학위 서명이 있는 항의 편지만 1,000통 가까이 되었다고 합니다. 대부분 "틀렸다"는 내용이었습니다. 1991년 뉴욕타임스는 이 논쟁을 기사로 다루었고, 쇼의 진행자였던 몬티 홀 본인도 종이 문으로 직접 해 보고 바꾸는 쪽이 맞다고 했습니다.</p>
+<figure class="story-figure"><img src="../content/probability/media/story.ko.png" alt="왼쪽에는 문 세 개가 있고, 내가 고른 1번 문에는 차가 있을 확률 1/3, 나머지 두 문을 합치면 2/3라고 적혀 있다. 오른쪽 막대그래프는 컴퓨터로 1만 번 해 본 결과로, 그대로 두면 약 33퍼센트, 바꾸면 약 67퍼센트를 이겼다."><figcaption>오른쪽 막대는 이 장의 그림을 위해 컴퓨터로 1만 번 시뮬레이션한 결과입니다. 처음 고른 문의 확률은 1/3 그대로이고, 나머지 2/3가 남은 문 하나로 모입니다.</figcaption></figure>
+<p>많은 사람이 틀린 까닭은, 진행자가 문을 열어 준 순간 새로운 정보가 생겼다는 것을 놓쳤기 때문입니다. 이 장의 <strong>조건부 확률과 베이즈 규칙</strong>은 바로 이렇게 "새 정보가 들어오면 확률을 어떻게 고칠까"를 다룹니다. 직관이 틀리기 쉬운 곳에서는 계산이나 시뮬레이션으로 확인하는 것이 좋습니다.</p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Monty_Hall_problem">Wikipedia — Monty Hall problem</a> · <a href="https://www.nytimes.com/1991/07/21/us/behind-monty-hall-s-doors-puzzle-debate-and-answer.html">The New York Times — Behind Monty Hall's Doors: Puzzle, Debate and Answer?</a></p>
 </div>
 <p>일기예보는 "내일 비 올 확률 70%"라고 말합니다. "내일 비가 온다"라고 단정하지 않습니다. 병원의 검사 결과도, 이메일 앱이 스팸이라고 걸러 내는 판단도, 자율주행차가 "앞의 물체가 사람일 가능성"을 가늠하는 것도 모두 100% 확실하지 않은 상태에서 내리는 판단입니다. 현실에서 확실한 것은 거의 없습니다.</p>
 <p>그런데 <a class="xref" href="../logic/" title="지식 표현과 논리적 추론">12장</a>에서 배운 논리는 "참이다/거짓이다"만 말할 수 있었습니다. 현실의 AI에게는 "아마 그렇다, 약 80% 정도로"라고 말하는 방법이 필요합니다. 이 장은 그 방법을 배웁니다. 이 장의 도구는 스팸 필터, 의료 진단 보조, 센서 잡음 보정, 그리고 ChatGPT 같은 언어 모델("다음 단어가 무엇일 확률")에까지 이어집니다.</p>

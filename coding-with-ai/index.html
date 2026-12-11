@@ -124,6 +124,14 @@
 <div class="intuition">
 <p>In this course you read and change a lot of code. Ask an AI assistant and code appears in seconds. But that code is written <strong>confidently and plausibly</strong>. When it is wrong, it does not look wrong. It is like copying homework from a senior student who explains everything with confidence and not checking it. If it is right, you are lucky; if it is wrong, it is your responsibility.</p>
 </div>
+<div class="story">
+<h3>"Can we trust code written by a machine?" FORTRAN (1957)</h3>
+<p>In the early 1950s programmers had to write, by hand, the numeric instructions that a computer understands. Programmers cost at least as much as the computers, and they often spent up to half their time hunting for errors. In 1953 IBM's John Backus was given a budget for a small team and started a new challenge: a program that would take something written like a formula and turn it into machine instructions by itself, that is, a translator (a compiler).</p>
+<p>Many people were doubtful. They said code translated by a machine could never be as fast as code written by a skilled person. Computers were expensive and slow in those days, so a wasteful program was useless. Backus's team took longer than planned (a six-month job became about three years) and in 1957 delivered FORTRAN for the IBM 704. Its compiler optimised the code so that the result ran nearly as fast as hand-written code, and IBM tells of a case where a problem that could take as many as a thousand hand-written instructions came down to 47 in FORTRAN.</p>
+<figure class="story-figure"><img src="../content/coding-with-ai/media/story.en.png" alt="A ladder of six rungs, from bottom to top: electrical switches, machine code, assembly language, FORTRAN (1957), Python, and a request in plain language. Next to the FORTRAN rung a note says this is the rung the skeptics doubted in 1957. Higher rungs are closer to people."><figcaption>A ladder between the computer and the person. The higher the rung, the less the person has to write and the more the machine fills in. The example on each rung is a short illustration, not a real program listing.</figcaption></figure>
+<p>The doubt "can we trust code that a machine wrote?" is asked again today about AI coding assistants. FORTRAN did become widely used, and the rung where people write kept moving up. But a compiler gives the same output for the same input every time, whereas code written by an AI can look right and still be wrong. That is why this chapter focuses on checking AI-written code before you trust it.</p>
+<p class="story-source">Sources: <a href="https://www.ibm.com/history/fortran">IBM — FORTRAN</a> · <a href="https://en.wikipedia.org/wiki/Fortran">Wikipedia — Fortran</a> · <a href="https://en.wikipedia.org/wiki/History_of_Python">Wikipedia — History of Python</a></p>
+</div>
 <p>The goal of this chapter is to get the speed without the errors. AI assistants are very useful tools, but <em>checking</em> a tool's output is the human's job. The checking methods in this chapter (tests, edge cases, property checks) are just as useful for code you write yourself.</p>
 
 <h2>1. Kinds of coding assistance</h2>
@@ -286,6 +294,14 @@ Better: Write a Python 3 function median(values: list[float]) -> float.
 <h2>0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>이 과목에서는 코드를 많이 읽고 고칩니다. AI 도우미에게 물어보면 몇 초 만에 코드가 나옵니다. 그런데 그 코드는 <strong>자신만만하게, 그럴듯하게</strong> 쓰여 있습니다. 틀려도 틀렸다는 티를 내지 않습니다. 자신만만하게 설명하는 선배의 풀이를 확인 없이 베껴 낸 숙제와 같습니다. 맞으면 다행이고, 틀리면 내 책임입니다.</p>
+</div>
+<div class="story">
+<h3>"기계가 쓴 코드를 믿을 수 있을까?" FORTRAN (1957년)</h3>
+<p>1950년대 초의 프로그래머는 컴퓨터가 알아듣는 숫자 명령을 손으로 일일이 써야 했습니다. 프로그래머 비용은 컴퓨터 비용 못지않게 들었고, 시간의 절반까지 오류를 잡는 데 쓰곤 했습니다. 1953년 IBM의 존 배커스는 작은 팀을 꾸려 새로운 도전을 시작했습니다. 수식을 쓰듯 적으면 컴퓨터가 알아서 기계 명령으로 바꿔 주는 프로그램, 곧 번역기(컴파일러)를 만드는 일이었습니다.</p>
+<p>회의적인 사람이 많았습니다. 기계가 번역해 낸 코드가 능숙한 사람이 손으로 짠 코드만큼 빠를 수는 없다는 것이었습니다. 당시 컴퓨터는 비싸고 느렸으니, 낭비하는 프로그램은 쓸모가 없었습니다. 배커스의 팀은 예상보다 오래 걸려(여섯 달로 잡은 일이 약 3년이 되었습니다) 1957년 IBM 704용 FORTRAN을 내놓았습니다. 이 컴파일러는 코드를 최적화해 손으로 짠 코드에 거의 뒤지지 않는 속도를 냈고, IBM은 손으로 쓰면 많게는 천 개에 이르던 명령이 FORTRAN에서는 47개로 줄어든 문제도 소개합니다.</p>
+<figure class="story-figure"><img src="../content/coding-with-ai/media/story.ko.png" alt="아래에서 위로 여섯 칸의 사다리. 전기 스위치, 기계어, 어셈블리, FORTRAN(1957), Python, 사람의 말로 하는 요청 순서이며, FORTRAN 칸 옆에 1957년의 회의론자들이 믿지 않은 칸이라는 설명이 붙어 있다. 위로 갈수록 사람에게 가깝다."><figcaption>컴퓨터와 사람 사이의 사다리입니다. 위 칸으로 올라갈수록 사람이 적을 내용이 줄고 기계가 채우는 부분이 늘어납니다. 칸마다의 예시는 짧은 그림일 뿐 실제 코드 목록이 아닙니다.</figcaption></figure>
+<p>"기계가 쓴 코드를 사람이 믿을 수 있을까?"라는 의심은 오늘 AI 코딩 도우미에게도 똑같이 던져집니다. FORTRAN은 결국 널리 쓰이게 되었고, 사람이 쓰는 칸은 계속 위로 올라갔습니다. 하지만 컴파일러는 같은 입력에 늘 같은 결과를 내는 데 비해, AI가 쓴 코드는 그럴듯해도 틀릴 수 있습니다. 그래서 이 장은 AI가 쓴 코드를 믿기 전에 확인하는 방법에 초점을 둡니다.</p>
+<p class="story-source">출처: <a href="https://www.ibm.com/history/fortran">IBM — FORTRAN</a> · <a href="https://en.wikipedia.org/wiki/Fortran">Wikipedia — Fortran</a> · <a href="https://en.wikipedia.org/wiki/History_of_Python">Wikipedia — History of Python</a></p>
 </div>
 <p>이 장의 목표는 오류 없이 속도만 얻는 것입니다. AI 도우미는 아주 유용한 도구이지만, 도구의 결과를 <em>확인하는 일</em>은 사람의 몫입니다. 이 장에서 배우는 확인 방법(테스트, 경계 사례, 성질 검사)은 AI가 쓴 코드뿐 아니라 여러분이 직접 쓴 코드에도 똑같이 쓸모가 있습니다.</p>
 
