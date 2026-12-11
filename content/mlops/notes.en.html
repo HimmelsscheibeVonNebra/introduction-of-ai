@@ -1,55 +1,223 @@
 <h2 class="notes-title">Deploying and Operating ML Models (MLOps)</h2>
-<p>Training a model is often the smallest part of putting it to use. A model in a notebook helps nobody; a model in production must be reproducible, packaged, served reliably, watched for decay and retrained safely. <strong>MLOps</strong> — machine-learning operations — is the set of practices that does this. A well-known Google paper (Sculley et al., 2015) showed the ML code as a small box surrounded by much larger boxes: data collection, verification, feature extraction, serving infrastructure, monitoring. This chapter walks through that lifecycle.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> to have trained a model once and measured its accuracy (<a data-ch="ml-intro"></a>, <a data-ch="evaluation"></a>). The maths is shares (what fraction of the whole), multiplication and addition. The natural logarithm ln is done by a calculator or by the code; all you need to know is that it is 0 when a ratio is 1. For Python, it helps to have seen lists and <code>for</code> loops; if not, start with <a data-ch="python-basics"></a>.</p>
+<p><strong>What this chapter does:</strong> it follows a trained model out of the notebook and into use by other people. You save a model with a version, build a small service that checks every incoming request, and learn to watch with numbers for the world changing under the model (drift), by hand and in code.</p>
+</div>
 
-<h2>1. The lifecycle</h2>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Cooking one good dish at home is very different from opening a restaurant that serves the same taste to hundreds of people every day. A restaurant needs written recipes, checks on the ingredients, an order counter, a way to notice when the taste drifts, and a procedure for changing the menu when something goes wrong. Models are the same. Reaching 94% accuracy in a notebook is cooking the dish once; making the model something people can rely on every day is <strong>MLOps</strong>.</p>
+</div>
+<p>In real projects, training is often the smallest part of putting a model to use. A well-known Google paper (Sculley et al., 2015) drew the ML code as one small box surrounded by much bigger boxes: data collection, verification, feature extraction, serving infrastructure and monitoring. If you work in AI, you will spend more time on those big boxes than on the model itself.</p>
+<p>This chapter lets you handle three of them. Keeping a model with a name and a version (section 2), a service that checks requests before it answers (section 3), and noticing when a model quietly gets worse over time (section 4).</p>
+<div class="terms"><dl>
+<dt>MLOps (machine-learning operations)</dt><dd>the set of practices that make building, releasing, watching and fixing ML models reliable</dd>
+<dt>deployment</dt><dd>putting a trained model somewhere that real users can use it</dd>
+<dt>serving</dt><dd>a deployed model answering incoming requests, again and again</dd>
+</dl></div>
+
+<h2>1. The lifecycle: a loop, not a line</h2>
+<div class="intuition">
+<p>A model is less like a piece of furniture that is finished once built, and more like a plant that needs watering. When the world changes, a model that was right yesterday starts to be wrong today. So the work is not a line, but a loop that comes back to the start.</p>
+</div>
 <pre><code>data → features → train → evaluate → register → deploy → serve → monitor
   ↑                                                                 │
   └──────────────────────── retrain ←───────────────────────────────┘</code></pre>
-<p>It is a loop, not a line. The world changes, so a deployed model is never finished.</p>
+<p>What happens at each stage:</p>
+<table>
+<tr><th>Stage</th><th>What it does</th><th>Everyday picture</th></tr>
+<tr><td>data, features</td><td>collect the material and turn it into columns of numbers</td><td>buying and preparing ingredients</td></tr>
+<tr><td>train, evaluate</td><td>build the model and score it on hidden data</td><td>tasting</td></tr>
+<tr><td>register</td><td>store the model with a name and a version (section 2)</td><td>writing the recipe in a notebook, with the date</td></tr>
+<tr><td>deploy, serve</td><td>let it answer users' requests (section 3)</td><td>opening the restaurant and taking orders</td></tr>
+<tr><td>monitor</td><td>watch whether inputs and performance change (section 4)</td><td>checking customers' reactions and the taste</td></tr>
+<tr><td>retrain</td><td>learn again from new data and replace the model (section 5)</td><td>improving the recipe</td></tr>
+</table>
+<div class="terms"><dl>
+<dt>pipeline</dt><dd>the steps from data preparation to training and evaluation, chained in a fixed order so the same steps can be repeated exactly</dd>
+<dt>retraining</dt><dd>training the model again on newly collected data</dd>
+</dl></div>
 
 <h2>2. Experiment tracking and the model registry</h2>
-<p>Months later you will be asked: which model made this prediction, trained on which data, with which code and settings, and how good was it? Answer it by recording, for every training run:</p>
+<div class="intuition">
+<p>Months from now someone asks: "Which model made this prediction? What data was it built from, and how good was it?" If you rely on memory, you cannot answer. Like a patient's medical record at a hospital, a model needs <strong>a record of how it was made</strong> attached to it.</p>
+</div>
+<p>You can answer that question by recording, for every training run:</p>
 <ul>
-<li>code version (the git commit), hyperparameters and random seeds;</li>
+<li>the code version (the git commit), the hyperparameters and the random seeds;</li>
 <li>a fingerprint (hash) or version of the training data;</li>
 <li>library and environment versions;</li>
 <li>evaluation metrics and plots.</li>
 </ul>
-<p>Tools such as MLflow or Weights &amp; Biases do this automatically. A <strong>model registry</strong> stores the trained artefacts with versions and a stage (staging, production, archived). <a href="#ex-train_and_serve">train_and_serve.py</a> builds a minimal registry by hand: a folder per version holding the model file and a <em>model card</em> (meta.json) with the data hash, features, their training ranges, metrics and versions. Model cards are also a responsible-AI practice: they say what the model is for and where it should not be used.</p>
+<div class="terms"><dl>
+<dt>hyperparameter</dt><dd>a setting a person chooses before training, for example 100 trees in the forest</dd>
+<dt>random seed</dt><dd>a starting number that makes the computer's "randomness" repeat exactly each time</dd>
+<dt>git commit</dt><dd>a stamped snapshot saying "the code looked like this at this moment"</dd>
+<dt>hash</dt><dd>a short string that stands for a whole piece of data, like a fingerprint. If even one character of the data changes, the hash is completely different</dd>
+<dt>model registry</dt><dd>a store that keeps trained models with their versions, and often a stage (staging, production, archived)</dd>
+<dt>model card</dt><dd>a model's description sheet: when and from what data it was made, which inputs it takes, how well it performs, and where it should not be used</dd>
+</dl></div>
+<p>Tools such as MLflow or Weights &amp; Biases record all this automatically. But the best way to understand the idea is to build it by hand. The example <a href="#ex-train_and_serve">train_and_serve.py</a> builds a very small registry.</p>
+<p>First it picks five measurements from the breast-tumour data bundled with scikit-learn and trains a model. The data has 569 rows; 426 are used for training, and 143 are hidden for the test. Test accuracy is 0.9371, which means about 134 of the 143 test cases were right.</p>
+<p>Then it saves the model in the folder <code>model_registry/cancer-rf/v1</code>. The folder name alone says: model name cancer-rf, version v1. The same folder holds the model card <code>meta.json</code>. These are its entries and what they are for:</p>
+<table>
+<tr><th>Entry in the card</th><th>Value in the example</th><th>Used later to answer</th></tr>
+<tr><td>name, version</td><td>cancer-rf, v1</td><td>"Which model answered?"</td></tr>
+<tr><td>trained_at</td><td>the training date</td><td>"How old is this model?"</td></tr>
+<tr><td>data_sha256</td><td>4f495f3299ab5d6b</td><td>"Was it trained on the same data?" (same fingerprint, same data)</td></tr>
+<tr><td>features, feature_ranges</td><td>the five features with the smallest and largest values seen in training, e.g. worst area from 223.6 to 4254.0</td><td>"Is this input in a range the model has seen?"</td></tr>
+<tr><td>metrics</td><td>test_accuracy 0.9371</td><td>"How good was it at release?" (to compare a new model)</td></tr>
+<tr><td>versions</td><td>Python and scikit-learn versions</td><td>"The model may not even open in a different environment"</td></tr>
+</table>
+<p>Model cards are also a responsible-AI practice (<a data-ch="ethics"></a>), because they say what the model is for and where it should not be used. The card in the example is minimal; a real one also says which people the training data covers and what the known limits are.</p>
 
 <h2>3. Packaging and serving</h2>
-<p>Two common patterns:</p>
+<div class="intuition">
+<p>Food made in the kitchen cannot reach a guest without an order counter and delivery rules. Serving is moving the model from the kitchen to the counter. The most important job at the counter is <strong>to turn away a bad order the moment it arrives</strong>. Cooking an order with a missing ingredient, or a nonsense order, leaves both the guest and the kitchen worse off.</p>
+</div>
+<p>There are two common serving patterns:</p>
 <table>
 <tr><th>Pattern</th><th>How</th><th>Good for</th></tr>
-<tr><td>Batch</td><td>run the model on a schedule over a table; store predictions</td><td>nightly risk scores, weekly recommendations</td></tr>
+<tr><td>Batch</td><td>run the model on a schedule over a whole table and store the predictions</td><td>nightly risk scores, weekly recommendations</td></tr>
 <tr><td>Online</td><td>a service answers requests in milliseconds, usually over HTTP</td><td>fraud checks at payment time, search ranking</td></tr>
 </table>
-<p>An online service loads the model once and then, for each request: validates the input (are all features present, with sensible types and ranges?), transforms it with <em>exactly</em> the same preprocessing as in training, predicts, and returns the result with the model version. In the example, the service rejects a request with missing features and flags a value outside the training range rather than silently answering. Packaging the whole pipeline — preprocessing and model together — prevents <strong>training–serving skew</strong>, one of the most common production bugs. Containers (Docker) fix the environment; LLM serving adds its own concerns (Chapter 30).</p>
-<p>Before switching everyone to a new model, roll it out gradually: <em>shadow</em> mode (run it alongside the old one without using its answers), <em>canary</em> release (a small share of traffic), or an A/B test.</p>
+<div class="terms"><dl>
+<dt>request</dt><dd>a question sent to the service; here a dictionary pairing feature names with values</dd>
+<dt>HTTP</dt><dd>the web's agreement for sending requests and answers; the same one a browser uses to open a website</dd>
+<dt>input validation</dt><dd>checking that a request is in a shape the model may be given, before using it</dd>
+<dt>training–serving skew</dt><dd>a bug caused by preparing data differently when serving than when training; one of the most common production bugs</dd>
+<dt>container (Docker)</dt><dd>a way to pack a program and the environment it needs into one box, so it runs the same wherever the box is opened</dd>
+</dl></div>
+<p>An online service <strong>loads the model once</strong> and then, for every request:</p>
+<ol>
+<li>validates the input: are all features present, with sensible types and ranges?</li>
+<li>transforms it in <em>exactly</em> the same way as in training;</li>
+<li>predicts;</li>
+<li>returns the answer together with the model version that gave it.</li>
+</ol>
+<p>The <code>ModelService</code> class in the example does this. Here is what happens to three requests:</p>
+<table>
+<tr><th>Request</th><th>Content</th><th>The service's answer</th></tr>
+<tr><td>1</td><td>the first test row (normal)</td><td>prediction: benign, confidence: 0.88, model: cancer-rf:v1</td></tr>
+<tr><td>2</td><td>only mean radius (four values missing)</td><td>rejected with error: missing features …</td></tr>
+<tr><td>3</td><td>worst area changed to 9000</td><td>benign, confidence: 0.55, plus warning: outside the training range: ['worst area']</td></tr>
+</table>
+<p>Request 2 has values missing, so the service does not guess; it sends back an error. In request 3, the value 9000 is far above the largest value seen in training, 4254.0. The model answers anyway (a tree model answers even for a big value it has never seen), but the service attaches a warning: "this input is outside the range the model has seen". Note also that the confidence dropped from 0.88 to 0.55. <strong>A model answers quietly even when it is wrong</strong>, and that is why the service has to do the checking.</p>
+<p>Packaging preprocessing and model together prevents training–serving skew. For example, if training used heights in centimetres but the service passes metres, the model gives nonsense with no warning. Containers (Docker) fix the environment, and LLM serving adds its own concerns (see <a data-ch="serving"></a>). In production the same class would sit behind a web tool such as FastAPI or Flask.</p>
+<div class="terms"><dl>
+<dt>shadow mode</dt><dd>running the new model next to the old one, but only recording its answers, not showing them to users</dd>
+<dt>canary release</dt><dd>sending only a small share of traffic (say 5%) to the new model first, like a canary in a coal mine that warns of danger early</dd>
+<dt>A/B test</dt><dd>splitting users into two groups, one served by the old model and one by the new, and comparing the results</dd>
+</dl></div>
+<p>Do not switch everyone to a new model at once. Roll it out gradually, with shadow mode, a canary release or an A/B test; then if the new model misbehaves, the damage is small.</p>
 
 <h2>4. Monitoring and drift</h2>
-<p>A model assumes the future looks like its training data. When that stops being true, performance decays — often silently.</p>
+<div class="intuition">
+<p>An umbrella-sales forecast built on last year's weather starts to miss when the climate shifts. A model works on the belief that "the future looks like the training data". When that belief breaks, performance decays, usually <strong>silently, with no warning at all</strong>. So you have to watch on purpose.</p>
+</div>
+<p>The belief can break in two ways:</p>
+<table>
+<tr><th>Kind</th><th>What changes</th><th>Examples</th></tr>
+<tr><td>Data drift (covariate shift)</td><td>the distribution of the inputs (which values occur, and how often)</td><td>new kinds of customers, a new sensor, a pandemic</td></tr>
+<tr><td>Concept drift</td><td>the relationship between inputs and the right answer</td><td>fraudsters adapt; what counted as spam last year does not this year</td></tr>
+</table>
+<div class="terms"><dl>
+<dt>drift</dt><dd>the data or relationships in production gradually becoming different from those at training time</dd>
+<dt>label</dt><dd>the right answer for an input, for example whether this tumour really was malignant</dd>
+</dl></div>
+<p>The difficulty is that labels often arrive late or never. You learn whether a loan went unpaid only months later. So monitor what you can see immediately, the inputs and the distribution of predictions, and check accuracy whenever labels arrive.</p>
+
+<h3>PSI: one number for how much a distribution moved</h3>
+<div class="intuition">
+<p>Cut a feature into a few bins and compare the share of the data in each bin "at training time" with "now". The more the shares differ, the bigger the score. It is like cutting a class's heights into "short, medium, tall" and comparing last year's shares with this year's.</p>
+</div>
+<p>Let us do it by hand. There are 3 bins, with these shares:</p>
+<table>
+<tr><th>Bin</th><th>Share at training (e)</th><th>Share now (a)</th><th>a − e</th><th>a ÷ e</th><th>Term = (a − e) × ln(a ÷ e)</th></tr>
+<tr><td>low</td><td>0.5</td><td>0.3</td><td>−0.2</td><td>0.6</td><td>(−0.2) × (−0.511) = 0.1022</td></tr>
+<tr><td>middle</td><td>0.3</td><td>0.3</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>high</td><td>0.2</td><td>0.4</td><td>0.2</td><td>2</td><td>0.2 × 0.693 = 0.1386</td></tr>
+<tr><td colspan="5"><strong>Total = PSI</strong></td><td><strong>0.2408</strong></td></tr>
+</table>
+<p class="formula">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) × ln(a<sub>i</sub> / e<sub>i</sub>)</p>
+<p class="read">How to read it: "PSI is, for each bin i, take (the share now a<sub>i</sub> minus the old share e<sub>i</sub>) times (the natural logarithm of a<sub>i</sub> divided by e<sub>i</sub>), and add them all up." Σ (sigma) means "add up all of these", and ln is the natural logarithm. If a share did not change, both a − e and the ln are 0, so the term is 0; if it changed, the two factors have the same sign, so the term is always positive.</p>
+<p>The first part of <a href="#ex-drift_monitor">drift_monitor.py</a> does this calculation in a loop and prints 0.2408. The rule of thumb:</p>
+<table>
+<tr><th>PSI</th><th>Verdict</th></tr>
+<tr><td>below 0.1</td><td>stable</td></tr>
+<tr><td>0.1 to 0.25</td><td>watch</td></tr>
+<tr><td>above 0.25</td><td>act</td></tr>
+</table>
+<p>Our hand result, 0.2408, is at the upper end of "watch". The <code>psi</code> function in the code does the same with 10 bins. It takes the bin edges from the training data, so each bin holds about 10% of it.</p>
+
+<h3>The KS test: do two samples come from the same place?</h3>
+<div class="intuition">
+<p>The Kolmogorov–Smirnov (KS) test takes two piles of numbers and asks: "do they look as if they came from the same distribution?" The answer comes as a p-value. The closer p is to 0, the more likely the piles come from different places.</p>
+</div>
+<div class="terms"><dl>
+<dt>p-value</dt><dd>if the two samples really came from the same place, the chance of seeing a difference at least this big. When it is tiny, we conclude "they differ"</dd>
+<dt>Population Stability Index (PSI)</dt><dd>a score that adds up the changes in bin shares; the larger it is, the more the distribution moved</dd>
+<dt>bin</dt><dd>one small slot of a range of values</dd>
+</dl></div>
+<p>A warning: with thousands of samples, the KS test flags even tiny, harmless shifts as "different". <strong>Statistical significance is not the same as practical importance.</strong></p>
+
+<h3>Watching twelve months</h3>
+<p>The example builds an imaginary world and simulates twelve months. The model is trained once on the month-0 data (accuracy at deployment 0.788), and every month 2000 new customers arrive.</p>
 <ul>
-<li><strong>Data drift</strong> (covariate shift): the distribution of inputs changes. New customers, a new sensor, a pandemic.</li>
-<li><strong>Concept drift</strong>: the relationship between inputs and the label changes. Fraudsters adapt; what counted as spam last year does not this year.</li>
+<li>From month 3, the values of feature x0 move upward (data drift).</li>
+<li>From month 8, the rule that decides the right answer flips (concept drift).</li>
 </ul>
-<p>Labels often arrive late or never, so monitor what you can see immediately — the inputs and the prediction distribution — and accuracy whenever labels arrive. <a href="#ex-drift_monitor">drift_monitor.py</a> uses two tools:</p>
-<ul>
-<li>the <strong>Population Stability Index</strong> (PSI) compares the binned distribution of a feature with the training data (rule of thumb: below 0.1 stable, 0.1–0.25 watch, above 0.25 act);</li>
-<li>the <strong>Kolmogorov–Smirnov test</strong> asks whether two samples come from the same distribution. With thousands of samples it flags even tiny, harmless shifts — statistical significance is not practical importance.</li>
-</ul>
-<p>In the simulation, a feature drifts for five months while accuracy hardly moves (the model barely uses it). Then the concept flips: the inputs look exactly as before, yet accuracy falls from 0.79 to 0.34. Input monitoring would never have caught it; only labelled data did.</p>
-<div class="key"><p><strong>Monitor three things:</strong> the inputs (drift), the outputs (the distribution of predictions), and — whenever labels arrive — the actual performance. Alert on each, and decide in advance what triggers retraining.</p></div>
+<p>Part of the output:</p>
+<table>
+<tr><th>Month</th><th>PSI(x0)</th><th>KS p(x0)</th><th>Accuracy</th><th>Action</th></tr>
+<tr><td>2</td><td>0.007</td><td>0.798</td><td>0.775</td><td>none</td></tr>
+<tr><td>3</td><td>0.122</td><td>0.000</td><td>0.781</td><td>watch</td></tr>
+<tr><td>4</td><td>0.371</td><td>0.000</td><td>0.792</td><td>input drift: investigate</td></tr>
+<tr><td>7</td><td>1.937</td><td>0.000</td><td>0.791</td><td>input drift: investigate</td></tr>
+<tr><td>8</td><td>2.051</td><td>0.000</td><td>0.344</td><td>accuracy alarm: retrain</td></tr>
+<tr><td>12</td><td>2.025</td><td>0.000</td><td>0.320</td><td>accuracy alarm: retrain</td></tr>
+</table>
+<p>In months 3 to 7, PSI climbs from 0.122 to 1.937 and the KS test raises the alarm. Yet accuracy stays near 0.78 to 0.79, because the model hardly uses x0. <strong>Input drift is a warning, not proof of failure.</strong> In month 8, on the other hand, PSI is 2.051, about the same as month 7 (1.937), but accuracy collapses from 0.791 to 0.344. The inputs look exactly as before, but the relationship between inputs and the right answer has changed. Input monitoring could never have caught that; only labelled data did. (The PSI of x1 never exceeds 0.014 in any of the twelve months, showing that the distribution of x1 did not change.)</p>
+<div class="key"><p><strong>Monitor three things:</strong> the inputs (drift), the outputs (the distribution of predictions), and, whenever labels arrive, the actual performance. Put an alert on each, and decide in advance what triggers retraining.</p></div>
 
 <h2>5. Retraining and rollback</h2>
-<p>Retrain on a schedule, when monitoring triggers, or continuously. Automate it with the same pipeline used originally, evaluate the new model against the current one on recent data, and keep the old version in the registry so you can roll back in seconds if the new one misbehaves. Beware feedback loops: a model whose predictions change the data it is later trained on (recommenders, credit decisions, predictive policing) can reinforce its own mistakes.</p>
+<div class="intuition">
+<p>What do you do when monitoring says "something is off"? You fix the recipe and cook again (retrain), and if the new dish is actually worse, you must be able to go back to the old recipe straight away (roll back). That is only possible if you did not throw the old one away.</p>
+</div>
+<div class="terms"><dl>
+<dt>rollback</dt><dd>going back to the previous version when the new one causes trouble</dd>
+<dt>feedback loop</dt><dd>a cycle where a model's predictions change the data collected later, so the model ends up learning from its own results</dd>
+</dl></div>
+<p>You can retrain on a schedule, when monitoring gives a signal, or continuously. Whichever you choose:</p>
+<ul>
+<li>automate it with <strong>the same pipeline</strong> used the first time; doing it by hand brings mistakes and mismatches;</li>
+<li><strong>compare the new model with the current one on recent data</strong>, and switch only if the new one is better;</li>
+<li>keep the old version in the registry, so you can roll back in seconds if the new model misbehaves.</li>
+</ul>
+<p>A concept change like the one after month 8 in the simulation calls for retraining. But before retraining, find the cause first. Did the world really change, or did the data-collection code break? The fix depends on which.</p>
+<p>Beware of feedback loops too. A model whose predictions change the data it is later trained on, such as recommenders (<a data-ch="recommender"></a>), credit decisions and predictive policing, can reinforce its own mistakes. For example, if a recommender only shows popular videos, people only watch those, and a model trained on that viewing record decides they are even more popular.</p>
+<p><strong>Going further (optional):</strong> the example service checks one feature at a time against its training range. Real systems also check whether a combination of features is odd (say, age 3 with an income of 100,000 dollars), and monitor the distribution of the predictions with PSI as well.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>An ML model is not finished once built; the work is a loop that runs from data to monitoring and retraining.</li>
+<li>Store a model with a name, a version and a model card (data fingerprint, feature ranges, performance, library versions) so you can answer "who answered?" later.</li>
+<li>A service checks every request for missing and out-of-range values, and says which version answered. Ship preprocessing and model together.</li>
+<li>Drift comes in two kinds. Data drift is a change in the inputs, seen with PSI and the KS test; concept drift is a change in the relationship between inputs and answers, which only performance on labelled data reveals.</li>
+<li>Inputs can change while performance stays the same, and inputs can stay the same while performance collapses. Monitor inputs, outputs and real performance.</li>
+<li>Roll a new model out gradually (shadow, canary), and keep the old version so you can roll back.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Add a "v2" model to <code>train_and_serve.py</code> trained with all 30 features. Make the service choose the version from a configuration value, and log the version with every prediction.</li>
-<li>List five checks the service should make on an incoming request for a loan-approval model.</li>
-<li>In <code>drift_monitor.py</code>, retrain the model on month-8 data and rerun months 9–12. What happens to accuracy? What should a team do <em>before</em> retraining?</li>
-<li>Describe a feedback loop in a system you use every day, and one way to break it.</li>
+<li>(By hand) Two bins had shares (0.6, 0.4) at training time and now have (0.4, 0.6). Compute the PSI. Is the verdict "stable", "watch" or "act"? <em>Hint: for each bin compute (a − e) × ln(a ÷ e) and add. ln(1.5) ≈ 0.4055 and ln(0.6667) ≈ −0.4055.</em></li>
+<li>(By hand, in writing) List five checks a service for a loan-approval model should make on an incoming request. <em>Hint: is a value missing, is there text where a number belongs, does the range make sense (age −5?)</em></li>
+<li>(By hand, judging) Is each of these data drift or concept drift? (a) A shop suddenly gets many more teenage customers. (b) Fraudsters change how they transact to escape a detection model. <em>Hint: ask "did the distribution of the inputs change, or the relationship between inputs and the right answer?"</em></li>
+<li>(Code) In <code>drift_monitor.py</code>, retrain the model on month-8 data and rerun months 9 to 12. What happens to accuracy? What should a team do <em>before</em> retraining? <em>Hint: keep the new model in a separate variable and call <code>score</code> on it in the monthly loop.</em></li>
+<li>(Code) Add a "v2" model trained with all 30 features to <code>train_and_serve.py</code>, saved the same way in a <code>v2</code> folder. Let the service choose the version by folder name, and compare the test accuracy of the two versions. <em>Hint: change the last piece of <code>out</code> from "v1" to "v2". To use all features, set <code>FEATURES = list(data.feature_names)</code>; the rest of the code keeps working.</em></li>
+<li>(Think) Describe a feedback loop in a system you use every day, and one way to break it. <em>Hint: think of video recommendations, search autocomplete or a news feed.</em></li>
 </ol>
 </div>

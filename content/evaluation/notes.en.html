@@ -1,60 +1,175 @@
 <h2 class="notes-title">Model Evaluation and Experiment Design</h2>
-<p>A model's reported score is a measurement, and measurements can be wrong in two ways: the wrong quantity was measured (98% accuracy on a problem where 98% of cases are negative), or the measurement was contaminated (information from the test data leaked into training). This chapter covers both, plus how to compare models when every score is noisy. It is the chapter that most often separates a working project from an embarrassing one.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> ratios, percentages and averages are enough. Splitting data into training and test sets, and overfitting, come from <a data-ch="ml-intro"></a>; logistic regression is in <a data-ch="supervised-1"></a> and decision trees in <a data-ch="supervised-2"></a>. For Python, it is enough to have used a list and a <code>for</code> loop.</p>
+<p><strong>What this chapter does:</strong> it teaches you how far to trust the sentence "this model is 98% accurate". You will build, and then prevent, the two common ways of measuring a score wrongly: <em>measuring the wrong thing</em> (looking only at accuracy) and <em>showing the exam questions in advance</em> (data leakage). Every metric is first worked by hand on small numbers.</p>
+</div>
 
-<h2>1. Classification metrics</h2>
-<p>Everything starts from the <strong>confusion matrix</strong>:</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>"98 of the 100 students in our class are healthy. A doctor who says 'healthy' for every student is right 98% of the time." Yet this doctor never finds a single sick student. One number (98%) looks wonderful and is useless. Model evaluation is the skill of not being fooled like this.</p>
+</div>
+<p>A score a model reports is a <strong>measurement</strong>, and a measurement can go wrong in two ways. One is measuring the wrong quantity (looking only at accuracy when 2% of patients are ill); the other is a contaminated measurement (information from the test data leaks into training). Scores also wobble a little by luck, so we must tell whether the difference between two models is real or just luck. This chapter is the one that most often separates a project that works from one that is embarrassing on demo day.</p>
+
+<h2>1. The confusion matrix: four boxes for right and wrong</h2>
+<div class="intuition">
+<p>A hospital test can be wrong in two ways. It can tell a sick person "you are healthy" (a miss), or tell a healthy person "you are ill" (a false alarm). The two mistakes do not weigh the same. So instead of just counting how many it got right, we sort right and wrong into four boxes and count each.</p>
+</div>
+<div class="terms"><dl>
+<dt>positive</dt><dd>the side we are looking for. Here "ill"; in fraud detection, "fraud"</dd>
+<dt>confusion matrix</dt><dd>a table that crosses the real values with the predictions and counts the four boxes</dd>
+<dt>true positive (TP)</dt><dd>really positive, and predicted positive</dd>
+<dt>false negative (FN)</dt><dd>really positive, but predicted negative. A miss</dd>
+<dt>false positive (FP)</dt><dd>really negative, but predicted positive. A false alarm</dd>
+<dt>true negative (TN)</dt><dd>really negative, and predicted negative</dd>
+</dl></div>
 <table>
 <tr><th></th><th>predicted positive</th><th>predicted negative</th></tr>
-<tr><th>actually positive</th><td>true positive (TP)</td><td>false negative (FN) — a miss</td></tr>
-<tr><th>actually negative</th><td>false positive (FP) — a false alarm</td><td>true negative (TN)</td></tr>
+<tr><th>actually positive</th><td>TP (right)</td><td>FN (a miss)</td></tr>
+<tr><th>actually negative</th><td>FP (a false alarm)</td><td>TN (right)</td></tr>
 </table>
+<p>The first part of <a href="#ex-metrics_imbalance">metrics_imbalance.py</a> counts these for 20 patients. 5 patients are really ill and 15 are healthy. The test said "ill" for 3 ill patients and 1 healthy patient. The result is TP 3, FN 2, FP 1, TN 14.</p>
+<h3>Four metrics</h3>
+<div class="terms"><dl>
+<dt>accuracy</dt><dd>the share of all cases that were right</dd>
+<dt>precision</dt><dd>of the cases called "positive", the share that really are positive. High when there are few false alarms</dd>
+<dt>recall</dt><dd>of the really positive cases, the share that were found. High when there are few misses. Also called sensitivity</dd>
+<dt>F1 score</dt><dd>one number that combines precision and recall. It is low if either one is low</dd>
+</dl></div>
 <table>
-<tr><th>Metric</th><th>Formula</th><th>Question it answers</th></tr>
-<tr><td>Accuracy</td><td>(TP + TN) / all</td><td>How often is the model right?</td></tr>
-<tr><td>Precision</td><td>TP / (TP + FP)</td><td>When it says "positive", how often is it right?</td></tr>
-<tr><td>Recall (sensitivity)</td><td>TP / (TP + FN)</td><td>Of all real positives, how many did it find?</td></tr>
-<tr><td>F1</td><td>2 · P · R / (P + R)</td><td>A single balance of precision and recall</td></tr>
-<tr><td>ROC-AUC</td><td>area under the TPR-vs-FPR curve</td><td>How well do the scores <em>rank</em> positives above negatives, across all thresholds?</td></tr>
+<tr><th>Metric</th><th>Formula</th><th>Value for the 20 patients</th></tr>
+<tr><td>accuracy</td><td>(TP + TN) / all</td><td>(3 + 14) / 20 = 0.850</td></tr>
+<tr><td>precision</td><td>TP / (TP + FP)</td><td>3 / (3 + 1) = 0.750</td></tr>
+<tr><td>recall</td><td>TP / (TP + FN)</td><td>3 / (3 + 2) = 0.600</td></tr>
+<tr><td>F1</td><td>2 × precision × recall / (precision + recall)</td><td>2 × 0.75 × 0.6 / 1.35 = 0.667</td></tr>
 </table>
+<p class="formula">F1 = 2 · P · R / (P + R)</p>
+<p class="read">How to read it: "F1 is 2 times precision (P) times recall (R), divided by precision plus recall." It is a kind of average (the harmonic mean) of the two, so if one of them is 0, F1 is 0.</p>
+<p>The example prints these numbers. It also shows that "a test that always says healthy" has accuracy 0.750 but recall 0.000: it finds no sick person at all, yet its accuracy is 75%.</p>
 <h3>The accuracy paradox</h3>
-<p>In <a href="#ex-metrics_imbalance">metrics_imbalance.py</a> only 2% of cases are positive. A model that always says "no" scores 98.0% accuracy with zero recall. Logistic regression reaches 99.1% accuracy — barely better on paper — while actually finding 63% of positives. With imbalanced classes, report precision, recall and F1 (or the precision–recall curve), never accuracy alone.</p>
-<h3>Thresholds and costs</h3>
-<p>A classifier outputs a score; the threshold turns it into a decision. Lowering the threshold from 0.5 to 0.05 raises recall from 63% to 88% while precision falls from 88% to 35%. AUC (0.971) does not change, because it summarises every threshold at once. The right threshold comes from the <em>costs</em> of each error, not from the data: if a missed fraud costs 50 times a false alarm, the cheapest threshold in the example is 0.04. Class weighting during training moves the operating point in the same way.</p>
-<p>For regression, use MSE or its square root (RMSE, in the units of y), the mean absolute error (less sensitive to outliers) and R² (Chapter 13).</p>
+<p>Now a really imbalanced problem. Out of 20,000 cases only 2% are positive, so the 6,000 test cases hold 120 positives. Here are the results side by side.</p>
+<table>
+<tr><th>Model</th><th>accuracy</th><th>precision</th><th>recall</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th></tr>
+<tr><td>always "no"</td><td>0.980</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0</td><td>0</td><td>120</td></tr>
+<tr><td>logistic regression (0.5)</td><td>0.991</td><td>0.884</td><td>0.633</td><td>0.738</td><td>76</td><td>10</td><td>44</td></tr>
+<tr><td>class-weighted (0.5)</td><td>0.931</td><td>0.214</td><td>0.917</td><td>0.346</td><td>110</td><td>405</td><td>10</td></tr>
+</table>
+<p>"Always no" finds nothing, yet its accuracy is 0.980. Logistic regression has accuracy 0.991, hardly different on paper, but it actually finds 76 of the 120 real positives (63.3%). The "class-weighted" model has the lowest accuracy, 0.931, yet the highest recall, 0.917. To avoid missing positives it calls many doubtful cases positive, so false alarms rise (405 FP). By accuracy alone it comes last, but for a problem where misses are unacceptable it may be the most useful. <strong>With imbalanced classes, never report accuracy alone; look at precision, recall and F1 together.</strong></p>
 
-<h2>2. Cross-validation</h2>
-<p>A single train/test split of a small dataset gives a noisy estimate. <strong>k-fold cross-validation</strong> splits the data into k parts, trains on k − 1 and tests on the remaining one, k times, and averages. Every example is used for testing exactly once. Variants: <em>stratified</em> k-fold keeps class proportions; <em>group</em> k-fold keeps all rows of one patient or user in the same fold; <em>time-series</em> splits always test on data later than the training data.</p>
-<p>To tune hyperparameters <em>and</em> estimate performance honestly, use <strong>nested cross-validation</strong> (an inner loop chooses settings, an outer loop measures) — or keep a final test set that is used once.</p>
+<h2>2. Thresholds and ROC-AUC: the line that turns a score into a decision</h2>
+<div class="intuition">
+<p>A classifier does not really answer "yes/no"; it gives a score such as "0.73". The line that decides from which score on we say "yes" is the threshold. It is like the pass mark of an exam: lowering it lets more people pass, but some who should not pass get in.</p>
+</div>
+<div class="terms"><dl>
+<dt>threshold</dt><dd>the cut-off line: a score at or above it is decided as "positive"</dd>
+<dt>ROC-AUC</dt><dd>a value for how well the scores put real positives above negatives, whatever threshold is chosen. 1 is perfect, 0.5 is guessing</dd>
+</dl></div>
+<p>Let us change only the threshold of the same logistic regression.</p>
+<table>
+<tr><th>threshold</th><th>precision</th><th>recall</th><th>F1</th><th>FP</th><th>FN</th></tr>
+<tr><td>0.5</td><td>0.884</td><td>0.633</td><td>0.738</td><td>10</td><td>44</td></tr>
+<tr><td>0.3</td><td>0.785</td><td>0.700</td><td>0.740</td><td>23</td><td>36</td></tr>
+<tr><td>0.2</td><td>0.682</td><td>0.733</td><td>0.707</td><td>41</td><td>32</td></tr>
+<tr><td>0.1</td><td>0.500</td><td>0.825</td><td>0.623</td><td>99</td><td>21</td></tr>
+<tr><td>0.05</td><td>0.347</td><td>0.875</td><td>0.496</td><td>198</td><td>15</td></tr>
+</table>
+<p>Lowering the threshold from 0.5 to 0.05 raises recall from 0.633 to 0.875 and drops precision from 0.884 to 0.347. It is a trade: raising one lowers the other. In the left half of <code>metrics_imbalance.png</code>, watch the two curves move in opposite directions. Yet AUC stays 0.971 on every row, because AUC judges all thresholds at once, not any single one.</p>
+<h3>AUC by hand: counting pairs</h3>
+<p>Here is an easy way to understand AUC. It is <strong>the chance that, if you pair one ill patient with one healthy patient at random, the ill patient has the higher score</strong>. In the example the 3 ill patients score 0.9, 0.8, 0.4 and the 4 healthy patients 0.7, 0.3, 0.2, 0.1. There are 3 × 4 = 12 pairs. 0.9 beats all four (4 pairs), 0.8 also beats all four (4 pairs), and 0.4 loses to 0.7 but beats the other three (3 pairs). That is 11 pairs, so AUC = 11 / 12 = 0.917. scikit-learn's <code>roc_auc_score</code> gives the same 0.917.</p>
+<h3>Which threshold is right? The costs decide</h3>
+<p>The answer comes from <strong>costs</strong>, not from the data. Say missing one fraud costs 50 times as much as checking one false alarm. Counting a miss as 50 and a false alarm as 1, and adding up the total cost for each threshold: at threshold 0.5 it is 44 × 50 + 10 = 2210, and the cheapest threshold is 0.04, with a total cost of 935. The dashed line in the right half of the picture marks that point, near the far left of the red curve. The more a miss costs, the more it pays to lower the threshold and be suspicious more often. Giving the positives a larger weight during training moves the operating point in the same direction.</p>
+<p><strong>Going further (optional):</strong> for regression, where the model predicts a number, we use the mean of the squared errors (MSE) or its square root (RMSE, in the same units as the values), the mean of the absolute errors (MAE, less bothered by wild values), and R² (<a data-ch="supervised-1"></a>).</p>
 
-<h2>3. Data leakage</h2>
-<p><strong>Leakage</strong> is any way information from the test data, or from the future, reaches training. It produces models that look excellent and fail in use. <a href="#ex-leakage_cv">leakage_cv.py</a> shows the classic case: with 5,000 random features and random labels, selecting the 20 "best" features on the full dataset and then cross-validating gives 85% accuracy on pure noise. Doing the selection inside each fold gives the truth: 48%.</p>
-<p>Common sources:</p>
+<h2>3. Cross-validation: take the exam several times</h2>
+<div class="intuition">
+<p>If you sit an exam just once, your score depends a lot on your mood that day and on luck with the questions. If you split the data in several ways, test several times and average, the result is much more trustworthy.</p>
+</div>
+<div class="terms"><dl>
+<dt>k-fold cross-validation</dt><dd>cut the data into k parts, train on k−1 of them and test on the remaining one, k times with a different part held out each time, then average</dd>
+<dt>stratified</dt><dd>a way of splitting so that every part has the same share of each class</dd>
+</dl></div>
+<p><a href="#ex-leakage_cv">leakage_cv.py</a> starts by cutting 10 items, numbered 0 to 9, into 5 folds.</p>
+<table>
+<tr><th>Round</th><th>train on</th><th>test on</th></tr>
+<tr><td>1</td><td>2, 3, 4, 5, 6, 7, 8, 9</td><td>0, 1</td></tr>
+<tr><td>2</td><td>0, 1, 4, 5, 6, 7, 8, 9</td><td>2, 3</td></tr>
+<tr><td>3</td><td>0, 1, 2, 3, 6, 7, 8, 9</td><td>4, 5</td></tr>
+<tr><td>4</td><td>0, 1, 2, 3, 4, 5, 8, 9</td><td>6, 7</td></tr>
+<tr><td>5</td><td>0, 1, 2, 3, 4, 5, 6, 7</td><td>8, 9</td></tr>
+</table>
+<p>Every item is used for testing exactly once. Also, split 10 items that hold only 2 positives into 2 parts: a plain split puts the positives as [2, 0], all in one part, while a stratified split gives [1, 1]. That is why stratifying is needed when positives are rare.</p>
+<p>There are variants too. <em>Group</em> cross-validation keeps all rows of one patient or one user in the same fold. <em>Time-series</em> cross-validation always tests on data later in time than the training data. To choose settings (hyperparameters) <em>and</em> measure performance honestly, use <strong>nested cross-validation</strong> (an inner loop chooses settings, an outer loop measures performance), or keep a final test set that is used only once.</p>
+
+<h2>4. Data leakage: showing the exam questions in advance</h2>
+<div class="intuition">
+<p>Suppose a teacher accidentally hands out a copy of the answer sheet the day before the exam. The students' scores are wonderful, but their ability is unchanged. Data leakage means information from the test data (or from the future) seeps into the model's training. The score looks good, but the model fails in real use.</p>
+</div>
+<div class="terms"><dl>
+<dt>data leakage</dt><dd>information from the test data or from the future flowing into training</dd>
+<dt>pipeline</dt><dd>a tool that bundles preprocessing and the model into one unit, so that cross-validation retrains the whole unit in every round</dd>
+</dl></div>
+<p>The example builds a classic case. There are 100 samples, each with 5000 random-number features and a random 0/1 label. <strong>There is nothing to learn</strong>, so an honest accuracy must be near 50%.</p>
+<table>
+<tr><th>Method</th><th>cross-validated accuracy</th></tr>
+<tr><td>pick the 20 features most correlated with the labels <strong>first, on all the data</strong>, then cross-validate (leak)</td><td>0.85 ± 0.10</td></tr>
+<tr><td>do the feature selection <strong>again inside every fold</strong> (honest)</td><td>0.48 ± 0.11</td></tr>
+</table>
+<p>The same model on the same data gives 0.85 or 0.48. Why? Among 5000 random features, some will by chance appear to match the labels. If you pick them after looking at all the data, you have used the labels of the test part too, so that chance looks like something "learned". If the selection is done inside each fold, the labels of the test part cannot be seen, the chance does not help, and accuracy comes out close to the truth, 0.48 (around 50%). The ± value is the spread (standard deviation) of the 5 scores.</p>
+<p>Leakage comes in many forms.</p>
 <ul>
-<li>scaling, imputing or selecting features using statistics from the whole dataset;</li>
-<li>related rows (same patient, same user, near-duplicate images) on both sides of the split;</li>
-<li>features recorded after the outcome ("number of follow-up visits" when predicting a diagnosis);</li>
-<li>random splits of time-ordered data, so the model trains on the future;</li>
-<li>tuning repeatedly against the test set.</li>
+<li>scaling, filling gaps or choosing features with numbers (means, standard deviations) from the whole dataset;</li>
+<li>the same patient, the same user or near-identical photos on both the training and the test side;</li>
+<li>features recorded <em>after</em> the outcome is known (using "number of follow-up visits" to predict a diagnosis);</li>
+<li>randomly splitting data that has a time order, so that the model learns the past from the future;</li>
+<li>choosing settings again and again on the test data.</li>
 </ul>
-<div class="key"><p><strong>The rule:</strong> anything learned from data — including preprocessing — is learned inside the training fold. Put it in a pipeline and cross-validate the whole pipeline.</p></div>
+<div class="key"><p><strong>The rule:</strong> anything learned from data, preprocessing included, is learned inside the training part only. Put it in a pipeline and cross-validate the whole pipeline.</p></div>
 
-<h2>4. Baselines and comparing models</h2>
-<p>A score means nothing without a <strong>baseline</strong>: the most frequent class, the mean, yesterday's value, a simple linear model, or the current system. Then ask whether a difference between two models is real or noise. Repeating 5-fold cross-validation with 10 different shuffles moves the logistic-regression estimate between 0.972 and 0.982. Compare models on the <em>same</em> splits (a paired comparison): logistic regression beats the decision tree in all 10 repeats, by 0.052 on average — a difference that does not depend on luck. Report the spread, not just the best number.</p>
+<h2>5. Baselines and comparing models: is this difference real?</h2>
+<div class="intuition">
+<p>"My model scores 97!" means nothing without something to compare against. First you need to know what the easiest method (guessing, the average, yesterday's value) scores. And since scores wobble by luck, you also need to see how big a gap must be before you can trust it.</p>
+</div>
+<div class="terms"><dl>
+<dt>baseline</dt><dd>a simple method that is the starting point for comparison: pick the most common class, take the average, use yesterday's value, a simple linear model, or the system in use today</dd>
+<dt>paired comparison</dt><dd>test two models on exactly the same splits and shuffles, and subtract their scores pair by pair</dd>
+</dl></div>
+<p>On the breast-cancer data we repeat 5-fold cross-validation 10 times, changing only how the rows are shuffled.</p>
+<table>
+<tr><th>Model</th><th>mean of 10 runs</th><th>range</th></tr>
+<tr><td>logistic regression</td><td>0.977</td><td>0.972 to 0.982</td></tr>
+<tr><td>decision tree</td><td>0.925</td><td>0.917 to 0.935</td></tr>
+</table>
+<p>The same model's score moves with the shuffle. So you should not report one number alone; give the spread too. Now take the pair differences over the same 10 shuffles. Logistic regression minus the tree is +0.052 on average, and positive in all 10 of 10 runs. The two ranges do not even overlap, so this difference is real, not luck. If instead the average difference were +0.002 and positive in only 6 of 10 runs, it would probably be luck.</p>
 
-<h2>5. Reproducible experiments</h2>
+<h2>6. Reproducible experiments</h2>
+<div class="intuition">
+<p>If a recipe says only "a little salt", nobody else can get the same taste. Experiments are the same. Others (and you, a week later) must be able to repeat them exactly before anyone can trust them.</p>
+</div>
 <ul>
 <li>Fix and record random seeds, data versions and library versions.</li>
-<li>Write down the hypothesis <em>before</em> running the experiment (the course's four-part lab report, Chapter 3).</li>
-<li>Keep a log of every experiment, including failed ones; choosing the best of many runs inflates the result.</li>
-<li>Prefer one change at a time, so you know what caused a difference.</li>
+<li>Write down the hypothesis <em>before</em> running the experiment (the course's four-part lab report, <a data-ch="tools"></a>).</li>
+<li>Keep a log of every experiment, failed ones included. Choosing the best of many runs inflates the result.</li>
+<li>Change one thing at a time, so you know what caused a difference.</li>
 </ul>
+
+<div class="key">
+<p><strong>Chapter summary</strong></p>
+<ul>
+<li>The <strong>confusion matrix</strong> (TP, FN, FP, TN) gives accuracy, precision, recall and F1. With only 2% positives, "always no" has accuracy 0.980 and recall 0, so accuracy alone must not be trusted.</li>
+<li>A classifier produces scores, and the <strong>threshold</strong> makes the decision. Lowering it raises recall and lowers precision. <strong>AUC</strong> measures the ability to rank, whatever the threshold. Costs decide the threshold.</li>
+<li><strong>Cross-validation</strong> takes the exam several times to steady the score. Stratify when positives are rare, group when rows belong to the same person, and respect time order when there is one.</li>
+<li><strong>Data leakage</strong> lets the answers seep in and only makes the score look good (0.85 against 0.48 on pure noise). Everything learned, preprocessing included, must be learned inside the training part, using a pipeline.</li>
+<li>Compare scores with a baseline, repeat with paired shuffles to see whether a difference is real, and record everything so it can be reproduced.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>A cancer screening test has 90% recall and 10% precision. Explain what each number means for a patient, and whether the test is useful.</li>
-<li>In <code>metrics_imbalance.py</code>, find the threshold that maximises F1. Is it the same as the cheapest threshold? Why not?</li>
-<li>In <code>leakage_cv.py</code>, increase the number of noise features from 5,000 to 50,000. What happens to the leaky score, and why?</li>
-<li>You are predicting next month's sales. Design a validation scheme and list two ways leakage could enter.</li>
+<li><strong>(By hand)</strong> Of 100 patients, 10 are ill. The test said "ill" for 8 of the ill patients and for 12 healthy patients. What are TP, FP, FN and TN, and what are the precision and the recall? <em>Hint: TP is 8. Of the 90 healthy patients 12 are FP, so TN is 78. FN is the number of the 10 ill patients that were missed.</em></li>
+<li><strong>(By hand)</strong> A cancer screening test has 90% recall and 10% precision. Say what each number means for a patient, and think about whether the test is useful. <em>Hint: recall is "the share of ill people it found", precision is "the share of those called positive who are really ill". What if a more precise test follows the screening?</em></li>
+<li><strong>(By hand)</strong> Two ill patients score 0.8 and 0.3, and three healthy patients score 0.6, 0.4 and 0.1. Find the AUC by counting pairs. <em>Hint: there are 2 × 3 = 6 pairs. Count how many of the three each of 0.8 and 0.3 beats.</em></li>
+<li>In <code>metrics_imbalance.py</code>, change the cost of a miss from 50 to 5 and to 500, and see how the cheapest threshold moves. Why does it move that way? <em>Hint: the more a miss costs, the more it pays to be suspicious more often.</em></li>
+<li>In <code>metrics_imbalance.py</code>, find the threshold with the highest F1. Is it the same as the cheapest threshold? Why not? <em>Hint: F1 treats a miss and a false alarm alike, while the cost counts a miss 50 times over.</em></li>
+<li>In <code>leakage_cv.py</code>, what happens to the leaky score if you raise the number of noise features from 5000 to 50000? Write down your guess first, then check. <em>Hint: the more features, the more of them will match the labels by chance.</em></li>
 </ol>
 </div>

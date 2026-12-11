@@ -1,35 +1,269 @@
 {
   "objectives": {
     "en": [
-      "Explain why stacking layers with a non-linear activation lets a network learn XOR, and compare common activation functions.",
-      "Compute a forward pass with softmax and cross-entropy loss, and train with mini-batches.",
-      "Derive gradients by backpropagation on a computational graph and verify them with a numerical gradient check.",
-      "Build and train a two-layer network in NumPy from Affine, ReLU and SoftmaxWithLoss layer classes."
+      "Explain a neuron as a weighted vote, and compute its output by hand from inputs, weights and a bias.",
+      "Build AND, OR and NAND gates from perceptrons, and explain why no single perceptron can compute XOR but two layers can.",
+      "Explain why a network needs a non-linear activation function, and compare step, sigmoid, tanh, ReLU and GELU.",
+      "Follow numbers through a two-layer network (the forward pass) and turn the scores into probabilities with softmax."
     ],
     "ko": [
-      "비선형 활성화 함수와 함께 층을 쌓으면 XOR을 배울 수 있는 이유를 설명하고, 흔히 쓰는 활성화 함수를 비교한다.",
-      "소프트맥스와 교차 엔트로피 손실로 순전파를 계산하고, 미니배치로 학습한다.",
-      "계산 그래프 위에서 역전파로 기울기를 유도하고, 수치 기울기 확인으로 검증한다.",
-      "Affine, ReLU, SoftmaxWithLoss 계층 클래스로 NumPy 2층 신경망을 만들고 학습한다."
+      "뉴런을 가중치를 준 투표로 설명하고, 입력·가중치·편향으로 출력을 손으로 계산할 수 있다.",
+      "퍼셉트론으로 AND, OR, NAND 게이트를 만들고, 퍼셉트론 하나로는 XOR을 못 하지만 두 층으로는 할 수 있는 이유를 설명할 수 있다.",
+      "신경망에 비선형 활성화 함수가 필요한 이유를 설명하고, 계단·시그모이드·tanh·ReLU·GELU를 비교할 수 있다.",
+      "숫자가 두 층 신경망을 지나는 과정(순전파)을 따라가고, softmax로 점수를 확률로 바꿀 수 있다."
     ]
   },
   "examples": [
     {
-      "name": "xor_backprop",
-      "file": "xor_backprop.py",
-      "title": { "en": "XOR with one hidden layer, and a gradient check", "ko": "은닉층 하나로 푸는 XOR과 기울기 확인" },
+      "name": "perceptron_gates",
+      "file": "perceptron_gates.py",
+      "title": {
+        "en": "Perceptrons as logic gates",
+        "ko": "퍼셉트론으로 만드는 논리 게이트"
+      },
       "summary": {
-        "en": "Forward pass, hand-written backpropagation checked against numerical gradients, training to solve XOR, and a look at the learned hidden representation.",
-        "ko": "순전파, 수치 기울기로 검증한 손으로 짠 역전파, XOR을 풀 때까지의 학습, 그리고 학습된 은닉 표현 살펴보기."
+        "en": "A picnic decision as a weighted vote, a perceptron that becomes AND, OR or NAND, a search of 9,261 perceptrons that finds none for XOR, and two layers that solve it.",
+        "ko": "가중치를 준 투표로 내리는 소풍 결정, AND·OR·NAND가 되는 퍼셉트론, XOR을 푸는 퍼셉트론이 하나도 없음을 보여 주는 9,261개 탐색, 그리고 XOR을 푸는 두 층."
+      },
+      "images": [
+        "gates.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "weights = {\"sunny\": 3.0, \"free time\": 2.0, \"friends come\": 1.0}",
+            "text": "A <strong>dictionary</strong> (<code>{...}</code>) stores pairs: each fact's name and its weight. Writing <code>weights[\"sunny\"]</code> later looks up 3.0."
+          },
+          {
+            "code": "total = total + weights[fact] * value",
+            "text": "The loop adds one vote at a time: this fact's weight times its value (1 or 0). Starting from the bias, the total ends at +1.0 on Saturday."
+          },
+          {
+            "code": "total = w1 * x1 + w2 * x2 + b",
+            "text": "The weighted sum of a perceptron with two inputs, written as a plain formula: each input times its weight, plus the bias."
+          },
+          {
+            "code": "return 1 if total > 0 else 0",
+            "text": "The step function in one line. A <strong>conditional expression</strong> picks 1 when the test <code>total &gt; 0</code> is true and 0 otherwise."
+          },
+          {
+            "code": "\"AND\": (0.5, 0.5, -0.7),\n    \"OR\": (0.5, 0.5, -0.2),\n    \"NAND\": (-0.5, -0.5, 0.7),",
+            "text": "The three gates are just three triples of numbers <code>(w1, w2, b)</code>. Same machine, different numbers: that is the whole idea of a neural network in miniature."
+          },
+          {
+            "code": "for name, (w1, w2, b) in gates.items():",
+            "text": "<code>.items()</code> hands us each dictionary entry as a (name, numbers) pair, and the parentheses unpack the three numbers into <code>w1</code>, <code>w2</code> and <code>b</code> in one go."
+          },
+          {
+            "code": "answers = [perceptron(x1, x2, w1, w2, b) for x1, x2 in inputs]",
+            "text": "A <strong>list comprehension</strong> builds a list by repeating an expression for every item: here the perceptron's answer for each of the four inputs. If this list equals the wanted answers, the perceptron is a solution."
+          },
+          {
+            "code": "s1 = perceptron(x1, x2, *gates[\"NAND\"])\n    s2 = perceptron(x1, x2, *gates[\"OR\"])\n    y = perceptron(s1, s2, *gates[\"AND\"])",
+            "text": "Two layers. Layer 1: a NAND and an OR perceptron look at the same input. Layer 2: an AND perceptron looks at their two answers. The <code>*</code> spreads the three stored numbers into the three arguments."
+          }
+        ],
+        "ko": [
+          {
+            "code": "weights = {\"sunny\": 3.0, \"free time\": 2.0, \"friends come\": 1.0}",
+            "text": "<strong>딕셔너리</strong>(<code>{...}</code>)는 이름과 값을 짝지어 저장합니다. 사실의 이름과 그 가중치를 짝지었으므로, 나중에 <code>weights[\"sunny\"]</code>라고 쓰면 3.0을 찾아 줍니다."
+          },
+          {
+            "code": "total = total + weights[fact] * value",
+            "text": "반복문이 표를 하나씩 더합니다. 이 사실의 가중치에 값(1 또는 0)을 곱한 것입니다. 편향에서 시작했으므로 토요일의 합계는 +1.0이 됩니다."
+          },
+          {
+            "code": "total = w1 * x1 + w2 * x2 + b",
+            "text": "입력이 두 개인 퍼셉트론의 가중합을 식 그대로 적은 것입니다. 입력마다 가중치를 곱하고 편향을 더합니다."
+          },
+          {
+            "code": "return 1 if total > 0 else 0",
+            "text": "계단 함수를 한 줄로 쓴 것입니다. <strong>조건 표현식</strong>이 <code>total &gt; 0</code>이 참이면 1, 아니면 0을 고릅니다."
+          },
+          {
+            "code": "\"AND\": (0.5, 0.5, -0.7),\n    \"OR\": (0.5, 0.5, -0.2),\n    \"NAND\": (-0.5, -0.5, 0.7),",
+            "text": "세 게이트는 숫자 세 개짜리 묶음 <code>(w1, w2, b)</code> 세 개일 뿐입니다. 같은 기계에 숫자만 다릅니다. 신경망의 핵심 아이디어를 작게 줄인 모습입니다."
+          },
+          {
+            "code": "for name, (w1, w2, b) in gates.items():",
+            "text": "<code>.items()</code>는 딕셔너리의 항목을 (이름, 숫자들) 짝으로 하나씩 건네줍니다. 괄호는 숫자 세 개를 <code>w1</code>, <code>w2</code>, <code>b</code>로 한꺼번에 풀어 담아 줍니다."
+          },
+          {
+            "code": "answers = [perceptron(x1, x2, w1, w2, b) for x1, x2 in inputs]",
+            "text": "<strong>리스트 컴프리헨션</strong>은 항목마다 식을 되풀이해서 리스트를 만듭니다. 여기서는 네 입력 각각에 대한 퍼셉트론의 답입니다. 이 리스트가 원하는 답과 같으면 그 퍼셉트론은 정답입니다."
+          },
+          {
+            "code": "s1 = perceptron(x1, x2, *gates[\"NAND\"])\n    s2 = perceptron(x1, x2, *gates[\"OR\"])\n    y = perceptron(s1, s2, *gates[\"AND\"])",
+            "text": "두 층입니다. 1층에서는 NAND와 OR 퍼셉트론이 같은 입력을 봅니다. 2층에서는 AND 퍼셉트론이 그 둘의 답을 봅니다. <code>*</code>는 저장된 숫자 세 개를 인자 세 개로 펼쳐 줍니다."
+          }
+        ]
       }
     },
     {
-      "name": "two_layer_net",
-      "file": "two_layer_net.py",
-      "title": { "en": "A two-layer network built from layers", "ko": "계층으로 쌓은 2층 신경망" },
+      "name": "activations",
+      "file": "activations.py",
+      "title": {
+        "en": "Activation functions: why a network needs a bend",
+        "ko": "활성화 함수: 신경망에 왜 \"꺾임\"이 필요한가"
+      },
       "summary": {
-        "en": "Affine, ReLU and SoftmaxWithLoss classes stacked into a network and trained with mini-batch SGD on handwritten digits: 96.7% test accuracy.",
-        "ko": "Affine, ReLU, SoftmaxWithLoss 클래스를 쌓은 신경망을 손글씨 숫자에서 미니배치 SGD로 학습한다. 테스트 정확도 96.7%."
+        "en": "Five activation functions on the same inputs, a proof by numbers that two straight layers collapse into one, and three ReLU hinges that draw a bent curve.",
+        "ko": "같은 입력에 대한 활성화 함수 다섯 개, 직선 층 두 개가 하나로 합쳐진다는 숫자 증명, 그리고 꺾인 곡선을 그리는 ReLU 경첩 세 개."
+      },
+      "images": [
+        "relu_pieces.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "return (z > 0).astype(float)",
+            "text": "The step function on a whole NumPy array at once: <code>z &gt; 0</code> gives True/False for every entry, and <code>.astype(float)</code> turns them into 1.0 and 0.0."
+          },
+          {
+            "code": "return 1 / (1 + np.exp(-z))",
+            "text": "Sigmoid, typed exactly like its formula. <code>np.exp</code> is e to a power. Large positive z gives nearly 1, large negative z gives nearly 0."
+          },
+          {
+            "code": "return np.maximum(0, z)",
+            "text": "ReLU: for every entry, take the larger of 0 and z. Negative numbers become 0 and positive numbers pass through."
+          },
+          {
+            "code": "return np.array([v * 0.5 * (1 + erf(v / np.sqrt(2))) for v in z])",
+            "text": "GELU multiplies each number <code>v</code> by the chance that a bell-curve value is below it (that is what <code>erf</code> computes). The <strong>list comprehension</strong> repeats this for every <code>v</code> in <code>z</code>."
+          },
+          {
+            "code": "print(\"two layers:\", 2 * (3 * x), \"  one layer:\", 6 * x)",
+            "text": "Layer 1 multiplies by 3, layer 2 by 2. Both ways print [6. 12. 30.]: two straight layers are no more powerful than one."
+          },
+          {
+            "code": "print(\"W2 @ relu(W1 @ v) =\", W2 @ relu(W1 @ v))",
+            "text": "With a ReLU in between, the layers no longer collapse: the answer is [0. 0.], not [-2. -4.]. The bend changes the result."
+          },
+          {
+            "code": "hidden = relu(w_hidden * x_value + b_hidden)",
+            "text": "Three hidden units at once: each multiplies <code>x_value</code> by its weight, adds its bias, and applies ReLU. The bias decides where each hinge bends."
+          },
+          {
+            "code": "hidden_all = relu(np.outer(xs, w_hidden) + b_hidden)",
+            "text": "<code>np.outer</code> multiplies every one of the 301 x values by every weight, giving a table with 301 rows and 3 columns. That lets us draw the curve without a loop."
+          }
+        ],
+        "ko": [
+          {
+            "code": "return (z > 0).astype(float)",
+            "text": "NumPy 배열 전체에 계단 함수를 한꺼번에 적용합니다. <code>z &gt; 0</code>은 항목마다 참/거짓을 주고, <code>.astype(float)</code>가 그것을 1.0과 0.0으로 바꿉니다."
+          },
+          {
+            "code": "return 1 / (1 + np.exp(-z))",
+            "text": "시그모이드를 식 그대로 옮겼습니다. <code>np.exp</code>는 e의 거듭제곱입니다. z가 큰 양수이면 1에 가깝고, 큰 음수이면 0에 가깝습니다."
+          },
+          {
+            "code": "return np.maximum(0, z)",
+            "text": "ReLU: 항목마다 0과 z 중 큰 쪽을 고릅니다. 음수는 0이 되고 양수는 그대로 지나갑니다."
+          },
+          {
+            "code": "return np.array([v * 0.5 * (1 + erf(v / np.sqrt(2))) for v in z])",
+            "text": "GELU는 각 숫자 <code>v</code>에 \"종 모양 곡선의 값이 v보다 작을 확률\"(<code>erf</code>가 계산합니다)을 곱합니다. <strong>리스트 컴프리헨션</strong>이 <code>z</code>의 모든 <code>v</code>에 대해 이것을 되풀이합니다."
+          },
+          {
+            "code": "print(\"two layers:\", 2 * (3 * x), \"  one layer:\", 6 * x)",
+            "text": "1층은 3을 곱하고 2층은 2를 곱합니다. 두 방법 모두 [6. 12. 30.]이 나옵니다. 직선 층 두 개는 한 개보다 나을 것이 없습니다."
+          },
+          {
+            "code": "print(\"W2 @ relu(W1 @ v) =\", W2 @ relu(W1 @ v))",
+            "text": "사이에 ReLU를 넣으면 층이 더는 합쳐지지 않습니다. 답은 [-2. -4.]가 아니라 [0. 0.]입니다. 꺾임이 결과를 바꿉니다."
+          },
+          {
+            "code": "hidden = relu(w_hidden * x_value + b_hidden)",
+            "text": "은닉 단위 세 개를 한꺼번에 계산합니다. 각각 <code>x_value</code>에 가중치를 곱하고 편향을 더한 뒤 ReLU를 씁니다. 편향이 경첩이 꺾이는 자리를 정합니다."
+          },
+          {
+            "code": "hidden_all = relu(np.outer(xs, w_hidden) + b_hidden)",
+            "text": "<code>np.outer</code>는 x 값 301개와 가중치를 모두 서로 곱해 301행 3열 표를 만듭니다. 반복문 없이 곡선을 그릴 수 있습니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "forward_pass",
+      "file": "forward_pass.py",
+      "title": {
+        "en": "A forward pass, step by step",
+        "ko": "순전파를 한 단계씩"
+      },
+      "summary": {
+        "en": "Numbers flow through a tiny network by hand and with NumPy, softmax is computed and made safe against overflow, then a random digit network shows what 3,760 untrained weights do.",
+        "ko": "작은 신경망에 숫자를 손으로, 그리고 NumPy로 흘려 보고, softmax를 계산하고 넘침을 막은 다음, 학습 전의 3,760개 무작위 가중치가 하는 일을 숫자 신경망으로 봅니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "x = np.array([1.0, 2.0])",
+            "text": "The input is an array of two numbers. An array is NumPy's version of a vector, and it understands maths such as <code>@</code> (matrix multiplication)."
+          },
+          {
+            "code": "z = x[0] * W1[0, j] + x[1] * W1[1, j] + b1[j]",
+            "text": "One hidden unit by hand. <code>x[0]</code> is the first input; <code>W1[0, j]</code> is row 0, column <code>j</code> of the weight table: the weight from input 1 to hidden unit <code>j</code>. Python counts from 0."
+          },
+          {
+            "code": "h_numpy = relu(x @ W1 + b1)",
+            "text": "The same layer in one line. <code>x @ W1</code> does all three weighted sums at once, <code>+ b1</code> adds the three biases and <code>relu</code> switches off the negatives."
+          },
+          {
+            "code": "probs = exps / exps.sum()",
+            "text": "Softmax's last step: divide each <code>exp</code> by their total so that the probabilities add up to 1. Here 0.67 and 0.33."
+          },
+          {
+            "code": "s = s - s.max()",
+            "text": "Subtract the largest score from all scores. The probabilities do not change, but the biggest exponent becomes e<sup>0</sup> = 1, so <code>exp</code> can no longer overflow."
+          },
+          {
+            "code": "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+            "text": "A <code>with</code> block applies a setting to the indented lines only. Here it silences NumPy's warnings, so that the broken <code>nan</code> answer of the naive softmax prints cleanly."
+          },
+          {
+            "code": "W_hidden = rng.normal(0, np.sqrt(2 / 64), (64, 50))",
+            "text": "Random starting weights for the digit network: 64 pixels times 50 hidden units, drawn from a bell curve of a sensible width. They are not learned yet."
+          },
+          {
+            "code": "guesses = all_scores.argmax(axis=1)",
+            "text": "<code>argmax(axis=1)</code> finds, for each picture (each row), the position of the highest score: the digit the network guesses. Accuracy is 0.090, no better than chance."
+          }
+        ],
+        "ko": [
+          {
+            "code": "x = np.array([1.0, 2.0])",
+            "text": "입력은 숫자 두 개로 된 배열입니다. 배열은 NumPy의 벡터이며 <code>@</code>(행렬 곱) 같은 수학을 알고 있습니다."
+          },
+          {
+            "code": "z = x[0] * W1[0, j] + x[1] * W1[1, j] + b1[j]",
+            "text": "은닉 단위 하나를 손으로 계산합니다. <code>x[0]</code>은 첫째 입력이고, <code>W1[0, j]</code>는 가중치 표의 0행 <code>j</code>열, 즉 입력 1에서 은닉 단위 <code>j</code>로 가는 가중치입니다. Python은 0부터 셉니다."
+          },
+          {
+            "code": "h_numpy = relu(x @ W1 + b1)",
+            "text": "같은 층을 한 줄로 계산합니다. <code>x @ W1</code>이 가중합 세 개를 한꺼번에 계산하고, <code>+ b1</code>이 편향 세 개를 더하고, <code>relu</code>가 음수를 꺼 버립니다."
+          },
+          {
+            "code": "probs = exps / exps.sum()",
+            "text": "softmax의 마지막 단계입니다. 각 <code>exp</code> 값을 합계로 나누어 확률의 합이 1이 되게 합니다. 여기서는 0.67과 0.33입니다."
+          },
+          {
+            "code": "s = s - s.max()",
+            "text": "모든 점수에서 가장 큰 점수를 뺍니다. 확률은 바뀌지 않지만 가장 큰 지수가 e<sup>0</sup> = 1이 되므로 <code>exp</code>가 더는 넘치지 않습니다."
+          },
+          {
+            "code": "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+            "text": "<code>with</code> 블록은 들여 쓴 줄에서만 어떤 설정을 적용합니다. 여기서는 NumPy의 경고를 잠시 꺼서, 단순한 softmax가 내놓는 <code>nan</code> 답이 깔끔하게 출력되게 합니다."
+          },
+          {
+            "code": "W_hidden = rng.normal(0, np.sqrt(2 / 64), (64, 50))",
+            "text": "숫자 신경망의 무작위 시작 가중치입니다. 픽셀 64개 × 은닉 단위 50개를 적당한 폭의 종 모양 분포에서 뽑았습니다. 아직 학습한 것이 아닙니다."
+          },
+          {
+            "code": "guesses = all_scores.argmax(axis=1)",
+            "text": "<code>argmax(axis=1)</code>은 그림마다(행마다) 가장 높은 점수의 위치, 즉 신경망이 추측한 숫자를 찾습니다. 정확도는 0.090으로 찍는 것과 다르지 않습니다."
+          }
+        ]
       }
     }
   ]

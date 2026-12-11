@@ -1,38 +1,114 @@
 {
   "objectives": {
     "en": [
-      "Implement k-means, choose k with the elbow method and explain its assumptions and local optima.",
-      "Explain Gaussian mixture models and the E- and M-steps of the EM algorithm.",
-      "Use DBSCAN for clusters of arbitrary shape and for detecting noise.",
-      "Compute PCA from the covariance matrix and use it to visualise and compress data."
+      "Explain what unsupervised learning is and why most data has no labels.",
+      "Run k-means by hand on a few numbers, choose k with the elbow, and say why k-means can fail on stretched groups where a Gaussian mixture succeeds.",
+      "Build a hierarchical clustering by merging the closest groups, read a dendrogram, and use DBSCAN for groups of any shape and for noise.",
+      "Explain what PCA keeps and throws away, use it to compress and draw high-dimensional data, and say when a t-SNE map helps and what it hides."
     ],
     "ko": [
-      "k-means를 구현하고, 팔꿈치 방법으로 k를 고르며, 그 가정과 지역 최적을 설명한다.",
-      "가우스 혼합 모델과 EM 알고리즘의 E 단계, M 단계를 설명한다.",
-      "DBSCAN으로 임의 모양의 군집을 찾고 잡음을 탐지한다.",
-      "공분산 행렬로 PCA를 계산하고, 데이터 시각화와 압축에 쓴다."
+      "비지도학습이 무엇이고 왜 대부분의 데이터에는 레이블이 없는지 설명할 수 있다.",
+      "숫자 몇 개로 k-means를 손으로 돌리고, 팔꿈치로 k를 고르며, k-means가 늘어난 그룹에서 실패하고 가우스 혼합은 성공하는 이유를 말할 수 있다.",
+      "가장 가까운 그룹을 합쳐 계층적 군집화를 만들고 덴드로그램을 읽으며, DBSCAN으로 어떤 모양의 그룹이든 찾고 잡음을 골라낼 수 있다.",
+      "PCA가 무엇을 남기고 무엇을 버리는지 설명하고, 고차원 데이터를 압축하고 그리는 데 쓰며, t-SNE 지도가 언제 도움이 되고 무엇을 숨기는지 말할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "kmeans_gmm",
       "file": "kmeans_gmm.py",
-      "title": { "en": "k-means from scratch, and when a Gaussian mixture wins", "ko": "처음부터 만드는 k-means, 그리고 가우스 혼합이 이기는 경우" },
+      "title": { "en": "k-means from scratch, and when a Gaussian mixture does better", "ko": "k-means 직접 만들기, 그리고 가우스 혼합이 더 나은 경우" },
       "summary": {
-        "en": "The elbow on three round blobs, then stretched clusters where k-means cuts across and EM recovers them exactly.",
-        "ko": "둥근 덩어리 세 개에서 팔꿈치를 찾고, k-means는 가로질러 자르지만 EM은 정확히 복원하는 길쭉한 군집을 본다."
+        "en": "k-means by hand on six numbers, the elbow on three round blobs, then stretched clusters where k-means cuts across and a Gaussian mixture recovers them.",
+        "ko": "숫자 여섯 개로 손으로 하는 k-means, 둥근 덩어리 세 개에서 찾는 팔꿈치, 그리고 k-means는 가로질러 자르지만 가우스 혼합은 되찾아 내는 늘어난 군집."
       },
-      "images": ["clusters.png"]
+      "images": ["clusters.png"],
+      "walk": {
+        "en": [
+          { "code": "distance = np.abs(points[:, None] - centres[None, :])", "text": "<code>points[:, None]</code> stands the six points up as a column and <code>centres[None, :]</code> lays the two centres out as a row. Subtracting them fills a 6 × 2 table: every point minus every centre (this automatic stretching is called <strong>broadcasting</strong>). <code>np.abs</code> drops the minus signs, leaving distances." },
+          { "code": "new_group = distance.argmin(axis=1)", "text": "<code>argmin</code> gives the <em>position</em> of the smallest value. With <code>axis=1</code> it looks along each row, so every point gets the number (0 or 1) of its nearest centre: the assignment step." },
+          { "code": "centres = np.array([points[group == j].mean() for j in range(2)])", "text": "<code>group == j</code> is a list of True/False, and <code>points[...]</code> keeps only the points marked True — the members of group j. <code>.mean()</code> averages them. The <code>[... for j in range(2)]</code> form, a <strong>list comprehension</strong>, does this for j = 0 and j = 1: the update step." },
+          { "code": "inertia = ((points - centres[group]) ** 2).sum()", "text": "<code>centres[group]</code> lines up each point's own centre next to it. Subtract, square (<code>** 2</code>) and add everything up: 1 + 0 + 1 + 1.78 + 0.11 + 2.78 = 6.67." },
+          { "code": "def kmeans(X, k, rng, iters=100):", "text": "<code>def</code> creates a <strong>function</strong>: a named recipe we can reuse. <code>X</code>, <code>k</code> and <code>rng</code> must be given each time; <code>iters=100</code> is a default used when we don't say otherwise." },
+          { "code": "dist = ((X[:, None, :] - centres[None, :, :]) ** 2).sum(axis=2)", "text": "The same broadcasting trick for 2-D points. The result has one row per point and one column per centre; <code>.sum(axis=2)</code> adds the squared x and y differences, which is the squared distance (Pythagoras without the square root)." },
+          { "code": "gmm = GaussianMixture(n_components=3, covariance_type=\"full\", random_state=0).fit(stretched)", "text": "Three bell-shaped groups. <code>covariance_type=\"full\"</code> lets each group have its own width, length and tilt, so it can match stretched clusters. <code>.fit</code> runs the EM algorithm." },
+          { "code": "probs = gmm.predict_proba(stretched)", "text": "A table with one row per point and one column per group. Each row holds three probabilities that add up to 1: how sure the model is that the point belongs to each group." }
+        ],
+        "ko": [
+          { "code": "distance = np.abs(points[:, None] - centres[None, :])", "text": "<code>points[:, None]</code>은 점 여섯 개를 세로 열로 세우고, <code>centres[None, :]</code>는 중심 두 개를 가로 행으로 눕힙니다. 둘을 빼면 6 × 2 표가 채워집니다. 모든 점에서 모든 중심을 뺀 값입니다(이렇게 자동으로 늘려 맞추는 것을 <strong>브로드캐스팅</strong>이라고 합니다). <code>np.abs</code>는 마이너스 부호를 없애 거리만 남깁니다." },
+          { "code": "new_group = distance.argmin(axis=1)", "text": "<code>argmin</code>은 가장 작은 값의 <em>위치</em>를 줍니다. <code>axis=1</code>이면 행마다 살펴보므로, 모든 점이 가장 가까운 중심의 번호(0 또는 1)를 받습니다. 이것이 할당 단계입니다." },
+          { "code": "centres = np.array([points[group == j].mean() for j in range(2)])", "text": "<code>group == j</code>는 True/False 목록이고, <code>points[...]</code>는 True로 표시된 점, 즉 그룹 j의 구성원만 남깁니다. <code>.mean()</code>이 그 평균을 냅니다. <code>[... for j in range(2)]</code> 꼴(<strong>리스트 컴프리헨션</strong>)은 이 일을 j = 0과 j = 1에 대해 합니다. 이것이 갱신 단계입니다." },
+          { "code": "inertia = ((points - centres[group]) ** 2).sum()", "text": "<code>centres[group]</code>은 각 점 옆에 그 점의 중심을 나란히 세웁니다. 빼고, 제곱하고(<code>** 2</code>), 모두 더합니다. 1 + 0 + 1 + 1.78 + 0.11 + 2.78 = 6.67." },
+          { "code": "def kmeans(X, k, rng, iters=100):", "text": "<code>def</code>는 <strong>함수</strong>, 즉 이름을 붙여 다시 쓸 수 있는 요리법을 만듭니다. <code>X</code>, <code>k</code>, <code>rng</code>는 부를 때마다 줘야 하고, <code>iters=100</code>은 따로 말하지 않으면 쓰는 기본값입니다." },
+          { "code": "dist = ((X[:, None, :] - centres[None, :, :]) ** 2).sum(axis=2)", "text": "2차원 점에 같은 브로드캐스팅 요령을 씁니다. 결과는 점마다 한 행, 중심마다 한 열입니다. <code>.sum(axis=2)</code>는 x 차이의 제곱과 y 차이의 제곱을 더하는데, 이것이 거리의 제곱입니다(제곱근을 빼먹은 피타고라스 정리)." },
+          { "code": "gmm = GaussianMixture(n_components=3, covariance_type=\"full\", random_state=0).fit(stretched)", "text": "종 모양 그룹 세 개입니다. <code>covariance_type=\"full\"</code>은 그룹마다 폭, 길이, 기울기를 따로 갖게 해서 늘어난 군집에 맞출 수 있게 합니다. <code>.fit</code>이 EM 알고리즘을 실행합니다." },
+          { "code": "probs = gmm.predict_proba(stretched)", "text": "점마다 한 행, 그룹마다 한 열인 표입니다. 각 행에는 합이 1인 확률 세 개가 들어 있습니다. 그 점이 각 그룹에 속한다고 모델이 얼마나 확신하는지입니다." }
+        ]
+      }
+    },
+    {
+      "name": "hierarchy_dbscan",
+      "file": "hierarchy_dbscan.py",
+      "title": { "en": "Clusters of other shapes: hierarchical clustering and DBSCAN", "ko": "다른 모양의 군집: 계층적 군집화와 DBSCAN" },
+      "summary": {
+        "en": "Merge five friends' homes closest-first and draw the tree, then let DBSCAN find two interleaved moons that k-means cannot, and see how its radius changes everything.",
+        "ko": "친구 다섯 명의 집을 가까운 것부터 합쳐 나무로 그리고, k-means가 못 찾는 맞물린 반달 두 개를 DBSCAN으로 찾은 다음, 반지름 하나가 결과를 어떻게 바꾸는지 본다."
+      },
+      "images": ["hierarchy_dbscan.png"],
+      "walk": {
+        "en": [
+          { "code": "groups = [[i] for i in range(len(homes))]", "text": "A list of lists: <code>[[0], [1], [2], [3], [4]]</code>. Each inner list is one group and holds the numbers of the homes in it. At the start every home is alone." },
+          { "code": "return min(np.linalg.norm(homes[i] - homes[j]) for i in a for j in b)", "text": "Try every pair of members, one from group <code>a</code> and one from group <code>b</code>. <code>np.linalg.norm</code> of the difference is the straight-line distance, and <code>min</code> keeps the smallest: the two groups are as close as their closest members." },
+          { "code": "pairs = [(group_distance(groups[a], groups[b]), a, b)", "text": "Make a list of <strong>tuples</strong> (small, fixed bundles of values): (distance, a, b) for every pair of groups, counting each pair once because <code>b</code> starts after <code>a</code>." },
+          { "code": "d, a, b = min(pairs)", "text": "<code>min</code> compares tuples by their first value, the distance, so it finds the closest pair. Writing three names on the left <strong>unpacks</strong> the tuple into <code>d</code>, <code>a</code> and <code>b</code>." },
+          { "code": "groups = [g for n, g in enumerate(groups) if n not in (a, b)] + [merged]", "text": "<code>enumerate</code> hands out (position, group) pairs. We keep every group except the two we merged, then add the merged group at the end. One group fewer each time round the loop." },
+          { "code": "tree = linkage(homes, method=\"single\")", "text": "SciPy's version of the same procedure. Its result is a table with one row per merge; column 2 holds the merge distances, which match ours: 1.0, 1.0, 2.0, 5.66." },
+          { "code": "db = DBSCAN(eps=0.2, min_samples=5).fit_predict(Xm)", "text": "<code>eps</code> is the radius of the circle drawn around each point and <code>min_samples</code> how many points that circle must hold to count as crowded. <code>fit_predict</code> returns a group number for every point; −1 means noise." },
+          { "code": "print(f\"  eps={eps:<4}  clusters {len(set(lab) - {-1})}   noise points {(lab == -1).sum()}\")", "text": "<code>set(lab)</code> keeps each label once; removing <code>{-1}</code> leaves the real groups, and <code>len</code> counts them. <code>(lab == -1).sum()</code> counts the True values, i.e. the noise points." }
+        ],
+        "ko": [
+          { "code": "groups = [[i] for i in range(len(homes))]", "text": "리스트의 리스트입니다. <code>[[0], [1], [2], [3], [4]]</code>. 안쪽 리스트 하나가 그룹 하나이고, 그 그룹에 속한 집 번호를 담습니다. 처음에는 모든 집이 혼자입니다." },
+          { "code": "return min(np.linalg.norm(homes[i] - homes[j]) for i in a for j in b)", "text": "그룹 <code>a</code>에서 한 명, 그룹 <code>b</code>에서 한 명씩 뽑는 모든 짝을 시험합니다. 차이 벡터의 <code>np.linalg.norm</code>은 직선거리이고, <code>min</code>은 가장 작은 값을 남깁니다. 두 그룹 사이의 거리는 가장 가까운 두 구성원 사이의 거리입니다." },
+          { "code": "pairs = [(group_distance(groups[a], groups[b]), a, b)", "text": "모든 그룹 쌍에 대해 (거리, a, b)를 담은 <strong>튜플</strong>(값 몇 개를 고정해 묶은 꾸러미)의 리스트를 만듭니다. <code>b</code>가 <code>a</code> 다음부터 시작하므로 각 쌍은 한 번씩만 셉니다." },
+          { "code": "d, a, b = min(pairs)", "text": "<code>min</code>은 튜플을 첫째 값인 거리부터 비교하므로 가장 가까운 쌍을 찾습니다. 왼쪽에 이름 세 개를 쓰면 튜플이 <code>d</code>, <code>a</code>, <code>b</code>로 <strong>풀려서</strong> 들어갑니다." },
+          { "code": "groups = [g for n, g in enumerate(groups) if n not in (a, b)] + [merged]", "text": "<code>enumerate</code>는 (위치, 그룹) 짝을 하나씩 건네줍니다. 합친 두 그룹을 뺀 나머지를 모두 남기고, 합친 그룹을 끝에 붙입니다. 반복할 때마다 그룹이 하나씩 줄어듭니다." },
+          { "code": "tree = linkage(homes, method=\"single\")", "text": "같은 절차의 SciPy 버전입니다. 결과는 합칠 때마다 한 행씩인 표이고, 2번 열에 합친 거리가 있습니다. 우리 결과와 같습니다. 1.0, 1.0, 2.0, 5.66." },
+          { "code": "db = DBSCAN(eps=0.2, min_samples=5).fit_predict(Xm)", "text": "<code>eps</code>는 각 점 둘레에 그리는 원의 반지름, <code>min_samples</code>는 그 원 안에 점이 몇 개 있어야 붐빈다고 볼지입니다. <code>fit_predict</code>는 점마다 그룹 번호를 돌려주고, −1은 잡음입니다." },
+          { "code": "print(f\"  eps={eps:<4}  clusters {len(set(lab) - {-1})}   noise points {(lab == -1).sum()}\")", "text": "<code>set(lab)</code>는 레이블을 하나씩만 남깁니다. 거기서 <code>{-1}</code>을 빼면 진짜 그룹만 남고, <code>len</code>이 그 개수를 셉니다. <code>(lab == -1).sum()</code>은 True의 개수, 즉 잡음 점의 수를 셉니다." }
+        ]
+      }
     },
     {
       "name": "pca_digits",
       "file": "pca_digits.py",
       "title": { "en": "64 pixels down to 2 numbers", "ko": "픽셀 64개를 숫자 2개로" },
       "summary": {
-        "en": "PCA on handwritten digits by hand and with scikit-learn, compression with 10 components, and DBSCAN vs. k-means on two moons.",
-        "ko": "손글씨 숫자에 손으로, 그리고 scikit-learn으로 PCA를 적용하고, 주성분 10개로 압축하며, 두 반달에서 DBSCAN과 k-means를 비교한다."
+        "en": "PCA on handwritten digits by hand and with scikit-learn, how much a digit survives being stored as 2, 10 or 30 numbers, and a PCA map next to a t-SNE map.",
+        "ko": "손글씨 숫자에 손으로, 그리고 scikit-learn으로 PCA를 적용하고, 숫자를 2개·10개·30개로 저장하면 얼마나 남는지 보고, PCA 지도와 t-SNE 지도를 나란히 놓는다."
       },
-      "images": ["pca_dbscan.png"]
+      "images": ["pca_digits.png"],
+      "walk": {
+        "en": [
+          { "code": "X = digits.data", "text": "A table with 1797 rows and 64 columns. Each row is one 8 × 8 image laid out as a single line of 64 pixel values." },
+          { "code": "print(X[0].reshape(8, 8).astype(int))", "text": "<code>reshape(8, 8)</code> folds the 64 numbers of the first image back into an 8 × 8 grid, so you can see a 0 drawn in numbers. <code>astype(int)</code> drops the \".0\" for easier reading." },
+          { "code": "cumulative = np.cumsum(pca.explained_variance_ratio_)", "text": "<code>explained_variance_ratio_</code> lists the share of all variation that each direction carries, biggest first. <code>np.cumsum</code> makes a running total, so <code>cumulative[n - 1]</code> is the share kept by the first n directions." },
+          { "code": "Xc = X - X.mean(axis=0)", "text": "<strong>Centring</strong>: <code>X.mean(axis=0)</code> is the average of each column (each pixel). Subtracting it moves the middle of the data cloud to zero, which PCA needs." },
+          { "code": "eigvals, eigvecs = np.linalg.eigh(np.cov(Xc, rowvar=False))", "text": "<code>np.cov</code> builds the 64 × 64 covariance matrix: how every pair of pixels varies together. <code>eigh</code> returns its eigenvectors — the directions of the data cloud — and eigenvalues — how spread out the data is along each one." },
+          { "code": "by_hand = Xc @ top2", "text": "Projection: each centred image is dotted with the two most spread-out directions, giving 2 numbers per image. A matrix product is just many dot products at once." },
+          { "code": "rebuilt[n] = pca_n.inverse_transform(pca_n.transform(X[:1]))[0]", "text": "<code>transform</code> squeezes the first image into n numbers; <code>inverse_transform</code> turns those n numbers back into 64 pixels. Comparing with the original shows what was lost. A <strong>dict</strong> <code>rebuilt</code> stores one result per n." },
+          { "code": "xy_tsne = TSNE(n_components=2, init=\"pca\", random_state=0).fit_transform(X)", "text": "t-SNE builds a 2-D map that tries to keep every image next to its nearest neighbours. It is slower (a few seconds) and <code>random_state=0</code> fixes its randomness so the map is the same every run." }
+        ],
+        "ko": [
+          { "code": "X = digits.data", "text": "1797행 64열의 표입니다. 각 행은 8 × 8 이미지 하나를 픽셀 값 64개의 한 줄로 펼친 것입니다." },
+          { "code": "print(X[0].reshape(8, 8).astype(int))", "text": "<code>reshape(8, 8)</code>은 첫 이미지의 숫자 64개를 다시 8 × 8 격자로 접습니다. 그러면 숫자로 그린 0이 보입니다. <code>astype(int)</code>는 읽기 쉽게 \".0\"을 없앱니다." },
+          { "code": "cumulative = np.cumsum(pca.explained_variance_ratio_)", "text": "<code>explained_variance_ratio_</code>는 방향마다 전체 변화 중 몇 %를 담는지를 큰 것부터 나열합니다. <code>np.cumsum</code>은 누적 합계를 만들므로, <code>cumulative[n - 1]</code>은 처음 n개 방향이 담는 비율입니다." },
+          { "code": "Xc = X - X.mean(axis=0)", "text": "<strong>중심화</strong>: <code>X.mean(axis=0)</code>은 열(픽셀)마다의 평균입니다. 그것을 빼면 데이터 구름의 한가운데가 0으로 옮겨지는데, PCA에는 이것이 필요합니다." },
+          { "code": "eigvals, eigvecs = np.linalg.eigh(np.cov(Xc, rowvar=False))", "text": "<code>np.cov</code>는 64 × 64 공분산 행렬, 즉 모든 픽셀 쌍이 함께 어떻게 변하는지를 만듭니다. <code>eigh</code>는 그 고유벡터(데이터 구름의 방향들)와 고윳값(각 방향으로 데이터가 얼마나 퍼져 있는지)을 돌려줍니다." },
+          { "code": "by_hand = Xc @ top2", "text": "투영: 중심화한 이미지마다 가장 넓게 퍼진 두 방향과 내적해서, 이미지 하나당 숫자 2개를 얻습니다. 행렬 곱은 내적 여러 개를 한꺼번에 하는 것일 뿐입니다." },
+          { "code": "rebuilt[n] = pca_n.inverse_transform(pca_n.transform(X[:1]))[0]", "text": "<code>transform</code>은 첫 이미지를 숫자 n개로 줄이고, <code>inverse_transform</code>은 그 n개를 다시 픽셀 64개로 되돌립니다. 원본과 비교하면 무엇을 잃었는지 보입니다. <strong>딕셔너리</strong> <code>rebuilt</code>에 n마다 결과를 하나씩 저장합니다." },
+          { "code": "xy_tsne = TSNE(n_components=2, init=\"pca\", random_state=0).fit_transform(X)", "text": "t-SNE는 모든 이미지를 가장 가까운 이웃 곁에 두려고 애쓰는 2차원 지도를 만듭니다. 더 느리고(몇 초), <code>random_state=0</code>이 무작위성을 고정해서 실행할 때마다 같은 지도가 나옵니다." }
+        ]
+      }
     }
   ]
 }

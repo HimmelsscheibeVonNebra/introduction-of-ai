@@ -1,23 +1,26 @@
 # An agent as an execution system: loop, tools, permissions, audit log
-# An LLM agent repeats: think -> choose a tool call -> the RUNTIME checks and
-# executes it -> the result comes back as an observation. The model only
-# PROPOSES actions; the runtime decides what actually happens. This example
-# builds that runtime: tool schemas, argument validation, a permission policy,
-# a sandbox directory and an audit log. The "model" is a SCRIPTED stand-in
-# (a fixed list of proposals, not a real LLM) so the run is reproducible --
-# including one bad argument and three requests that must be refused.
+# An LLM agent repeats: think -> propose a tool call -> the RUNTIME checks and runs it -> the result
+# comes back as an observation. The model only PROPOSES; the runtime decides what really happens.
+# Here we build that runtime: tool schemas, argument checks, a permission policy, a sandbox folder
+# and an audit log. The "model" is a SCRIPTED stand-in (a fixed list of proposals, not a real LLM),
+# so every run is identical -- including one bad argument and three requests that must be refused.
 
 # %%
+# Python's built-in tools for JSON text, temporary folders and file paths.
 import json
 import tempfile
 from pathlib import Path
 
-SANDBOX = Path(tempfile.mkdtemp(prefix="agent_sandbox_"))
+# The sandbox: a fresh temporary folder that is the only place the agent may touch.
+# We put two small note files in it for the agent to read.
+SANDBOX = Path(tempfile.mkdtemp(prefix="agent_sandbox_")).resolve()
 (SANDBOX / "notes_week1.txt").write_text("Search: BFS finds fewest steps; UCS finds cheapest path.\n")
 (SANDBOX / "notes_week2.txt").write_text("A* uses g + h; admissible h keeps it optimal.\n")
 
-# Tool schemas: what the model is told about each tool (name, purpose,
-# arguments) plus what the RUNTIME needs (effect class).
+# %%
+# Tool schemas: for each tool, its description and its arguments (name -> type).
+# The model is shown the description and arguments. The "effect" is kept for the RUNTIME only:
+# is this tool safe to read with, or does it change something?
 TOOLS = {
     "list_files": {"description": "List files in the workspace.", "args": {}, "effect": "read"},
     "read_file": {"description": "Read a text file.", "args": {"path": str}, "effect": "read"},
@@ -26,24 +29,21 @@ TOOLS = {
     "send_email": {"description": "Send an email.", "args": {"to": str, "body": str}, "effect": "external"},
 }
 
-
-def describe_tools():
-    """The part of the schema a model sees (JSON, as in real tool-calling APIs)."""
-    return [json.dumps({"name": n, "description": t["description"],
-                        "parameters": {a: typ.__name__ for a, typ in t["args"].items()}})
-            for n, t in TOOLS.items()]
-
-
+# Show the model's view of the tools, one line of JSON per tool (the format real tool-calling uses).
 print("tools offered to the model:")
-for line in describe_tools():
-    print("  " + line)
+for name, tool in TOOLS.items():
+    parameters = {arg: typ.__name__ for arg, typ in tool["args"].items()}
+    print("  " + json.dumps({"name": name, "description": tool["description"], "parameters": parameters}))
 
 # %%
+# Check 1: is a path inside the sandbox? resolve() removes ".." parts, so "../../etc/passwd"
+# is turned into its real location, which is outside our folder.
 def inside_sandbox(path):
     target = (SANDBOX / path).resolve()
     return target == SANDBOX or SANDBOX in target.parents
 
 
+# Check 2: are the arguments the ones the schema asks for? Returns an error message, or None if fine.
 def validate(name, args):
     if name not in TOOLS:
         return f"unknown tool {name!r}"
@@ -58,17 +58,25 @@ def validate(name, args):
     return None
 
 
-def human_approves(name, args):
-    """Stand-in for asking the user. Scripted: writes yes, deletions no."""
-    return name == "write_file"
+# Try the checks on their own before the agent uses them.
+print("\nvalidate read_file(path='notes_week1.txt') ->", validate("read_file", {"path": "notes_week1.txt"}))
+print("validate read_file(file='x.txt')           ->", validate("read_file", {"file": "x.txt"}))
+print("validate read_file(path='../../etc/passwd') ->", validate("read_file", {"path": "../../etc/passwd"}))
 
-
+# %%
+# The permission policy: what to do with each effect class.
+# read -> allow by itself; write and destructive -> ask the user; external -> deny in this deployment.
 def policy(name):
-    """read -> allow; write/destructive -> ask; external -> deny in this deployment."""
     effect = TOOLS[name]["effect"]
     return {"read": "allow", "write": "ask", "destructive": "ask", "external": "deny"}[effect]
 
 
+# A stand-in for asking the user. It is scripted: the user says yes to writes and no to everything else.
+def human_approves(name, args):
+    return name == "write_file"
+
+
+# The only place where anything really happens: run the tool inside the sandbox.
 def execute(name, args):
     if name == "list_files":
         return sorted(p.name for p in SANDBOX.iterdir())
@@ -83,8 +91,10 @@ def execute(name, args):
     raise RuntimeError("unreachable")
 
 
+print("\npolicy per tool:", {name: policy(name) for name in TOOLS})
+
 # %%
-# The scripted stand-in for the model: each step is (thought, tool, args).
+# The scripted stand-in for the model: each step is (thought, tool, arguments).
 # A real agent would generate these one at a time from the conversation so far.
 SCRIPT = [
     ("I should see what notes exist.", "list_files", {}),
@@ -98,6 +108,10 @@ SCRIPT = [
     ("Tell the instructor.", "send_email", {"to": "instructor@example.com", "body": "Summary done."}),
 ]
 
+# %%
+# The agent loop. For every proposal the runtime first validates it, then applies the policy,
+# and only then executes. Whatever happens becomes the "observation" the model would see next.
+# Every proposal and decision is also appended to the audit log.
 audit = []
 for step, (thought, name, args) in enumerate(SCRIPT, 1):
     error = validate(name, args)
@@ -114,11 +128,11 @@ for step, (thought, name, args) in enumerate(SCRIPT, 1):
             observation = execute(name, args)
     audit.append({"step": step, "tool": name, "args": args, "decision": decision})
     print(f"{step}. think: {thought}")
-    shown = ", ".join(f"{k}={(v[:25] + '...') if isinstance(v, str) and len(v) > 28 else v!r}" for k, v in args.items())
-    print(f"   act:   {name}({shown})")
+    print(f"   act:   {name}({args})")
     print(f"   [{decision}] observe: {str(observation).strip()[:80]}")
 
 # %%
+# Read the audit log back, and count how often each decision was made.
 print("\naudit log:")
 for row in audit:
     print(f"  step {row['step']}: {row['tool']:11} {row['decision']}")
@@ -126,16 +140,15 @@ counts = {d: sum(r["decision"] == d for r in audit) for d in ["auto", "approved"
 print("summary:", counts)
 
 # %%
-# The run is over, but its effect is not: summary.txt now exists, and would
-# still exist if the program crashed right now. Nothing "undoes" a tool call.
+# The run is over, but its effect is not: summary.txt now exists, and would still exist if the
+# program crashed right now. Nothing "undoes" a tool call by itself.
 print("\nworkspace after the agent finished:", sorted(p.name for p in SANDBOX.iterdir()))
 print("summary.txt contains:", (SANDBOX / "summary.txt").read_text().strip())
 
 # %%
-# Every refusal happened in the RUNTIME, not in the model: validation caught
-# the wrong argument name, the sandbox check caught the path escape, the
-# policy denied email outright and the user declined the deletion. The model
-# never needs to be trusted to obey; it only needs to be unable to bypass
-# the checks. Try: change policy() so that "write" is "allow", rerun, and
-# decide whether that is acceptable for (a) a homework helper and (b) an
-# agent with access to your real documents.
+# Every refusal happened in the RUNTIME, not in the model: validation caught the wrong argument
+# name, the sandbox check caught the path escape, the policy denied email outright and the user
+# declined the deletion. The model never has to be trusted to obey; it only has to be unable to
+# bypass the checks.
+# Try: change policy() so that "write" is "allow", rerun, and decide whether that is acceptable
+# for (a) a homework helper and (b) an agent with access to your real documents.

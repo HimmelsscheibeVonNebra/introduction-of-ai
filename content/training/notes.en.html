@@ -1,65 +1,191 @@
-<h2 class="notes-title">Training Deep Networks</h2>
-<p>Chapter 19 trained a small network with plain gradient descent. Deeper networks are harder to train: the loss surface has long narrow valleys, signals fade or explode as they pass through many layers, and models overfit. This chapter collects the techniques that make deep learning work in practice — better optimisers, learning-rate schedules, careful initialisation, normalisation and regularisation — and then opens up the machinery every framework is built on: <strong>automatic differentiation</strong>, which you will build yourself in about a hundred lines, following <em>Deep Learning from Scratch 3</em>.</p>
+<h2 class="notes-title">Optimizers and Initialization</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, squares, square roots and "ratios" (for example, 0.9 times, or shrinking by 5%) — that is enough maths. It helps to know gradients and gradient descent (going downhill in small steps against the gradient) from <a data-ch="calculus"></a>, layers and activation functions from <a data-ch="neural-nets"></a>, and backpropagation (how gradients are computed) from <a data-ch="backprop"></a>. You do not need to know Python classes: the example explanations unpack them one by one.</p>
+<p><strong>What this chapter does:</strong> Once you have the gradient, the next question is "so how far, and how, do I move?" This chapter teaches five rules for moving (<em>optimizers</em>). It shows how to change the step size over time (learning-rate schedules), and uses numbers to show why the place where you start walking (<em>initialization</em>) matters, and why signals and gradients vanish or explode in deep networks. Finally it gives a taste of how GPUs and mixed precision change training.</p>
+</div>
 
-<h2>1. Optimisers</h2>
-<p>All optimisers use the gradient g of the loss with respect to the parameters w; they differ in how they turn g into a step.</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Imagine walking down a foggy mountain to the bottom of a valley. You can feel the slope under your feet, but you have no map. You know which way to go (the gradient), yet you must still decide the length of your steps, where to start, and how to walk differently on steep and gentle ground. If these choices are bad, you tumble off a cliff, or spend ages on a flat stretch.</p>
+</div>
+<p>Training a neural network is exactly the same. With the same data and the same network, a bad choice of optimizer and starting weights means training does not work at all, or takes days. A good choice finishes in minutes. Even the training of today's large language models uses tools from this chapter, such as AdamW and the cosine schedule, almost unchanged.</p>
+
+<h2>1. SGD: one step against the gradient</h2>
+<div class="intuition">
+<p>This is the simplest walking rule. Take one step, as long as your stride, in the direction where the ground falls away most steeply. If the stride is too short, it takes all day; if it is too long, you jump over the valley floor and hit the opposite wall.</p>
+</div>
+<div class="terms"><dl>
+<dt>optimizer</dt><dd>a rule that takes the gradient and decides how to change the weights</dd>
+<dt>gradient</dt><dd>for every weight, a number saying how much the loss changes if that weight is increased a tiny bit. It points in the direction in which the loss <em>grows</em> fastest</dd>
+<dt>learning rate</dt><dd>the number that sets the size of a step. It is multiplied by the gradient</dd>
+<dt>SGD (stochastic gradient descent)</dt><dd>gradient descent that uses a gradient computed from a mini-batch (a few dozen randomly chosen examples)</dd>
+</dl></div>
+<p>The formula is one line.</p>
+<p class="formula">w ← w − η · g</p>
+<p class="read">How to read it: "The new w is the old w minus the product of the learning rate η (eta) and the gradient g." The arrow ← means "replace with this value". The gradient points uphill, so we subtract to go down.</p>
+<p>The landscape in <a href="#ex-optimizers">optimizers.py</a> is a long, narrow valley, f(x, y) = x²/20 + y². It is very gentle along x and steep along y. Let us do three SGD steps by hand from the start point (−7, 2) with learning rate 0.95. The gradient is (x/10, 2y).</p>
 <table>
-<tr><th>Optimiser</th><th>Update</th><th>Idea</th></tr>
-<tr><td>SGD</td><td>w ← w − η g</td><td>step straight downhill</td></tr>
-<tr><td>Momentum</td><td>v ← βv − η g; w ← w + v</td><td>a ball rolling downhill builds speed along consistent directions and damps zig-zags</td></tr>
-<tr><td>AdaGrad</td><td>h ← h + g²; w ← w − η g / √h</td><td>each parameter gets its own step size; parameters with large past gradients take smaller steps</td></tr>
-<tr><td>Adam</td><td>momentum (m) + per-parameter scale (v), both bias-corrected</td><td>combines the two ideas; the most common default</td></tr>
-<tr><td>AdamW</td><td>Adam + weight decay applied directly to w</td><td>the standard for transformers and LLMs</td></tr>
+<tr><th>Step</th><th>Gradient (x, y)</th><th>Calculation</th><th>New point</th><th>Height f</th></tr>
+<tr><td>1</td><td>(−0.700, 4.000)</td><td>(−7 − 0.95×(−0.7), 2 − 0.95×4)</td><td>(−6.335, −1.800)</td><td>5.247</td></tr>
+<tr><td>2</td><td>(−0.633, −3.600)</td><td>(−6.335 + 0.601, −1.8 + 3.42)</td><td>(−5.733, 1.620)</td><td>4.268</td></tr>
+<tr><td>3</td><td>(−0.573, 3.240)</td><td>(−5.733 + 0.544, 1.62 − 3.078)</td><td>(−5.189, −1.458)</td><td>3.472</td></tr>
 </table>
-<p><a href="#ex-optimizers">optimizers.py</a> runs each for 30 steps from the same start on f(x, y) = x²/20 + y², a valley 20 times steeper across than along. SGD zig-zags across it and ends at f = 0.0133; Momentum overshoots along the valley floor (f = 0.0479); AdaGrad gives the steep and the flat direction different step sizes and gets closest (f = 0.0007); Adam (f = 0.1022) is still settling at step 30. No optimiser wins everywhere — on real networks Adam and AdamW are the usual starting point, and well-tuned SGD with momentum is still used for many vision models.</p>
-<h3>Learning-rate schedules</h3>
-<p>The learning rate is the single most important hyperparameter. A common recipe: a short <strong>warm-up</strong> (increase from almost zero over the first few hundred steps, so early, noisy gradients do no damage), then <strong>decay</strong> — step-wise, or along a cosine curve to near zero by the end of training. Large steps explore early; small steps settle into a good minimum late.</p>
+<p>The y value swings back and forth: 2 → −1.8 → 1.62 → −1.458. The y direction is steep, so a stride of 0.95 jumps over the valley floor. In the x direction the gradient is small, so x creeps along very slowly: −7 → −6.3 → −5.7. This is the <strong>zig-zag</strong>. A smaller learning rate would remove the zig-zag but make the x direction even slower. The next optimizers were invented to get out of this dilemma.</p>
 
-<h2>2. Initialisation</h2>
-<p>A signal passing through many layers is multiplied by many weight matrices. If the weights are a little too small, it shrinks to nothing; a little too large, it explodes or pushes tanh and sigmoid units into saturation, where their gradient is almost zero. <a href="#ex-init_and_batchnorm">init_and_batchnorm.py</a> pushes random inputs through 10 layers of 100 units:</p>
+<h2>2. Momentum: a rolling ball</h2>
+<div class="intuition">
+<p>A ball on a slope builds up speed as it rolls. If it keeps being pushed the same way it goes faster and faster; if it is pushed left and right in turn, the pushes cancel and it stays about where it is. Momentum puts this "inertia" into the optimizer.</p>
+</div>
+<div class="terms"><dl>
+<dt>momentum</dt><dd>remembering the directions of past steps and mixing them into the current step</dd>
+<dt>velocity v</dt><dd>the number the optimizer remembers: a fraction of the old velocity plus the push from the new gradient</dd>
+</dl></div>
+<p>Let us check with numbers. Take β = 0.9 and learning rate 0.1, and update the velocity as v ← 0.9v − 0.1g. If the gradient stays g = 1, the velocity grows: −0.1, −0.19, −0.271. If the gradient alternates +1, −1, +1, the velocity is −0.1, +0.01, −0.091, hardly moving at all. Momentum speeds up in a steady direction and damps a zig-zag.</p>
+<p class="formula">v ← β·v − η·g ,  w ← w + v</p>
+<p class="read">How to read it: "The new velocity is β times the old velocity (usually 0.9), minus learning rate times gradient. Then add the velocity to w." The larger β is, the longer the past is remembered.</p>
+<p>In <code>optimizers.png</code> momentum comes down towards the valley without the zig-zag, but it carries its speed past the bottom, climbs the other side and comes back. After 30 steps it is at (0.896, 0.088) with height f = 0.0479. Because it overshot the floor with speed, its height at this moment is higher than SGD's 0.0133. Still, the benefit of momentum is clear: it advances quickly along x with no zig-zag.</p>
+
+<h2>3. AdaGrad and Adam: a different stride for each coordinate</h2>
+<div class="intuition">
+<p>Picture a hiker who walks carefully on steep slopes and takes long strides on flat ground. For every weight, remember how large its gradients have been so far. A weight that has seen big gradients takes shorter steps; a weight that has only seen small gradients takes longer steps.</p>
+</div>
+<div class="terms"><dl>
+<dt>AdaGrad</dt><dd>an optimizer that divides the step by the running sum h of squared gradients. The name means "adaptive gradient"</dd>
+<dt>Adam</dt><dd>an optimizer that uses both momentum (m) and "the size of recent gradients" (v). The most common default</dd>
+<dt>bias correction</dt><dd>a division that repairs the small values of the first few steps, which appear because the averages start at 0</dd>
+</dl></div>
+<p>Let us do AdaGrad by hand. If the gradient on the first step is (0.7, 4), then h = (0.49, 16) and the step is learning rate × g/√h. Since 0.7/√0.49 = 1 and 4/√16 = 1, both coordinates move by exactly "learning rate × 1". The gradients differed by more than five times, yet the strides are equal. The steep and the gentle direction now move equally, so it heads straight for the floor of the valley. In the picture AdaGrad takes the straightest road, and after 30 steps it is closest, at f = 0.0007.</p>
+<p class="formula">h ← h + g² ,  w ← w − η · g / √h</p>
+<p class="read">How to read it: "Add this gradient squared to h; subtract from w the learning rate times gradient divided by the square root of h." Everything is computed separately for each weight (coordinate). Since h only ever grows, the steps get shorter and shorter.</p>
+<p>Adam combines two ideas. It remembers both an average of the gradients (momentum) m and an average of the squared gradients v, and its stride is learning rate × m/√v. But m and v start at 0, so on the first step they are too small. If the gradient is always 2, then m<sub>1</sub> = 0.1×2 = 0.2, though the true average is 2. <strong>Bias correction</strong> divides 0.2 by (1 − 0.9) and restores 2. In the same way v<sub>1</sub> = 0.001×4 = 0.004 divided by (1 − 0.999) becomes 4. The first step is then learning rate × 2/√4 = learning rate × 1: "one learning rate", whatever the size of the gradient.</p>
+<p>Now compare the results after 30 steps. They share the same start point, but each optimizer uses its own hand-picked learning rate.</p>
 <table>
-<tr><th>Weights</th><th>tanh, std of last layer</th><th>ReLU, std of last layer</th></tr>
-<tr><td>std 0.01</td><td>1.05 × 10<sup>−10</sup> (vanished)</td><td>4.11 × 10<sup>−12</sup> (vanished)</td></tr>
-<tr><td>std 1.0</td><td>0.958 — but 78% of units saturated</td><td>2.42 × 10<sup>8</sup> (exploded)</td></tr>
-<tr><td>Xavier, 1/√n</td><td>0.227</td><td>0.0172 (slowly fading)</td></tr>
-<tr><td>He, √(2/n)</td><td>0.553</td><td>1.41 (stable)</td></tr>
+<tr><th>Optimizer</th><th>Learning rate</th><th>Position after 30 steps</th><th>Height f</th></tr>
+<tr><td>SGD</td><td>0.95</td><td>(−0.350, 0.085)</td><td>0.0133</td></tr>
+<tr><td>Momentum</td><td>0.1</td><td>(0.896, 0.088)</td><td>0.0479</td></tr>
+<tr><td>AdaGrad</td><td>1.5</td><td>(−0.120, 0.000)</td><td>0.0007</td></tr>
+<tr><td>Adam</td><td>0.3</td><td>(0.136, 0.318)</td><td>0.1022</td></tr>
 </table>
-<p>The rule: <strong>Xavier (Glorot)</strong> initialisation, standard deviation 1/√n, keeps the variance constant for tanh and sigmoid; <strong>He</strong> initialisation, √(2/n), compensates for ReLU zeroing half of its inputs. Here n is the number of inputs to the layer.</p>
+<p>AdaGrad did best on this toy problem, but do not take that as a general law. Adam is still settling in at step 30, and it looks different with 100 steps (the "Try" at the end of the example). No optimizer wins everywhere. For real networks Adam is the most common first choice, and well-tuned SGD with momentum is still used for many image models.</p>
 
-<h2>3. Normalisation and regularisation</h2>
-<h3>Batch normalisation</h3>
-<p><strong>Batch normalisation</strong> standardises each unit's output over the mini-batch to mean 0 and variance 1, then applies a learned scale and shift. In the example every initialisation — even std 0.01 and std 1.0 — ends with a last-layer standard deviation of about 0.59 once batch norm is added. Training becomes far less sensitive to the initial weights and tolerates larger learning rates. At test time the running averages from training are used instead of batch statistics. <strong>Layer normalisation</strong>, which normalises over the features of one example instead of the batch, is the version used in transformers (Chapter 24).</p>
-<h3>Regularisation</h3>
+<h2>4. AdamW and weight decay</h2>
+<div class="intuition">
+<p>If a gardener trims every branch a little each time, no branch grows too big. Weights are the same. If every training step shrinks each weight a tiny bit, only the weights that are really needed stay large and the others hover near 0. This is <strong>weight decay</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>weight decay</dt><dd>shrinking every weight by a fixed fraction at every step. It acts like a penalty on large weights</dd>
+<dt>AdamW</dt><dd>Adam with weight decay applied directly to the weights. The standard for Transformers and large language models</dd>
+</dl></div>
+<p>The example tests it with a gradient of 0. Start from weight 1.0, with learning rate 0.1 and decay 0.5, so each step multiplies the weight by (1 − 0.1×0.5) = 0.95. The output is:</p>
+<table>
+<tr><th>Step</th><th>Adam's weight</th><th>AdamW's weight</th></tr>
+<tr><td>1</td><td>1.0000</td><td>0.9500</td></tr>
+<tr><td>2</td><td>1.0000</td><td>0.9025</td></tr>
+<tr><td>3</td><td>1.0000</td><td>0.8574</td></tr>
+<tr><td>5</td><td>1.0000</td><td>0.7738</td></tr>
+</table>
+<p>Adam does not move when the gradient is 0, but AdamW keeps pulling the weight towards 0. Why weight decay helps neural networks is explained properly in <a data-ch="regularization"></a>. For now remember only "AdamW = Adam + shrinking the weights at every step".</p>
+<p><strong>Going further (optional):</strong> Newton's method uses not only the gradient but also "how fast the gradient is changing" (the second derivative) to jump straight to the bottom of a valley. For one variable it is x ← x − f′(x)/f″(x). The example mini_autograd.py in <a data-ch="backprop"></a> tries Newton's method on f(x) = x⁴ − 2x². For a network with millions of parameters, second derivatives are far too expensive, so first-order methods like Adam are mostly used.</p>
+
+<h2>5. Learning-rate schedules: changing the stride over time</h2>
+<div class="intuition">
+<p>A marathon runner warms up first, runs strongly in the middle, and eases the pace near the finish. It is good to change the learning rate the same way: raise it slowly at first (warm-up), explore with big steps, then make it very small at the end so we settle into a good valley floor.</p>
+</div>
+<div class="terms"><dl>
+<dt>learning-rate schedule</dt><dd>a rule that changes the learning rate with the number of steps</dd>
+<dt>warm-up</dt><dd>raising the learning rate from 0 to its maximum over the first few hundred steps, so that the shaky gradients at the start do no harm</dd>
+<dt>cosine decay</dt><dd>lowering the learning rate smoothly to 0 along a cosine curve</dd>
+</dl></div>
+<p class="formula">warm-up: η = peak × step / warm-up steps ,  afterwards: η = peak × 0.5 × (1 + cos(π × progress))</p>
+<p class="read">How to read it: "During warm-up the learning rate is the peak times the fraction step / warm-up steps. Afterwards, multiply the progress (from 0 to 1) by π, take the cosine, add 1, halve it and multiply by the peak." At progress 0, cos 0 = 1 gives the peak; at progress 0.5, cos(π/2) = 0 gives half the peak; at progress 1, cos π = −1 gives 0.</p>
+<p>The example computes this schedule for 1000 steps in total, 100 warm-up steps and a peak learning rate of 0.001.</p>
+<table>
+<tr><th>Step</th><th>Learning rate</th><th>Where we are</th></tr>
+<tr><td>0</td><td>0.000000</td><td>start</td></tr>
+<tr><td>50</td><td>0.000500</td><td>half of the warm-up</td></tr>
+<tr><td>100</td><td>0.001000</td><td>the peak</td></tr>
+<tr><td>325</td><td>0.000854</td><td>coming down</td></tr>
+<tr><td>550</td><td>0.000500</td><td>progress 0.5, half the peak</td></tr>
+<tr><td>775</td><td>0.000146</td><td>nearly finished</td></tr>
+<tr><td>1000</td><td>0.000000</td><td>end</td></tr>
+</table>
+<p>Let us check step 550 by hand. The progress is (550 − 100)/(1000 − 100) = 0.5 and cos(π × 0.5) = 0, so the learning rate is 0.001 × 0.5 × (1 + 0) = 0.0005, as in the table.</p>
+
+<h2>6. Initialization: a starting point that keeps the signal alive</h2>
+<div class="intuition">
+<p>Play a game of telephone. Ten people stand in a row and pass on a message. If each person halves the volume, nothing can be heard at the end. If each person doubles it, the last person is nearly deafened. A neural network multiplies by weights layer after layer, so if the size of the weights is slightly off, after ten layers the signal vanishes or explodes.</p>
+</div>
+<div class="terms"><dl>
+<dt>initialization</dt><dd>the first numbers put into the weights before training starts. Usually small random numbers</dd>
+<dt>standard deviation</dt><dd>a number saying how widely numbers are spread around their average. The bigger it is, the wider the spread</dd>
+<dt>Xavier initialization</dt><dd>choosing the standard deviation of the weights as 1/√n. It suits tanh and sigmoid. Here n is the number of inputs of the layer</dd>
+<dt>He initialization</dt><dd>choosing the standard deviation as √(2/n). It suits ReLU, which turns half of its inputs into 0</dd>
+</dl></div>
+<p>Start with the simplest picture. The first lines of <a href="#ex-init">init.py</a> multiply by the same number ten times. 0.5 ten times gives 0.000977, 1.0 gives 1 and 2.0 gives 1024. If the factor per layer is only slightly different, after ten layers the results differ a thousand times.</p>
+<p>Now the real experiment. Push 1,000 random inputs through 10 layers of 100 units, and look at the standard deviation of the output after each layer. Ideally it stays near 1. An output of a layer is 100 inputs times weights, added up, so if the weights have standard deviation σ, the spread of the signal is multiplied by about √100 × σ = 10σ in every layer. With σ = 0.01 it shrinks by a factor of 0.1 per layer; with σ = 1.0 it grows by a factor of 10. The table shows the standard deviation after layers 1, 4, 7 and 10.</p>
+<table>
+<tr><th>Weight size</th><th>tanh: layer 1 → 4 → 7 → 10</th><th>ReLU: layer 1 → 4 → 7 → 10</th></tr>
+<tr><td>std 0.01</td><td>0.0987 → 9.76e−05 → 1.04e−07 → 1.05e−10 (vanishes)</td><td>0.058 → 2.26e−05 → 7.49e−09 → 4.11e−12 (vanishes)</td></tr>
+<tr><td>std 1.0</td><td>0.959 → 0.957 → 0.958 → 0.958 (looks healthy, but?)</td><td>5.80 → 2.11e+03 → 7.07e+05 → 2.42e+08 (explodes)</td></tr>
+<tr><td>Xavier, 1/√n</td><td>0.630 → 0.353 → 0.269 → 0.227</td><td>0.585 → 0.180 → 0.0478 → 0.0172 (slowly vanishes)</td></tr>
+<tr><td>He, √(2/n)</td><td>0.719 → 0.577 → 0.552 → 0.553</td><td>0.825 → 0.958 → 1.40 → 1.41 (stable)</td></tr>
+</table>
+<p>With std 0.01 the signal shrinks to about a tenth per layer in both activation functions, and after ten layers it is nothing. With std 1.0 it explodes in ReLU. But in tanh the output stays calmly near 0.958 and looks healthy. Looking inside shows that this is not true. Tanh squashes its output into −1 to 1, so instead of exploding it <strong>saturates</strong>. After ten layers the example counts the units whose output is beyond ±0.99: a full 78%. The slope of a saturated tanh is nearly 0, so no learning signal can get through.</p>
+<p>The remedy is to choose the weights to match the size of the layer. With n inputs use σ = 1/√n (Xavier) or σ = √(2/n) (He). For n = 100, Xavier gives σ = 0.1, so the signal is multiplied by 10σ = 1 per layer and stays level; He is √2 times larger. ReLU turns half of its inputs (the negative ones) into 0 and loses signal, so He makes up for it. In the table He with ReLU stays steady near 1.40, and Xavier with tanh only shrinks gently instead of vanishing.</p>
+<p class="formula">Xavier: σ = 1/√n ,  He: σ = √(2/n)</p>
+<p class="read">How to read it: "The standard deviation sigma of the weights is, for Xavier, 1 divided by the square root of n; for He, the square root of 2 divided by n." Here n is the number of inputs coming into the layer.</p>
+<p>In short: Xavier for tanh and sigmoid, He for ReLU. Libraries such as PyTorch apply a suitable initialization by default, so you will rarely write it yourself, but remember that you must never start all weights at 0 or at one shared value. In the last experiment of the example, when every weight starts at 0.5, the three hidden units compute the same thing and receive the same gradient. After 500 steps the three columns of <code>W1</code> are all 2.033, and the XOR answers [0.5 0.66 0.66 0.66] are not solved. Making the units differ from each other is another reason to start with random numbers.</p>
+
+<h2>7. Vanishing and exploding gradients</h2>
+<div class="intuition">
+<p>In the last section the signal vanished or exploded as it went forward. The gradient travels the same road <strong>backwards</strong>. Backpropagation multiplies layer by layer, so the same problem appears in reverse. If the gradient that reaches the first layer is far too small, that layer learns practically nothing.</p>
+</div>
+<div class="terms"><dl>
+<dt>vanishing gradient</dt><dd>the gradient shrinks towards 0 as it travels to the earlier layers</dd>
+<dt>exploding gradient</dt><dd>the gradient grows enormously as it travels to the earlier layers</dd>
+<dt>gradient clipping</dt><dd>a safety measure: if the size of the gradient exceeds a limit, scale it down to the limit</dd>
+<dt>residual connection</dt><dd>a bypass that adds a layer's input to its output, x + f(x). It gives the gradient a direct path</dd>
+</dl></div>
+<p>In the example's tanh network, a gradient of 1 is given at the last layer and sent back; the table shows the standard deviation of the gradient arriving at layers 1, 4, 7 and 10.</p>
+<table>
+<tr><th>Weight size</th><th>Layer 1 (the first)</th><th>Layer 4</th><th>Layer 7</th><th>Layer 10 (the last)</th></tr>
+<tr><td>std 0.01</td><td>8.26e−11</td><td>7.19e−08</td><td>7.37e−05</td><td>9.05e−02</td></tr>
+<tr><td>std 1.0</td><td>4.65e+03</td><td>3.85e+02</td><td>2.99e+01</td><td>2.31</td></tr>
+<tr><td>Xavier</td><td>0.212</td><td>0.412</td><td>0.581</td><td>0.861</td></tr>
+</table>
+<p>With std 0.01 the gradient at the first layer is 10<sup>−11</sup>: that layer's weights are practically never trained (vanishing). With std 1.0 it is the other way round: the first layer's gradient is 4,650, which flings the weights away in a single step (exploding). Only Xavier keeps the same range of size at every layer.</p>
+<p>The remedies are things you will meet in turn in this course: good initialization (this chapter), ReLU-type activations (<a data-ch="neural-nets"></a>), normalization that tidies the numbers at every layer (<a data-ch="regularization"></a>), residual connections (<a data-ch="transformers"></a>), LSTMs that control memory with gates (<a data-ch="sequences"></a>), and gradient clipping.</p>
+
+<h2>8. GPUs and mixed precision</h2>
+<div class="intuition">
+<p>If a bank has one counter, a thousand transactions take a long time. If it has thousands of counters and each takes one, it is over in an instant. A GPU is a chip that does thousands of simple calculations at once, and most of neural-network training is exactly this kind of big matrix multiplication.</p>
+</div>
+<div class="terms"><dl>
+<dt>GPU</dt><dd>graphics processing unit. It runs a huge number of simple calculations at the same time, which is why it is used for training neural networks</dd>
+<dt>precision</dt><dd>the number of bits used to store a number. 32 bits (float32) is precise; 16 bits (float16, bfloat16) uses half the memory but is coarse</dd>
+<dt>mixed precision</dt><dd>doing most calculations in 16 bits while keeping the important weights as 32-bit originals</dd>
+</dl></div>
+<p>Mixed precision stores and multiplies most numbers in 16 bits instead of 32, which roughly halves the memory and speeds up the calculation. But 16 bits is coarse. In the example, adding 0.0001 to 1.0 gives 1.0001 in float32 but stays 1.0 in float16. In float16 the number right after 1.0 is 1.001, so an update of 0.0001 is rounded away. Training is made of countless additions of tiny updates, and if they vanish like this, learning stops. So a 32-bit original copy of the weights is kept separately and only the calculations run in 16 bits. GPU hardware is covered in more detail in <a data-ch="ai-systems"></a>.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
 <ul>
-<li><strong>Weight decay</strong>: penalise large weights (the L2 penalty of Chapter 13); AdamW applies it directly to the weights.</li>
-<li><strong>Dropout</strong>: during training, set a random fraction of units (e.g. 50%) to zero at every step, so the network cannot rely on any one unit — like training a large ensemble of thinned networks. At test time all units are used.</li>
-<li><strong>Early stopping</strong> and <strong>data augmentation</strong> (shifted, flipped or cropped copies of images, Chapter 21) work for any model.</li>
+<li><strong>SGD</strong> is the simplest rule: step against the gradient by the learning rate, but it zig-zags in a narrow valley.</li>
+<li><strong>Momentum</strong> uses inertia to lengthen steps in a steady direction, while <strong>AdaGrad</strong> and <strong>Adam</strong> adjust the stride of every weight. <strong>AdamW</strong> is Adam plus shrinking the weights at every step, and is the standard for large models. No optimizer wins everywhere.</li>
+<li>A <strong>learning-rate schedule</strong> rises during warm-up and then falls to 0 along a cosine curve: explore early, settle late.</li>
+<li>The size of the starting weights keeps the signal alive or kills it. Use <strong>Xavier</strong> (1/√n) for tanh and <strong>He</strong> (√(2/n)) for ReLU. If every weight starts equal, the units can never become different.</li>
+<li>Gradients also <strong>vanish or explode</strong> on the way back. Remedies: good initialization, ReLU, normalization, residual connections and gradient clipping.</li>
+<li><strong>Mixed precision</strong> computes in 16 bits to save memory and time, but keeps 32-bit original weights so that small updates are not rounded away.</li>
 </ul>
-<h3>Hyperparameter search</h3>
-<p>Learning rate, batch size, weight decay, dropout rate, width and depth must be chosen on <em>validation</em> data (Chapter 12). Search the learning rate and weight decay on a log scale (10<sup>−5</sup> … 10<sup>−1</sup>); <strong>random search</strong> usually beats a grid, because it tries more distinct values of the parameters that matter. Start with short runs and narrow the range.</p>
-
-<h2>4. Automatic differentiation</h2>
-<p>Writing a <code>backward()</code> for every layer (Chapter 19) does not scale. Frameworks such as PyTorch record every operation as your code runs — a <strong>define-by-run</strong> computational graph — and differentiate it automatically. <a href="#ex-mini_autograd">mini_autograd.py</a> builds such a framework:</p>
-<ul>
-<li>A <code>Variable</code> holds data, a gradient and a pointer to the <code>Function</code> that created it.</li>
-<li>Each <code>Function</code> (add, multiply, power, matmul, sum) has a <code>forward</code> on numbers and a <code>backward</code> that applies its local derivative.</li>
-<li><code>backward()</code> walks the graph from the output in reverse order of creation (by <em>generation</em>), accumulating gradients — so a variable used twice gets the sum of both contributions.</li>
-</ul>
-<p>Because the graph is built by running ordinary Python, loops and if-statements just work: a loop that multiplies by x three times correctly gives d(x⁴)/dx = 108 at x = 3. The same 100 lines then fit y = 5 + 2x by gradient descent (result: 4.999 + 1.988x).</p>
-<h3>Higher-order derivatives and Newton's method</h3>
-<p>If the backward pass itself is recorded as a graph (<code>create_graph=True</code>), it can be differentiated again, giving second derivatives. <strong>Newton's method</strong> uses them: x ← x − f′(x)/f″(x). On f(x) = x⁴ − 2x², starting from x = 2, it reaches the minimum at x = 1 to six decimal places in five steps, where gradient descent would need many more. Second derivatives are too expensive for networks with millions of parameters, which is why first-order methods like Adam dominate.</p>
-<div class="key"><p><strong>A framework is an autograd engine plus fast tensor operations.</strong> Everything you write in PyTorch from Chapter 21 on is building a graph that a backward pass like this one differentiates.</p></div>
-
-<h2>5. Vanishing and exploding gradients, GPUs and precision</h2>
-<p>The same products that make activations vanish or explode act on gradients flowing backwards. Remedies seen in this course: ReLU-family activations, He initialisation, normalisation, <strong>residual connections</strong> (x + f(x), which give gradients a direct path, Chapter 24), gated units such as LSTMs (Chapter 22), and <strong>gradient clipping</strong> (rescale the gradient when its norm is too large).</p>
-<p>Training is dominated by large matrix multiplications, which GPUs execute thousands at a time (Chapter 37). <strong>Mixed precision</strong> stores and multiplies most numbers in 16-bit formats (float16 or bfloat16) instead of 32-bit, roughly halving memory and speeding up computation, while keeping a 32-bit master copy of the weights so tiny updates are not rounded away.</p>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>optimizers.py</code>, raise SGD's learning rate from 0.95 to 1.05. What happens, and why? (Hint: look at the y direction, where the gradient is 2y.)</li>
-<li>Add a 10-layer sigmoid network to <code>init_and_batchnorm.py</code>. Which initialisation keeps its activations healthy?</li>
-<li>Add <code>exp</code> and <code>sin</code> functions to <code>mini_autograd.py</code> and check d/dx[sin(x)·eˣ] at x = 1 against the derivative worked out by hand.</li>
-<li>In <code>two_layer_net.py</code> (Chapter 19), replace the SGD update with Adam. Does it reach 96% test accuracy in fewer epochs?</li>
+<li><strong>(By hand)</strong> In momentum (β = 0.9, learning rate 0.1) the velocity is v ← 0.9v − 0.1g and starts at 0. If the gradient is g = 2 three times in a row, what is the velocity after three steps? <em>Hint: start from v₁ = −0.2 and go one step at a time.</em></li>
+<li><strong>(By hand)</strong> Compute step 325 with the learning-rate schedule formula (1000 steps in total, warm-up 100, peak 0.001). <em>Hint: progress = (325 − 100)/900 = 0.25 and cos(π/4) ≈ 0.7071. Compare with 0.000854 in the table.</em></li>
+<li><strong>(By hand)</strong> If a layer has n = 400 inputs, what are the standard deviations for Xavier and He initialization? <em>Hint: compute 1/√400 and √(2/400). √400 = 20.</em></li>
+<li>In <code>optimizers.py</code>, raise SGD's learning rate from 0.95 to 1.05. What happens, and why? <em>Hint: the gradient in the y direction is 2y, so one step multiplies y by (1 − learning rate × 2). What happens when the absolute value of this number is above 1?</em></li>
+<li>Add a sigmoid network to the first table of <code>init.py</code> (sigmoid is <code>1 / (1 + np.exp(-z))</code>). Which initialization keeps the outputs healthy? Also predict how the fact that sigmoid outputs are never below 0 will affect the result. <em>Hint: just change the activation function you pass to <code>run(...)</code>.</em></li>
 </ol>
 </div>

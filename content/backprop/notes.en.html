@@ -1,0 +1,196 @@
+<h2 class="notes-title">Loss and Backpropagation</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> middle-school maths: adding, multiplying, squaring, and knowing that a slope tells "how steep". It helps to know derivatives and gradient descent from <a data-ch="calculus"></a>, layers, activation functions and the forward pass from <a data-ch="neural-nets"></a>, and matrix multiplication from <a data-ch="vectors"></a>. In Python, functions and <code>for</code> loops are enough; classes are explained in the example walk-throughs.</p>
+<p><strong>What this chapter does:</strong> You will learn the <em>loss function</em>, a single number that measures how wrong a network is. Then you will see two ways to find out which way, and how far, each of the many weights should change to reduce that error: the <em>gradient</em>. One way is slow but easy (the numerical gradient), the other is fast and clever (<em>backpropagation</em>). You will differentiate a tiny calculation backwards by hand, and with the same method build, from scratch, a network that solves XOR and a two-layer network that reads handwritten digits. Finally you will open up a small framework that does all this automatically (automatic differentiation).</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>An archer shoots an arrow, looks at how far it landed from the centre of the target, and adjusts the next shot. Knowing the miss tells the archer which way to adjust. Training a neural network is the same process repeated a huge number of times: shoot (forward pass), measure the miss (loss), work out which knob to turn which way to miss less (backpropagation), and turn it (gradient descent).</p>
+</div>
+<p>But a neural network has thousands to hundreds of billions of knobs (weights). Turning each knob one at a time to see what happens is far too slow. Backpropagation is the idea that, however many knobs there are, one backward calculation tells you the direction of every knob, and almost all of today's deep learning runs on it. Once you understand this chapter, you will know what the single line <code>loss.backward()</code> in PyTorch does inside.</p>
+
+<h2>1. Loss functions: a number for how wrong we are</h2>
+<div class="intuition">
+<p>Think of marking an exam. You compare the right answer with mine and turn the difference into one number, "points deducted". A loss function is a rule that compares the network's guess with the right answer and turns "how wrong" into a single number. The smaller the number, the better the network.</p>
+</div>
+<div class="terms"><dl>
+<dt>loss</dt><dd>a number that says how far the network's guess is from the right answer. The smaller, the better</dd>
+<dt>squared error</dt><dd>(guess − answer)². Used when predicting a number (regression)</dd>
+<dt>cross-entropy</dt><dd>−log p, where p is the probability given to the right class. Used when choosing among several classes (classification)</dd>
+<dt>log (logarithm)</dt><dd>here all you need to know is: it is near 0 when p is near 1, and it grows as p gets close to 0. −log 1 = 0</dd>
+</dl></div>
+<p>First, predicting a number. If the right answer is 5 and we guess 3, we are off by 2 and the squared loss is 4. If we guess 4.5 we are off by 0.5 and the loss is 0.25, and a guess of 5 gives 0. There are two reasons for squaring: the result is never below 0 whatever the direction (+/−), and a big miss costs much more. The first part of the example <a href="#ex-xor_backprop">xor_backprop.py</a> prints these three values: 4.0, 0.25, 0.0.</p>
+<p class="formula">L = (ŷ − y)²</p>
+<p class="read">How to read it: "The loss L is the guess ŷ (y-hat) minus the right answer y, squared." A symbol with a hat (^) is, by convention, a "predicted value".</p>
+<p>Classification is different. We do not guess a number; the network gives "a probability for every class", and what matters is how much probability it gave the right class. Cross-entropy is −log p, where p is that probability. The example prints:</p>
+<table>
+<tr><th>Probability p for the right answer</th><th>Cross-entropy −log p</th><th>Feeling</th></tr>
+<tr><td>0.9</td><td>0.105</td><td>confidently right: hardly any penalty</td></tr>
+<tr><td>0.5</td><td>0.693</td><td>fifty-fifty</td></tr>
+<tr><td>0.1</td><td>2.303</td><td>almost wrong</td></tr>
+<tr><td>0.01</td><td>4.605</td><td>confidently wrong: a big penalty</td></tr>
+</table>
+<p>The more probability the right answer gets, the smaller the loss, and if it gets nearly 0 the loss shoots up. This pushes the network towards being "confident in the right answer". It is the same loss that logistic regression used in <a data-ch="supervised-1"></a>, and it pairs with the softmax of <a data-ch="neural-nets"></a>: softmax turns scores into probabilities, and cross-entropy grades those probabilities.</p>
+<p class="formula">L = −log p<sub>right</sub></p>
+<p class="read">How to read it: "The loss is minus the logarithm of the probability given to the right class." With several examples, you average the loss over the examples.</p>
+
+<h2>2. The first way to find a gradient: the numerical gradient</h2>
+<div class="intuition">
+<p>It is like turning a shower's temperature knob a tiny bit to feel whether the water got hotter or colder. If we raise one weight a tiny bit and measure how the loss changes, we learn whether to raise or lower that weight, and how sensitive the loss is to it.</p>
+</div>
+<div class="terms"><dl>
+<dt>gradient</dt><dd>for every weight, a number saying how much the loss changes if that weight is raised a little. To reduce the loss, move against the gradient</dd>
+<dt>numerical gradient</dt><dd>a gradient found by nudging a weight up and down by a tiny amount and measuring the change of the loss directly</dd>
+</dl></div>
+<p class="formula">∂L/∂w ≈ ( L(w + h) − L(w − h) ) / (2h)</p>
+<p class="read">How to read it: "The slope of the loss with respect to w is about the loss with w raised by h, minus the loss with w lowered by h, divided by the distance moved, 2h." Here h is a tiny number such as 1e-4 (0.0001). The symbol ∂ marks "the change when only this one weight moves".</p>
+<p>Let us try it on a small calculation. The input is x = 2, the right answer is y = 5, and the current weight and bias are w = 3 and b = 1. The prediction is w·x + b = 3×2 + 1 = 7 and the loss is (7 − 5)² = 4. Now raise and lower w by 0.0001 and measure the losses: the gradient comes out as 8.0000 (the example prints <code>numerical dL/dw = 8.0000</code>). The 8 means "raising w by 1 raises the loss by about 8". Indeed, raising w by just 0.1 to 3.1 gives prediction 7.2 and loss 4.84, an increase of 0.84: about 0.8 (= 8 × 0.1).</p>
+<p>The numerical gradient is easy to understand and hard to get wrong, but it has a big weakness: <em>for every weight</em> it needs two forward passes. The XOR network below has 17 weights, so 34 passes are enough; the digit network has 3,760, so 7,520 passes; and for a network with millions of weights, one learning step would need millions of forward passes. So it cannot be used for training. We use it to <strong>check</strong> the backpropagation that we learn next.</p>
+
+<h2>3. Computational graphs and backpropagation</h2>
+<div class="intuition">
+<p>It is like walking an assembly line backwards and asking "which workbench is responsible for the fault in this finished product?" Each workbench only needs to know the effect of its own work. The fault signal starts at the finished product and walks back past the workbenches one by one, and responsibility is shared out as it goes. That is backpropagation.</p>
+</div>
+<div class="terms"><dl>
+<dt>computational graph</dt><dd>a picture of a calculation as simple operation boxes (nodes) such as add, multiply and square, and the connections between them</dd>
+<dt>backpropagation</dt><dd>finding the gradients of all the weights at once by walking the graph backwards from the loss</dd>
+<dt>chain rule</dt><dd>the rule that the effect of a chain of changes is the product of the effect of each step</dd>
+<dt>local slope</dt><dd>looking at one node alone: how much its output changes when its input changes a little</dd>
+</dl></div>
+<p>Let us draw the same small calculation as a graph: prediction = w·x + b, error = prediction − y, loss = error². There are four nodes (multiply, add, subtract, square). The second part of <a href="#ex-xor_backprop">xor_backprop.py</a> does this calculation.</p>
+<p>First we calculate <strong>forwards</strong> (the forward pass). With w = 3, x = 2, b = 1 and y = 5:</p>
+<table>
+<tr><th>Node</th><th>Calculation</th><th>Value</th></tr>
+<tr><td>multiply</td><td>w × x = 3 × 2</td><td>6</td></tr>
+<tr><td>add</td><td>6 + b = 6 + 1</td><td>7 (the prediction)</td></tr>
+<tr><td>subtract</td><td>7 − y = 7 − 5</td><td>2 (the error)</td></tr>
+<tr><td>square</td><td>2²</td><td>4 (the loss)</td></tr>
+</table>
+<p>Now we walk <strong>backwards</strong>. We start at the loss: the rate at which the loss changes with itself is 1. Every time we step back past a node, we multiply by that node's local slope.</p>
+<table>
+<tr><th>Node we pass going back</th><th>Rule for the local slope</th><th>Calculation</th><th>Gradient</th></tr>
+<tr><td>the loss itself</td><td>—</td><td>start</td><td>1</td></tr>
+<tr><td>square</td><td>the slope of (error²) is 2 × error</td><td>1 × 2 × 2</td><td>dL/derror = 4</td></tr>
+<tr><td>subtract (− y)</td><td>pass the gradient on unchanged</td><td>4 × 1</td><td>dL/dprediction = 4</td></tr>
+<tr><td>add (+ b)</td><td>copy the gradient to both inputs</td><td>4 × 1</td><td>dL/db = 4</td></tr>
+<tr><td>multiply (w × x)</td><td>an input's gradient is multiplied by the <em>other</em> input</td><td>4 × x = 4 × 2</td><td>dL/dw = 8</td></tr>
+</table>
+<p>The dL/dw = 8 from backpropagation is exactly the numerical gradient 8.0000 of the previous section. The example prints <code>backward: dL/derr = 4.0, dL/dpred = 4.0, dL/db = 4.0, dL/dw = 8.0</code>. One backward walk gave the gradients of w and b <em>at the same time</em>. With a million weights it would still be one backward walk. Finding every gradient for a cost similar to one forward pass is the power of backpropagation.</p>
+<p class="formula">dL/dw = (dL/derror) · (derror/dprediction) · (dprediction/d(wx)) · (d(wx)/dw) = 4 · 1 · 1 · x = 8</p>
+<p class="read">How to read it: "The change of the loss when w changes a little is the product of the ratios at every step along which the change is passed on." The ratios are 4 (from the square node), 1 (subtract), 1 (add) and x = 2 (multiply). This is the chain rule, and backpropagation is a way to compute this product one step at a time from the back.</p>
+<p>These rules are the same at every node of a neural network. Here they are in a table (call the gradient arriving from above d).</p>
+<table>
+<tr><th>Node</th><th>Forward</th><th>Backward (gradient d from above)</th></tr>
+<tr><td>add</td><td>z = x + y</td><td>dx = d, dy = d (copy the gradient)</td></tr>
+<tr><td>multiply</td><td>z = x · y</td><td>dx = d · y, dy = d · x (swap the inputs and multiply)</td></tr>
+<tr><td>ReLU</td><td>y = max(0, x)</td><td>dx = d where x &gt; 0, otherwise 0</td></tr>
+<tr><td>softmax + cross-entropy</td><td>L = −log p<sub>right</sub></td><td>ds = p − (a vector with 1 only at the right class) (a surprisingly simple result)</td></tr>
+</table>
+<p>If one value is used in two places in the graph, its gradient also comes back along two branches. In that case you <strong>add</strong> the two gradients: the value influenced the loss along two roads, so the influences combine.</p>
+
+<h2>4. Learning XOR with hand-written backpropagation</h2>
+<div class="intuition">
+<p>Now we use the same method on a network with layers. Every layer is "matrix multiply, then activation function", so on the way back we just apply the same rules once per layer, handing the gradient from the output towards the input one layer at a time.</p>
+</div>
+<div class="terms"><dl>
+<dt>gradient check</dt><dd>comparing the result of hand-written backpropagation with the numerical gradient, to check that it is right</dd>
+<dt>hidden representation</dt><dd>the outputs of the hidden-layer units: the numbers by which the network "re-expresses" its input</dd>
+<dt>local minimum</dt><dd>the bottom of a valley that is the lowest point nearby but not the lowest point overall</dd>
+</dl></div>
+<p>The network in <a href="#ex-xor_backprop">xor_backprop.py</a> has 2 inputs, 4 tanh hidden units and 1 sigmoid output, so there are (2×4 + 4) + (4×1 + 1) = 17 weights and biases in all. The forward pass is as in <a data-ch="neural-nets"></a>. The backward code starts at the output. When a sigmoid meets cross-entropy, the gradient at the output simplifies to "prediction − right answer", and as we go back one layer at a time we multiply by the transpose of W and by tanh's slope (1 − tanh²).</p>
+<p>Now an important habit: <strong>always check hand-written backpropagation against the numerical gradient.</strong> The example compares the two gradients for all 17 weights, and the largest relative differences are:</p>
+<table>
+<tr><th>Parameter</th><th>Largest relative difference</th></tr>
+<tr><td>W1</td><td>3.86e−10</td></tr>
+<tr><td>b1</td><td>6.32e−11</td></tr>
+<tr><td>W2</td><td>2.40e−10</td></tr>
+<tr><td>b2</td><td>9.06e−11</td></tr>
+</table>
+<p>All are around 10<sup>−10</sup>: practically zero, so the gradients are right. A bug in the backward code would show up as a difference of 10<sup>−2</sup> or more. This check is well worth doing every time you write a new layer yourself.</p>
+<p>Now learning. We do 2,000 steps of gradient descent with learning rate 1.0.</p>
+<table>
+<tr><th>Step</th><th>Loss</th></tr>
+<tr><td>1</td><td>0.6630</td></tr>
+<tr><td>100</td><td>0.0379</td></tr>
+<tr><td>500</td><td>0.0051</td></tr>
+<tr><td>2000</td><td>0.0012</td></tr>
+</table>
+<p>The answers for the four inputs are XOR(0,0) → 0.000, XOR(0,1) → 0.999, XOR(1,0) → 0.999 and XOR(1,1) → 0.002. XOR, which <a data-ch="neural-nets"></a> said one straight line cannot solve, was learned by the network itself this time. What is new is that no person chose NAND and OR weights.</p>
+<p>We can also see what the hidden layer learned. The example prints the outputs of the four hidden units for the four inputs. The rows for inputs (0,1) and (1,0) are (0.97, 0.97, −1.0, 0.95) and (0.97, 0.98, 0.95, −1.0), and the rows for inputs (0,0) and (1,1) are (0.01, −0.07, −0.68, −0.78) and (1.0, 1.0, −0.98, −0.98). The hidden layer moved the four corners to new positions where a single straight cut can now split the two classes. That is what is meant by saying that a hidden layer turns the input into "a shape that is easy to solve".</p>
+<p>One last warning. The loss surface of a neural network is not shaped like a bowl. If, in the example, we only change the starting weights to a different random choice (<code>default_rng(0)</code>), the loss stalls at about 0.35 and two of the answers stay near 0.5. Gradient descent has been trapped in a <strong>local minimum</strong> instead of finding the lowest point overall. In large networks such bad minima are in practice rare, but the starting point and the optimizer do matter; that is the subject of <a data-ch="training"></a>.</p>
+
+<h2>5. A two-layer network built from layers (from scratch, in NumPy)</h2>
+<div class="intuition">
+<p>Like Lego bricks: if every layer is a small part that knows "how to compute forwards" and "how to hand a gradient back", then a network is just parts stacked up. The forward pass calls the parts in order, and the backward pass calls the same parts in reverse.</p>
+</div>
+<div class="terms"><dl>
+<dt>class</dt><dd>Python's blueprint that bundles data with the actions (functions) that use it</dd>
+<dt>Affine layer</dt><dd>a layer that multiplies the input by a weight matrix and adds a bias, x @ W + b</dd>
+<dt>transpose</dt><dd>a matrix with its rows and columns swapped. Written <code>.T</code> or ᵀ</dd>
+<dt>mini-batch</dt><dd>a small bundle taken at a time from the training data. This example uses 32</dd>
+</dl></div>
+<p><a href="#ex-two_layer_net">two_layer_net.py</a> has three kinds of layer. Each is a small class with <code>forward()</code> and <code>backward()</code>.</p>
+<ul>
+<li><strong>Affine</strong>: forwards it computes x @ W + b and remembers the input x. Backwards it computes the weight gradient dW = xᵀ · (gradient from above), the bias gradient db = the sum of the gradient from above, and the gradient to pass down = (gradient from above) · Wᵀ. This is the backward rule of a matrix product, "multiply by the other input" generalized from the multiply node to matrices.</li>
+<li><strong>ReLU</strong>: forwards it turns negatives into 0 while remembering which places were switched off, and backwards it sets the gradient at those places to 0.</li>
+<li><strong>SoftmaxWithLoss</strong>: bundles softmax and cross-entropy. Backwards it is the simple "probabilities − right answer".</li>
+</ul>
+<p>The network (<code>TwoLayerNet</code>) is a list of these layers. <code>predict</code> calls the layers in order and <code>gradient</code> calls them with <code>reversed</code>. That is backpropagation written in one line.</p>
+<p>Before training, look at the loss and gradient for one picture. The right answer is the digit 6, but the untrained network gives the ten classes the probabilities (0.09, 0.13, 0.13, 0.09, 0.08, 0.07, 0.08, 0.12, 0.06, 0.13), almost even. It gave the right class 6 about 0.08, so the loss is about −log(0.08), which prints as 2.480. The gradient has the shape "probabilities with 1 subtracted at the right class", so it is (0.09, 0.13, 0.13, 0.09, 0.08, 0.07, <strong>−0.92</strong>, 0.12, 0.06, 0.13): a signal to raise the score of 6 and lower the others.</p>
+<p>Now we train for 30 epochs with mini-batches of 32 and plain SGD (learning rate 0.1). Of the 1,797 digit pictures, 70% (1,257) are used to learn and 30% (540) to test.</p>
+<table>
+<tr><th>Epoch</th><th>Train loss</th><th>Train accuracy</th><th>Test accuracy</th></tr>
+<tr><td>0 (before training)</td><td>—</td><td>—</td><td>0.098</td></tr>
+<tr><td>1</td><td>1.452</td><td>0.769</td><td>0.774</td></tr>
+<tr><td>5</td><td>0.335</td><td>0.926</td><td>0.924</td></tr>
+<tr><td>10</td><td>0.180</td><td>0.968</td><td>0.956</td></tr>
+<tr><td>20</td><td>0.105</td><td>0.982</td><td>0.959</td></tr>
+<tr><td>30</td><td>0.076</td><td>0.990</td><td>0.967</td></tr>
+</table>
+<p>Test accuracy rises from 0.098 (chance level) to 0.774 after one epoch and 0.967 after 30. Of the 540 test pictures 18 are still wrong, and several of the wrong ones are the digit 8. The first few are (8→1), (8→1), (2→1), (9→5), (8→5) and (8→7). Also, the weights do not start at 0 but at small random numbers; the recipe for their size (He initialization) is explained in <a data-ch="training"></a>. If all the weights started at 0, all the hidden units would stay identical forever.</p>
+
+<h2>6. Automatic differentiation: backpropagation done for you</h2>
+<div class="intuition">
+<p>Writing <code>backward()</code> by hand for each layer gets tiring once there are a few dozen kinds of layer. So let the computer secretly keep a ledger of "who made whom" while it computes, and read that ledger backwards when gradients are needed. That is automatic differentiation.</p>
+</div>
+<div class="terms"><dl>
+<dt>automatic differentiation</dt><dd>a technique that records the computational graph while computing, and later runs backpropagation automatically to give the gradients</dd>
+<dt>define-by-run</dt><dd>building the graph <em>while the code runs</em>. Loops and if statements just work. PyTorch works this way</dd>
+<dt>framework</dt><dd>a toolkit that has automatic differentiation, fast array operations, layers and optimizers all together. Example: PyTorch</dd>
+</dl></div>
+<p><a href="#ex-mini_autograd">mini_autograd.py</a> builds such a framework in about 100 lines. It has three parts.</p>
+<ul>
+<li>A <code>Variable</code> holds a number (the data), its gradient, and a reference to the <code>Function</code> that created it.</li>
+<li>Each <code>Function</code> (add, multiply, power, matrix product, sum) has a <code>forward</code> that computes numbers, and a <code>backward</code> that applies its local slope. The rules in the table of the previous sections have become code.</li>
+<li><code>Variable.backward()</code> walks the graph from the output, in the reverse of the order in which things were made, collecting gradients; a variable used twice receives the sum of its two gradients.</li>
+</ul>
+<p>A class can redefine what operators such as <code>*</code> and <code>+</code> mean, so just writing <code>x * y</code> creates a graph node. Ordinary maths becomes the graph.</p>
+<p>Let us check. The derivative of f(x) = x³ + 2x is, by hand, 3x² + 2, which at x = 2 is 3×4 + 2 = 14. Writing <code>y = x ** 3 + 2 * x</code> in the framework and calling <code>y.backward()</code> gives f(2) = 12.0 and the gradient 14.0, the same. The graph is built while ordinary Python runs, so loops work too. A loop that multiplies by x three times gives d(x⁴)/dx at x = 3 as exactly 108.0 (by hand, 4×3³ = 108).</p>
+<p>The same framework can do gradient descent. Fitting a line y = Wx + b to 100 points (the true line is y = 5 + 2x with a little noise added), we get y = 4.999 + 1.988x after 500 steps. That is close to the truth, and the final loss is 0.0094. Every gradient came from the framework. The line <code>W.grad = b.grad = None</code> in each step is important: gradients add up, so without erasing them the gradient of the previous step would be mixed in.</p>
+<p><strong>Going further (optional):</strong> if we make the backward pass itself be recorded as a graph (<code>create_graph=True</code>), we can differentiate the gradient <em>again</em>, which gives the second derivative. Newton's method uses it to move with x ← x − f′(x)/f″(x). For f(x) = x⁴ − 2x², starting at x = 2, x goes 2 → 1.454545 → 1.151047 → 1.025326 → 1.000908 → 1.000001: within five steps it reaches the minimum x = 1 to six decimal places. Plain gradient descent would need many more steps. But for a network with millions of parameters the second derivatives are far too expensive, so first-order methods such as Adam are mostly used (<a data-ch="training"></a>).</p>
+<p>This is also what PyTorch does: it records the operations, and <code>loss.backward()</code> walks the graph backwards and fills in every gradient. Whenever you meet <code>backward()</code> in later chapters that use PyTorch, remember the graph of this chapter.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>A <strong>loss function</strong> is one number measuring how wrong a guess is: squared error for predicting numbers, cross-entropy (−log of the right class's probability) for classification.</li>
+<li>The <strong>numerical gradient</strong> nudges a weight up and down and measures the change of the loss. It is easy but needs two forward passes per weight, so it is slow; we use it for checking.</li>
+<li><strong>Backpropagation</strong> is the chain rule: walk the computational graph backwards from the loss, multiplying by each node's local slope. One backward walk gives every gradient.</li>
+<li>Always check hand-written backpropagation with a <strong>gradient check</strong>. In the XOR network the differences were around 10<sup>−10</sup>.</li>
+<li>If a network is stacked from <strong>layer classes</strong> with <code>forward()</code>/<code>backward()</code>, backpropagation means calling the layers in reverse. The digit network reached test accuracy 0.967.</li>
+<li><strong>Automatic differentiation</strong> records the graph while computing and walks it backwards to give gradients. It is what PyTorch's <code>backward()</code> does.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> What is the squared error when the right answer is 10 and the guess is 7? If the probability given to the right class is 0.25, roughly what is the cross-entropy? Estimate it from the nearby values in the table above. <em>Hint: 0.25 lies between 0.5 and 0.1, so the loss is between 0.693 and 2.303.</em></li>
+<li><strong>(By hand)</strong> For L = (w·x + b − y)² with x = 3, y = 4, w = 1, b = 0, draw the computational graph, compute the loss with the forward pass, then walk backwards to get dL/dw and dL/db. <em>Hint: the prediction is 3, the error −1 and the loss 1. dL/derror = 2 × (−1) = −2, dL/db is the same −2, and dL/dw is −2 × x.</em></li>
+<li><strong>(By hand)</strong> Using dL/dw from exercise 2, predict roughly how much the loss changes if w is raised by 0.1, then recompute the loss with w = 1.1 and compare. <em>Hint: the new prediction is 3.3 and the error −0.7.</em></li>
+<li>In <code>two_layer_net.py</code>, try 10, 50 and 200 hidden units. How does the test accuracy change? Also compare the gap between train and test accuracy. <em>Hint: change the 50 in <code>TwoLayerNet(64, 50, 10, rng)</code>.</em></li>
+<li>In <code>two_layer_net.py</code>, try learning rates of 1.0 and 0.01 instead of 0.1. How does the loss change? Why in each case?</li>
+<li>Add an <code>exp</code> function to <code>mini_autograd.py</code> (forward <code>np.exp</code>, backward <code>gy * exp(x)</code>), compute d/dx e<sup>2x</sup> at x = 0 and compare with the answer 2 worked out by hand. <em>Hint: by the chain rule the derivative of e<sup>2x</sup> is 2e<sup>2x</sup>.</em></li>
+</ol>
+</div>

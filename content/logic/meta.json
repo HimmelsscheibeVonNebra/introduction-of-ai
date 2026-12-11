@@ -1,35 +1,263 @@
 {
   "objectives": {
     "en": [
-      "Explain the knowledge-based agent and the difference between declarative and procedural knowledge.",
-      "Write sentences in propositional and first-order logic and decide entailment by model checking.",
-      "Run forward and backward chaining on a rule base and explain when to use each.",
-      "Describe expert systems and ontologies and explain why rule-based AI proved brittle."
+      "Explain what a knowledge-based agent is and what it means that its knowledge is declarative.",
+      "Fill in a truth table for \"and\", \"or\", \"not\" and \"implies\", and decide entailment by listing every model.",
+      "Run forward and backward chaining on a small rule base by hand and explain when to use each.",
+      "Describe expert systems and ontologies, and explain why rule-based AI turned out to be brittle."
     ],
     "ko": [
-      "지식 기반 에이전트와, 선언적 지식과 절차적 지식의 차이를 설명한다.",
-      "명제 논리와 1차 논리로 문장을 쓰고, 모델 검사로 함의를 판정한다.",
-      "규칙 베이스에서 전방 연쇄와 후방 연쇄를 실행하고, 각각을 언제 쓰는지 설명한다.",
-      "전문가 시스템과 온톨로지를 설명하고, 규칙 기반 AI가 깨지기 쉬웠던 이유를 설명한다."
+      "지식 기반 에이전트가 무엇이고, 그 지식이 선언적이라는 것이 무슨 뜻인지 설명할 수 있다.",
+      "\"그리고\", \"또는\", \"아니다\", \"이면\"의 진리표를 채우고, 모든 모델을 나열해 함의를 판정할 수 있다.",
+      "작은 규칙 베이스에서 전방 연쇄와 후방 연쇄를 손으로 돌려 보고, 각각을 언제 쓰는지 설명할 수 있다.",
+      "전문가 시스템과 온톨로지를 설명하고, 규칙 기반 AI가 왜 깨지기 쉬웠는지 말할 수 있다."
     ]
   },
   "examples": [
     {
+      "name": "truth_tables_by_hand",
+      "file": "truth_tables_by_hand.py",
+      "title": {
+        "en": "Truth tables and entailment by hand",
+        "ko": "진리표와 함의를 손으로"
+      },
+      "summary": {
+        "en": "The truth table of \"implies\" written out in full, shown to equal \"(not P) or Q\", then a four-model check that \"it rained\" and \"if it rained the street is wet\" entail \"the street is wet\".",
+        "ko": "\"이면\"의 진리표를 모두 적어 \"(not P) or Q\"와 같음을 보이고, 모델 네 개를 따져 \"비가 왔다\"와 \"비가 왔다면 길이 젖는다\"가 \"길이 젖었다\"를 함의함을 확인한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "def implies(p, q):\n    if p and not q:\n        return False",
+            "text": "A <strong>function</strong> named <code>implies</code> with two inputs. <code>if p and not q:</code> asks \"is p true <em>and</em> q false?\". Only then is the promise \"if p then q\" broken, so we <code>return False</code>. The next line, not shown here, returns <code>True</code> for every other case."
+          },
+          {
+            "code": "for p, q in product([True, False], repeat=2):",
+            "text": "<code>product</code> (from the <code>itertools</code> library) makes every combination. With <code>repeat=2</code> it gives all four pairs (True, True), (True, False), (False, True), (False, False). The <code>for</code> loop handles one pair per turn, naming its two parts <code>p</code> and <code>q</code>."
+          },
+          {
+            "code": "right = (not p) or q",
+            "text": "The same sentence in another form: \"not P, or Q\". <code>or</code> is true when at least one side is true. We compute it directly from <code>p</code> and <code>q</code>, without using <code>implies</code>, so we can compare the two."
+          },
+          {
+            "code": "same = same and (left == right)",
+            "text": "<code>==</code> asks \"are these equal?\" and gives True or False. <code>same</code> starts as True and stays True only if every row has matched so far. One mismatch would turn it False for good. The output says the two columns are identical."
+          },
+          {
+            "code": "kb_is_true = p and implies(p, q)",
+            "text": "The knowledge base says two things at once: \"P\" and \"if P then Q\". Both must hold, so we join them with <code>and</code>. The result is True only in the models where the whole KB is true."
+          },
+          {
+            "code": "print(f\"P={p!s:5} Q={q!s:5}  KB true? {kb_is_true}\")",
+            "text": "In an <strong>f-string</strong> each <code>{...}</code> is replaced by its value. <code>!s</code> turns True/False into text, and <code>:5</code> pads it to 5 characters so the columns line up."
+          },
+          {
+            "code": "models_of_kb.append((p, q))",
+            "text": "<code>append</code> adds an item to the end of a list. We keep only the models where the KB is true, because entailment asks about exactly those. The output shows one is left: P and Q both True."
+          },
+          {
+            "code": "print(\"Q is true in all of them, so the KB entails Q:\", all(q for p, q in models_of_kb))",
+            "text": "<code>all(...)</code> is True only if the test holds for every item. Here the test is \"Q is true in this model\". If Q is true in every model of the KB, the KB entails Q, which is exactly the definition of entailment."
+          }
+        ],
+        "ko": [
+          {
+            "code": "def implies(p, q):\n    if p and not q:\n        return False",
+            "text": "입력이 둘인 <code>implies</code>라는 <strong>함수</strong>입니다. <code>if p and not q:</code>는 \"p가 참이고 <em>동시에</em> q가 거짓인가?\"를 묻습니다. 그럴 때만 \"p이면 q\"라는 약속이 깨지므로 <code>return False</code>를 합니다. 여기에 적지 않은 다음 줄은 나머지 모든 경우에 <code>True</code>를 돌려줍니다."
+          },
+          {
+            "code": "for p, q in product([True, False], repeat=2):",
+            "text": "<code>product</code>(<code>itertools</code> 라이브러리)는 가능한 조합을 모두 만들어 줍니다. <code>repeat=2</code>이면 (True, True), (True, False), (False, True), (False, False)의 네 쌍이 나옵니다. <code>for</code> 반복문은 한 번에 한 쌍씩 받아 두 부분을 <code>p</code>와 <code>q</code>라고 부릅니다."
+          },
+          {
+            "code": "right = (not p) or q",
+            "text": "같은 문장의 다른 모습인 \"P가 아니거나 Q\"입니다. <code>or</code>는 한쪽이라도 참이면 참입니다. <code>implies</code>를 쓰지 않고 <code>p</code>와 <code>q</code>에서 바로 계산해서 둘을 비교할 수 있게 합니다."
+          },
+          {
+            "code": "same = same and (left == right)",
+            "text": "<code>==</code>는 \"같은가?\"를 묻고 True나 False를 줍니다. <code>same</code>은 True로 시작해서, 지금까지 모든 줄이 일치했을 때만 True로 남습니다. 한 번이라도 어긋나면 영영 False가 됩니다. 출력은 두 열이 같다고 알려 줍니다."
+          },
+          {
+            "code": "kb_is_true = p and implies(p, q)",
+            "text": "지식 베이스는 두 가지를 한꺼번에 말합니다. \"P\"와 \"P이면 Q\"입니다. 둘 다 성립해야 하므로 <code>and</code>로 잇습니다. 그 결과는 KB 전체가 참인 모델에서만 True입니다."
+          },
+          {
+            "code": "print(f\"P={p!s:5} Q={q!s:5}  KB true? {kb_is_true}\")",
+            "text": "<strong>f-문자열</strong>에서는 <code>{...}</code> 자리가 값으로 바뀝니다. <code>!s</code>는 True/False를 글자로 바꾸고, <code>:5</code>는 5글자 폭에 맞춰 열을 가지런히 합니다."
+          },
+          {
+            "code": "models_of_kb.append((p, q))",
+            "text": "<code>append</code>는 리스트 끝에 항목을 더합니다. 함의는 KB가 참인 모델만 따지므로 그 모델들만 모읍니다. 출력에는 P와 Q가 모두 참인 모델 하나만 남습니다."
+          },
+          {
+            "code": "print(\"Q is true in all of them, so the KB entails Q:\", all(q for p, q in models_of_kb))",
+            "text": "<code>all(...)</code>은 모든 항목이 시험을 통과할 때만 True입니다. 여기서 시험은 \"이 모델에서 Q가 참이다\"입니다. KB의 모든 모델에서 Q가 참이면 KB가 Q를 함의하는 것이고, 이것이 곧 함의의 정의입니다."
+          }
+        ]
+      }
+    },
+    {
       "name": "model_checking",
       "file": "model_checking.py",
-      "title": { "en": "Entailment by model checking", "ko": "모델 검사로 함의 판정하기" },
+      "title": {
+        "en": "Entailment by model checking",
+        "ko": "모델 검사로 함의 판정하기"
+      },
       "summary": {
-        "en": "Enumerate every model of a small Wumpus-world KB to find which squares are provably safe — and which questions the agent cannot answer.",
+        "en": "Enumerate every model of a small Wumpus-world KB to find which squares are provably safe, and which questions the agent cannot answer.",
         "ko": "작은 웜퍼스 세계 KB의 모든 모델을 나열해 어느 칸이 안전한지 증명하고, 에이전트가 답할 수 없는 질문도 찾는다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "SYMBOLS = [\"P12\", \"P22\", \"P21\", \"P31\", \"B11\", \"B21\"]",
+            "text": "The six yes/no facts of this world. <code>P12</code> stands for \"a pit in square [1,2]\" and <code>B21</code> for \"a breeze in square [2,1]\". A <strong>model</strong> is one choice of True or False for all six."
+          },
+          {
+            "code": "print(len(SYMBOLS), \"symbols, so\", 2 ** len(SYMBOLS), \"models in all\")",
+            "text": "<code>2 ** 6</code> means 2 × 2 × 2 × 2 × 2 × 2 = 64: each symbol doubles the number of models. This is why checking every model is fine for 6 symbols but hopeless for 100."
+          },
+          {
+            "code": "m[\"B11\"] == (m[\"P12\"] or m[\"P21\"]),",
+            "text": "A rule of the world: square [1,1] is breezy exactly when a neighbour has a pit. <code>m</code> is a <strong>dictionary</strong> from symbol to True/False, so <code>m[\"B11\"]</code> is the value of B11. The <code>==</code> makes the two sides agree in both directions (\"if and only if\")."
+          },
+          {
+            "code": "return all(rules) and all(percepts)",
+            "text": "The KB is true in a model only if every rule holds <em>and</em> every observation holds. <code>all(...)</code> checks a whole list at once."
+          },
+          {
+            "code": "for values in product([True, False], repeat=len(SYMBOLS)):\n        m = dict(zip(SYMBOLS, values))",
+            "text": "Go through all 64 combinations of True/False. <code>zip</code> pairs each symbol name with its value and <code>dict</code> turns the pairs into a dictionary, which is one model <code>m</code>."
+          },
+          {
+            "code": "lambda m: m[\"P22\"] or m[\"P31\"]",
+            "text": "Each question is a <strong>lambda</strong>: a tiny nameless function that takes a model <code>m</code> and says whether the sentence is true in it. This one says \"a pit in [2,2] or in [3,1]\"."
+          },
+          {
+            "code": "result, _ = entails(kb, sentence)",
+            "text": "<code>entails</code> returns two things, an answer and a count. <code>result, _ =</code> keeps the first and throws the second away (the underscore means \"I do not need this one\")."
+          },
+          {
+            "code": "print(f\"{count} of {2 ** len(SYMBOLS)} models remain\")",
+            "text": "Of the 64 possible worlds only 3 agree with everything the agent knows. In all three, [1,2] and [2,1] have no pit, so they are provably safe. Whether [2,2] has a pit differs between them, so the agent cannot tell."
+          }
+        ],
+        "ko": [
+          {
+            "code": "SYMBOLS = [\"P12\", \"P22\", \"P21\", \"P31\", \"B11\", \"B21\"]",
+            "text": "이 세계의 예/아니오 사실 여섯 가지입니다. <code>P12</code>는 \"[1,2] 칸에 구덩이\", <code>B21</code>은 \"[2,1] 칸에 바람\"을 뜻합니다. <strong>모델</strong>은 여섯 개 모두에 참/거짓을 정한 한 가지 선택입니다."
+          },
+          {
+            "code": "print(len(SYMBOLS), \"symbols, so\", 2 ** len(SYMBOLS), \"models in all\")",
+            "text": "<code>2 ** 6</code>은 2 × 2 × 2 × 2 × 2 × 2 = 64입니다. 기호가 하나 늘 때마다 모델 수가 두 배가 됩니다. 기호 6개에는 모든 모델을 확인해도 되지만 100개이면 불가능한 이유입니다."
+          },
+          {
+            "code": "m[\"B11\"] == (m[\"P12\"] or m[\"P21\"]),",
+            "text": "이 세계의 규칙입니다. [1,1] 칸은 이웃에 구덩이가 있을 때, 그때만 바람이 붑니다. <code>m</code>은 기호에서 True/False로 가는 <strong>딕셔너리</strong>라서 <code>m[\"B11\"]</code>은 B11의 값입니다. <code>==</code>는 양쪽이 서로 일치하게 만듭니다(\"~일 때 그리고 그때만\")."
+          },
+          {
+            "code": "return all(rules) and all(percepts)",
+            "text": "KB가 한 모델에서 참이려면 모든 규칙이 성립하고 <em>동시에</em> 모든 관찰이 성립해야 합니다. <code>all(...)</code>은 리스트 전체를 한꺼번에 검사합니다."
+          },
+          {
+            "code": "for values in product([True, False], repeat=len(SYMBOLS)):\n        m = dict(zip(SYMBOLS, values))",
+            "text": "True/False의 64가지 조합을 모두 훑습니다. <code>zip</code>은 기호 이름과 그 값을 짝지어 주고, <code>dict</code>는 그 짝들을 딕셔너리로 만듭니다. 이것이 모델 <code>m</code> 하나입니다."
+          },
+          {
+            "code": "lambda m: m[\"P22\"] or m[\"P31\"]",
+            "text": "질문은 하나하나가 <strong>lambda</strong>, 즉 모델 <code>m</code>을 받아 그 문장이 참인지 알려 주는 이름 없는 작은 함수입니다. 이것은 \"[2,2]나 [3,1]에 구덩이\"를 말합니다."
+          },
+          {
+            "code": "result, _ = entails(kb, sentence)",
+            "text": "<code>entails</code>는 답과 개수, 두 가지를 돌려줍니다. <code>result, _ =</code>는 첫째만 받고 둘째는 버립니다(밑줄은 \"이건 필요 없음\"이라는 뜻)."
+          },
+          {
+            "code": "print(f\"{count} of {2 ** len(SYMBOLS)} models remain\")",
+            "text": "가능한 세계 64개 가운데 에이전트가 아는 모든 것과 맞는 것은 3개뿐입니다. 셋 모두에서 [1,2]와 [2,1]에는 구덩이가 없으므로 안전함이 증명됩니다. [2,2]의 구덩이는 모델마다 달라서 에이전트는 알 수 없습니다."
+          }
+        ]
       }
     },
     {
       "name": "expert_system",
       "file": "expert_system.py",
-      "title": { "en": "A tiny expert system", "ko": "작은 전문가 시스템" },
+      "title": {
+        "en": "A tiny expert system",
+        "ko": "작은 전문가 시스템"
+      },
       "summary": {
         "en": "Identify an animal with forward chaining (all consequences) and backward chaining (one question), each with a printed explanation.",
         "ko": "전방 연쇄(모든 결론)와 후방 연쇄(질문 하나)로 동물을 식별하고, 각각의 설명을 출력한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "({\"has_hair\"}, \"mammal\"),",
+            "text": "One rule is a pair in round brackets: a <strong>set</strong> of conditions (curly brackets) and a conclusion. This one reads \"if it has hair, it is a mammal\". Rules with more conditions, such as <code>{\"flies\", \"lays_eggs\"}</code>, need all of them."
+          },
+          {
+            "code": "if premises <= facts and conclusion not in facts:",
+            "text": "<code>premises &lt;= facts</code> asks \"is every condition among the known facts?\" (<code>&lt;=</code> between sets means <em>subset</em>). The rule fires only if that is true <em>and</em> its conclusion is still new, so we never add the same fact twice."
+          },
+          {
+            "code": "print(f\"  fire: {' & '.join(sorted(premises))}  ->  {conclusion}\")",
+            "text": "This line is the <strong>explanation</strong>. <code>sorted</code> puts the conditions in alphabetical order and <code>' &amp; '.join(...)</code> glues them into one piece of text with &amp; between. Every conclusion comes with the rule that produced it."
+          },
+          {
+            "code": "if goal in facts:",
+            "text": "The simplest way to prove a goal is that we already know it. This is where the chain of questions ends. Otherwise the function looks for a rule that concludes the goal."
+          },
+          {
+            "code": "if all(backward_chain(p, facts, depth + 1) for p in sorted(premises)):",
+            "text": "The function <strong>calls itself</strong> (this is called recursion): each condition of the rule becomes a new goal. <code>all(...)</code> succeeds only if every one of them can be proved. The printout is indented by <code>depth</code> so you can see the questions nested inside each other."
+          },
+          {
+            "code": "observations = {\"has_hair\", \"has_pointed_teeth\", \"has_claws\", \"tawny\", \"black_stripes\"}",
+            "text": "What we saw: the animal has hair, pointed teeth and claws, is tawny and has black stripes. Everything the system will conclude must start from these facts."
+          },
+          {
+            "code": "print(\"new conclusions:\", sorted(derived - observations))",
+            "text": "Subtracting one set from another leaves only what is new: <code>carnivore</code>, <code>mammal</code> and <code>tiger</code>. Forward chaining produced every conclusion it could, even ones nobody asked about."
+          },
+          {
+            "code": "print(\"answer:\", backward_chain(\"cheetah\", observations))",
+            "text": "Backward chaining answers one question. For the cheetah it ends in <code>cannot prove</code> because the fact <code>dark_spots</code> is missing. Compare with the tiger question below it, where every condition can be reached."
+          }
+        ],
+        "ko": [
+          {
+            "code": "({\"has_hair\"}, \"mammal\"),",
+            "text": "규칙 하나는 둥근 괄호 안의 쌍입니다. 조건들의 <strong>집합</strong>(중괄호)과 결론입니다. 이것은 \"털이 있으면 포유류\"라고 읽습니다. <code>{\"flies\", \"lays_eggs\"}</code>처럼 조건이 더 많은 규칙은 그 모두가 필요합니다."
+          },
+          {
+            "code": "if premises <= facts and conclusion not in facts:",
+            "text": "<code>premises &lt;= facts</code>는 \"조건이 모두 아는 사실 안에 있는가?\"를 묻습니다(집합 사이의 <code>&lt;=</code>는 <em>부분집합</em>). 그것이 참이고 <em>동시에</em> 결론이 아직 새로울 때만 규칙이 발동합니다. 그래서 같은 사실을 두 번 더하지 않습니다."
+          },
+          {
+            "code": "print(f\"  fire: {' & '.join(sorted(premises))}  ->  {conclusion}\")",
+            "text": "이 줄이 <strong>설명</strong>입니다. <code>sorted</code>는 조건을 가나다(알파벳) 순으로 놓고, <code>' &amp; '.join(...)</code>은 그 사이에 &amp;를 끼워 하나의 글로 이어 붙입니다. 모든 결론에는 그것을 낳은 규칙이 붙어 나옵니다."
+          },
+          {
+            "code": "if goal in facts:",
+            "text": "목표를 증명하는 가장 쉬운 방법은 이미 안다는 것입니다. 질문의 사슬은 여기서 끝납니다. 그렇지 않으면 함수는 그 목표를 결론으로 하는 규칙을 찾습니다."
+          },
+          {
+            "code": "if all(backward_chain(p, facts, depth + 1) for p in sorted(premises)):",
+            "text": "함수가 <strong>자기 자신을 부릅니다</strong>(재귀라고 합니다). 규칙의 조건 하나하나가 새 목표가 됩니다. <code>all(...)</code>은 그 모두를 증명할 수 있을 때만 성공합니다. 출력은 <code>depth</code>만큼 들여써서 질문이 겹겹이 들어 있는 모습이 보입니다."
+          },
+          {
+            "code": "observations = {\"has_hair\", \"has_pointed_teeth\", \"has_claws\", \"tawny\", \"black_stripes\"}",
+            "text": "우리가 본 것입니다. 털이 있고, 뾰족한 이빨과 발톱이 있고, 황갈색이며, 검은 줄무늬가 있습니다. 시스템의 모든 결론은 이 사실들에서 출발해야 합니다."
+          },
+          {
+            "code": "print(\"new conclusions:\", sorted(derived - observations))",
+            "text": "집합에서 집합을 빼면 새로 생긴 것만 남습니다. <code>carnivore</code>, <code>mammal</code>, <code>tiger</code>입니다. 전방 연쇄는 아무도 묻지 않은 것까지 끌어낼 수 있는 결론을 모두 끌어냈습니다."
+          },
+          {
+            "code": "print(\"answer:\", backward_chain(\"cheetah\", observations))",
+            "text": "후방 연쇄는 질문 하나에 답합니다. 치타의 경우 <code>dark_spots</code>라는 사실이 없어서 <code>cannot prove</code>로 끝납니다. 바로 아래의 호랑이 질문과 비교해 보세요. 호랑이는 모든 조건에 닿을 수 있습니다."
+          }
+        ]
       }
     }
   ]

@@ -1,0 +1,159 @@
+<h2 class="notes-title">Vectors and Matrices</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, and Pythagoras' theorem from school (in a right triangle, a² + b² = c²). For Python, it is enough to have used a list and a <code>for</code> loop. If that is new, read <a data-ch="python-basics"></a> first.</p>
+<p><strong>What this chapter does:</strong> it introduces <em>vectors</em> and <em>matrices</em>, the containers in which AI holds the world as numbers. We do every calculation twice — once by hand, once in code — and check that the answers agree.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A computer does not understand photos, words or people. It understands numbers. So AI first turns everything into a <strong>list of numbers</strong>. That list is a <strong>vector</strong>, and a stack of vectors arranged as a table is a <strong>matrix</strong>. Think of one row of a spreadsheet as a vector and the whole sheet as a matrix.</p>
+</div>
+<p>Almost everything in this course is built from these two. A photo is a matrix of pixel brightnesses; inside a language model such as ChatGPT a word is a vector of thousands of numbers; and a neural network's "knowledge" is the numbers inside huge matrices. This chapter only covers a few calculations, but every later chapter stands on them.</p>
+
+<h2>1. Vectors: ordered lists of numbers</h2>
+<div class="intuition">
+<p>Suppose you introduce a student with three numbers: "slept 7 hours last night, studied 3 hours, drank 1 cup of coffee." Written as <code>[7, 3, 1]</code>, that is a vector.</p>
+</div>
+<div class="terms"><dl>
+<dt>vector</dt><dd>a list of numbers in a fixed order, e.g. (7, 3, 1)</dd>
+<dt>component</dt><dd>one number in the vector; the second component of (7, 3, 1) is 3</dd>
+<dt>dimension</dt><dd>how many components there are; (7, 3, 1) is 3-dimensional</dd>
+<dt>feature</dt><dd>the property a component stands for — here sleep, study and coffee</dd>
+</dl></div>
+<p>The key is the <strong>order</strong>. The first slot is always hours slept, the second always hours studied. That is why we can put two students' vectors side by side and compare slot by slot.</p>
+<table>
+<tr><th>Student</th><th>Sleep (h)</th><th>Study (h)</th><th>Coffee (cups)</th><th>Vector</th></tr>
+<tr><td>Alice</td><td>7</td><td>3</td><td>1</td><td>(7, 3, 1)</td></tr>
+<tr><td>Bob</td><td>5</td><td>6</td><td>3</td><td>(5, 6, 3)</td></tr>
+</table>
+<p>AI uses the same idea everywhere: a house as (area, rooms, age), a coloured pixel as (red, green, blue) brightness, a word as a few hundred numbers learned from text.</p>
+<p>A 2-dimensional vector can be drawn. (3, 1) is an <strong>arrow</strong> that starts at the origin (0, 0) and goes 3 to the right and 1 up. We cannot draw 3 or more dimensions, but the arithmetic is exactly the same — so we build intuition with 2-D pictures and use the same calculations in any number of dimensions.</p>
+
+<h2>2. Two vector operations: adding and multiplying by a number</h2>
+<div class="intuition">
+<p>Vector arithmetic happens <strong>slot by slot</strong>. Slots never mix.</p>
+</div>
+<ul>
+<li><strong>Adding</strong>: add matching slots. Alice + Bob = (7+5, 3+6, 1+3) = (12, 9, 4). As arrows, this means putting one arrow's tail at the other's tip. In the example picture <code>vectors.png</code>, (3, 1) followed by (1, 2) arrives at (4, 3).</li>
+<li><strong>Multiplying by a number (scaling)</strong>: multiply every slot by the same number. 2 × Alice = (14, 6, 2). The arrow keeps its direction and becomes twice as long.</li>
+</ul>
+<div class="terms"><dl>
+<dt>scalar</dt><dd>a single number, as opposed to a vector — "a value with size only"</dd>
+</dl></div>
+
+<h2>3. The dot product: two vectors summed up as one number</h2>
+<div class="intuition">
+<p>The dot product is "multiply matching slots, then add everything up". The result is <strong>one number</strong>, not a vector. It is large when the two vectors are large in the same slots.</p>
+</div>
+<p>Let's compute the dot product of Alice (7, 3, 1) and Bob (5, 6, 3) by hand.</p>
+<table>
+<tr><th>Slot</th><th>Alice</th><th>Bob</th><th>Product</th></tr>
+<tr><td>Sleep</td><td>7</td><td>5</td><td>35</td></tr>
+<tr><td>Study</td><td>3</td><td>6</td><td>18</td></tr>
+<tr><td>Coffee</td><td>1</td><td>3</td><td>3</td></tr>
+<tr><td colspan="3"><strong>Sum = dot product</strong></td><td><strong>56</strong></td></tr>
+</table>
+<p>As a formula:</p>
+<p class="formula">x · y = x<sub>1</sub>y<sub>1</sub> + x<sub>2</sub>y<sub>2</sub> + … + x<sub>n</sub>y<sub>n</sub></p>
+<p class="read">How to read it: "x dot y is slot 1 of x times slot 1 of y, plus the product of the slot-2 values, … up to the product of the last, n-th slots." The small subscripts <sub>1</sub>, <sub>2</sub> are slot numbers.</p>
+<p>The example <a href="#ex-vector_basics">vector_basics.py</a> computes this once with a <code>for</code> loop and once with NumPy's <code>A @ B</code>. Both give 56. This habit — <strong>compute it two ways and check they agree</strong> — will serve you through the whole course.</p>
+<p>You will meet the dot product constantly. What a single neuron in a neural network does is exactly "the dot product of the input vector with a weight vector" (<a data-ch="neural-nets"></a>).</p>
+
+<h2>4. Length and cosine similarity: how alike are two things?</h2>
+<h3>Length</h3>
+<div class="intuition">
+<p>An arrow's length comes from Pythagoras. For (3, 4) it is √(3² + 4²) = √25 = 5. With more slots it is still "square each slot, add, take the square root".</p>
+</div>
+<p class="formula">‖x‖ = √(x<sub>1</sub>² + x<sub>2</sub>² + … + x<sub>n</sub>²) = √(x · x)</p>
+<p class="read">How to read it: "the length (norm) of x is the square root of the sum of the squared slots" — which is the same as the dot product of x with itself.</p>
+<p>Alice's length is √(49 + 9 + 1) = √59 ≈ 7.681. In the example, the hand calculation and <code>np.linalg.norm</code> give the same value.</p>
+<h3>Cosine similarity</h3>
+<div class="intuition">
+<p>Sometimes we only want to know whether two arrows <strong>point the same way</strong>, whatever their length. Dividing the dot product by both lengths removes the effect of length and leaves only direction. That value is the cosine similarity.</p>
+</div>
+<p class="formula">cos θ = (x · y) / (‖x‖ ‖y‖)</p>
+<p class="read">How to read it: "the cosine of the angle θ (theta) between the vectors is their dot product divided by the product of their lengths."</p>
+<table>
+<tr><th>Cosine similarity</th><th>Meaning</th><th>Arrows</th></tr>
+<tr><td>1</td><td>exactly the same direction</td><td>on top of each other (lengths may differ)</td></tr>
+<tr><td>0</td><td>nothing in common</td><td>at right angles</td></tr>
+<tr><td>−1</td><td>opposite directions</td><td>pointing away from each other</td></tr>
+</table>
+<p>In the example, Alice and Bob have similarity 0.871 — fairly alike. Carol is Alice with every number doubled, and her similarity to Alice is exactly 1.0: her arrow is twice as long but points the same way.</p>
+<p>This is the calculation search engines and chatbots use to find "documents with a similar meaning" (<a data-ch="rag"></a>).</p>
+
+<h2>5. Words can be vectors too</h2>
+<div class="intuition">
+<p>Give every word scores such as "how royal is it, how male, …" and words become vectors. Then we can measure how alike two words are with cosine similarity.</p>
+</div>
+<p><a href="#ex-word_vectors">word_vectors.py</a> gives five words four hand-made features (royal, male, female, animal). The results:</p>
+<table>
+<tr><th>Compared with king</th><th>Cosine similarity</th></tr>
+<tr><td>man</td><td>0.745</td></tr>
+<tr><td>queen</td><td>0.664</td></tr>
+<tr><td>woman</td><td>0.236</td></tr>
+<tr><td>cat</td><td>0.225</td></tr>
+</table>
+<p>Interestingly, king comes out closer to man than to queen, because the single "male" slot weighs heavily among only four features. A useful lesson: <strong>similarity only means as much as the features we chose</strong>.</p>
+<p>We can do arithmetic with words, too. king − man + woman keeps "royal" and swaps "male" for "female", and the closest word to the result is queen (similarity 0.995). Real language models learn hundreds of such features by themselves from text (<a data-ch="nlp"></a>).</p>
+
+<h2>6. Matrices (1): a table of data</h2>
+<div class="intuition">
+<p>Stack several vectors, one per row, and you get a table. That table of numbers is a <strong>matrix</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>matrix</dt><dd>numbers arranged in a rectangle</dd>
+<dt>row</dt><dd>a horizontal line — here one student</dd>
+<dt>column</dt><dd>a vertical line — here one feature</dd>
+<dt>shape</dt><dd>(number of rows, number of columns); 3 students × 3 features is (3, 3)</dd>
+</dl></div>
+<p>The first part of <a href="#ex-matrices">matrices.py</a> puts three students into a 3 × 3 matrix. <code>data[1]</code> is row 1 (Bob), and <code>data[:, 1]</code> is column 1 for every student (hours studied). Note that Python counts <strong>from 0</strong>: row 0 is Alice, row 1 is Bob.</p>
+<p>In machine learning a dataset is nearly always such a matrix: one row per example, one column per feature (<a data-ch="ml-intro"></a>).</p>
+
+<h2>7. Matrices (2): a machine that moves points</h2>
+<div class="intuition">
+<p>A matrix's second face is a <strong>machine</strong>. Put a point in and it moves the point somewhere else. Put every point of a picture through it, and the whole picture is stretched, turned or slanted.</p>
+</div>
+<p>To multiply a matrix by a point, take a <strong>dot product with each row</strong>. Let's multiply M = [[2, 0], [0, 1]] by the point (3, 4).</p>
+<ul>
+<li>new x = first row (2, 0) · (3, 4) = 2×3 + 0×4 = <strong>6</strong></li>
+<li>new y = second row (0, 1) · (3, 4) = 0×3 + 1×4 = <strong>4</strong></li>
+</ul>
+<p>The point (3, 4) moved to (6, 4). Only x doubled, so this is a "stretch sideways by 2" machine. The example computes it once by hand and once with <code>M @ p</code> and checks they match.</p>
+<p>The example then changes a little house with three machines (<code>matrices.png</code>: grey is the original house, blue the changed house, the red dot the tip of the roof).</p>
+<table>
+<tr><th>Machine</th><th>Matrix</th><th>What it does</th></tr>
+<tr><td>stretch</td><td>[[2, 0], [0, 0.5]]</td><td>twice as wide, half as tall</td></tr>
+<tr><td>rotate</td><td>[[0, −1], [1, 0]]</td><td>turn 90° counter-clockwise</td></tr>
+<tr><td>shear</td><td>[[1, 1], [0, 1]]</td><td>push higher points further right</td></tr>
+</table>
+<p><strong>A trick for reading a matrix:</strong> the first column of a 2 × 2 matrix is where the point (1, 0) goes, and the second column is where (0, 1) goes. The rotate matrix's first column is (0, 1): "the arrow that pointed right now points up" — a 90° turn.</p>
+
+<h2>8. Order matters</h2>
+<div class="intuition">
+<p>Socks then shoes is not the same as shoes then socks. Using two machines one after the other works the same way.</p>
+</div>
+<p>Using two machines in a row is the same as multiplying their matrices. Read <code>stretch @ rotate</code> <strong>from the right</strong>: "rotate first, then stretch". The matrix nearest the point acts first.</p>
+<p>Compare the two bottom panels of the example picture. "Rotate, then stretch" lays the house down long and flat; "stretch, then rotate" stands it up tall and thin. The code agrees: <code>same machine? False</code>. In general <strong>AB ≠ BA</strong> — an important way matrices differ from ordinary numbers, where 2 × 3 = 3 × 2.</p>
+<p>A layer of a neural network is "a matrix multiplication plus a simple function", and stacking layers is chaining machines (<a data-ch="neural-nets"></a>). That is why swapping two layers gives a different network.</p>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li>A <strong>vector</strong> is a list of numbers in a fixed order. Anything described by a list of features becomes a vector.</li>
+<li>Vector arithmetic happens <strong>slot by slot</strong>. The <strong>dot product</strong> multiplies matching slots and adds them into a single number.</li>
+<li><strong>Cosine similarity</strong> compares direction and ignores length: 1 means the same direction, 0 means unrelated.</li>
+<li>A <strong>matrix</strong> is both a table of data and a machine that moves points. Swapping the order of two machines changes the result.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> Compute the dot product of (1, 2, 3) and (4, 0, −1) with a table, then check with NumPy's <code>@</code>. <em>Hint: the slot products are 4, 0 and −3.</em></li>
+<li><strong>(By hand)</strong> What is the length of (6, 8)? How many times the length of (3, 4) is it, and why?</li>
+<li>Add another student to <code>vector_basics.py</code> and choose numbers so that the cosine similarity with Alice is close to 0. <em>Hint: if every slot is 0 or more, it is hard to reach 0. Why?</em></li>
+<li>Add "prince" to <code>word_vectors.py</code> and see what <code>prince − man + woman</code> lands closest to. If it is not what you expected, which feature would you add?</li>
+<li>Build a matrix that flips points across the x-axis (upside down) and apply it to the house. <em>Hint: (1, 0) stays put and (0, 1) goes to (0, −1); those are the two columns.</em> What happens if you apply it twice?</li>
+</ol>
+</div>

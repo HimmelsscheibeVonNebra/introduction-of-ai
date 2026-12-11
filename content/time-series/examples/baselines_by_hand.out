@@ -1,0 +1,17 @@
+train: [10 14  8 20 12 15 10 22]  test: [14 18 11 24]
+naive forecast        : [22 22 22 22]
+  mistakes: [ 8  4 11  2]  MAE = 6.25
+seasonal naive        : [12 15 10 22]
+  mistakes: [2 3 1 2]  MAE = 2.0
+moving average (last 4): [14.75 14.75 14.75 14.75]
+  mistakes: [0.75 3.25 3.75 9.25]  MAE = 4.25
+training pairs (earlier -> later): [(10, 12), (14, 15), (8, 10), (20, 22)]
+learned: value = 0.988 * (value 4 steps earlier) + 1.905
+learned forecast      : [13.76 16.73 11.79 23.64]
+  mistakes: [0.24 1.27 0.79 0.36]  MAE = 0.664
+
+model                  MAE
+naive                  6.250
+moving average         4.250
+seasonal naive         2.000
+linear autoregression  0.664

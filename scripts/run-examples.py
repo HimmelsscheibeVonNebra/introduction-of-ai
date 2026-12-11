@@ -13,8 +13,11 @@ import pathlib
 import subprocess
 import sys
 
+import runslot
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 only = set(sys.argv[1:])
+runslot.acquire()
 
 for meta_path in sorted(ROOT.glob("content/*/meta.json")):
     chapter = meta_path.parent.name
@@ -29,7 +32,7 @@ for meta_path in sorted(ROOT.glob("content/*/meta.json")):
             capture_output=True,
             text=True,
             timeout=300,
-            env={"PYTHONHASHSEED": "0", "MPLBACKEND": "Agg", "PATH": "/usr/bin:/bin"},
+            env={**runslot.ENV, "PATH": "/usr/bin:/bin"},
         )
         if result.returncode != 0:
             print(result.stderr)

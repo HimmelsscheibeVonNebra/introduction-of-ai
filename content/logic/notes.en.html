@@ -1,50 +1,175 @@
 <h2 class="notes-title">Knowledge Representation and Logical Reasoning</h2>
-<p>A search agent knows its world only through a hand-written successor function. A <strong>knowledge-based agent</strong> instead keeps a <em>knowledge base</em> (KB) of facts and rules written in a formal language, adds what it perceives, and derives what it needs by <strong>inference</strong>. This chapter introduces the two most important logics, the main inference methods, and the rule-based expert systems that were AI's first commercial success.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> being able to tell "true" from "false" is enough. Knowing the search of <a data-ch="search"></a> helps for comparison but is not required. For maths, powers (2 × 2 × 2) are all you need. For Python you should be able to read a list, a dictionary, a set and a function. If these are new, read <a data-ch="python-basics"></a> first.</p>
+<p><strong>What this chapter does:</strong> a search agent knows its world only through a "next-state function" that a person wrote by hand. The agent in this chapter has a store of knowledge, with facts and rules written in a <em>formal language</em>, and draws what it needs from it by <em>inference</em>. We cover the basic tools of logic, truth tables and entailment; two ways of running rules forwards and backwards (forward and backward chaining); and the expert systems that were AI's first commercial success in the 1970s and 80s, together with their limits. We calculate everything by hand first and then check it with code.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>"All mammals feed their young with milk. A whale is a mammal. Therefore a whale feeds its young with milk." To reach this conclusion you do not need to have ever seen a whale. As long as the first two sentences are true, the conclusion must be true. <strong>Drawing out what must follow from what you already know</strong> is logical reasoning.</p>
+</div>
+<p>This approach has two strengths that are hard to get from learning. First, the conclusion <strong>cannot be wrong</strong>: if the premises are true, the conclusion is true. Second, every conclusion <strong>comes with its reason</strong>: we can explain "it came from this rule and that fact". Rules and logic are still used where mistakes are not allowed and explanations are needed, such as diagnosis aids in hospitals, tax-calculation rules, checking the clauses of a law, and software verification. Even now that AI which learns from data (Part 3) has become the main stream, attempts continue to add explicit rules and knowledge to learned models to get reliability and explanations.</p>
 
 <h2>1. Knowledge-based agents</h2>
-<pre><code>def kb_agent(percept):
-    TELL(kb, sentence describing percept, t)
-    action = ASK(kb, "what should I do at time t?")
-    TELL(kb, sentence describing action, t)
+<div class="intuition">
+<p>Think of two people who can cook. One memorises the order: "first chop the onion, then fry it…". The other has knowledge, "these are the ingredients and these are the principles of cooking", and decides for themselves at each moment what to do. The second is a knowledge-based agent. When the knowledge changes, you do not memorise a new order; you just fix the knowledge.</p>
+</div>
+<div class="terms"><dl>
+<dt>knowledge base (KB)</dt><dd>a collection of sentences written in a formal language. It holds facts and rules</dd>
+<dt>inference</dt><dd>deriving new sentences from the sentences in the knowledge base</dd>
+<dt>declarative knowledge</dt><dd>knowledge that says "what is true". "If there is a pit in [1,2], there is a breeze in [1,1]"</dd>
+<dt>procedural knowledge</dt><dd>knowledge that says "how to do it". The order and commands of a program</dd>
+</dl></div>
+<p>A knowledge-based agent needs only two operations. It <em>puts</em> a sentence into the knowledge base (TELL), and it <em>asks</em> the knowledge base (ASK).</p>
+<pre><code>def knowledge_based_agent(percept):
+    TELL(kb, a sentence describing the percept)
+    action = ASK(kb, "what should I do now?")
+    TELL(kb, a sentence describing the action)
     return action</code></pre>
-<p>The design is <strong>declarative</strong>: you tell the agent what is true, not how to act, and a general inference procedure works out the consequences. Knowledge can be added or corrected without rewriting the program.</p>
+<p>This design is <strong>declarative</strong>. We only tell the agent what is true and never write how to act, and a general inference procedure works out the consequences. So knowledge can be added or corrected without rewriting the program.</p>
 
 <h2>2. Propositional logic</h2>
-<p><strong>Syntax</strong>: atomic symbols (P, B11) combined with ¬ (not), ∧ (and), ∨ (or), ⇒ (implies) and ⇔ (if and only if).</p>
-<p><strong>Semantics</strong>: a <em>model</em> assigns true or false to every symbol; the truth tables of the connectives then fix the truth of every sentence. Note that P ⇒ Q is false only when P is true and Q is false.</p>
-<p>The central idea is <strong>entailment</strong>: KB ⊨ α means α is true in every model in which the KB is true. If the agent's KB entails "no pit in [1,2]", that square is safe — in every world consistent with what it knows.</p>
-<h3>Inference by model checking</h3>
-<p>The simplest sound and complete method enumerates all 2<sup>n</sup> models. <a href="#ex-model_checking">model_checking.py</a> does this for a corner of the Wumpus cave: from "no breeze in [1,1]" and "breeze in [2,1]", the KB entails that [1,2] and [2,1] are safe and that there is a pit in [2,2] or [3,1] — but it entails neither "pit in [2,2]" nor its negation. The agent knows that it does not know. Enumeration is exponential, so practical systems use <strong>theorem proving</strong> (applying inference rules such as <em>modus ponens</em>: from α ⇒ β and α, infer β) or SAT solvers, which decide satisfiability of formulas with millions of variables.</p>
+<div class="intuition">
+<p>Propositional logic is the simplest logic, which handles only sentences that are "true or false". Each sentence, such as "it is raining" or "the street is wet", is a Lego brick, and we join the bricks with connectives such as "and", "or", "not" and "implies".</p>
+</div>
+<div class="terms"><dl>
+<dt>proposition</dt><dd>one sentence that is either true or false. "There is a pit in [1,2]"</dd>
+<dt>symbol</dt><dd>a short name given to a proposition. For example P12, B11</dd>
+<dt>connective</dt><dd>a word that joins propositions into a new proposition: ¬ (not), ∧ (and), ∨ (or), ⇒ (implies), ⇔ (if and only if)</dd>
+<dt>model</dt><dd>a choice of true or false for every symbol. It is one "possible world"</dd>
+<dt>truth table</dt><dd>a table that lists, for every case of true and false of the symbols, whether the sentence is true or false</dd>
+</dl></div>
+<p>The meaning of the connectives is fixed by truth tables. Here is the table when the symbols P and Q are each true (T) or false (F).</p>
+<table>
+<tr><th>P</th><th>Q</th><th>¬P (not)</th><th>P ∧ Q (and)</th><th>P ∨ Q (or)</th><th>P ⇒ Q (implies)</th><th>P ⇔ Q</th></tr>
+<tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td><strong>F</strong></td><td>F</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+</table>
+<p>The most confusing one is "implies" (⇒). "If P then Q" is a <strong>promise</strong>. If we promised "if it rains, the street gets wet", and it rained (P true) and the street did not get wet (Q false), the promise is broken. Only then is it false. If it did not rain (P false), the promise was never tested, so whether the street is wet or not, the promise has been kept. That is why rows 3 and 4 of the table are true.</p>
+<p><a href="#ex-truth_tables_by_hand">truth_tables_by_hand.py</a> prints this table itself and checks that P ⇒ Q equals "(¬P) ∨ Q" on every row. The last line of the output is <code>the two columns are identical: True</code>. In the table, both are false only on the second row (P true, Q false). So "if P then Q" means the same as "not P, or Q".</p>
+<h3>Entailment: what must follow</h3>
+<div class="terms"><dl>
+<dt>entailment</dt><dd>written KB ⊨ α, it means "α is true in every model in which the KB is true". If the KB entails α, then as long as we believe the KB, α must be true</dd>
+</dl></div>
+<p>The simplest inference is to list all the models. Let P = "it rained" and Q = "the street is wet". The KB is the two sentences "P" and "P ⇒ Q". There are four models.</p>
+<table>
+<tr><th>P</th><th>Q</th><th>Is the KB true? (P and P ⇒ Q)</th></tr>
+<tr><td>T</td><td>T</td><td><strong>true</strong></td></tr>
+<tr><td>T</td><td>F</td><td>false (P ⇒ Q is false)</td></tr>
+<tr><td>F</td><td>T</td><td>false (P is false)</td></tr>
+<tr><td>F</td><td>F</td><td>false (P is false)</td></tr>
+</table>
+<p>Only the top one is a model of the KB, and there Q is true. So the KB entails Q. The output of the example, <code>models where the KB is true: [(True, True)]</code> and <code>Q is true in all of them, so the KB entails Q: True</code>, agrees with this table. This inference is called <strong>modus ponens</strong>: "from α ⇒ β and α, infer β".</p>
+<h3>Model checking in the Wumpus cave</h3>
+<div class="intuition">
+<p>It is a game of walking through a dark cave, avoiding pits. The pits cannot be seen, but you feel a breeze in the squares right next to a pit. From only the clues "breeze" and "no breeze", can we <strong>prove</strong> which squares are safe?</p>
+</div>
+<p>The corner of the cave looks like this.</p>
+<pre><code>[1,2] [2,2]
+[1,1] [2,1] [3,1]</code></pre>
+<p>The agent feels no breeze in [1,1], moves to [2,1] and feels a breeze. The rule is "a square has a breeze exactly when a neighbouring square has a pit". Let us reason by hand.</p>
+<ul>
+<li>There is no breeze in [1,1], so the neighbours [1,2] and [2,1] have no pit.</li>
+<li>There is a breeze in [2,1], so some neighbour has a pit. We already know [1,1] has no pit (the agent stood there), so the pit is in [2,2] or [3,1].</li>
+<li>We cannot tell which of the two it is. It could be both.</li>
+</ul>
+<p>There are 6 symbols in all (P12, P22, P21, P31, B11, B21), so there are 2<sup>6</sup> = 64 models. <a href="#ex-model_checking">model_checking.py</a> checks all 64 one by one and collects the models in which the KB (rules and observations) is true. <strong>Three</strong> models remain. This matches the reasoning above: the cases in which at least one of P22 and P31 is true are (true, true), (true, false) and (false, true), three of them.</p>
+<table>
+<tr><th>Question</th><th>Does the KB entail it?</th><th>Why</th></tr>
+<tr><td>no pit in [1,2]</td><td><strong>yes</strong></td><td>P12 = false in all three models</td></tr>
+<tr><td>no pit in [2,1]</td><td><strong>yes</strong></td><td>P21 = false in all three models</td></tr>
+<tr><td>pit in [2,2]</td><td>no</td><td>false in the third model</td></tr>
+<tr><td>no pit in [2,2]</td><td>no</td><td>false in the first and second models</td></tr>
+<tr><td>pit in [2,2] or in [3,1]</td><td><strong>yes</strong></td><td>at least one of the two is true in all three models</td></tr>
+</table>
+<p>The agent <strong>knows</strong> that [1,2] and [2,1] are safe. And since neither "there is a pit in [2,2]" nor its negation is entailed, it knows that it <strong>does not know</strong> that. Knowing what you do not know is knowledge too. We learn how to attach numbers to this kind of uncertainty with probability, in <a data-ch="probability"></a>.</p>
+<p>Counting all models is certain, but with n symbols there are 2<sup>n</sup> models to check, and it quickly becomes impossible. With only 30 symbols there are more than a billion. So real systems use <strong>theorem proving</strong> (applying inference rules such as the modus ponens above to sentences) or <strong>SAT solvers</strong>. A SAT solver can decide whether a formula with millions of variables can be made true.</p>
 
 <h2>3. First-order logic</h2>
-<p>Propositional logic needs one symbol per fact: "pit in [1,1]", "pit in [1,2]", … First-order logic (FOL) adds <strong>objects</strong>, <strong>relations</strong> and <strong>functions</strong>, with <strong>quantifiers</strong>:</p>
+<div class="intuition">
+<p>To write "every student submits the assignment" in propositional logic, we have to write one sentence for each student. With a thousand students, that is a thousand sentences. First-order logic uses words such as "for all (∀)" and "there exists (∃)" to write it as one sentence.</p>
+</div>
+<div class="terms"><dl>
+<dt>first-order logic (FOL)</dt><dd>propositional logic plus <strong>objects</strong>, <strong>relations</strong>, <strong>functions</strong> and <strong>quantifiers</strong></dd>
+<dt>quantifier</dt><dd>∀ (for all), ∃ (there is at least one)</dd>
+<dt>unification</dt><dd>a way of substituting objects for variables so that two expressions become identical. For example x = Mina</dd>
+</dl></div>
 <pre><code>∀x  Student(x) ∧ Enrolled(x, AI) ⇒ Submits(x, LabReport)
 ∃y  Robot(y) ∧ In(y, Lab)
 ∀s  Breezy(s) ⇔ ∃r Adjacent(r, s) ∧ Pit(r)</code></pre>
-<p>One FOL sentence can replace thousands of propositional ones. Inference in FOL uses <strong>unification</strong> (finding substitutions that make two expressions identical, e.g. x = Mina) and is <em>semi-decidable</em>: if α is entailed, a proof will be found, but if it is not, the search may never end. Prolog and the rule engines inside many business systems are built on a restricted, efficient subset.</p>
+<p>This is how to read them. The first: "for every x, if x is a student and is enrolled in AI, x submits the lab report". The second: "there is at least one robot in the lab". The third is the whole rule of the Wumpus world in one sentence: "a square s has a breeze exactly when a neighbour r of s has a pit". In propositional logic this rule had to be written separately for every square.</p>
+<p>Inference in first-order logic uses unification. If we have "for all x, Student(x) ⇒ …" and "Student(Mina)", we substitute Mina for x and draw a conclusion about Mina. There is a limit, though. If a conclusion really is entailed, a proof will be found sooner or later, but for a conclusion that is not entailed the search may never end. This property is called <em>semi-decidable</em>. The Prolog language and the rule engines inside many business systems use a restricted subset made efficient.</p>
 
 <h2>4. Rules: forward and backward chaining</h2>
-<p>Many knowledge bases consist of <strong>definite clauses</strong>: rules of the form <em>premise₁ ∧ … ∧ premiseₙ ⇒ conclusion</em>, plus facts. For these, two efficient inference methods are complete:</p>
+<div class="intuition">
+<p>A detective has two ways of reasoning from clues to the culprit. One is to collect the clues and keep pushing on: "what can I learn from these clues? And given that, what more can I learn?" The other is to start from a hypothesis, "if the butler did it, what clues must exist?", and work back to the evidence needed.</p>
+</div>
+<div class="terms"><dl>
+<dt>definite clause</dt><dd>a rule of the form "condition₁ ∧ … ∧ conditionₙ ⇒ conclusion". A fact is a definite clause with no conditions</dd>
+<dt>forward chaining</dt><dd>starting from the known facts, firing rules whose conditions are all satisfied and adding new facts. Data-driven</dd>
+<dt>backward chaining</dt><dd>starting from a question (the goal), taking the conditions of a rule that concludes it as new goals, and working backwards. Goal-driven</dd>
+<dt>fire</dt><dd>to add the conclusion of a rule because all its conditions are known</dd>
+</dl></div>
+<p>Some of the rules of <a href="#ex-expert_system">expert_system.py</a> are:</p>
+<table>
+<tr><th>Conditions</th><th>Conclusion</th></tr>
+<tr><td>has hair (has_hair)</td><td>mammal</td></tr>
+<tr><td>mammal, pointed teeth, claws</td><td>carnivore</td></tr>
+<tr><td>carnivore, tawny, black stripes</td><td>tiger</td></tr>
+<tr><td>carnivore, tawny, dark spots</td><td>cheetah</td></tr>
+</table>
+<p>There are five observed facts: "has hair, pointed teeth, claws, tawny, black stripes". Let us do <strong>forward chaining</strong> by hand.</p>
+<ol>
+<li>It has hair → the conditions of the rule "has_hair ⇒ mammal" are satisfied, so we add <strong>mammal</strong>.</li>
+<li>mammal, pointed teeth and claws are all known → we add <strong>carnivore</strong>.</li>
+<li>carnivore, tawny and black stripes are all known → we add <strong>tiger</strong>.</li>
+<li>No more rules can fire. Done.</li>
+</ol>
+<p>The output of the example shows exactly these three lines: <code>fire: has_hair  -&gt;  mammal</code>, <code>fire: has_claws &amp; has_pointed_teeth &amp; mammal  -&gt;  carnivore</code>, <code>fire: black_stripes &amp; carnivore &amp; tawny  -&gt;  tiger</code>, and at the end <code>new conclusions: ['carnivore', 'mammal', 'tiger']</code>.</p>
+<p>If we ask by <strong>backward chaining</strong> "is this animal a cheetah?", we follow the rules backwards. To be a cheetah it needs carnivore, tawny and dark spots. Carnivore can be proved in one of two ways, ("mammal and eats meat") or ("mammal and pointed teeth and claws"). The first fails because we cannot establish "eats meat", and the second succeeds with facts that are all known. But "dark spots" is neither a known fact nor the conclusion of any rule. It cannot be proved, so the answer is <code>False</code>. If we ask about the tiger, every condition can be reached, so the answer is <code>True</code>.</p>
 <table>
 <tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr>
 <tr><td>Direction</td><td>from facts towards conclusions (data-driven)</td><td>from the query back to facts (goal-driven)</td></tr>
-<tr><td>Fires</td><td>every rule whose premises are known</td><td>only rules that could prove the current goal</td></tr>
+<tr><td>Rules fired</td><td>every rule whose conditions are known</td><td>only rules that could prove the current goal</td></tr>
 <tr><td>Good for</td><td>monitoring, reacting to new data</td><td>answering specific questions, diagnosis</td></tr>
-<tr><td>Example</td><td>production systems, business rules</td><td>Prolog</td></tr>
+<tr><td>Example</td><td>production systems, business rule engines</td><td>Prolog</td></tr>
 </table>
-<p><a href="#ex-expert_system">expert_system.py</a> runs both on an animal-identification knowledge base and prints the reasoning trace. That trace is a real advantage of rule systems: every conclusion comes with an explanation.</p>
+<p>Forward chaining makes every conclusion it can even if no one asked, while backward chaining looks only at the rules related to the question. Both methods are <em>complete</em> for definite clauses: whatever can be proved, they prove. And the <strong>reasoning trace</strong> that they print is a great advantage of rule systems. Every conclusion comes with an explanation, "it came from this rule".</p>
 
-<h2>5. Expert systems, ontologies — and their limits</h2>
-<p>In the 1970s–80s, <strong>expert systems</strong> captured specialist knowledge as hundreds or thousands of rules. MYCIN diagnosed blood infections; XCON configured DEC computer orders and saved the company millions per year. Building them required <em>knowledge engineers</em> to interview experts and encode their rules.</p>
-<p><strong>Ontologies</strong> organise the concepts of a domain into categories and relations (Dog ⊂ Mammal ⊂ Animal; partOf, locatedIn). They live on today in knowledge graphs such as Wikidata and in the schemas behind search engines — and return in Chapter 25 (graphs) and Chapter 32 (graph-based retrieval).</p>
-<div class="key"><p><strong>Why the boom ended:</strong> rules are brittle. They fail silently outside the cases their authors thought of, cannot handle uncertainty well, and become expensive to maintain as they grow. Learning from data (Part 3) and probability (Chapter 11) were the answers — but today's LLM agents increasingly pair learned models with explicit rules and knowledge for exactly the reliability and explanations logic provides.</p></div>
+<h2>5. Expert systems, ontologies and their limits</h2>
+<div class="intuition">
+<p>Suppose we ask an experienced doctor hundreds of times "with these symptoms, what illness do you suspect?" and write the answers down as "if … then …" rules. Could we then move the veteran's know-how into a computer? That is the idea of an expert system.</p>
+</div>
+<div class="terms"><dl>
+<dt>expert system</dt><dd>a program that moves an expert's knowledge into hundreds or thousands of rules, and lets an inference engine diagnose or decide with those rules</dd>
+<dt>knowledge engineer</dt><dd>a person who interviews experts and turns their knowledge into rules</dd>
+<dt>ontology</dt><dd>the concepts of a field organised into categories and relations. For example dog ⊂ mammal ⊂ animal, partOf, locatedIn</dd>
+</dl></div>
+<p>Expert systems were built in the 1970s and 80s. MYCIN diagnosed blood infections, and XCON configured the orders for DEC computers and saved the company millions of dollars each year. Building them needed a long job in which knowledge engineers interviewed experts and turned their knowledge into rules.</p>
+<p>Ontologies live on today in knowledge graphs such as Wikidata and in the schemas behind search engines. We meet knowledge graphs again in <a data-ch="graphs"></a> and graph-based retrieval in <a data-ch="rag"></a>.</p>
+<div class="key"><p><strong>Why the boom ended:</strong> rules are brittle. They fail silently in cases their authors did not think of. The example shows it too: for an animal with no rule (a dolphin) or a missing observation (dark spots), the system cannot answer. They also cannot handle uncertainty well, and the cost of maintenance grows steeply as the rules multiply. Learning from data (Part 3) and probability (<a data-ch="probability"></a>) were the answer. Today, though, LLM agents increasingly add explicit rules and knowledge to learned models, in order to get just the reliability and the explanations that logic gives. This boom and the larger sweep of AI history also appear in <a data-ch="what-is-ai"></a>.</p></div>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li>A <strong>knowledge-based agent</strong> puts facts and rules into a knowledge base (TELL) and asks for what it needs by inference (ASK). Because the knowledge is <strong>declarative</strong>, we can fix the knowledge without fixing the program.</li>
+<li>The connectives of propositional logic are fixed by truth tables. "If P then Q" is false only when P is true and Q is false, and it means the same as "(¬P) ∨ Q".</li>
+<li><strong>Entailment</strong> (KB ⊨ α) means "α is true in every model in which the KB is true". In the Wumpus example 3 of 64 models remained; the safety of [1,2] and [2,1] was entailed, but a pit in [2,2] could not be decided.</li>
+<li><strong>First-order logic</strong> packs many propositional sentences into one with objects, relations and quantifiers (∀, ∃). Its inference is semi-decidable.</li>
+<li><strong>Forward chaining</strong> (facts → conclusions) and <strong>backward chaining</strong> (query → facts) are complete for definite clauses and give an explanation for each conclusion. But rules are brittle, and that ended the expert-system boom.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Write truth tables for P ⇒ Q and ¬P ∨ Q. What do you notice?</li>
-<li>In <code>model_checking.py</code>, add the percept "breeze in [1,2]" with its rule. Which new facts does the KB entail?</li>
-<li>Translate into first-order logic: "Every course has at least one instructor" and "No student takes two courses at the same time".</li>
-<li>Add rules for "zebra" and "giraffe" to <code>expert_system.py</code>. Then find an input for which forward chaining derives a conclusion you consider wrong. Which rule is to blame?</li>
+<li><strong>(By hand)</strong> Write the truth tables of P ⇒ Q and of ¬P ∨ Q. What do you notice? <em>Hint: compute each of the four rows (T,T), (T,F), (F,T), (F,F). On which row does false appear?</em></li>
+<li><strong>(By hand)</strong> If the KB is only "P ⇒ Q" (we do not know P itself), does the KB entail Q? Write all the models in which the KB is true and decide. <em>Hint: there are three models in which the KB is true. See whether Q is true in all three.</em></li>
+<li><strong>(By hand)</strong> With the animal rules of the text, and the observations "has_feathers, does_not_fly, swims", write in order what forward chaining concludes. <em>Hint: first see which conclusion has_feathers leads to, then see whether that conclusion becomes a condition of another rule.</em></li>
+<li>Translate into first-order logic: "Every course has at least one instructor" and "No student takes two courses at the same time". <em>Hint: the first sentence has a ∃ after the ∀.</em></li>
+<li>In <code>model_checking.py</code>, delete the observation "breeze in [2,1]". Predict how many models remain and whether the KB still entails "no pit in [1,2]", then run it to check. <em>Hint: the B21 rule is still there. For each of the four combinations of P22 and P31, B21 is fixed.</em></li>
+<li>Add rules for "zebra" and "giraffe" to <code>expert_system.py</code>. Then find an input for which forward chaining reaches a conclusion you consider wrong. Which rule is to blame? <em>Hint: if a rule has too few conditions, unrelated animals also fit its conclusion.</em></li>
 </ol>
 </div>

@@ -1,74 +1,242 @@
-<h2 class="notes-title">Tools for AI: Python, NumPy and Jupyter</h2>
-<p>Every chapter in this course comes with a notebook. This chapter sets up how you will work: running notebooks in Google Colab, thinking in NumPy arrays instead of loops, drawing results with matplotlib, and making experiments that someone else can repeat. It assumes you already know basic Python (variables, lists, loops, functions).</p>
+<h2 class="notes-title">NumPy and Plots</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> the Python from <a data-ch="python-basics"></a> (variables, lists and their positions, <code>for</code> loops, dictionaries, <code>import</code>) and how to run a cell in Colab. For maths, the average (add up, divide by how many) and the four operations are enough. Knowing vectors helps but is not required (<a data-ch="vectors"></a>).</p>
+<p><strong>What this chapter does:</strong> it introduces the two tools used most in AI: <em>NumPy</em>, which handles a whole table of numbers at once, and <em>matplotlib</em>, which turns results into pictures. It also teaches the habit that lets someone else (or you, a week later) repeat an experiment exactly: reproducibility. Every calculation is done once by hand and once with NumPy, and we check that the two agree.</p>
+</div>
 
-<h2>1. Notebooks and Google Colab</h2>
-<p>A <strong>notebook</strong> mixes text, code and results in one document. Code lives in <em>cells</em>; you run a cell with <kbd>Shift</kbd>+<kbd>Enter</kbd>, and its output appears below it. <strong>Google Colab</strong> runs notebooks in the cloud for free, with NumPy, pandas, scikit-learn, matplotlib and PyTorch already installed — nothing to install on your computer. Each chapter page has an <em>Open in Colab</em> button.</p>
-<h3>The one trap: hidden state</h3>
-<p>All cells share one Python process, the <strong>kernel</strong>. Variables survive between cells, and you can run cells in any order. That is convenient and dangerous: a notebook can work for you only because you once ran a cell that you later deleted.</p>
-<ul>
-<li>Before you submit, use <em>Runtime → Restart and run all</em>. If it fails, your notebook was depending on hidden state.</li>
-<li>Keep imports and settings in the first cells.</li>
-<li>For later chapters that train neural networks, choose <em>Runtime → Change runtime type → GPU</em>.</li>
-</ul>
-<h3>Useful notebook commands</h3>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Averaging three scores for each of 5 students can be done by hand. But one photo has hundreds of thousands of numbers, and AI processes tens of thousands of photos. Taking the numbers out one at a time would take hours or months. We need a <strong>tool that does a calculation on a whole table at once</strong>, and that is NumPy. And to check whether a result is right we must look at it, which is what matplotlib is for.</p>
+</div>
+<p>Almost all data in AI is a table of numbers. An image is a grid of pixel brightnesses, a dataset is a table with one example per row, and a neural network's "knowledge" is big tables of numbers (weights). NumPy is the standard tool for such tables, and deep-learning tools that come later, such as PyTorch, speak in almost the same way. So the feel you build in this chapter is used in every later chapter.</p>
+
+<h2>1. NumPy arrays: lists that know maths</h2>
+<div class="intuition">
+<p>A list is a shelf with boxes in a row. It can hold anything, but it does not know how to follow "double everything on the shelf". An <strong>array</strong> is a shelf that holds only one kind of number but understands maths. You say "double everything" once and it is done.</p>
+</div>
+<div class="terms"><dl>
+<dt>NumPy</dt><dd>a Python toolbox for handling tables of numbers quickly and easily. You bring it in with <code>import numpy as np</code> and usually call it <code>np</code></dd>
+<dt>array</dt><dd>NumPy's way of holding numbers of one kind as one block. You make one with <code>np.array(list)</code></dd>
+</dl></div>
+<p>The first part of <a href="#ex-numpy_basics">numpy_basics.py</a> puts the same numbers [70, 80, 90] into a list and into an array and multiplies by 2.</p>
 <table>
-<tr><th>Command</th><th>What it does</th></tr>
-<tr><td><code>!pip install package</code></td><td>install a package into the current runtime</td></tr>
-<tr><td><code>%timeit expr</code></td><td>time an expression over many runs</td></tr>
-<tr><td><code>?np.mean</code></td><td>show the documentation of a function</td></tr>
-<tr><td><code>!nvidia-smi</code></td><td>show the GPU, if the runtime has one</td></tr>
+<tr><th>Calculation</th><th>Result</th><th>What happened</th></tr>
+<tr><td>list * 2</td><td>[70, 80, 90, 70, 80, 90]</td><td>the list was joined to itself twice (not a number calculation)</td></tr>
+<tr><td>array * 2</td><td>[140 160 180]</td><td>every cell was doubled</td></tr>
+<tr><td>array + 5</td><td>[75 85 95]</td><td>5 was added to every cell</td></tr>
 </table>
+<p>The same <code>*</code> gives completely different results. For a list, multiplying means "repeat"; for an array it is a calculation on the numbers. So if numbers are what you want, begin by turning the list into an array. You can also tell an array from a list when printed: it has no commas.</p>
 
-<h2>2. NumPy arrays</h2>
-<p>AI works with large tables of numbers: images are grids of pixels, datasets are rows of features, neural networks are matrices of weights. NumPy's <code>ndarray</code> stores such numbers in one block of memory, all of one type, and operates on all of them at once. Four ideas cover most of what you need (run <a href="#ex-numpy_basics">numpy_basics.py</a>):</p>
-<h3>Shape and dtype</h3>
-<p><code>a.shape</code> is a tuple of sizes, one per dimension (axis). A table of 5 students × 3 assignments has shape <code>(5, 3)</code>. A batch of 32 colour images of 28×28 pixels has shape <code>(32, 28, 28, 3)</code>. <code>a.dtype</code> is the element type, e.g. <code>int64</code> or <code>float32</code>. Most bugs in AI code are shape bugs, so print shapes often.</p>
-<h3>Indexing, slicing and masks</h3>
-<pre><code>scores[0]            # first row
-scores[:, 2]         # third column
-scores[1:3, :2]      # rows 1-2, columns 0-1
-scores[scores > 85]  # elements where the condition is True</code></pre>
-<h3>Axes</h3>
-<p>Reductions such as <code>sum</code>, <code>mean</code> and <code>max</code> take an <code>axis</code>. <code>axis=0</code> collapses the rows (one result per column); <code>axis=1</code> collapses the columns (one result per row).</p>
-<h3>Broadcasting</h3>
-<p>When two arrays have different shapes, NumPy compares them from the last dimension backwards. Two sizes are compatible if they are equal or one of them is 1 (or missing); the smaller array is then stretched without copying. So <code>(5, 3) - (3,)</code> subtracts the same three column means from every row. This is how the example standardises scores in one line.</p>
-<div class="key"><p><strong>Rule of thumb.</strong> If you are writing a Python <code>for</code> loop over the elements of an array, there is probably a NumPy expression that does it faster.</p></div>
+<h2>2. Tables and shape: how many rows and columns?</h2>
+<div class="intuition">
+<p>When you open a spreadsheet, the first thing you look at is "how many rows, how many columns". It is the same with an array. Before you work on the numbers, check the <strong>shape</strong>. Most errors in AI code are caused by shapes that do not fit.</p>
+</div>
+<div class="terms"><dl>
+<dt>row</dt><dd>a horizontal line of the table. Here, one student</dd>
+<dt>column</dt><dd>a vertical line of the table. Here, one assignment</dd>
+<dt>shape</dt><dd>the form of an array: the sizes in each direction, written (rows, columns). 5 rows and 3 columns is (5, 3)</dd>
+<dt>dimensions (ndim)</dt><dd>the number of directions. A table has 2, a plain row of values has 1</dd>
+<dt>dtype</dt><dd>the kind of number in the cells. <code>int64</code> is whole numbers, <code>float64</code> numbers with a decimal point</dd>
+</dl></div>
+<p>The example makes a table from 3 assignment scores for each of 5 students. One row is one student and one cell is one assignment.</p>
+<table>
+<tr><th>Student</th><th>Assignment 0</th><th>Assignment 1</th><th>Assignment 2</th></tr>
+<tr><td>0</td><td>78</td><td>85</td><td>92</td></tr>
+<tr><td>1</td><td>64</td><td>70</td><td>58</td></tr>
+<tr><td>2</td><td>90</td><td>95</td><td>88</td></tr>
+<tr><td>3</td><td>55</td><td>80</td><td>72</td></tr>
+<tr><td>4</td><td>83</td><td>77</td><td>91</td></tr>
+</table>
+<p>The output is <code>shape: (5, 3)  dtype: int64  ndim: 2</code>: 5 rows and 3 columns, whole numbers, 2 dimensions. Numbers count <strong>from 0</strong>, as with lists (section 4 of <a data-ch="python-basics"></a>). Notice that the student numbers and assignment numbers in the table start at 0.</p>
+<p>Vectors and matrices (<a data-ch="vectors"></a>) are exactly 1-dimensional and 2-dimensional arrays. The basic convention is to lay data out as "one example per row, one feature per column".</p>
 
-<h2>3. Why vectorised code is faster</h2>
-<p>In <a href="#ex-vectorization">vectorization.py</a>, computing 200,000 distances takes tens of milliseconds in a Python loop and a few milliseconds in NumPy. The loop asks the Python interpreter to look up types and create objects for every number; NumPy runs a compiled loop in C over contiguous memory and can use the CPU's vector instructions. Deep-learning libraries push the same idea further onto GPUs (Chapter 37).</p>
+<h2>3. Indexing and slicing: taking parts out of a table</h2>
+<div class="intuition">
+<p>On a chessboard, two numbers such as "third row, second square" point at one square. An array also picks a cell with two numbers, <code>[row, column]</code>. If you write just a <strong>colon (:)</strong> in a number's place, it means "everything in that direction".</p>
+</div>
+<div class="terms"><dl>
+<dt>indexing</dt><dd>choosing one cell (or one line) by its number</dd>
+<dt>slicing</dt><dd>cutting out a connected range with <code>start:stop</code>. The stop number is not included (as with lists)</dd>
+</dl></div>
+<table>
+<tr><th>Written</th><th>Meaning</th><th>Result in the example</th></tr>
+<tr><td><code>scores[0]</code></td><td>all assignments of row 0 (student 0)</td><td>[78 85 92]</td></tr>
+<tr><td><code>scores[3, 1]</code></td><td>the one cell in row 3, column 1</td><td>80</td></tr>
+<tr><td><code>scores[:, 2]</code></td><td>all rows, column 2 (assignment 2 for every student)</td><td>[92 58 88 72 91]</td></tr>
+<tr><td><code>scores[1:3, :2]</code></td><td>rows 1 to 2, columns 0 to 1</td><td>[[64 70] [90 95]]</td></tr>
+</table>
+<p>Check the last line against the table yourself. Row 1 is 64, 70, 58 and row 2 is 90, 95, 88. Keeping only columns 0 and 1 leaves (64, 70) and (90, 95). The row range <code>1:3</code> means rows 1 and 2 (the stop number 3 is not included), and the column range <code>:2</code> means from the start up to column 1.</p>
 
-<h2>4. Plotting with matplotlib</h2>
-<p>Look at your data and your results — numbers alone hide mistakes. The pattern used throughout this course:</p>
-<pre><code>import matplotlib.pyplot as plt
-fig, ax = plt.subplots(figsize=(6, 4))
-ax.plot(x, y, label="model")
-ax.set_xlabel("epoch"); ax.set_ylabel("loss"); ax.legend()
-plt.show()            # in a notebook
-fig.savefig("loss.png", dpi=120)   # for a report</code></pre>
-<p>Always label axes and include units. A plot without labels cannot be checked by anyone else, including you next week.</p>
+<h2>4. Masks: picking only the cells that meet a condition</h2>
+<div class="intuition">
+<p>Imagine laying a sheet of paper with holes over the table. You can see only the cells where there is a hole. A <strong>mask</strong> is "a sheet with holes punched where the condition holds".</p>
+</div>
+<div class="terms"><dl>
+<dt>mask</dt><dd>a table of True/False values with the same shape as the array. It is the result of testing a condition, and is used to pick out only the True cells</dd>
+</dl></div>
+<p>Compare an array with a number and you get a mask. <code>scores &gt; 85</code> asks "is it greater than 85?" of every cell.</p>
+<table>
+<tr><th>Student</th><th>Assignment 0</th><th>Assignment 1</th><th>Assignment 2</th></tr>
+<tr><td>0</td><td>False</td><td>False</td><td>True (92)</td></tr>
+<tr><td>1</td><td>False</td><td>False</td><td>False</td></tr>
+<tr><td>2</td><td>True (90)</td><td>True (95)</td><td>True (88)</td></tr>
+<tr><td>3</td><td>False</td><td>False</td><td>False</td></tr>
+<tr><td>4</td><td>False</td><td>False</td><td>True (91)</td></tr>
+</table>
+<p>Putting this mask inside the brackets, <code>scores[above]</code> gathers only the values of the True cells and gives <code>[92 90 95 88 91]</code>. <code>above.sum()</code> counts True as 1 and False as 0 and adds them up, so the number of True cells, <code>5</code>, comes out. This is how "how many meet the condition?" is counted in one line. It is the "test and count" of section 6 of <a data-ch="python-basics"></a>, done with a loop and <code>if</code> there, but here without any loop.</p>
 
-<h2>5. Reproducibility</h2>
-<p>An experiment is only useful if it can be repeated. Three habits:</p>
+<h2>5. Summarising along an axis</h2>
+<div class="intuition">
+<p>To get the "average per assignment" from a grade sheet, you go down each column and average it; to get the "average per student", you go along each row to the right and average it. <code>axis</code> decides <strong>which direction to combine along</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>mean</dt><dd>all the values added up and divided by how many there are</dd>
+<dt>axis</dt><dd>a direction of the table. <code>axis=0</code> runs along the rows (top to bottom), <code>axis=1</code> along the columns (left to right)</dd>
+<dt>argmax</dt><dd>a tool that returns not the largest <em>value</em> but the <em>position</em> where it sits</dd>
+</dl></div>
+<p>Let's get the mean of assignment 0 by hand: (78 + 64 + 90 + 55 + 83) ÷ 5 = 370 ÷ 5 = 74. The example prints <code>assignment 0 by hand: 74.0</code> as well, and <code>scores.mean(axis=0)</code> calculates all three assignments at once.</p>
+<table>
+<tr><th>Direction</th><th>Written</th><th>Result (1 decimal)</th><th>Meaning</th></tr>
+<tr><td>combine from top to bottom</td><td><code>scores.mean(axis=0)</code></td><td>[74.0 81.4 80.2]</td><td>mean per assignment (3 results)</td></tr>
+<tr><td>combine from left to right</td><td><code>scores.mean(axis=1)</code></td><td>[85.0 64.0 91.0 69.0 83.7]</td><td>mean per student (5 results)</td></tr>
+</table>
+<p>The direction that was combined disappears. Combining a (5, 3) table with <code>axis=0</code> leaves 3 values, and with <code>axis=1</code> leaves 5. If you get confused, remember "the axis is the direction that vanishes". Using <code>argmax()</code> on the per-student means gives the number of the student with the highest mean: <code>2</code> (mean 91.0).</p>
+
+<h2>6. Broadcasting: stretching the smaller array to fit</h2>
+<div class="intuition">
+<p>If the teacher says "from every student's score subtract that assignment's mean", you do not carry three means around to each student. You hold the line of means up against every student's line and subtract all at once. NumPy stretches the smaller array across every line of the bigger one by itself. That is <strong>broadcasting</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>broadcasting</dt><dd>the rule by which, when arrays of different shapes are combined, the smaller one is stretched to the shape of the larger one without being copied</dd>
+<dt>standard deviation (std)</dt><dd>a number saying how far, on average, the values lie from their mean. The larger it is, the more spread out they are</dd>
+<dt>standardising</dt><dd>subtracting the mean and dividing by the standard deviation. The result has mean 0 and standard deviation 1, so values with different units can be compared</dd>
+</dl></div>
+<p>The rule is this. Compare the two arrays' shapes <strong>starting from the last direction</strong>. If the sizes in each direction are equal, or one of them is 1 or missing, the calculation works. When a (5, 3) table meets a (3,) line, the last sizes, 3 and 3, are equal, so the (3,) line is stretched across all 5 rows.</p>
+<p>Let's calculate the standard deviation by hand for the column of assignment 0. Its mean is 74.</p>
+<table>
+<tr><th>Score</th><th>Difference from the mean (score − 74)</th><th>Square of the difference</th></tr>
+<tr><td>78</td><td>4</td><td>16</td></tr>
+<tr><td>64</td><td>−10</td><td>100</td></tr>
+<tr><td>90</td><td>16</td><td>256</td></tr>
+<tr><td>55</td><td>−19</td><td>361</td></tr>
+<tr><td>83</td><td>9</td><td>81</td></tr>
+<tr><td colspan="2"><strong>Sum 814; divided by the count 5 gives 162.8</strong></td><td>√162.8 ≈ 12.76</td></tr>
+</table>
+<p>The first value of the example's <code>std per assignment: [12.76  8.36 13.24]</code> is 12.76, which agrees. Now the standardised score z is found with this formula.</p>
+<p class="formula">z = (score − mean) / standard deviation</p>
+<p class="read">How to read it: "from the score subtract that assignment's mean, then divide by that assignment's standard deviation." For student 0 on assignment 0 it is (78 − 74) ÷ 12.76 ≈ 0.31.</p>
+<p>The example does this in the single line <code>z = (scores - mean) / std</code>. There is no loop. <code>scores</code> has shape (5, 3), <code>mean</code> and <code>std</code> have (3,), and the result z has (5, 3) (the example's <code>shapes:</code> output). The first row of the result is <code>[0.31 0.43 0.89]</code>, and 0.31 agrees with our hand calculation.</p>
+<p>Then it checks. After standardising, each column's mean should be almost 0 and its standard deviation almost 1. <code>np.allclose</code> asks "are they almost equal?", and both answers are <code>True</code>. A computer's decimals are approximate, so asking whether they are almost equal, rather than exactly equal (<code>==</code>), is the correct way. A cell whose score is below the mean has a negative z. Student 1's assignment 2 is −1.68, meaning it is well below the mean.</p>
+<p>This "subtract the mean, divide by the standard deviation" is a preparation step often done on data before it goes into a model in later chapters (<a data-ch="ml-intro"></a>).</p>
+
+<h2>7. Vectorisation: fast without loops</h2>
+<div class="intuition">
+<p>Say a post office has 200,000 letters. One clerk carries them to the box one at a time. Another loads them on a cart and pushes them all in at once. The job is the same, but the speed is worlds apart. A loop is the first clerk and NumPy's array calculation is the second. Telling a whole array what to do at once, instead of looping, is called <strong>vectorisation</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>vectorisation</dt><dd>applying an operation to a whole array at once instead of using a loop</dd>
+<dt>interpreter</dt><dd>the program that reads and runs Python code line by line. Convenient, but slow, because it checks all sorts of things on every line</dd>
+</dl></div>
+<p><a href="#ex-vectorization">vectorization.py</a> makes 200,000 random points between 0 and 1 and finds how far each is from the centre (0.5, 0.5). The distance between two points comes from Pythagoras. If the horizontal difference is dx and the vertical one is dy, the distance is √(dx² + dy²). This problem is also the core calculation of neighbour-finding algorithms (k-nearest neighbours in <a data-ch="supervised-1"></a>).</p>
+<p>First let's do one point by hand. Point 0 is (0.637, 0.270).</p>
+<table>
+<tr><th></th><th>x</th><th>y</th></tr>
+<tr><td>point</td><td>0.637</td><td>0.270</td></tr>
+<tr><td>difference from the centre</td><td>0.137</td><td>−0.230</td></tr>
+<tr><td>square of the difference</td><td>0.0188</td><td>0.0529</td></tr>
+</table>
+<p>The sum of the squares is 0.0717 and its square root is about 0.268. The example prints <code>distance of point 0: 0.2679</code> (the hand calculation used rounded numbers, so the last digit differs a little).</p>
+<p>Now we calculate all 200,000 in two ways.</p>
 <ul>
-<li><strong>Seed your randomness.</strong> <code>rng = np.random.default_rng(42)</code> gives the same "random" numbers every run. Later chapters also seed PyTorch.</li>
-<li><strong>Record versions.</strong> <code>np.__version__</code>, or <code>!pip freeze</code> in Colab. Results can change between library versions.</li>
-<li><strong>Restart and run all</strong> before you trust a result.</li>
+<li><strong>A loop</strong>: take out the points one at a time, calculate the distance and append it to a list.</li>
+<li><strong>One NumPy line</strong>: <code>np.sqrt(((points - centre) ** 2).sum(axis=1))</code>. Read from the inside out: subtract the centre from every point (broadcasting), square, add up along each row (<code>axis=1</code>, adding dx² and dy² for each point), and take the square root.</li>
 </ul>
-<h3>The lab-report format for this course</h3>
-<p>Every lab report follows the same four parts:</p>
+<p>The output is below. (The times differ from computer to computer and from run to run.)</p>
+<table>
+<tr><th>Method</th><th>Time taken</th></tr>
+<tr><td>Python loop</td><td>124.8 ms</td></tr>
+<tr><td>NumPy</td><td>7.6 ms</td></tr>
+<tr><td>Speed difference</td><td>about 20 times (16 times in this run)</td></tr>
+</table>
+<p>And the most important line is <code>same answers: True</code>. Always check that the fast method gives the <strong>same answer</strong> as the slow one. Code that is fast but wrong is useless.</p>
+<p>Why is it fast? In the loop, the Python interpreter handles the 200,000 numbers one at a time, checking the kind and making a box each time. NumPy runs a fast loop written in the C language over the whole array, whose numbers lie side by side in memory. Deep-learning tools take the same idea further with GPUs (<a data-ch="ai-systems"></a>). The bigger the data, the wider the gap. In exercise 5, try making the number of points 10 times bigger.</p>
+<p>Finally, <code>argmin</code> gives the <em>position</em> of the smallest value. Using that position to find the point nearest the centre gives <code>[0.4994 0.5001]</code> at distance 0.000571. We found the nearest point without a loop.</p>
+<div class="key"><p><strong>Rule of thumb:</strong> if you are writing a Python <code>for</code> loop over the cells of an array, there is probably a NumPy expression that does it in one line.</p></div>
+
+<h2>8. Drawing graphs with matplotlib</h2>
+<div class="intuition">
+<p>If you only look at numbers, you miss mistakes. The same table of numbers, drawn as a picture, makes "hey, this one sticks out" obvious at once. A graph is a <strong>tool for checking calculation results with your eyes</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>matplotlib</dt><dd>a Python toolbox for drawing graphs. Usually brought in with <code>import matplotlib.pyplot as plt</code></dd>
+<dt>figure (fig)</dt><dd>the whole picture: one sheet of drawing paper</dd>
+<dt>axes (ax)</dt><dd>one coordinate area inside the picture: one graph box on the paper</dd>
+<dt>activation function</dt><dd>a function that bends the numbers on their way out of one stage of a neural network. Drawing its curve shows its character at a glance. You study it properly in <a data-ch="neural-nets"></a></dd>
+</dl></div>
+<p>The pattern used by <a href="#ex-plotting">plotting.py</a> is always the same.</p>
 <ol>
-<li><strong>Hypothesis</strong> — what you expect to happen, and why.</li>
-<li><strong>Measurement</strong> — what you ran (code, seed, versions) and what you observed.</li>
-<li><strong>First mismatch</strong> — the first point where the observation differed from your expectation. Do not skip this; it is where learning happens.</li>
-<li><strong>Conclusion</strong> — what you now believe, and what experiment would prove you wrong.</li>
+<li><code>fig, ax = plt.subplots(figsize=(6, 3.2))</code> makes the paper (fig) and one graph box (ax). <code>figsize</code> is the width and height in inches.</li>
+<li>Draw with <code>ax.plot(x values, y values)</code>.</li>
+<li><strong>Label it.</strong> The horizontal axis (<code>set_xlabel</code>), the vertical axis (<code>set_ylabel</code>), the title (<code>set_title</code>).</li>
+<li>Either show it on screen (<code>plt.show()</code>, in a notebook) or save it to a file (<code>fig.savefig("name.png")</code>, for a report).</li>
 </ol>
+<p>The first picture draws a week of study hours <code>[1.0, 2.5, 2.0, 3.0, 1.5, 4.0, 0.5]</code> by day: the picture <code>study_week.png</code>, with points joined by lines. Saturday is highest at 4 hours and Sunday lowest at 0.5 hours. The total is the output <code>total hours: 14.5</code> (1.0 + 2.5 + 2.0 + 3.0 + 1.5 + 4.0 + 0.5 = 14.5).</p>
+<p>A graph without axis labels cannot be checked by anyone else, nor by you a week later. Make labelling a habit.</p>
+<h3>A smooth curve is very many points</h3>
+<p>A curve is very many points joined by short straight lines. <code>np.linspace(-5, 5, 201)</code> makes 201 numbers placed at <strong>equal spacing</strong> from −5 to 5 (the output <code>x has 201 points: [-5.   -4.95 -4.9 ] ... 5.0</code>). The spacing is 10 ÷ 200 = 0.05. Apply a formula to that array once and every point of the curve is calculated at the same time, with no loop (the broadcasting of section 6 and the vectorisation of section 7 at work).</p>
+<p>The example draws three activation functions, in the picture <code>activations.png</code>.</p>
+<table>
+<tr><th>Name</th><th>Formula</th><th>x = −5</th><th>x = 0</th><th>x = 5</th><th>Shape</th></tr>
+<tr><td>sigmoid</td><td>1 / (1 + e<sup>−x</sup>)</td><td>0.007</td><td>0.500</td><td>0.993</td><td>an S that squeezes into 0 to 1</td></tr>
+<tr><td>tanh</td><td>tanh(x)</td><td>−1.000</td><td>0.000</td><td>1.000</td><td>an S between −1 and 1</td></tr>
+<tr><td>ReLU</td><td>max(0, x)</td><td>0.000</td><td>0.000</td><td>5.000</td><td>negative becomes 0, positive stays as it is</td></tr>
+</table>
+<p>In the picture, the blue curve (sigmoid) and the orange curve (tanh) flatten out at both ends, and the green line (ReLU) bends at 0 and keeps rising. Match the numbers in the table to the picture. At the middle, x = 0, sigmoid passes through 0.5 while tanh and ReLU pass through 0. Why we need these three curves is the subject of <a data-ch="neural-nets"></a>; here we only draw them with NumPy and matplotlib.</p>
+
+<h2>9. Reproducibility: so that others can repeat it exactly</h2>
+<div class="intuition">
+<p>If you boast about your cooking by saying "I just put in a bit of everything", nobody can make the same dish. You have to write "1 teaspoon of salt, medium heat for 4 minutes". Experiments are the same. A result can be trusted only if <strong>someone else, or you a week later, can get the same result</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>reproducibility</dt><dd>the property that running the same code with the same settings again gives the same result</dd>
+<dt>random number</dt><dd>a number that looks as if it were drawn unpredictably. A computer produces them by a fixed calculation rule</dd>
+<dt>seed</dt><dd>the number a random-number generator starts from. With the same seed, the "random" sequence is the same too</dd>
+</dl></div>
+<p>Let's build three habits.</p>
+<ul>
+<li><strong>Fix the seed.</strong> Make a random-number generator with <code>rng = np.random.default_rng(seed=42)</code>. The example draws 5 whole numbers from 0 to 99 twice with seed 42, and both times they are the same: <code>[ 8 77 65 43 43]</code>. If you change the seed to 7 you will get a different sequence, but that sequence is also the same on every run. Later chapters fix PyTorch's seed too.</li>
+<li><strong>Record versions.</strong> Results can change when a library's version changes. In code, <code>np.__version__</code> shows the NumPy version, and in Colab, writing <code>!pip freeze</code> in a cell shows the versions of everything installed (the ! at the start marks "this is a command to the computer, not Python", and is used only in notebooks).</li>
+<li><strong>Run it again from the start.</strong> Before you trust a result, try <em>Runtime → Restart session and run all</em> once (section 1 of <a data-ch="python-basics"></a>). Code that was leaning on traces of a cell you deleted shows up here.</li>
+</ul>
+<p>One more thing. A time measurement, as in section 7, depends on the computer and on what else it is doing, so a seed cannot fix it. Describe such numbers roughly ("about 20 times") and check things that can be fixed, such as whether the answers agree (<code>same answers: True</code>).</p>
+<h3>The lab-report format for this course</h3>
+<p>When you record an experiment, always write it in four parts.</p>
+<ol>
+<li><strong>Hypothesis</strong>: what do you expect to happen, and why?</li>
+<li><strong>Measurement</strong>: what did you run (code, seed, versions) and what did you observe?</li>
+<li><strong>First mismatch</strong>: the first point where the observation differed from your expectation. Do not skip this; it is where learning happens.</li>
+<li><strong>Conclusion</strong>: what do you now believe, and what experiment could show that you are wrong?</li>
+</ol>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li>A NumPy <strong>array</strong> is a list that knows maths. Check its <code>shape</code> and <code>dtype</code> first. Most errors in AI code are shape errors.</li>
+<li>Pick cells with <code>[row, column]</code>; <code>:</code> means "all", and a mask (<code>scores &gt; 85</code>) picks only the cells that meet a condition.</li>
+<li><code>axis</code> answers "combine along which direction?". The combined direction vanishes, and <strong>broadcasting</strong> stretches a smaller array to fit a larger one.</li>
+<li><strong>Vectorised</strong> code is much faster than a loop, but always check that it gives the same answer.</li>
+<li>Always give a graph axis labels and a title, and make an experiment repeatable by fixing its <strong>seed</strong>.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>numpy_basics.py</code>, compute each student's best assignment score and the index of that assignment (<code>max</code> and <code>argmax</code> along the right axis).</li>
-<li>Predict the shape of <code>np.ones((4, 1)) + np.ones((3,))</code>, then check. Explain using the broadcasting rule.</li>
-<li>Rewrite the distance computation in <code>vectorization.py</code> for 3-D points. How much of the code changes?</li>
-<li>Add the function <code>softplus(x) = log(1 + e^x)</code> to the activation plot. Which existing curve does it resemble, and where does it differ?</li>
+<li><strong>(By hand)</strong> Find the mean of the column of assignment 1 and the mean of student 2 (row 2). <em>Hint: assignment 1 is 85, 70, 95, 80, 77, and student 2 is 90, 95, 88. The answers are 81.4 and 91.0, and they should agree with the example's output.</em></li>
+<li><strong>(By hand)</strong> Predict the shape of <code>np.ones((4, 1)) + np.ones((3,))</code>, then run it to check. Explain it with the broadcasting rule. <em>Hint: matching the shapes from the last direction, the last sizes of (4, 1) and (3,) are 1 and 3. If one is 1, it can be stretched.</em></li>
+<li><strong>(By hand)</strong> In the table above, circle the cells chosen by <code>scores[1:3, :2]</code>. Then what is <code>scores[2:, 1:]</code>? <em>Hint: <code>2:</code> means from 2 to the end.</em></li>
+<li>In <code>numpy_basics.py</code>, find each student's best score and which assignment it was (<code>max</code> and <code>argmax</code> along the right axis). <em>Hint: for each student you sweep across the row, so it is <code>axis=1</code>.</em></li>
+<li>Change <code>200_000</code> in <code>vectorization.py</code> to <code>2_000_000</code>. Does the speed-up stay about the same? And if you change the points to 3-D (<code>(200_000, 3)</code>) and find the distances again, what changes in the code? <em>Hint: think about the length of the centre array and the number of terms in the distance formula.</em></li>
+<li>Add softplus (<code>np.log(1 + np.exp(x))</code>) to the dictionary in <code>plotting.py</code> and draw again. Which curve does it resemble, and where does it differ? <em>Hint: look at the two ends, far from 0.</em></li>
 </ol>
 </div>

@@ -1,0 +1,189 @@
+{
+  "objectives": {
+    "en": [
+      "Measure the slope between two points of a curve and explain how shrinking the gap gives the derivative at one point.",
+      "Estimate a derivative with tiny steps, and use it to check a derivative worked out with the power rule or the chain rule.",
+      "Explain a gradient as the slopes in several directions packed into one vector.",
+      "Carry out gradient descent by hand for a few steps, and predict whether a learning rate is too small, about right or too large."
+    ],
+    "ko": [
+      "곡선 위 두 점 사이의 기울기를 재고, 두 점 사이를 좁히면 한 점에서의 미분이 된다는 것을 설명할 수 있다.",
+      "작은 걸음으로 미분을 근사하고, 그것으로 거듭제곱 공식이나 연쇄 법칙으로 구한 미분을 확인할 수 있다.",
+      "그래디언트를 여러 방향의 기울기를 벡터 하나에 모은 것으로 설명할 수 있다.",
+      "경사하강법을 손으로 몇 걸음 계산하고, 학습률이 너무 작은지, 알맞은지, 너무 큰지 예측할 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "slope_and_derivative",
+      "file": "slope_and_derivative.py",
+      "title": {
+        "en": "Slopes and derivatives",
+        "ko": "기울기와 미분"
+      },
+      "summary": {
+        "en": "A valley-shaped curve: slopes between two points that settle on the slope at one point, tiny-step derivatives checked against formulas, and three rules (power, eˣ, chain) checked the same way.",
+        "ko": "골짜기 모양 곡선: 두 점 사이의 기울기가 한 점에서의 기울기로 자리 잡는 모습, 공식과 비교하는 작은 걸음 미분, 그리고 같은 방법으로 확인하는 공식 세 가지(거듭제곱, eˣ, 연쇄 법칙)."
+      },
+      "images": [
+        "secants.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "def f(x):\n    return (x - 3) ** 2 + 1",
+            "text": "<code>def</code> makes a <strong>function</strong>: a small machine with a name. You give it <code>x</code>, and <code>return</code> hands back the answer. <code>**</code> means \"to the power of\", so <code>(x - 3) ** 2</code> is (x − 3)²."
+          },
+          {
+            "code": "for x in range(7):",
+            "text": "<code>range(7)</code> counts 0, 1, 2, … 6 (seven numbers, starting at 0). The <code>for</code> loop runs the indented line once for each of them, so we get one row of the table per x."
+          },
+          {
+            "code": "    return (f(x2) - f(x1)) / (x2 - x1)",
+            "text": "Rise over run: how much the height changed, divided by how far we moved. From x = 3 to x = 5 the height goes from 1 to 5, so the slope is 4 / 2 = 2.0."
+          },
+          {
+            "code": "for h in [2, 1, 0.1, 0.01, 0.001]:",
+            "text": "A <strong>list</strong> of step sizes, each ten times smaller than the last (after the first two). Watch the printed slopes: 6, 5, 4.1, 4.01, 4.001 — they creep towards 4."
+          },
+          {
+            "code": "    return (func(x + h) - func(x - h)) / (2 * h)",
+            "text": "The central difference: one tiny step to the right, one to the left, and the slope between those two points. <code>func</code> is itself a function handed in as an input — in Python a function can be passed around like a number. <code>h=0.0001</code> in the first line is a <em>default</em>: used when we don't give h."
+          },
+          {
+            "code": "    print(f\"x = {x}: formula {df(x):7.4f}   tiny step {numerical_derivative(f, x):7.4f}\")",
+            "text": "An <strong>f-string</strong> (the <code>f</code> before the quotes) fills values into text inside <code>{ }</code>. <code>:7.4f</code> means \"7 characters wide, 4 digits after the decimal point\", which lines the columns up."
+          },
+          {
+            "code": "print(f\"e^x at x=1:      rule {math.exp(1):.4f}   tiny step {numerical_derivative(math.exp, 1):.4f}\")",
+            "text": "<code>math.exp(1)</code> calls the function and gives e¹ = 2.7183. <code>math.exp</code> without brackets is the function itself, handed to <code>numerical_derivative</code> to be measured. Both print 2.7183."
+          },
+          {
+            "code": "    ax.plot(xs, f(5) + s * (xs - 5), color=color, lw=1.5, label=f\"h = {h}: slope {s:.1f}\")",
+            "text": "A straight line through the point (5, f(5)) with slope <code>s</code>: start at height f(5) and rise <code>s</code> for every 1 you move right. <code>xs</code> holds 200 x values, and NumPy computes all 200 heights at once."
+          }
+        ],
+        "ko": [
+          {
+            "code": "def f(x):\n    return (x - 3) ** 2 + 1",
+            "text": "<code>def</code>는 <strong>함수</strong>를 만듭니다. 이름이 붙은 작은 기계입니다. <code>x</code>를 넣으면 <code>return</code>이 답을 돌려줍니다. <code>**</code>는 \"거듭제곱\"이라서 <code>(x - 3) ** 2</code>는 (x − 3)²입니다."
+          },
+          {
+            "code": "for x in range(7):",
+            "text": "<code>range(7)</code>은 0, 1, 2, … 6을 셉니다(0부터 시작해 숫자 일곱 개). <code>for</code> 반복문은 들여쓴 줄을 그 숫자마다 한 번씩 실행하므로, x마다 표의 한 줄이 나옵니다."
+          },
+          {
+            "code": "    return (f(x2) - f(x1)) / (x2 - x1)",
+            "text": "올라간 높이 ÷ 간 거리입니다. 높이가 얼마나 바뀌었는지를 얼마나 움직였는지로 나눕니다. x = 3에서 x = 5로 가면 높이가 1에서 5로 바뀌므로 기울기는 4 / 2 = 2.0입니다."
+          },
+          {
+            "code": "for h in [2, 1, 0.1, 0.01, 0.001]:",
+            "text": "간격 h를 담은 <strong>리스트</strong>입니다. 처음 두 개 다음부터는 앞의 것보다 10배씩 작습니다. 출력된 기울기 6, 5, 4.1, 4.01, 4.001이 4로 다가가는 것을 보세요."
+          },
+          {
+            "code": "    return (func(x + h) - func(x - h)) / (2 * h)",
+            "text": "중앙 차분입니다. 오른쪽으로 아주 작게 한 걸음, 왼쪽으로 한 걸음 간 두 점 사이의 기울기를 잽니다. <code>func</code>는 입력으로 건네받은 함수입니다. Python에서는 함수도 숫자처럼 주고받을 수 있습니다. 첫 줄의 <code>h=0.0001</code>은 <em>기본값</em>으로, h를 따로 주지 않으면 이 값을 씁니다."
+          },
+          {
+            "code": "    print(f\"x = {x}: formula {df(x):7.4f}   tiny step {numerical_derivative(f, x):7.4f}\")",
+            "text": "<strong>f-문자열</strong>(따옴표 앞의 <code>f</code>)은 <code>{ }</code> 안의 값을 글자 사이에 끼워 넣습니다. <code>:7.4f</code>는 \"7칸 너비, 소수점 아래 4자리\"라는 뜻이고, 덕분에 열이 가지런히 맞습니다."
+          },
+          {
+            "code": "print(f\"e^x at x=1:      rule {math.exp(1):.4f}   tiny step {numerical_derivative(math.exp, 1):.4f}\")",
+            "text": "<code>math.exp(1)</code>은 함수를 불러 e¹ = 2.7183을 얻습니다. 괄호 없는 <code>math.exp</code>는 함수 그 자체이고, 기울기를 재도록 <code>numerical_derivative</code>에 건네집니다. 둘 다 2.7183이 나옵니다."
+          },
+          {
+            "code": "    ax.plot(xs, f(5) + s * (xs - 5), color=color, lw=1.5, label=f\"h = {h}: slope {s:.1f}\")",
+            "text": "점 (5, f(5))를 지나고 기울기가 <code>s</code>인 직선입니다. 높이 f(5)에서 출발해 오른쪽으로 1 갈 때마다 <code>s</code>만큼 올라갑니다. <code>xs</code>에는 x 값 200개가 들어 있고, NumPy가 높이 200개를 한꺼번에 계산합니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "gradient_descent",
+      "file": "gradient_descent.py",
+      "title": {
+        "en": "Gradient descent: walking downhill",
+        "ko": "경사하강법: 내리막으로 걷기"
+      },
+      "summary": {
+        "en": "Two steps by hand, four learning rates from slow to runaway, and a zig-zag path down a long, narrow bowl in two dimensions.",
+        "ko": "손으로 두 걸음, 느린 것부터 폭주하는 것까지 학습률 네 가지, 그리고 길고 좁은 2차원 그릇을 지그재그로 내려가는 경로."
+      },
+      "images": [
+        "learning_rates.png",
+        "gd_path.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "x = x - learning_rate * slope",
+            "text": "The whole method in one line. The right side is computed first with the <em>old</em> x, then the result is stored back into <code>x</code> (<code>=</code> means \"store\", not \"is equal\"). Slope −6 at x = 0 gives 0 − 0.1 × (−6) = 0.6: a negative slope moves us right, downhill."
+          },
+          {
+            "code": "def descend(learning_rate, x=0.0, steps=8):",
+            "text": "A function with three inputs. <code>x=0.0</code> and <code>steps=8</code> are defaults, so <code>descend(0.1)</code> starts at 0 and takes 8 steps."
+          },
+          {
+            "code": "        x = x - learning_rate * df(x)\n        path.append(x)",
+            "text": "The same rule inside a loop. <code>path.append(x)</code> adds each new position to the end of the list <code>path</code>, so we can print and draw the whole walk afterwards."
+          },
+          {
+            "code": "    print(f\"lr={lr:<4} x: \" + \" \".join(f\"{p:6.2f}\" for p in path))",
+            "text": "<code>f\"{p:6.2f}\" for p in path</code> turns every position into text with 2 decimals, and <code>\" \".join(...)</code> glues them together with spaces. <code>:&lt;4</code> pads the learning rate to 4 characters, left-aligned."
+          },
+          {
+            "code": "    return np.array([2 * x, 20 * y])",
+            "text": "The gradient: the slope in the x direction (2x, with y held still) and in the y direction (20y, with x held still), packed into one vector. At (4, 1.5) it is (8, 30): much steeper in y."
+          },
+          {
+            "code": "step = p - 0.09 * gradient(p)",
+            "text": "The same rule with vectors: both coordinates move at once. (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2). The height drops from 38.5 to 25.1584, but y jumped past 0 to the other side."
+          },
+          {
+            "code": "trail = np.array(trail)",
+            "text": "Turns the list of points into a table with one row per step and two columns (x and y). <code>trail[i][0]</code> is the x of step i, and <code>trail[:, 0]</code> is the whole x column, ready to plot."
+          },
+          {
+            "code": "ax.contour(xs, ys, xs ** 2 + 10 * ys ** 2, levels=15, cmap=\"viridis\", linewidths=0.8)",
+            "text": "Draws 15 contour lines: each ring joins points of equal height, like a hiking map. Rings packed close together mean steep ground — here in the y direction."
+          }
+        ],
+        "ko": [
+          {
+            "code": "x = x - learning_rate * slope",
+            "text": "방법 전체가 이 한 줄입니다. 오른쪽을 <em>옛</em> x로 먼저 계산하고, 그 결과를 다시 <code>x</code>에 넣습니다(<code>=</code>는 \"같다\"가 아니라 \"저장하라\"는 뜻). x = 0에서 기울기 −6이면 0 − 0.1 × (−6) = 0.6. 기울기가 음수이면 오른쪽, 즉 내리막으로 갑니다."
+          },
+          {
+            "code": "def descend(learning_rate, x=0.0, steps=8):",
+            "text": "입력이 세 개인 함수입니다. <code>x=0.0</code>과 <code>steps=8</code>은 기본값이므로 <code>descend(0.1)</code>은 0에서 출발해 8걸음을 갑니다."
+          },
+          {
+            "code": "        x = x - learning_rate * df(x)\n        path.append(x)",
+            "text": "같은 규칙을 반복문 안에서 되풀이합니다. <code>path.append(x)</code>는 새 위치를 리스트 <code>path</code>의 끝에 붙여서, 나중에 걸어온 길 전체를 출력하고 그릴 수 있게 합니다."
+          },
+          {
+            "code": "    print(f\"lr={lr:<4} x: \" + \" \".join(f\"{p:6.2f}\" for p in path))",
+            "text": "<code>f\"{p:6.2f}\" for p in path</code>는 위치마다 소수점 둘째 자리까지의 글자로 바꾸고, <code>\" \".join(...)</code>은 그것들을 빈칸으로 이어 붙입니다. <code>:&lt;4</code>는 학습률을 4칸에 왼쪽 정렬로 맞춥니다."
+          },
+          {
+            "code": "    return np.array([2 * x, 20 * y])",
+            "text": "그래디언트입니다. x 방향 기울기(y는 그대로 두고 2x)와 y 방향 기울기(x는 그대로 두고 20y)를 벡터 하나에 담습니다. (4, 1.5)에서는 (8, 30)으로, y 방향이 훨씬 가파릅니다."
+          },
+          {
+            "code": "step = p - 0.09 * gradient(p)",
+            "text": "벡터로 쓴 같은 규칙입니다. 두 좌표가 한꺼번에 움직입니다. (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2). 높이는 38.5에서 25.1584로 내려가지만, y는 0을 지나 반대편으로 넘어갔습니다."
+          },
+          {
+            "code": "trail = np.array(trail)",
+            "text": "점들의 리스트를 걸음마다 한 행, 열 두 개(x와 y)인 표로 바꿉니다. <code>trail[i][0]</code>은 i번째 걸음의 x이고, <code>trail[:, 0]</code>은 그림에 쓸 x 열 전체입니다."
+          },
+          {
+            "code": "ax.contour(xs, ys, xs ** 2 + 10 * ys ** 2, levels=15, cmap=\"viridis\", linewidths=0.8)",
+            "text": "등고선 15개를 그립니다. 고리 하나는 높이가 같은 점들을 이은 것으로, 등산 지도와 같습니다. 고리가 촘촘한 곳이 가파른 곳이고, 여기서는 y 방향입니다."
+          }
+        ]
+      }
+    }
+  ]
+}

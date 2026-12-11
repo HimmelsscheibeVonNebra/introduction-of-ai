@@ -1,0 +1,32 @@
+2800 training and 1200 test applicants; 56% repaid
+logistic regression test accuracy 0.715
+learned weights (the hidden rule used +0.04, -4.0, +0.08, -0.9 and 0 for age):
+  income          +0.0395
+  debt_ratio      -3.8069
+  years_employed  +0.0818
+  late_payments   -0.9457
+  age             -0.0016
+  starting score  -0.2331
+  starting score  -0.2331
+  income          +0.0395 x  48.735 = +1.927
+  debt_ratio      -3.8069 x   0.208 = -0.792
+  years_employed  +0.0818 x   3.090 = +0.253
+  late_payments   -0.9457 x   2.000 = -1.891
+  age             -0.0016 x  63.866 = -0.102
+total score -0.838 -> P(repaid) 0.302   (scikit-learn says 0.302)
+|--- late_payments <= 0.50
+|   |--- debt_ratio <= 0.35
+|   |   |--- class: 1
+|   |--- debt_ratio >  0.35
+|   |   |--- class: 1
+|--- late_payments >  0.50
+|   |--- debt_ratio <= 0.30
+|   |   |--- class: 1
+|   |--- debt_ratio >  0.30
+|   |   |--- class: 0
+
+depth-2 tree test accuracy 0.658
+test accuracy:
+  logistic regression 0.715
+  depth-2 tree        0.658
+  gradient boosting   0.699

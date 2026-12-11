@@ -1,0 +1,186 @@
+<h2 class="notes-title">Planning, Control and ROS 2</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, Pythagoras and decimals are enough. The maps and position estimates use what you learned in <a data-ch="robotics"></a>, so read that first. The search algorithm A* was covered in <a data-ch="search"></a> and <a data-ch="heuristic-search"></a>; this chapter only adds the robot story on top. In Python you should be able to read lists and loops.</p>
+<p><strong>What this chapter does:</strong> you learn the second half of the sense–plan–act loop. You <em>plan a path</em> on the map to where you want to go, <em>follow it with feedback control</em> (P, PI, PID), tie several programs together with <em>ROS 2</em>, see how <em>learning</em> is used in robots, and then look at <em>self-driving cars</em>, where all of this comes together.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A navigation app decides "which road to take", but it is the driver who turns the wheel and presses the pedal. For a robot too, "which road to take" (planning) and "how to move the motors so as to stay on that road" (control) are different jobs. Both must be done well for the robot to reach its destination.</p>
+</div>
+<p>In the last chapter the robot estimated its position and built a map. A map alone cannot yet move anything. The robot must find a way, follow that way accurately, and dozens of programs must run without getting in each other's way. A vacuum robot sweeping a room around the furniture, a drone hovering in one spot, a self-driving car keeping to the middle of its lane: all of them are built from this chapter's contents.</p>
+
+<h2>1. Path planning</h2>
+<div class="intuition">
+<p>Enter a start and a destination in a map app and it weighs the possible roads and tells you the shortest or fastest one. A robot's path planning is the same. Take the map (a grid), connect the cells that are not blocked, and find the shortest route from the start to the goal.</p>
+</div>
+<div class="terms"><dl>
+<dt>path planning</dt><dd>finding a route on a map from the start to the goal that avoids obstacles. A kind of search problem (<a data-ch="search"></a>)</dd>
+<dt>configuration space</dt><dd>the space in which every pose the robot can take (position, joint angles, …) is one point. It turns the problem into one "point" finding its way through that space</dd>
+<dt>inflation</dt><dd>making every obstacle fatter by the robot's radius. Then we may plan as if the robot were a point and its body still never touches a wall</dd>
+<dt>A*</dt><dd>a search that expands first the cell with the smallest "cost so far g + estimated distance still to go h". As long as h never exceeds the real remaining distance, it finds the shortest path (<a data-ch="heuristic-search"></a>)</dd>
+</dl></div>
+<h3>Inflation: a round robot becomes a point</h3>
+<p>If the robot has a round body of radius 0.3 m, its centre can never come within 0.3 m of a wall. So if we make the walls 0.3 m fatter, we can plan as if the robot's centre were a point. In the example <a href="#ex-map_plan_follow">map_plan_follow.py</a> a cell is 0.2 m, so 0.3 m is 2 cells. The blocked cells (blocked or unknown) were 403 and grow to 1104 after inflation. We deliberately treat "unknown" cells as blocked too. It is the cautious choice: do not drive into places you have not seen.</p>
+<h3>Following A* by hand</h3>
+<p>In a small grid of 5 columns by 3 rows, the start (S) is (1,0), the goal (G) is (1,4), and (1,2) is a wall (#). We move only up, down, left and right, at cost 1 per step. Rows and columns are counted from 0.</p>
+<pre><code>. . . . .
+S . # . G
+. . . . .</code></pre>
+<p>The "estimate of the remaining distance" h is the straight-line distance. A straight line is never longer than the real way, so it is a trustworthy estimate. We expand first the cell with the smallest score f = g + h.</p>
+<table>
+<tr><th>cell expanded</th><th>newly found neighbour</th><th>g</th><th>h (straight line)</th><th>f = g + h</th></tr>
+<tr><td rowspan="3">(1,0) the start (f = 0 + 4 = 4)</td><td>(1,1)</td><td>1</td><td>3.00</td><td><strong>4.00</strong></td></tr>
+<tr><td>(0,0)</td><td>1</td><td>√17 ≈ 4.12</td><td>5.12</td></tr>
+<tr><td>(2,0)</td><td>1</td><td>4.12</td><td>5.12</td></tr>
+<tr><td rowspan="2">(1,1) (smallest f = 4.00)</td><td>(0,1)</td><td>2</td><td>√10 ≈ 3.16</td><td>5.16</td></tr>
+<tr><td>(2,1)</td><td>2</td><td>3.16</td><td>5.16</td></tr>
+</table>
+<p>After the start, the cell towards the goal, (1,1), has f = 4.00 and is the most promising, so it is expanded first. But the cell after that, (1,2), is a wall. So the new candidates have f up to 5.16, and now A* looks at the ways round the wall. This is the character of A*: it heads straight for the goal, and when blocked the scores rise and it turns to another way. The example moves in 8 directions, adding four diagonals to up, down, left and right, and a diagonal step costs √2 ≈ 1.41.</p>
+<h3>The example's result</h3>
+<p>The example world is a 10 m × 10 m room with two long walls. One rises from the bottom and has a gap at the top; the other comes down from the top and has a gap at the bottom. From the start (1, 1) to the goal (9, 1) the straight-line distance is 8.0 m, but the walls force two trips through gaps. The path A* found has 62 cells and a length of <strong>15.27 m</strong>, and 691 cells were expanded. The blue line in <code>map_plan_follow.png</code> is that path.</p>
+<p>First a map has to be made. The example builds the 50 × 50 map the same way as the occupancy grid of the previous chapter, by scanning from 9 places with a simulated 120-beam LiDAR: 2097 free, 346 occupied and 57 unknown cells (mostly the inside of a box that no beam can reach), and 99.9% of the cells the map has an opinion on agree with the real world. In this example the scan positions are assumed known. In reality we need SLAM, doing localization and mapping together (<a data-ch="robotics"></a>).</p>
+<p><strong>Going further (optional):</strong> the configuration space of a robot arm with many joints has far too many dimensions for a grid. For such cases we use <em>sampling-based</em> planners such as RRT or PRM, which draw many collision-free poses at random and try to connect them.</p>
+
+<h2>2. Feedback control: P, PI, PID</h2>
+<div class="intuition">
+<p>Think of setting the temperature of a shower. If the water is too cold you turn it towards hot, and if it is too hot you turn it back. Looking at how wrong it is (the error), turning the opposite way by that much, and checking again is <strong>feedback control</strong>. If it is very wrong you turn a lot; if only a little wrong, a little. That is P control.</p>
+</div>
+<div class="terms"><dl>
+<dt>controller</dt><dd>the calculation that turns the difference between "where we are" and "where we should be" into a motor command. It runs dozens of times per second</dd>
+<dt>feedback</dt><dd>measuring the result of an action again and using it in the next action</dd>
+<dt>error</dt><dd>target value − present value. If the target is 1 m and we are at 0.5 m, the error is 0.5</dd>
+<dt>gain</dt><dd>a number we multiply by, deciding how strongly each part reacts: Kp, Ki, Kd</dd>
+<dt>P (proportional)</dt><dd>push in proportion to the present error</dd>
+<dt>I (integral)</dt><dd>push in proportion to the sum of all past errors. It notices a small error that lasts</dd>
+<dt>D (derivative)</dt><dd>push in proportion to how fast the error is changing. It acts as a brake when we rush towards the target</dd>
+<dt>overshoot</dt><dd>how far we go past the target</dd>
+<dt>steady-state error</dt><dd>the error that is still left after plenty of time has passed</dd>
+</dl></div>
+<p>Put the three parts together and you have a PID controller. First let us calculate once by hand. This is the start of <a href="#ex-pid_control">pid_control.py</a>. The gains are Kp = 10, Ki = 2, Kd = 3. The present error is 0.5, the past errors multiplied by time and added up come to 0.8, and the speed of change of the error is −0.2 (it is shrinking).</p>
+<table>
+<tr><th>part</th><th>calculation</th><th>value</th></tr>
+<tr><td>P</td><td>10 × 0.5</td><td>5.0</td></tr>
+<tr><td>I</td><td>2 × 0.8</td><td>1.6</td></tr>
+<tr><td>D</td><td>3 × (−0.2)</td><td>−0.6</td></tr>
+<tr><td><strong>motor command</strong></td><td>5.0 + 1.6 + (−0.6)</td><td><strong>6.0</strong></td></tr>
+</table>
+<p class="formula">command = K<sub>p</sub> · e + K<sub>i</sub> · Σ(e · Δt) + K<sub>d</sub> · (Δe / Δt)</p>
+<p class="read">How to read it: "the command is the sum of three terms. The proportional term is the gain K<sub>p</sub> times the present error e. The integral term is the gain K<sub>i</sub> times (all the past errors e, each multiplied by a short time Δt, added up; Σ means a sum). The derivative term is the gain K<sub>d</sub> times (the change of the error Δe divided by the time Δt, that is, how fast the error is changing)."</p>
+<h3>Comparing the three controllers</h3>
+<p>The example sends a cart of mass 1 to the target position 1.0 m. Friction slows the cart, and a constant force of 0.5 (a slope, or wind) works against the motor. The P gain is the same, 10, and I and D are added one at a time.</p>
+<table>
+<tr><th>controller</th><th>gains (Kp, Ki, Kd)</th><th>overshoot</th><th>error at the end</th><th>within 2% of the target for good after</th></tr>
+<tr><td>P</td><td>(10, 0, 0)</td><td>0.281 m</td><td>+0.050 m</td><td>never</td></tr>
+<tr><td>PI</td><td>(10, 2, 0)</td><td>0.369 m</td><td>+0.001 m</td><td>4.49 s</td></tr>
+<tr><td>PID</td><td>(10, 2, 3)</td><td>0.063 m</td><td>−0.005 m</td><td>5.71 s</td></tr>
+</table>
+<p>Let us read each controller's "typical character" from the picture <code>pid_control.png</code>.</p>
+<ul>
+<li><strong>P</strong> (blue): it overshoots the target (to 1.28 m), wobbles and settles, but it stops at <strong>0.95 m</strong>, not at 1.0. An error of 0.05 m is left. The reason is simple. The slope pushes the cart back with a constant force of 0.5, and a P controller only pushes when there is an error. For the cart to stand still the motor command must be 0.5, and a P command is 10 × error, so it balances when the error = 0.5 / 10 = 0.05. That is exactly the +0.050 in the output.</li>
+<li><strong>PI</strong> (orange): the I term keeps collecting the leftover error, and finally drives it to zero (+0.001 m). But undoing what it collected makes it overshoot the target even more (overshoot 0.369 m, up to about 1.37 m), so it wobbles for a while.</li>
+<li><strong>PID</strong> (green): the D term notices "we are rushing towards the target too fast" and brakes, so the overshoot falls sharply to 0.063 m and there is hardly any wobble. The final error is near 0 as well. In exchange, D holds the speed down, so it starts a little slower (0.550 m at 0.5 s, against 0.750 m for P).</li>
+</ul>
+<p>In short: P "reacts fast but falls short against a constant disturbance"; I "removes that leftover error but increases the overshoot"; D "damps the overshoot but makes the reaction a little slower". Changing the gains changes the balance between these three characters, so in practice one adjusts the gains bit by bit (tuning) to find the wanted behaviour. This is why PID is used almost everywhere, from motor speed to a drone's attitude.</p>
+
+<h2>3. Following the path: pure pursuit and MPC</h2>
+<div class="intuition">
+<p>Ride a bicycle and look at one point ahead, steering towards it. If you look only just in front of the wheel you keep jerking the handlebars, and if you look too far you cut the corners of the road. When following a path too, "how far ahead to look" matters.</p>
+</div>
+<div class="terms"><dl>
+<dt>pure pursuit</dt><dd>choose the point on the path one <em>look-ahead</em> distance in front, and steer along the circular arc from the present position that reaches that point</dd>
+<dt>look-ahead distance</dt><dd>how far ahead the targeted path point is. Short: it hugs the path but wobbles. Long: smooth, but it cuts corners</dd>
+<dt>model predictive control (MPC)</dt><dd>simulate the commands for the next few seconds in advance with a model and optimise them, execute only the first command, then plan again</dd>
+</dl></div>
+<p>Pure pursuit repeats 20 times a second (the example's time step is 0.05 s). Each time it picks the point 0.5 m ahead on the path, finds the difference between the robot's heading and the direction of that point, and decides a suitable turning rate. We deliberately put a 5% random error into the motor speed. In this run the robot reached the goal in <strong>30.0 s</strong>, stayed on average 8.1 cm (at most 21.3 cm) from the planned path, and never touched a real wall (0 collisions). In the picture the red dashed line (the route actually driven) lies almost on top of the blue line (the planned route) and cuts corners only a little. The clearance gained from inflation absorbs this corner-cutting.</p>
+<p>To summarise the loop: on the map A* lays out a route (<em>plan</em>), pure pursuit decides the turning rate that follows it (<em>control</em>), the motors move (<em>act</em>), the sensors measure the position again (<em>sense</em>), and it repeats. This flow is the basic structure of mobile robots, from vacuum robots to delivery robots.</p>
+
+<h2>4. ROS 2: how robot software is wired together</h2>
+<div class="intuition">
+<p>Think of the kitchen of a large restaurant. The person taking orders, the one cooking and the one serving each do only their own job. They do not talk to each other directly: order slips are pinned on a board and whoever needs one takes it. In a real robot too, dozens of programs such as drivers, perception, localization, planning and control run at the same time, and ROS 2 is the tool that lets them exchange messages through such "boards".</p>
+</div>
+<div class="terms"><dl>
+<dt>ROS 2 (Robot Operating System 2)</dt><dd>the de-facto standard set of tools for tying robot programs together. Despite its name it is not an operating system but <em>middleware</em>, which handles the communication between programs</dd>
+<dt>node</dt><dd>a program (or component) in charge of one job. For example a LiDAR driver or a planner</dd>
+<dt>topic</dt><dd>a stream of messages with a name and a type: one board. For example <code>/scan</code> (<code>sensor_msgs/LaserScan</code>) and <code>/cmd_vel</code> (<code>geometry_msgs/Twist</code>)</dd>
+<dt>publish / subscribe</dt><dd>a node pins messages to a topic (publish) and picks up the messages of a topic (subscribe) without knowing who is on the other side. Finding each other happens automatically (through DDS)</dd>
+<dt>service, action</dt><dd>request/response calls. An action is a long-running goal with feedback and cancelling, for example "move to this pose"</dd>
+<dt>QoS (quality of service)</dt><dd>per-topic delivery settings: <em>reliable</em> versus <em>best-effort</em> delivery, queue depth, and durability (whether a late-joining subscriber gets the last message). Sensor streams are usually best-effort; commands and maps use reliable</dd>
+<dt>tf2</dt><dd>a tree of coordinate frames with time stamps (<code>map</code> → <code>odom</code> → <code>base_link</code> → <code>laser</code>). Any node can ask "where was the laser in the map frame at time t?"</dd>
+<dt>parameters, launch files</dt><dd>the settings of each node, and a script that starts the whole system together</dd>
+</dl></div>
+<p>Below is a minimal Python (<code>rclpy</code>) node that subscribes to LiDAR scans and publishes velocity commands: the simple behaviour "stop if something is close". This code runs on a robot with ROS 2 installed, so we do not run it like this chapter's examples; we only read it.</p>
+<pre><code>import rclpy
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
+from geometry_msgs.msg import Twist
+
+class SafetyStop(Node):
+    def __init__(self):
+        super().__init__("safety_stop")
+        self.declare_parameter("min_distance", 0.5)
+        self.pub = self.create_publisher(Twist, "/cmd_vel", 10)        # reliable, depth 10
+        self.create_subscription(LaserScan, "/scan", self.on_scan,
+                                 qos_profile_sensor_data)              # best effort
+    def on_scan(self, scan):
+        nearest = min(r for r in scan.ranges if r &gt; scan.range_min)
+        cmd = Twist()
+        cmd.linear.x = 0.0 if nearest &lt; self.get_parameter("min_distance").value else 0.3
+        self.pub.publish(cmd)
+
+rclpy.init()
+rclpy.spin(SafetyStop())</code></pre>
+<p>Let us read this code slowly. <code>SafetyStop</code> is one node. <code>create_subscription(LaserScan, "/scan", self.on_scan, …)</code> is a request: "whenever a new message arrives on the <code>/scan</code> topic, call the function <code>on_scan</code>". <code>on_scan</code> finds the distance to the nearest object in the scan (<code>nearest</code>); if that distance is less than 0.5 m (<code>min_distance</code>) it sets the forward speed to 0, otherwise to 0.3 m/s, and publishes that on the <code>/cmd_vel</code> topic. The sensor stream is received best-effort (<code>qos_profile_sensor_data</code>) and the velocity command is sent reliably (the default setting).</p>
+<p>Around this core there is an ecosystem: <strong>Nav2</strong> (map server, AMCL particle-filter localization, planner and controller servers, behaviour trees), <strong>slam_toolbox</strong> for 2-D SLAM, <strong>MoveIt</strong> for robot-arm motion planning, <strong>RViz</strong> for visualisation, <strong>rosbag</strong> for recording and replaying data, and simulators such as Gazebo. The particle-filter example of the previous chapter corresponds to AMCL, and this chapter's map → planner → controller example corresponds to the same pipeline in Nav2.</p>
+
+<h2>5. Learning in robotics</h2>
+<div class="intuition">
+<p>So far people have designed the rules of planning and control one by one. But some jobs are hard to write as rules. How to grasp a cup when cups come in all shapes, or how to walk on a slippery floor, are easier to learn by practice than to write down as rules. Learning comes into robots too.</p>
+</div>
+<div class="terms"><dl>
+<dt>sim-to-real gap</dt><dd>the effect that a policy learned in a simulator does not work well in the real world, because the simulator cannot copy reality perfectly</dd>
+<dt>domain randomization</dt><dd>deliberately varying things such as friction, mass and lighting in simulation while learning, so that the policy becomes robust to such differences</dd>
+<dt>imitation learning</dt><dd>learning by watching and copying human demonstrations (remote control and so on) instead of using rewards</dd>
+<dt>vision-language-action model</dt><dd>a large model that takes camera images and a language instruction as input and outputs robot actions</dd>
+</dl></div>
+<p>The classical pipeline is made by designing each module, but learning enters at every level.</p>
+<ul>
+<li><strong>Perception</strong> uses deep neural networks (<a data-ch="vision"></a>) for detection and segmentation.</li>
+<li><strong>Reinforcement learning</strong> (<a data-ch="rl"></a>, <a data-ch="deep-rl"></a>) trains walking and manipulation policies. Real trial and error is slow and dangerous, so it is almost always done in simulation first. The cliff example of the earlier chapter showed how an exploring agent pays for its mistakes; a real robot that falls off a cliff breaks its hardware. Then the policy has to cross the gap between simulation and reality, and domain randomization helps it be robust to that gap.</li>
+<li><strong>Imitation learning</strong> learns from human demonstrations.</li>
+<li>Most recently, <strong>vision-language-action models</strong> extend large multimodal models (<a data-ch="multimodal"></a>) to output robot actions, so that a single model can follow instructions such as "put the cup in the sink" across many tasks. This is promising, but still much less reliable than the language models it builds on.</li>
+</ul>
+
+<h2>6. Self-driving cars</h2>
+<div class="intuition">
+<p>A self-driving car is a robot that runs everything in this chapter and the last one at motorway speed. It looks at its surroundings (sense), knows where it is (localization), expects how other cars will move (prediction), decides which road to take (planning), and moves the wheel and pedals (control).</p>
+</div>
+<div class="terms"><dl>
+<dt>sensor fusion</dt><dd>combining the information of different sensors, such as camera, LiDAR and radar, into one more trustworthy picture. It extends the idea of the Kalman filter</dd>
+<dt>SAE levels of automation</dt><dd>a scale from 0 to 5 for how self-driving a vehicle is. 0 is no automation, 2 is driver assistance (a person must keep supervising), 4 is no driver needed inside a defined operating area, and 5 is anywhere</dd>
+<dt>long tail</dt><dd>the long list of unusual situations that happen rarely and are therefore hard to practise</dd>
+</dl></div>
+<p>The self-driving stack mirrors this chapter. Sensor fusion of camera, LiDAR and radar; recognising lanes, vehicles, pedestrians and signs; localization against a high-definition map; <em>prediction</em> of what every other road user will do; behaviour planning and motion planning; and steering, acceleration and braking control. Robotaxi services operate at level 4 in some cities. The hardest part is the <em>long tail</em> of rare situations: unusual vehicles, construction zones, people behaving unexpectedly. That is why safety arguments, simulation of millions of scenarios, redundancy and remote assistance matter as much as the models. Building and running AI systems in practice continues in <a data-ch="ai-systems"></a>, and evaluation and trust in <a data-ch="eval-trust"></a>.</p>
+
+<div class="key"><p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>Path planning is search on a map. Inflating obstacles by the robot's radius lets us plan for a point, and A* expands the cell with the smallest g + h first and finds the shortest path (in the example: 62 cells, 15.27 m).</li>
+<li>Feedback control turns the error into a motor command. P reacts to the present error, I to the accumulated error, D to the speed of change of the error.</li>
+<li>In the example P left an error of 0.050 m, PI removed the error but its overshoot grew to 0.369 m, and PID cut the overshoot to 0.063 m.</li>
+<li>Pure pursuit steers towards a point ahead on the path. A short look-ahead wobbles, a long one cuts corners.</li>
+<li>ROS 2 ties robot software together by letting nodes publish and subscribe to topics. QoS sets the reliability of each topic.</li>
+<li>Learning is used in robots too, but real trial and error is dangerous, so simulation and imitation learning matter. A self-driving car is the sum of all this, and the hardest part is the rare situations.</li>
+</ul></div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li>(By hand) Compute a PID command. The gains are Kp = 8, Ki = 2, Kd = 3; the error is 0.2, the accumulated past error 0.5, and the speed of change of the error −0.1. What are the P, I and D parts and the total? <em>Hint: each part is gain × its value: 8 × 0.2, 2 × 0.5, 3 × (−0.1).</em></li>
+<li>(By hand) For this chapter's cart with a slope of 0.5 and a P gain of 10, what is the P controller's steady-state error? What if the P gain is raised to 25? <em>Hint: to stand still the command must be 0.5, and command = gain × error.</em></li>
+<li>(By hand) In an A* table one cell has g = 3, h = 2.24 and another has g = 2, h = 4.0. Which one is expanded first? <em>Hint: find f = g + h for each and take the smaller.</em></li>
+<li>(Think) Sketch the ROS 2 nodes and topics for a delivery robot that maps a building, estimates its position, plans a route and stops in front of people. Which topics would you make best-effort and which reliable? <em>Hint: a sensor stream is soon followed by the next value if one is lost. A lost velocity command can be dangerous.</em></li>
+<li>(Code) In <code>pid_control.py</code> set <code>SLOPE = 0</code>. Does the P controller still leave an error? Why? Then raise the I gain of PI to 6: how does the overshoot change? <em>Hint: the steady-state error was caused by the constant disturbance.</em></li>
+<li>(Code) In <code>map_plan_follow.py</code> change <code>LOOKAHEAD</code> to 0.2 and to 1.5, and <code>ROBOT_RADIUS</code> to 0.1. When does the robot hit a wall, and why? <em>Hint: a short look-ahead wobbles and a long one cuts corners. What happens to the clearance from the walls when the radius gets smaller?</em></li>
+</ol>
+</div>

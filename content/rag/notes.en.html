@@ -1,7 +1,26 @@
 <h2 class="notes-title">Retrieval-Augmented Generation</h2>
-<p>A language model answers from what it absorbed during training (Chapter 28). That knowledge has a cut-off date, does not include your organisation's documents, and comes without sources. <strong>Retrieval-augmented generation</strong> (RAG) fixes all three: first <em>retrieve</em> passages relevant to the question from a document collection, then put them into the prompt (Chapter 31) and ask the model to answer <em>from them</em>, citing what it used. The answer can only be as good as what was retrieved, so most of this chapter is about the retrieval half — and about deciding when a retrieved passage actually counts as evidence.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> it helps to know that a language model answers from what it absorbed in training (<a data-ch="pretraining"></a>), that you put text into a prompt to give a model a job (<a data-ch="prompting"></a>), that words and text can be turned into number vectors (<a data-ch="nlp"></a>), and that cosine similarity measures how alike two vectors are (<a data-ch="vectors"></a>). All of these are recapped briefly here. The maths is adding, dividing and a logarithm (a calculator button is enough); in Python, having seen a list and a <code>for</code> loop is enough.</p>
+<p><strong>What this chapter does:</strong> it teaches RAG, which makes a language model <strong>look up documents before it answers</strong>. You split documents into pieces (chunking), build keyword search (BM25) and meaning search (embeddings) yourself, merge the two (RRF), measure with numbers how well retrieval works (recall@k, MRR), and finally ask "does the retrieved passage really count as evidence?" Every calculation is done by hand first and then checked in code. No real LLM is called.</p>
+</div>
 
-<h2>1. The pipeline</h2>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>There are two ways to take an exam: from memory, or open-book. A language model is by default a "from memory" student. It answers only from what it read in training, so it does not know what happened after training ended, it has never read your school's or company's documents, and it cannot say where it read anything. RAG lets this student take an <strong>open-book exam</strong>. When a question arrives, first find the relevant pages in the books (the document collection), lay them open beside the student, and have them answer by looking at them.</p>
+</div>
+<p>RAG (retrieval-augmented generation) reduces three problems at once: knowledge has a cut-off date, it does not include your organisation's documents, and it comes without sources. First <em>retrieve</em> passages relevant to the question from a document collection, then put them into the prompt (<a data-ch="prompting"></a>) and ask the model to answer <em>from them</em>, citing what it used.</p>
+<p>The answer can only be as good as what was retrieved, so most of this chapter is about the retrieval half, and the end is about when a retrieved passage counts as <strong>evidence</strong>.</p>
+<div class="terms"><dl>
+<dt>RAG (retrieval-augmented generation)</dt><dd>first finding relevant passages in documents, then putting them into the model's prompt so it answers on their basis</dd>
+<dt>retrieval</dt><dd>finding the passages relevant to a question in a document collection</dd>
+<dt>passage</dt><dd>a piece of text cut out of a document</dd>
+<dt>citation</dt><dd>a mark saying which passage an answer came from</dd>
+</dl></div>
+
+<h2>1. The pipeline: the big picture</h2>
+<div class="intuition">
+<p>It is like a librarian's work. Books are sorted and shelved in advance (preparation); when a question comes, a few relevant books are brought out (retrieval); the user reads them and answers (generation); and then the answer is checked against the books (checking).</p>
+</div>
 <pre><code>offline:  documents → clean → chunk → embed / index → store
 online:   question → (rewrite) → retrieve top-k → rerank → prompt with passages → answer + citations → check</code></pre>
 <table>
@@ -13,18 +32,73 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>Checking</td><td>what counts as support</td><td>a real quote is attached to a false claim</td></tr>
 </table>
 
-<h2>2. Chunking and embedding</h2>
-<p>Documents are split into <strong>chunks</strong> small enough to embed precisely and to quote, and large enough to carry a complete statement. A common default is a few hundred tokens with some <em>overlap</em>, so a sentence cut at a boundary still appears whole in one chunk. Better still is splitting on structure: headings, paragraphs, list items, table rows. Store metadata with every chunk — source, section, date, access rights — because the answer must cite it and some users may not be allowed to see it.</p>
-<p>In <a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a>, 25 short documents become 43 chunks of 24 words with an overlap of 8. Each chunk then gets an <strong>embedding</strong> (Chapter 23): a vector such that passages with similar meaning lie close together.</p>
+<h2>2. Chunking and embedding: cutting text up and turning it into numbers</h2>
+<div class="intuition">
+<p>You cannot attach a whole thick book to a question, so you split it into pages. Cut too big and one page mixes several topics, making it hard to find exactly; cut too small and a sentence loses its meaning. And so that no sentence is cut at a boundary, neighbouring pages <strong>overlap</strong> a little at the end and the start.</p>
+</div>
+<div class="terms"><dl>
+<dt>chunk</dt><dd>a passage made by cutting a document: small enough to embed and quote precisely, large enough to carry a complete statement</dd>
+<dt>overlap</dt><dd>the number of words neighbouring chunks share, so a sentence cut at a boundary still appears whole in one chunk</dd>
+<dt>embedding</dt><dd>text turned into a number vector, so that passages with similar meaning lie close together (<a data-ch="nlp"></a>)</dd>
+<dt>metadata</dt><dd>extra information stored with a chunk: source, section, date, access rights</dd>
+</dl></div>
+<p>A common default is a few hundred tokens with some overlap. Better still is splitting on structure: headings, paragraphs, list items, table rows. Store metadata with every chunk (source, section, date, access rights), because the answer must cite it and some users may not be allowed to see it.</p>
+<p>The example <a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a> first shows a small case you can do by hand. Cutting 10 words with a window of 5 and an overlap of 2, the window moves 5 − 2 = 3 words each time:</p>
+<table>
+<tr><th>Chunk</th><th>Words</th></tr>
+<tr><td>1</td><td>w1 w2 w3 w4 w5</td></tr>
+<tr><td>2</td><td>w4 w5 w6 w7 w8</td></tr>
+<tr><td>3</td><td>w7 w8 w9 w10</td></tr>
+</table>
+<p>w4 and w5 are in chunks 1 and 2; w7 and w8 are in chunks 2 and 3. In the real experiment, 25 short documents become 43 chunks of 24 words with an overlap of 8. Each chunk then gets an <strong>embedding</strong>.</p>
 
 <h2>3. Keyword, dense and hybrid search</h2>
+<div class="intuition">
+<p>There are two ways to find information in a book: look an exact word up in the index, or search your memory by meaning, "where was that similar story?" The first is keyword search, the second dense (vector) search. They are weak in different places, so combining them often helps.</p>
+</div>
+<div class="terms"><dl>
+<dt>BM25</dt><dd>the classic search-engine ranking function. A chunk scores higher for containing more of the query's words, and rare words count more</dd>
+<dt>idf (inverse document frequency)</dt><dd>a value for how rare a word is. Bigger for words found in fewer chunks</dd>
+<dt>dense search</dt><dd>turning the query and the chunks into vectors and fetching the chunks with the highest cosine similarity</dd>
+<dt>LSA (latent semantic analysis)</dt><dd>making small vectors by compressing a table of word counts with SVD. The "dense" embedding of this example</dd>
+<dt>RRF (reciprocal rank fusion)</dt><dd>merging several rankings by adding up the reciprocals of the ranks</dd>
+<dt>reranking</dt><dd>rescoring only the top candidates with a slower, more careful model to change their order</dd>
+</dl></div>
+
 <h3>Keyword search: BM25</h3>
-<p>BM25, the classic search-engine ranking function, scores a chunk by the query words it contains, weighting rare words more (inverse document frequency), with diminishing returns for repeated words and a correction for chunk length. It is fast, needs no training, and is excellent for exact terms: names, error codes, product numbers. It cannot match a word that is not there.</p>
+<p>BM25 scores a chunk higher for containing the query's words, weighting rare words more. "The" is everywhere and tells you almost nothing, but "XOR" is in only a few places, so finding it is a strong clue. The number that expresses this rarity is idf. In the example there are 43 chunks, and for a word found in df chunks idf is computed like this.</p>
+<p class="formula">idf = ln(1 + (N − df + 0.5) / (df + 0.5))</p>
+<p class="read">How to read it: "idf is the natural logarithm of one plus (the number of chunks N minus the number of chunks df containing the word, plus 0.5) divided by (df plus 0.5)." The smaller df is, the larger the fraction and so the larger idf. The 0.5 is a correction that keeps the calculation from breaking when df is 0 or N.</p>
+<table>
+<tr><th>Word</th><th>Chunks containing it, df</th><th>Calculation</th><th>idf</th></tr>
+<tr><td>xor</td><td>1</td><td>ln(1 + 42.5 / 1.5)</td><td>3.38</td></tr>
+<tr><td>attention</td><td>4</td><td>ln(1 + 39.5 / 4.5)</td><td>2.28</td></tr>
+<tr><td>model</td><td>5</td><td>ln(1 + 38.5 / 5.5)</td><td>2.08</td></tr>
+</table>
+<p>The rare "xor" contributes more to the score than the common "model". BM25 adds two more things: a repeated word raises the score less and less (ten occurrences do not count ten times), and long chunks are penalised, since containing many words is only natural for them. It is fast, needs no training, and is excellent for exact terms: names, error codes, product numbers. It cannot match a word that is not there.</p>
+
 <h3>Dense (vector) search</h3>
-<p>Embed the question with the same model and return the chunks whose vectors have the highest cosine similarity (Chapter 5). Dense search can match "money dried up" to "funding was cut" — <em>if</em> the embedding model has learned that they mean the same thing. With millions of chunks, exact comparison with every vector is too slow, so <strong>vector databases</strong> use approximate nearest-neighbour indexes that trade a little recall for a lot of speed.</p>
+<p>Embed the question in the same way and return the chunks with the highest cosine similarity. Dense search can match "money dried up" to "funding was cut" — <em>if</em> the embedding model has learned that they mean the same thing. The "dense" embedding in this example is a 40-number vector made by LSA. With millions of chunks, comparing with every vector one by one is too slow, so <strong>vector databases</strong> use approximate nearest-neighbour indexes that trade a little recall for a lot of speed.</p>
+
 <h3>Hybrid search and reranking</h3>
-<p><strong>Reciprocal rank fusion</strong> (RRF) merges several rankings by adding 1/(k + rank) for each list a chunk appears in. It uses only ranks, so BM25 scores and cosine similarities never need to be put on the same scale. A <strong>reranker</strong> then rescores only the top 10–50 candidates with a slower, more careful model — typically a <em>cross-encoder</em> that reads question and passage together.</p>
-<p>The example measures each variant on twelve questions, several deliberately paraphrased:</p>
+<p>BM25 scores (tens) and cosine similarities (between 0 and 1) are on completely different scales and cannot simply be added. <strong>Reciprocal rank fusion</strong> (RRF) uses only ranks. A chunk receives 1 / (60 + rank) from each list it appears in, and these are added up.</p>
+<p class="formula">RRF score = Σ 1 / (60 + rank)</p>
+<p class="read">How to read it: "for every ranked list the chunk appears in, take the reciprocal of 60 plus its rank in that list, and add them all up (Σ)." A higher position gives a bigger value.</p>
+<p>A small hand calculation. Chunks a, b, c are ranked a, b, c in one list and b, c, a in the other.</p>
+<table>
+<tr><th>Chunk</th><th>Rank in first list</th><th>Rank in second list</th><th>RRF score</th></tr>
+<tr><td>a</td><td>1</td><td>3</td><td>1/61 + 1/63 = 0.0323</td></tr>
+<tr><td>b</td><td>2</td><td>1</td><td>1/62 + 1/61 = 0.0325</td></tr>
+<tr><td>c</td><td>3</td><td>2</td><td>1/63 + 1/62 = 0.0318</td></tr>
+</table>
+<p>b scores highest, so the fused order is b, a, c. The example prints exactly this order. A <strong>reranker</strong> then rescores only the top 10–50 candidates with a slower, more careful model, typically a <em>cross-encoder</em> that reads question and passage together.</p>
+
+<h3>Measuring retrieval with numbers</h3>
+<div class="terms"><dl>
+<dt>recall@k</dt><dd>the share of questions whose right passage is among the top k</dd>
+<dt>MRR (mean reciprocal rank)</dt><dd>the average over questions of 1 / (rank of the right passage). 1.0 means it is always first</dd>
+</dl></div>
+<p>If the right passage was ranked 1st for one question, 2nd for another and 4th for a third, MRR = (1 + 1/2 + 1/4) / 3 = 0.58. The example prints this value, and measures each variant on twelve questions, several deliberately paraphrased:</p>
 <table>
 <tr><th>System</th><th>recall@1</th><th>recall@3</th><th>MRR</th></tr>
 <tr><td>BM25</td><td>0.33</td><td>0.42</td><td>0.44</td></tr>
@@ -33,23 +107,56 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>hybrid + rerank</td><td>0.33</td><td>0.50</td><td>0.45</td></tr>
 <tr><td>query expansion + hybrid</td><td>0.92</td><td>1.00</td><td>0.96</td></tr>
 </table>
-<p>Three lessons. First, paraphrased questions defeat both BM25 and a dense model trained on only 43 chunks; real embedding models are trained on billions of sentences precisely to bridge such gaps. Second, fusion and reranking help on some questions and hurt on others — measure on your own questions. Third, the last row is too good to be true: the thesaurus used for query expansion was written while looking at these questions. That is leakage (Chapter 16), and a fair test needs new questions.</p>
+<p>Three lessons. First, paraphrased questions defeat both BM25 and a dense model trained on only 43 chunks. For example, the right passage for "How can I verify my backward pass?" says "backpropagation", a word the question does not contain, so every system ranks it 15th. Real embedding models are trained on billions of sentences precisely to bridge such gaps. Second, fusion and reranking help on some questions and hurt on others, so measure on your own questions. Third, the last row is too good to be true: the thesaurus used for query expansion was written while looking at these questions. That is <strong>leakage</strong> (<a data-ch="evaluation"></a>), and a fair test needs new questions.</p>
 
 <h2>4. Graph-based retrieval</h2>
-<p>Some questions need facts that are spread over several documents: "Which researcher who attended the Dartmouth workshop later criticised the perceptron?" No single chunk contains the answer. <strong>Graph-based retrieval</strong> builds a knowledge graph of entities and relations from the documents (Chapter 25), retrieves the relevant entities, follows edges to connected facts, and gives the model the resulting subgraph — or summaries of communities in the graph — as context. It is strongest for multi-hop and "summarise everything about X" questions, at the cost of an expensive and error-prone extraction step.</p>
+<div class="intuition">
+<p>Some questions have an answer that is not on one page but spread over several. "Which researcher who attended the Dartmouth workshop later criticised the perceptron?" No single chunk holds both facts. With a <strong>map</strong> that has people and events as points and the relations between them as lines, you can start at one point and follow the lines to join facts together.</p>
+</div>
+<p><strong>Graph-based retrieval</strong> builds a knowledge graph of entities and relations from the documents (<a data-ch="graphs"></a>), retrieves the relevant entities, follows edges to connected facts, and gives the model the resulting subgraph — or summaries of communities in the graph — as context. It is strongest for multi-hop and "summarise everything about X" questions, at the cost of an expensive and error-prone extraction step.</p>
 
 <h2>5. When does a retrieved passage count as evidence?</h2>
-<p>Retrieval returns passages that are <em>similar</em> to the question. Similar is not the same as <em>supporting</em>. <a href="#ex-grounded_answers">grounded_answers.py</a> takes eight answers proposed by a scripted stand-in generator and accepts one only if the cited passage was retrieved, the quoted evidence appears in it word for word, and every number and name in the answer appears in the quote. Four of eight pass. The checker catches a wrong year next to a real quote, a fabricated quote, a citation to the wrong passage, and it abstains on a question the collection does not cover.</p>
-<p>But one accepted answer is false: asked whether AlphaGo relied on search rather than learning, the "model" quotes a real sentence — from the passage about Deep Blue. Retrieved, quoted exactly, and still not evidence for the claim.</p>
-<div class="key"><p><strong>Evidence means the passage supports the specific claim</strong> — about the right subject, at the right time, without contradiction elsewhere — not merely that it was retrieved or contains matching words. String checks catch fabrication; judging support needs an entailment model or an LLM judge, which must itself be evaluated (Chapter 38).</p></div>
+<div class="intuition">
+<p>Suppose a document is submitted as evidence in court. That it "looks related to the case" is one thing; that it "supports what is claimed" is another. Retrieval returns passages that are <em>similar</em> to the question. Similar is not the same as <em>supporting</em>.</p>
+</div>
+<div class="terms"><dl>
+<dt>evidence</dt><dd>a passage that really supports a specific claim: about the right subject, at the right time, without contradiction elsewhere</dd>
+<dt>abstain</dt><dd>when nothing supports an answer, not guessing but replying "not found"</dd>
+<dt>entailment model</dt><dd>a model trained to judge whether one text supports the meaning of another</dd>
+</dl></div>
+<p><a href="#ex-grounded_answers">grounded_answers.py</a> takes eight answers proposed by a scripted stand-in generator (not a real LLM) and checks them. There are only six passages (P1 to P6). The checker accepts an answer only if all three hold: (1) the cited passage was retrieved, (2) the quote appears in it word for word, and (3) every number and name in the answer appears in the quote. Four of eight pass.</p>
+<table>
+<tr><th>Question</th><th>Check result</th><th>Why</th></tr>
+<tr><td>When was the Dartmouth workshop?</td><td>accepted</td><td>P1 was retrieved; quote and year match</td></tr>
+<tr><td>Who showed perceptrons cannot learn XOR?</td><td>accepted</td><td>P2 contains the names and the year</td></tr>
+<tr><td>When did AlexNet win ImageNet?</td><td>rejected</td><td>the answer says 2014 but the quote says 2012 (wrong year)</td></tr>
+<tr><td>When was the transformer introduced?</td><td>rejected</td><td>the quote is not in P4 (fabricated quote)</td></tr>
+<tr><td>Who did Deep Blue defeat?</td><td>rejected</td><td>cites P6, but P5 was retrieved (wrong passage)</td></tr>
+<tr><td>Who did AlphaGo beat in 2016?</td><td>accepted</td><td>P6 was retrieved; the quote matches</td></tr>
+<tr><td>Did AlphaGo rely on search rather than learning?</td><td><strong>accepted (but false!)</strong></td><td>explained below</td></tr>
+<tr><td>Who invented backpropagation?</td><td>abstained</td><td>the collection has no relevant passage</td></tr>
+</table>
+<p>The checker catches a wrong year, a fabricated quote and a wrong citation, and on a question the collection does not cover it <strong>abstains</strong>. But one accepted answer is false. In the second-to-last question the "model" quotes a real sentence from P5 ("using search rather than learning"). Yet P5 is the passage about Deep Blue. It was retrieved, quoted exactly, and still is not evidence for the claim. In fact P6 says AlphaGo combined neural networks <em>with</em> search.</p>
+<div class="key"><p><strong>Evidence means the passage supports the specific claim</strong> — about the right subject, at the right time, without contradiction elsewhere — not merely that it was retrieved or contains matching words. String checks catch fabrication; judging support needs an entailment model or an LLM judge, which must itself be evaluated (<a data-ch="eval-trust"></a>).</p></div>
 <p>Practical rules: tell the model to answer only from the passages and to say "not found" otherwise; require a citation per claim; show citations to users so they can check; log retrieved passages with every answer; and evaluate retrieval (recall@k, MRR) and answers (faithfulness to sources, correctness) separately, so you know which half to fix.</p>
+
+<div class="key"><p><strong>Chapter summary</strong></p>
+<ul>
+<li>RAG first retrieves relevant passages, then puts them in the prompt so the model answers on their basis. The answer can only be as good as what was retrieved.</li>
+<li>Documents are cut into overlapping chunks (10 words, window 5, overlap 2 gives 3 chunks), and chunks carry metadata such as the source.</li>
+<li>BM25 is keyword search that weights rare words more (idf: xor 3.38, model 2.08); dense search finds meaning with cosine similarity of vectors. RRF mixes the two by adding ranks instead of scores, and a reranker rescores the top candidates.</li>
+<li>Retrieval is measured with recall@k and MRR. Paraphrased questions were hard (BM25's MRR 0.44), and the 0.96 for query expansion is optimistic because of leakage: the thesaurus was written while looking at the questions.</li>
+<li>A retrieved passage is not automatically evidence. The citation check catches a wrong year and a fabricated quote and abstains when nothing supports an answer (4 of 8 pass), but it let one false answer through.</li>
+</ul></div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>retrieval_pipeline.py</code>, change the chunk size to 12 and to 60 words. How do the number of chunks and the scores change? Explain the trade-off.</li>
-<li>Write three new paraphrased questions without looking at the thesaurus, add them, and rerun. What happens to the "query expansion" row now?</li>
-<li>Extend <code>check()</code> in <code>grounded_answers.py</code> so that the subject of the question must appear in the quoted passage. Which answers change?</li>
-<li>Design an evaluation for a RAG assistant over your university's regulations: what questions, what gold labels, which metrics for retrieval and which for answers?</li>
+<li>(By hand) Cut 12 words with a window of 6 and an overlap of 2. How many words does the window move each time, how many chunks are there, and which words does each hold? <em>Hint: it moves 6 − 2 = 4 words at a time. Write the words w1 to w12.</em></li>
+<li>(By hand) The right passage was ranked 1st, 3rd and 5th for three questions. Find recall@3 and the MRR. <em>Hint: recall@3 is the share of questions with the right passage in the top 3; MRR is (1 + 1/3 + 1/5) / 3.</em></li>
+<li>(By hand) Chunk x is 1st in one list and 5th in the other; chunk y is 3rd in both. Which has the higher RRF score? <em>Hint: x gets 1/61 + 1/65, y gets 1/63 + 1/63.</em></li>
+<li>In <code>retrieval_pipeline.py</code>, change the chunk size to 12 and to 60 words. How do the number of chunks and the scores change? Explain the trade-off. <em>Hint: small chunks pinpoint better but cut sentences; large chunks mix several topics.</em></li>
+<li>Extend <code>check()</code> in <code>grounded_answers.py</code> so that the subject of the question must appear in the quoted passage. Which answers change? <em>Hint: look at the AlphaGo answer that was falsely accepted.</em></li>
+<li>You want to evaluate a RAG assistant over your university's regulations. Design it: which questions will you collect, how will you label the right answers, and which metrics will you use for retrieval and which for answers? <em>Hint: mix questions that share words with the regulations with paraphrased ones, and use evaluation questions you did not look at while designing.</em></li>
 </ol>
 </div>

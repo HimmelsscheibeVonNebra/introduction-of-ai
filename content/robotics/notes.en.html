@@ -1,97 +1,174 @@
-<h2 class="notes-title">Robotics</h2>
-<p>A robot is an agent (Chapter 2) with a body: it senses the physical world, decides, and acts on it with motors. That body changes everything. Sensors are noisy and partial, actions do not have exactly the intended effect, the world keeps moving while the robot thinks, and mistakes can break hardware or hurt people. Robotics is therefore the part of AI where <em>uncertainty</em> (Chapter 11) is unavoidable and where search, planning, probability and learning all have to work together in real time.</p>
+<h2 class="notes-title">Robots: Localization and Mapping</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying and averaging, Pythagoras from middle school, and a feel for probability as "how likely something is, as a number between 0 and 1". It helps to have seen what an agent is (<a data-ch="agents"></a>) and the probability models that repeat predict-and-update (<a data-ch="probability"></a>). In Python you should be able to read lists and loops; unfamiliar syntax is explained in each example's "reading the code line by line" box.</p>
+<p><strong>What this chapter does:</strong> you learn how a robot works out "where am I, and what does my surroundings look like?". How to trust noisy sensors, how a Kalman filter blends two kinds of information, and how to build a map from distance measurements: each is worked by hand once and then checked in code. Using the map to plan a route and move the motors continues in <a data-ch="robot-control"></a>.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Close your eyes and walk across a room you know. After ten steps or so, your feeling for "the wall is about here" gets less and less accurate. Then you reach out and touch the wall or the door frame, and your position snaps back into place: "ah, here". A robot has exactly the same problem.</p>
+</div>
+<p>An AI living inside a computer can take its input as given and compute with it. A robot with a body is different. Its sensors give wrong values, its wheels slip, and the world keeps moving while the robot thinks. So robotics is also the study of <strong>"making the best guess when you cannot be sure"</strong>. The ideas of this chapter lie behind a vacuum robot making a map of your living room, a delivery robot that does not get lost in a building, and a self-driving car knowing its lane.</p>
 
 <h2>1. The sense–plan–act loop</h2>
-<pre><code>sensors → perception (what is around me?) → localisation &amp; mapping (where am I?) → planning (where should I go?) → control (which motor commands?) → actuators</code></pre>
-<table>
-<tr><th>Sensors</th><th>What they measure</th><th>Weak points</th></tr>
-<tr><td>Wheel encoders, IMU</td><td>own motion (odometry), acceleration, rotation</td><td>errors accumulate over time</td></tr>
-<tr><td>LiDAR</td><td>distances along many beams (a 2-D or 3-D point cloud)</td><td>glass, rain, cost</td></tr>
-<tr><td>Cameras</td><td>colour images; depth with stereo or learned models</td><td>lighting, no direct distance</td></tr>
-<tr><td>Radar, ultrasonic</td><td>distance and speed of objects</td><td>low resolution</td></tr>
-<tr><td>GNSS (GPS)</td><td>global position outdoors</td><td>metres of error, lost indoors and in tunnels</td></tr>
-</table>
-<p>Actuators are mostly electric motors driving wheels, joints or grippers. A wheeled base is described by its <em>pose</em> (x, y, heading θ); an arm by its joint angles, with <em>kinematics</em> mapping joint angles to the hand's position and <em>inverse kinematics</em> solving the reverse.</p>
+<div class="intuition">
+<p>Think of a person walking down a street. They look and listen to what is around (sense), decide which way to go in their head (plan), and move their legs (act). And they do it again every step. A robot runs this loop dozens of times per second.</p>
+</div>
+<div class="terms"><dl>
+<dt>robot</dt><dd>an agent with a body: it senses the physical world with sensors, decides, and acts on the world with motors (agents are in <a data-ch="agents"></a>)</dd>
+<dt>sensor</dt><dd>a device that turns the world into numbers: a camera, a distance sensor, …</dd>
+<dt>actuator</dt><dd>a device that moves the robot; mostly electric motors turning wheels, joints and grippers</dd>
+<dt>pose</dt><dd>where a wheeled robot is and which way it faces, written as three numbers (x, y, heading)</dd>
+</dl></div>
+<p>The loop continues like this.</p>
+<pre><code>sensors → perception (what is around me?) → localization and mapping (where am I?) → planning (where should I go?) → control (how should the motors move?) → actuators</code></pre>
+<p>This chapter covers the first half, "where am I and what is around me". The second half (planning and control) is <a data-ch="robot-control"></a>. A robot arm is described by joint angles instead of a pose. Computing the hand's position from the joint angles is called <em>kinematics</em>, and solving the opposite problem is <em>inverse kinematics</em>.</p>
 
-<h2>2. Localisation: where am I?</h2>
-<p>The simplest estimate is <strong>dead reckoning</strong>: add up the motions reported by the wheel encoders. Each step has a small error, and nothing ever corrects it, so the error grows without bound. The fix is a <strong>Bayes filter</strong> that alternates two steps — the same predict/update cycle as the hidden Markov models of Chapter 11:</p>
-<ul>
-<li><strong>predict</strong>: move the belief according to the motion model; uncertainty grows;</li>
-<li><strong>update</strong>: weight the belief by how well it explains the measurement (e.g. ranges to known landmarks); uncertainty shrinks.</li>
-</ul>
-<p>The <strong>Kalman filter</strong> represents the belief as a single Gaussian (mean and covariance) and is exact for linear models with Gaussian noise; the <strong>extended Kalman filter</strong> (EKF) linearises non-linear motion and measurement models at the current estimate. A <strong>particle filter</strong> (Monte Carlo localisation) represents the belief by hundreds of sampled poses, weights them by the measurement likelihood and resamples; it handles any shape of belief, including several hypotheses at once, at higher computational cost.</p>
-<p><a href="#ex-localization">localization.py</a> drives a robot two laps (104 s) around a 10 m room with noisy, slightly biased odometry and four range beacons with 0.3 m noise:</p>
+<h2>2. Sensors and noise</h2>
+<div class="intuition">
+<p>Measure a desk three times with the same tape and you may get 120.2, 119.8 and 120.1 cm. None is "exactly right"; each is a value that wobbles around the truth. That wobble is <strong>noise</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>noise</dt><dd>an error that changes at random from measurement to measurement. Averaging many measurements shrinks it</dd>
+<dt>bias</dt><dd>an error that always leans the same way, for example a worn wheel that always counts 3 cm too much. Averaging does not remove it</dd>
+</dl></div>
 <table>
-<tr><th>Estimator</th><th>Mean position error</th><th>Final error</th></tr>
+<tr><th>sensor</th><th>what it measures</th><th>weakness</th></tr>
+<tr><td>wheel encoders, IMU</td><td>own motion (odometry), acceleration, rotation</td><td>errors accumulate over time</td></tr>
+<tr><td>LiDAR</td><td>distance in many beam directions (a 2-D or 3-D point cloud)</td><td>glass, rain, cost</td></tr>
+<tr><td>camera</td><td>colour images, depth through stereo or learned models</td><td>lighting; no direct distance</td></tr>
+<tr><td>radar, ultrasound</td><td>distance and speed of objects</td><td>low resolution</td></tr>
+<tr><td>GNSS (GPS)</td><td>global position outdoors</td><td>errors of several metres; lost indoors and in tunnels</td></tr>
+</table>
+<p>"Odometry" means counting how many times the wheels turned to work out how far the robot moved. The first output of <a href="#ex-localization">localization.py</a> shows what noise looks like. The robot's true speed is 0.5 m/s and its turning is 0, but the wheel reading was speed 0.516 and turning −0.007. The true distances to the four corner beacons are 2.54, 8.09, 11.64 and 8.74 m, while the measured ones are 2.73, 8.12, 11.48 and 8.85 m. Every sensor is a little wrong. That no single sensor can be fully trusted is the starting point of this chapter.</p>
+
+<h2>3. Localization: where am I?</h2>
+<h3>Dead reckoning: trusting the wheels only</h3>
+<div class="intuition">
+<p>The simplest method is to believe the commands, "forward 1 m, forward 1 m, forward 1 m…", and add them up. But what if every step counts 3 cm too much?</p>
+</div>
+<div class="terms"><dl>
+<dt>dead reckoning</dt><dd>estimating the present position by starting from the start point and adding up only motion information (wheel readings and so on)</dd>
+</dl></div>
+<p>If every step is wrong by 3 cm, after 50 steps the error is 50 × 0.03 = 1.5 m. Errors keep piling up and nothing corrects them. In <a href="#ex-kalman_1d">kalman_1d.py</a> (a robot driving 50 steps of about 1 m along a corridor) the final error of dead reckoning was also 1.38 m. A wrong heading makes it even worse. On the left of <code>localization.png</code>, the dashed red line (dead reckoning) rotates and drifts away from the black true path, because a small error in the initial heading bends everything after it.</p>
+<h3>Blending two sources: predict and update</h3>
+<div class="intuition">
+<p>Say you are walking towards a meeting place. By counting your steps you guess "300 m from the metro station", but you are a bit unsure. Then you see a shop sign in the distance, and from the map you know its distance, so you correct your guess: "not 300, more like 320 m". You <strong>trust both a little and blend them</strong>. How much you trust each depends on how accurate it is.</p>
+</div>
+<div class="terms"><dl>
+<dt>belief</dt><dd>the best guess "I am about here" together with how uncertain that guess is. A robot never knows its position for sure; it only holds a belief</dd>
+<dt>predict</dt><dd>the step that moves the belief using how far the wheels say we went. The uncertainty grows</dd>
+<dt>update</dt><dd>the step that corrects the belief by comparing with what a sensor measured. The uncertainty shrinks</dd>
+<dt>variance</dt><dd>a number measuring uncertainty, usually the square of the error. If the error is about 0.1 m, the variance is 0.01</dd>
+<dt>Kalman filter</dt><dd>a method that repeats predict and update, blending the two sources in proportion to how accurate each one is</dd>
+</dl></div>
+<p>(The structure of alternating predict and update is the same frame as the hidden Markov model in <a data-ch="probability"></a>.) Follow the first step of <code>kalman_1d.py</code> by hand. The robot knows its start exactly (uncertainty 0). The settings: a wheel reading for one step can be off by about 0.1 m (variance 0.01), and the sensor by about 0.5 m (variance 0.25).</p>
+<table>
+<tr><th>stage</th><th>calculation</th><th>result</th></tr>
+<tr><td>predict: position</td><td>0 + wheel reading 1.09</td><td>1.09</td></tr>
+<tr><td>predict: variance</td><td>0 + 0.1² = 0 + 0.01</td><td>0.01 (error 0.10)</td></tr>
+<tr><td>trust K</td><td>0.01 / (0.01 + 0.25)</td><td>0.038 ≈ 0.04</td></tr>
+<tr><td>update: position</td><td>1.09 + 0.038 × (sensor 1.18 − 1.09)</td><td>1.0935 ≈ 1.09</td></tr>
+<tr><td>update: variance</td><td>(1 − 0.038) × 0.01</td><td>0.0096 (error 0.10)</td></tr>
+</table>
+<p>K is a number between 0 and 1 meaning "how much do we trust the sensor this time". Right now our own error is 0.1 m and the sensor's is a much worse 0.5 m, so we hardly trust the sensor (K ≈ 0.04). As a formula:</p>
+<p class="formula">K = P / (P + R),  new estimate = prediction + K · (measurement − prediction),  new P = (1 − K) · P</p>
+<p class="read">How to read it: "P is the variance of the prediction and R is the variance of the sensor. The trust K is our own uncertainty P divided by (our uncertainty plus the sensor's). The new estimate starts from the prediction and follows only a fraction K of the difference between measurement and prediction (the surprise), and after the update the uncertainty shrinks by the factor (1 − K)."</p>
+<p>Part of the result of repeating this for 50 steps (the first 5 steps and the last one):</p>
+<table>
+<tr><th>step</th><th>wheels</th><th>predicted (error)</th><th>sensor</th><th>K</th><th>estimate (error)</th><th>true</th></tr>
+<tr><td>1</td><td>1.09</td><td>1.09 (0.10)</td><td>1.18</td><td>0.04</td><td>1.09 (0.10)</td><td>1.02</td></tr>
+<tr><td>2</td><td>1.01</td><td>2.10 (0.14)</td><td>2.18</td><td>0.07</td><td>2.11 (0.13)</td><td>1.95</td></tr>
+<tr><td>5</td><td>0.99</td><td>5.17 (0.20)</td><td>4.66</td><td>0.14</td><td>5.10 (0.19)</td><td>4.90</td></tr>
+<tr><td>50</td><td>1.07</td><td>50.12 (0.24)</td><td>49.64</td><td>0.18</td><td>50.04 (0.21)</td><td>50.22</td></tr>
+</table>
+<p>As steps go by, K grows from 0.04 to 0.18. The uncertainty of the position predicted by the wheels keeps increasing, so we trust the sensor a bit more. Comparing the average and final error of the three methods:</p>
+<table>
+<tr><th>estimate</th><th>average error</th><th>final error</th></tr>
+<tr><td>dead reckoning (wheels only)</td><td>0.73 m</td><td>1.38 m</td></tr>
+<tr><td>sensor alone</td><td>0.35 m</td><td>0.58 m</td></tr>
+<tr><td>Kalman filter</td><td>0.11 m</td><td>0.18 m</td></tr>
+</table>
+<p>The Kalman filter is far better than either ingredient. The wheels are smooth but drift, the sensor does not drift but is jumpy, and the filter takes both the smoothness of the wheels and the "no drift" of the sensor. In the lower graph of <code>kalman_1d.png</code> the red dashed line (dead reckoning) keeps rising, the orange dots (sensor) jump up and down, and the blue line (Kalman) stays below 0.2 m.</p>
+<h3>In two dimensions: the extended Kalman filter and the particle filter</h3>
+<p>A real robot must estimate (x, y, heading) on a plane, and since its motion is curved the calculation above does not carry over directly. There are two typical answers.</p>
+<ul>
+<li>The <strong>extended Kalman filter</strong> (EKF) approximates the curved calculation by a straight line near the current estimate and then uses the same method. It describes the belief as a single "bell-shaped distribution" (a mean and a table of uncertainties).</li>
+<li>The <strong>particle filter</strong> describes the belief as "a cloud of several hundred guesses". Every guess (particle) moves by the wheel reading, particles that agree with the measurement get a high score, and new particles are drawn according to the scores (good ones are copied, bad ones disappear). It can hold several hypotheses at once and any shape of belief, but costs more computing.</li>
+</ul>
+<p><code>localization.py</code> drives a robot with noisy, slightly biased wheel readings (a bias of 0.01 m/s too much speed) and four beacons that measure distance (error 0.3 m) for two laps (104 seconds) of a 10 m room.</p>
+<table>
+<tr><th>estimate</th><th>average position error</th><th>final error</th></tr>
 <tr><td>dead reckoning</td><td>0.87 m</td><td>1.17 m</td></tr>
 <tr><td>extended Kalman filter</td><td>0.10 m</td><td>0.17 m</td></tr>
 <tr><td>particle filter (500 particles)</td><td>0.07 m</td><td>0.02 m</td></tr>
 </table>
-<p>Both filters end up more accurate than any single range reading, because they combine many readings with a model of how the robot moves. Dead reckoning's loop comes out rotated and shifted: a small heading error early on bends everything after it.</p>
-<div class="key"><p><strong>A robot never knows its state; it maintains a belief.</strong> Prediction from its own motion makes the belief spread; measurements of the world pull it back. Filters that combine both — Kalman, particle, and their SLAM extensions — are what keep a robot from getting lost.</p></div>
+<p>Both filters get an error smaller than that of one beacon distance (0.3 m), because they combine many measurements with a model of how the robot moves. In the picture, green (particle) and blue (EKF) lie almost on top of the black true path.</p>
+<p><strong>Going further (optional):</strong> the <code>@</code> and the tables <code>F</code>, <code>H</code>, <code>K</code> in the EKF code are the one-number calculation above stretched to three numbers (x, y, heading). If you do not know matrices yet, see <a data-ch="vectors"></a>. The idea is the same; the numbers just became tables.</p>
+<div class="key"><p><strong>A robot never knows its state for sure; it only keeps a belief.</strong> Predicting with its own motion spreads the belief out, and measuring the world pulls it back in. The filter that combines the two is what keeps a robot from getting lost.</p></div>
 
-<h2>3. Mapping and SLAM</h2>
-<p>An <strong>occupancy grid</strong> divides the world into cells, each holding the probability that it is occupied. Every range beam carries two pieces of evidence: the cells it passed through are probably free, and the cell where it stopped is probably occupied. Storing <em>log-odds</em> log(p/(1−p)) turns Bayes' rule into simple addition, so many noisy beams can vote. In <a href="#ex-map_plan_follow">map_plan_follow.py</a>, nine simulated LiDAR scans of 120 beams produce a 50 × 50 map with 2097 free, 346 occupied and 57 unknown cells (mostly the inside of boxes, which no beam can reach); 99.9% of the cells the map has an opinion on agree with the true world.</p>
-<p>That example assumes the scan positions are known. In reality the robot needs a map to localise and a pose to build the map — <strong>SLAM</strong> (simultaneous localisation and mapping) does both at once. Modern systems build a <em>pose graph</em>: nodes are robot poses, edges are odometry and scan-matching constraints, and when the robot recognises a place it has seen before (<em>loop closure</em>) the graph is optimised to spread the accumulated error. Visual SLAM does the same with camera features.</p>
-
-<h2>4. Planning and control</h2>
-<p>Path planning is search (Chapters 6–7) in the robot's <strong>configuration space</strong>. For a round robot on a grid this is easy to build: <em>inflate</em> every obstacle by the robot's radius and plan for a point. <strong>A*</strong> with the straight-line distance as an admissible heuristic then finds a shortest path. In the example, with unknown cells treated as blocked and a 0.3 m robot radius, A* expands 691 cells and finds a 15.27 m route through the two gaps between start and goal, which are only 8.0 m apart in a straight line. For arms with many joints, grids become impossibly large and <em>sampling-based</em> planners such as RRT and PRM connect random collision-free configurations instead.</p>
-<p>A path is not a motor command. A <strong>controller</strong> turns the difference between where the robot is and where it should be into commands, many times per second:</p>
+<h2>4. Mapping: the occupancy grid</h2>
+<div class="intuition">
+<p>Imagine laying a chessboard over the floor of a room. Squares that your torch beam passed through, you mark in pencil "empty here"; the square where the beam was stopped, you mark "something here". If you see the same square many times the marks pile up and you become surer. That chessboard is an occupancy grid.</p>
+</div>
+<div class="terms"><dl>
+<dt>occupancy grid</dt><dd>a map that divides the world into square cells and stores in each cell how likely it is to be occupied</dd>
+<dt>log-odds</dt><dd>a probability p turned into ln(p / (1 − p)). A probability of 0.5 is 0, high probabilities are positive, low ones negative. Handy because evidence can be piled up by adding</dd>
+</dl></div>
+<p>In <a href="#ex-occupancy_grid">occupancy_grid.py</a> the robot measures distances in a room (10 m × 10 m, each cell 0.2 m so 50 × 50 cells) with 72 beams, one every 5 degrees. Each beam gives two kinds of evidence.</p>
 <ul>
-<li><strong>PID</strong>: command = K<sub>p</sub>·error + K<sub>i</sub>·∫error + K<sub>d</sub>·d(error)/dt — proportional reaction, integral to remove steady offsets, derivative to damp oscillation. Used everywhere from motor speed to drone attitude.</li>
-<li><strong>Pure pursuit</strong>: pick the path point one <em>lookahead</em> distance ahead and steer along the circular arc that reaches it. A short lookahead tracks tightly but wobbles; a long one is smooth but cuts corners.</li>
-<li><strong>Model predictive control</strong> (MPC): repeatedly optimise the next few seconds of commands against a model, execute the first, and re-plan.</li>
+<li>Cells the beam <strong>passed through</strong> are probably empty. Add a score of −0.4.</li>
+<li>The cell where the beam <strong>stopped</strong> is probably occupied. Add a score of +0.85.</li>
 </ul>
-<p>With a 0.5 m lookahead and noisy motor speeds, the example's pure-pursuit controller reaches the goal in 30.0 s, stays on average 8.1 cm (at most 21.3 cm) from the planned path and never touches a wall — the inflation margin absorbs the corner cutting.</p>
-
-<h2>5. ROS 2: how robot software is put together</h2>
-<p>Real robots run dozens of programs at once: drivers, perception, localisation, planning, control, logging, visualisation. <strong>ROS 2</strong> (Robot Operating System 2, not actually an operating system but middleware) is the de facto standard for connecting them.</p>
+<p>These two numbers are log-odds. 0.85 corresponds to "about a 70% chance of being occupied" and −0.4 to "about a 40% chance". A cell score of 0 means "don't know" (probability 0.5), and seeing a cell many times simply adds the scores. By hand: if a cell had 3 beams stop and 2 pass through, its score is 3 × 0.85 + 2 × (−0.4) = 2.55 − 0.8 = 1.75. The formula that turns the score back into a probability is:</p>
+<p class="formula">probability = 1 / (1 + e<sup>−score</sup>)</p>
+<p class="read">How to read it: "if the score is 0, then e<sup>0</sup> = 1 and 1 / (1 + 1) = 0.5. If the score is large, e<sup>−score</sup> is close to 0 and the probability is close to 1; if the score is very negative, the probability is close to 0." A formula of this shape appeared in logistic regression (<a data-ch="supervised-1"></a>). A score of 1.75 gives a probability of about 0.85.</p>
+<p>The example prints a line for each of four chosen cells.</p>
 <table>
-<tr><th>Concept</th><th>Meaning</th></tr>
-<tr><td>Node</td><td>one process (or component) with one job, e.g. a LiDAR driver or a planner</td></tr>
-<tr><td>Topic</td><td>a named, typed stream of messages, e.g. <code>/scan</code> (<code>sensor_msgs/LaserScan</code>) or <code>/cmd_vel</code> (<code>geometry_msgs/Twist</code>)</td></tr>
-<tr><td>Publish / subscribe</td><td>nodes publish to topics and subscribe to topics without knowing who is on the other end; discovery is automatic (over DDS)</td></tr>
-<tr><td>Services, actions</td><td>request/response calls; actions are long-running goals with feedback and cancellation (e.g. "navigate to pose")</td></tr>
-<tr><td>QoS</td><td>quality-of-service settings per topic: <em>reliable</em> vs <em>best effort</em> delivery, queue depth, durability (whether late joiners get the last message) — sensor streams usually use best effort, commands and maps reliable</td></tr>
-<tr><td>tf2</td><td>the tree of coordinate frames (<code>map</code> → <code>odom</code> → <code>base_link</code> → <code>laser</code>) with time stamps, so any node can ask "where was the laser in the map frame at time t?"</td></tr>
-<tr><td>Parameters, launch files</td><td>configuration of each node, and scripts that start a whole system together</td></tr>
+<tr><th>cell</th><th>hits</th><th>passes</th><th>score</th><th>P(occupied)</th></tr>
+<tr><td>inner wall</td><td>12</td><td>1</td><td>9.80</td><td>1.000</td></tr>
+<tr><td>open floor</td><td>0</td><td>12</td><td>−4.80</td><td>0.008</td></tr>
+<tr><td>edge of the box</td><td>2</td><td>5</td><td>−0.30</td><td>0.426</td></tr>
+<tr><td>inside the box</td><td>0</td><td>0</td><td>0.00</td><td>0.500</td></tr>
 </table>
-<p>A minimal node in Python (<code>rclpy</code>) that subscribes to LiDAR scans and publishes a velocity command — a simple "stop if something is close" behaviour:</p>
-<pre><code>import rclpy
-from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan
-from geometry_msgs.msg import Twist
+<p>The wall scores 12 × 0.85 − 1 × 0.4 = 9.8, clearly occupied. The open floor was passed through 12 times, giving −4.8, clearly empty. At the box's edge the noisy beams disagree: −0.30 and a probability of 0.426, uncertain. Inside the box no beam ever got there, so the score is 0, "don't know". In the middle map of <code>occupancy_grid.png</code> the inside of the box stays grey.</p>
+<p>The map built from the robot's true positions agrees with the real world in 99.0% of the cells it has an opinion on (282 occupied, 2125 free, 93 unknown).</p>
 
-class SafetyStop(Node):
-    def __init__(self):
-        super().__init__("safety_stop")
-        self.declare_parameter("min_distance", 0.5)
-        self.pub = self.create_publisher(Twist, "/cmd_vel", 10)        # reliable, depth 10
-        self.create_subscription(LaserScan, "/scan", self.on_scan,
-                                 qos_profile_sensor_data)              # best effort
-    def on_scan(self, scan):
-        nearest = min(r for r in scan.ranges if r &gt; scan.range_min)
-        cmd = Twist()
-        cmd.linear.x = 0.0 if nearest &lt; self.get_parameter("min_distance").value else 0.3
-        self.pub.publish(cmd)
+<h2>5. Map and position together: SLAM</h2>
+<div class="intuition">
+<p>Imagine drawing a map as you walk through an unfamiliar city. To draw the map you must know where you stand, and to know where you stand you need the map. It is a chicken-and-egg problem.</p>
+</div>
+<div class="terms"><dl>
+<dt>SLAM (simultaneous localization and mapping)</dt><dd>building a map while, at the same time, finding your position inside that map</dd>
+<dt>loop closure</dt><dd>the robot recognising a place it has seen before. It is a chance to correct accumulated errors in one go</dd>
+</dl></div>
+<p>The mapping example deliberately builds the map once more from the same scans. This time the robot uses the positions it computes by trusting its wheels only (its heading is wrong by 0.006 radians at every step). After the 54 steps of the route the position the robot believes is 2.06 m away from the truth. Drawing the same beam measurements from the wrong positions gives:</p>
+<table>
+<tr><th>map</th><th>occupied</th><th>free</th><th>unknown</th><th>agrees with the truth</th></tr>
+<tr><td>map from true positions</td><td>282</td><td>2125</td><td>93</td><td>99.0%</td></tr>
+<tr><td>map from drifting positions</td><td>250</td><td>1906</td><td>344</td><td>85.9%</td></tr>
+</table>
+<p>In the right-hand map of the picture, walls appear doubled and the room is bent. <strong>If the position is wrong the map is wrong, and if the map is wrong the position cannot be corrected.</strong> That is why SLAM solves both together.</p>
+<p>Modern SLAM builds a <em>pose graph</em>. The points (nodes) are the poses the robot has been in, and the lines (edges) are constraints from odometry and scan matching saying "from here to there we moved this much". When the robot recognises a place it has seen before (loop closure) the graph is optimised again and the accumulated error is shared out evenly. Doing the same with the feature points of a camera is <em>visual SLAM</em>.</p>
 
-rclpy.init()
-rclpy.spin(SafetyStop())</code></pre>
-<p>Around this core sits an ecosystem: <strong>Nav2</strong> (map server, AMCL particle-filter localisation, planner and controller servers, behaviour trees), <strong>slam_toolbox</strong> for 2-D SLAM, <strong>MoveIt</strong> for arm motion planning, <strong>RViz</strong> for visualisation, <strong>rosbag</strong> for recording and replaying data, and simulators such as Gazebo. The two examples of this chapter correspond to AMCL and to the map → planner → controller pipeline of Nav2.</p>
-
-<h2>6. Learning in robotics</h2>
-<p>Classical pipelines are engineered module by module; learning enters at every level. Perception uses deep networks (Chapter 21) for detection and segmentation. <strong>Reinforcement learning</strong> (Chapter 35) trains locomotion and manipulation policies, almost always in simulation first because real trial and error is slow and dangerous — the cliff example showed how an exploring agent pays for its mistakes. Policies must then cross the <strong>sim-to-real gap</strong>; <em>domain randomisation</em> (varying friction, masses, lighting in simulation) makes them robust to the differences. <strong>Imitation learning</strong> learns from human demonstrations (teleoperation) instead of rewards. Most recently, <strong>vision-language-action models</strong> extend large multimodal models (Chapter 27) to output robot actions, so one model can follow instructions like "put the cup in the sink" across many tasks — promising, but still far less reliable than the language models they build on.</p>
-
-<h2>7. Autonomous driving</h2>
-<p>A self-driving car is the sense–plan–act loop at highway speed. Its stack mirrors this chapter: sensor fusion of cameras, LiDAR and radar; perception of lanes, vehicles, pedestrians and signs; localisation against a high-definition map; <em>prediction</em> of what every other road user will do; behaviour and motion planning; and control of steering, throttle and brakes. SAE levels range from 0 (no automation) through 2 (driver assistance; the human must supervise) to 4 (no driver needed within a defined operating area) and 5 (anywhere). Robotaxi services operate at level 4 in selected cities. The hardest part is the <em>long tail</em> of rare situations — unusual vehicles, construction zones, people behaving unexpectedly — which is why safety cases, simulation of millions of scenarios, redundancy and remote assistance matter as much as the models (see Chapter 37 on building AI systems and Chapter 38 on evaluation).</p>
+<div class="key"><p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>A robot repeats sense, plan, act dozens of times per second. This chapter covers "where am I and what is around me".</li>
+<li>Every sensor has noise and weaknesses. Dead reckoning, which only adds up the wheels, piles up error: in this chapter's example it drifted to 1.38 m by the end.</li>
+<li>The Kalman filter repeats "predict (wheels), then update (sensor)", blending the two in proportion to their uncertainty with the trust K. In the corridor example the average error fell from 0.73 m (wheels) and 0.35 m (sensor) to 0.11 m.</li>
+<li>The particle filter is another way to hold a belief, as a cloud of guesses. In the 2-D example both filters got an error smaller than that of one beacon distance (0.3 m).</li>
+<li>An occupancy grid is built by adding votes to each cell, "passed through −0.4, hit +0.85". Built from true positions, 99.0% of it is right.</li>
+<li>When positions drift, the map is ruined (85.9%). That is why SLAM solves mapping and localization together.</li>
+</ul></div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>localization.py</code>, set <code>RANGE_NOISE</code> to 2.0, then keep only one beacon. How do the two filters' errors change? Why does one beacon not determine a position?</li>
-<li>Start the particle filter with particles spread uniformly over the whole room (the robot does not know where it is). Does it still find the robot? Could the EKF do this?</li>
-<li>In <code>map_plan_follow.py</code>, set <code>LOOKAHEAD</code> to 0.2 and 1.5, and <code>ROBOT_RADIUS</code> to 0.1. When does the robot hit a wall, and why?</li>
-<li>Sketch the ROS 2 nodes and topics for a delivery robot that maps a building, localises, plans routes and stops for people. Which topics would you make best effort and which reliable?</li>
+<li>(By hand) A wheel counts 3 cm too much on every 1 m step. After 100 steps, what is the error of dead reckoning? Without a sensor, could the robot find out about this error? <em>Hint: the error piles up the same way every step, so multiply.</em></li>
+<li>(By hand) The prediction's error is 0.2 m (variance 0.04) and the sensor's error is 0.5 m (variance 0.25). Find the trust K. If the prediction is 5.0 m and the sensor says 5.5 m, what is the new estimate? <em>Hint: K = 0.04 / (0.04 + 0.25). New estimate = 5.0 + K × (5.5 − 5.0).</em></li>
+<li>(By hand) A cell had 4 beams stop in it and 3 pass through it. Find its score and say whether it is probably occupied (it is enough to know that a positive score means a probability above 0.5). <em>Hint: 4 × 0.85 + 3 × (−0.4).</em></li>
+<li>(Think) Using the sensor table above, say which sensor would be weak in a corridor with many glass walls, in a road tunnel and in a dark cellar. Which sensors would you then use together? <em>Hint: look in the "weakness" column.</em></li>
+<li>(Code) In <code>kalman_1d.py</code> change <code>SENSOR_NOISE</code> to 0.1 and to 2.0. How does K change? In which case is the Kalman filter nearly the same as using the sensor alone? <em>Hint: with a very good sensor, K gets close to 1.</em></li>
+<li>(Code) In <code>occupancy_grid.py</code> raise the drift 0.006 to 0.02. How does the agreement of the second map change? Then set <code>L_PASS</code> to −0.1: what happens to the free cells? <em>Hint: think how much "empty" evidence one pass adds.</em></li>
 </ol>
 </div>

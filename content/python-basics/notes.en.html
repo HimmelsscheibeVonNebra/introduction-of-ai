@@ -1,0 +1,324 @@
+<h2 class="notes-title">First Steps in Python</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> no programming experience at all. You should be able to add, subtract, multiply and divide, and you need a web browser (such as Chrome) and a Google account. There is nothing to install.</p>
+<p><strong>What this chapter does:</strong> it teaches just enough Python to read and change every example in this course. First you learn to open a notebook in Google Colab and run code. Then, step by step, values and variables, printing, lists, loops, decisions, functions, dictionaries and <code>import</code>. Finally you practise reading an error message calmly. Python that is not in this chapter hardly appears in the course either.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>When you first learn to cook, you must be able to read a recipe: "boil 500 mL of water, add the noodles, wait 4 minutes." A recipe that tells a computer what to do is a <strong>program</strong>, and the language most widely used to write such recipes in AI is <strong>Python</strong>. This chapter teaches you to read a recipe and to change it a little.</p>
+</div>
+<p>In this course we do not only explain ideas in words. In every chapter you run small examples yourself and check the ideas with numbers and pictures. Those examples are all written in Python. It will feel strange at first, but there is less to learn than you might fear: a few kinds of values, lists, loops, decisions and functions. That is all. Most AI code is these few pieces joined together.</p>
+<p>And one promise: <strong>it is fine to make mistakes.</strong> If you write something wrong, the computer shows a message saying what went wrong. Nothing breaks, and you simply run it again. Section 10 is a whole section on reading those messages.</p>
+
+<h2>1. Opening and running a notebook in Google Colab</h2>
+<div class="intuition">
+<p>A notebook is a lab notebook and a calculator in one. Like a notebook it has explanations and code written one after another, and every code box has a "run" button that puts the result right underneath. And because Google's computers do the calculating, you install nothing on your own.</p>
+</div>
+<div class="terms"><dl>
+<dt>Python</dt><dd>a programming language, a way of telling a computer what to do. It is the one most used in AI</dd>
+<dt>code</dt><dd>instructions written in a programming language. In this chapter, Python statements</dd>
+<dt>notebook</dt><dd>one document that holds explanations, code and results together. The file name ends in .ipynb</dd>
+<dt>cell</dt><dd>one box of a notebook. There are text cells and code cells, and each code cell can be run on its own</dd>
+<dt>Google Colab</dt><dd>Google's free service that runs notebooks in your browser. AI tools such as NumPy and matplotlib are already installed</dd>
+<dt>runtime</dt><dd>the computer (or part of one), on Google's side, that actually runs your notebook's code. Python lives inside it, and it remembers what you have just done</dd>
+</dl></div>
+<h3>Opening a notebook</h3>
+<ol>
+<li>On a chapter page of this site, press the <strong>Open in Colab</strong> button. The Korean page opens the Korean notebook and the English page opens the English one.</li>
+<li>Sign in with your Google account. If you do not have one, you need to create one; it is free.</li>
+<li>You may see a warning that the notebook was not authored by Google. The notebooks of this course sit in a public repository that you can inspect yourself, so you can press <strong>Run anyway</strong>.</li>
+<li>Once the notebook is open, press <strong>Copy to Drive</strong> near the top to make your own copy in your Drive. The button and menu names in this chapter can differ slightly between Colab versions and languages. Changes made on the original are not saved, but your copy can be changed and saved freely.</li>
+</ol>
+<h3>Running one cell</h3>
+<p>To the left of a code cell is a round <strong>run button (▶)</strong>. Press it, or click the cell and press <kbd>Shift</kbd>+<kbd>Enter</kbd> on the keyboard, and the cell's code runs and the result appears just below the cell. The first run can take a few seconds while Colab connects to one of Google's computers.</p>
+<p>Let's run the simplest code. Type this in a new code cell and run it.</p>
+<pre><code>print("Hello, AI!")</code></pre>
+<p>If <code>Hello, AI!</code> appears below the cell, it worked. What you did was ask a tool called <code>print</code> to "show what is inside the brackets on the screen". The letters between the quotation marks come out as they are.</p>
+<h3>One trap: hidden state</h3>
+<div class="terms"><dl>
+<dt>hidden state</dt><dd>something the runtime remembers from a cell you ran earlier but that you cannot see on the screen. It is why a notebook can work "only on my computer"</dd>
+</dl></div>
+<p>All the cells of a notebook share one runtime. So what a cell above made can be used by a cell below. That is handy and also dangerous: you can run cells <strong>out of order</strong>, or end up with a notebook that works only because of a cell you later deleted.</p>
+<ul>
+<li>The basic rule: run the cells <strong>from top to bottom, in order</strong>. The notebooks in this course are written for that order.</li>
+<li>If you get a strange error or a result that does not match the explanation, choose <em>Runtime → Restart session and run all</em> from the menu (older versions say <em>Restart and run all</em>). It wipes the runtime's memory and runs everything again from the start. It is the most reliable fix.</li>
+<li>If you leave for a long time, Google may disconnect the runtime and the earlier results are gone. That is not a fault. Run the cells again from the top.</li>
+<li>In the later chapters that train neural networks, choosing a GPU under <em>Runtime → Change runtime type</em> sometimes makes things faster. You do not need it in this chapter.</li>
+</ul>
+<p>This chapter has three examples: <a href="#ex-first_steps">first_steps.py</a>, <a href="#ex-functions_and_errors">functions_and_errors.py</a> and <a href="#ex-word_count">word_count.py</a>. Read these notes while running the notebook's cells one by one. Running the code, changing a number and running it again teaches far faster than reading alone.</p>
+
+<h2>2. Values and variables: boxes with name tags</h2>
+<div class="intuition">
+<p>You put a label such as "kitchenware" on a moving box. In Python you give a value a <strong>name</strong> and later fetch it by that name. The box's name is the <strong>variable</strong>, and what is inside is the <strong>value</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>value</dt><dd>one piece of data that a program works with, such as a number or some text</dd>
+<dt>integer (int)</dt><dd>a number without a decimal point, e.g. 20 or −3</dd>
+<dt>float</dt><dd>a number with a decimal point, e.g. 1.62. The computer stores these numbers approximately</dd>
+<dt>string (str)</dt><dd>letters inside quotation marks, e.g. "Mina". Both double and single quotes work</dd>
+<dt>variable</dt><dd>a name given to a value. You make one in the form <code>name = value</code></dd>
+</dl></div>
+<p>The first cell of <a href="#ex-first_steps">first_steps.py</a> puts one student's information into variables.</p>
+<pre><code>name = "Mina"
+age = 20
+height = 1.62
+print(name, age, height)</code></pre>
+<p>The result is <code>Mina 20 1.62</code>. If you give <code>print</code> several values separated by commas, it shows them on one line with spaces between. You can ask what kind of value something is with <code>type()</code>; the example prints <code>&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt;</code>, meaning string, integer, float.</p>
+<h3>Calculating like a calculator</h3>
+<table>
+<tr><th>Written</th><th>Meaning</th><th>Result for 7 and 3</th></tr>
+<tr><td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td><td>add, subtract, multiply, divide</td><td>10, 4, 21, 2.3333333333333335</td></tr>
+<tr><td><code>//</code></td><td>divide and drop the remainder</td><td>7 // 3 = 2</td></tr>
+<tr><td><code>%</code></td><td>the remainder after dividing</td><td>7 % 3 = 1</td></tr>
+<tr><td><code>**</code></td><td>"to the power of"</td><td>7 ** 2 = 49</td></tr>
+</table>
+<p>Note that multiplication is <code>*</code>, not ×, because keyboards have no × key. The odd 5 at the end of 2.3333333333333335 appears because the computer stores floats approximately; it is not a mistake.</p>
+<h3>= does not mean "equals", it means "store"</h3>
+<div class="intuition">
+<p>In maths, <code>=</code> says "both sides are the same". In Python it is the command <strong>"work out the right side and store it under the name on the left"</strong>. Think of an arrow with a direction.</p>
+</div>
+<p>Let's follow the next part of the example one line at a time.</p>
+<pre><code>count = 0
+count = count + 1
+count = count + 1
+print("count:", count)</code></pre>
+<table>
+<tr><th>Line run</th><th>What Python does</th><th>count afterwards</th></tr>
+<tr><td><code>count = 0</code></td><td>store 0 in count</td><td>0</td></tr>
+<tr><td><code>count = count + 1</code></td><td>work out the right side first: 0 + 1 = 1. Store it in count</td><td>1</td></tr>
+<tr><td><code>count = count + 1</code></td><td>right side: 1 + 1 = 2. Store it</td><td>2</td></tr>
+</table>
+<p>In maths <code>count = count + 1</code> would be an impossible equation, but in Python it is a very common sentence meaning "increase count by 1". The example prints <code>count: 2</code>. This "build up one step at a time" comes back again and again in the loops of section 5.</p>
+
+<h2>3. print and f-strings: putting values inside text</h2>
+<div class="intuition">
+<p>It is like a form letter with a blank in "Dear ___, hello": you only fill in the name. An f-string is a way to put <strong>blanks { }</strong> in some text and have a variable's value fill them in.</p>
+</div>
+<div class="terms"><dl>
+<dt>call</dt><dd>running a tool by writing its name followed by brackets, as in <code>print(...)</code>. What you put in the brackets is the material you give the tool</dd>
+<dt>f-string</dt><dd>a string with <code>f</code> written before the opening quote. Any variable or calculation written inside <code>{ }</code> is replaced by its value</dd>
+</dl></div>
+<pre><code>print(f"{name} is {age} years old and {height} m tall.")</code></pre>
+<p>Result: <code>Mina is 20 years old and 1.62 m tall.</code> Inside the braces you can also put a calculation, and after a colon (:) you can add a <strong>format</strong>.</p>
+<table>
+<tr><th>Written</th><th>Meaning</th><th>Example result</th></tr>
+<tr><td><code>{7 / 3:.2f}</code></td><td>two digits after the decimal point (<code>.2f</code>)</td><td>2.33</td></tr>
+<tr><td><code>{s:3d}</code></td><td>a whole number, padded to a width of 3 (<code>3d</code>)</td><td>&nbsp;72, &nbsp;95, 100</td></tr>
+<tr><td><code>{name:5}</code></td><td>text padded to a width of 5 (<code>5</code>)</td><td>Ana&nbsp;&nbsp;, Chae&nbsp;</td></tr>
+</table>
+<p>We pad to a width so that, when printing many lines, the numbers line up in columns and are easy to read. The examples in this course use these three formats all the time. You need not memorise them; come back to this table whenever one appears.</p>
+
+<h2>4. Lists: values in a row</h2>
+<div class="intuition">
+<p>Think of an attendance sheet, with the names written one per line in number order. A <strong>list</strong> is a row of values kept in order, and each value can be found by "which one is it, counting from the start".</p>
+</div>
+<div class="terms"><dl>
+<dt>list</dt><dd>values written between square brackets [ ] and separated by commas. It has an order and can be grown or changed later</dd>
+<dt>index</dt><dd>the position number of an item in a list. It counts <strong>from 0</strong>: the first item has index 0, the second has index 1</dd>
+<dt>slice</dt><dd>a connected part of a list cut out with <code>[start:stop]</code>. It includes the start position and <strong>does not include</strong> the stop position</dd>
+</dl></div>
+<pre><code>scores = [72, 95, 58, 84, 66]</code></pre>
+<table>
+<tr><th>Position (from the front)</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>Value</th><td>72</td><td>95</td><td>58</td><td>84</td><td>66</td></tr>
+<tr><th>Position (from the back)</th><td>−5</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td></tr>
+</table>
+<ul>
+<li><code>len(scores)</code> is the length (the number of items), 5.</li>
+<li><code>scores[0]</code> is 72 and <code>scores[1]</code> is 95. Counting from 0 is the most confusing part at first, but you soon get used to it. Think "the first item is 0 steps from the start".</li>
+<li><code>scores[-1]</code> is the <strong>last</strong> item, 66. Negative numbers count from the back.</li>
+<li><code>scores[0:3]</code> cuts out positions 0, 1 and 2: <code>[72, 95, 58]</code>. The stop number 3 is not included, so the number of items cut is exactly 3 − 0 = 3.</li>
+<li><code>scores.append(90)</code> adds 90 at the very end of the list. Now it is <code>[72, 95, 58, 84, 66, 90]</code>, six items.</li>
+</ul>
+<p>The example prints <code>first: 72  second: 95  last: 66</code> and <code>first three: [72, 95, 58]</code>. Predict <code>scores[2:5]</code> yourself, then run it to check. (Answer: <code>[58, 84, 66]</code>.)</p>
+<p>Lists appear everywhere in AI: a student's feature numbers, the words of a sentence, the record of a model's error going down are all lists. A vector (<a data-ch="vectors"></a>) is just a list of numbers.</p>
+
+<h2>5. for loops: doing the same thing again and again</h2>
+<div class="intuition">
+<p>Suppose you mark 30 exam papers. "Pick up one paper, add its score to the total, go on to the next" is an action repeated 30 times. Computers are best at exactly this kind of repeating. A <strong>for loop</strong> means "do this for every item of the list".</p>
+</div>
+<div class="terms"><dl>
+<dt>loop</dt><dd>a structure that makes the same code run several times</dd>
+<dt>indentation</dt><dd>the spaces (usually 4) at the start of a line. Python uses indentation to tell which lines are the repeated ones (those under <code>for</code>)</dd>
+<dt>accumulate</dt><dd>the pattern of adding to a total again and again while looping, so that it builds up</dd>
+</dl></div>
+<pre><code>total = 0
+for s in scores:
+    total = total + s
+    print(f"  added {s:3d} -> running total {total}")</code></pre>
+<p>The first line <code>for s in scores:</code> means "take the values of scores one at a time, calling each one s", and do not forget the colon at the end. The <strong>indented lines</strong> under it run once for each value. The table below follows by hand what Python does, and matches the example's output.</p>
+<table>
+<tr><th>Round</th><th>s (value taken)</th><th>total = total + s</th><th>total afterwards</th></tr>
+<tr><td>1</td><td>72</td><td>0 + 72</td><td>72</td></tr>
+<tr><td>2</td><td>95</td><td>72 + 95</td><td>167</td></tr>
+<tr><td>3</td><td>58</td><td>167 + 58</td><td>225</td></tr>
+<tr><td>4</td><td>84</td><td>225 + 84</td><td>309</td></tr>
+<tr><td>5</td><td>66</td><td>309 + 66</td><td>375</td></tr>
+<tr><td>6</td><td>90</td><td>375 + 90</td><td>465</td></tr>
+</table>
+<p>Dividing the total 465 by the number of values, 6, gives the average 465 ÷ 6 = 77.5. The example prints <code>average: 77.5</code>. Python already has tools for such common calculations: <code>sum(scores)</code> is 465, <code>max(scores)</code> is 95 and <code>min(scores)</code> is 58.</p>
+<h3>range: a tool for counting</h3>
+<p><code>range(n)</code> hands out 0, 1, 2, …, n−1 in turn. It counts n numbers, but <strong>starts at 0 and ends at n−1</strong>. The important thing is that this is exactly how list positions are counted. The example uses it to pair a list of names with a list of scores by the same position.</p>
+<pre><code>for i in range(len(names)):</code></pre>
+<p>Since <code>len(names)</code> is 6, <code>range(6)</code> is 0, 1, 2, 3, 4, 5, which are all the positions of the names list. So we can use the i-th name <code>names[i]</code> together with the i-th score <code>scores[i]</code>.</p>
+<h3>Two shortcuts you will meet later</h3>
+<p><strong>Going further (optional):</strong> two short ways of writing things appear often in later chapters. It is fine if you do not understand them fully now; come back here when they show up.</p>
+<ul>
+<li><code>zip(names, scores)</code> walks through two lists <strong>side by side</strong>, handing out one pair at a time. Writing <code>for n, s in zip(names, scores):</code> gives you one name (n) and one score (s) together on each round.</li>
+<li>A <strong>list comprehension</strong> is a for loop written on one line inside square brackets. <code>[s + 5 for s in scores]</code> reads "the new list made of s + 5 for each s in scores". The example's result is <code>curved scores: [77, 100, 63, 89, 71, 95]</code>.</li>
+</ul>
+
+<h2>6. if / elif / else: doing different things in different cases</h2>
+<div class="intuition">
+<p>It is like a signpost at a fork in the road: "if you scored 90 or more, go to A. Otherwise, if 70 or more, go to B. Otherwise go to C." You check the conditions from the top, and you take <strong>only the first road whose condition is true</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>condition</dt><dd>a question whose answer is true (True) or false (False). Example: <code>s &gt;= 90</code></dd>
+<dt>comparison operators</dt><dd><code>&gt;=</code> greater than or equal, <code>&lt;=</code> less than or equal, <code>&gt;</code> greater, <code>&lt;</code> less, <code>==</code> equal, <code>!=</code> not equal. To ask whether two things are equal you use two equals signs (<code>==</code>), because a single = already means "store"</dd>
+</dl></div>
+<pre><code>if s &gt;= 90:
+    grade = "A"
+elif s &gt;= 70:
+    grade = "B"
+else:
+    grade = "C"</code></pre>
+<p><code>elif</code> is short for "else if", that is "if not, and if …". <code>else</code> means "if none of the above". As with loops, you need the colon and the indentation. Let's check by hand what happens with the example's scores.</p>
+<table>
+<tr><th>Score s</th><th>s ≥ 90?</th><th>s ≥ 70?</th><th>Grade</th></tr>
+<tr><td>72</td><td>false</td><td>true</td><td>B</td></tr>
+<tr><td>95</td><td>true</td><td>(not checked)</td><td>A</td></tr>
+<tr><td>58</td><td>false</td><td>false</td><td>C</td></tr>
+<tr><td>84</td><td>false</td><td>true</td><td>B</td></tr>
+<tr><td>66</td><td>false</td><td>false</td><td>C</td></tr>
+<tr><td>90</td><td>true</td><td>(not checked)</td><td>A</td></tr>
+</table>
+<p>For 95 the first condition is true, so it stops there and does not even look at <code>elif</code>. That is what "only the first true one" means. A score of 90 is also an A, thanks to <code>&gt;=</code>. Had we written <code>&gt;</code>, 90 would have been a B. One character changes the result.</p>
+<p>The later part of the example combines for and if to decide who passed. A score of 60 or more counts as a pass, and only Chae, with 58, fails, so it prints <code>5 of 6 students passed</code>. This pattern, "loop, test a condition, and count", is the one you will meet most often in the whole course. For example, it is how we count how many answers a classifier got right (<a data-ch="evaluation"></a>).</p>
+
+<h2>7. Functions: a recipe with a name</h2>
+<div class="intuition">
+<p>If you write down "how to cook instant noodles" once as a recipe, then each time you can just say "cook noodles" instead of explaining how to boil water first. A <strong>function</strong> is a recipe that bundles calculation steps under a name. You give it ingredients (the input) and it gives back a dish (the result).</p>
+</div>
+<div class="terms"><dl>
+<dt>function</dt><dd>a named block of code defined with <code>def</code>. It takes inputs, calculates, and gives back a result</dd>
+<dt>parameter</dt><dd>the name of an input that a function receives: <code>numbers</code> in <code>def average(numbers):</code></dd>
+<dt>return</dt><dd>to hand the result back to whoever called the function. The <code>return</code> statement does it, and the function ends right there</dd>
+<dt>default value</dt><dd>a value fixed in advance for a parameter. If the caller leaves it out, this value is used</dd>
+</dl></div>
+<p>The first function in <a href="#ex-functions_and_errors">functions_and_errors.py</a> wraps the total calculation of section 5 into a recipe.</p>
+<pre><code>def average(numbers):
+    total = 0
+    for x in numbers:
+        total = total + x
+    return total / len(numbers)</code></pre>
+<p>Writing <code>def</code> by itself does nothing; it only writes the recipe down. It runs when you call it. When you call <code>average([72, 95, 58])</code>, the list [72, 95, 58] goes into <code>numbers</code>, and what comes back is the total 225 divided by the count 3, which is 75.0. The example's first output is <code>75.0</code> too. From now on, whenever you need an average you need not write the loop again.</p>
+<p>In the same way, the grade calculation of section 6 is wrapped into a function <code>grade(score)</code>, and the output <code>A B C</code> is the grades of 95, 72 and 58.</p>
+<h3>Functions with several inputs, and default values</h3>
+<pre><code>def describe(name, score, pass_mark=60):</code></pre>
+<p>There are three inputs, and the last one, <code>pass_mark=60</code>, has a default value. If you leave it out, as in <code>describe("Ana", 72)</code>, the pass mark 60 is used; if you write <code>describe("Ben", 72, pass_mark=80)</code>, then 80 is used. For the same score of 72, Ana gets <code>(B, pass)</code> and Ben gets <code>(B, fail)</code>. A function can also call another function (<code>grade</code>) inside itself.</p>
+<p>The examples of this course contain a great many functions. From now on, when you see <code>def</code>, read it as "ah, a recipe is being written down: the inputs are inside the brackets, and the result comes after return".</p>
+
+<h2>8. Dictionaries: finding values by name tag</h2>
+<div class="intuition">
+<p>You look up a word in a dictionary by the word itself, not by the page number. A <strong>dictionary</strong> in Python is also a collection in which you find a value by its <strong>name tag (key)</strong>. Remember: a list is found by number, a dictionary by name.</p>
+</div>
+<div class="terms"><dl>
+<dt>dictionary</dt><dd>data written as <code>key: value</code> pairs separated by commas inside curly braces { }. You find a value by its key</dd>
+<dt>key</dt><dd>the name tag by which a value is found in a dictionary. Usually a string</dd>
+</dl></div>
+<pre><code>student = {"name": "Chae", "year": 2, "scores": [84, 91, 77]}</code></pre>
+<p>The keys are "name", "year" and "scores", and the values are "Chae", 2 and a list. So a dictionary can hold different kinds of values together.</p>
+<ul>
+<li><code>student["name"]</code> is "Chae". You write the key inside square brackets.</li>
+<li><code>student["major"] = "AI"</code> adds a new pair, and <code>student["year"] = 3</code> changes an existing value.</li>
+<li><code>for key, value in student.items():</code> takes the pairs one at a time and gives you the key and the value separately.</li>
+</ul>
+<p>The example prints name → Chae, year → 3, scores → [84, 91, 77], major → AI. Notice that year has changed from 2 to 3. And using the function from before on the list of scores inside the dictionary, <code>average(student["scores"])</code> is 84.0 (84 + 91 + 77 = 252, and 252 ÷ 3 = 84).</p>
+<p>Dictionaries are especially useful for counting "how many times did each thing appear". Use the word as the key and the count as the value; the word counting of section 11 is an example. Bundles of a model's settings and the information of one data record are also often written as dictionaries.</p>
+
+<h2>9. import: borrowing tools others have built</h2>
+<div class="intuition">
+<p>When you cook, you do not need to make every tool yourself. You borrow a knife and a pot from the kitchen. Python also has many toolboxes that do jobs such as maths or graphs for you, and <code>import</code> takes out the toolbox you need.</p>
+</div>
+<div class="terms"><dl>
+<dt>module / library</dt><dd>a collection of code that other people have built in advance. You bring it in with <code>import name</code></dd>
+<dt>as</dt><dd>the word that gives an imported module a short nickname. <code>import numpy as np</code> lets you call numpy by np</dd>
+</dl></div>
+<pre><code>import math
+import numpy as np
+
+print(math.sqrt(16), round(math.pi, 4))
+print(np.mean([84, 91, 77]))</code></pre>
+<p><code>math.sqrt(16)</code> hands 16 to the sqrt (square root) tool in the math box, giving 4.0, and <code>math.pi</code> is the number pi rounded to 4 places, 3.1416. <code>np.mean</code> is the average tool in the NumPy box, and its result is 84.0. The dot (.) means "inside this box".</p>
+<p>NumPy is a toolbox for handling tables of numbers quickly, and we study it in the next chapter, <a data-ch="tools"></a>. Most code in this course has a few <code>import</code> lines at the top and the main part below. So reading <code>import</code> as "get the toolboxes this code needs ready" is enough.</p>
+
+<h2>10. Reading error messages calmly</h2>
+<div class="intuition">
+<p>When a satnav says "you have left the route", nobody gets angry. It is a helpful message about where you left it. Error messages are the same. The computer is telling you "I could not understand this line, and here is why". Do not be startled by the red letters; read <strong>from the bottom line up</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>error / exception</dt><dd>what Python raises when it can go no further while running code: it stops and tells you</dd>
+<dt>error message (traceback)</dt><dd>the report Python shows when it stops. It tells you which line it stopped at, and the <strong>last line</strong> has the kind of error and the reason</dd>
+<dt>try / except</dt><dd>a statement that says "try this code, and if there is an error, do not stop but handle it like this". In this chapter's example it is used only to show an error message in one line</dd>
+</dl></div>
+<p>When an error appears, read in this order.</p>
+<ol>
+<li>Read the kind of error (for example <code>NameError</code>) and its explanation on the <strong>bottom line</strong>.</li>
+<li>Look at the line number and the line of code shown above it, and inspect the code near that line.</li>
+<li>Fix it and run just that cell again. If that does not work, copy the error message as it is and search for it, or ask an AI helper (<a data-ch="coding-with-ai"></a>).</li>
+</ol>
+<p>The example <a href="#ex-functions_and_errors">functions_and_errors.py</a> deliberately makes five common mistakes and prints the last line of each error. These are the errors you will meet most often.</p>
+<table>
+<tr><th>Kind of error</th><th>Output in the example</th><th>What happened</th><th>How to fix it</th></tr>
+<tr><td>NameError</td><td>name 'stduent' is not defined</td><td>a name that does not exist was used: a misspelling (student is right)</td><td>check the spelling. Also check that you ran the cell that makes the variable</td></tr>
+<tr><td>ZeroDivisionError</td><td>division by zero</td><td>the average of an empty list divided by 0</td><td>check whether the list is empty before dividing</td></tr>
+<tr><td>IndexError</td><td>list index out of range</td><td>position 3 was asked for in a list of 3 items; the positions are only 0, 1, 2</td><td>use positions from 0 up to (length − 1)</td></tr>
+<tr><td>KeyError</td><td>'email'</td><td>a key that the dictionary does not have was looked up</td><td>use a key it has, or add that key first</td></tr>
+<tr><td>TypeError</td><td>can only concatenate str (not "int") to str</td><td>a number was joined to text with +</td><td>turn it into text with <code>str(95)</code>, or use an f-string</td></tr>
+</table>
+<p>The fixed versions of the last TypeError are <code>"score: " + str(95)</code> and <code>f"score: {95}"</code>, and both print <code>score: 95</code>.</p>
+<p>IndexError is the most common because of section 4's "count from 0". The last item of a 3-item list is <code>marks[2]</code>, not <code>marks[3]</code>.</p>
+<p>One more thing. There are also the <code>IndentationError</code> you get when the indentation is wrong, and the <code>SyntaxError</code> you get when a bracket is not closed. For these, too, the last line tells you the reason. In the example's "Try" cell, deliberately delete a closing bracket and read the error. An error you have made on purpose never frightens you again.</p>
+
+<h2>11. Putting it all together: counting words</h2>
+<div class="intuition">
+<p>Picture counting votes. You take out one ballot at a time, check the candidate's name, and make one tally mark in that candidate's box. If the name appears for the first time, you make a new box; if it is already there, you only add a mark. Counting words is the same, and the boxes are a dictionary.</p>
+</div>
+<p>The first step in which a computer "reads" text is to split it into words and count how many times each word appears. This uses everything in this chapter at once. Here is the flow of <a href="#ex-word_count">word_count.py</a>.</p>
+<ol>
+<li><code>text.split()</code> cuts the sentence at the spaces and makes a list of words. The example sentence has 13 words (the output <code>13 words</code>).</li>
+<li>A loop looks at the words one at a time. If the word is already in the dictionary, add 1 to its count (<code>in</code> asks "is it in there?"); if not, create it with 1.</li>
+<li>The result: <code>{'the': 4, 'cat': 1, 'sat': 2, 'on': 2, 'mat': 1, 'and': 1, 'dog': 1, 'log': 1}</code>. "the" is the most frequent, 4 times. Count it in the sentence yourself to check.</li>
+<li>The words are sorted from the largest count and a text bar chart is drawn. <code>'#' * n</code> is the character # repeated n times. The first output line is <code>the  #### 4</code>.</li>
+<li>Finally everything is wrapped in a function, <code>count_words</code>, so it works for any text. <code>count_words("To be or not to be")</code> gives back <code>{'to': 2, 'be': 2, 'or': 1, 'not': 1}</code>. It uses <code>lower()</code> to make everything lowercase so that To and to count as the same word, and <code>counts.get(w, 0) + 1</code> is a one-line way to say "add 1 to the count if the word is there, or to 0 if it is not".</li>
+</ol>
+<p><strong>Going further (optional):</strong> the sorting line <code>sorted(pairs, key=lambda pair: pair[1], reverse=True)</code> is hard at first sight. Each item of <code>pairs</code> is a <strong>tuple</strong> such as <code>('the', 4)</code> (a pair written in round brackets that cannot be changed), and <code>lambda pair: pair[1]</code> is a very short nameless function that "takes a pair and gives back its position 1 (the count)". So the line says "sort by the count, largest first (<code>reverse=True</code>)". When you meet this shape later, read it this way.</p>
+<p>The link to AI: the first step in how a language model handles text is also to cut the text into pieces and give each piece a number (<a data-ch="nlp"></a>). Counting word frequencies is also one of the oldest methods of text analysis.</p>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li>Run a notebook <strong>from top to bottom, in order</strong>. If something looks strange, <em>Restart session and run all</em> is the most reliable fix.</li>
+<li><code>=</code> means "work out the right side and store it under the name on the left"; asking whether two things are equal is <code>==</code>. The f-string <code>f"{x}"</code> puts values inside text.</li>
+<li>List positions start <strong>at 0</strong>, and a slice <code>[a:b]</code> does not include b. A <code>for</code> loop runs its indented lines once per item.</li>
+<li><code>if / elif / else</code> checks from the top and runs <strong>only the first true branch</strong>. <code>def</code> and <code>return</code> give a calculation a name, and a dictionary finds values by name tag (key).</li>
+<li>Read an error message <strong>from the bottom line up</strong>. Its kind (NameError, IndexError …) tells you what went wrong.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> If <code>nums = [10, 20, 30, 40]</code>, what are <code>nums[1]</code>, <code>nums[-1]</code> and <code>nums[1:3]</code>? <em>Hint: positions count from 0, and the stop number of a slice is not included. The answers are 20, 40 and [20, 30].</em></li>
+<li><strong>(By hand)</strong> What is total after this code finishes? Draw a table as in section 5 and follow it.
+<pre><code>total = 0
+for n in [3, 1, 4]:
+    total = total + n * 2</code></pre>
+<em>Hint: each time you add twice n. After round 1 it is 6, after round 2 it is 8.</em></li>
+<li><strong>(By hand)</strong> What grade does the <code>grade</code> function of section 7 give for the scores 70, 89.9 and 90? <em>Hint: follow only the first true branch from the top, and <code>&gt;=</code> includes the equal value.</em></li>
+<li>With the 3-item list <code>marks = [72, 95, 58]</code>, what error does <code>marks[3]</code> give? And <code>"age: " + 20</code>? Predict before you run, run to check, then fix each of the two lines. <em>Hint: see the table in section 10. The last position is one less than the length.</em></li>
+<li>Add a seventh student (name and score) to the two lists in <code>first_steps.py</code> and run the cells again. Change the pass mark from 60 to 70 and predict who fails, then check. <em>Hint: the two lists must have the same length for <code>range(len(names))</code> to work properly.</em></li>
+<li>In <code>word_count.py</code>, give <code>count_words</code> a sentence you like. Are "cat," with a comma and "cat" counted as the same word? How could you fix it? <em>Hint: <code>text.replace(",", "")</code> removes commas.</em></li>
+</ol>
+</div>

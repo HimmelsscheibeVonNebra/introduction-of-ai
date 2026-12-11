@@ -1,8 +1,33 @@
 <h2 class="notes-title">Prompts and Context Design</h2>
-<p>Everything a language model knows about your task arrives through one channel: the sequence of tokens in its context window. "Prompt engineering" sounds like a bag of tricks, but most of it follows from three facts covered earlier — the model predicts the next token (Chapter 28), it was fine-tuned on a particular conversation format (Chapter 29), and its context is finite and costs memory (Chapter 30). This chapter looks at what the model actually receives, how to write instructions and examples it can use, how to get machine-readable output, and how to manage a context that keeps growing.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> it helps to know that a language model writes text one token at a time (<a data-ch="pretraining"></a>), that it is fine-tuned to answer like an assistant (<a data-ch="alignment"></a>), and that a longer context costs memory and time (<a data-ch="serving"></a>). All of these are recapped here. The maths is adding and dividing. In Python, having seen a list and a <code>for</code> loop is enough; new syntax is explained in the code walks.</p>
+<p><strong>What this chapter does:</strong> it teaches how to write the text you give a language model, the <strong>prompt</strong>. (1) What the model actually receives (the chat template). (2) How to use instructions, examples and step-by-step thinking. (3) How to get answers in a form a program can use (JSON). (4) How to manage the context when a conversation grows. No real LLM is called; small examples that run offline show the principles.</p>
+</div>
 
-<h2>1. Chat templates and system prompts</h2>
-<p>A chat API takes a list of messages with roles — <em>system</em>, <em>user</em>, <em>assistant</em> (and often <em>tool</em>). The model, however, reads one token sequence. A <strong>chat template</strong> serialises the messages with special marker tokens, and the model was fine-tuned on exactly that format. <a href="#ex-chat_template">chat_template.py</a> renders a four-message conversation in a ChatML-like style used by several open models:</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Imagine handing a job to a capable new colleague. If you just say "do that thing", you get something odd. If you say who it is for, what shape it should take, and show one example, the result is much better. A language model is the same. It cannot read your mind; it reads only the text you give it. That text is everything it knows about your job.</p>
+</div>
+<p>"Prompt engineering" sounds like a bag of tricks, but most of it follows from a few facts. The model predicts the next token (<a data-ch="pretraining"></a>). It was fine-tuned on a particular conversation format (<a data-ch="alignment"></a>). Its context is finite and costs memory (<a data-ch="serving"></a>). Knowing these facts, you can understand why something works and fix it yourself.</p>
+<div class="terms"><dl>
+<dt>prompt</dt><dd>the whole input text given to a model: instructions, examples, the question and any reference material</dd>
+<dt>context</dt><dd>the tokens the model can see at one time: the prompt plus the answer written so far</dd>
+<dt>context window</dt><dd>the limit on how many tokens can be seen at one time</dd>
+<dt>token</dt><dd>the unit in which a model reads text: a word or a piece of a word (<a data-ch="nlp"></a>)</dd>
+</dl></div>
+
+<h2>1. Chat templates and system prompts: the text the model really receives</h2>
+<div class="intuition">
+<p>In a messaging app a conversation shows up as "my bubble" and "their bubble". The model knows nothing of bubbles. What it reads is one long line of text. So <strong>markers</strong> that tell who spoke are put into the text, and the conversation is laid out as that single line. The rule for laying it out is the chat template.</p>
+</div>
+<div class="terms"><dl>
+<dt>role</dt><dd>who said a message: system (the party that sets the rules), user (the person), assistant (the model). There is also tool when tools are used</dd>
+<dt>chat template</dt><dd>the rule that lays out a list of messages with roles as one line of tokens, with special marker tokens inserted</dd>
+<dt>special token</dt><dd>a token used not as letters but as a marker such as "a role starts / ends here"</dd>
+<dt>generation prompt</dt><dd>the "assistant's turn starts" marker added at the very end of the template. The model continues writing from there</dd>
+<dt>system prompt</dt><dd>the first message, setting the role, rules and background for the whole conversation</dd>
+</dl></div>
+<p>A chat API takes a list of messages with roles, but the model reads one line of tokens. The model was fine-tuned on exactly that format (<a data-ch="alignment"></a>), so it works well only when the format is right. <a href="#ex-chat_template">chat_template.py</a> lays out four messages in a ChatML-like style used by several open models:</p>
 <pre><code>&lt;|im_start|&gt;system
 You are a teaching assistant for an AI course. Answer in two sentences.&lt;|im_end|&gt;
 &lt;|im_start|&gt;user
@@ -10,10 +35,21 @@ What is a KV cache?&lt;|im_end|&gt;
 ...
 &lt;|im_start|&gt;assistant
 </code></pre>
-<p>The final line is the <em>generation prompt</em>: the model continues from there, and stops when it produces the end marker. Every model family defines its own template; feeding a model the wrong one, or forgetting the generation prompt when calling a raw model, noticeably degrades its answers. In the example the whole prompt is 75 tokens, 9 of them special markers, and the system message alone takes 20.</p>
-<p>The <strong>system prompt</strong> sets the role, rules and context that apply to the whole conversation: audience, tone, format, what to do when unsure. It is ordinary text with a privileged position, not a security boundary — instructions in it can be contradicted by later messages or by text the model reads from documents (prompt injection, Chapter 33).</p>
+<p>The final line is the <em>generation prompt</em>. The model continues from there and stops when it writes the end marker. Every model family defines its own template; feeding a model the wrong one, or forgetting the generation prompt when calling a raw model, noticeably degrades its answers.</p>
+<p>Let us count tokens by hand. The example counts every word, punctuation mark, marker and line break as one token (a real tokenizer splits words into pieces further). "What is a KV cache?" is What, is, a, KV, cache, ? — 6 tokens. The whole conversation is 75 tokens, 9 of them special markers, and the system message alone is 20. The system message goes into every request, so the longer it is, the more it costs every time.</p>
+<p>The <strong>system prompt</strong> sets the role, rules and background for the whole conversation: audience, tone, format, what to do when unsure. It is ordinary text with a privileged position, not a security boundary. Instructions in it can be contradicted by later messages or by text the model reads from documents (prompt injection, <a data-ch="llm-agents"></a>).</p>
 
-<h2>2. Instructions, examples and reasoning</h2>
+<h2>2. Instructions, examples and step-by-step thinking</h2>
+<div class="intuition">
+<p>Telling the same cook "make something tasty" or "four portions, no spicy food, within 30 minutes, something like this" gives very different results. Most of the art of prompting is "say everything you want". On top of that, when it is hard to explain in words, <strong>show an example</strong>, and for hard problems let the model <strong>write out its working</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>zero-shot</dt><dd>giving only an instruction, with no examples</dd>
+<dt>few-shot</dt><dd>showing a few "input → output" examples before the real question. The model copies the pattern</dd>
+<dt>in-context learning</dt><dd>the model doing a new task from examples in the prompt alone, without changing any weights</dd>
+<dt>chain of thought</dt><dd>having the model write intermediate working before the answer</dd>
+<dt>decomposition</dt><dd>splitting a big job into several calls, each with its own prompt</dd>
+</dl></div>
 <table>
 <tr><th>Technique</th><th>What it is</th><th>When it helps</th></tr>
 <tr><td>Clear instruction</td><td>state the task, the audience, the constraints and what "done" means</td><td>always; most bad answers come from vague requests</td></tr>
@@ -22,27 +58,69 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>Chain of thought</td><td>ask for — or let the model produce — intermediate reasoning before the answer</td><td>multi-step maths, logic and planning; each generated step becomes context for the next</td></tr>
 <tr><td>Decomposition</td><td>split a big task into several calls, each with its own prompt</td><td>long or mixed tasks; easier to check each part</td></tr>
 </table>
-<p>Few-shot examples are powerful and dangerous in the same way: the model imitates them closely, including their length, their wording and any mistakes, so choose varied, correct examples. Chain of thought works because a model generates one token at a time with a fixed amount of computation per token; writing intermediate steps gives it more tokens — more computation — and a place to keep partial results. Models trained to reason produce such steps on their own, so explicit "think step by step" instructions matter less for them than for older models.</p>
-<div class="key"><p><strong>Treat a prompt like code.</strong> Keep prompts in version control, test them on a fixed set of inputs, and change one thing at a time — the evaluation habits of Chapter 16, applied to text.</p></div>
 
-<h2>3. Structured output</h2>
-<p>When a program consumes the answer, prose is not enough: you need JSON with known fields and types. Models usually comply, but not always — extra sentences around the JSON, a trailing comma, a number written as a word, a value outside the allowed set, a missing field. <a href="#ex-structured_output">structured_output.py</a> runs the robust pattern against a <em>scripted stand-in</em> for a model (no real LLM is called):</p>
+<h3>Few-shot: examples are powerful and dangerous</h3>
+<p>The example <a href="#ex-few_shot">few_shot.py</a> labels a student's question as "logistics" (dates, rooms, grades), "concept" or "code". First it assembles the prompt by hand: an instruction, then each example as "Question: … / Label: …", then the new question with the label left blank. The model's job is to fill in the blank. The prompt with no examples has 16 words and with three examples it has 41. More examples mean more tokens to read, so more cost.</p>
+<p>There is no real LLM here. Instead there is a <strong>copycat stand-in</strong>: a scripted model that gives a new question the label of the example sharing the most words with it. A real LLM is much more flexible, but this stand-in lets us see repeatably how examples change the answer. Accuracy on 12 new questions:</p>
+<table>
+<tr><th>Condition</th><th>Accuracy</th></tr>
+<tr><td>0 examples</td><td>0.00</td></tr>
+<tr><td>3 examples</td><td>0.50</td></tr>
+<tr><td>6 examples</td><td>0.83</td></tr>
+<tr><td>9 examples</td><td>0.92</td></tr>
+<tr><td>9 examples, one with a wrong label</td><td>0.83</td></tr>
+<tr><td>the same 9 examples in reverse order</td><td>1.00</td></tr>
+</table>
+<p>Three things can be read off. First, accuracy rose as examples were added. Second, when one example's label was wrong, accuracy fell from 0.92 to 0.83, and "which room is the lab session in" changed from logistics to code. The copycat copies mistakes faithfully. Third, just changing the <strong>order</strong> of the same examples changed the result (0.92 to 1.00). Real models also tend to resemble their examples' length, wording, mistakes and order, so choose correct, varied examples and test on questions the prompt has not seen.</p>
+
+<h3>Chain of thought: thinking while writing</h3>
+<p>An example. "Three apples cost 1,200 won, and a pear costs 100 won more than one apple. How much do two pears cost?" Writing the answer in one go needs several steps done at once in your head. Writing the steps makes it easy.</p>
+<table>
+<tr><th>Step</th><th>Calculation</th><th>Result</th></tr>
+<tr><td>1. Price of one apple</td><td>1,200 ÷ 3</td><td>400 won</td></tr>
+<tr><td>2. Price of one pear</td><td>400 + 100</td><td>500 won</td></tr>
+<tr><td>3. Price of two pears</td><td>500 × 2</td><td>1,000 won</td></tr>
+</table>
+<p>This works because a model generates one token at a time with a fixed amount of computation per token. Writing intermediate steps gives it more tokens, hence more computation, and a place to keep partial results. Models trained to reason produce such steps on their own, so an explicit "think step by step" matters less for them than for older models.</p>
+<div class="key"><p><strong>Treat a prompt like code.</strong> Keep prompts in version control, test them on a fixed set of inputs, and change one thing at a time: the evaluation habits of <a data-ch="evaluation"></a>, applied to text.</p></div>
+
+<h2>3. Structured output: answers a program can read</h2>
+<div class="intuition">
+<p>A person understands "it is a medium-difficulty lesson of about 45 minutes", but a program can read only <strong>fixed boxes</strong> with fixed types, such as "45 in the minutes box". It is like a bank form where the name goes in the name box and the amount in the number box. The method of this section is to check whether the model kept to the boxes and, if not, to say exactly what was wrong and have it write again.</p>
+</div>
+<div class="terms"><dl>
+<dt>JSON</dt><dd>a format that writes data as text shaped like {"name": value, …}. Programs read it easily</dd>
+<dt>parsing</dt><dd>reading text and turning it into data a program can handle (such as a dictionary)</dd>
+<dt>schema</dt><dd>a blueprint saying which boxes correct data must have (names, types, allowed values)</dd>
+<dt>validation</dt><dd>checking whether data obeys the schema</dd>
+</dl></div>
+<p>Models usually comply, but not always: extra sentences around the JSON, a trailing comma, a number written as a word like "forty-five", a value outside the allowed set (such as "Medium"), a missing field. <a href="#ex-structured_output">structured_output.py</a> runs the robust pattern against a <em>scripted stand-in</em> for a model (no real LLM is called):</p>
 <ol>
 <li>parse the reply;</li>
 <li>validate it against a schema (fields, types, allowed values);</li>
-<li>on failure, send the exact error message back and ask for a corrected answer;</li>
+<li>on failure, send back the <strong>exact error message</strong> and ask for a corrected answer;</li>
 <li>stop after a fixed number of attempts and report a clear failure.</li>
 </ol>
+<p>The example first runs the validator on six kinds of wrong answers and lets you read the error messages, for instance "Field 'minutes' must be of type int, got str." or "Missing field 'difficulty'." These messages are the hints we send back to the model. The stand-in is right 60% of the time at first and 85% of the time after hearing an error. Over 1000 requests, the results by number of attempts allowed:</p>
 <table>
 <tr><th>Attempts allowed</th><th>Valid results</th><th>Model calls per request</th></tr>
 <tr><td>1</td><td>66.7%</td><td>1.00</td></tr>
 <tr><td>2</td><td>95.7%</td><td>1.32</td></tr>
 <tr><td>3</td><td>99.4%</td><td>1.38</td></tr>
 </table>
-<p>Validation turns "usually right" into "right, or a clear failure", for a modest number of extra calls. Many APIs can also <em>constrain decoding</em> to a JSON schema, masking every token that would break it (Chapter 30). That removes syntax errors, but not wrong values — so validate anyway.</p>
+<p>For 0.32 extra calls on average, the valid share rose from 66.7% to 95.7%. Validation turns "usually right" into "right, or a clear failure". Many APIs can also <em>constrain decoding</em> to a JSON schema, masking every token that would break it (<a data-ch="serving"></a>). That removes syntax errors, but not wrong values, so validate anyway.</p>
 
 <h2>4. Context windows, compression and memory</h2>
-<p>The context window is a hard limit on tokens (prompt plus answer), and every token in it costs prefill time and KV-cache memory (Chapter 30). Long conversations, long documents and tool outputs fill it quickly. The example's fitting policy keeps the system message and the newest turns that fit:</p>
+<div class="intuition">
+<p>Say your desk holds only a fixed number of sheets. To put a new sheet down you must remove an old one. What was on the removed sheet no longer exists for the model from that moment. The context window is this desk.</p>
+</div>
+<div class="terms"><dl>
+<dt>truncation</dt><dd>dropping the oldest turns. Cheap, but information is lost</dd>
+<dt>summarisation</dt><dd>replacing old turns with a short summary written by the model</dd>
+<dt>retrieval</dt><dd>storing documents or past facts outside the context and inserting only the relevant pieces when needed (<a data-ch="rag"></a>)</dd>
+<dt>memory</dt><dd>the application saving long-lived facts ("the user prefers Korean") and adding them to later prompts</dd>
+</dl></div>
+<p>The context window is a hard limit on tokens (prompt plus answer), and every token in it costs prefill time and KV-cache memory (<a data-ch="serving"></a>). Long conversations, long documents and tool outputs fill it quickly. The example's <code>fit_to_budget</code> keeps the system message and the newest turns that the budget allows. Applied to a fake 61-message conversation with three budgets:</p>
 <table>
 <tr><th>Budget</th><th>Messages kept (of 61)</th><th>Tokens used</th><th>Earliest question still visible</th></tr>
 <tr><td>4,000</td><td>61</td><td>1,356</td><td>Question 1</td></tr>
@@ -53,17 +131,28 @@ What is a KV cache?&lt;|im_end|&gt;
 <ul>
 <li><strong>Truncation</strong>: drop the oldest turns (cheap; loses information).</li>
 <li><strong>Summarisation</strong>: replace old turns with a short summary written by the model.</li>
-<li><strong>Retrieval</strong>: store documents or past facts outside the context and insert only the relevant pieces when needed (RAG, Chapter 32).</li>
+<li><strong>Retrieval</strong>: store documents or past facts outside the context and insert only the relevant pieces when needed (RAG, <a data-ch="rag"></a>).</li>
 <li><strong>Memory</strong>: let the application save durable facts ("the user prefers Korean") and add them to future prompts.</li>
 </ul>
 <p>Even when everything fits, more is not always better: models use information in very long contexts unevenly, and irrelevant text can distract them. Put the most important instructions and evidence where they cannot be missed, and keep the context as small as the task allows.</p>
 
+<div class="key"><p><strong>Chapter summary</strong></p>
+<ul>
+<li>The model reads one line of tokens, not chat bubbles. A chat template lays out messages with roles by inserting marker tokens, and adds the generation prompt at the end.</li>
+<li>The system prompt sets rules and background but is not a security boundary. The example conversation is 75 tokens, 9 of them special markers.</li>
+<li>A clear instruction matters most. Few-shot makes the model copy a pattern, but also the examples' mistakes and order (accuracy 0.92, dropping to 0.83 with one wrong example). Chain of thought makes the written steps part of the context.</li>
+<li>Structured output comes from parsing, validating, repairing with the exact error message, and a limit on attempts. Allowing 3 attempts gives 99.4% valid.</li>
+<li>The context window is finite. Manage it with truncation, summarisation, retrieval and memory, and keep the context as large as needed and no larger.</li>
+</ul></div>
+
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Change <code>fit_to_budget</code> in <code>chat_template.py</code> to always keep the first user message as well. What does it cost in tokens, and when is it worth it?</li>
-<li>Write a few-shot prompt that classifies course questions as "logistics", "concept" or "code". Test it on ten questions with a real assistant; then swap the order of the examples. Do the answers change?</li>
-<li>Add a rule to the validator in <code>structured_output.py</code>: <code>minutes</code> must be a multiple of 5. Which of the stand-in's mistakes would it catch, and how would you word the error message?</li>
-<li>A user pastes a 200-page manual and asks one question about it. Compare putting the whole manual in the prompt with retrieving the five most relevant pages: cost, latency and the risk of a wrong answer.</li>
+<li>(By hand) How many tokens is "Why does it use so much memory?" by the example's counting (each word, punctuation mark and line break is one token)? <em>Hint: there are 7 words and the question mark is one more.</em></li>
+<li>(By hand) Solve the apple and pear problem above, but with a pear that costs 300 won more than an apple. How much do two pears cost? Write the steps as a table. <em>Hint: the price of one apple is 1,200 ÷ 3 first.</em></li>
+<li>(By hand) A 20-token system message goes into every request, and there are 1,000 requests a day. How many tokens a day does the system message alone cost? How much more if it grows to 40 tokens? <em>Hint: start from 20 × 1,000.</em></li>
+<li>Add a rule to the validator in <code>structured_output.py</code>: <code>minutes</code> must be a multiple of 5. Which of the stand-in's mistakes would it newly catch, and how would you word the error message? <em>Hint: try adding <code>and v % 5 == 0</code> after <code>lambda v: 1 &lt;= v &lt;= 240</code>.</em></li>
+<li>In <code>few_shot.py</code>, change the order of the examples or spoil one more example. How does the accuracy change? Explain why the same could happen with a real LLM. <em>Hint: remember the rule that on a tie the later example wins.</em></li>
+<li>A user pastes a 200-page manual and asks one question about it. Compare putting the whole manual in the prompt with retrieving the five most relevant pages: cost, latency and the risk of a wrong answer. <em>Hint: more tokens means a longer prefill and a bigger KV cache.</em></li>
 </ol>
 </div>

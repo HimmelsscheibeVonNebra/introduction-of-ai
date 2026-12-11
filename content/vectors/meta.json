@@ -1,0 +1,101 @@
+{
+  "objectives": {
+    "en": [
+      "Explain in your own words what a vector is, and describe something (a student, a word, a pixel) as a vector.",
+      "Add vectors, multiply them by a number, and compute a dot product — by hand and with NumPy.",
+      "Compute the length of a vector and the cosine similarity of two vectors, and say what a value near 1 or near 0 means.",
+      "Read a matrix both as a table of data and as a machine that moves points, and explain why the order of two matrices matters."
+    ],
+    "ko": [
+      "벡터가 무엇인지 자기 말로 설명하고, 어떤 대상(학생, 단어, 픽셀)을 벡터로 나타낼 수 있다.",
+      "벡터를 더하고, 숫자를 곱하고, 내적을 계산할 수 있다 — 손으로도, NumPy로도.",
+      "벡터의 길이와 두 벡터의 코사인 유사도를 계산하고, 값이 1에 가깝거나 0에 가까울 때 무슨 뜻인지 말할 수 있다.",
+      "행렬을 데이터 표로도, 점을 옮기는 기계로도 읽을 수 있고, 두 행렬의 순서가 왜 중요한지 설명할 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "vector_basics",
+      "file": "vector_basics.py",
+      "title": { "en": "Vectors are lists of numbers", "ko": "벡터는 숫자 목록이다" },
+      "summary": {
+        "en": "Two students as vectors: addition, scaling, the dot product step by step, length, cosine similarity, and a picture of adding arrows.",
+        "ko": "학생 두 명을 벡터로: 덧셈, 스칼라배, 한 단계씩 계산하는 내적, 길이, 코사인 유사도, 그리고 화살표를 더하는 그림."
+      },
+      "images": ["vectors.png"],
+      "walk": {
+        "en": [
+          { "code": "alice = [7, 3, 1]", "text": "A vector is just a Python list of numbers. The <em>position</em> matters: the first number is always hours slept, the second hours studied, the third cups of coffee." },
+          { "code": "total = [a + b for a, b in zip(alice, bob)]", "text": "<code>zip</code> walks through both lists side by side, handing us one matching pair <code>(a, b)</code> at a time. We add each pair and collect the results in a new list." },
+          { "code": "    dot = dot + a * b", "text": "The dot product in one line: multiply the pair, add it to a running total. After the loop <code>dot</code> holds 35 + 18 + 3 = 56." },
+          { "code": "A = np.array(alice)", "text": "Turn the list into a NumPy <strong>array</strong>. Arrays understand maths: <code>A + B</code> adds position by position, with no loop to write." },
+          { "code": "print(\"A @ B =\", A @ B)", "text": "<code>@</code> is NumPy's dot-product operator. It prints 56 — the same as our loop, which is how we know both are right." },
+          { "code": "length = np.sqrt(A @ A)", "text": "A vector's dot product with itself is the sum of its squares, so its square root is the length (Pythagoras). <code>np.linalg.norm</code> does the same thing." },
+          { "code": "    return u @ v / (np.linalg.norm(u) * np.linalg.norm(v))", "text": "Cosine similarity: the dot product divided by both lengths. Dividing removes the effect of length, so only the <em>direction</em> counts." },
+          { "code": "carol = 2 * A", "text": "Carol's numbers are exactly double Alice's. Her vector is twice as long but points the same way, so the cosine similarity is exactly 1.0." }
+        ],
+        "ko": [
+          { "code": "alice = [7, 3, 1]", "text": "벡터는 그냥 숫자로 된 Python 리스트입니다. <em>자리</em>가 중요합니다. 첫째 숫자는 항상 잠잔 시간, 둘째는 공부한 시간, 셋째는 커피 잔 수입니다." },
+          { "code": "total = [a + b for a, b in zip(alice, bob)]", "text": "<code>zip</code>은 두 리스트를 나란히 훑으면서 같은 자리의 짝 <code>(a, b)</code>를 하나씩 건네줍니다. 짝마다 더한 값을 모아 새 리스트를 만듭니다." },
+          { "code": "    dot = dot + a * b", "text": "내적을 한 줄로: 짝을 곱해서 누적 합계에 더합니다. 반복이 끝나면 <code>dot</code>에는 35 + 18 + 3 = 56이 들어 있습니다." },
+          { "code": "A = np.array(alice)", "text": "리스트를 NumPy <strong>배열</strong>로 바꿉니다. 배열은 수학을 압니다. <code>A + B</code>라고만 쓰면 반복문 없이 자리별로 더해 줍니다." },
+          { "code": "print(\"A @ B =\", A @ B)", "text": "<code>@</code>는 NumPy의 내적 연산자입니다. 반복문과 똑같이 56이 나오므로 둘 다 맞았다는 것을 알 수 있습니다." },
+          { "code": "length = np.sqrt(A @ A)", "text": "벡터를 자기 자신과 내적하면 각 숫자의 제곱의 합이 나옵니다. 그 제곱근이 길이입니다(피타고라스 정리). <code>np.linalg.norm</code>도 같은 일을 합니다." },
+          { "code": "    return u @ v / (np.linalg.norm(u) * np.linalg.norm(v))", "text": "코사인 유사도: 내적을 두 길이로 나눕니다. 길이로 나누면 길이의 영향이 사라지고 <em>방향</em>만 남습니다." },
+          { "code": "carol = 2 * A", "text": "캐롤의 숫자는 앨리스의 정확히 두 배입니다. 화살표는 두 배 길지만 방향이 같으므로 코사인 유사도는 정확히 1.0입니다." }
+        ]
+      }
+    },
+    {
+      "name": "word_vectors",
+      "file": "word_vectors.py",
+      "title": { "en": "Words as vectors", "ko": "단어를 벡터로" },
+      "summary": {
+        "en": "Five words with four hand-made features: which words are similar, and does king − man + woman land on queen?",
+        "ko": "손으로 만든 특징 4개를 가진 단어 다섯 개: 어떤 단어끼리 비슷한가, 그리고 king − man + woman은 queen에 도착할까?"
+      },
+      "walk": {
+        "en": [
+          { "code": "    \"king\":   np.array([0.9, 0.8, 0.1, 0.0]),", "text": "\"king\" scores high on <em>royal</em> (0.9) and <em>male</em> (0.8), low on <em>female</em> and <em>animal</em>. A <strong>dictionary</strong> (<code>{...}</code>) lets us look a vector up by its word." },
+          { "code": "    print(f\"cos(king, {other:5}) = {cosine(words['king'], words[other]):.3f}\")", "text": "An <strong>f-string</strong> fills values into text. <code>{other:5}</code> pads the word to 5 characters so the columns line up; <code>:.3f</code> shows 3 decimal places." },
+          { "code": "target = words[\"king\"] - words[\"man\"] + words[\"woman\"]", "text": "Vector arithmetic, position by position. Subtracting \"man\" removes most of the <em>male</em> feature; adding \"woman\" puts <em>female</em> in. <em>Royal</em> stays." },
+          { "code": "ranking = sorted(words, key=lambda w: -cosine(target, words[w]))", "text": "Sort the words by similarity to <code>target</code>. <code>sorted</code> puts small values first, so we sort by the <em>negative</em> similarity to get the most similar word first." }
+        ],
+        "ko": [
+          { "code": "    \"king\":   np.array([0.9, 0.8, 0.1, 0.0]),", "text": "\"king\"은 <em>왕족</em>(0.9)과 <em>남성</em>(0.8) 점수가 높고, <em>여성</em>과 <em>동물</em>은 낮습니다. <strong>딕셔너리</strong>(<code>{...}</code>)를 쓰면 단어로 벡터를 찾을 수 있습니다." },
+          { "code": "    print(f\"cos(king, {other:5}) = {cosine(words['king'], words[other]):.3f}\")", "text": "<strong>f-문자열</strong>은 글자 사이에 값을 끼워 넣습니다. <code>{other:5}</code>는 단어를 5칸에 맞춰 줄을 가지런히 하고, <code>:.3f</code>는 소수점 셋째 자리까지 보여 줍니다." },
+          { "code": "target = words[\"king\"] - words[\"man\"] + words[\"woman\"]", "text": "자리별로 하는 벡터 산수입니다. \"man\"을 빼면 <em>남성</em> 특징이 대부분 사라지고, \"woman\"을 더하면 <em>여성</em> 특징이 들어옵니다. <em>왕족</em>은 그대로 남습니다." },
+          { "code": "ranking = sorted(words, key=lambda w: -cosine(target, words[w]))", "text": "단어들을 <code>target</code>과의 유사도 순으로 정렬합니다. <code>sorted</code>는 작은 값을 앞에 두므로, 유사도에 <em>마이너스</em>를 붙여 가장 비슷한 단어가 맨 앞에 오게 합니다." }
+        ]
+      }
+    },
+    {
+      "name": "matrices",
+      "file": "matrices.py",
+      "title": { "en": "Matrices: tables that move points", "ko": "행렬: 점을 옮기는 숫자 표" },
+      "summary": {
+        "en": "A matrix as a data table (rows, columns, shape), then as a machine: stretch, rotate and shear a little house, and see that the order of two machines matters.",
+        "ko": "데이터 표로서의 행렬(행, 열, shape), 그리고 기계로서의 행렬: 작은 집을 늘리고, 돌리고, 기울여 보고, 두 기계의 순서가 결과를 바꾼다는 것을 확인한다."
+      },
+      "images": ["matrices.png"],
+      "walk": {
+        "en": [
+          { "code": "print(\"shape (rows, columns):\", data.shape)", "text": "<code>shape</code> is the size of the table: <code>(3, 3)</code> means 3 rows (students) and 3 columns (features). Always say rows first." },
+          { "code": "print(\"the 'studied' column:\", data[:, 1])", "text": "<code>data[1]</code> is row 1 (Bob — counting starts at 0). <code>data[:, 1]</code> means \"every row, column 1\": everyone's hours studied." },
+          { "code": "new_x = M[0, 0] * p[0] + M[0, 1] * p[1]", "text": "Matrix times point, by hand: the new x is the dot product of the matrix's <em>first row</em> with the point: 2·3 + 0·4 = 6. The new y uses the second row: 0·3 + 1·4 = 4." },
+          { "code": "rotate = np.array([[0.0, -1.0],", "text": "Read a 2×2 matrix by its <strong>columns</strong>: the first column (0, 1) is where the point (1, 0) goes; the second (−1, 0) is where (0, 1) goes. Together they turn everything 90°." },
+          { "code": "house = np.array([[0, 2, 2, 1, 0, 0],", "text": "Six corner points stored as columns: the top row holds the x values, the bottom row the y values. One multiplication <code>rotate @ house</code> moves all six at once." },
+          { "code": "rotate_then_stretch = stretch @ rotate", "text": "Combining two machines is multiplying their matrices. Read from right to left: the matrix nearest the point acts first, so this one rotates, then stretches." }
+        ],
+        "ko": [
+          { "code": "print(\"shape (rows, columns):\", data.shape)", "text": "<code>shape</code>는 표의 크기입니다. <code>(3, 3)</code>은 3행(학생)과 3열(특징)이라는 뜻입니다. 항상 행을 먼저 말합니다." },
+          { "code": "print(\"the 'studied' column:\", data[:, 1])", "text": "<code>data[1]</code>은 1번 행, 즉 밥입니다(번호는 0부터 셉니다). <code>data[:, 1]</code>은 \"모든 행의 1번 열\", 즉 모두의 공부 시간입니다." },
+          { "code": "new_x = M[0, 0] * p[0] + M[0, 1] * p[1]", "text": "행렬 곱하기 점을 손으로: 새 x는 행렬의 <em>첫째 행</em>과 점의 내적입니다. 2·3 + 0·4 = 6. 새 y는 둘째 행을 씁니다. 0·3 + 1·4 = 4." },
+          { "code": "rotate = np.array([[0.0, -1.0],", "text": "2×2 행렬은 <strong>열</strong>로 읽습니다. 첫째 열 (0, 1)은 점 (1, 0)이 가는 곳이고, 둘째 열 (−1, 0)은 (0, 1)이 가는 곳입니다. 둘이 합쳐 모든 것을 90° 돌립니다." },
+          { "code": "house = np.array([[0, 2, 2, 1, 0, 0],", "text": "꼭짓점 여섯 개를 열로 저장합니다. 윗줄에는 x 값, 아랫줄에는 y 값이 있습니다. <code>rotate @ house</code> 곱셈 한 번으로 여섯 점이 한꺼번에 움직입니다." },
+          { "code": "rotate_then_stretch = stretch @ rotate", "text": "두 기계를 합치는 것은 행렬을 곱하는 것입니다. 오른쪽에서 왼쪽으로 읽습니다. 점에 가까운 행렬이 먼저 작동하므로, 이것은 먼저 돌리고 그다음 늘립니다." }
+        ]
+      }
+    }
+  ]
+}

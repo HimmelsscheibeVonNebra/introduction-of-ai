@@ -1,26 +1,79 @@
 {
   "objectives": {
     "en": [
-      "Distinguish interpretable-by-design models from post-hoc explanations, and global from local explanations.",
-      "Compute permutation importance, exact Shapley values, partial dependence and a counterfactual for a tabular model.",
-      "Produce gradient, gradient×input and occlusion saliency maps and test them with a randomised-weights sanity check.",
-      "Recognise when explanations mislead: correlated features, unrealistic counterfactuals and maps that ignore the model."
+      "Tell a model you can read directly from a post-hoc explanation, and a global explanation from a local one.",
+      "Read the weights of a logistic regression and work out one decision by hand as a sum of weight × value.",
+      "Compute permutation importance, Shapley values (first by hand with two features), partial dependence and a counterfactual, and say which question each one answers.",
+      "Make gradient and occlusion saliency maps, test them with a random-weights sanity check, and recognise explanations that mislead."
     ],
     "ko": [
-      "처음부터 해석 가능한 모델과 사후 설명을, 전역 설명과 국소 설명을 구분한다.",
-      "표 형식 모델에 대해 순열 중요도, 정확한 섀플리 값, 부분 의존도, 반사실 설명을 계산한다.",
-      "기울기, 기울기×입력, 가림(occlusion) saliency map을 만들고 무작위 가중치 건전성 검사로 시험한다.",
-      "상관된 특징, 비현실적인 반사실, 모델을 무시하는 지도처럼 설명이 오해를 부르는 경우를 알아본다."
+      "바로 읽을 수 있는 모델과 사후 설명을, 전역 설명과 국소 설명을 구별할 수 있다.",
+      "로지스틱 회귀의 가중치를 읽고, 결정 하나를 \"가중치 × 값\"의 합으로 손으로 풀어 볼 수 있다.",
+      "순열 중요도, 섀플리 값(먼저 특징 두 개로 손계산), 부분 의존도, 반사실 설명을 계산하고 각각이 어떤 질문에 답하는지 말할 수 있다.",
+      "기울기 지도와 가림 지도를 만들고 무작위 가중치 건전성 검사로 시험하며, 우리를 속이는 설명을 알아볼 수 있다."
     ]
   },
   "examples": [
     {
+      "name": "glass_box",
+      "file": "glass_box.py",
+      "title": { "en": "Glass-box models you can read", "ko": "읽을 수 있는 유리 상자 모델" },
+      "summary": {
+        "en": "Logistic regression and a depth-2 decision tree on made-up loan data: read the weights and the rules, explain one applicant by hand, and compare accuracy with a black box.",
+        "ko": "지어낸 대출 데이터에 로지스틱 회귀와 깊이 2 결정 트리를 학습한다. 가중치와 규칙을 읽고, 신청자 한 명을 손으로 설명하고, 블랙박스와 정확도를 비교한다."
+      },
+      "walk": {
+        "en": [
+          { "code": "y = (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int)", "text": "The hidden rule gives each applicant a probability of repaying, <code>1 / (1 + np.exp(-logit))</code>. Comparing a random number between 0 and 1 with it decides, like a weighted coin, who actually repays (1) and who does not (0)." },
+          { "code": "logreg = LogisticRegression(max_iter=1000).fit(X_train, y_train)", "text": "Train logistic regression on the training applicants. <code>max_iter=1000</code> lets the fitting take up to 1,000 small improvement steps, so it can finish even though the features have very different scales." },
+          { "code": "for name, w in zip(FEATURES, logreg.coef_[0]):", "text": "<code>logreg.coef_[0]</code> holds the five learned weights. <code>zip</code> pairs each feature name with its weight, so the loop can print them side by side." },
+          { "code": "    score = score + w * v", "text": "The explanation by hand: each feature adds its weight × its value to a running score. After the loop, <code>score</code> is the total for this applicant." },
+          { "code": "prob = 1 / (1 + np.exp(-score))", "text": "The sigmoid turns the score into a probability between 0 and 1. <code>np.exp(-score)</code> is e to the power of minus the score." },
+          { "code": "logreg.predict_proba(x[None])[0, 1]", "text": "scikit-learn's own answer, to check ours. <code>x[None]</code> turns one applicant into a table with one row; <code>[0, 1]</code> takes row 0 and column 1, the probability of class 1 (\"repaid\")." },
+          { "code": "tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)", "text": "A decision tree that may ask at most two questions in a row (<code>max_depth=2</code>). Small enough to read in full." },
+          { "code": "print(export_text(tree, feature_names=FEATURES, decimals=2))", "text": "<code>export_text</code> prints the tree as indented if-then rules. Each <code>|---</code> line is one question; <code>class: 1</code> at the end of a branch means \"predict repaid\"." }
+        ],
+        "ko": [
+          { "code": "y = (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int)", "text": "숨은 규칙은 신청자마다 상환 확률 <code>1 / (1 + np.exp(-logit))</code>을 줍니다. 0과 1 사이의 난수를 그 확률과 비교하면, 무게가 실린 동전처럼 누가 실제로 갚을지(1)와 못 갚을지(0)가 정해집니다." },
+          { "code": "logreg = LogisticRegression(max_iter=1000).fit(X_train, y_train)", "text": "학습용 신청자로 로지스틱 회귀를 학습합니다. <code>max_iter=1000</code>은 맞추는 과정이 작은 개선 단계를 최대 1,000번까지 밟게 해서, 특징들의 크기가 제각각이어도 끝까지 맞출 수 있게 합니다." },
+          { "code": "for name, w in zip(FEATURES, logreg.coef_[0]):", "text": "<code>logreg.coef_[0]</code>에는 학습된 가중치 다섯 개가 들어 있습니다. <code>zip</code>이 특징 이름과 가중치를 짝지어 주므로, 반복문이 둘을 나란히 출력할 수 있습니다." },
+          { "code": "    score = score + w * v", "text": "손으로 하는 설명: 특징마다 가중치 × 값을 누적 점수에 더합니다. 반복이 끝나면 <code>score</code>가 이 신청자의 합계 점수입니다." },
+          { "code": "prob = 1 / (1 + np.exp(-score))", "text": "시그모이드가 점수를 0과 1 사이의 확률로 바꿉니다. <code>np.exp(-score)</code>는 e의 마이너스 점수 제곱입니다." },
+          { "code": "logreg.predict_proba(x[None])[0, 1]", "text": "우리 계산을 확인하려고 scikit-learn에게 직접 물어본 답입니다. <code>x[None]</code>은 신청자 한 명을 행이 하나인 표로 바꾸고, <code>[0, 1]</code>은 0번 행의 1번 열, 즉 클래스 1(\"갚음\")의 확률을 꺼냅니다." },
+          { "code": "tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)", "text": "질문을 연달아 두 번까지만 할 수 있는(<code>max_depth=2</code>) 결정 트리입니다. 전체를 다 읽을 수 있을 만큼 작습니다." },
+          { "code": "print(export_text(tree, feature_names=FEATURES, decimals=2))", "text": "<code>export_text</code>는 트리를 들여쓰기 된 \"만약 ~라면\" 규칙으로 출력합니다. <code>|---</code> 줄 하나가 질문 하나이고, 가지 끝의 <code>class: 1</code>은 \"갚는다고 예측\"이라는 뜻입니다." }
+        ]
+      }
+    },
+    {
       "name": "explain_tabular",
       "file": "explain_tabular.py",
-      "title": { "en": "Explaining a loan model", "ko": "대출 모델 설명하기" },
+      "title": { "en": "Explaining a black-box loan model", "ko": "블랙박스 대출 모델 설명하기" },
       "summary": {
-        "en": "Permutation importance, exact Shapley values, partial dependence and a counterfactual for a gradient-boosted loan model -- then a near-copy of income splits its importance in two.",
-        "ko": "그래디언트 부스팅 대출 모델에 순열 중요도, 정확한 섀플리 값, 부분 의존도, 반사실 설명을 적용한다 — 그리고 소득의 거의 복사본 하나가 중요도를 둘로 쪼갠다."
+        "en": "Permutation importance, Shapley values over all 120 orders, partial dependence and a counterfactual for a gradient-boosted loan model — then a near-copy of income splits its importance in two.",
+        "ko": "그래디언트 부스팅 대출 모델에 순열 중요도, 120가지 순서 전부에 대한 섀플리 값, 부분 의존도, 반사실 설명을 적용한다. 그리고 소득의 거의 복사본 하나가 중요도를 둘로 쪼갠다."
+      },
+      "walk": {
+        "en": [
+          { "code": "            Xp[:, j] = r.permutation(Xp[:, j])", "text": "<code>Xp[:, j]</code> is column j of a copy of the data. <code>r.permutation</code> returns the same values in a random order, so the column no longer matches its rows." },
+          { "code": "            d.append(base - model.score(Xp, y))", "text": "<code>model.score</code> gives the accuracy. Original accuracy minus shuffled accuracy is the drop for this one shuffle; the 10 drops are averaged afterwards." },
+          { "code": "background = X_train[rng.choice(len(X_train), 200, replace=False)]", "text": "200 different training applicants chosen at random. They fill in the features that have not been \"revealed\" yet, so \"not revealed\" means \"like these ordinary applicants\"." },
+          { "code": "        Z[:, list(key)] = x[list(key)]", "text": "In a copy of the 200 background rows, the revealed features are overwritten with this applicant's values. The average prediction over the 200 rows is stored in <code>cache</code>, a dictionary that remembers each group so it is only computed once." },
+          { "code": "orders = list(permutations(range(len(FEATURES))))", "text": "<code>permutations</code> lists every order of the feature numbers 0 to 4: 5 × 4 × 3 × 2 × 1 = 120 orders." },
+          { "code": "        phi[j] += value(revealed) - before", "text": "The marginal contribution: the prediction just after revealing feature j minus the prediction just before. <code>+=</code> adds it to j's running total; dividing by 120 afterwards gives the average, the Shapley value." },
+          { "code": "    Z[:, 3] = v", "text": "Partial dependence: column 3 (late payments) of every test applicant is set to the same value <code>v</code>, and the average prediction is printed for each v from 0 to 4." },
+          { "code": "while model.predict_proba(cf[None])[0, 1] < 0.5:", "text": "A <code>while</code> loop repeats as long as its condition is true: as long as the changed applicant <code>cf</code> is still refused, make one more small change." }
+        ],
+        "ko": [
+          { "code": "            Xp[:, j] = r.permutation(Xp[:, j])", "text": "<code>Xp[:, j]</code>는 데이터 복사본의 j번 열입니다. <code>r.permutation</code>은 같은 값들을 무작위 순서로 돌려주므로, 그 열은 더 이상 각 행과 맞지 않게 됩니다." },
+          { "code": "            d.append(base - model.score(Xp, y))", "text": "<code>model.score</code>는 정확도를 줍니다. 원래 정확도에서 뒤섞은 뒤의 정확도를 빼면 이번 한 번 뒤섞기의 하락폭이고, 10번의 하락폭은 나중에 평균합니다." },
+          { "code": "background = X_train[rng.choice(len(X_train), 200, replace=False)]", "text": "학습 신청자 중 서로 다른 200명을 무작위로 고릅니다. 아직 \"공개하지 않은\" 특징은 이들의 값으로 채우므로, \"공개 안 함\"은 \"이런 평범한 신청자와 같음\"이라는 뜻이 됩니다." },
+          { "code": "        Z[:, list(key)] = x[list(key)]", "text": "배경 200행의 복사본에서, 공개한 특징만 이 신청자의 값으로 덮어씁니다. 200행에 대한 평균 예측은 <code>cache</code>에 저장됩니다. <code>cache</code>는 묶음마다 답을 기억해 두는 딕셔너리라서 같은 묶음은 한 번만 계산합니다." },
+          { "code": "orders = list(permutations(range(len(FEATURES))))", "text": "<code>permutations</code>는 특징 번호 0부터 4까지의 모든 순서를 나열합니다. 5 × 4 × 3 × 2 × 1 = 120가지입니다." },
+          { "code": "        phi[j] += value(revealed) - before", "text": "한계 기여: 특징 j를 공개한 직후의 예측에서 직전의 예측을 뺀 값입니다. <code>+=</code>는 그것을 j의 누적 합계에 더합니다. 나중에 120으로 나누면 평균, 즉 섀플리 값이 됩니다." },
+          { "code": "    Z[:, 3] = v", "text": "부분 의존도: 모든 테스트 신청자의 3번 열(연체 횟수)을 같은 값 <code>v</code>로 바꾸고, v가 0부터 4일 때마다 평균 예측을 출력합니다." },
+          { "code": "while model.predict_proba(cf[None])[0, 1] < 0.5:", "text": "<code>while</code> 반복문은 조건이 참인 동안 계속 되풀이합니다. 바꾼 신청자 <code>cf</code>가 아직 거절되는 동안, 작은 변화를 하나 더 줍니다." }
+        ]
       }
     },
     {
@@ -28,10 +81,32 @@
       "file": "saliency_maps.py",
       "title": { "en": "Saliency maps and a sanity check", "ko": "Saliency map과 건전성 검사" },
       "summary": {
-        "en": "Gradient, gradient×input and occlusion maps for a small CNN on 8×8 digits, compared with the same maps from a network with random weights.",
-        "ko": "8×8 숫자 이미지를 분류하는 작은 CNN에 대해 기울기, 기울기×입력, 가림 지도를 만들고, 가중치가 무작위인 신경망의 지도와 비교한다."
+        "en": "Gradient, gradient × input and occlusion maps for a small CNN on 8×8 digits, compared with the same maps from a network with random weights.",
+        "ko": "8×8 숫자 이미지를 분류하는 작은 CNN에 대해 기울기, 기울기 × 입력, 가림 지도를 만들고, 가중치가 무작위인 신경망의 지도와 비교한다."
       },
-      "images": ["saliency.png"]
+      "images": ["saliency.png"],
+      "walk": {
+        "en": [
+          { "code": "X = torch.tensor(digits.images / 16.0, dtype=torch.float32).unsqueeze(1)", "text": "The digit pictures store brightness from 0 to 16; dividing by 16 gives 0 to 1. <code>.unsqueeze(1)</code> adds a \"channel\" dimension of size 1 (one colour, grey), the shape a CNN expects." },
+          { "code": "        loss = nn.functional.cross_entropy(cnn(X[b]), y[b])", "text": "For a batch of 64 images, the cross-entropy loss measures how wrong the network's guesses are. The next three lines use it to nudge the weights in a better direction." },
+          { "code": "    x = x.clone().requires_grad_(True)", "text": "Make a copy of the image and ask PyTorch to record how everything computed from it depends on each pixel. That record is what <code>.backward()</code> uses next." },
+          { "code": "    return x.grad[0, 0].abs().numpy()", "text": "After <code>.backward()</code>, <code>x.grad</code> holds, for every pixel, how much the score for class 3 changes when that pixel gets a little brighter. <code>.abs()</code> keeps the size and drops the sign." },
+          { "code": "                z[0, 0, i:i + size, j:j + size] = 0", "text": "Occlusion: in a copy of the image, set one 2×2 patch to 0 (black). The drop in the class score is written into the same patch of the heat map." },
+          { "code": "random_cnn = make_cnn()", "text": "The same network design, freshly made and never trained: its weights are random. It knows nothing about digits, which makes it a fair test for the maps." },
+          { "code": "    ra, rb = np.argsort(np.argsort(a.ravel())), np.argsort(np.argsort(b.ravel()))", "text": "<code>.ravel()</code> lays the 8×8 map out as 64 numbers. Applying <code>np.argsort</code> twice turns values into ranks (0 for the smallest, 63 for the largest); the correlation of the two rank lists is the rank correlation." },
+          { "code": "    axes[0, k].imshow(np.abs(maps[name]), cmap=\"hot\")", "text": "<code>imshow</code> draws an array as a picture. With the <code>\"hot\"</code> colour map, small values are black and large values become red, yellow and white." }
+        ],
+        "ko": [
+          { "code": "X = torch.tensor(digits.images / 16.0, dtype=torch.float32).unsqueeze(1)", "text": "숫자 그림은 밝기를 0부터 16까지로 저장하므로, 16으로 나누면 0부터 1이 됩니다. <code>.unsqueeze(1)</code>은 크기 1짜리 \"채널\" 차원(색 하나, 회색)을 추가합니다. CNN이 기대하는 모양입니다." },
+          { "code": "        loss = nn.functional.cross_entropy(cnn(X[b]), y[b])", "text": "이미지 64장 묶음에 대해, 교차 엔트로피 손실이 신경망의 추측이 얼마나 틀렸는지 잽니다. 다음 세 줄이 이 손실을 써서 가중치를 더 나은 쪽으로 조금 옮깁니다." },
+          { "code": "    x = x.clone().requires_grad_(True)", "text": "이미지를 복사하고, 그로부터 계산되는 모든 것이 각 픽셀에 어떻게 기대는지 기록하라고 PyTorch에 요청합니다. 다음 줄의 <code>.backward()</code>가 이 기록을 씁니다." },
+          { "code": "    return x.grad[0, 0].abs().numpy()", "text": "<code>.backward()</code> 뒤의 <code>x.grad</code>에는 픽셀마다 \"그 픽셀을 조금 밝게 하면 클래스 3의 점수가 얼마나 바뀌는가\"가 들어 있습니다. <code>.abs()</code>는 부호를 버리고 크기만 남깁니다." },
+          { "code": "                z[0, 0, i:i + size, j:j + size] = 0", "text": "가림: 이미지 복사본에서 2×2 조각 하나를 0(검은색)으로 만듭니다. 클래스 점수가 떨어진 양을 히트맵의 같은 조각에 적습니다." },
+          { "code": "random_cnn = make_cnn()", "text": "설계는 같지만 새로 만들어 한 번도 학습하지 않은 신경망입니다. 가중치가 무작위이니 숫자에 대해 아무것도 모릅니다. 그래서 지도를 시험하기에 공정한 상대입니다." },
+          { "code": "    ra, rb = np.argsort(np.argsort(a.ravel())), np.argsort(np.argsort(b.ravel()))", "text": "<code>.ravel()</code>은 8×8 지도를 숫자 64개로 한 줄로 늘어놓습니다. <code>np.argsort</code>를 두 번 적용하면 값이 순위(가장 작은 값 0, 가장 큰 값 63)로 바뀌고, 두 순위 목록의 상관이 순위 상관입니다." },
+          { "code": "    axes[0, k].imshow(np.abs(maps[name]), cmap=\"hot\")", "text": "<code>imshow</code>는 배열을 그림으로 그립니다. <code>\"hot\"</code> 색상표에서는 작은 값이 검은색이고, 큰 값일수록 빨강, 노랑, 흰색이 됩니다." }
+        ]
+      }
     }
   ]
 }

@@ -1,35 +1,263 @@
 {
   "objectives": {
     "en": [
-      "Represent a planning problem with STRIPS/PDDL states, preconditions and effects.",
-      "Find plans by forward and backward search and explain domain-independent heuristics.",
-      "Describe hierarchical planning and the plan–act–monitor–replan loop.",
-      "Compare classical planners with plans written by LLMs and explain how to combine them."
+      "Write a planning problem as states (sets of facts) and actions with preconditions, an add list and a delete list, and apply an action by hand.",
+      "Explain how a planner finds a plan by forward and backward search, and why heuristics are needed when objects multiply.",
+      "Describe hierarchical planning, and the plan, act, monitor and replan loop that copes with a changing world.",
+      "Compare a classical planner with a plan written by an LLM, and explain how to combine them."
     ],
     "ko": [
-      "STRIPS/PDDL의 상태, 전제 조건, 효과로 계획 문제를 표현한다.",
-      "전방 탐색과 후방 탐색으로 계획을 찾고, 도메인 독립 휴리스틱을 설명한다.",
-      "계층적 계획과 계획–행동–감시–재계획 루프를 설명한다.",
-      "고전 계획기와 LLM이 쓴 계획을 비교하고, 둘을 결합하는 방법을 설명한다."
+      "계획 문제를 상태(사실의 집합)와, 전제 조건·추가 목록·삭제 목록이 있는 행동으로 쓰고, 행동을 손으로 적용할 수 있다.",
+      "계획기가 전방·후방 탐색으로 계획을 찾는 방법과, 객체가 늘면 휴리스틱이 필요한 이유를 설명할 수 있다.",
+      "계층적 계획과, 변하는 세계에 대처하는 계획·행동·감시·재계획 루프를 설명할 수 있다.",
+      "고전 계획기와 LLM이 쓴 계획을 비교하고, 둘을 결합하는 방법을 설명할 수 있다."
     ]
   },
   "examples": [
     {
+      "name": "strips_by_hand",
+      "file": "strips_by_hand.py",
+      "title": {
+        "en": "A STRIPS action by hand",
+        "ko": "STRIPS 행동을 손으로"
+      },
+      "summary": {
+        "en": "States as sets of facts, an action with preconditions, add list and delete list; run a three-step blocks plan by hand and see which precondition fails when the order is wrong.",
+        "ko": "사실의 집합인 상태, 전제 조건·추가 목록·삭제 목록을 가진 행동. 블록 쌓기 계획 세 단계를 손으로 실행하고, 순서가 틀리면 어떤 전제 조건이 실패하는지 봅니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "start = {\"on(C,A)\", \"ontable(A)\", \"ontable(B)\", \"clear(C)\", \"clear(B)\"}",
+            "text": "A state is a <strong>set</strong> of facts: curly brackets around items separated by commas. Each fact is a piece of text such as <code>\"on(C,A)\"</code> (C is on A). A set has no order and no repeats, which is just what a list of true facts needs."
+          },
+          {
+            "code": "unstack_C_A = (\"unstack(C,A)\",",
+            "text": "An action is a <strong>tuple</strong> (round brackets): its name, then three sets: the preconditions, the add list and the delete list. The lines that follow define <code>unstack(C,A)</code>, lifting C off A onto the table."
+          },
+          {
+            "code": "    return pre <= state",
+            "text": "<code>&lt;=</code> between two sets asks \"is the left set a <em>subset</em> of the right one?\" So this single line answers: are all the preconditions members of the current state? It returns <code>True</code> or <code>False</code>."
+          },
+          {
+            "code": "    return (state - delete) | add",
+            "text": "Applying an action in one line: <code>state - delete</code> removes the facts of the delete list from the set, and <code>| add</code> joins the facts of the add list. Facts not mentioned stay untouched, and the old <code>state</code> itself is not changed; we get a new set."
+          },
+          {
+            "code": "name, pre, add, delete = unstack_C_A\nfor fact in sorted(pre):\n    print(f\"precondition {fact}: {fact in start}\")",
+            "text": "The first line <em>unpacks</em> the tuple into four variables. The loop then checks the preconditions one by one: <code>fact in start</code> is true if the fact is a member of the set. An <em>f-string</em> (text starting with <code>f</code>) puts values into <code>{}</code>. <code>sorted</code> puts them in alphabetical order so the output is always the same."
+          },
+          {
+            "code": "for step in [unstack_C_A, stack_B_C, stack_A_B]:",
+            "text": "The whole plan is a list of three actions. For each one we first test its preconditions in the current state, then apply it to get the next state. Each pass of the loop is one step of the plan."
+          },
+          {
+            "code": "print(\"goal reached:\", goal <= state)",
+            "text": "The same subset test checks the goal: are both goal facts, on(A,B) and on(B,C), members of the final state? It prints <code>True</code>, so the plan works."
+          },
+          {
+            "code": "print(\"   missing preconditions:\", sorted(pre - start))",
+            "text": "Subtracting sets gives the facts of the first set that are not in the second. <code>pre - start</code> is the list of preconditions that do not hold in the start state: here only <code>clear(A)</code>, because C is on A."
+          }
+        ],
+        "ko": [
+          {
+            "code": "start = {\"on(C,A)\", \"ontable(A)\", \"ontable(B)\", \"clear(C)\", \"clear(B)\"}",
+            "text": "상태는 사실의 <strong>집합</strong>입니다. 중괄호 안에 항목을 쉼표로 나열합니다. 사실 하나는 <code>\"on(C,A)\"</code>(C가 A 위에 있다) 같은 글자입니다. 집합은 순서도 중복도 없는데, 참인 사실의 목록에 딱 맞는 성질입니다."
+          },
+          {
+            "code": "unstack_C_A = (\"unstack(C,A)\",",
+            "text": "행동은 <strong>튜플</strong>(둥근 괄호)입니다. 이름과 그 뒤의 집합 세 개, 곧 전제 조건, 추가 목록, 삭제 목록이 들어 있습니다. 이어지는 줄들이 C를 A에서 들어 탁자 위에 내리는 <code>unstack(C,A)</code>를 정의합니다."
+          },
+          {
+            "code": "    return pre <= state",
+            "text": "집합 사이의 <code>&lt;=</code>는 \"왼쪽 집합이 오른쪽 집합의 <em>부분집합</em>인가?\"를 묻습니다. 그래서 이 한 줄이 \"전제 조건이 모두 현재 상태에 들어 있는가?\"에 답합니다. <code>True</code> 또는 <code>False</code>를 돌려줍니다."
+          },
+          {
+            "code": "    return (state - delete) | add",
+            "text": "행동의 적용을 한 줄로. <code>state - delete</code>는 집합에서 삭제 목록의 사실을 빼고, <code>| add</code>는 추가 목록의 사실을 합칩니다. 언급되지 않은 사실은 그대로이고, 원래의 <code>state</code> 자체는 바뀌지 않으며 새 집합이 생깁니다."
+          },
+          {
+            "code": "name, pre, add, delete = unstack_C_A\nfor fact in sorted(pre):\n    print(f\"precondition {fact}: {fact in start}\")",
+            "text": "첫 줄은 튜플을 변수 네 개로 <em>풀어 줍니다</em>. 반복문은 전제 조건을 하나씩 확인합니다. <code>fact in start</code>는 그 사실이 집합의 원소이면 참입니다. <em>f-문자열</em>(<code>f</code>로 시작하는 글자)은 <code>{}</code> 안의 값을 글자 속에 끼워 넣습니다. <code>sorted</code>는 알파벳 순으로 세워서 출력이 늘 같게 합니다."
+          },
+          {
+            "code": "for step in [unstack_C_A, stack_B_C, stack_A_B]:",
+            "text": "계획 전체는 행동 세 개의 리스트입니다. 행동마다 먼저 현재 상태에서 전제 조건을 시험하고, 그다음 적용해서 다음 상태를 얻습니다. 반복문을 한 번 도는 것이 계획의 한 단계입니다."
+          },
+          {
+            "code": "print(\"goal reached:\", goal <= state)",
+            "text": "같은 부분집합 시험으로 목표를 확인합니다. 목표 사실 on(A,B)와 on(B,C)가 둘 다 마지막 상태에 들어 있는가? <code>True</code>가 나오므로 계획이 통합니다."
+          },
+          {
+            "code": "print(\"   missing preconditions:\", sorted(pre - start))",
+            "text": "집합을 빼면 첫째 집합에는 있지만 둘째 집합에는 없는 사실이 남습니다. <code>pre - start</code>는 시작 상태에서 성립하지 않는 전제 조건의 목록입니다. 여기서는 C가 A 위에 있으므로 <code>clear(A)</code> 하나입니다."
+          }
+        ]
+      }
+    },
+    {
       "name": "strips_blocks",
       "file": "strips_blocks.py",
-      "title": { "en": "A STRIPS planner for the blocks world", "ko": "블록 세계를 위한 STRIPS 계획기" },
+      "title": {
+        "en": "A STRIPS planner for the blocks world",
+        "ko": "블록 세계를 위한 STRIPS 계획기"
+      },
       "summary": {
-        "en": "Actions with preconditions, add and delete lists, and a breadth-first planner that solves the Sussman anomaly in three steps.",
-        "ko": "전제 조건, 추가 목록, 삭제 목록을 가진 행동과, 서스먼 변칙을 세 단계로 푸는 너비 우선 계획기."
+        "en": "Actions with preconditions, add and delete lists, and a breadth-first planner that solves the Sussman anomaly in three steps, then replays the plan to check it.",
+        "ko": "전제 조건, 추가 목록, 삭제 목록을 가진 행동과, 서스먼 변칙을 세 단계로 푸는 너비 우선 계획기. 계획을 다시 실행해 확인합니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "BLOCKS = [\"A\", \"B\", \"C\"]",
+            "text": "The three blocks. Everything else, the 18 actions and all the states, is built from this one list, so adding a block \"D\" later changes the whole problem."
+          },
+          {
+            "code": "    for x, y in permutations(blocks, 2):",
+            "text": "<code>permutations(blocks, 2)</code> hands out every ordered pair of different blocks, (A, B), (A, C), (B, A) and so on: 6 pairs. For each pair <code>x, y</code> the loop body creates the actions that involve x and y."
+          },
+          {
+            "code": "        actions.append((f\"stack({x},{y})\",",
+            "text": "One action as a tuple (name, preconditions, add list, delete list), just like in the by-hand example. The <em>f-string</em> fills the block names into the text, so one piece of code writes <code>stack(A,B)</code>, <code>stack(A,C)</code>, … one for each pair."
+          },
+          {
+            "code": "    start = frozenset(start)",
+            "text": "A <code>frozenset</code> is a set that cannot be changed, which lets Python use it as a dictionary key. We need that to remember \"states we have already seen\"."
+          },
+          {
+            "code": "        state = frontier.popleft()",
+            "text": "The frontier is a queue (<code>deque</code>): <code>popleft</code> takes the state that has waited longest. Always taking the oldest first is what makes the search <em>breadth-first</em>, so the first plan found has the fewest steps."
+          },
+          {
+            "code": "                nxt = frozenset((state - delete) | add)",
+            "text": "If an action is applicable, apply it with the same set formula as before and get the next state. Applicable actions are found by <code>pre &lt;= state</code>, the subset test, in the line above."
+          },
+          {
+            "code": "                    parent[nxt] = (state, name)",
+            "text": "For every new state we write down where it came from: the previous state and the action. When the goal is found, following these notes backwards gives the plan; <code>steps[::-1]</code> then reverses the list into the right order."
+          },
+          {
+            "code": "by_name = {name: (add, delete) for name, pre, add, delete in ACTIONS}",
+            "text": "A <em>dictionary comprehension</em>: it builds, in one line, a lookup table from each action's name to its add and delete lists. We use it to replay the plan and print the facts after every step."
+          }
+        ],
+        "ko": [
+          {
+            "code": "BLOCKS = [\"A\", \"B\", \"C\"]",
+            "text": "블록 세 개입니다. 18개의 행동과 모든 상태가 이 리스트 하나에서 만들어지므로, 나중에 블록 \"D\"를 추가하면 문제 전체가 바뀝니다."
+          },
+          {
+            "code": "    for x, y in permutations(blocks, 2):",
+            "text": "<code>permutations(blocks, 2)</code>는 서로 다른 블록의 순서 있는 짝 (A, B), (A, C), (B, A), …, 모두 6쌍을 내줍니다. 짝 <code>x, y</code>마다 반복문 안에서 x와 y가 관련된 행동을 만듭니다."
+          },
+          {
+            "code": "        actions.append((f\"stack({x},{y})\",",
+            "text": "손으로 한 예제처럼 행동 하나를 튜플(이름, 전제 조건, 추가 목록, 삭제 목록)로 만듭니다. <em>f-문자열</em>이 블록 이름을 글자 속에 채워 넣어서, 코드 하나가 짝마다 <code>stack(A,B)</code>, <code>stack(A,C)</code>, …를 만듭니다."
+          },
+          {
+            "code": "    start = frozenset(start)",
+            "text": "<code>frozenset</code>은 바꿀 수 없는 집합이어서, 파이썬이 사전의 열쇠로 쓸 수 있습니다. \"이미 본 상태\"를 기억하려면 이것이 필요합니다."
+          },
+          {
+            "code": "        state = frontier.popleft()",
+            "text": "frontier는 큐(<code>deque</code>)이고, <code>popleft</code>는 가장 오래 기다린 상태를 꺼냅니다. 항상 가장 오래된 것부터 꺼내므로 <em>너비 우선</em> 탐색이 되고, 처음 찾은 계획이 가장 적은 단계를 가집니다."
+          },
+          {
+            "code": "                nxt = frozenset((state - delete) | add)",
+            "text": "행동을 할 수 있으면 앞과 같은 집합 공식으로 적용해서 다음 상태를 얻습니다. 할 수 있는 행동은 바로 위 줄의 <code>pre &lt;= state</code>, 곧 부분집합 시험으로 찾습니다."
+          },
+          {
+            "code": "                    parent[nxt] = (state, name)",
+            "text": "새 상태마다 어디서 왔는지, 곧 이전 상태와 행동을 적어 둡니다. 목표를 찾으면 이 기록을 거꾸로 따라가서 계획을 얻고, <code>steps[::-1]</code>이 리스트를 올바른 순서로 뒤집습니다."
+          },
+          {
+            "code": "by_name = {name: (add, delete) for name, pre, add, delete in ACTIONS}",
+            "text": "<em>사전 컴프리헨션</em>: 한 줄로 행동의 이름에서 그 행동의 추가·삭제 목록을 찾는 조회표를 만듭니다. 계획을 다시 실행해서 단계마다 사실을 출력할 때 씁니다."
+          }
+        ]
       }
     },
     {
       "name": "replanning",
       "file": "replanning.py",
-      "title": { "en": "Execution monitoring and replanning", "ko": "실행 감시와 재계획" },
+      "title": {
+        "en": "Execution monitoring and replanning",
+        "ko": "실행 감시와 재계획"
+      },
       "summary": {
         "en": "A delivery robot follows an A* plan, finds a door closed on the way, updates its model and replans around it.",
         "ko": "배달 로봇이 A* 계획을 따라가다 닫힌 문을 만나고, 모형을 갱신해 돌아가는 길을 다시 계획한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "WALLS = {(r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == \"#\"}",
+            "text": "Turns the text picture into a set of wall coordinates. <code>enumerate</code> numbers the rows and the characters in each row; the comprehension keeps (row, column) for every character that is <code>#</code>."
+          },
+          {
+            "code": "    def guess(p):\n        return abs(p[0] - goal[0]) + abs(p[1] - goal[1])",
+            "text": "The A* guess of how many steps remain: the rows apart plus the columns apart (<code>abs</code> drops the minus sign). It never overestimates, because walls can only make the real way longer."
+          },
+          {
+            "code": "        _, g, cur = heapq.heappop(frontier)",
+            "text": "<code>heappop</code> takes out the entry with the smallest first number, steps so far plus guess, i.e. the most promising cell. Each entry is a triple, and the <code>_</code> means \"I do not need that part\"."
+          },
+          {
+            "code": "            if nxt in blocked or g + 1 >= g_best.get(nxt, 1e9):",
+            "text": "Skip a neighbour if the robot believes it is blocked, or if we already know a way to reach it in as few steps. <code>g_best.get(nxt, 1e9)</code> gives that best known number, or a huge default if the cell is new."
+          },
+          {
+            "code": "            heapq.heappush(frontier, (g + 1 + guess(nxt), g + 1, nxt))",
+            "text": "Put the neighbour into the waiting list with its score (steps so far + 1 + guess). <code>heappush</code> keeps the list arranged so that the next <code>heappop</code> finds the smallest."
+          },
+          {
+            "code": "believed_blocked = set(WALLS)",
+            "text": "The robot's <em>model</em>: a copy of the walls. It does not include the door, so the robot believes the door is open. The model and reality are kept in separate variables on purpose."
+          },
+          {
+            "code": "    actually_blocked = WALLS | ({DOOR} if t >= door_closes_at else set())",
+            "text": "<em>Reality</em>: the walls, plus the door once time <code>t</code> has reached 3. <code>A if condition else B</code> picks one of two values; <code>|</code> joins two sets. Only this line knows the door has closed."
+          },
+          {
+            "code": "believed_blocked.add(nxt)",
+            "text": "<strong>Replanning step 1: update the model.</strong> The robot adds the blocked cell to what it believes, so the next call to <code>astar</code> plans around it. Then it plans again from where it stands: 24 more steps."
+          }
+        ],
+        "ko": [
+          {
+            "code": "WALLS = {(r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == \"#\"}",
+            "text": "글자 그림을 벽 좌표의 집합으로 바꿉니다. <code>enumerate</code>는 행과 각 행의 글자에 번호를 붙이고, 컴프리헨션은 <code>#</code>인 글자마다 (행, 열)을 남깁니다."
+          },
+          {
+            "code": "    def guess(p):\n        return abs(p[0] - goal[0]) + abs(p[1] - goal[1])",
+            "text": "A*가 남은 걸음 수를 짐작하는 방법입니다. 떨어진 행 수 더하기 떨어진 열 수이고, <code>abs</code>는 마이너스 부호를 없앱니다. 벽은 실제 길을 늘리기만 하므로 이 값은 실제보다 크지 않습니다."
+          },
+          {
+            "code": "        _, g, cur = heapq.heappop(frontier)",
+            "text": "<code>heappop</code>은 첫 숫자(지금까지의 걸음 + 짐작)가 가장 작은 항목, 곧 가장 유망한 칸을 꺼냅니다. 항목은 세 쌍이고, <code>_</code>는 \"그 부분은 필요 없다\"는 뜻입니다."
+          },
+          {
+            "code": "            if nxt in blocked or g + 1 >= g_best.get(nxt, 1e9):",
+            "text": "로봇이 막혀 있다고 믿는 이웃이거나, 이미 그만큼 적은 걸음으로 가는 길을 아는 이웃은 건너뜁니다. <code>g_best.get(nxt, 1e9)</code>는 알려진 최선의 걸음 수를 주고, 새 칸이면 아주 큰 기본값을 줍니다."
+          },
+          {
+            "code": "            heapq.heappush(frontier, (g + 1 + guess(nxt), g + 1, nxt))",
+            "text": "이웃을 점수(지금까지의 걸음 + 1 + 짐작)와 함께 대기 목록에 넣습니다. <code>heappush</code>는 다음 <code>heappop</code>이 가장 작은 것을 찾을 수 있게 목록을 정돈해 둡니다."
+          },
+          {
+            "code": "believed_blocked = set(WALLS)",
+            "text": "로봇의 <em>모형</em>입니다. 벽의 복사본이고 문은 들어 있지 않아서, 로봇은 문이 열려 있다고 믿습니다. 모형과 현실은 일부러 서로 다른 변수에 둡니다."
+          },
+          {
+            "code": "    actually_blocked = WALLS | ({DOOR} if t >= door_closes_at else set())",
+            "text": "<em>현실</em>입니다. 벽에, 시간 <code>t</code>가 3에 이르면 문이 더해집니다. <code>A if 조건 else B</code>는 두 값 중 하나를 고르고, <code>|</code>는 두 집합을 합칩니다. 문이 닫혔다는 것은 이 줄만 압니다."
+          },
+          {
+            "code": "believed_blocked.add(nxt)",
+            "text": "<strong>재계획 1단계: 모형 갱신.</strong> 로봇이 막힌 칸을 자기가 믿는 것에 추가하므로, 다음 <code>astar</code> 호출은 그 칸을 피해서 계획합니다. 그리고 지금 서 있는 곳에서 다시 계획해 24걸음이 나옵니다."
+          }
+        ]
       }
     }
   ]

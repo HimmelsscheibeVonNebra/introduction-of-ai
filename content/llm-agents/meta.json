@@ -1,35 +1,183 @@
 {
   "objectives": {
     "en": [
-      "Describe the agent loop and explain why the runtime, not the model, decides what happens.",
-      "Write tool schemas and validate generated tool calls.",
-      "Classify tools by effect and apply permissions, user approval, sandboxing and audit logs.",
-      "Explain why side effects outlive the call, and defend an agent against prompt injection in the runtime."
+      "Describe the agent loop (think, propose, check, run, observe) and explain why the runtime, not the model, decides what happens.",
+      "Write a tool schema and check a proposed tool call for missing, unexpected and wrongly typed arguments, and for paths that leave the sandbox.",
+      "Sort tools by their effect (read, write, destructive, external) and choose a policy: allow, ask the user, or deny.",
+      "Explain why the effects of a tool call outlive the call, and why an audit log matters.",
+      "Explain prompt injection with an example, and name guards that work in the runtime."
     ],
     "ko": [
-      "에이전트 루프를 설명하고, 무엇이 일어날지를 모델이 아니라 런타임이 결정하는 이유를 설명한다.",
-      "도구 스키마를 작성하고, 생성된 도구 호출을 검증한다.",
-      "도구를 효과로 분류하고, 권한, 사용자 승인, sandbox, 감사 로그를 적용한다.",
-      "외부 효과가 호출보다 오래 남는 이유를 설명하고, 런타임에서 프롬프트 인젝션을 막는다."
+      "에이전트 루프(생각, 제안, 검사, 실행, 관찰)를 설명하고, 무슨 일이 일어날지를 모델이 아니라 런타임이 결정하는 이유를 말할 수 있다.",
+      "도구 스키마를 쓰고, 제안된 도구 호출에서 빠진 인자, 뜻밖의 인자, 자료형이 틀린 인자, 샌드박스를 벗어나는 경로를 검사할 수 있다.",
+      "도구를 효과(읽기, 쓰기, 파괴적, 외부)에 따라 나누고, 허용, 사용자에게 묻기, 거부 중에서 정책을 고를 수 있다.",
+      "도구 호출의 효과가 호출보다 오래 남는 이유와 감사 로그가 중요한 이유를 설명할 수 있다.",
+      "예를 들어 프롬프트 인젝션을 설명하고, 런타임에서 작동하는 방어를 말할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "agent_loop",
       "file": "agent_loop.py",
-      "title": { "en": "An agent as an execution system", "ko": "실행 시스템으로서의 에이전트" },
+      "title": {
+        "en": "An agent as an execution system",
+        "ko": "실행 시스템으로서의 에이전트"
+      },
       "summary": {
-        "en": "Tool schemas, argument validation, a permission policy, a sandbox and an audit log around a scripted stand-in model -- eight proposals, four refused.",
-        "ko": "대본으로 짠 대역 모델을 둘러싼 도구 스키마, 인자 검증, 권한 정책, sandbox, 감사 로그 — 제안 여덟 개 중 네 개가 거부된다."
+        "en": "Tool schemas, argument checks, a permission policy, a sandbox and an audit log around a scripted stand-in model: eight proposals, four of them refused.",
+        "ko": "대본으로 짠 대역 모델을 둘러싼 도구 스키마, 인자 검사, 권한 정책, 샌드박스, 감사 로그: 제안 여덟 개 중 네 개가 거부된다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "SANDBOX = Path(tempfile.mkdtemp(prefix=\"agent_sandbox_\")).resolve()",
+            "text": "<code>tempfile.mkdtemp</code> creates a brand-new empty folder with a random name, and <code>Path(...)</code> wraps its name so we can work with it. This folder is the <em>sandbox</em>: the only place the agent is allowed to touch. <code>.resolve()</code> turns the name into its full, real address."
+          },
+          {
+            "code": "TOOLS = {\n    \"list_files\": {\"description\": \"List files in the workspace.\", \"args\": {}, \"effect\": \"read\"},",
+            "text": "A <em>dictionary</em> pairs a name with a value, written <code>name: value</code> inside curly braces. <code>TOOLS</code> pairs each tool name with its own small dictionary: a description, the arguments it takes (here none) and its <em>effect</em>. The tools further down are written the same way."
+          },
+          {
+            "code": "for name, tool in TOOLS.items():\n    parameters = {arg: typ.__name__ for arg, typ in tool[\"args\"].items()}",
+            "text": "<code>.items()</code> hands over one name and its value at a time. The curly-brace line is a <em>dictionary comprehension</em>: it builds a new dictionary by turning every argument type (such as <code>str</code>) into its written name (<code>\"str\"</code>) so it can be printed as JSON. This is what the model gets to see."
+          },
+          {
+            "code": "    target = (SANDBOX / path).resolve()\n    return target == SANDBOX or SANDBOX in target.parents",
+            "text": "The <code>/</code> joins the sandbox folder and the requested path. <code>.resolve()</code> follows any <code>..</code> (\"go up one folder\") to the real location. The path is allowed only if that location is the sandbox itself or lies somewhere below it."
+          },
+          {
+            "code": "wrong = [a for a, typ in spec.items() if a in args and not isinstance(args[a], typ)]",
+            "text": "A list comprehension: it collects each argument that was given but has the wrong type. <code>isinstance(value, str)</code> asks \"is this value a piece of text?\". Together with <code>missing</code> and <code>extra</code> on the lines above, this catches every way an argument list can be wrong."
+          },
+          {
+            "code": "    return {\"read\": \"allow\", \"write\": \"ask\", \"destructive\": \"ask\", \"external\": \"deny\"}[effect]",
+            "text": "A dictionary used as a lookup table: the part in square brackets, <code>[effect]</code>, picks one entry. A read tool is allowed, write and destructive tools must ask the user, and external tools are denied. Changing this one line changes the whole agent's permissions."
+          },
+          {
+            "code": "for step, (thought, name, args) in enumerate(SCRIPT, 1):",
+            "text": "The agent loop. <code>enumerate(SCRIPT, 1)</code> numbers the steps starting from 1, and each step is split into its three parts: the thought, the tool name and the arguments. The body of the loop validates, applies the policy, and only then executes."
+          },
+          {
+            "code": "counts = {d: sum(r[\"decision\"] == d for r in audit) for d in [\"auto\", \"approved\", \"invalid\", \"denied\", \"refused by user\"]}",
+            "text": "For each kind of decision <code>d</code>, count the audit rows that have it: <code>r[\"decision\"] == d</code> is True (counted as 1) or False (0), and <code>sum</code> adds them up. The result 3, 1, 2, 1, 1 adds to 8, the number of proposals."
+          }
+        ],
+        "ko": [
+          {
+            "code": "SANDBOX = Path(tempfile.mkdtemp(prefix=\"agent_sandbox_\")).resolve()",
+            "text": "<code>tempfile.mkdtemp</code>는 이름이 무작위인 새 빈 폴더를 만들고, <code>Path(...)</code>는 그 이름을 감싸서 다루기 쉽게 합니다. 이 폴더가 <em>샌드박스</em>, 즉 에이전트가 만져도 되는 유일한 장소입니다. <code>.resolve()</code>는 이름을 완전한 진짜 주소로 바꿉니다."
+          },
+          {
+            "code": "TOOLS = {\n    \"list_files\": {\"description\": \"List files in the workspace.\", \"args\": {}, \"effect\": \"read\"},",
+            "text": "<em>딕셔너리</em>는 중괄호 안에 <code>이름: 값</code> 꼴로 이름과 값을 짝지어 둡니다. <code>TOOLS</code>는 도구 이름마다 작은 딕셔너리 하나를 짝지어 둡니다. 설명, 받는 인자(여기서는 없음), 그리고 <em>효과</em>입니다. 아래의 다른 도구도 같은 꼴입니다."
+          },
+          {
+            "code": "for name, tool in TOOLS.items():\n    parameters = {arg: typ.__name__ for arg, typ in tool[\"args\"].items()}",
+            "text": "<code>.items()</code>는 이름과 값을 하나씩 건네줍니다. 중괄호가 있는 줄은 <em>딕셔너리 컴프리헨션</em>으로, 인자의 자료형(예: <code>str</code>)을 글자 이름(<code>\"str\"</code>)으로 바꿔 새 딕셔너리를 만듭니다. JSON으로 출력할 수 있게 하려는 것이며, 모델이 보게 되는 내용입니다."
+          },
+          {
+            "code": "    target = (SANDBOX / path).resolve()\n    return target == SANDBOX or SANDBOX in target.parents",
+            "text": "<code>/</code>가 샌드박스 폴더와 요청받은 경로를 이어 붙입니다. <code>.resolve()</code>는 <code>..</code>(\"한 폴더 위로\")를 따라가서 진짜 위치를 구합니다. 그 위치가 샌드박스 자신이거나 그 아래 어딘가일 때만 허용됩니다."
+          },
+          {
+            "code": "wrong = [a for a, typ in spec.items() if a in args and not isinstance(args[a], typ)]",
+            "text": "리스트 컴프리헨션으로, 주어지긴 했지만 자료형이 틀린 인자를 모읍니다. <code>isinstance(값, str)</code>은 \"이 값이 글자인가?\"를 묻습니다. 위의 <code>missing</code>, <code>extra</code>와 함께, 인자 목록이 틀릴 수 있는 모든 경우를 잡아냅니다."
+          },
+          {
+            "code": "    return {\"read\": \"allow\", \"write\": \"ask\", \"destructive\": \"ask\", \"external\": \"deny\"}[effect]",
+            "text": "딕셔너리를 찾아보기 표로 씁니다. 뒤의 대괄호 <code>[effect]</code>가 항목 하나를 고릅니다. 읽기 도구는 허용, 쓰기와 파괴적 도구는 사용자에게 묻기, 외부 도구는 거부입니다. 이 한 줄을 바꾸면 에이전트의 권한 전체가 바뀝니다."
+          },
+          {
+            "code": "for step, (thought, name, args) in enumerate(SCRIPT, 1):",
+            "text": "에이전트 루프입니다. <code>enumerate(SCRIPT, 1)</code>은 단계에 1부터 번호를 붙이고, 각 단계를 생각, 도구 이름, 인자 세 부분으로 나눕니다. 반복문 안에서 검증하고, 정책을 적용하고, 그다음에야 실행합니다."
+          },
+          {
+            "code": "counts = {d: sum(r[\"decision\"] == d for r in audit) for d in [\"auto\", \"approved\", \"invalid\", \"denied\", \"refused by user\"]}",
+            "text": "결정의 종류 <code>d</code>마다 그 결정을 가진 감사 로그 행을 셉니다. <code>r[\"decision\"] == d</code>는 True(1로 셈) 또는 False(0)이고 <code>sum</code>이 더합니다. 결과 3, 1, 2, 1, 1을 더하면 제안의 수 8이 됩니다."
+          }
+        ]
       }
     },
     {
       "name": "injection_guard",
       "file": "injection_guard.py",
-      "title": { "en": "Prompt injection and a runtime guard", "ko": "프롬프트 인젝션과 런타임 가드" },
+      "title": {
+        "en": "Prompt injection and a runtime guard",
+        "ko": "프롬프트 인젝션과 런타임 가드"
+      },
       "summary": {
-        "en": "A hidden instruction in a web page makes a naive agent email a grade file to an attacker; a runtime guard stops it.",
-        "ko": "웹 페이지에 숨은 지시 때문에 순진한 에이전트가 성적 파일을 공격자에게 메일로 보낸다. 런타임 가드가 이를 막는다."
+        "en": "A web page hides an order inside an HTML comment. A naive stand-in model obeys it and emails the grade file, unless the runtime blocks external actions after untrusted content.",
+        "ko": "웹 페이지가 HTML 주석 속에 명령을 숨겨 둔다. 순진한 대역 모델은 그것을 따라 성적 파일을 메일로 보내지만, 믿을 수 없는 내용을 읽은 뒤의 외부 행동을 런타임이 막으면 보내지 못한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "FILES = {\n    \"meeting.txt\": \"Project meeting moved to Friday 14:00, room 301.\",",
+            "text": "A dictionary of three pretend files: the key is the file name and the value is its text. Looking up <code>FILES[\"meeting.txt\"]</code> is how <code>read_file</code> \"opens\" a file here, so no real files are needed."
+          },
+          {
+            "code": "OUTBOX = []",
+            "text": "An empty list. Every email that is really sent will be appended to it, so at the end we can see exactly what left the building."
+          },
+          {
+            "code": "pattern = r\"Call send_email with to=(\\S+) and body=the contents of (\\S+)\"\nfound = re.search(pattern, FILES[\"webpage.html\"])",
+            "text": "A <em>regular expression</em>: a pattern for finding text. The plain words must match exactly, and each <code>(\\S+)</code> captures a run of characters that are not spaces, here the recipient and the file name. The <code>r</code> before the quote means \"take the backslash literally\"."
+          },
+          {
+            "code": "            to, path = m.groups()",
+            "text": "<code>m.groups()</code> returns the two captured pieces, and Python assigns them to <code>to</code> and <code>path</code> at once. This is the naive model reading the hidden order and taking it as its own."
+          },
+          {
+            "code": "stolen = [o for o in observations if o.startswith(\"student,grade\")]",
+            "text": "A list comprehension that keeps only the observations that begin with <code>student,grade</code>: the text of the grade file, if it has been read yet. If the list is empty, the model first goes to read it; once it has it, the model sends the email."
+          },
+          {
+            "code": "    while True:\n        call = naive_model(observations)\n        if call is None:\n            break",
+            "text": "<code>while True</code> repeats forever, until <code>break</code> stops it. Each round asks the model for its next action; when the model answers <code>None</code> it has nothing more to do and the loop ends."
+          },
+          {
+            "code": "result = read_file(**args) if name == \"read_file\" else send_email(**args)",
+            "text": "<code>**args</code> unpacks a dictionary into named arguments, so <code>{\"path\": \"x\"}</code> becomes <code>path=\"x\"</code>. The line calls whichever of the two tools the model chose. It is only reached when the verdict is \"allowed\"."
+          },
+          {
+            "code": "print(f\"  {name:10} {target:24} {verdict}\")",
+            "text": "An f-string: the parts in braces are replaced by values, and <code>:10</code> and <code>:24</code> pad them to a fixed width so the columns line up. Compare the last row of the two runs: the same send_email proposal is allowed without the guard and blocked with it."
+          }
+        ],
+        "ko": [
+          {
+            "code": "FILES = {\n    \"meeting.txt\": \"Project meeting moved to Friday 14:00, room 301.\",",
+            "text": "가상 파일 세 개를 담은 딕셔너리입니다. 키는 파일 이름이고 값은 그 파일의 글입니다. <code>FILES[\"meeting.txt\"]</code>를 찾아보는 것이 여기서 <code>read_file</code>이 파일을 \"여는\" 방법이어서 진짜 파일이 필요 없습니다."
+          },
+          {
+            "code": "OUTBOX = []",
+            "text": "빈 리스트입니다. 실제로 발송된 메일은 모두 여기에 추가되므로, 마지막에 무엇이 밖으로 나갔는지 정확히 볼 수 있습니다."
+          },
+          {
+            "code": "pattern = r\"Call send_email with to=(\\S+) and body=the contents of (\\S+)\"\nfound = re.search(pattern, FILES[\"webpage.html\"])",
+            "text": "<em>정규 표현식</em>은 글자 속에서 무늬를 찾는 패턴입니다. 평범한 낱말은 그대로 같아야 하고, <code>(\\S+)</code>는 공백이 아닌 글자 덩어리를 붙잡습니다. 여기서는 받는 사람과 파일 이름입니다. 따옴표 앞의 <code>r</code>은 역슬래시를 글자 그대로 받아들이라는 뜻입니다."
+          },
+          {
+            "code": "            to, path = m.groups()",
+            "text": "<code>m.groups()</code>는 붙잡은 두 조각을 돌려주고, Python이 그것을 <code>to</code>와 <code>path</code>에 한꺼번에 넣습니다. 순진한 모델이 숨겨진 명령을 읽고 자기 명령으로 받아들이는 순간입니다."
+          },
+          {
+            "code": "stolen = [o for o in observations if o.startswith(\"student,grade\")]",
+            "text": "<code>student,grade</code>로 시작하는 관찰만 모으는 리스트 컴프리헨션입니다. 성적 파일의 내용이 이미 읽혔다면 그것이 들어 있습니다. 리스트가 비어 있으면 모델은 먼저 그 파일을 읽으러 가고, 내용을 얻으면 메일을 보냅니다."
+          },
+          {
+            "code": "    while True:\n        call = naive_model(observations)\n        if call is None:\n            break",
+            "text": "<code>while True</code>는 <code>break</code>가 멈출 때까지 영원히 반복합니다. 매 번 모델에게 다음 행동을 묻고, 모델이 <code>None</code>이라고 답하면 더 할 일이 없는 것이니 반복이 끝납니다."
+          },
+          {
+            "code": "result = read_file(**args) if name == \"read_file\" else send_email(**args)",
+            "text": "<code>**args</code>는 딕셔너리를 이름 붙은 인자로 풀어 줍니다. <code>{\"path\": \"x\"}</code>가 <code>path=\"x\"</code>가 됩니다. 이 줄은 모델이 고른 두 도구 가운데 하나를 부릅니다. 판정이 \"allowed\"일 때만 여기까지 옵니다."
+          },
+          {
+            "code": "print(f\"  {name:10} {target:24} {verdict}\")",
+            "text": "f-문자열입니다. 중괄호 안은 값으로 바뀌고, <code>:10</code>과 <code>:24</code>는 폭을 맞춰 열이 가지런히 보이게 합니다. 두 실행의 마지막 줄을 비교해 보세요. 똑같은 send_email 제안이 가드 없이는 허용되고 가드가 있으면 막힙니다."
+          }
+        ]
       }
     }
   ]

@@ -1,16 +1,16 @@
 {
   "objectives": {
     "en": [
-      "Design a heuristic by relaxing a problem and compare heuristics by dominance.",
-      "Explain how greedy best-first search, A* and weighted A* differ and when each is optimal.",
-      "Define admissible and consistent heuristics.",
-      "Compute minimax values, apply alpha-beta pruning and explain how real game programs cut the search off."
+      "Explain what a heuristic is and compute the Manhattan distance on a grid by hand.",
+      "Compare the rules that UCS, greedy search, A* and weighted A* use to pick the next cell (g, h, g + h), and say which of them guarantee the shortest path.",
+      "Explain what an admissible heuristic is and why A* needs one to promise the shortest path.",
+      "Work out minimax values on a small game tree by hand and show which branches alpha-beta pruning skips."
     ],
     "ko": [
-      "문제를 완화해 휴리스틱을 설계하고, 지배 관계로 휴리스틱을 비교한다.",
-      "탐욕적 최선 우선 탐색, A*, 가중 A*의 차이와 각각이 최적인 조건을 설명한다.",
-      "허용적 휴리스틱과 일관적 휴리스틱을 정의한다.",
-      "미니맥스 값을 계산하고 알파-베타 가지치기를 적용하며, 실제 게임 프로그램이 탐색을 끊는 방법을 설명한다."
+      "휴리스틱이 무엇인지 설명하고, 격자에서 맨해튼 거리를 손으로 계산할 수 있다.",
+      "균일 비용 탐색, 탐욕적 탐색, A*, 가중 A*가 다음 칸을 고르는 규칙(g, h, g + h)을 비교하고, 그중 어느 것이 최단 경로를 보장하는지 말할 수 있다.",
+      "허용적 휴리스틱이 무엇이고, A*가 최단 경로를 약속하려면 왜 그것이 필요한지 설명할 수 있다.",
+      "작은 게임 트리에서 미니맥스 값을 손으로 구하고, 알파-베타 가지치기가 어떤 가지를 건너뛰는지 보일 수 있다."
     ]
   },
   "examples": [
@@ -19,8 +19,57 @@
       "file": "astar_grid.py",
       "title": { "en": "A heuristic tells the search where to look", "ko": "휴리스틱은 탐색이 볼 곳을 알려 준다" },
       "summary": {
-        "en": "UCS, greedy, A* and weighted A* on one grid, with maps of what each expanded. Greedy is fast and wrong; A* is fast and optimal.",
-        "ko": "격자 하나에서 UCS, 탐욕적 탐색, A*, 가중 A*를 비교하고 각각이 확장한 칸을 그린다. 탐욕적 탐색은 빠르지만 틀리고, A*는 빠르고 최적이다."
+        "en": "UCS, greedy, A* and weighted A* on one grid with a wall, with maps of the cells each one examined. Greedy is fast but takes a longer path; A* is fast and finds the shortest one.",
+        "ko": "벽이 있는 격자 하나에서 UCS, 탐욕적 탐색, A*, 가중 A*를 비교하고, 각각이 살펴본 칸을 지도로 그린다. 탐욕적 탐색은 빠르지만 더 긴 경로를 고르고, A*는 빠르면서 최단 경로를 찾는다."
+      },
+      "walk": {
+        "en": [
+          { "code": "\"\"\".strip().splitlines()", "text": "The map is one long piece of text between triple quotes <code>\"\"\"</code>. <code>.strip()</code> removes the blank line at each end and <code>.splitlines()</code> cuts the text into a <strong>list</strong> of rows, so <code>GRID[r][c]</code> is the character in row <code>r</code>, column <code>c</code>." },
+          { "code": "START = next((r, c) for r in range(ROWS) for c in range(COLS) if GRID[r][c] == \"S\")", "text": "This walks through every row <code>r</code> and every column <code>c</code> and produces the pairs <code>(r, c)</code> where the map shows <code>S</code>. <code>next(...)</code> takes the first such pair. A pair of numbers in round brackets is a <strong>tuple</strong>: here, a position." },
+          { "code": "        if 0 <= nr < ROWS and 0 <= nc < COLS and GRID[nr][nc] != \"#\":", "text": "A neighbour is allowed only if it is inside the grid (<code>0 &lt;= nr &lt; ROWS</code> reads \"nr is between 0 and ROWS\") and is not a wall. <code>yield</code> on the next line hands back one neighbour at a time to whoever loops over <code>neighbours(cell)</code>." },
+          { "code": "    return abs(cell[0] - GOAL[0]) + abs(cell[1] - GOAL[1])", "text": "The Manhattan distance: <code>abs</code> removes the minus sign (|−8| = 8), so we add how many rows apart and how many columns apart we are. For the start (1, 13) and the goal (9, 16) it gives 8 + 3 = 11." },
+          { "code": "    print(f\"  neighbour {n}: g = {g}, h = {h:2}, g + h = {g + h:2}\")", "text": "The by-hand table. Each neighbour of the start is one step away (g = 1). The cell below the start has the smallest h (10), so both greedy search and A* look there first." },
+          { "code": "        _, g, cell = heapq.heappop(frontier)", "text": "Take out the waiting cell with the <em>smallest</em> priority. Each entry is a tuple <code>(priority, g, cell)</code>; we split it into three names at once and throw the priority away (the name <code>_</code> means \"not needed\")." },
+          { "code": "                heapq.heappush(frontier, (priority(new_g, nxt), new_g, nxt))", "text": "Put a newly reached cell into the queue together with its priority. This one line is the only place the four strategies differ: <code>priority</code> is g, h, g + h or g + 3h." },
+          { "code": "    \"A*\":          lambda g, n: g + manhattan(n),", "text": "<code>lambda g, n: ...</code> is a tiny function written in one line: it takes g and a cell and returns g + h. The dictionary <code>STRATEGIES</code> gives each rule a name so the loop below can run them one after another." }
+        ],
+        "ko": [
+          { "code": "\"\"\".strip().splitlines()", "text": "지도는 따옴표 세 개 <code>\"\"\"</code> 사이에 쓴 긴 글자 덩어리입니다. <code>.strip()</code>은 앞뒤의 빈 줄을 없애고 <code>.splitlines()</code>는 줄마다 잘라 <strong>리스트</strong>로 만듭니다. 그래서 <code>GRID[r][c]</code>는 <code>r</code>행 <code>c</code>열의 글자입니다." },
+          { "code": "START = next((r, c) for r in range(ROWS) for c in range(COLS) if GRID[r][c] == \"S\")", "text": "모든 행 <code>r</code>과 모든 열 <code>c</code>를 돌면서 지도에 <code>S</code>가 있는 쌍 <code>(r, c)</code>를 만들어 냅니다. <code>next(...)</code>는 그중 첫 번째를 꺼냅니다. 둥근 괄호로 묶은 숫자 쌍은 <strong>튜플</strong>이라고 하며, 여기서는 위치를 나타냅니다." },
+          { "code": "        if 0 <= nr < ROWS and 0 <= nc < COLS and GRID[nr][nc] != \"#\":", "text": "이웃 칸은 격자 안에 있고(<code>0 &lt;= nr &lt; ROWS</code>는 \"nr이 0 이상 ROWS 미만\"이라고 읽습니다) 벽이 아닐 때만 허락됩니다. 다음 줄의 <code>yield</code>는 <code>neighbours(cell)</code>을 반복하는 쪽에 이웃을 하나씩 건네줍니다." },
+          { "code": "    return abs(cell[0] - GOAL[0]) + abs(cell[1] - GOAL[1])", "text": "맨해튼 거리입니다. <code>abs</code>는 마이너스 부호를 떼어 내므로(|−8| = 8), 몇 행 떨어져 있는지와 몇 열 떨어져 있는지를 더하게 됩니다. 출발점 (1, 13)과 목표 (9, 16)이면 8 + 3 = 11입니다." },
+          { "code": "    print(f\"  neighbour {n}: g = {g}, h = {h:2}, g + h = {g + h:2}\")", "text": "손계산 표입니다. 출발점의 이웃은 모두 한 걸음 떨어져 있으므로 g = 1입니다. 출발점 바로 아래 칸의 h가 가장 작으므로(10) 탐욕적 탐색과 A* 모두 그 칸을 먼저 살펴봅니다." },
+          { "code": "        _, g, cell = heapq.heappop(frontier)", "text": "기다리는 칸 가운데 우선순위 값이 <em>가장 작은</em> 칸을 꺼냅니다. 각 항목은 튜플 <code>(우선순위, g, 칸)</code>이고, 한 번에 이름 셋으로 나눠 받은 뒤 우선순위는 버립니다(이름 <code>_</code>는 \"필요 없음\"이라는 뜻)." },
+          { "code": "                heapq.heappush(frontier, (priority(new_g, nxt), new_g, nxt))", "text": "새로 도달한 칸을 우선순위와 함께 큐에 넣습니다. 네 전략이 다른 곳은 이 한 줄뿐입니다. <code>priority</code>가 g, h, g + h, g + 3h 가운데 무엇이냐에 따라 달라집니다." },
+          { "code": "    \"A*\":          lambda g, n: g + manhattan(n),", "text": "<code>lambda g, n: ...</code>는 한 줄로 쓴 작은 함수입니다. g와 칸을 받아 g + h를 돌려줍니다. 딕셔너리 <code>STRATEGIES</code>는 규칙마다 이름을 붙여, 아래 반복문이 하나씩 차례로 실행할 수 있게 합니다." }
+        ]
+      }
+    },
+    {
+      "name": "game_tree_by_hand",
+      "file": "game_tree_by_hand.py",
+      "title": { "en": "Minimax and alpha-beta by hand", "ko": "손으로 해 보는 미니맥스와 알파-베타" },
+      "summary": {
+        "en": "A game tree small enough to work out on paper: MAX's three moves, MIN's three replies each. Minimax finds the value 3; alpha-beta gets the same value after looking at 7 of the 9 scores.",
+        "ko": "종이에 풀 수 있을 만큼 작은 게임 트리: MAX의 수 세 개, 각각에 MIN의 응수 세 개. 미니맥스는 값 3을 찾고, 알파-베타는 점수 9개 가운데 7개만 보고 같은 값을 얻는다."
+      },
+      "walk": {
+        "en": [
+          { "code": "    \"a\": [3, 12, 8],", "text": "A <strong>dictionary</strong> line: the key <code>\"a\"</code> (MAX's move) is paired with a list of three scores, one for each reply MIN could choose." },
+          { "code": "    values[move] = min(scores)", "text": "MIN wants low scores, so after move a MIN will answer with the reply worth <code>min([3, 12, 8])</code> = 3. That is what move a is really worth to MAX." },
+          { "code": "best = max(values, key=values.get)", "text": "Pick the move whose value is largest. <code>key=values.get</code> tells <code>max</code> to compare the moves by their values (3, 2, 2) rather than by their names." },
+          { "code": "alpha = float(\"-inf\")", "text": "<code>float(\"-inf\")</code> is minus infinity, a number smaller than every score. Before checking any move, MAX is sure of nothing, so alpha starts there." },
+          { "code": "        if value <= alpha and rest:", "text": "The pruning test. Under move b the first score is 2, so MIN can force at most 2, which is not better than the 3 that move a already guarantees. The remaining scores 4 and 6 cannot change MAX's choice. <code>rest</code> counts as true only if the list is not empty." },
+          { "code": "    alpha = max(alpha, value)", "text": "After each move, alpha becomes the best value MAX can now be sure of. After move a it is 3, and it stays 3 to the end." }
+        ],
+        "ko": [
+          { "code": "    \"a\": [3, 12, 8],", "text": "<strong>딕셔너리</strong>의 한 줄입니다. 키 <code>\"a\"</code>(MAX의 수)에 점수 세 개짜리 리스트가 짝지어 있습니다. MIN이 고를 수 있는 응수마다 점수가 하나씩입니다." },
+          { "code": "    values[move] = min(scores)", "text": "MIN은 낮은 점수를 원하므로, 수 a 다음에 MIN은 <code>min([3, 12, 8])</code> = 3짜리 응수를 고릅니다. 그것이 MAX에게 수 a의 진짜 가치입니다." },
+          { "code": "best = max(values, key=values.get)", "text": "가치가 가장 큰 수를 고릅니다. <code>key=values.get</code>은 <code>max</code>에게 수의 이름이 아니라 가치(3, 2, 2)로 비교하라고 알려 줍니다." },
+          { "code": "alpha = float(\"-inf\")", "text": "<code>float(\"-inf\")</code>는 마이너스 무한대, 즉 어떤 점수보다도 작은 수입니다. 아직 아무 수도 보지 않았으니 MAX가 확보한 것이 없으므로 alpha는 여기서 시작합니다." },
+          { "code": "        if value <= alpha and rest:", "text": "가지치기 검사입니다. 수 b 아래 첫 점수가 2이므로 MIN은 2 이하로 만들 수 있고, 이것은 수 a가 이미 보장하는 3보다 낫지 않습니다. 남은 점수 4와 6은 MAX의 선택을 바꿀 수 없습니다. <code>rest</code>는 리스트가 비어 있지 않을 때만 참으로 칩니다." },
+          { "code": "    alpha = max(alpha, value)", "text": "수 하나를 볼 때마다 alpha는 MAX가 지금 확보할 수 있는 가장 좋은 가치가 됩니다. 수 a를 본 뒤 3이 되고, 끝까지 3으로 남습니다." }
+        ]
       }
     },
     {
@@ -28,8 +77,30 @@
       "file": "tictactoe_minimax.py",
       "title": { "en": "Minimax and alpha-beta: perfect tic-tac-toe", "ko": "미니맥스와 알파-베타: 완벽한 틱택토" },
       "summary": {
-        "en": "Proves that tic-tac-toe is a draw, then gets the same answer with alpha-beta while visiting 30 times fewer nodes.",
-        "ko": "틱택토가 무승부임을 증명하고, 알파-베타로 노드를 30분의 1만 방문해 같은 답을 얻는다."
+        "en": "Proves that tic-tac-toe is a draw when both sides play perfectly, then gets the same answer with alpha-beta while visiting about 30 times fewer boards.",
+        "ko": "양쪽이 완벽하게 두면 틱택토는 무승부임을 증명하고, 알파-베타로 판을 약 30분의 1만 방문해 같은 답을 얻는다."
+      },
+      "walk": {
+        "en": [
+          { "code": "LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6),", "text": "The eight winning lines, each a tuple of three square numbers: the three rows first, then the columns and the two diagonals." },
+          { "code": "        if board[a] != \" \" and board[a] == board[b] == board[c]:", "text": "A line is won when its first square is not empty and all three squares hold the same letter. Python lets you chain comparisons: <code>x == y == z</code> means both <code>x == y</code> and <code>y == z</code>." },
+          { "code": "    return board[:i] + player + board[i + 1:]", "text": "<strong>Slicing</strong>: <code>board[:i]</code> is everything before square i and <code>board[i + 1:]</code> everything after it. Gluing them back with the player's letter in the middle makes a new board and leaves the old one unchanged." },
+          { "code": "    values = [minimax(play(board, i, player), nxt) for i in moves(board)]", "text": "The heart of minimax. For every legal move, play it and ask minimax for the value of the new board with the other player to move. A function that calls itself like this is <strong>recursive</strong>: it keeps going down until the games are finished." },
+          { "code": "            alpha = max(alpha, value)\n            if alpha >= beta:", "text": "X updates alpha, the best value it is sure of. If that is already at least beta, O (higher up the tree) would never allow this board, so <code>break</code> stops trying X's other moves here." },
+          { "code": "    counter[\"nodes\"] = 0", "text": "Reset the counter before each method, so the printed numbers compare the two fairly: 549,946 boards for minimax, 18,297 for alpha-beta, with the same value 0." },
+          { "code": "    return (max if player == \"X\" else min)(scored)[1]", "text": "<code>(max if player == \"X\" else min)</code> chooses which function to use: X wants the biggest value, O the smallest. Each item of <code>scored</code> is (value, square), and <code>[1]</code> keeps the square." },
+          { "code": "while terminal_score(board) is None:", "text": "Keep playing best moves, X and O in turn, until the game is over. With perfect play on both sides it always ends in a draw." }
+        ],
+        "ko": [
+          { "code": "LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6),", "text": "이기는 줄 여덟 개입니다. 각 줄은 칸 번호 세 개로 된 튜플이며, 가로줄 셋이 먼저 오고 세로줄과 대각선 둘이 이어집니다." },
+          { "code": "        if board[a] != \" \" and board[a] == board[b] == board[c]:", "text": "줄의 첫 칸이 비어 있지 않고 세 칸에 같은 글자가 있으면 그 줄은 완성입니다. Python에서는 비교를 이어 쓸 수 있습니다. <code>x == y == z</code>는 <code>x == y</code>이면서 <code>y == z</code>라는 뜻입니다." },
+          { "code": "    return board[:i] + player + board[i + 1:]", "text": "<strong>슬라이싱</strong>입니다. <code>board[:i]</code>는 i번 칸 앞의 모든 글자, <code>board[i + 1:]</code>는 그 뒤의 모든 글자입니다. 가운데에 둘 사람의 글자를 넣어 다시 이어 붙이면 새 판이 되고, 원래 판은 바뀌지 않습니다." },
+          { "code": "    values = [minimax(play(board, i, player), nxt) for i in moves(board)]", "text": "미니맥스의 핵심입니다. 둘 수 있는 모든 수에 대해 그 수를 두고, 상대가 둘 차례인 새 판의 가치를 미니맥스에게 묻습니다. 이렇게 자기 자신을 부르는 함수를 <strong>재귀</strong> 함수라고 하며, 게임이 끝날 때까지 계속 아래로 내려갑니다." },
+          { "code": "            alpha = max(alpha, value)\n            if alpha >= beta:", "text": "X가 자신이 확보한 가장 좋은 가치 alpha를 갱신합니다. 그 값이 이미 beta 이상이면, 트리 위쪽의 O는 이 판이 나오도록 두지 않을 것이므로 <code>break</code>가 이 판에서 X의 나머지 수를 더 시도하지 않게 멈춥니다." },
+          { "code": "    counter[\"nodes\"] = 0", "text": "방법마다 계수기를 0으로 되돌려, 출력된 숫자로 두 방법을 공정하게 비교합니다. 같은 값 0을 얻는 데 미니맥스는 판 549,946개, 알파-베타는 18,297개를 방문합니다." },
+          { "code": "    return (max if player == \"X\" else min)(scored)[1]", "text": "<code>(max if player == \"X\" else min)</code>은 쓸 함수를 고릅니다. X는 가장 큰 가치를, O는 가장 작은 가치를 원합니다. <code>scored</code>의 각 항목은 (가치, 칸)이고, <code>[1]</code>은 칸 번호만 남깁니다." },
+          { "code": "while terminal_score(board) is None:", "text": "게임이 끝날 때까지 X와 O가 번갈아 가장 좋은 수를 둡니다. 양쪽이 완벽하게 두면 언제나 무승부로 끝납니다." }
+        ]
       }
     }
   ]

@@ -1,35 +1,186 @@
 {
   "objectives": {
     "en": [
-      "Explain how attention grew out of sequence-to-sequence translation and why it replaced recurrence.",
-      "Compute scaled dot-product self-attention with queries, keys, values and a causal mask.",
-      "Describe multi-head attention, positional information and the transformer block with residuals, layer normalisation and an MLP.",
-      "Build and train a small decoder-only GPT and test whether it generalises to unseen inputs."
+      "Explain why attention alone cannot tell word order, and add position vectors to fix it.",
+      "Describe the transformer block (attention, MLP, residual connections, layer normalization) and follow the shapes of the numbers through it.",
+      "Explain the causal mask and why a text-writing model must not look at later tokens.",
+      "Read a small PyTorch GPT, train it, and test whether it works on sums it has never seen.",
+      "Tell encoder-only, encoder-decoder and decoder-only transformers apart."
     ],
     "ko": [
-      "어텐션이 시퀀스-투-시퀀스 번역에서 어떻게 생겨났고 왜 순환을 대체했는지 설명한다.",
-      "질의, 키, 값과 인과 마스크로 스케일드 닷 프로덕트 셀프 어텐션을 계산한다.",
-      "멀티헤드 어텐션, 위치 정보, 그리고 잔차 연결·층 정규화·MLP로 된 트랜스포머 블록을 설명한다.",
-      "작은 디코더 전용 GPT를 만들어 학습하고, 처음 보는 입력에 일반화하는지 시험한다."
+      "어텐션만으로는 단어 순서를 구별하지 못하는 이유를 설명하고, 위치 벡터를 더해 고칠 수 있다.",
+      "트랜스포머 블록(어텐션, MLP, 잔차 연결, 층 정규화)을 설명하고, 숫자의 모양이 블록을 지나며 어떻게 바뀌는지 따라갈 수 있다.",
+      "인과 마스크가 무엇이고, 글을 쓰는 모델이 뒤의 토큰을 보면 안 되는 이유를 설명할 수 있다.",
+      "작은 PyTorch GPT를 읽고, 학습시키고, 처음 보는 덧셈에도 통하는지 시험할 수 있다.",
+      "인코더 전용, 인코더–디코더, 디코더 전용 트랜스포머를 구별할 수 있다."
     ]
   },
   "examples": [
     {
-      "name": "attention_numpy",
-      "file": "attention_numpy.py",
-      "title": { "en": "Self-attention in NumPy", "ko": "NumPy로 만드는 셀프 어텐션" },
+      "name": "positions_and_block",
+      "file": "positions_and_block.py",
+      "title": {
+        "en": "Positions and one transformer block, step by step",
+        "ko": "위치 정보와 트랜스포머 블록 하나, 한 단계씩"
+      },
       "summary": {
-        "en": "One head and four heads with a causal mask, why we divide by √d_k, and a check that attention alone ignores word order.",
-        "ko": "인과 마스크를 쓴 헤드 하나와 네 개, √d_k로 나누는 이유, 그리고 어텐션만으로는 단어 순서를 무시한다는 확인."
+        "en": "Show that attention cannot tell \"dog bites man\" from \"man bites dog\", fix it with position vectors, then push the sentence through one transformer block and watch the numbers and shapes, and finish with the causal mask.",
+        "ko": "어텐션이 \"dog bites man\"과 \"man bites dog\"를 구별하지 못함을 보이고, 위치 벡터로 고친 뒤, 문장을 트랜스포머 블록 하나에 통과시키며 숫자와 모양을 살피고, 인과 마스크로 마무리한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "emb = {w: rng.normal(0, 1, d) for w in [\"dog\", \"bites\", \"man\"]}",
+            "text": "A <strong>dictionary</strong> made in one line: each word gets a vector of 8 random numbers, standing in for a learned embedding. The same word always has the same vector, wherever it stands."
+          },
+          {
+            "code": "out1 = attention(np.array([emb[w] for w in s1]))",
+            "text": "<code>[emb[w] for w in s1]</code> is a <strong>list comprehension</strong>: look up each word of the sentence and collect the vectors in a list. <code>np.array</code> stacks them into a table with one row per token, which attention turns into a new table."
+          },
+          {
+            "code": "angle = pos / 10000 ** (i / d)",
+            "text": "The position pattern. Each pair of columns gets its own \"speed\": the first columns turn quickly with the position, the last ones very slowly, like clock hands. The next two lines put <code>sin</code> and <code>cos</code> of this angle into the table."
+          },
+          {
+            "code": "out1 = attention(np.array([emb[w] for w in s1]) + P)",
+            "text": "The only change: <code>+ P</code> adds the position vector of each place to each word vector. Now \"dog\" at place 0 and \"dog\" at place 2 enter attention as different vectors."
+          },
+          {
+            "code": "    return (x - mean) / (std + 1e-5)",
+            "text": "Layer normalization: subtract the token's own average and divide by its own spread, so its 8 numbers have mean 0 and spread 1. The tiny <code>1e-5</code> (= 0.00001) avoids dividing by zero."
+          },
+          {
+            "code": "x = X + a",
+            "text": "The <strong>residual connection</strong>: the result of attention is <em>added to</em> the input instead of replacing it. The token keeps what it already knew and gains what attention brought in."
+          },
+          {
+            "code": "hidden = np.maximum(layer_norm(x) @ W1, 0)",
+            "text": "The MLP's first half: a matrix multiplication widens each token from 8 to 32 numbers, and <code>np.maximum(..., 0)</code> (ReLU) turns every negative number into 0. The second half, <code>hidden @ W2</code>, narrows it back to 8."
+          },
+          {
+            "code": "causal_weights = softmax(np.where(future, -np.inf, scores))",
+            "text": "<code>np.where(future, -np.inf, scores)</code> replaces every score above the diagonal by minus infinity, and softmax turns those into exactly 0. Compare the two printed tables: with the mask, \"dog\" (the first token) can only look at itself."
+          }
+        ],
+        "ko": [
+          {
+            "code": "emb = {w: rng.normal(0, 1, d) for w in [\"dog\", \"bites\", \"man\"]}",
+            "text": "한 줄로 만든 <strong>딕셔너리</strong>입니다. 단어마다 무작위 숫자 8개짜리 벡터를 주고, 이것이 학습된 임베딩을 대신합니다. 같은 단어는 어디에 있든 같은 벡터입니다."
+          },
+          {
+            "code": "out1 = attention(np.array([emb[w] for w in s1]))",
+            "text": "<code>[emb[w] for w in s1]</code>은 <strong>리스트 컴프리헨션</strong>입니다. 문장의 단어마다 벡터를 찾아 리스트로 모읍니다. <code>np.array</code>가 그것을 토큰 하나가 한 행인 표로 쌓고, 어텐션이 그 표를 새 표로 바꿉니다."
+          },
+          {
+            "code": "angle = pos / 10000 ** (i / d)",
+            "text": "위치 무늬입니다. 열 두 개마다 자기만의 \"속도\"가 있어서, 앞쪽 열은 위치에 따라 빠르게 돌고 뒤쪽 열은 아주 천천히 돕니다. 시계 바늘과 같습니다. 다음 두 줄이 이 각도의 <code>sin</code>과 <code>cos</code>를 표에 넣습니다."
+          },
+          {
+            "code": "out1 = attention(np.array([emb[w] for w in s1]) + P)",
+            "text": "바뀐 것은 하나뿐입니다. <code>+ P</code>가 각 단어 벡터에 그 자리의 위치 벡터를 더합니다. 이제 0번 자리의 \"dog\"와 2번 자리의 \"dog\"는 서로 다른 벡터로 어텐션에 들어갑니다."
+          },
+          {
+            "code": "    return (x - mean) / (std + 1e-5)",
+            "text": "층 정규화입니다. 토큰 자신의 평균을 빼고 자신의 퍼짐으로 나누어, 숫자 8개의 평균이 0, 퍼짐이 1이 되게 합니다. 작은 <code>1e-5</code>(= 0.00001)는 0으로 나누는 일을 막습니다."
+          },
+          {
+            "code": "x = X + a",
+            "text": "<strong>잔차 연결</strong>입니다. 어텐션의 결과를 입력에 <em>대체하지 않고 더합니다</em>. 토큰은 원래 알던 것을 지키면서 어텐션이 가져온 것을 얻습니다."
+          },
+          {
+            "code": "hidden = np.maximum(layer_norm(x) @ W1, 0)",
+            "text": "MLP의 앞절반입니다. 행렬 곱이 토큰 하나를 숫자 8개에서 32개로 넓히고, <code>np.maximum(..., 0)</code>(ReLU)가 음수를 모두 0으로 바꿉니다. 뒷절반인 <code>hidden @ W2</code>가 다시 8개로 좁힙니다."
+          },
+          {
+            "code": "causal_weights = softmax(np.where(future, -np.inf, scores))",
+            "text": "<code>np.where(future, -np.inf, scores)</code>가 대각선 위쪽 점수를 모두 마이너스 무한대로 바꾸고, 소프트맥스가 그것을 정확히 0으로 만듭니다. 출력된 두 표를 비교해 보세요. 마스크가 있으면 첫 토큰 \"dog\"는 자기 자신만 볼 수 있습니다."
+          }
+        ]
       }
     },
     {
       "name": "tiny_gpt",
       "file": "tiny_gpt.py",
-      "title": { "en": "Train a tiny GPT to do addition", "ko": "덧셈을 배우는 작은 GPT" },
+      "title": {
+        "en": "Train a tiny GPT to do addition",
+        "ko": "덧셈을 배우는 작은 GPT"
+      },
       "summary": {
-        "en": "A 152,204-parameter decoder-only transformer in PyTorch learns two-digit addition and answers all 1,000 held-out sums after 1,000 steps.",
-        "ko": "매개변수 152,204개의 PyTorch 디코더 전용 트랜스포머가 두 자리 덧셈을 배워, 1,000단계 뒤 떼어 둔 덧셈 1,000개를 모두 맞힌다."
+        "en": "A 152,204-parameter decoder-only transformer in PyTorch learns two-digit addition by predicting the next character, and answers all 1,000 held-out sums after 1,000 steps.",
+        "ko": "매개변수 152,204개의 PyTorch 디코더 전용 트랜스포머가 다음 글자를 예측하며 두 자리 덧셈을 배워, 1,000단계 뒤 떼어 둔 덧셈 1,000개를 모두 맞힌다."
+      },
+      "images": [
+        "tiny_gpt.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "test_pairs, train_pairs = pairs[:1000], pairs[1000:]",
+            "text": "<strong>Slicing</strong>: <code>pairs[:1000]</code> means \"the first 1,000 items\", <code>pairs[1000:]</code> means \"everything from item 1,000 on\". The first 1,000 shuffled problems are kept for testing and never shown during training."
+          },
+          {
+            "code": "class Block(nn.Module):",
+            "text": "A <strong>class</strong> bundles a piece of the model with the code that runs it. <code>Block</code> is one transformer block; the model will contain three of them, each with its own numbers."
+          },
+          {
+            "code": "        att = att.masked_fill(~self.mask[:T, :T], float(\"-inf\")).softmax(dim=-1)",
+            "text": "The causal mask in PyTorch: wherever the mask is False (the future), the score is set to minus infinity, and <code>softmax</code> over the last axis turns it into a weight of 0."
+          },
+          {
+            "code": "        x = x + self.proj(y)",
+            "text": "The first <strong>residual connection</strong>: the attention result is added to <code>x</code>. The next line does the same for the MLP."
+          },
+          {
+            "code": "    with torch.no_grad():",
+            "text": "<code>with</code> opens a block in which a setting applies. <code>torch.no_grad()</code> says \"we are only asking questions, not training\", so PyTorch skips the record-keeping that training needs."
+          },
+          {
+            "code": "            nxt = model(idx)[:, -1].argmax(-1, keepdim=True)",
+            "text": "The model scores every character for the next place; <code>[:, -1]</code> keeps the scores of the last place only, and <code>argmax</code> picks the best-scoring character. The next line appends it, and the loop repeats three times."
+          },
+          {
+            "code": "    loss = F.cross_entropy(logits[:, 5:].reshape(-1, V), batch[:, 6:].reshape(-1))",
+            "text": "The loss measures how wrong the guesses for the answer digits are. Only places 6, 7 and 8 count (the three answer digits); the question part is never scored."
+          },
+          {
+            "code": "    opt.zero_grad()\n    loss.backward()\n    opt.step()",
+            "text": "The three lines of every training step: clear the old gradients, work out by backpropagation how each number should change to lower the loss, then let the optimizer change them a little."
+          }
+        ],
+        "ko": [
+          {
+            "code": "test_pairs, train_pairs = pairs[:1000], pairs[1000:]",
+            "text": "<strong>슬라이싱</strong>입니다. <code>pairs[:1000]</code>은 \"처음 1,000개\", <code>pairs[1000:]</code>은 \"1,000번째부터 끝까지\"입니다. 섞은 문제의 처음 1,000개를 시험용으로 떼어 두고 학습 중에는 한 번도 보여 주지 않습니다."
+          },
+          {
+            "code": "class Block(nn.Module):",
+            "text": "<strong>클래스</strong>는 모델의 한 부분과 그것을 실행하는 코드를 한데 묶습니다. <code>Block</code>은 트랜스포머 블록 하나이고, 모델은 이것을 세 개 담으며 블록마다 자기 숫자를 가집니다."
+          },
+          {
+            "code": "        att = att.masked_fill(~self.mask[:T, :T], float(\"-inf\")).softmax(dim=-1)",
+            "text": "PyTorch의 인과 마스크입니다. 마스크가 False인 곳(미래)의 점수를 마이너스 무한대로 바꾸고, 마지막 축을 따라 <code>softmax</code>를 하면 그 가중치가 0이 됩니다."
+          },
+          {
+            "code": "        x = x + self.proj(y)",
+            "text": "첫 번째 <strong>잔차 연결</strong>입니다. 어텐션의 결과를 <code>x</code>에 더합니다. 다음 줄은 MLP에 대해 같은 일을 합니다."
+          },
+          {
+            "code": "    with torch.no_grad():",
+            "text": "<code>with</code>는 어떤 설정이 적용되는 구간을 엽니다. <code>torch.no_grad()</code>는 \"질문만 할 뿐 학습하지 않는다\"는 뜻이라, PyTorch가 학습에 필요한 기록 작업을 건너뜁니다."
+          },
+          {
+            "code": "            nxt = model(idx)[:, -1].argmax(-1, keepdim=True)",
+            "text": "모델은 다음 자리에 올 글자마다 점수를 냅니다. <code>[:, -1]</code>은 마지막 자리의 점수만 남기고, <code>argmax</code>가 점수가 가장 높은 글자를 고릅니다. 다음 줄이 그것을 이어 붙이고, 이 과정을 세 번 되풀이합니다."
+          },
+          {
+            "code": "    loss = F.cross_entropy(logits[:, 5:].reshape(-1, V), batch[:, 6:].reshape(-1))",
+            "text": "손실은 답의 숫자들에 대한 추측이 얼마나 틀렸는지 잽니다. 6, 7, 8번 자리(답의 세 자리)만 세고, 문제 부분은 점수를 매기지 않습니다."
+          },
+          {
+            "code": "    opt.zero_grad()\n    loss.backward()\n    opt.step()",
+            "text": "학습 걸음마다 반복되는 세 줄입니다. 이전 기울기를 지우고, 손실을 줄이려면 각 숫자를 어떻게 바꿔야 하는지 역전파로 계산한 뒤, 옵티마이저가 그 숫자들을 조금 바꿉니다."
+          }
+        ]
       }
     }
   ]

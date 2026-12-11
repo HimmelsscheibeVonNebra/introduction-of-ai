@@ -1,46 +1,135 @@
 <h2 class="notes-title">Multimodal AI</h2>
-<p>People learn from sight, sound and language together, and describe what they see in words. <strong>Multimodal</strong> models do the same: they connect images, audio and video with text, so you can search photos by description, ask questions about a chart, transcribe speech, or generate a picture from a sentence. The central idea of this chapter is a <strong>shared embedding space</strong> in which a picture of a dog and the words "a dog" end up close together.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> that a vector is "an ordered list of numbers" and that the dot product and cosine similarity measure how alike two vectors are (<a data-ch="vectors"></a>). It also helps to know that a picture is a table of pixel brightnesses (<a data-ch="vision"></a>), that text is cut into pieces called tokens (<a data-ch="nlp"></a>), and roughly that a transformer processes a row of token vectors (<a data-ch="transformers"></a>). Diffusion models (<a data-ch="diffusion"></a>) appear only once, in the last section. For Python, it is enough to have seen a list and a <code>for</code> loop.</p>
+<p><strong>What this chapter does:</strong> it shows how text, pictures and sound, which are different kinds of data, can be used together inside one AI. The key is to put everything into the same "world of numbers". You will run two examples: a small CLIP that you train yourself, so that you can find pictures with words, and one that turns sound into a picture (a spectrogram).</p>
+</div>
 
-<h2>1. Every modality becomes vectors</h2>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>People use eyes, ears and speech together. We look at a photo and say "a dog", and when someone says "dog" a picture of a dog appears in our mind. An AI that knows text, pictures and sound only separately cannot make these links. A multimodal AI is one that has learned them.</p>
+</div>
+<p>Such AIs are why you can type "a dog playing on the beach" to search your photo album, upload a photo of a graph and ask "what does this graph mean?", have speech written down as text, or make a picture from one sentence. This chapter has one central idea: <strong>let the picture of a dog and the words "a dog" sit close together in the same world of numbers.</strong> Then search, classification, description and generation all become "find what is close".</p>
+
+<h2>1. Everything becomes a list of numbers (a vector)</h2>
+<div class="intuition">
+<p>If nobody speaks both Korean and English, speakers of the two languages cannot talk. But if an interpreter turns both into "the same meaning", they can. In multimodal AI the interpreter is the <strong>encoder</strong>. Whether it is text, a picture or a sound, it turns the input into a list of numbers. Once everything is a list of numbers, we can handle it all in the same way.</p>
+</div>
+<div class="terms"><dl>
+<dt>modality</dt><dd>a kind of data. Text, pictures, sound and video are each a modality.</dd>
+<dt>multimodal</dt><dd>handling two or more modalities together.</dd>
+<dt>encoder</dt><dd>a neural network that turns data into a list of numbers (a vector).</dd>
+<dt>embedding</dt><dd>the vector an encoder produces: a numerical summary of the "meaning" of the data (<a data-ch="vectors"></a>).</dd>
+<dt>patch</dt><dd>one small tile of a picture that has been cut into a grid.</dd>
+</dl></div>
 <table>
 <tr><th>Modality</th><th>Raw form</th><th>Typical encoder</th><th>Becomes</th></tr>
-<tr><td>Text</td><td>characters</td><td>tokenizer + transformer (Chapters 23–24)</td><td>a sequence of token vectors</td></tr>
-<tr><td>Image</td><td>grid of pixels</td><td>CNN (Chapter 21) or vision transformer (patches as tokens)</td><td>a vector, or one vector per patch</td></tr>
-<tr><td>Audio</td><td>waveform</td><td>spectrogram + CNN/transformer</td><td>a sequence of frame vectors</td></tr>
-<tr><td>Video</td><td>frames over time</td><td>image encoder per frame, or space-time patches</td><td>a sequence of vectors</td></tr>
+<tr><td>Text</td><td>characters</td><td>splitting into tokens + transformer (<a data-ch="nlp"></a>, <a data-ch="transformers"></a>)</td><td>a row of token vectors</td></tr>
+<tr><td>Image</td><td>grid of pixels</td><td>convolutional network (<a data-ch="vision"></a>) or vision transformer (patches used like tokens)</td><td>one vector, or one vector per patch</td></tr>
+<tr><td>Audio</td><td>waveform</td><td>spectrogram + convolutional network/transformer</td><td>a row of frame vectors</td></tr>
+<tr><td>Video</td><td>frames over time</td><td>image encoder per frame, or space-time patches</td><td>a row of vectors</td></tr>
 </table>
-<p>Once every input is a sequence of vectors, the same transformer machinery can process them all. A <strong>vision transformer</strong> simply cuts an image into patches (for example 16×16 pixels), embeds each patch like a word, and runs a standard transformer.</p>
+<p>Once everything is a "row of vectors", the same transformer can process it. A <strong>vision transformer</strong> cuts a picture into patches, embeds each patch like a word, and feeds them to an ordinary transformer. A small example: cut an 8×8 handwritten digit (64 pixels) into 4×4 patches. You get 4 patches (arranged 2×2), each a list of 16 pixel values. The picture becomes a row of "4 vectors of length 16", which can be handled exactly as a sentence is handled as a "row of word vectors". Real models cut larger pictures into patches such as 16×16 pixels.</p>
 
-<h2>2. Contrastive learning and CLIP</h2>
-<p>How do we make image vectors and text vectors comparable? <strong>Contrastive learning</strong>: take a batch of N (image, caption) pairs, encode all images and all captions, and compute the N × N matrix of similarities. Train both encoders so that the diagonal — each image with its own caption — is high and everything else is low. The loss is a cross-entropy in both directions (image→text and text→image), with a learnable temperature. This is the recipe of <strong>CLIP</strong> (OpenAI, 2021), trained on hundreds of millions of image–text pairs collected from the web.</p>
-<p><a href="#ex-clip_digits">clip_digits.py</a> builds a miniature CLIP: an MLP for 8×8 digit images, a bag-of-words encoder for generated captions ("a handwritten seven", "an odd number written as seven"), and the symmetric contrastive loss, which falls from 5.384 to 1.284. No class labels are used — only pairs.</p>
-<h3>Zero-shot classification and search</h3>
-<p>After training, classification needs no further training: write one caption per class, embed it, and give each image the class of its most similar caption.</p>
+<h2>2. Learning from pairs: contrastive learning and CLIP</h2>
+<div class="intuition">
+<p>Imagine a game with a pile of photo cards and a pile of description cards, shuffled together, where you must match them. Each photo has exactly one matching description; all the other descriptions are wrong. Play this game enough times and you learn to put things of the same meaning close together and things of different meaning far apart, whether they are photos or words. This is <strong>contrastive learning</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>contrastive learning</dt><dd>learning to make matching pairs close and non-matching pairs far apart.</dd>
+<dt>embedding space</dt><dd>the space in which the embedding vectors sit. In it, things that are close have similar meanings.</dd>
+<dt>batch</dt><dd>a group of examples trained on together. Here, 128 (picture, caption) pairs.</dd>
+<dt>softmax</dt><dd>a calculation that turns a list of scores into probabilities. Bigger scores get bigger probabilities, and they add up to 1.</dd>
+<dt>temperature</dt><dd>a number that sets how decisively softmax favours the top score. The larger it is, the wider the gap between the winner and the rest.</dd>
+<dt>CLIP</dt><dd>a model published by OpenAI in 2021 that connects pictures and text by contrastive learning, trained on hundreds of millions of picture–text pairs collected from the web.</dd>
+</dl></div>
+<p>The start of <a href="#ex-clip_digits">clip_digits.py</a> plays this game very small, by hand. There are 3 pictures and 3 captions, each a vector of 2 numbers with length 1. How alike picture i and caption j are is their dot product (<a data-ch="vectors"></a>).</p>
 <table>
-<tr><th>Prompt</th><th>Seen in training?</th><th>Zero-shot accuracy</th></tr>
+<tr><th></th><th>caption 0</th><th>caption 1</th><th>caption 2</th></tr>
+<tr><td>picture 0</td><td><strong>0.96</strong></td><td>0.28</td><td>0.60</td></tr>
+<tr><td>picture 1</td><td>0.28</td><td><strong>0.96</strong></td><td>0.80</td></tr>
+<tr><td>picture 2</td><td>0.80</td><td>0.936</td><td><strong>1.00</strong></td></tr>
+</table>
+<p>The bold diagonal holds the matching pairs. Now we make probabilities for each row with softmax: multiply each similarity by the temperature 5, raise e to that power, and divide by the row total. The probability given to the right caption is 0.834 for picture 0, 0.674 for picture 1 and 0.478 for picture 2. Picture 2 finds caption 1 (0.936) almost as close, so its probability is lower. The penalty is the −log of the probability of the right answer.</p>
+<p class="formula">loss = average( −log(probability given to the right caption) )</p>
+<p class="read">How to read it: "for each picture, take the probability it gave its right caption, take the log and put a minus sign in front, and average over all the pictures." A probability near 1 gives a penalty near 0; a small probability gives a large penalty. For the three pictures the −log values are 0.181, 0.395 and 0.738, and their average is 0.438, the value the example prints.</p>
+<p>CLIP makes this table 128 × 128 in size. With 128 pictures and 128 captions in a batch, it trains the 128 diagonal cells (matching pairs) to be high and all other cells (non-matching pairs) to be low. It reads the table both by rows ("which caption goes with this picture?") and by columns ("which picture goes with this caption?") and averages the two losses.</p>
+<p>The example builds a small CLIP from 1797 handwritten digit pictures, each given a caption made from a template such as "a handwritten seven" or "the digit seven". The pictures are encoded by a small network and the captions as a "bag of words" (a list of 0s and 1s saying which words are present); both end in a vector of 32 numbers. <strong>No digit labels are used at all</strong>, only (picture, caption) pairs. The loss is 5.384 at the first training step, 1.613 at step 500 and 1.284 at step 1500. A model that knows nothing and picks one of 128 captions at random has a loss of about −log(1/128) = ln 128 ≈ 4.85, so the starting 5.384 is close to that, and 1.284 means it has learned a lot.</p>
+
+<h2>3. Zero-shot classification and finding pictures with words</h2>
+<div class="intuition">
+<p>You are handed a photo of a fruit you have never seen, with only the instruction "pick the 'mango'". If you compare what the word "mango" brings to mind with the photo, you can often choose correctly. Classifying using only a text description, without new training, is <strong>zero-shot</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>zero-shot classification</dt><dd>classifying without training on examples of those classes, just by writing the class names as text.</dd>
+<dt>prompt</dt><dd>the text we give a model. Here it is a caption line such as "the digit seven".</dd>
+</dl></div>
+<p>The method is simple. Write one caption per digit (say "the digit zero" up to "the digit nine") and embed them. For each test picture, find the most similar caption and answer with that caption's digit. Here are the results with three different prompts.</p>
+<table>
+<tr><th>Prompt</th><th>A training template?</th><th>Zero-shot accuracy</th></tr>
 <tr><td>"the digit {n}"</td><td>yes</td><td>0.867</td></tr>
 <tr><td>"a photo of the number {n}"</td><td>no</td><td>0.930</td></tr>
 <tr><td>"{n}"</td><td>no</td><td>0.943</td></tr>
 </table>
-<p>Text search works the same way in reverse: the query "a handwritten three" returns ten 3s out of ten. But the model also shows the limits of the method. Captions mentioning parity always named the digit as well, so the model never needed "odd" or "even" to find the right caption — and the query "an odd number" returns mostly 8s. A contrastive model learns what helps it match the pairs in its data, nothing more. Real CLIP models show the same behaviour at scale: sensitivity to prompt wording, weak counting and spatial reasoning, and the biases of web captions.</p>
+<p>Prompts never seen in training work well. The words "photo" and "number" were not used in training and still the accuracy is high, so the model learned the link between the digit-name words and the pictures. We can also search the other way round: embed the query "a handwritten three" and pick the 10 closest test pictures, and all 10 are 3s.</p>
+<p>But the limits of the method show up too. Searching "an odd number" returns [8, 8, 8, 8, 8, 8, 6, 9, 8, 8]. Mostly 8s, with a single odd digit, 9. Whenever a training caption mentioned parity (odd or even), it <em>always named the digit as well</em>, so the model never needed "odd" or "even" to find the right caption. The digit name was enough, so the meaning of odd and even was not learned. We say the model "learned a shortcut". <strong>A contrastive model learns only what helps it match the pairs in its data.</strong> Real CLIP models behave the same way at a larger scale: they are sensitive to the wording of a prompt, weak at counting and spatial relations, and inherit the biases of web captions.</p>
 
-<h2>3. Vision-language models</h2>
-<p>A <strong>vision-language model</strong> (VLM) lets a language model "see". A common design: an image encoder (often CLIP-style) turns the picture into a set of vectors; a small projection maps them into the language model's token-embedding space; the language model reads these "image tokens" followed by the text and answers. Trained on image–caption pairs and then on question–answer data, such models describe images, read documents and charts, and answer questions about screenshots. The chat assistants that accept images work this way.</p>
+<h2>4. Vision-language models: giving a language model eyes</h2>
+<div class="intuition">
+<p>Suppose a person (the language model) can only read text. To show them a picture, we can translate the picture into "letters" they can read. A vision-language model attaches such a translator. The picture becomes word-like "image tokens" that enter together with the text.</p>
+</div>
+<div class="terms"><dl>
+<dt>vision-language model (VLM)</dt><dd>a model that takes pictures and text together as input and answers in text.</dd>
+<dt>projection</dt><dd>a small neural-network layer that moves a vector from one space to another. Here, from picture vectors into the language model's word-vector space.</dd>
+</dl></div>
+<p>A common design looks like this.</p>
+<ol>
+<li>An <strong>image encoder</strong> (often CLIP-style) turns the picture into several vectors.</li>
+<li>A small <strong>projection</strong> layer moves those vectors into the language model's token-embedding space. They are now "image tokens".</li>
+<li>The <strong>language model</strong> reads the image tokens followed by the question text and writes the answer one word at a time.</li>
+</ol>
+<p>Trained first on picture–caption pairs and then on question–answer data, such a model can describe pictures, read documents and charts, and answer questions about screenshots. The chat assistants that accept pictures work this way.</p>
 
-<h2>4. Speech and audio</h2>
-<p>Audio is turned into a picture first. A <strong>spectrogram</strong> takes the short-time Fourier transform: split the waveform into short overlapping windows and measure how much energy each frequency has in each. <a href="#ex-audio_spectrogram">audio_spectrogram.py</a> converts half a second at 8,000 samples per second into 129 frequency bins × 30 time frames (31.2 Hz and 16 ms per cell). Three synthetic "words" — a rising chirp, a falling chirp, a two-note beep — look alike as noisy waveforms but have obvious shapes as spectrograms: logistic regression on spectrograms classifies them perfectly (1.000), on raw waveforms only 0.644. Real systems use the <em>log-mel</em> spectrogram, which spaces frequencies the way human hearing does. Speech recognisers such as Whisper are encoder–decoder transformers from log-mel spectrograms to text; text-to-speech runs the other way.</p>
+<h2>5. Sound: seeing it instead of hearing it</h2>
+<div class="intuition">
+<p>Sheet music is sound written as a picture. Time runs across, pitch runs up and down, and a note means "at this time, this pitch sounds". A spectrogram is sheet music made by a computer: it cuts the sound into short pieces, measures how strongly each pitch is present in each piece, and stacks the results into a picture. Sound problems then become picture problems, and the tools made for pictures can be reused.</p>
+</div>
+<div class="terms"><dl>
+<dt>waveform</dt><dd>the change of air pressure over time written as a list of numbers: the original form of sound as a microphone receives it.</dd>
+<dt>sampling rate</dt><dd>how many times per second the sound is measured. The example uses 8000 per second, so half a second is 4000 numbers.</dd>
+<dt>frequency, Hz</dt><dd>how many times per second something wiggles. Higher notes have higher frequencies. The unit is the hertz (Hz).</dd>
+<dt>Fourier transform</dt><dd>a calculation that turns a sound into "which frequencies are present, and how strongly".</dd>
+<dt>spectrogram</dt><dd>a picture made by doing a Fourier transform on each short piece of sound and laying the results out in time order. Time runs across, frequency up the side, brightness shows strength.</dd>
+</dl></div>
+<p>The example <a href="#ex-audio_spectrogram">audio_spectrogram.py</a> starts by doing a Fourier transform in miniature. The 8-number "sound" (0, 1, 0, −1, 0, 1, 0, −1) wiggles exactly twice. The answer of the transform is "the strength at 0, 1, 2, 3 and 4 repeats": [0, 0, 16, 0, 0]. The sound repeated twice, so all the energy is in the "2 repeats" slot and the other slots are 0. Real sounds mix many frequencies and change over time, so we do this calculation on each short piece.</p>
+<p>Next the example makes three kinds of sound "words": a rising chirp, a falling chirp and a two-note beep, each with noise on top. Sliding a 256-sample window forward 128 samples at a time and taking the Fourier transform of each window turns 4000 samples of sound into a picture of 129 frequency bins × 30 time frames. One cell is 31.2 Hz wide and 16 ms long.</p>
+<p>In the top row of the picture <code>spectrograms.png</code> (waveforms) the three sounds look like the same messy wiggle and cannot be told apart. In the bottom row (spectrograms) they are clear: the rising chirp is a bright line climbing to the upper right, the falling chirp a line sloping to the lower right, and the beep two horizontal lines with a jump in the middle.</p>
+<p>The numbers show the difference too. The same logistic regression (a simple classifier) gets a test accuracy of <strong>1.000</strong> on spectrograms and <strong>0.644</strong> on raw waveforms. Every sound has a slightly different pitch, so individual samples of the waveform do not line up from one example to the next, while the energy pattern of the spectrogram hardly changes. Real systems use <em>log-mel</em> spectrograms, whose frequency bins are spaced the way human hearing perceives them. Speech recognisers such as Whisper are encoder–decoder transformers that read a log-mel spectrogram and write text; text-to-speech models run the other way.</p>
 
-<h2>5. Generating images and video from text</h2>
-<p>Text-to-image systems combine this chapter with the last: a text encoder turns the prompt into vectors, and a diffusion model (Chapter 26) generates an image conditioned on them, with classifier-free guidance controlling how strictly it follows the prompt. Video generation extends the same idea to space–time, which multiplies the cost. Some recent models go further and process text, images and audio as one stream of tokens in a single transformer.</p>
+<h2>6. Making pictures and video from words</h2>
+<div class="intuition">
+<p>So far we have learned "how to turn words into numbers" and "how to make pictures from numbers" separately. Join them and words give pictures. Turning words into numbers is this chapter; making pictures from numbers is the previous one.</p>
+</div>
+<p>A text-to-image system is this chapter and the last put together. A text encoder turns the prompt into vectors, a diffusion model (<a data-ch="diffusion"></a>) makes a picture using those vectors as its condition, and guidance sets how strictly the prompt is followed. Video generation extends the same idea along time, which multiplies the cost several times. Some recent models go further and treat text, pictures and sound as a single stream of tokens processed inside one transformer.</p>
 
-<div class="key"><p><strong>A shared embedding space is a translator between modalities.</strong> Once images, sounds and words live in the same space, search, classification, captioning and generation all become "find what is close".</p></div>
+<div class="key">
+<p><strong>Chapter summary</strong></p>
+<ul>
+<li>Text, pictures, sound and video all become <strong>rows of vectors</strong> through encoders, and the same transformer can process them. A vision transformer cuts a picture into patches and uses them like words.</li>
+<li><strong>Contrastive learning</strong> makes matching (picture, caption) pairs close and non-matching pairs far. The loss is the average of "−log of the probability the right pair received".</li>
+<li>In a well-trained embedding space, <strong>zero-shot classification</strong> and finding pictures with words are just "find the closest". But a model can learn shortcuts (for example, pairing by digit name without knowing odd from even).</li>
+<li>A <strong>vision-language model</strong> translates a picture into "image tokens" with an image encoder and a projection layer, and lets a language model read them.</li>
+<li>Sound is first turned into a picture called a <strong>spectrogram</strong>. In the example the same classifier scored 1.000 on spectrograms and 0.644 on waveforms.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>clip_digits.py</code>, add captions that mention only parity ("an odd number", "an even number"). Does the query "an odd number" now return odd digits?</li>
-<li>Why does the contrastive loss treat every other caption in the batch as a negative? What goes wrong when the batch contains two images of the same digit?</li>
-<li>In <code>audio_spectrogram.py</code>, raise the noise to 2.0. Which representation degrades first? Then try a frame length of 64 and of 1024: what do you gain and lose in time and frequency resolution?</li>
-<li>Design a zero-shot prompt set for sorting your own photos into "food", "people", "documents" and "nature". How would you check whether it works before trusting it?</li>
+<li><strong>(By hand)</strong> In the hand example, if picture 0's probability for its right caption is 0.834, what is the penalty −log(0.834)? What if the probability were 0.5? <em>Hint: log is the natural logarithm. With probability 0.5 the penalty is 0.693.</em></li>
+<li><strong>(By hand)</strong> If an 8×8 picture is cut into 2×2 patches, how many patches are there and how many numbers does each patch hold? Compare with 4×4 patches. <em>Hint: (8 ÷ 2) × (8 ÷ 2) patches, and a patch is 2 × 2 pixels.</em></li>
+<li><strong>(By hand)</strong> What goes wrong in contrastive learning when a batch contains two pictures of the same digit "7"? Both captions might be "the digit seven". <em>Hint: picture A's right caption is its own, but the other 7's caption is in fact also a correct match.</em></li>
+<li>In <code>clip_digits.py</code>, add training captions that mention only parity ("an odd number", "an even number"). Does the query "an odd number" now return odd digits?</li>
+<li>In <code>audio_spectrogram.py</code>, raise <code>noise=0.8</code> in <code>make_sound</code> to 2.0. Which accuracy, spectrogram or waveform, drops sharply first? If you change the window length <code>frame</code> to 64 or to 1024, what happens to the time and the frequency detail?</li>
+<li>Design a zero-shot prompt set that sorts your own photos into "food", "people", "documents" and "nature". How would you check that it works before trusting it? <em>Hint: measure accuracy first on a few dozen photos whose answers you know, and look at which cases the model confuses.</em></li>
 </ol>
 </div>

@@ -1,0 +1,228 @@
+<h2 class="notes-title">Probability and Statistics Basics</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> fractions and percentages (1/6 ≈ 0.1667 = 16.67%), adding, multiplying and dividing, and squares and square roots. For Python, you should be able to read the <code>for</code> loops, lists, dictionaries and <code>import</code> of <a data-ch="python-basics"></a>, and the arrays and plots of <a data-ch="tools"></a> are enough.</p>
+<p><strong>What this chapter does:</strong> it introduces the tools for handling chance with numbers: random variables and distributions, expectation and variance, the law of large numbers, the normal distribution, maximum likelihood, and conditional probability with Bayes' rule. Everything is first calculated <strong>by hand</strong> on small examples such as dice, coins and a medical test, and then <strong>simulated</strong> tens of thousands of times on the computer to check that the hand calculation is right.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>When the weather forecast says "70% chance of rain tomorrow", you take an umbrella. It is not certain, but knowing how big the chance is lets you choose wisely. AI is the same. The probability that the animal in a photo is a cat, the probability that the next word is "apple": the answers of AI almost always come in the shape of a <strong>probability</strong>.</p>
+</div>
+<p>So probability and statistics are the language of AI. In this chapter you will understand from scratch what it means when a model says "I am 90% sure", why an average becomes more trustworthy the more data you collect, and what "training a model" means from the point of view of probability. We do not prove theorems. Instead we check every claim with code.</p>
+
+<h2>1. Random variables and distributions: numbers decided by chance</h2>
+<div class="intuition">
+<p>Before you roll a die, you do not know which face will come up. But you do know that "any of 1 to 6, all equally likely". A <strong>number whose value is decided by chance</strong> is called a random variable, and the table of how likely each value is, is its distribution.</p>
+</div>
+<div class="terms"><dl>
+<dt>probability</dt><dd>how likely something is to happen, as a number between 0 (never happens) and 1 (always happens). 0.5 means 50%</dd>
+<dt>random variable</dt><dd>a number whose value is decided by chance. Examples: the face of a die; a coin toss counted as 1 for heads and 0 for tails</dd>
+<dt>distribution</dt><dd>a list of the values a random variable can take, with their probabilities. The probabilities add up to 1</dd>
+<dt>simulation</dt><dd>imitating the same chance process tens of thousands of times with a computer's random numbers, and counting what happens</dd>
+</dl></div>
+<p>Let's write down the distribution of a fair die. Fair means that the six faces are equally likely.</p>
+<table>
+<tr><th>face</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+<tr><th>probability</th><td>1/6</td><td>1/6</td><td>1/6</td><td>1/6</td><td>1/6</td><td>1/6</td></tr>
+</table>
+<p>The first part of <a href="#ex-dice_and_coins">dice_and_coins.py</a> writes this in code. The output is <code>probability of each face: 0.1667</code>, and the six probabilities add up to <code>1.0</code>.</p>
+<p>That is the theory, but is it true? Let's roll the die 60,000 times on the computer and count how often each face comes up. One sixth of 60,000 is 10,000.</p>
+<table>
+<tr><th>face</th><th>times it came up</th><th>share of all rolls</th></tr>
+<tr><td>1</td><td>9899</td><td>0.1650</td></tr>
+<tr><td>2</td><td>9981</td><td>0.1663</td></tr>
+<tr><td>3</td><td>9959</td><td>0.1660</td></tr>
+<tr><td>4</td><td>9876</td><td>0.1646</td></tr>
+<tr><td>5</td><td>10153</td><td>0.1692</td></tr>
+<tr><td>6</td><td>10132</td><td>0.1689</td></tr>
+</table>
+<p>The counts are not exactly 10,000 but wobble a little, yet all are close to 1/6 = 0.1667. Results made by chance come out <strong>"roughly as the theory says, wobbling a little"</strong>. We will see this wobble again and again.</p>
+<p>A coin is a random variable too. If we count heads as 1 and tails as 0, the distribution is "0 with probability 1/2, 1 with probability 1/2".</p>
+
+<h2>2. Expectation and variance: the centre and the spread</h2>
+<div class="intuition">
+<p>If you are asked to sum up the exam scores of students in one number, you usually give the average. But two classes with the same average can differ: in one, everyone scored about the same, and in the other the scores are far apart. So a summary needs two numbers: <strong>where the centre is (expectation)</strong> and <strong>how spread out the values are (variance)</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>expectation</dt><dd>the average you get when a random variable is repeated for a very long time. You find it by adding up "each value × its probability"</dd>
+<dt>variance</dt><dd>how far, on average, the values lie from the expectation, measured with the distances squared. The larger it is, the more spread out the values are</dd>
+<dt>standard deviation</dt><dd>the square root of the variance. It has the same unit as the original values, so it is easier to read</dd>
+</dl></div>
+<p>Let's find the expectation of a die by hand. Multiply each face by the probability 1/6 and add.</p>
+<p class="formula">E[X] = 1 · (1/6) + 2 · (1/6) + 3 · (1/6) + 4 · (1/6) + 5 · (1/6) + 6 · (1/6) = 21/6 = 3.5</p>
+<p class="read">How to read it: "the expectation of X is, for each possible value, that value times its probability, all added up." E stands for expectation, and X is the face of the die.</p>
+<p>A die can never show 3.5. It is the "average over a long run". The example does the same calculation with a for loop and prints <code>expectation: 3.5</code>.</p>
+<p>For the variance, take how far each face is from the expectation 3.5, square it, and average with the same probabilities.</p>
+<table>
+<tr><th>face x</th><th>x − 3.5</th><th>(x − 3.5)²</th></tr>
+<tr><td>1</td><td>−2.5</td><td>6.25</td></tr>
+<tr><td>2</td><td>−1.5</td><td>2.25</td></tr>
+<tr><td>3</td><td>−0.5</td><td>0.25</td></tr>
+<tr><td>4</td><td>0.5</td><td>0.25</td></tr>
+<tr><td>5</td><td>1.5</td><td>2.25</td></tr>
+<tr><td>6</td><td>2.5</td><td>6.25</td></tr>
+<tr><td colspan="2"><strong>Sum 17.5; divided by 6 gives</strong></td><td><strong>2.9167</strong></td></tr>
+</table>
+<p class="formula">Var[X] = Σ (x − E[X])² · P(x)</p>
+<p class="read">How to read it: "the variance of X is, for each possible value x, the square of (x minus the expectation) times the probability of x, all added up." The symbol Σ (sigma) means "add up". Why square? So that values below the expectation (−2.5) and above it (+2.5) do not cancel each other out.</p>
+<p>2.9167 equals 35/12, and the example prints <code>variance: 2.9167   (35/12 = 2.9167)</code>. The standard deviation is √2.9167 ≈ 1.7078. Roughly, "a die face is usually about 1.7 above or below 3.5".</p>
+<p>Check the simulation too. The average of the 60,000 rolls is 3.513 and the variance is 2.924, close to the theory's 3.5 and 2.9167. Notice again that they are not exactly equal.</p>
+
+<h2>3. The law of large numbers: the more you collect, the steadier the average</h2>
+<div class="intuition">
+<p>If you toss a coin twice and get heads twice, you do not believe "this coin always lands heads". But if you toss it a thousand times and get 900 heads, you have reason for suspicion. <strong>The more samples you have, the closer the average comes to the true value (the expectation).</strong> That is the law of large numbers.</p>
+</div>
+<div class="terms"><dl>
+<dt>law of large numbers</dt><dd>the law that, the more times you repeat trials that do not affect one another, the closer the average of their results gets to the expectation</dd>
+<dt>running average</dt><dd>the average of only the values from the first one up to now. It is recalculated after every roll</dd>
+</dl></div>
+<p>From the 60,000 rolls the example computes "the average so far".</p>
+<table>
+<tr><th>number of rolls</th><th>average so far</th><th>difference from 3.5</th></tr>
+<tr><td>10</td><td>4.100</td><td>0.600</td></tr>
+<tr><td>100</td><td>3.690</td><td>0.190</td></tr>
+<tr><td>1,000</td><td>3.575</td><td>0.075</td></tr>
+<tr><td>10,000</td><td>3.497</td><td>0.003</td></tr>
+<tr><td>60,000</td><td>3.513</td><td>0.013</td></tr>
+</table>
+<p>After only 10 rolls the average, 4.1, was quite far off, but as the number grows it approaches 3.5. The last line is slightly farther away than at 10,000, but this is normal: the average wobbles from time to time and still gets closer overall. A coin is the same. The share of heads is 0.400 after 10 flips, 0.490 after 100, 0.496 after 1,000 and 0.503 after 10,000.</p>
+<p>The picture <code>running_average.png</code> shows the running average of three separate series of 5,000 rolls. The horizontal axis is a log scale (1, 10, 100, 1000 …), so the big early wobbles are spread wide on the left. At first the three lines wander widely, each its own way, and then they gather towards the dashed line (3.5).</p>
+<p>This law is why every simulation in this chapter can be trusted: with enough repetitions, a share counted in a simulation comes close to the true probability. It is also the foundation of the statement in AI that "the more data, the more trustworthy the evaluation of a model" (<a data-ch="evaluation"></a>).</p>
+<p>One warning. The law of large numbers says "if you roll many times the average gets close", not "after many heads, more tails will come to balance things out". A coin has no memory. An early deviation does not disappear; it is <em>buried</em> under the many trials that follow.</p>
+
+<h2>4. Sums of dice: a bell shape appears</h2>
+<div class="intuition">
+<p>One die shows every face equally often. But roll two dice and look at the total, and 7 comes up most often. A total of 2 can be made only one way, (1, 1), but 7 can be made in several ways, such as (1, 6), (2, 5) and (3, 4). The more dice you add, the more the result becomes fat in the middle and thin at both ends: a <strong>bell shape</strong>.</p>
+</div>
+<p>With two dice there are 6 × 6 = 36 possible pairs, all equally likely. Counting the pairs for each total gives the same table as the example's output.</p>
+<table>
+<tr><th>total</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+<tr><th>number of pairs (out of 36)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
+</table>
+<p>The probability of a total of 7 is 6/36 = 1/6, and of a total of 2 it is 1/36. The example draws the bars with # and shows a triangle that is highest in the middle.</p>
+<p>The picture <code>dice_sums.png</code> shows histograms (pictures that stack up how many times each value came up) of the totals from rolling 1, 2, 5 and 30 dice. Each was run 20,000 times.</p>
+<table>
+<tr><th>number of dice</th><th>mean of the total</th><th>standard deviation of the total</th><th>shape in the picture</th></tr>
+<tr><td>1</td><td>3.50</td><td>1.71</td><td>six flat bars</td></tr>
+<tr><td>2</td><td>6.99</td><td>2.41</td><td>a triangle</td></tr>
+<tr><td>5</td><td>17.53</td><td>3.83</td><td>close to a bell</td></tr>
+<tr><td>30</td><td>104.97</td><td>9.35</td><td>a smooth bell</td></tr>
+</table>
+<p>Let's find the theory for 30 dice. When you add values that do not affect one another, the means add up and the variances add up. So the mean is 30 × 3.5 = 105, the variance is 30 × 35/12 = 87.5, and the standard deviation is √87.5 ≈ 9.35. The example's last output, <code>theory for 30 dice: mean 105.0  standard deviation 9.35</code>, agrees with the simulation's 104.97 and 9.35.</p>
+<div class="terms"><dl>
+<dt>central limit theorem</dt><dd>the theorem that when you add many values that do not affect one another, the distribution of the sum comes close to a bell shape (the normal distribution), whatever shape the original distribution had</dd>
+</dl></div>
+<p>This is why bell curves appear all over the world. Heights, exam scores and measurement errors, <strong>values made up of many small influences piling up</strong>, take a bell shape. In the next section we get to know that curve exactly.</p>
+
+<h2>5. The normal distribution: the bell curve</h2>
+<div class="intuition">
+<p>Line up the heights of a class in a row and most are gathered near the average, while very tall and very short students are rare. That shape is the <strong>normal distribution</strong>. Only two numbers decide the curve: where its centre is (the mean) and how spread out it is (the standard deviation).</p>
+</div>
+<div class="terms"><dl>
+<dt>normal distribution</dt><dd>a bell-shaped distribution, symmetric about its mean. It is fixed by the mean μ (mu) and the standard deviation σ (sigma). Also called the Gaussian distribution</dd>
+<dt>density</dt><dd>the height of the curve. For a continuous quantity (one that can have decimals, such as height) we use this height instead of the probability of a single point. The area under the curve is the probability</dd>
+</dl></div>
+<p><a href="#ex-normal_and_mle">normal_and_mle.py</a> makes 50,000 adult heights with mean 170 cm and standard deviation 8 cm. The sample's mean is 169.96 and its standard deviation 7.97, close to the 170 and 8 we chose.</p>
+<p>The height of the curve comes from this formula.</p>
+<p class="formula">density(x) = 1 / (σ · √(2π)) · e<sup>−(x − μ)² / (2σ²)</sup></p>
+<p class="read">How to read it: "the height at x is the leading number 1 / (σ√(2π)), times e to the power of (minus (x − μ)² divided by 2σ²)." When x equals the mean μ, the exponent is 0 and e⁰ = 1, so the height is the leading number; the farther from the mean, the more negative the exponent, and the height falls quickly towards 0.</p>
+<p>Let's find the height at the mean by hand. Since σ = 8, it is 1 / (8 × 2.5066) = 1 / 20.05 ≈ 0.04987 (√(2π) ≈ 2.5066). The example's output <code>density at the mean, by hand: 0.04987</code> equals the value from the function. At 186 cm, 2 standard deviations from the mean, the height is far lower, 0.00675.</p>
+<h3>The 68-95-99.7 rule</h3>
+<p>For a normal distribution, how many values fall within a given number of standard deviations of the mean is fixed. The example counts the 50,000 heights to check.</p>
+<table>
+<tr><th>range</th><th>heights (cm)</th><th>share counted</th><th>rule</th></tr>
+<tr><td>mean ± 1 standard deviation</td><td>162 to 178</td><td>0.682</td><td>about 68%</td></tr>
+<tr><td>mean ± 2 standard deviations</td><td>154 to 186</td><td>0.955</td><td>about 95%</td></tr>
+<tr><td>mean ± 3 standard deviations</td><td>146 to 194</td><td>0.998</td><td>about 99.7%</td></tr>
+</table>
+<p>In the picture <code>normal_heights.png</code> the bars (the simulated heights) and the red curve (the normal formula) almost overlap. The three shaded bands are the ±1, ±2 and ±3 standard-deviation ranges. With this rule you can judge "how unusual is this value?". A value more than 3 standard deviations from the mean turns up only about 3 times in 1000.</p>
+<p>The normal distribution comes back all over this course. Diffusion models work with noise that follows a normal distribution (<a data-ch="diffusion"></a>), and one family of methods for grouping data into similar clusters mixes several bell curves (<a data-ch="unsupervised"></a>).</p>
+
+<h2>6. Maximum likelihood: finding the setting that makes the data most plausible</h2>
+<div class="intuition">
+<p>A detective looks at the clues and asks "which culprit would explain these clues most naturally?" Maximum likelihood asks the same question with numbers. <strong>"For what value of the model's settings (parameters) is the data we actually saw most likely to have happened?"</strong> That value becomes the model's answer.</p>
+</div>
+<div class="terms"><dl>
+<dt>parameter</dt><dd>a number that fixes the shape of a distribution or a model: the heads probability p of a coin, the mean and standard deviation of a normal distribution, and so on</dd>
+<dt>likelihood</dt><dd>the probability (or density) of the data we actually saw, if the parameter is set to a given value. We look at it as a function of the parameter</dd>
+<dt>maximum likelihood estimation (MLE)</dt><dd>choosing the parameter with the largest likelihood as the answer</dd>
+<dt>log-likelihood</dt><dd>the likelihood with a logarithm taken. Multiplication becomes addition, which is easier to calculate, and the place of the maximum does not change</dd>
+</dl></div>
+<p>Let's start with a coin. We toss a coin with unknown heads probability p ten times and get 7 heads and 3 tails. For which p is this result most plausible? If the chance of heads is p, the likelihood of exactly this result is as follows.</p>
+<p class="formula">L(p) = p<sup>7</sup> · (1 − p)<sup>3</sup></p>
+<p class="read">How to read it: "multiply p seven times (7 heads) and (1 − p) three times (3 tails)." It is the probability of one particular order of results.</p>
+<p>Let's put in a few values of p.</p>
+<table>
+<tr><th>p</th><th>p<sup>7</sup></th><th>(1 − p)<sup>3</sup></th><th>likelihood L(p)</th></tr>
+<tr><td>0.3</td><td>0.000219</td><td>0.343</td><td>0.000075</td></tr>
+<tr><td>0.5</td><td>0.007813</td><td>0.125</td><td>0.000977</td></tr>
+<tr><td>0.7</td><td>0.082354</td><td>0.027</td><td>0.002224</td></tr>
+<tr><td>0.9</td><td>0.478297</td><td>0.001</td><td>0.000478</td></tr>
+</table>
+<p>Of the four values, p = 0.7 is the largest. It agrees with the example's output <code>p = 0.7: likelihood 0.002224</code>. Intuitively too, with 7 heads in 10 tosses, p = 0.7 is the most natural. The example tries every p from 0 to 1 in steps of 0.01 (<code>argmax</code>) and confirms that the best p is <code>0.70</code>. In the picture <code>coin_likelihood.png</code> the peak is at 0.7. So the MLE for this coin is (number of heads) ÷ (number of tosses) = 7/10.</p>
+<p>The same idea works for the normal distribution. Having measured 200 heights, which mean μ and standard deviation σ make the data most plausible? We would have to multiply the densities of all 200 data values, and multiplying 200 small numbers gives a number so tiny that the computer cannot handle it. So we <strong>take logarithms and add them</strong> (the log of a product is the sum of the logs). A logarithm gets larger as its input gets larger, so the place where the log-likelihood is largest is the same as where the likelihood is largest.</p>
+<p>The example does a <em>grid search</em>, trying every mean from 160 to 180 and every standard deviation from 4 to 12 in steps of 0.25. The results:</p>
+<table>
+<tr><th>method</th><th>mean</th><th>standard deviation</th></tr>
+<tr><td>grid search (steps of 0.25)</td><td>169.75</td><td>7.75</td></tr>
+<tr><td>formula (the data's mean and standard deviation)</td><td>169.69</td><td>7.75</td></tr>
+</table>
+<p>Because the grid has steps of 0.25, the nearest grid value 169.75 was picked instead of 169.69. We have seen with our own eyes that the MLE for a normal distribution is "the mean of the data and the standard deviation of the data". With little data, the same method lands a little off the true values (170 and 8). Check this in the exercises.</p>
+<p><strong>The link to AI:</strong> most models are in effect trained by maximum likelihood. "Find the parameters that make the probability the model gives to the training data as large as possible" is what training is, and turned upside down it is also written as "make the loss (cross-entropy) as small as possible". The tool that finds that minimum is the gradient descent of <a data-ch="calculus"></a>, and the training of large language models follows the same principle (<a data-ch="pretraining"></a>). The grid search in this chapter was possible only because there are two variables; with billions of variables, you need gradient descent.</p>
+
+<h2>7. Conditional probability and Bayes' rule</h2>
+<div class="intuition">
+<p>"The chance of rain" and "the chance of rain on a day with dark clouds" are different. The probability changes with the new information (the clouds). The probability <strong>"that A happens, when we already know B has happened"</strong> is a conditional probability. And Bayes' rule is a way to turn its direction around. If we know "the probability of a positive test when the person has the disease", we can find "the probability of having the disease when the test is positive".</p>
+</div>
+<div class="terms"><dl>
+<dt>conditional probability</dt><dd>the probability that A happens given that B has happened. Written P(A | B) and read "the probability of A given B"</dd>
+<dt>Bayes' rule</dt><dd>a formula that finds P(A | B) from P(B | A) and the probabilities of the two events. It is a way of updating your belief after seeing new evidence</dd>
+<dt>base rate</dt><dd>how common the thing was to begin with, before looking at the evidence. Example: the share of people who have the disease</dd>
+</dl></div>
+<p>Let's work through a story. A disease affects 1 person in 100. The test says positive for 95 of every 100 sick people, and (wrongly) for 5 of every 100 healthy people. It is right 95% of the time and wrong only 5%, so it looks fairly trustworthy. If your test is positive, what is the chance that you are sick?</p>
+<p>Before any formula, let's <strong>count people</strong>. Imagine 10,000 people.</p>
+<table>
+<tr><th></th><th>number of people</th><th>of whom test positive</th></tr>
+<tr><td>sick people (1%)</td><td>100</td><td>95 (95%)</td></tr>
+<tr><td>healthy people (99%)</td><td>9,900</td><td>495 (5%)</td></tr>
+<tr><td colspan="2"><strong>all people who test positive</strong></td><td><strong>590</strong></td></tr>
+</table>
+<p>Of the 590 positives, only 95 are really sick. 95 ÷ 590 ≈ <strong>0.161</strong>, about 16%. It equals the example's output <code>share of positives who are really sick: 0.161</code>. If the test is 95% accurate, why is it so low? Because healthy people are overwhelmingly many (9,900), and the 495 false positives, 5% of them, far outnumber the 95 true positives.</p>
+<p>The same calculation is the formula.</p>
+<p class="formula">P(sick | positive) = P(positive | sick) · P(sick) / P(positive)</p>
+<p class="read">How to read it: "the probability of being sick given a positive test is (the probability of a positive test given sick) times (the probability of being sick to begin with), divided by (the total probability of a positive test)." The vertical bar | is read "given".</p>
+<p>Let's put in numbers. The top is 0.95 × 0.01 = 0.0095. The bottom adds the two ways of testing positive, 0.95 × 0.01 + 0.05 × 0.99 = 0.0095 + 0.0495 = 0.0590, and the example prints <code>P(positive) = 0.0590</code> too. So 0.0095 ÷ 0.0590 ≈ 0.161. These are the same numbers as in the head count (95 and 495, divided by 10,000).</p>
+<p>Finally, the simulation. We make a million people, decide who is sick, and give each one a test result with the right probability. Of the 58,956 who tested positive, the share who are sick is <code>0.161</code>, matching the hand calculation and the formula. All three methods gave the same answer.</p>
+<h3>The base rate matters</h3>
+<p>Even for the same test, the answer changes a lot with how common the disease is. This is the last table of the example.</p>
+<table>
+<tr><th>base rate (share who have the disease)</th><th>chance of being really sick if positive</th></tr>
+<tr><td>0.001 (1 in 1,000)</td><td>0.019</td></tr>
+<tr><td>0.01 (1 in 100)</td><td>0.161</td></tr>
+<tr><td>0.10 (1 in 10)</td><td>0.679</td></tr>
+<tr><td>0.50 (1 in 2)</td><td>0.950</td></tr>
+</table>
+<p>If the disease is very rare, a positive test gives less than a 2% chance of being sick, and if it is common the chance rises to 95%, though the test's accuracy (95%, 5%) is the same. Ignoring this is called <strong>base-rate neglect</strong>, and it is a mistake in judgement that people and models make often. Instead of "the test is positive, so I am sick", ask together "how common was this disease to begin with?". Bayes' rule is a foundation of reasoning when things are uncertain (<a data-ch="probability"></a>), and the same idea is used to assess a classifier's false positives and true positives (<a data-ch="evaluation"></a>).</p>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li>A <strong>random variable</strong> is a number decided by chance, and its <strong>distribution</strong> lists each value with its probability. A simulation checks a theory by counting.</li>
+<li><strong>Expectation</strong> is the long-run average (the sum of value × probability), and <strong>variance</strong> is the average of the squared distances from the expectation. For a die they are 3.5 and 35/12 ≈ 2.9167.</li>
+<li><strong>Law of large numbers</strong>: the more you collect, the closer the average gets to the expectation. A value made of many small influences piled up (a sum) takes the <strong>normal distribution</strong> (a bell shape), and about 68%, 95% and 99.7% of values lie within 1, 2 and 3 standard deviations of the mean.</li>
+<li><strong>Maximum likelihood</strong> picks the parameters that make the data we saw most plausible, and most model training is in effect this.</li>
+<li><strong>Bayes' rule</strong> finds P(A | B) from P(B | A). The answer depends strongly on the <strong>base rate</strong>, so even with an accurate test, most positives for a rare disease can be false alarms.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> When you roll two dice, what is the probability that the total is 7, and that it is 10 or more? <em>Hint: count the matching pairs out of 36 in the table of section 4. Totals 10, 11 and 12 can be made in 3, 2 and 1 ways.</em></li>
+<li><strong>(By hand)</strong> A loaded die shows 6 with probability 1/2 and each of 1 to 5 with probability 1/10. Check that the probabilities add up to 1, and find the expectation. Is it larger or smaller than the fair die's 3.5? <em>Hint: add (1 + 2 + 3 + 4 + 5) × (1/10) and 6 × (1/2).</em></li>
+<li><strong>(By hand)</strong> Heights follow a normal distribution with mean 170 and standard deviation 8. About what percentage lies between 162 cm and 186 cm? <em>Hint: 162 is the mean − 1 standard deviation and 186 is the mean + 2 standard deviations. Add half of 68% and half of 95%.</em></li>
+<li><strong>(By hand)</strong> A coin is tossed 5 times and shows heads 4 times. Calculate L(p) = p<sup>4</sup>(1 − p) at p = 0.5 and at p = 0.8, and choose which is more plausible. <em>Hint: 0.5<sup>4</sup> × 0.5 and 0.8<sup>4</sup> × 0.2. The maximum likelihood estimate is 4/5.</em></li>
+<li>In <code>bayes_rule.py</code>, change <code>p_sick</code> and find how rare the disease must be for a positive test to mean less than a 5% chance of being sick. <em>Hint: try values between 0.001 and 0.01. At 0.001 in the table the answer was 0.019.</em></li>
+<li>In <code>dice_and_coins.py</code>, simulate rolling two dice 100,000 times, find the share of totals equal to 7, and compare it with the 1/6 ≈ 0.1667 you worked out in exercise 1. <em>Hint: make the totals with <code>rng.integers(1, 7, size=(100_000, 2)).sum(axis=1)</code> and take the mean of <code>== 7</code>.</em></li>
+</ol>
+</div>

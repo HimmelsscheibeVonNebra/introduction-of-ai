@@ -1,35 +1,265 @@
 {
   "objectives": {
     "en": [
-      "Explain why agents need probability instead of logic alone, and what expected utility adds.",
-      "Use joint distributions, marginalisation, conditional probability, Bayes' rule and conditional independence.",
-      "Build a naive Bayes classifier with Laplace smoothing and log probabilities.",
-      "Read a Bayesian network, compute a query exactly by enumeration and approximately by sampling."
+      "Explain in your own words why an AI needs probabilities instead of true/false rules, and compute a simple expected utility.",
+      "Build a joint probability table with the chain rule, and answer questions from it by adding rows (marginalising).",
+      "Compute a conditional probability both from a table and with Bayes' rule, and explain why the prior matters.",
+      "Train a naive Bayes spam filter by counting words, and explain Laplace smoothing and why we add logarithms.",
+      "Read a Bayesian network, count how many numbers it stores, and compute an exact answer by enumeration and an approximate one by sampling."
     ],
     "ko": [
-      "에이전트에게 논리만이 아니라 확률이 필요한 이유와, 기대 효용이 더해 주는 것을 설명한다.",
-      "결합 분포, 주변화, 조건부 확률, 베이즈 정리, 조건부 독립을 쓴다.",
-      "라플라스 평활과 로그 확률을 쓰는 나이브 베이즈 분류기를 만든다.",
-      "베이지안 네트워크를 읽고, 질의를 열거로 정확하게, 샘플링으로 근사적으로 계산한다."
+      "AI가 참/거짓 규칙 대신 확률이 필요한 이유를 자기 말로 설명하고, 간단한 기대 효용을 계산할 수 있다.",
+      "연쇄 법칙으로 결합 확률표를 만들고, 줄을 더해서(주변화) 표에서 질문의 답을 구할 수 있다.",
+      "조건부 확률을 표로도, 베이즈 정리로도 계산하고, 사전 확률이 왜 중요한지 설명할 수 있다.",
+      "단어를 세어서 나이브 베이즈 스팸 필터를 학습시키고, 라플라스 평활과 로그를 더하는 이유를 설명할 수 있다.",
+      "베이지안 네트워크를 읽고 저장하는 숫자의 개수를 세며, 열거로 정확한 답을, 샘플링으로 근사한 답을 구할 수 있다."
     ]
   },
   "examples": [
     {
+      "name": "joint_table",
+      "file": "joint_table.py",
+      "title": {
+        "en": "A joint table answers every question",
+        "ko": "결합 확률표 하나로 모든 질문에 답하기"
+      },
+      "summary": {
+        "en": "Eight rows for three dentist facts: build the table with the chain rule, marginalise, condition, check Bayes' rule and independence, and see why the table explodes.",
+        "ko": "치과 사실 세 가지의 여덟 줄 표: 연쇄 법칙으로 표를 만들고, 주변화·조건부 확률·베이즈 정리·독립을 확인하고, 표가 왜 폭발하는지 봅니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "p_ache = {True: 0.6, False: 0.05}",
+            "text": "A Python <strong>dictionary</strong> (<code>{}</code>) pairs a key with a value. Here the key is <code>True</code> or <code>False</code> (is there a cavity?) and the value is the chance of a toothache in that case: 0.6 with a cavity, 0.05 without."
+          },
+          {
+            "code": "    if value:\n        return p_yes\n    return 1 - p_yes",
+            "text": "The helper <code>chance</code> turns \"the chance of yes\" into the chance of whichever value we ask about. If we ask about <code>True</code> it returns <code>p_yes</code>; for <code>False</code> it returns <code>1 - p_yes</code>, because the two chances add up to 1."
+          },
+          {
+            "code": "for cavity, ache, catch in itertools.product([True, False], repeat=3):",
+            "text": "<code>itertools.product</code> hands out every combination of three True/False values, 2 × 2 × 2 = 8 of them. The <code>for</code> loop visits them one by one, so each pass of the loop is one row of the table."
+          },
+          {
+            "code": "table[(cavity, ache, catch)] = (chance(cavity, p_cavity)",
+            "text": "This stores one row in the dictionary <code>table</code>: the key is the combination, the value is the product of three chances (the chain rule). The first factor is the chance of the cavity value itself; the next two lines multiply the chances of ache and catch given that cavity value."
+          },
+          {
+            "code": "p_c = sum(p for (cavity, ache, catch), p in table.items() if cavity)",
+            "text": "Marginalising in one line. The part after <code>sum(</code> is a <em>generator expression</em>: it runs through every row of the table, keeps the probability <code>p</code> only of rows where <code>cavity</code> is true, and <code>sum</code> adds them up."
+          },
+          {
+            "code": "print(f\"P(cavity | toothache)   = {p_cavity_and_ache:.3f} / {p_a:.3f} = {p_cavity_and_ache / p_a:.3f}\")",
+            "text": "An <em>f-string</em> (a string starting with <code>f</code>) puts the values inside <code>{}</code> into the text; <code>:.3f</code> means three decimals. It prints the conditional probability as a division: 0.120 / 0.160 = 0.750."
+          },
+          {
+            "code": "bayes = p_ache[True] * p_cavity / p_a",
+            "text": "Bayes' rule needs no table: likelihood 0.6 times prior 0.2, divided by P(ache) = 0.160. The answer, 0.75, is the same as the table gave, which is how we know both are right."
+          },
+          {
+            "code": "with_cavity = {key: p / p_c for key, p in table.items() if key[0]}",
+            "text": "A dictionary built in one line. We keep only rows whose first entry (<code>key[0]</code>, the cavity) is true and divide each probability by <code>p_c</code> so that the kept rows add up to 1 again. Looking only at patients with a cavity, ache and catch become independent: 0.540 = 0.6 × 0.9."
+          }
+        ],
+        "ko": [
+          {
+            "code": "p_ache = {True: 0.6, False: 0.05}",
+            "text": "파이썬 <strong>사전</strong>(<code>{}</code>)은 열쇠(key)와 값(value)을 짝지어 둡니다. 여기서 열쇠는 <code>True</code>/<code>False</code>(충치가 있는가?)이고, 값은 그 경우의 치통 확률입니다. 충치가 있으면 0.6, 없으면 0.05입니다."
+          },
+          {
+            "code": "    if value:\n        return p_yes\n    return 1 - p_yes",
+            "text": "도우미 함수 <code>chance</code>는 \"예일 확률\"을 우리가 묻는 값의 확률로 바꿔 줍니다. <code>True</code>를 물으면 <code>p_yes</code>를, <code>False</code>를 물으면 <code>1 - p_yes</code>를 돌려줍니다. 둘의 합이 1이기 때문입니다."
+          },
+          {
+            "code": "for cavity, ache, catch in itertools.product([True, False], repeat=3):",
+            "text": "<code>itertools.product</code>는 True/False 세 개로 만들 수 있는 모든 조합 2 × 2 × 2 = 8가지를 하나씩 내줍니다. <code>for</code> 반복문이 이것을 차례로 돌기 때문에, 한 번 돌 때마다 표의 한 줄이 만들어집니다."
+          },
+          {
+            "code": "table[(cavity, ache, catch)] = (chance(cavity, p_cavity)",
+            "text": "사전 <code>table</code>에 한 줄을 저장합니다. 열쇠는 조합이고, 값은 확률 세 개의 곱(연쇄 법칙)입니다. 첫 번째 인자는 충치 값 자체의 확률이고, 다음 두 줄은 그 충치 값이 주어졌을 때 치통과 탐침의 확률을 곱합니다."
+          },
+          {
+            "code": "p_c = sum(p for (cavity, ache, catch), p in table.items() if cavity)",
+            "text": "주변화를 한 줄로. <code>sum(</code> 뒤의 부분은 <em>생성식</em>입니다. 표의 모든 줄을 훑으면서 <code>cavity</code>가 참인 줄의 확률 <code>p</code>만 골라 내고, <code>sum</code>이 그것들을 더합니다."
+          },
+          {
+            "code": "print(f\"P(cavity | toothache)   = {p_cavity_and_ache:.3f} / {p_a:.3f} = {p_cavity_and_ache / p_a:.3f}\")",
+            "text": "<em>f-문자열</em>(<code>f</code>로 시작하는 문자열)은 <code>{}</code> 안의 값을 글자 사이에 끼워 넣습니다. <code>:.3f</code>는 소수점 아래 세 자리라는 뜻입니다. 조건부 확률을 나눗셈으로 출력합니다: 0.120 / 0.160 = 0.750."
+          },
+          {
+            "code": "bayes = p_ache[True] * p_cavity / p_a",
+            "text": "베이즈 정리는 표가 필요 없습니다. 가능도 0.6에 사전 확률 0.2를 곱하고 P(치통) = 0.160으로 나눕니다. 표로 구한 것과 같은 0.75가 나오므로 둘 다 맞았다는 것을 알 수 있습니다."
+          },
+          {
+            "code": "with_cavity = {key: p / p_c for key, p in table.items() if key[0]}",
+            "text": "한 줄로 사전을 만듭니다. 첫째 값(<code>key[0]</code>, 충치)이 참인 줄만 남기고, 남은 줄의 합이 다시 1이 되도록 각 확률을 <code>p_c</code>로 나눕니다. 충치가 있는 환자만 보면 치통과 탐침이 독립이 되어 0.540 = 0.6 × 0.9가 됩니다."
+          }
+        ]
+      }
+    },
+    {
       "name": "naive_bayes_spam",
       "file": "naive_bayes_spam.py",
-      "title": { "en": "A naive Bayes spam filter from scratch", "ko": "처음부터 만드는 나이브 베이즈 스팸 필터" },
+      "title": {
+        "en": "A naive Bayes spam filter from scratch",
+        "ko": "처음부터 만드는 나이브 베이즈 스팸 필터"
+      },
       "summary": {
-        "en": "Train by counting words, classify four messages, and list the words that push hardest towards spam and towards ham.",
-        "ko": "단어를 세어 학습하고, 메시지 네 개를 분류하고, 스팸과 정상 메일 쪽으로 가장 강하게 미는 단어를 보여 준다."
+        "en": "Learn from nine messages by counting words, score a message by hand, see why logarithms are needed, and rank the words that push hardest.",
+        "ko": "메시지 아홉 개에서 단어를 세어 학습하고, 메시지를 손으로 채점하고, 로그가 필요한 이유를 보고, 판단을 가장 세게 미는 단어의 순위를 매깁니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "class_counts = Counter(label for label, text in TRAIN)",
+            "text": "<code>Counter</code> counts how often each item occurs. Here it counts the labels: 4 spam and 5 ham. This is the first piece of \"training\": the priors come from these counts."
+          },
+          {
+            "code": "    word_counts[label].update(text.split())",
+            "text": "<code>text.split()</code> cuts a message into a list of words at the spaces. <code>update</code> adds those words to the counter of that class. After the loop we know how often each word appears in spam and in ham."
+          },
+          {
+            "code": "    return (word_counts[label][word] + 1) / (n_words + len(vocab))",
+            "text": "Laplace smoothing in one line: add 1 to the word's count and add the vocabulary size to the total, so that probabilities still add up to 1 and unseen words get a small, non-zero chance."
+          },
+          {
+            "code": "prior = {label: class_counts[label] / len(TRAIN) for label in class_counts}",
+            "text": "A <em>dictionary comprehension</em>: build a dictionary in one line, with one entry per class. Each prior is the class's message count divided by all 9 messages: 4/9 for spam and 5/9 for ham."
+          },
+          {
+            "code": "        score[label] = score[label] * p_word(w, label)",
+            "text": "The heart of naive Bayes: for each word of the message, multiply the class's running score by the chance of that word in that class. Because the words are assumed independent, we can simply multiply."
+          },
+          {
+            "code": "    log_sum = log_sum + math.log(0.01)",
+            "text": "Adding the logarithm instead of multiplying. After 400 steps the plain product has become 0.0 (too small for the computer), but this sum is a normal number, -1842.1."
+          },
+          {
+            "code": "    back = {label: math.exp(s - top) for label, s in log_score.items()}",
+            "text": "Turn log scores back into ordinary numbers with <code>math.exp</code>. Subtracting the largest score <code>top</code> first keeps the numbers from becoming too small; dividing by their total in the next lines then gives probabilities that add up to 1."
+          },
+          {
+            "code": "ranked = sorted(vocab, key=lambda w: ratio[w], reverse=True)",
+            "text": "Sort the words by their spam-to-ham ratio, biggest first. <code>lambda w: ratio[w]</code> is a tiny nameless function that tells <code>sorted</code> what to sort by. This shows which words push the decision hardest."
+          }
+        ],
+        "ko": [
+          {
+            "code": "class_counts = Counter(label for label, text in TRAIN)",
+            "text": "<code>Counter</code>는 각 항목이 몇 번 나오는지 셉니다. 여기서는 이름표를 세어 spam 4개, ham 5개를 얻습니다. 이것이 \"학습\"의 첫 부분이고, 사전 확률이 이 개수에서 나옵니다."
+          },
+          {
+            "code": "    word_counts[label].update(text.split())",
+            "text": "<code>text.split()</code>은 메시지를 공백에서 잘라 단어 리스트로 만듭니다. <code>update</code>는 그 단어들을 해당 종류의 카운터에 더합니다. 반복이 끝나면 각 단어가 스팸과 정상에서 몇 번 나오는지 알게 됩니다."
+          },
+          {
+            "code": "    return (word_counts[label][word] + 1) / (n_words + len(vocab))",
+            "text": "라플라스 평활을 한 줄로: 단어의 횟수에 1을 더하고 전체에는 어휘 수를 더해서, 확률의 합은 1로 유지하면서 본 적 없는 단어에도 0이 아닌 작은 확률을 줍니다."
+          },
+          {
+            "code": "prior = {label: class_counts[label] / len(TRAIN) for label in class_counts}",
+            "text": "<em>사전 컴프리헨션</em>: 종류마다 항목 하나씩, 사전을 한 줄로 만듭니다. 사전 확률은 그 종류의 메시지 수를 전체 9개로 나눈 값입니다. 스팸은 4/9, 정상은 5/9입니다."
+          },
+          {
+            "code": "        score[label] = score[label] * p_word(w, label)",
+            "text": "나이브 베이즈의 핵심: 메시지의 단어마다, 그 종류의 누적 점수에 그 종류에서 그 단어가 나올 확률을 곱합니다. 단어들이 독립이라고 가정하므로 그냥 곱하면 됩니다."
+          },
+          {
+            "code": "    log_sum = log_sum + math.log(0.01)",
+            "text": "곱하는 대신 로그를 더합니다. 400번 뒤에 그냥 곱한 값은 0.0이 되어 버리지만(컴퓨터에는 너무 작은 수), 이 합은 -1842.1이라는 멀쩡한 수입니다."
+          },
+          {
+            "code": "    back = {label: math.exp(s - top) for label, s in log_score.items()}",
+            "text": "<code>math.exp</code>로 로그 점수를 보통의 수로 되돌립니다. 먼저 가장 큰 점수 <code>top</code>을 빼 두면 수가 너무 작아지지 않습니다. 다음 줄에서 합으로 나누면 합이 1인 확률이 됩니다."
+          },
+          {
+            "code": "ranked = sorted(vocab, key=lambda w: ratio[w], reverse=True)",
+            "text": "단어를 스팸 대 정상 비율이 큰 순서로 정렬합니다. <code>lambda w: ratio[w]</code>는 <code>sorted</code>에게 무엇을 기준으로 정렬할지 알려 주는 이름 없는 작은 함수입니다. 어떤 단어가 판단을 가장 세게 미는지 알 수 있습니다."
+          }
+        ]
       }
     },
     {
       "name": "bayes_net",
       "file": "bayes_net.py",
-      "title": { "en": "A Bayesian network: the burglar alarm", "ko": "베이지안 네트워크: 도난 경보기" },
+      "title": {
+        "en": "A Bayesian network: the burglar alarm",
+        "ko": "베이지안 네트워크: 도난 경보기"
+      },
       "summary": {
-        "en": "P(burglary | both neighbours call) by exact enumeration, rejection sampling and likelihood weighting — about 28%.",
-        "ko": "P(도둑 | 이웃 둘 다 전화)를 정확한 열거, 기각 샘플링, 가능도 가중으로 구한다. 약 28%."
+        "en": "Five facts and ten stored numbers instead of 31. Compute P(burglary | John and Mary call) exactly by enumeration, then approximately by rejection sampling and likelihood weighting.",
+        "ko": "사실 다섯 개와 31개 대신 저장한 숫자 10개. P(도둑 | 존과 메리가 전화)를 열거로 정확하게, 기각 샘플링과 가능도 가중으로 근사해서 구합니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "P_A = {(True, True): 0.95, (True, False): 0.94,",
+            "text": "The alarm's table has a pair as its key: <code>(True, True)</code> means \"burglary yes, earthquake yes\". A pair in round brackets is called a <em>tuple</em>. Each key has one number, the chance that the alarm rings in that case."
+          },
+          {
+            "code": "print(\"numbers stored in the network:\", 1 + 1 + len(P_A) + len(P_J) + len(P_M))",
+            "text": "Count what the network stores: 1 number for burglary, 1 for earthquake, and one per entry of the alarm, John and Mary tables (<code>len</code> gives the number of entries). The total is 10, against 31 for a full joint table."
+          },
+          {
+            "code": "def joint(b, e, a, j, m):\n    return (chance(b, P_B) * chance(e, P_E) * chance(a, P_A[(b, e)])\n            * chance(j, P_J[a]) * chance(m, P_M[a]))",
+            "text": "The chance of one complete world: multiply each fact's chance given its parents. <code>P_A[(b, e)]</code> looks up the alarm's table using the burglary and earthquake values as the key."
+          },
+          {
+            "code": "for b, e, a in itertools.product([True, False], repeat=3):\n    p = joint(b, e, a, True, True)\n    totals[b] = totals[b] + p",
+            "text": "Enumeration: for each of the 8 combinations of the hidden facts, compute the chance that this world happens <em>and</em> both neighbours call (the last two <code>True</code>). Add it to the running total for \"burglary yes\" or \"burglary no\"."
+          },
+          {
+            "code": "exact = totals[True] / (totals[True] + totals[False])",
+            "text": "Normalising: divide the \"burglary\" total by the sum of both totals so that the two answers add up to 1. The result, 0.2842, is the exact answer."
+          },
+          {
+            "code": "    b = rng.random() < P_B",
+            "text": "<code>rng.random()</code> gives a random number between 0 and 1. The comparison <code>&lt; P_B</code> is true with chance exactly <code>P_B</code>, so this line \"rolls the dice\" for a burglary: true on about 1 day in 1000."
+          },
+          {
+            "code": "        weights[b] = weights[b] + P_J[a] * P_M[a]",
+            "text": "Likelihood weighting: the evidence is never simulated. Instead each simulated world is weighted by the chance that John and Mary both call given its alarm value (<code>P_J[a] * P_M[a]</code>). No world is thrown away."
+          },
+          {
+            "code": "rng = random.Random(42)",
+            "text": "A random-number generator with a fixed <em>seed</em> 42. The \"random\" numbers are then the same every run, so the output in these notes is exactly what you will see."
+          }
+        ],
+        "ko": [
+          {
+            "code": "P_A = {(True, True): 0.95, (True, False): 0.94,",
+            "text": "경보기의 표는 열쇠가 짝입니다. <code>(True, True)</code>는 \"도둑 있음, 지진 있음\"이라는 뜻입니다. 둥근 괄호로 묶은 짝을 <em>튜플</em>이라고 합니다. 열쇠마다 그 경우에 경보가 울릴 확률이 하나씩 있습니다."
+          },
+          {
+            "code": "print(\"numbers stored in the network:\", 1 + 1 + len(P_A) + len(P_J) + len(P_M))",
+            "text": "네트워크가 저장하는 숫자를 셉니다. 도둑 1개, 지진 1개, 그리고 경보·존·메리 표의 항목 수만큼입니다 (<code>len</code>은 항목의 개수를 줍니다). 모두 10개이고, 완전한 결합 확률표라면 31개입니다."
+          },
+          {
+            "code": "def joint(b, e, a, j, m):\n    return (chance(b, P_B) * chance(e, P_E) * chance(a, P_A[(b, e)])\n            * chance(j, P_J[a]) * chance(m, P_M[a]))",
+            "text": "완전한 세계 하나의 확률입니다. 각 사실의 확률을 부모가 주어졌을 때로 곱합니다. <code>P_A[(b, e)]</code>는 도둑과 지진의 값을 열쇠로 경보기 표에서 확률을 찾아옵니다."
+          },
+          {
+            "code": "for b, e, a in itertools.product([True, False], repeat=3):\n    p = joint(b, e, a, True, True)\n    totals[b] = totals[b] + p",
+            "text": "열거: 숨은 사실의 8가지 조합마다, 이 세계가 일어나고 <em>동시에</em> 이웃 둘이 모두 전화할 확률(마지막 두 <code>True</code>)을 계산합니다. 그것을 \"도둑 있음\" 또는 \"도둑 없음\"의 누적 합계에 더합니다."
+          },
+          {
+            "code": "exact = totals[True] / (totals[True] + totals[False])",
+            "text": "정규화: \"도둑 있음\" 합계를 두 합계의 합으로 나눠서 두 답의 합이 1이 되게 합니다. 결과 0.2842가 정확한 답입니다."
+          },
+          {
+            "code": "    b = rng.random() < P_B",
+            "text": "<code>rng.random()</code>은 0과 1 사이의 무작위 수를 줍니다. <code>&lt; P_B</code>라는 비교는 정확히 <code>P_B</code>의 확률로 참이 되므로, 이 줄은 도둑이 들었는지 \"주사위를 굴리는\" 것입니다. 약 1000일에 하루 꼴로 참이 됩니다."
+          },
+          {
+            "code": "        weights[b] = weights[b] + P_J[a] * P_M[a]",
+            "text": "가능도 가중: 증거는 시뮬레이션하지 않습니다. 대신 시뮬레이션한 세계마다 그 경보 값에서 존과 메리가 둘 다 전화할 확률(<code>P_J[a] * P_M[a]</code>)을 가중치로 더합니다. 버려지는 세계가 없습니다."
+          },
+          {
+            "code": "rng = random.Random(42)",
+            "text": "<em>씨앗(seed)</em>을 42로 고정한 난수 생성기입니다. 그러면 \"무작위\" 수가 실행할 때마다 똑같아서, 이 노트의 출력과 여러분의 출력이 정확히 같아집니다."
+          }
+        ]
       }
     }
   ]

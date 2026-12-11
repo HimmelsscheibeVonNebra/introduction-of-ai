@@ -1,0 +1,272 @@
+{
+  "objectives": {
+    "en": [
+      "Describe the main idea of LeNet, AlexNet, VGG and ResNet in one sentence each.",
+      "Explain with numbers why two stacked 3×3 filters can replace one 5×5 filter, and why a skip connection x + F(x) keeps the gradient alive in a deep network.",
+      "Explain transfer learning (feature extraction and fine-tuning) and say when it helps and when it does not.",
+      "Compute the intersection over union (IoU) of two boxes by hand and run non-maximum suppression step by step.",
+      "Tell classification, object detection, semantic segmentation and instance segmentation apart by what each one outputs."
+    ],
+    "ko": [
+      "LeNet, AlexNet, VGG, ResNet의 핵심 아이디어를 각각 한 문장으로 말할 수 있다.",
+      "3×3 필터 두 겹이 5×5 필터 하나를 대신할 수 있는 이유와, 건너뛰기 연결 x + F(x)가 깊은 신경망에서 기울기를 살려 주는 이유를 숫자로 설명할 수 있다.",
+      "전이 학습(특징 추출과 미세 조정)을 설명하고, 언제 도움이 되고 언제 도움이 되지 않는지 말할 수 있다.",
+      "두 상자의 IoU(합집합 분의 교집합)를 손으로 계산하고, 비최댓값 억제(NMS)를 단계별로 수행할 수 있다.",
+      "분류, 객체 탐지, 의미 분할, 인스턴스 분할을 각각이 내놓는 결과로 구별할 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "architecture_ideas",
+      "file": "architecture_ideas.py",
+      "title": {
+        "en": "Two ideas behind famous CNNs",
+        "ko": "유명한 CNN의 두 가지 아이디어"
+      },
+      "summary": {
+        "en": "VGG's idea in numbers (two 3×3 layers use 18,432 weights, one 5×5 layer 25,600, and both see a 5×5 square) and ResNet's idea measured (the gradient through 60 plain layers is about 1e-16, with skip connections it does not vanish).",
+        "ko": "VGG의 아이디어를 숫자로(3×3 층 두 개는 가중치 18,432개, 5×5 층 하나는 25,600개이고 둘 다 5×5 영역을 본다), ResNet의 아이디어를 측정으로(기본형 60층을 지난 기울기는 약 1e-16이지만 건너뛰기 연결이 있으면 사라지지 않는다)."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "two_3x3 = 2 * (3 * 3 * C * C)",
+            "text": "One 3×3 layer with C channels in and out has 3 × 3 × C weights per filter and C filters. Two such layers double that. We compare it with the 25 × C × C weights of a 5×5 layer."
+          },
+          {
+            "code": "layer_5x5 = nn.Conv2d(C, C, kernel_size=5, bias=False)",
+            "text": "Build the real PyTorch layer to check our count. <code>bias=False</code> leaves out the extra constant per filter, to match our calculation."
+          },
+          {
+            "code": "out[0, 0, middle, middle].backward()",
+            "text": "Take one output pixel in the middle and run backpropagation from it. Afterwards <code>x.grad</code> is non-zero exactly at the input pixels that influenced this output pixel."
+          },
+          {
+            "code": "return int((x.grad[0].abs().sum(dim=0) > 0).sum())",
+            "text": "Count them: <code>abs()</code> removes signs, <code>sum(dim=0)</code> merges the channels, <code>&gt; 0</code> gives True where something is non-zero, and the last <code>sum()</code> counts the Trues. Both versions give 25."
+          },
+          {
+            "code": "class Stack(nn.Module):",
+            "text": "A <strong>class</strong> is a blueprint for building things. <code>Stack</code> describes a deep network: a list of <code>depth</code> layers plus a flag telling whether to use skip connections. <code>nn.Module</code> is PyTorch's base blueprint for networks."
+          },
+          {
+            "code": "x = x + torch.tanh(layer(x))",
+            "text": "The skip connection: the layer's input <code>x</code> is <em>added</em> to what the layer computes. The plain version replaces <code>x</code> by <code>tanh(layer(x))</code> and throws the old <code>x</code> away."
+          },
+          {
+            "code": "net(x).sum().backward()",
+            "text": "Run the network forward, add up the 16 outputs into one number (backpropagation needs a single number), and backpropagate. <code>x.grad</code> then says how strongly the output reacts to each input."
+          },
+          {
+            "code": "for depth in [2, 10, 30, 60]:",
+            "text": "Try four depths. The table shows the plain gradient dropping from about 0.2 to about 1e-16, while the one with skip connections stays around 1 or larger."
+          }
+        ],
+        "ko": [
+          {
+            "code": "two_3x3 = 2 * (3 * 3 * C * C)",
+            "text": "입출력이 C채널인 3×3 층 하나는 필터마다 3 × 3 × C개의 가중치가 있고 필터가 C개입니다. 이런 층 두 개는 그 두 배입니다. 5×5 층의 25 × C × C개와 비교합니다."
+          },
+          {
+            "code": "layer_5x5 = nn.Conv2d(C, C, kernel_size=5, bias=False)",
+            "text": "우리가 센 개수를 확인하려고 진짜 PyTorch 층을 만듭니다. <code>bias=False</code>는 필터마다 붙는 상수를 빼서 계산과 맞춥니다."
+          },
+          {
+            "code": "out[0, 0, middle, middle].backward()",
+            "text": "가운데 출력 픽셀 하나를 골라 거기서 역전파를 시작합니다. 그러면 <code>x.grad</code>는 이 출력 픽셀에 영향을 준 입력 픽셀에서만 0이 아닙니다."
+          },
+          {
+            "code": "return int((x.grad[0].abs().sum(dim=0) > 0).sum())",
+            "text": "개수를 셉니다. <code>abs()</code>는 부호를 없애고, <code>sum(dim=0)</code>은 채널을 합치고, <code>&gt; 0</code>은 0이 아닌 곳을 True로 만들고, 마지막 <code>sum()</code>이 True의 개수를 셉니다. 두 버전 모두 25가 나옵니다."
+          },
+          {
+            "code": "class Stack(nn.Module):",
+            "text": "<strong>클래스</strong>는 무언가를 만드는 설계도입니다. <code>Stack</code>은 깊은 신경망의 설계도로, <code>depth</code>개의 층과 건너뛰기 연결을 쓸지 말지를 알려 주는 표시를 갖습니다. <code>nn.Module</code>은 PyTorch가 신경망에 쓰는 기본 설계도입니다."
+          },
+          {
+            "code": "x = x + torch.tanh(layer(x))",
+            "text": "건너뛰기 연결입니다. 층의 입력 <code>x</code>를 층이 계산한 값에 <em>더합니다</em>. 기본형은 <code>x</code>를 <code>tanh(layer(x))</code>로 바꿔 버리고 옛 <code>x</code>를 버립니다."
+          },
+          {
+            "code": "net(x).sum().backward()",
+            "text": "신경망을 앞으로 돌리고, 출력 16개를 더해 숫자 하나로 만든 뒤(역전파에는 숫자 하나가 필요합니다) 역전파합니다. 그러면 <code>x.grad</code>가 출력이 각 입력에 얼마나 강하게 반응하는지 알려 줍니다."
+          },
+          {
+            "code": "for depth in [2, 10, 30, 60]:",
+            "text": "깊이 네 가지를 시험합니다. 표에서 기본형의 기울기는 약 0.2에서 약 1e-16으로 떨어지지만, 건너뛰기 연결이 있는 쪽은 1 안팎 또는 그 이상을 유지합니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "transfer_digits",
+      "file": "transfer_digits.py",
+      "title": {
+        "en": "Transfer learning on digits",
+        "ko": "숫자로 해 보는 전이 학습"
+      },
+      "summary": {
+        "en": "Learn digits 0–4 from plenty of moved pictures, then recognise 5–9 from 1 to 10 labelled pictures per digit. Four plans are compared (scratch, random frozen filters, pretrained frozen, pretrained fine-tuned) on centred and off-centre test pictures, averaged over six random picks.",
+        "ko": "옮긴 그림이 많은 숫자 0–4를 배우고, 숫자마다 이름표 붙은 그림 1~10장으로 5–9를 알아봅니다. 처음부터 학습, 무작위 고정 필터, 사전 학습 고정, 사전 학습 미세 조정의 네 방법을 가운데 그림과 벗어난 그림에서 비교하고, 무작위 선택 여섯 번의 평균을 냅니다."
+      },
+      "images": [
+        "transfer.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "old_train = [i for i in idx_train if y[i] < 5]",
+            "text": "A <strong>list comprehension with a condition</strong>: go through every training index <code>i</code> and keep it only if its digit <code>y[i]</code> is below 5. The result is the list of pictures of 0–4."
+          },
+          {
+            "code": "chosen = (dx == sx) & (dy == sy)",
+            "text": "<code>dx == sx</code> gives True or False for every picture at once. <code>&amp;</code> means \"and\". So <code>chosen</code> marks the pictures whose random move equals the move we are looping over."
+          },
+          {
+            "code": "batch = random_shift(Xs[b]) if moved else Xs[b]",
+            "text": "A one-line <em>if</em>: when <code>moved</code> is True the batch is randomly moved first (data augmentation), otherwise it is used as it is."
+          },
+          {
+            "code": "old_model = nn.Sequential(features, nn.Linear(128, 5))",
+            "text": "The old network = the feature layers (convolutions) followed by a last layer that turns the 128 feature numbers into 5 scores, one per digit 0–4."
+          },
+          {
+            "code": "feats = copy.deepcopy(features)",
+            "text": "Make an independent copy of the learned filters, so training the new network does not change the old one."
+          },
+          {
+            "code": "p.requires_grad = False",
+            "text": "<strong>Freezing</strong>: this tells PyTorch not to compute or change gradients for this number. The filters stay exactly as they are; only the new last layer is trained."
+          },
+          {
+            "code": "torch.manual_seed(draw)",
+            "text": "Before each plan we reset the random numbers to the same value. The plans then start from the same random numbers, so differences between them come from the plans, not from luck."
+          },
+          {
+            "code": "trainable = [p for p in model.parameters() if p.requires_grad]",
+            "text": "Collect only the numbers that are allowed to change. The optimizer gets this list, so frozen filters are never touched."
+          }
+        ],
+        "ko": [
+          {
+            "code": "old_train = [i for i in idx_train if y[i] < 5]",
+            "text": "<strong>조건이 있는 리스트 컴프리헨션</strong>: 학습 번호 <code>i</code>를 하나씩 보면서, 그 숫자 <code>y[i]</code>가 5보다 작을 때만 남깁니다. 결과는 0–4 그림의 목록입니다."
+          },
+          {
+            "code": "chosen = (dx == sx) & (dy == sy)",
+            "text": "<code>dx == sx</code>는 모든 그림에 대해 한꺼번에 참/거짓을 줍니다. <code>&amp;</code>는 \"그리고\"입니다. 그래서 <code>chosen</code>은 무작위 이동이 지금 도는 이동과 같은 그림에 표시를 합니다."
+          },
+          {
+            "code": "batch = random_shift(Xs[b]) if moved else Xs[b]",
+            "text": "한 줄짜리 <em>if</em>: <code>moved</code>가 True이면 묶음을 먼저 무작위로 옮기고(데이터 증강), 아니면 그대로 씁니다."
+          },
+          {
+            "code": "old_model = nn.Sequential(features, nn.Linear(128, 5))",
+            "text": "옛 신경망 = 특징 층(합성곱들) + 특징 숫자 128개를 점수 5개(숫자 0–4마다 하나)로 바꾸는 마지막 층입니다."
+          },
+          {
+            "code": "feats = copy.deepcopy(features)",
+            "text": "배운 필터의 독립된 복사본을 만듭니다. 새 신경망을 학습해도 옛것은 바뀌지 않습니다."
+          },
+          {
+            "code": "p.requires_grad = False",
+            "text": "<strong>고정</strong>: 이 숫자에 대해서는 기울기를 계산하거나 바꾸지 말라고 PyTorch에 알립니다. 필터는 그대로이고 새 마지막 층만 학습됩니다."
+          },
+          {
+            "code": "torch.manual_seed(draw)",
+            "text": "방법마다 시작하기 전에 난수를 같은 값으로 되돌립니다. 그러면 모든 방법이 같은 무작위 숫자에서 출발하므로, 차이가 운이 아니라 방법에서 나옵니다."
+          },
+          {
+            "code": "trainable = [p for p in model.parameters() if p.requires_grad]",
+            "text": "바뀌어도 되는 숫자만 모읍니다. 옵티마이저는 이 목록만 받으므로 고정된 필터는 건드리지 않습니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "boxes_iou",
+      "file": "boxes_iou.py",
+      "title": {
+        "en": "Detection boxes: IoU and non-maximum suppression",
+        "ko": "탐지 상자: IoU와 비최댓값 억제"
+      },
+      "summary": {
+        "en": "IoU worked out by hand for two boxes (4 / 28 = 0.1429), then six guesses around a cat and a dog are cleaned up by non-maximum suppression and a score threshold, with a picture before and after.",
+        "ko": "상자 두 개의 IoU를 손으로 계산하고(4 / 28 = 0.1429), 고양이와 개 둘레의 추측 여섯 개를 비최댓값 억제와 점수 기준으로 정리하며, 정리 전후의 그림을 그립니다."
+      },
+      "images": [
+        "boxes.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "box_a = (0, 0, 4, 4)",
+            "text": "A <strong>tuple</strong> is a fixed list written with round brackets. A box is four numbers: left, top, right and bottom edge. Note that in pictures the y axis points <em>down</em>."
+          },
+          {
+            "code": "ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])",
+            "text": "The overlap of two boxes is a box too. Its left edge is the <em>larger</em> of the two left edges and its top edge the larger of the two top edges. Two names on the left are filled from two values on the right."
+          },
+          {
+            "code": "inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)",
+            "text": "Overlap area = width × height. If the boxes do not touch, a width or height comes out negative; <code>max(0, ...)</code> turns that into 0, meaning no overlap."
+          },
+          {
+            "code": "union = area(a) + area(b) - inter",
+            "text": "The union is everything covered by at least one box. Adding the two areas counts the overlap twice, so we subtract it once. IoU is then <code>inter / union</code>."
+          },
+          {
+            "code": "ious = {name: round(iou(box, t), 2) for name, t in truth.items()}",
+            "text": "A <strong>dictionary comprehension</strong>: for each true box (name and box) compute the IoU with this guess, rounded to 2 decimals, and store it under the name. <code>.items()</code> gives the pairs."
+          },
+          {
+            "code": "order = sorted(range(len(guesses)), key=lambda i: guesses[i][1], reverse=True)",
+            "text": "Sort the guess numbers by score, highest first. <code>lambda i: guesses[i][1]</code> is a tiny nameless function that tells <code>sorted</code> what to sort by: the score, which is item 1 of each guess."
+          },
+          {
+            "code": "if all(o <= threshold for o in overlaps):",
+            "text": "<code>all(...)</code> is True only if every item is True: here, if the guess overlaps <em>every</em> already kept box by no more than the threshold. Then it is a new object and we keep it; otherwise it is a duplicate."
+          },
+          {
+            "code": "final = [i for i in kept if guesses[i][1] >= 0.5]",
+            "text": "After NMS, also drop guesses whose score is below 0.5. This removes the stray guess 5, which overlapped nothing and so survived NMS."
+          }
+        ],
+        "ko": [
+          {
+            "code": "box_a = (0, 0, 4, 4)",
+            "text": "<strong>튜플</strong>은 둥근 괄호로 쓰는, 바뀌지 않는 목록입니다. 상자는 숫자 네 개(왼쪽, 위, 오른쪽, 아래 가장자리)입니다. 그림에서 y축은 <em>아래쪽</em>으로 향하는 것에 주의하세요."
+          },
+          {
+            "code": "ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])",
+            "text": "두 상자가 겹친 부분도 상자입니다. 왼쪽 가장자리는 두 왼쪽 가장자리 중 <em>큰</em> 쪽이고, 위쪽 가장자리도 두 위쪽 가장자리 중 큰 쪽입니다. 왼쪽의 이름 두 개를 오른쪽의 값 두 개로 한 번에 채웁니다."
+          },
+          {
+            "code": "inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)",
+            "text": "겹친 넓이 = 너비 × 높이입니다. 상자가 닿지 않으면 너비나 높이가 음수로 나오는데, <code>max(0, ...)</code>가 그것을 0(겹침 없음)으로 바꿉니다."
+          },
+          {
+            "code": "union = area(a) + area(b) - inter",
+            "text": "합집합은 적어도 한 상자가 덮는 부분 전체입니다. 두 넓이를 더하면 겹친 부분이 두 번 세어지므로 한 번 뺍니다. IoU는 <code>inter / union</code>입니다."
+          },
+          {
+            "code": "ious = {name: round(iou(box, t), 2) for name, t in truth.items()}",
+            "text": "<strong>사전 컴프리헨션</strong>: 정답 상자(이름과 상자)마다 이 추측과의 IoU를 소수 둘째 자리까지 구해 이름 아래에 저장합니다. <code>.items()</code>는 (이름, 상자) 짝을 줍니다."
+          },
+          {
+            "code": "order = sorted(range(len(guesses)), key=lambda i: guesses[i][1], reverse=True)",
+            "text": "추측 번호를 점수가 높은 순서로 정렬합니다. <code>lambda i: guesses[i][1]</code>은 이름 없는 작은 함수로, <code>sorted</code>에 점수(각 추측의 1번 항목)로 정렬하라고 알려 줍니다."
+          },
+          {
+            "code": "if all(o <= threshold for o in overlaps):",
+            "text": "<code>all(...)</code>은 모든 항목이 True일 때만 True입니다. 여기서는 이 추측이 이미 남긴 <em>모든</em> 상자와 기준 이하로만 겹칠 때입니다. 그러면 새 물체이므로 남기고, 아니면 중복입니다."
+          },
+          {
+            "code": "final = [i for i in kept if guesses[i][1] >= 0.5]",
+            "text": "NMS 뒤에 점수가 0.5 미만인 추측도 버립니다. 아무것과도 겹치지 않아 NMS를 통과한 떠돌이 추측 5번이 이때 사라집니다."
+          }
+        ]
+      }
+    }
+  ]
+}

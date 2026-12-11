@@ -1,38 +1,180 @@
 {
   "objectives": {
     "en": [
-      "Distinguish generative from discriminative models and explain latent-variable models as an extension of maximum likelihood.",
-      "Derive the role of each ELBO term, use the reparameterisation trick and train a VAE.",
-      "Explain how GANs are trained and why they can be unstable.",
-      "Describe the forward and reverse diffusion processes, classifier-free guidance, latent diffusion and flow matching."
+      "Explain the difference between a generative and a discriminative model with an everyday example.",
+      "Explain what a latent variable is, and why a VAE has an encoder, a decoder and a KL penalty.",
+      "Compute by hand a reparameterised code and a KL penalty for a small example.",
+      "Describe a GAN as a forger and a detective, and say what mode collapse looks like."
     ],
     "ko": [
-      "생성 모델과 판별 모델을 구별하고, 잠재 변수 모델을 최대가능도의 확장으로 설명한다.",
-      "ELBO 각 항의 역할을 설명하고, 재매개변수화 기법을 써서 VAE를 학습한다.",
-      "GAN의 학습 방식과 불안정한 이유를 설명한다.",
-      "순방향·역방향 확산 과정, 분류기 없는 가이던스, 잠재 확산, flow matching을 설명한다."
+      "생성 모델과 판별 모델의 차이를 일상의 예로 설명할 수 있다.",
+      "잠재 변수가 무엇인지, VAE에 인코더, 디코더, KL 벌점이 왜 있는지 설명할 수 있다.",
+      "작은 예에서 재매개변수화한 코드와 KL 벌점을 손으로 계산할 수 있다.",
+      "GAN을 위조범과 탐정의 게임으로 설명하고, 모드 붕괴가 어떤 모습인지 말할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "vae_digits",
       "file": "vae_digits.py",
-      "title": { "en": "A variational autoencoder on digits", "ko": "숫자 데이터의 변분 오토인코더" },
-      "summary": {
-        "en": "A VAE with a 2-number latent code: the ELBO during training, a latent space that sorts digits without labels, new samples and a walk from 0 to 7.",
-        "ko": "잠재 코드가 숫자 두 개인 VAE. 학습 중의 ELBO, 레이블 없이 숫자별로 정리되는 잠재 공간, 새 표본, 0에서 7로의 이동을 본다."
+      "title": {
+        "en": "A variational autoencoder on digits",
+        "ko": "숫자 데이터의 변분 오토인코더"
       },
-      "images": ["vae_digits.png"]
+      "summary": {
+        "en": "A VAE with a 2-number code, first calculated by hand on small numbers, then trained on handwritten digits: the loss during training, a code space that sorts digits without labels, new samples and a walk from 0 to 7.",
+        "ko": "숫자 2개짜리 코드를 쓰는 VAE. 작은 숫자로 먼저 손계산한 뒤 손글씨 숫자로 학습합니다. 학습 중의 손실, 레이블 없이 숫자별로 정리되는 코드 공간, 새 표본, 0에서 7로의 이동을 봅니다."
+      },
+      "images": [
+        "vae_digits.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "X = torch.tensor(digits.data / 16.0, dtype=torch.float32)",
+            "text": "Each picture is 64 brightness numbers between 0 and 16. Dividing by 16 squeezes them into 0 to 1, and <code>torch.tensor</code> turns the NumPy array into a PyTorch <strong>tensor</strong>, the kind of table of numbers a neural network can work with."
+          },
+          {
+            "code": "z_demo = mu_demo + sigma_demo * eps_demo",
+            "text": "The reparameterisation trick with numbers you can check: mean 1.0 plus spread 1.0 times 0.5 gives 1.5, and -0.5 plus 0.607 times -1.0 gives -1.107. The randomness (<code>eps</code>) enters from outside, so the mean and spread stay things the network can learn."
+          },
+          {
+            "code": "kl_each = -0.5 * (1 + logvar_demo - mu_demo ** 2 - logvar_demo.exp())",
+            "text": "The KL penalty for each code number. It is 0 exactly when the mean is 0 and the spread is 1 (a standard bell curve), and grows as the cloud drifts or shrinks. <code>**</code> means &ldquo;to the power of&rdquo;."
+          },
+          {
+            "code": "class VAE(nn.Module):",
+            "text": "A <strong>class</strong> is a blueprint for building an object; here the object is our network. <code>nn.Module</code> is PyTorch's base blueprint for networks, and <code>__init__</code> below lists the layers it contains: an encoder, two heads and a decoder."
+          },
+          {
+            "code": "z = mu + torch.randn_like(mu) * torch.exp(0.5 * logvar)",
+            "text": "The same trick inside the network: <code>randn_like(mu)</code> draws one standard random number per code number, and the result is the code <code>z</code> that the decoder will turn back into a picture."
+          },
+          {
+            "code": "x = X[order[i:i + 128]]",
+            "text": "<em>Slicing</em>: <code>i:i + 128</code> means &ldquo;positions i up to i+127&rdquo;. Because <code>order</code> is a shuffled list, this picks the next 128 pictures in random order."
+          },
+          {
+            "code": "loss = recon + kl",
+            "text": "Training minimises this sum: redraw the picture well (<code>recon</code>) and keep the codes tidy (<code>kl</code>). The next four lines are the usual PyTorch learning step: clear old gradients, compute new ones, take one small step."
+          },
+          {
+            "code": "with torch.no_grad():",
+            "text": "A <code>with</code> block applies a setting to the indented lines below it. <code>no_grad</code> tells PyTorch &ldquo;we are only measuring, not learning&rdquo;, which saves memory and time."
+          }
+        ],
+        "ko": [
+          {
+            "code": "X = torch.tensor(digits.data / 16.0, dtype=torch.float32)",
+            "text": "그림 한 장은 0~16 사이의 밝기 숫자 64개입니다. 16으로 나눠 0~1로 줄이고, <code>torch.tensor</code>로 NumPy 배열을 PyTorch <strong>텐서</strong>, 곧 신경망이 다룰 수 있는 숫자 표로 바꿉니다."
+          },
+          {
+            "code": "z_demo = mu_demo + sigma_demo * eps_demo",
+            "text": "직접 확인할 수 있는 숫자로 해 본 재매개변수화 기법입니다. 평균 1.0 + 퍼짐 1.0 × 0.5 = 1.5, 평균 -0.5 + 0.607 × (-1.0) = -1.107입니다. 무작위성(<code>eps</code>)이 바깥에서 들어오므로 평균과 퍼짐은 신경망이 배울 수 있는 값으로 남습니다."
+          },
+          {
+            "code": "kl_each = -0.5 * (1 + logvar_demo - mu_demo ** 2 - logvar_demo.exp())",
+            "text": "코드 숫자마다 매기는 KL 벌점입니다. 평균이 0이고 퍼짐이 1(표준 종 모양 곡선)일 때 정확히 0이고, 구름이 옮겨 가거나 줄어들수록 커집니다. <code>**</code>는 &ldquo;거듭제곱&rdquo;입니다."
+          },
+          {
+            "code": "class VAE(nn.Module):",
+            "text": "<strong>클래스</strong>는 물건을 만드는 설계도입니다. 여기서 만드는 물건은 우리의 신경망입니다. <code>nn.Module</code>은 PyTorch가 주는 신경망의 기본 설계도이고, 아래 <code>__init__</code>에 이 신경망이 가진 층(인코더, 머리 두 개, 디코더)을 적습니다."
+          },
+          {
+            "code": "z = mu + torch.randn_like(mu) * torch.exp(0.5 * logvar)",
+            "text": "같은 기법을 신경망 안에서 씁니다. <code>randn_like(mu)</code>는 코드 숫자마다 표준 난수를 하나씩 뽑고, 그 결과가 디코더가 그림으로 되돌릴 코드 <code>z</code>입니다."
+          },
+          {
+            "code": "x = X[order[i:i + 128]]",
+            "text": "<em>슬라이싱</em>: <code>i:i + 128</code>은 &ldquo;i번부터 i+127번까지&rdquo;라는 뜻입니다. <code>order</code>가 섞인 목록이므로, 무작위 순서로 다음 그림 128장을 고릅니다."
+          },
+          {
+            "code": "loss = recon + kl",
+            "text": "학습은 이 합을 줄입니다. 그림을 잘 다시 그리고(<code>recon</code>), 코드를 가지런히 유지합니다(<code>kl</code>). 이어지는 네 줄은 PyTorch의 평소 학습 한 걸음입니다. 지난 기울기를 지우고, 새로 계산하고, 작은 한 걸음을 내딛습니다."
+          },
+          {
+            "code": "with torch.no_grad():",
+            "text": "<code>with</code> 블록은 아래 들여쓴 줄들에만 어떤 설정을 적용합니다. <code>no_grad</code>는 &ldquo;재기만 하고 배우지는 않는다&rdquo;고 PyTorch에 알려 주어 메모리와 시간을 아낍니다."
+          }
+        ]
+      }
     },
     {
-      "name": "diffusion_2d",
-      "file": "diffusion_2d.py",
-      "title": { "en": "A tiny diffusion model with guidance", "ko": "가이던스를 쓰는 작은 확산 모델" },
-      "summary": {
-        "en": "DDPM on 2-D two-moons data: learn to predict noise, generate from pure noise, and steer the result with classifier-free guidance.",
-        "ko": "2차원 두 반달 데이터의 DDPM. 잡음 예측을 배우고, 순수한 잡음에서 생성하며, 분류기 없는 가이던스로 결과를 조종한다."
+      "name": "gan_2d",
+      "file": "gan_2d.py",
+      "title": {
+        "en": "A tiny GAN: a forger and a detective",
+        "ko": "작은 GAN: 위조범과 탐정"
       },
-      "images": ["diffusion_2d.png"]
+      "summary": {
+        "en": "A generator and a discriminator play a game on 2-D points in 8 blobs. A fair game covers all blobs; with a lazy detective the generator collapses onto one spot. The picture compares real points with both fakes.",
+        "ko": "생성자와 판별자가 8개 덩어리로 된 2차원 점들 위에서 게임을 합니다. 공평한 게임에서는 모든 덩어리가 채워지고, 게으른 탐정 아래에서는 생성자가 한 곳으로 몰립니다. 그림은 진짜 점과 두 가짜를 비교합니다."
+      },
+      "images": [
+        "gan_2d.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "centres = 1.5 * torch.stack([torch.cos(angles), torch.sin(angles)], dim=1)",
+            "text": "Eight evenly spaced angles give eight points on a circle of radius 1.5, using cosine for x and sine for y. <code>stack</code> glues the two lists of numbers into a table with one (x, y) row per blob."
+          },
+          {
+            "code": "return centres[blob] + 0.08 * torch.randn(n, 2)",
+            "text": "A <strong>function</strong> (<code>def</code>) is a named recipe that hands back (<code>return</code>) a result. Here: look up the centre of the chosen blob for each point, then add a little bell-curve noise so the points form a small cloud."
+          },
+          {
+            "code": "penalty_real = -np.log(p_real_point)",
+            "text": "By hand: D gave the real point 0.8, so its penalty is -log(0.8) = 0.223, small. The fake point got 0.3, so D's penalty is -log(0.7) = 0.357. A confident right answer costs little; a confident wrong answer costs a lot."
+          },
+          {
+            "code": "G = nn.Sequential(nn.Linear(2, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 2))",
+            "text": "The forger is a small network: 2 random numbers go in, pass through two hidden layers of 64 numbers, and 2 numbers (a fake point's x and y) come out. The detective <code>D</code> on the next line has the same shape but ends in 1 score."
+          },
+          {
+            "code": "loss_D = bce(D(real), says_real) + bce(D(fake.detach()), says_fake)",
+            "text": "The detective's penalty: wrong on real points plus wrong on fake points. <code>fake.detach()</code> means &ldquo;treat the fakes as plain numbers here&rdquo;, so only D, not G, is changed in this move."
+          },
+          {
+            "code": "loss_G = bce(D(fake), says_real)",
+            "text": "The forger's penalty: the same fakes, but the &ldquo;right answer&rdquo; is now <em>real</em>. It is small only when D is fooled. This one line is the whole idea of the GAN."
+          },
+          {
+            "code": "G_lazy = train(d_lr=1e-4, steps=3000, report_at=(1000, 2000, 3000))",
+            "text": "The same game, but D learns at one tenth of the speed. A poor judge gives the forger no useful hints, and the forger settles on one spot, which is mode collapse."
+          }
+        ],
+        "ko": [
+          {
+            "code": "centres = 1.5 * torch.stack([torch.cos(angles), torch.sin(angles)], dim=1)",
+            "text": "고르게 떨어진 각도 8개로 반지름 1.5인 원 위의 점 8개를 만듭니다. x에는 코사인, y에는 사인을 씁니다. <code>stack</code>은 두 숫자 목록을 붙여서, 덩어리마다 (x, y) 한 줄씩 있는 표로 만듭니다."
+          },
+          {
+            "code": "return centres[blob] + 0.08 * torch.randn(n, 2)",
+            "text": "<strong>함수</strong>(<code>def</code>)는 이름이 붙은 요리법이고, 결과를 돌려줍니다(<code>return</code>). 여기서는 점마다 고른 덩어리의 중심을 찾고, 작은 종 모양 곡선 잡음을 더해 점들이 작은 구름을 이루게 합니다."
+          },
+          {
+            "code": "penalty_real = -np.log(p_real_point)",
+            "text": "손계산입니다. D가 진짜 점에 0.8을 줬으므로 벌점은 -log(0.8) = 0.223으로 작습니다. 가짜 점에는 0.3을 줬으므로 D의 벌점은 -log(0.7) = 0.357입니다. 자신 있게 맞히면 벌점이 작고, 자신 있게 틀리면 벌점이 큽니다."
+          },
+          {
+            "code": "G = nn.Sequential(nn.Linear(2, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 2))",
+            "text": "위조범은 작은 신경망입니다. 무작위 숫자 2개가 들어가 64개짜리 은닉층 두 개를 지나, 숫자 2개(가짜 점의 x와 y)가 나옵니다. 다음 줄의 탐정 <code>D</code>는 모양이 같지만 점수 1개로 끝납니다."
+          },
+          {
+            "code": "loss_D = bce(D(real), says_real) + bce(D(fake.detach()), says_fake)",
+            "text": "탐정의 벌점은 진짜 점을 틀린 만큼과 가짜 점을 틀린 만큼의 합입니다. <code>fake.detach()</code>는 &ldquo;여기서는 가짜를 그냥 숫자로 취급하라&rdquo;는 뜻이어서, 이 차례에는 G가 아니라 D만 바뀝니다."
+          },
+          {
+            "code": "loss_G = bce(D(fake), says_real)",
+            "text": "위조범의 벌점입니다. 같은 가짜이지만 &ldquo;정답&rdquo;이 이제 <em>진짜</em>입니다. D가 속았을 때만 벌점이 작습니다. 이 한 줄이 GAN의 핵심입니다."
+          },
+          {
+            "code": "G_lazy = train(d_lr=1e-4, steps=3000, report_at=(1000, 2000, 3000))",
+            "text": "같은 게임이지만 D가 10분의 1 속도로 배웁니다. 허술한 심판은 위조범에게 쓸모 있는 힌트를 주지 못하고, 위조범은 한 곳에 눌러앉습니다. 이것이 모드 붕괴입니다."
+          }
+        ]
+      }
     }
   ]
 }

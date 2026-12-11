@@ -1,0 +1,32 @@
+'dog' in 'dog bites man': [-0.014  0.047 -0.13  -0.182] ...
+'dog' in 'man bites dog': [-0.014  0.047 -0.13  -0.182] ...
+identical? True
+position vectors (row = position 0, 1, 2):
+[[ 0.    1.    0.    1.    0.    1.    0.    1.  ]
+ [ 0.84  0.54  0.1   1.    0.01  1.    0.    1.  ]
+ [ 0.91 -0.42  0.2   0.98  0.02  1.    0.    1.  ]]
+
+with positions added:
+'dog' in 'dog bites man': [-0.461 -1.783  0.189 -0.094] ...
+'dog' in 'man bites dog': [-0.124 -1.417  0.055 -0.227] ...
+identical? False
+input X: (3, 8) (3 tokens x 8 numbers)
+token 0 before layer norm: mean 0.70, std 0.82
+token 0 after layer norm : mean -0.00, std 1.00
+first 4 numbers of 'dog':
+  input      [ 0.35  1.82  0.33 -0.3 ]
+  attention  [-0.78 -1.1   0.61 -0.72]
+  sum        [-0.43  0.72  0.94 -1.02]
+after attention + residual: (3, 8)
+inside the MLP            : (3, 32)
+block output              : (3, 8) <- same shape as the input, so blocks can be stacked
+weights in this block     : 704
+weights without a mask (rows = dog, bites, man):
+[[0.46 0.34 0.2 ]
+ [0.3  0.3  0.4 ]
+ [0.67 0.12 0.21]]
+weights with the causal mask:
+[[1.   0.   0.  ]
+ [0.5  0.5  0.  ]
+ [0.67 0.12 0.21]]
+'dog' is the first token, so with the mask it can only look at itself: [1. 0. 0.]

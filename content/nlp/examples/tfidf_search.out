@@ -1,0 +1,32 @@
+vocabulary: ['cat', 'cleans', 'floor', 'learns', 'on', 'robot', 'sleeps', 'the', 'to', 'walk']
+bag of words (counts):
+          cat cleans  floor learns     on  robot sleeps    the     to   walk
+doc 0       0      1      1      0      0      1      0      2      0      0
+doc 1       0      0      0      1      0      1      0      1      1      1
+doc 2       1      0      1      0      1      0      1      2      0      0
+cat     in 1 of 3 documents -> idf = log(3/1) = 1.099
+cleans  in 1 of 3 documents -> idf = log(3/1) = 1.099
+floor   in 2 of 3 documents -> idf = log(3/2) = 0.405
+learns  in 1 of 3 documents -> idf = log(3/1) = 1.099
+on      in 1 of 3 documents -> idf = log(3/1) = 1.099
+robot   in 2 of 3 documents -> idf = log(3/2) = 0.405
+sleeps  in 1 of 3 documents -> idf = log(3/1) = 1.099
+the     in 3 of 3 documents -> idf = log(3/3) = 0.000
+to      in 1 of 3 documents -> idf = log(3/1) = 1.099
+walk    in 1 of 3 documents -> idf = log(3/1) = 1.099
+
+TF-IDF weights:
+          cat cleans  floor learns     on  robot sleeps    the     to   walk
+doc 0   0.000  0.220  0.081  0.000  0.000  0.081  0.000  0.000  0.000  0.000
+doc 1   0.000  0.000  0.000  0.220  0.000  0.081  0.000  0.000  0.220  0.220
+doc 2   0.183  0.000  0.068  0.000  0.183  0.000  0.183  0.000  0.000  0.000
+
+query: 'the robot'
+  doc 0  bag of words 0.802   TF-IDF 0.327   'the robot cleans the floor'
+  doc 1  bag of words 0.632   TF-IDF 0.208   'the robot learns to walk'
+  doc 2  bag of words 0.500   TF-IDF 0.000   'the cat sleeps on the floor'
+
+query: 'robot floor'
+  doc 0  bag of words 0.535   TF-IDF 0.463   'the robot cleans the floor'
+  doc 1  bag of words 0.316   TF-IDF 0.147   'the robot learns to walk'
+  doc 2  bag of words 0.250   TF-IDF 0.147   'the cat sleeps on the floor'

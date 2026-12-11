@@ -1,11 +1,23 @@
-benchmark: 400 items (25% copied from the training data)
+a benchmark question: Hana has 36 stamps and collects 44 more stamps on Sunday. How many stamps does Hana have now? -> 80
+benchmark: 400 questions (25% copied from the training data)
+3-grams of s1:   [('cat', 'sat', 'on'), ('on', 'the', 'mat'), ('sat', 'on', 'the'), ('the', 'cat', 'sat')]
+shared with s2:  [('cat', 'sat', 'on'), ('sat', 'on', 'the')]
+overlap of s1 with s2: 2 of 4 = 0.50
 flagged as contaminated: 102  (caught 100 of 100 leaked, 2 false alarms)
 mean 8-gram overlap: leaked 1.00, fresh 0.53
+clean questions: 298
 
-             all 400 items    clean items only
+                 all items    clean items only
 model A              0.715               0.628
 model B              0.662               0.681
+  resample 1: questions [0, 3, 3, 2, 2] -> score 0.6
+  resample 2: questions [4, 0, 3, 1, 0] -> score 0.8
+  resample 3: questions [2, 4, 3, 3, 3] -> score 0.6
+  resample 4: questions [3, 2, 0, 4, 2] -> score 0.4
+  resample 5: questions [2, 1, 0, 4, 3] -> score 0.6
 model A, clean: 0.628  95% CI [0.574, 0.681]
 model B, clean: 0.681  95% CI [0.628, 0.735]
-
-B minus A on clean items: +0.054  95% CI [-0.020, +0.128]  (B ahead in 92% of resamples)
+model A, clean: formula: standard error 0.028 -> 95% CI [0.573, 0.682]
+model B, clean: formula: standard error 0.027 -> 95% CI [0.628, 0.734]
+B minus A on clean items: +0.054  95% CI [-0.020, +0.128]
+B ahead in 92% of the 5,000 resamples

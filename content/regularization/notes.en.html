@@ -1,0 +1,184 @@
+<h2 class="notes-title">Preventing Overfitting</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> middle-school maths such as averages, ratios and squares is enough. You should know the split into train, validation and test data from <a data-ch="evaluation"></a>, loss and gradients from <a data-ch="backprop"></a>, and optimizers and the learning rate from <a data-ch="training"></a>. The examples in this chapter use PyTorch. It is fine if you have never seen it: the example explanations unpack each new piece of syntax one at a time.</p>
+<p><strong>What this chapter does:</strong> It shows how to recognise, on a learning curve, a network memorizing the answers instead of understanding the problem (<em>overfitting</em>), and then tries the tools against it one by one: weight decay, dropout, early stopping, batch normalization, data augmentation, and hyperparameter search, which chooses all these settings using validation data. For each tool we first do a tiny calculation by hand and then check it in code.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A student memorizes the answers to 300 past exam questions. On those questions the student scores 100. But when a new question appears, the student panics, because the answers were memorized, not understood. Neural networks are the same. If a network is perfect on its training data and wrong on data it has never seen, it is useless.</p>
+</div>
+<p>The bigger the network, the greater its power to memorize and the greater this risk. So when we really build a network, we judge it not by "how well did it memorize?" but by "how well does it solve data it has never seen?", and we use tools that get in the way of memorizing. This chapter is that toolbox.</p>
+
+<h2>1. Overfitting and learning curves</h2>
+<div class="intuition">
+<p>Suppose you record every day your score on the workbook you studied and your score on a mock exam you have never seen. At first both rise. Then one day the workbook score keeps rising but the mock-exam score stalls or falls. From that day you are no longer studying, you are memorizing.</p>
+</div>
+<div class="terms"><dl>
+<dt>overfitting</dt><dd>when a model has memorized the details and noise of the training data, so it is good on the training data and bad on new data</dd>
+<dt>training data (train)</dt><dd>the data the network learns from</dd>
+<dt>validation data</dt><dd>data that is not used for learning, but for choosing settings and deciding when to stop</dd>
+<dt>test data</dt><dd>data used exactly once, at the very end, to measure final performance. It must never be used to choose settings</dd>
+<dt>learning curve</dt><dd>a graph of how the loss or accuracy changes as the epochs go by</dd>
+<dt>epoch</dt><dd>one use of the whole training data. In this chapter's examples one step on all 300 pictures at once is one epoch</dd>
+</dl></div>
+<p><a href="#ex-overfitting">overfitting.py</a> deliberately trains a network that is too big on 300 handwritten-digit pictures. It has 64 inputs → 256 → 256 → 10 scores, and the numbers to learn (weights and biases) are (64×256 + 256) + (256×256 + 256) + (256×10 + 10) = 84,234. That is nearly 300 times more weights than pictures. The pictures are split into three piles: 300 for training, 600 for validation, and 897 for the test that is kept untouched until the end.</p>
+<p>This is the record of the plain network (no countermeasure).</p>
+<table>
+<tr><th>Epoch</th><th>Train loss</th><th>Validation loss</th><th>Validation accuracy</th></tr>
+<tr><td>25</td><td>0.842</td><td>0.910</td><td>0.890</td></tr>
+<tr><td>50</td><td>0.129</td><td>0.258</td><td>0.933</td></tr>
+<tr><td>100</td><td>0.019</td><td>0.212</td><td>0.940</td></tr>
+<tr><td>200</td><td>0.003</td><td>0.238</td><td>0.937</td></tr>
+<tr><td>300</td><td>0.001</td><td>0.259</td><td>0.937</td></tr>
+</table>
+<p>The training loss keeps falling from 0.842 to 0.001: the training data is almost perfectly memorized. But the validation loss is lowest at epoch 100, 0.212, and afterwards it <em>rises again</em>, to 0.238 and then 0.259. This widening gap is overfitting. In the left picture of <code>overfitting.png</code> you can see the blue training loss sinking to 0 while the orange validation loss touches bottom and climbs. Every tool in this chapter aims to stop that orange curve from climbing.</p>
+<p>Notice that accuracy only drops very slightly, from 0.940 to 0.937. Loss also measures "how confident the network is in its answer", so it shows the signs of overfitting earlier and more clearly than accuracy.</p>
+
+<h2>2. Weight decay: punishing big weights</h2>
+<div class="intuition">
+<p>To memorize, a network often needs big weights that react very sharply to every single input. If every weight is shrunk a tiny bit at every step, only the weights that really help survive, and the weights used for memorizing wither away. It is like a gardener pruning.</p>
+</div>
+<div class="terms"><dl>
+<dt>weight decay</dt><dd>multiplying the weights at every step by a number a little below 1, pulling them towards 0</dd>
+<dt>L2 penalty</dt><dd>adding "the sum of squared weights" to the loss to punish big weights. It is the same idea as ridge regression in <a data-ch="supervised-1"></a>, and has almost the same effect as weight decay</dd>
+</dl></div>
+<p>In numbers: with AdamW, a learning rate of 0.001 and a decay of 3, each step multiplies the weights by (1 − 0.001×3) = 0.997. That is only 0.3% per step, but after 100 steps it is 0.997<sup>100</sup> ≈ 0.74: about a quarter of each weight is gone. Weights that the gradient does not refill stay shrunken.</p>
+<p class="formula">w ← w · (1 − η · λ) − (the move ordered by the gradient)</p>
+<p class="read">How to read it: "The new w is the old w multiplied by (1 − learning rate η times decay λ (lambda)), and then moved as far as the gradient says." The larger λ is, the stronger the force pulling weights to 0.</p>
+<p>Now the results: the lowest validation loss, and the value at epoch 300.</p>
+<table>
+<tr><th>Setting</th><th>Lowest validation loss (epoch)</th><th>Validation loss at epoch 300</th></tr>
+<tr><td>Plain network</td><td>0.212 (100)</td><td>0.259</td></tr>
+<tr><td>Weight decay 3</td><td>0.210 (129)</td><td>0.212</td></tr>
+</table>
+<p>The plain network climbed to 0.259 after its bottom, but with weight decay 3 the loss does not climb above 0.212: it stays flat. The training loss at epoch 300 is also 0.011, not 0.001, so the training data is memorized less perfectly. This is what regularization looks like: give up a little training performance and get stability on new data.</p>
+
+<h2>3. Dropout: switching parts off on purpose</h2>
+<div class="intuition">
+<p>If a few random team members are absent from every meeting in a team project, a team that relies on one person for everything collapses. Everybody has to share the work a little. Dropout switches off about half of the units at random at every training step, so the network cannot lean on any one unit.</p>
+</div>
+<div class="terms"><dl>
+<dt>dropout</dt><dd>setting a random fraction p of the units to 0 at every step during training</dd>
+<dt>training mode / evaluation mode</dt><dd>when dropout is on (training) and when it is off (measuring, real use)</dd>
+</dl></div>
+<p>Let us do it by hand. Say four hidden units output (2, 4, 6, 8) and p = 0.5. If the second and fourth are switched off at random this step, we get (2, 0, 6, 0). If we multiply the units that stayed on by 1/(1 − p) = 2 we get (4, 0, 12, 0), so the average total stays the same as before the switch-off. PyTorch does this correction for us. When evaluating, all units are used as they are, so no adjustment is needed. In the example <code>net.train()</code> and <code>net.eval()</code> switch between the two.</p>
+<p>Dropout is like training a chorus of many small networks, each a different thinned-out version of the network. In the results, dropout 0.5 has a validation-loss bottom of 0.188 (epoch 174), lower than the plain network's 0.212, and afterwards it hardly rises, reaching 0.203. The learning curve comes down more slowly: at epoch 50 the training loss is 0.129 for the plain network but 0.261 with dropout, and the validation accuracy at epoch 300 is 0.948. With weight decay and dropout together (<code>both</code>) the bottom is 0.193 (epoch 294) and the value at epoch 300 is 0.200, the steadiest finish in this experiment. In the right-hand picture of <code>overfitting.png</code>, check that only the plain blue curve climbs while the others go flat.</p>
+<table>
+<tr><th>Setting</th><th>Train loss (epoch 300)</th><th>Validation loss (epoch 300)</th><th>Validation accuracy (epoch 300)</th></tr>
+<tr><td>Plain network</td><td>0.001</td><td>0.259</td><td>0.937</td></tr>
+<tr><td>Weight decay 3</td><td>0.011</td><td>0.212</td><td>0.935</td></tr>
+<tr><td>Dropout 0.5</td><td>0.003</td><td>0.203</td><td>0.948</td></tr>
+<tr><td>Both</td><td>0.034</td><td>0.200</td><td>0.940</td></tr>
+</table>
+<p>The differences in accuracy are small. With 600 validation pictures, a difference of around 0.01 can arise by chance. The trustworthy conclusion of this experiment is not "accuracy went up a lot" but "the rise of the validation loss disappeared".</p>
+
+<h2>4. Early stopping: stop when it is best</h2>
+<div class="intuition">
+<p>Switch off the heat when the dish tastes best. Simmering longer does not make it tastier. Early stopping means remembering the epoch with the lowest validation loss and using the network from that moment.</p>
+</div>
+<div class="terms"><dl>
+<dt>early stopping</dt><dd>stopping training when the validation loss stops improving, and using the weights from the best moment</dd>
+</dl></div>
+<p>The example finds the epoch with the lowest validation loss for the plain network: epoch 100. It then compares the network stopped there with the one trained to the end for 300 epochs, using the 897 test pictures that have never been used.</p>
+<table>
+<tr><th>Network</th><th>Test accuracy</th></tr>
+<tr><td>Trained to epoch 300</td><td>0.936</td></tr>
+<tr><td>Stopped at epoch 100</td><td>0.941</td></tr>
+</table>
+<p>The difference is small, but its direction is consistent: the one trained longer is worse. Early stopping is free. It needs hardly any extra code and works with any model. In practice a rule like "stop if the validation loss has not improved for several epochs in a row" is used, and what is used is the validation data, not the test data. In the example too, the stopping epoch is chosen by the validation loss and the test pictures are used only for the final measurement.</p>
+
+<h2>5. Batch normalization: tidying the numbers every time</h2>
+<div class="intuition">
+<p>If every school used a different grading scale, comparing them would be hard: one school grades out of 100, another out of 10. First convert both to the same ruler, "mean 0, spread 1", and then compare. Batch normalization puts the numbers that each layer of a network produces on the same ruler.</p>
+</div>
+<div class="terms"><dl>
+<dt>batch normalization</dt><dd>a layer that, over a mini-batch, subtracts the mean and divides by the standard deviation for each feature, giving mean 0 and spread 1</dd>
+<dt>variance</dt><dd>the average of the squared distances of the numbers from their mean. Its square root is the standard deviation</dd>
+<dt>running average</dt><dd>an average that is updated continuously by keeping most of the old value and mixing in a little of each new one</dd>
+<dt>layer normalization</dt><dd>normalizing across all the features of one picture instead of across a batch. Used in Transformers</dd>
+</dl></div>
+<p>Here is the hand calculation in <a href="#ex-batchnorm">batchnorm.py</a>. For 4 pictures, some feature has the values (2, 4, 6, 12). The mean is (2+4+6+12)/4 = 6. The distances from the mean are (−4, −2, 0, 6), their squares are (16, 4, 0, 36), whose average is the variance 14, and its square root is the standard deviation 3.742. Subtract the mean and divide by the standard deviation.</p>
+<table>
+<tr><th>Original value</th><th>Minus the mean</th><th>Divided by 3.742 (normalized)</th></tr>
+<tr><td>2</td><td>−4</td><td>−1.069</td></tr>
+<tr><td>4</td><td>−2</td><td>−0.535</td></tr>
+<tr><td>6</td><td>0</td><td>0.000</td></tr>
+<tr><td>12</td><td>6</td><td>1.604</td></tr>
+</table>
+<p>The new mean is 0 and the new variance is 1.</p>
+<p class="formula">x̂ = (x − μ) / √(σ² + ε) ,  y = γ · x̂ + β</p>
+<p class="read">How to read it: "The normalized value x̂ is x minus the batch mean μ (mu), divided by the square root of the variance σ² (sigma squared) plus a tiny number ε (epsilon, 1e-5, which prevents division by zero). The final output y is that, stretched by γ (gamma) and shifted by β (beta)." γ and β are numbers the network learns; at first γ = 1 and β = 0, which changes nothing. If we set γ = 2 and β = 0.5 in the example, −1.069 becomes 2×(−1.069) + 0.5 = −1.638.</p>
+<p>The normalization is done separately for each feature (column). The 6×3 batch in the example has column means (8.14, −3.02, −9.69) and standard deviations (4.61, 0.05, 31.89), all different, but after normalization every column has mean 0 and standard deviation 1.</p>
+<p>The effect is clearest in a deep network. For 10 ReLU layers of 100 units, with four sizes of starting weights, the spread of the last layer's output is as follows (the same kind of experiment as in <a data-ch="training"></a>, but with different random numbers, so the values differ).</p>
+<table>
+<tr><th>Weight size</th><th>Without batch normalization</th><th>With batch normalization</th></tr>
+<tr><td>std 0.01</td><td>2.20e−12 (vanishes)</td><td>0.594</td></tr>
+<tr><td>std 1.0</td><td>2.20e+08 (explodes)</td><td>0.595</td></tr>
+<tr><td>Xavier, 1/√n</td><td>2.20e−02</td><td>0.595</td></tr>
+<tr><td>He, √(2/n)</td><td>0.703</td><td>0.595</td></tr>
+</table>
+<p>Even with a dreadful initialization, the numbers are tidied again at every layer, so every case ends near 0.59. Training becomes much less sensitive to the starting weights and also tolerates larger learning rates.</p>
+<p>At test time only one picture may arrive, so there is no batch to average over. That is why a <strong>running average</strong> of the mean and variance is recorded during training and used later. In the example, after 200 batches of 32 values with true mean 5 and standard deviation 2, the running averages are 5.07 and 1.90, close to the truth, and a test value of 7.0 is normalized to (7.0 − 5.07)/1.90 ≈ 1.014.</p>
+<p><strong>Layer normalization</strong> applies the same formula to the features of one picture, not to a batch. In the example, if you read (2, 4, 6, 12) as the four features of one picture, the result is (−1.069, −0.535, 0, 1.604), the same as in the table above. It needs neither a batch nor a running average, so it is used in Transformers (<a data-ch="transformers"></a>), which handle texts of very different lengths.</p>
+
+<h2>6. Data augmentation: more experience from the same data</h2>
+<div class="intuition">
+<p>If a child learns "cat" from a photo, a slightly tilted photo or its mirror image is still a cat. Making more training data by applying changes that leave the label unchanged is data augmentation. It makes memorizing harder much more cheaply than collecting new data.</p>
+</div>
+<div class="terms"><dl>
+<dt>data augmentation</dt><dd>making more training examples with changes that leave the label unchanged (shifting, flipping, cropping, rotating and so on)</dd>
+</dl></div>
+<p><a href="#ex-augment_and_search">augment_and_search.py</a> shifts the digit pictures by one pixel up, down, left and right, growing the training set from 300 to 1,500 pictures (<code>augmentation.png</code> shows a digit 0 and its four copies). And it checks honestly. With the same network and settings, the validation accuracy for three seeds is:</p>
+<table>
+<tr><th>Seed</th><th>Without augmentation</th><th>With shifted copies</th></tr>
+<tr><td>0</td><td>0.935</td><td>0.912</td></tr>
+<tr><td>1</td><td>0.937</td><td>0.912</td></tr>
+<tr><td>2</td><td>0.925</td><td>0.915</td></tr>
+</table>
+<p>This time augmentation was actually <strong>worse</strong>. That is an important lesson: augmentation is not magic. These digit pictures are tiny (8×8) and centred, so moving them one pixel moves an eighth of the picture, which is a big change. The test pictures never show shifted digits, so the shifted copies make the network learn "pictures that do not occur in reality". Augmentation works when it imitates <em>changes that really happen</em>. Flipping a photo left to right, cropping slightly and changing the brightness are typical examples, and image models use them in <a data-ch="vision"></a>. Which augmentation is good differs from problem to problem and must be checked with validation data.</p>
+
+<h2>7. Hyperparameter search: choosing settings cleverly</h2>
+<div class="intuition">
+<p>It is like deciding how much salt a new dish needs: add a spoonful at a time and taste. But a neural network has not one kind of salt but several (learning rate, decay, dropout rate, network size), and each taste takes minutes to days. You need a knack for deciding where to taste first.</p>
+</div>
+<div class="terms"><dl>
+<dt>hyperparameter</dt><dd>a setting chosen by a person in advance, not found by learning: learning rate, decay, dropout rate, number of layers, width of layers and so on</dd>
+<dt>grid search</dt><dd>choosing a few candidate values for each setting and trying every combination</dd>
+<dt>random search</dt><dd>trying combinations in which each setting is drawn at random from a range</dd>
+<dt>log scale</dt><dd>handling values with steps that multiply by 10, like 0.0001, 0.001, 0.01</dd>
+</dl></div>
+<p>A learning rate or weight decay is chosen from a range such as 0.0001 to 0.1, which spans more than a thousandfold. If you simply draw numbers at random from that range, almost all land near 0.01 to 0.1. So we draw the exponent at random. <code>10 ** uniform(−4, −1)</code> lies between 0.0001 and 0.1 and is equally likely in every power-of-ten interval. This is random search on a log scale.</p>
+<p>The example makes the same 9 trials with both methods. These are validation accuracies (100 epochs).</p>
+<table>
+<tr><th>Grid search: learning rate</th><th>weight decay 0.01</th><th>0.1</th><th>1.0</th></tr>
+<tr><td>0.0001</td><td>0.582</td><td>0.582</td><td>0.582</td></tr>
+<tr><td>0.001</td><td>0.927</td><td>0.927</td><td>0.922</td></tr>
+<tr><td>0.01</td><td>0.937</td><td>0.938</td><td>0.945</td></tr>
+</table>
+<p>The best of the grid is 0.945, at learning rate 0.01 and decay 1.0. But the grid tried only <strong>three</strong> different learning rates. The learning rate matters most for accuracy, so the three decay values were in effect the same learning rate looked at three times. The random search tries <strong>nine</strong> different learning rates. Its best is 0.948, at learning rate 0.00661 and decay 1.543. The difference is small, but because it tries the important settings in more variety, random search is generally said to beat grid search.</p>
+<p>The practical advice is this. First sweep a wide range with short training runs, and when a good region appears, narrow the range and search again. Always choose settings with <strong>validation</strong> data. If you choose with the test data, you overfit to the test data and can no longer trust the final score.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li><strong>Overfitting</strong> is when the training loss keeps falling while the validation loss rises again; you recognise it on the learning curve.</li>
+<li><strong>Weight decay</strong> shrinks the weights a little at every step and <strong>dropout</strong> switches units off at random during training so the network cannot lean on one unit. Both stopped the validation loss from rising again.</li>
+<li><strong>Early stopping</strong> is a free tool: stop at the epoch with the lowest validation loss.</li>
+<li><strong>Batch normalization</strong> sets mean 0 and spread 1 at every layer, so training stays stable even with bad initialization, and it uses a running average at test time. <strong>Layer normalization</strong> normalizes inside one example, with no batch.</li>
+<li><strong>Data augmentation</strong> helps only when it imitates changes that happen in reality. In this experiment a one-pixel shift was even harmful.</li>
+<li>Choose <strong>hyperparameters</strong> with validation data, using random search on a log scale. Use the test data only once, at the end.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> A network's training loss at epochs 10, 20, 30, 40 is 0.9, 0.5, 0.2, 0.05 and its validation loss is 0.95, 0.6, 0.55, 0.7. At which epoch would early stopping stop it? Between which epochs did overfitting begin? <em>Hint: find the epoch with the lowest validation loss.</em></li>
+<li><strong>(By hand)</strong> Apply batch normalization (γ = 1, β = 0, ignore ε) to the values (1, 3, 5, 7). <em>Hint: the mean is 4, the deviations are (−3, −1, 1, 3), and the average of their squares (the variance) is 5. Divide by √5 ≈ 2.236.</em></li>
+<li><strong>(By hand)</strong> With dropout p = 0.5, the second and third of the hidden outputs (3, 6, 9, 12) are switched off. What is the training-time output after the 1/(1 − p) correction? <em>Hint: multiply the units that stayed on by 2.</em></li>
+<li>In <code>overfitting.py</code>, change the dropout from 0.5 to 0.8. How does the learning curve change? Why is too much dropout a problem? <em>Hint: think how much information is left for the network to learn from when 80% of the units are off.</em></li>
+<li>In <code>overfitting.py</code>, reduce the training pictures from 300 to 100 (<code>train_size=100</code>). Does the gap between the training loss and the validation loss grow? Explain why overfitting gets worse when there is less data.</li>
+<li>Add the four diagonal shifts to the augmentation in <code>augment_and_search.py</code>. Is the version without augmentation still better? Compare why augmentation hurts 8×8 digits but works well on large photos.</li>
+</ol>
+</div>

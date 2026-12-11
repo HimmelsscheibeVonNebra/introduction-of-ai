@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="06. Vectors and Matrices · Introduction to AI" data-title-ko="06. 벡터와 행렬 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06. Vectors and Matrices · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course for beginners in 53 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span lang="en">Vectors and Matrices</span><span lang="ko">벡터와 행렬</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../python-basics/"><span class="toc-num">03</span><span lang="en">First Steps in Python</span><span lang="ko">Python 첫걸음</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">04</span><span lang="en">NumPy and Plots</span><span lang="ko">NumPy와 그래프</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">05</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../vectors/" aria-current="page"><span class="toc-num">06</span><span lang="en">Vectors and Matrices</span><span lang="ko">벡터와 행렬</span></a></li>
+          <li><a href="../calculus/"><span class="toc-num">07</span><span lang="en">Derivatives and Gradient Descent</span><span lang="ko">미분과 경사하강법</span></a></li>
+          <li><a href="../statistics/"><span class="toc-num">08</span><span lang="en">Probability and Statistics Basics</span><span lang="ko">확률과 통계 기초</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">09</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">10</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">11</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">12</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">13</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">14</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">15</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">16</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">17</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">18</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">19</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">20</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">21</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">22</span><span lang="en">Perceptrons and Activation Functions</span><span lang="ko">퍼셉트론과 활성화 함수</span></a></li>
+          <li><a href="../backprop/"><span class="toc-num">23</span><span lang="en">Loss and Backpropagation</span><span lang="ko">손실과 역전파</span></a></li>
+          <li><a href="../training/"><span class="toc-num">24</span><span lang="en">Optimizers and Initialization</span><span lang="ko">옵티마이저와 초기화</span></a></li>
+          <li><a href="../regularization/"><span class="toc-num">25</span><span lang="en">Preventing Overfitting</span><span lang="ko">과적합 막기</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">26</span><span lang="en">Convolution and CNNs</span><span lang="ko">합성곱과 CNN</span></a></li>
+          <li><a href="../vision-apps/"><span class="toc-num">27</span><span lang="en">Transfer Learning and Vision Tasks</span><span lang="ko">전이 학습과 비전 응용</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">28</span><span lang="en">RNNs and LSTMs</span><span lang="ko">RNN과 LSTM</span></a></li>
+          <li><a href="../time-series/"><span class="toc-num">29</span><span lang="en">Time-Series Forecasting and Speech</span><span lang="ko">시계열 예측과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">30</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../attention/"><span class="toc-num">31</span><span lang="en">Attention</span><span lang="ko">어텐션</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">32</span><span lang="en">Transformers and a Tiny GPT</span><span lang="ko">트랜스포머와 작은 GPT</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">33</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">34</span><span lang="en">VAEs and GANs</span><span lang="ko">VAE와 GAN</span></a></li>
+          <li><a href="../diffusion/"><span class="toc-num">35</span><span lang="en">Diffusion Models</span><span lang="ko">확산 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">36</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">37</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">38</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">39</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">40</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">41</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">42</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">43</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">44</span><span lang="en">Reinforcement Learning Basics</span><span lang="ko">강화학습 기초</span></a></li>
+          <li><a href="../deep-rl/"><span class="toc-num">45</span><span lang="en">Deep Reinforcement Learning</span><span lang="ko">심층 강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">46</span><span lang="en">Robots: Localization and Mapping</span><span lang="ko">로봇: 위치 추정과 지도</span></a></li>
+          <li><a href="../robot-control/"><span class="toc-num">47</span><span lang="en">Planning, Control and ROS 2</span><span lang="ko">계획·제어와 ROS 2</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">48</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">49</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">50</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">51</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">52</span><span lang="en">Fairness and Privacy</span><span lang="ko">공정성과 프라이버시</span></a></li>
+          <li><a href="../ai-law/"><span class="toc-num">53</span><span lang="en">Copyright, Regulation and the Future</span><span lang="ko">저작권, 규제, 그리고 미래</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../what-is-ai/" title="What Is Artificial Intelligence? / AI란 무엇인가"><span lang="en">What is AI</span><span lang="ko">AI란</span></a>
+        <a href="../agents/" title="Intelligent Agents / 지능형 에이전트"><span lang="en">Agents</span><span lang="ko">에이전트</span></a>
+        <a href="../python-basics/" title="First Steps in Python / Python 첫걸음"><span lang="en">Python</span><span lang="ko">Python 첫걸음</span></a>
+        <a href="../tools/" title="NumPy and Plots / NumPy와 그래프"><span lang="en">NumPy</span><span lang="ko">NumPy와 그래프</span></a>
+        <a href="../coding-with-ai/" title="Coding with AI / AI와 함께 코딩하기"><span lang="en">Coding with AI</span><span lang="ko">AI와 코딩</span></a>
+        <a href="../vectors/" aria-current="page" title="Vectors and Matrices / 벡터와 행렬"><span lang="en">Vectors</span><span lang="ko">벡터와 행렬</span></a>
+        <a href="../calculus/" title="Derivatives and Gradient Descent / 미분과 경사하강법"><span lang="en">Derivatives</span><span lang="ko">미분</span></a>
+        <a href="../statistics/" title="Probability and Statistics Basics / 확률과 통계 기초"><span lang="en">Probability</span><span lang="ko">확률과 통계</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 1 · Getting Started — Chapter 6</span><span lang="ko">1부 · 시작하기 — 6장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../coding-with-ai/" title="Coding with AI">← <span lang="en">Ch. 5</span><span lang="ko">5장</span></a><a href="../calculus/" title="Derivatives and Gradient Descent"><span lang="en">Ch. 7</span><span lang="ko">7장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Vectors and Matrices</span><span lang="ko">벡터와 행렬</span></h1>
+    <p><span lang="en">How AI turns anything into lists and tables of numbers: vectors, the dot product, similarity, and matrices that move points.</span><span lang="ko">AI가 무엇이든 숫자 목록과 표로 바꾸는 방법: 벡터, 내적, 유사도, 그리고 점을 옮기는 행렬.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Explain in your own words what a vector is, and describe something (a student, a word, a pixel) as a vector.</span><span lang="ko">벡터가 무엇인지 자기 말로 설명하고, 어떤 대상(학생, 단어, 픽셀)을 벡터로 나타낼 수 있다.</span></li>
+        <li><span lang="en">Add vectors, multiply them by a number, and compute a dot product — by hand and with NumPy.</span><span lang="ko">벡터를 더하고, 숫자를 곱하고, 내적을 계산할 수 있다 — 손으로도, NumPy로도.</span></li>
+        <li><span lang="en">Compute the length of a vector and the cosine similarity of two vectors, and say what a value near 1 or near 0 means.</span><span lang="ko">벡터의 길이와 두 벡터의 코사인 유사도를 계산하고, 값이 1에 가깝거나 0에 가까울 때 무슨 뜻인지 말할 수 있다.</span></li>
+        <li><span lang="en">Read a matrix both as a table of data and as a machine that moves points, and explain why the order of two matrices matters.</span><span lang="ko">행렬을 데이터 표로도, 점을 옮기는 기계로도 읽을 수 있고, 두 행렬의 순서가 왜 중요한지 설명할 수 있다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Vectors and Matrices</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, and Pythagoras' theorem from school (in a right triangle, a² + b² = c²). For Python, it is enough to have used a list and a <code>for</code> loop. If that is new, read <a class="xref" href="../python-basics/" title="First Steps in Python">Chapter 3</a> first.</p>
+<p><strong>What this chapter does:</strong> it introduces <em>vectors</em> and <em>matrices</em>, the containers in which AI holds the world as numbers. We do every calculation twice — once by hand, once in code — and check that the answers agree.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A computer does not understand photos, words or people. It understands numbers. So AI first turns everything into a <strong>list of numbers</strong>. That list is a <strong>vector</strong>, and a stack of vectors arranged as a table is a <strong>matrix</strong>. Think of one row of a spreadsheet as a vector and the whole sheet as a matrix.</p>
+</div>
+<p>Almost everything in this course is built from these two. A photo is a matrix of pixel brightnesses; inside a language model such as ChatGPT a word is a vector of thousands of numbers; and a neural network's "knowledge" is the numbers inside huge matrices. This chapter only covers a few calculations, but every later chapter stands on them.</p>
+
+<h2>1. Vectors: ordered lists of numbers</h2>
+<div class="intuition">
+<p>Suppose you introduce a student with three numbers: "slept 7 hours last night, studied 3 hours, drank 1 cup of coffee." Written as <code>[7, 3, 1]</code>, that is a vector.</p>
+</div>
+<div class="terms"><dl>
+<dt>vector</dt><dd>a list of numbers in a fixed order, e.g. (7, 3, 1)</dd>
+<dt>component</dt><dd>one number in the vector; the second component of (7, 3, 1) is 3</dd>
+<dt>dimension</dt><dd>how many components there are; (7, 3, 1) is 3-dimensional</dd>
+<dt>feature</dt><dd>the property a component stands for — here sleep, study and coffee</dd>
+</dl></div>
+<p>The key is the <strong>order</strong>. The first slot is always hours slept, the second always hours studied. That is why we can put two students' vectors side by side and compare slot by slot.</p>
+<table>
+<tr><th>Student</th><th>Sleep (h)</th><th>Study (h)</th><th>Coffee (cups)</th><th>Vector</th></tr>
+<tr><td>Alice</td><td>7</td><td>3</td><td>1</td><td>(7, 3, 1)</td></tr>
+<tr><td>Bob</td><td>5</td><td>6</td><td>3</td><td>(5, 6, 3)</td></tr>
+</table>
+<p>AI uses the same idea everywhere: a house as (area, rooms, age), a coloured pixel as (red, green, blue) brightness, a word as a few hundred numbers learned from text.</p>
+<p>A 2-dimensional vector can be drawn. (3, 1) is an <strong>arrow</strong> that starts at the origin (0, 0) and goes 3 to the right and 1 up. We cannot draw 3 or more dimensions, but the arithmetic is exactly the same — so we build intuition with 2-D pictures and use the same calculations in any number of dimensions.</p>
+
+<h2>2. Two vector operations: adding and multiplying by a number</h2>
+<div class="intuition">
+<p>Vector arithmetic happens <strong>slot by slot</strong>. Slots never mix.</p>
+</div>
+<ul>
+<li><strong>Adding</strong>: add matching slots. Alice + Bob = (7+5, 3+6, 1+3) = (12, 9, 4). As arrows, this means putting one arrow's tail at the other's tip. In the example picture <code>vectors.png</code>, (3, 1) followed by (1, 2) arrives at (4, 3).</li>
+<li><strong>Multiplying by a number (scaling)</strong>: multiply every slot by the same number. 2 × Alice = (14, 6, 2). The arrow keeps its direction and becomes twice as long.</li>
+</ul>
+<div class="terms"><dl>
+<dt>scalar</dt><dd>a single number, as opposed to a vector — "a value with size only"</dd>
+</dl></div>
+
+<h2>3. The dot product: two vectors summed up as one number</h2>
+<div class="intuition">
+<p>The dot product is "multiply matching slots, then add everything up". The result is <strong>one number</strong>, not a vector. It is large when the two vectors are large in the same slots.</p>
+</div>
+<p>Let's compute the dot product of Alice (7, 3, 1) and Bob (5, 6, 3) by hand.</p>
+<table>
+<tr><th>Slot</th><th>Alice</th><th>Bob</th><th>Product</th></tr>
+<tr><td>Sleep</td><td>7</td><td>5</td><td>35</td></tr>
+<tr><td>Study</td><td>3</td><td>6</td><td>18</td></tr>
+<tr><td>Coffee</td><td>1</td><td>3</td><td>3</td></tr>
+<tr><td colspan="3"><strong>Sum = dot product</strong></td><td><strong>56</strong></td></tr>
+</table>
+<p>As a formula:</p>
+<p class="formula">x · y = x<sub>1</sub>y<sub>1</sub> + x<sub>2</sub>y<sub>2</sub> + … + x<sub>n</sub>y<sub>n</sub></p>
+<p class="read">How to read it: "x dot y is slot 1 of x times slot 1 of y, plus the product of the slot-2 values, … up to the product of the last, n-th slots." The small subscripts <sub>1</sub>, <sub>2</sub> are slot numbers.</p>
+<p>The example <a href="#ex-vector_basics">vector_basics.py</a> computes this once with a <code>for</code> loop and once with NumPy's <code>A @ B</code>. Both give 56. This habit — <strong>compute it two ways and check they agree</strong> — will serve you through the whole course.</p>
+<p>You will meet the dot product constantly. What a single neuron in a neural network does is exactly "the dot product of the input vector with a weight vector" (<a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a>).</p>
+
+<h2>4. Length and cosine similarity: how alike are two things?</h2>
+<h3>Length</h3>
+<div class="intuition">
+<p>An arrow's length comes from Pythagoras. For (3, 4) it is √(3² + 4²) = √25 = 5. With more slots it is still "square each slot, add, take the square root".</p>
+</div>
+<p class="formula">‖x‖ = √(x<sub>1</sub>² + x<sub>2</sub>² + … + x<sub>n</sub>²) = √(x · x)</p>
+<p class="read">How to read it: "the length (norm) of x is the square root of the sum of the squared slots" — which is the same as the dot product of x with itself.</p>
+<p>Alice's length is √(49 + 9 + 1) = √59 ≈ 7.681. In the example, the hand calculation and <code>np.linalg.norm</code> give the same value.</p>
+<h3>Cosine similarity</h3>
+<div class="intuition">
+<p>Sometimes we only want to know whether two arrows <strong>point the same way</strong>, whatever their length. Dividing the dot product by both lengths removes the effect of length and leaves only direction. That value is the cosine similarity.</p>
+</div>
+<p class="formula">cos θ = (x · y) / (‖x‖ ‖y‖)</p>
+<p class="read">How to read it: "the cosine of the angle θ (theta) between the vectors is their dot product divided by the product of their lengths."</p>
+<table>
+<tr><th>Cosine similarity</th><th>Meaning</th><th>Arrows</th></tr>
+<tr><td>1</td><td>exactly the same direction</td><td>on top of each other (lengths may differ)</td></tr>
+<tr><td>0</td><td>nothing in common</td><td>at right angles</td></tr>
+<tr><td>−1</td><td>opposite directions</td><td>pointing away from each other</td></tr>
+</table>
+<p>In the example, Alice and Bob have similarity 0.871 — fairly alike. Carol is Alice with every number doubled, and her similarity to Alice is exactly 1.0: her arrow is twice as long but points the same way.</p>
+<p>This is the calculation search engines and chatbots use to find "documents with a similar meaning" (<a class="xref" href="../rag/" title="Retrieval-Augmented Generation">Chapter 41</a>).</p>
+
+<h2>5. Words can be vectors too</h2>
+<div class="intuition">
+<p>Give every word scores such as "how royal is it, how male, …" and words become vectors. Then we can measure how alike two words are with cosine similarity.</p>
+</div>
+<p><a href="#ex-word_vectors">word_vectors.py</a> gives five words four hand-made features (royal, male, female, animal). The results:</p>
+<table>
+<tr><th>Compared with king</th><th>Cosine similarity</th></tr>
+<tr><td>man</td><td>0.745</td></tr>
+<tr><td>queen</td><td>0.664</td></tr>
+<tr><td>woman</td><td>0.236</td></tr>
+<tr><td>cat</td><td>0.225</td></tr>
+</table>
+<p>Interestingly, king comes out closer to man than to queen, because the single "male" slot weighs heavily among only four features. A useful lesson: <strong>similarity only means as much as the features we chose</strong>.</p>
+<p>We can do arithmetic with words, too. king − man + woman keeps "royal" and swaps "male" for "female", and the closest word to the result is queen (similarity 0.995). Real language models learn hundreds of such features by themselves from text (<a class="xref" href="../nlp/" title="Natural Language Processing Basics">Chapter 30</a>).</p>
+
+<h2>6. Matrices (1): a table of data</h2>
+<div class="intuition">
+<p>Stack several vectors, one per row, and you get a table. That table of numbers is a <strong>matrix</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>matrix</dt><dd>numbers arranged in a rectangle</dd>
+<dt>row</dt><dd>a horizontal line — here one student</dd>
+<dt>column</dt><dd>a vertical line — here one feature</dd>
+<dt>shape</dt><dd>(number of rows, number of columns); 3 students × 3 features is (3, 3)</dd>
+</dl></div>
+<p>The first part of <a href="#ex-matrices">matrices.py</a> puts three students into a 3 × 3 matrix. <code>data[1]</code> is row 1 (Bob), and <code>data[:, 1]</code> is column 1 for every student (hours studied). Note that Python counts <strong>from 0</strong>: row 0 is Alice, row 1 is Bob.</p>
+<p>In machine learning a dataset is nearly always such a matrix: one row per example, one column per feature (<a class="xref" href="../ml-intro/" title="Machine Learning and Data">Chapter 15</a>).</p>
+
+<h2>7. Matrices (2): a machine that moves points</h2>
+<div class="intuition">
+<p>A matrix's second face is a <strong>machine</strong>. Put a point in and it moves the point somewhere else. Put every point of a picture through it, and the whole picture is stretched, turned or slanted.</p>
+</div>
+<p>To multiply a matrix by a point, take a <strong>dot product with each row</strong>. Let's multiply M = [[2, 0], [0, 1]] by the point (3, 4).</p>
+<ul>
+<li>new x = first row (2, 0) · (3, 4) = 2×3 + 0×4 = <strong>6</strong></li>
+<li>new y = second row (0, 1) · (3, 4) = 0×3 + 1×4 = <strong>4</strong></li>
+</ul>
+<p>The point (3, 4) moved to (6, 4). Only x doubled, so this is a "stretch sideways by 2" machine. The example computes it once by hand and once with <code>M @ p</code> and checks they match.</p>
+<p>The example then changes a little house with three machines (<code>matrices.png</code>: grey is the original house, blue the changed house, the red dot the tip of the roof).</p>
+<table>
+<tr><th>Machine</th><th>Matrix</th><th>What it does</th></tr>
+<tr><td>stretch</td><td>[[2, 0], [0, 0.5]]</td><td>twice as wide, half as tall</td></tr>
+<tr><td>rotate</td><td>[[0, −1], [1, 0]]</td><td>turn 90° counter-clockwise</td></tr>
+<tr><td>shear</td><td>[[1, 1], [0, 1]]</td><td>push higher points further right</td></tr>
+</table>
+<p><strong>A trick for reading a matrix:</strong> the first column of a 2 × 2 matrix is where the point (1, 0) goes, and the second column is where (0, 1) goes. The rotate matrix's first column is (0, 1): "the arrow that pointed right now points up" — a 90° turn.</p>
+
+<h2>8. Order matters</h2>
+<div class="intuition">
+<p>Socks then shoes is not the same as shoes then socks. Using two machines one after the other works the same way.</p>
+</div>
+<p>Using two machines in a row is the same as multiplying their matrices. Read <code>stretch @ rotate</code> <strong>from the right</strong>: "rotate first, then stretch". The matrix nearest the point acts first.</p>
+<p>Compare the two bottom panels of the example picture. "Rotate, then stretch" lays the house down long and flat; "stretch, then rotate" stands it up tall and thin. The code agrees: <code>same machine? False</code>. In general <strong>AB ≠ BA</strong> — an important way matrices differ from ordinary numbers, where 2 × 3 = 3 × 2.</p>
+<p>A layer of a neural network is "a matrix multiplication plus a simple function", and stacking layers is chaining machines (<a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a>). That is why swapping two layers gives a different network.</p>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li>A <strong>vector</strong> is a list of numbers in a fixed order. Anything described by a list of features becomes a vector.</li>
+<li>Vector arithmetic happens <strong>slot by slot</strong>. The <strong>dot product</strong> multiplies matching slots and adds them into a single number.</li>
+<li><strong>Cosine similarity</strong> compares direction and ignores length: 1 means the same direction, 0 means unrelated.</li>
+<li>A <strong>matrix</strong> is both a table of data and a machine that moves points. Swapping the order of two machines changes the result.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> Compute the dot product of (1, 2, 3) and (4, 0, −1) with a table, then check with NumPy's <code>@</code>. <em>Hint: the slot products are 4, 0 and −3.</em></li>
+<li><strong>(By hand)</strong> What is the length of (6, 8)? How many times the length of (3, 4) is it, and why?</li>
+<li>Add another student to <code>vector_basics.py</code> and choose numbers so that the cosine similarity with Alice is close to 0. <em>Hint: if every slot is 0 or more, it is hard to reach 0. Why?</em></li>
+<li>Add "prince" to <code>word_vectors.py</code> and see what <code>prince − man + woman</code> lands closest to. If it is not what you expected, which feature would you add?</li>
+<li>Build a matrix that flips points across the x-axis (upside down) and apply it to the house. <em>Hint: (1, 0) stays put and (0, 1) goes to (0, −1); those are the two columns.</em> What happens if you apply it twice?</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">벡터와 행렬</h2>
+<div class="prereq">
+<p><strong>필요한 것:</strong> 더하기·곱하기, 그리고 중학교에서 배운 피타고라스 정리(직각삼각형에서 a² + b² = c²) 정도면 충분합니다. Python은 리스트와 <code>for</code> 반복문을 써 본 적이 있으면 됩니다. 처음이라면 <a class="xref" href="../python-basics/" title="Python 첫걸음">3장</a>을 먼저 보세요.</p>
+<p><strong>이 장에서 하는 일:</strong> AI가 세상을 숫자로 바꿔 담는 그릇인 <em>벡터</em>와 <em>행렬</em>을 익힙니다. 모든 계산을 먼저 손으로 한 번, 그다음 코드로 한 번 해서 결과가 같은지 확인합니다.</p>
+</div>
+
+<h2>0. 왜 이걸 배우나요?</h2>
+<div class="intuition">
+<p>컴퓨터는 사진도, 단어도, 사람도 직접 이해하지 못합니다. 이해하는 것은 숫자뿐입니다. 그래서 AI는 무엇이든 먼저 <strong>숫자 목록</strong>으로 바꿉니다. 이 숫자 목록이 <strong>벡터</strong>이고, 벡터 여러 개를 표처럼 쌓은 것이 <strong>행렬</strong>입니다. 엑셀 시트 한 줄이 벡터, 시트 전체가 행렬이라고 생각하면 됩니다.</p>
+</div>
+<p>이 과목에서 만날 거의 모든 것이 이 둘로 이루어져 있습니다. 사진 한 장은 픽셀 밝기의 행렬이고, ChatGPT 같은 언어 모델 안에서 단어 하나는 숫자 수천 개짜리 벡터이며, 신경망의 "지식"은 거대한 행렬 안의 숫자들입니다. 이 장의 내용은 계산 몇 가지뿐이지만, 이 계산들이 나머지 모든 장의 바탕이 됩니다.</p>
+
+<h2>1. 벡터: 순서가 있는 숫자 목록</h2>
+<div class="intuition">
+<p>학생 한 명을 숫자 세 개로 소개한다고 해 봅시다. "어젯밤 7시간 자고, 3시간 공부하고, 커피 1잔 마셨다." 이것을 <code>[7, 3, 1]</code>로 적으면 그게 벡터입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>벡터 (vector)</dt><dd>순서가 정해진 숫자 목록. 예: (7, 3, 1)</dd>
+<dt>성분 (component)</dt><dd>벡터 안의 숫자 하나하나. (7, 3, 1)의 둘째 성분은 3</dd>
+<dt>차원 (dimension)</dt><dd>성분의 개수. (7, 3, 1)은 3차원 벡터</dd>
+<dt>특징 (feature)</dt><dd>각 성분이 나타내는 성질. 여기서는 잠, 공부, 커피</dd>
+</dl></div>
+<p>핵심은 <strong>순서</strong>입니다. 첫째 칸은 언제나 잠잔 시간, 둘째 칸은 언제나 공부한 시간입니다. 그래서 두 학생의 벡터를 나란히 놓으면 칸끼리 비교할 수 있습니다.</p>
+<table>
+<tr><th>학생</th><th>잠 (시간)</th><th>공부 (시간)</th><th>커피 (잔)</th><th>벡터</th></tr>
+<tr><td>앨리스</td><td>7</td><td>3</td><td>1</td><td>(7, 3, 1)</td></tr>
+<tr><td>밥</td><td>5</td><td>6</td><td>3</td><td>(5, 6, 3)</td></tr>
+</table>
+<p>AI 곳곳에서 같은 방식을 씁니다. 집은 (면적, 방 수, 연식), 색깔 있는 픽셀 하나는 (빨강, 초록, 파랑) 밝기, 단어는 학습으로 얻은 숫자 수백 개로 나타냅니다.</p>
+<p>2차원 벡터는 그림으로 그릴 수 있습니다. (3, 1)은 원점 (0, 0)에서 출발해 오른쪽으로 3, 위로 1 가는 <strong>화살표</strong>입니다. 3차원 이상은 그릴 수 없지만 계산 방법은 똑같습니다. 그래서 2차원 그림으로 감을 잡고, 계산은 몇 차원이든 그대로 씁니다.</p>
+
+<h2>2. 벡터 계산 두 가지: 더하기와 숫자 곱하기</h2>
+<div class="intuition">
+<p>벡터 계산은 <strong>같은 칸끼리</strong> 하면 됩니다. 칸이 섞이는 일은 없습니다.</p>
+</div>
+<ul>
+<li><strong>더하기</strong>: 같은 칸끼리 더합니다. 앨리스 + 밥 = (7+5, 3+6, 1+3) = (12, 9, 4). 화살표로 보면 한 화살표의 끝에 다른 화살표를 이어 붙인 것입니다. 예제 그림 <code>vectors.png</code>에서 (3, 1)에 (1, 2)를 이으면 (4, 3)에 도착합니다.</li>
+<li><strong>숫자 곱하기 (스칼라배)</strong>: 모든 칸에 같은 숫자를 곱합니다. 2 × 앨리스 = (14, 6, 2). 화살표의 방향은 그대로이고 길이만 두 배가 됩니다.</li>
+</ul>
+<div class="terms"><dl>
+<dt>스칼라 (scalar)</dt><dd>벡터가 아닌 숫자 하나. "크기만 있는 값"이라는 뜻</dd>
+</dl></div>
+
+<h2>3. 내적: 두 벡터를 숫자 하나로 요약하기</h2>
+<div class="intuition">
+<p>내적은 "같은 칸끼리 곱해서, 전부 더한 것"입니다. 결과는 벡터가 아니라 <strong>숫자 하나</strong>입니다. 두 벡터가 같은 칸에서 함께 클수록 내적이 커집니다.</p>
+</div>
+<p>앨리스 (7, 3, 1)와 밥 (5, 6, 3)의 내적을 손으로 계산해 봅시다.</p>
+<table>
+<tr><th>칸</th><th>앨리스</th><th>밥</th><th>곱</th></tr>
+<tr><td>잠</td><td>7</td><td>5</td><td>35</td></tr>
+<tr><td>공부</td><td>3</td><td>6</td><td>18</td></tr>
+<tr><td>커피</td><td>1</td><td>3</td><td>3</td></tr>
+<tr><td colspan="3"><strong>합계 = 내적</strong></td><td><strong>56</strong></td></tr>
+</table>
+<p>수식으로는 이렇게 씁니다.</p>
+<p class="formula">x · y = x<sub>1</sub>y<sub>1</sub> + x<sub>2</sub>y<sub>2</sub> + … + x<sub>n</sub>y<sub>n</sub></p>
+<p class="read">읽는 법: "x 내적 y는, x의 1번 칸 곱하기 y의 1번 칸, 더하기 2번 칸끼리의 곱, … 마지막 n번 칸끼리의 곱까지 더한 것." 아래 첨자 <sub>1</sub>, <sub>2</sub>는 칸 번호입니다.</p>
+<p>예제 <a href="#ex-vector_basics">vector_basics.py</a>는 이것을 <code>for</code> 반복문으로 한 번, NumPy의 <code>A @ B</code>로 한 번 계산합니다. 둘 다 56이 나옵니다. 이렇게 <strong>두 가지 방법으로 계산해서 맞춰 보는 습관</strong>은 이 과목 내내 쓸모가 있습니다.</p>
+<p>내적은 앞으로 자주 나옵니다. 신경망의 뉴런 하나가 하는 일이 바로 "입력 벡터와 가중치 벡터의 내적"입니다 (<a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>).</p>
+
+<h2>4. 길이와 코사인 유사도: 얼마나 비슷한가?</h2>
+<h3>길이</h3>
+<div class="intuition">
+<p>화살표의 길이는 피타고라스 정리로 잽니다. (3, 4)라면 √(3² + 4²) = √25 = 5. 칸이 더 많아도 "각 칸을 제곱해서 더하고 제곱근"이면 됩니다.</p>
+</div>
+<p class="formula">‖x‖ = √(x<sub>1</sub>² + x<sub>2</sub>² + … + x<sub>n</sub>²) = √(x · x)</p>
+<p class="read">읽는 법: "x의 길이(노름)는 각 칸 제곱의 합의 제곱근." 이 합은 자기 자신과의 내적과 같습니다.</p>
+<p>앨리스의 길이는 √(49 + 9 + 1) = √59 ≈ 7.681입니다. 예제에서 손계산과 <code>np.linalg.norm</code>이 같은 값을 냅니다.</p>
+<h3>코사인 유사도</h3>
+<div class="intuition">
+<p>두 화살표가 <strong>같은 쪽을 가리키는지</strong>만 보고 싶을 때가 있습니다. 길이는 상관없이요. 그럴 때 내적을 두 길이로 나누면, 길이의 영향이 사라지고 방향만 남습니다. 이 값이 코사인 유사도입니다.</p>
+</div>
+<p class="formula">cos θ = (x · y) / (‖x‖ ‖y‖)</p>
+<p class="read">읽는 법: "두 벡터 사이 각도 θ(세타)의 코사인은, 내적을 두 길이의 곱으로 나눈 것."</p>
+<table>
+<tr><th>코사인 유사도</th><th>뜻</th><th>화살표 모양</th></tr>
+<tr><td>1</td><td>완전히 같은 방향</td><td>겹쳐 있음 (길이는 달라도 됨)</td></tr>
+<tr><td>0</td><td>아무 관련 없음</td><td>직각</td></tr>
+<tr><td>−1</td><td>정반대 방향</td><td>서로 반대쪽</td></tr>
+</table>
+<p>예제에서 앨리스와 밥의 유사도는 0.871로 꽤 비슷합니다. 캐롤은 앨리스의 모든 숫자를 두 배로 한 학생인데, 유사도가 정확히 1.0입니다. 화살표 길이는 두 배지만 방향이 똑같기 때문입니다.</p>
+<p>검색 엔진과 챗봇이 "의미가 비슷한 문서"를 찾을 때 쓰는 것이 바로 이 계산입니다 (<a class="xref" href="../rag/" title="RAG와 검색">41장</a>).</p>
+
+<h2>5. 단어도 벡터가 될 수 있다</h2>
+<div class="intuition">
+<p>단어마다 "얼마나 왕족 같은가, 얼마나 남성적인가, …" 같은 점수를 매기면 단어도 벡터가 됩니다. 그러면 단어끼리의 비슷함을 코사인 유사도로 잴 수 있습니다.</p>
+</div>
+<p><a href="#ex-word_vectors">word_vectors.py</a>는 다섯 단어에 특징 네 개(왕족, 남성, 여성, 동물)를 손으로 매깁니다. 결과는 이렇습니다.</p>
+<table>
+<tr><th>king과 비교</th><th>코사인 유사도</th></tr>
+<tr><td>man</td><td>0.745</td></tr>
+<tr><td>queen</td><td>0.664</td></tr>
+<tr><td>woman</td><td>0.236</td></tr>
+<tr><td>cat</td><td>0.225</td></tr>
+</table>
+<p>재미있게도 king은 queen보다 man과 더 비슷하게 나옵니다. 특징 네 개 중 "남성" 칸 하나가 크게 작용했기 때문입니다. <strong>유사도는 우리가 고른 특징만큼만 의미가 있다</strong>는 좋은 교훈입니다.</p>
+<p>벡터 산수도 할 수 있습니다. king − man + woman을 계산하면 "왕족"은 남고 "남성"이 "여성"으로 바뀐 벡터가 나오는데, 이것과 가장 가까운 단어는 queen입니다(유사도 0.995). 실제 언어 모델은 이런 특징 수백 개를 글을 읽으며 스스로 배웁니다 (<a class="xref" href="../nlp/" title="자연어처리 기초">30장</a>).</p>
+
+<h2>6. 행렬 ①: 데이터를 담은 표</h2>
+<div class="intuition">
+<p>벡터 여러 개를 한 줄에 하나씩 쌓으면 표가 됩니다. 이 숫자 표가 <strong>행렬</strong>입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>행렬 (matrix)</dt><dd>숫자를 직사각형 모양으로 늘어놓은 표</dd>
+<dt>행 (row)</dt><dd>가로줄. 여기서는 학생 한 명</dd>
+<dt>열 (column)</dt><dd>세로줄. 여기서는 특징 하나</dd>
+<dt>shape</dt><dd>(행의 수, 열의 수). 학생 3명 × 특징 3개면 (3, 3)</dd>
+</dl></div>
+<p><a href="#ex-matrices">matrices.py</a>의 첫 부분은 학생 세 명의 데이터를 3 × 3 행렬에 담습니다. <code>data[1]</code>은 1번 행(밥)이고, <code>data[:, 1]</code>은 모든 학생의 1번 열(공부 시간)입니다. Python은 번호를 <strong>0부터</strong> 센다는 점에 주의하세요. 0번이 앨리스, 1번이 밥입니다.</p>
+<p>머신러닝에서 데이터셋은 거의 언제나 이런 행렬입니다. 행 하나가 예제 하나, 열 하나가 특징 하나입니다 (<a class="xref" href="../ml-intro/" title="머신러닝 개요와 데이터">15장</a>).</p>
+
+<h2>7. 행렬 ②: 점을 옮기는 기계</h2>
+<div class="intuition">
+<p>행렬의 두 번째 얼굴은 <strong>기계</strong>입니다. 점 하나를 넣으면 다른 곳으로 옮겨 줍니다. 그림의 모든 점을 이 기계에 넣으면, 그림 전체가 늘어나거나, 돌아가거나, 기울어집니다.</p>
+</div>
+<p>행렬과 점의 곱은 <strong>행마다 내적</strong>을 하면 됩니다. 행렬 M = [[2, 0], [0, 1]]과 점 (3, 4)를 곱해 봅시다.</p>
+<ul>
+<li>새 x = 첫째 행 (2, 0) · (3, 4) = 2×3 + 0×4 = <strong>6</strong></li>
+<li>새 y = 둘째 행 (0, 1) · (3, 4) = 0×3 + 1×4 = <strong>4</strong></li>
+</ul>
+<p>점 (3, 4)가 (6, 4)로 옮겨졌습니다. x만 두 배가 됐으니, 이 행렬은 "가로로 두 배 늘리기" 기계입니다. 예제는 이것을 손으로 한 번, <code>M @ p</code>로 한 번 계산해서 맞춰 봅니다.</p>
+<p>예제는 기계 세 개로 작은 집 그림을 바꿔 봅니다(<code>matrices.png</code>, 회색이 원래 집, 파란색이 바뀐 집, 빨간 점이 지붕 꼭대기).</p>
+<table>
+<tr><th>기계</th><th>행렬</th><th>하는 일</th></tr>
+<tr><td>늘리기 (stretch)</td><td>[[2, 0], [0, 0.5]]</td><td>가로 두 배, 세로 절반</td></tr>
+<tr><td>돌리기 (rotate)</td><td>[[0, −1], [1, 0]]</td><td>시계 반대 방향으로 90°</td></tr>
+<tr><td>기울이기 (shear)</td><td>[[1, 1], [0, 1]]</td><td>높이 있는 점일수록 오른쪽으로 밀기</td></tr>
+</table>
+<p><strong>행렬을 읽는 요령:</strong> 2 × 2 행렬의 첫째 열은 점 (1, 0)이 가는 곳, 둘째 열은 점 (0, 1)이 가는 곳입니다. 돌리기 행렬의 첫째 열 (0, 1)을 보면 "오른쪽을 가리키던 화살표가 위쪽을 가리키게 된다", 즉 90° 회전이라는 것을 알 수 있습니다.</p>
+
+<h2>8. 순서가 중요하다</h2>
+<div class="intuition">
+<p>양말을 신고 신발을 신는 것과, 신발을 신고 양말을 신는 것은 결과가 다릅니다. 기계 두 개를 차례로 쓸 때도 그렇습니다.</p>
+</div>
+<p>기계 두 개를 연달아 쓰는 것은 두 행렬을 곱하는 것과 같습니다. <code>stretch @ rotate</code>는 <strong>오른쪽부터</strong> 읽어서 "먼저 돌리고, 그다음 늘리기"입니다. 점에 더 가까이 있는 행렬이 먼저 작동한다고 기억하세요.</p>
+<p>예제 그림의 아랫줄 두 칸을 비교해 보세요. "돌린 다음 늘리기"는 집이 가로로 길게 누웠고, "늘린 다음 돌리기"는 세로로 길쭉하게 섰습니다. 코드도 <code>same machine? False</code>라고 답합니다. 일반적으로 <strong>AB ≠ BA</strong>입니다. 보통 숫자의 곱셈(2 × 3 = 3 × 2)과 다른, 행렬의 중요한 성질입니다.</p>
+<p>신경망의 층 하나는 "행렬 곱하기 + 간단한 함수"이고, 층을 쌓는 것은 기계를 차례로 연결하는 것입니다 (<a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>). 그래서 층의 순서를 바꾸면 다른 신경망이 됩니다.</p>
+
+<div class="key">
+<p><strong>이 장의 요약</strong></p>
+<ul>
+<li><strong>벡터</strong>는 순서가 있는 숫자 목록입니다. 무엇이든 특징의 목록으로 바꾸면 벡터가 됩니다.</li>
+<li>벡터 계산은 <strong>같은 칸끼리</strong> 합니다. <strong>내적</strong>은 같은 칸끼리 곱해 모두 더한 숫자 하나입니다.</li>
+<li><strong>코사인 유사도</strong>는 길이를 빼고 방향만 비교합니다. 1이면 같은 방향, 0이면 무관합니다.</li>
+<li><strong>행렬</strong>은 데이터 표이면서, 점을 옮기는 기계입니다. 기계 두 개의 순서를 바꾸면 결과가 달라집니다.</li>
+</ul>
+</div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><strong>(손으로)</strong> (1, 2, 3)과 (4, 0, −1)의 내적을 표로 계산하세요. 그다음 NumPy의 <code>@</code>로 확인하세요. <em>힌트: 칸별 곱은 4, 0, −3입니다.</em></li>
+<li><strong>(손으로)</strong> 벡터 (6, 8)의 길이는 얼마인가요? (3, 4)의 길이와 비교하면 몇 배인가요? 왜 그런가요?</li>
+<li><code>vector_basics.py</code>에 학생 한 명을 더 만들어, 앨리스와의 코사인 유사도가 0에 가깝게 나오도록 숫자를 골라 보세요. <em>힌트: 모든 칸이 0 이상이면 유사도가 0이 되기 어렵습니다. 왜 그럴까요?</em></li>
+<li><code>word_vectors.py</code>에 "prince"를 추가하고 <code>prince − man + woman</code>이 무엇에 가장 가까운지 확인하세요. 기대한 답이 나오지 않는다면 어떤 특징을 추가하면 좋을까요?</li>
+<li>점을 x축에 대해 뒤집는(위아래를 바꾸는) 행렬을 만들어 집 그림에 적용하세요. <em>힌트: (1, 0)은 그대로, (0, 1)은 (0, −1)로 가야 합니다. 이것이 두 열입니다.</em> 이 행렬을 두 번 적용하면 어떻게 되나요?</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-vector_basics">
+        <div class="example-head">
+          <h3><span lang="en">Vectors are lists of numbers</span><span lang="ko">벡터는 숫자 목록이다</span><code lang="en">vector_basics.py</code><code lang="ko">vector_basics.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/vectors/examples/vector_basics.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/vectors/examples/vector_basics.ko.py">소스</a></span>
+          <p><span lang="en">Two students as vectors: addition, scaling, the dot product step by step, length, cosine similarity, and a picture of adding arrows.</span><span lang="ko">학생 두 명을 벡터로: 덧셈, 스칼라배, 한 단계씩 계산하는 내적, 길이, 코사인 유사도, 그리고 화살표를 더하는 그림.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · vector_basics.py</summary>
+          <pre class="code"><code><span class="ln"># Vectors are lists of numbers</span>
+<span class="ln"># A vector is an ordered list of numbers. We compute each idea twice: once by</span>
+<span class="ln"># hand with a plain Python loop, and once with NumPy, and check they agree.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># Two students, each described by three numbers:</span>
+<span class="ln">#        [hours slept, hours studied, cups of coffee]</span>
+<span class="ln">alice = [7, 3, 1]</span>
+<span class="ln">bob = [5, 6, 3]</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Adding two vectors: add the numbers in matching positions.</span>
+<span class="ln">total = [a + b for a, b in zip(alice, bob)]</span>
+<span class="ln">print(&quot;alice + bob =&quot;, total)</span>
+<span class="ln"></span>
+<span class="ln"># Multiplying by a number (scaling): multiply every entry by it.</span>
+<span class="ln">double = [2 * a for a in alice]</span>
+<span class="ln">print(&quot;2 * alice   =&quot;, double)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Dot product by hand: multiply matching positions, then add it all up.</span>
+<span class="ln">dot = 0</span>
+<span class="ln">for a, b in zip(alice, bob):</span>
+<span class="ln">    print(f&quot;  {a} x {b} = {a * b}&quot;)</span>
+<span class="ln">    dot = dot + a * b</span>
+<span class="ln">print(&quot;alice . bob =&quot;, dot)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The same with NumPy. An array does the loop for us.</span>
+<span class="ln">A = np.array(alice)</span>
+<span class="ln">B = np.array(bob)</span>
+<span class="ln">print(&quot;A + B =&quot;, A + B)</span>
+<span class="ln">print(&quot;2 * A =&quot;, 2 * A)</span>
+<span class="ln">print(&quot;A @ B =&quot;, A @ B)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Length (norm): Pythagoras, in as many dimensions as we like.</span>
+<span class="ln">length = np.sqrt(A @ A)</span>
+<span class="ln">print(&quot;length of A by hand :&quot;, round(float(length), 3))</span>
+<span class="ln">print(&quot;length of A by NumPy:&quot;, round(float(np.linalg.norm(A)), 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Cosine similarity: do two vectors point the same way?</span>
+<span class="ln"># 1 = same direction, 0 = at right angles (nothing in common).</span>
+<span class="ln">def cosine(u, v):</span>
+<span class="ln">    return u @ v / (np.linalg.norm(u) * np.linalg.norm(v))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">carol = 2 * A   # Alice with every number doubled</span>
+<span class="ln">print(&quot;cos(alice, bob)   =&quot;, round(float(cosine(A, B)), 3))</span>
+<span class="ln">print(&quot;cos(alice, carol) =&quot;, round(float(cosine(A, carol)), 3), &quot;&lt;- same direction, twice as long&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># In two dimensions a vector is an arrow from (0, 0). Adding vectors means</span>
+<span class="ln"># putting the arrows tip to tail.</span>
+<span class="ln">u = np.array([3, 1])</span>
+<span class="ln">v = np.array([1, 2])</span>
+<span class="ln">fig, ax = plt.subplots(figsize=(4.5, 4.5))</span>
+<span class="ln">for vec, start, color, name in [(u, (0, 0), &quot;tab:blue&quot;, &quot;u = (3, 1)&quot;),</span>
+<span class="ln">                                (v, u, &quot;tab:orange&quot;, &quot;v = (1, 2), drawn from the tip of u&quot;),</span>
+<span class="ln">                                (u + v, (0, 0), &quot;tab:green&quot;, &quot;u + v = (4, 3)&quot;)]:</span>
+<span class="ln">    ax.annotate(&quot;&quot;, xy=np.add(start, vec), xytext=start,</span>
+<span class="ln">                arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=color, lw=2.5))</span>
+<span class="ln">    ax.plot([], [], color=color, lw=2.5, label=name)</span>
+<span class="ln">ax.set_xlim(-0.5, 5)</span>
+<span class="ln">ax.set_ylim(-0.5, 4)</span>
+<span class="ln">ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">ax.grid(alpha=0.3)</span>
+<span class="ln">ax.legend(loc=&quot;upper left&quot;, fontsize=8)</span>
+<span class="ln">ax.set_title(&quot;Adding vectors: tip to tail&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;vectors.png&quot;, dpi=110)  # script-only</span>
+<span class="ln">print(&quot;u + v =&quot;, u + v)</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>alice = [7, 3, 1]</code></pre><p>A vector is just a Python list of numbers. The <em>position</em> matters: the first number is always hours slept, the second hours studied, the third cups of coffee.</p></li><li><pre class="walk-code"><code>total = [a + b for a, b in zip(alice, bob)]</code></pre><p><code>zip</code> walks through both lists side by side, handing us one matching pair <code>(a, b)</code> at a time. We add each pair and collect the results in a new list.</p></li><li><pre class="walk-code"><code>    dot = dot + a * b</code></pre><p>The dot product in one line: multiply the pair, add it to a running total. After the loop <code>dot</code> holds 35 + 18 + 3 = 56.</p></li><li><pre class="walk-code"><code>A = np.array(alice)</code></pre><p>Turn the list into a NumPy <strong>array</strong>. Arrays understand maths: <code>A + B</code> adds position by position, with no loop to write.</p></li><li><pre class="walk-code"><code>print(&quot;A @ B =&quot;, A @ B)</code></pre><p><code>@</code> is NumPy's dot-product operator. It prints 56 — the same as our loop, which is how we know both are right.</p></li><li><pre class="walk-code"><code>length = np.sqrt(A @ A)</code></pre><p>A vector's dot product with itself is the sum of its squares, so its square root is the length (Pythagoras). <code>np.linalg.norm</code> does the same thing.</p></li><li><pre class="walk-code"><code>    return u @ v / (np.linalg.norm(u) * np.linalg.norm(v))</code></pre><p>Cosine similarity: the dot product divided by both lengths. Dividing removes the effect of length, so only the <em>direction</em> counts.</p></li><li><pre class="walk-code"><code>carol = 2 * A</code></pre><p>Carol's numbers are exactly double Alice's. Her vector is twice as long but points the same way, so the cosine similarity is exactly 1.0.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · vector_basics.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 벡터는 숫자 목록이다</span>
+<span class="ln"># 벡터는 순서가 있는 숫자 목록입니다. 각 계산을 두 번 해 봅니다. 한 번은</span>
+<span class="ln"># 평범한 Python 반복문으로 손계산하듯이, 한 번은 NumPy로 하고 결과가 같은지 확인합니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: 노트북 밖에서 실행하면 그림을 파일로 저장</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># 학생 두 명을 각각 숫자 세 개로 나타냅니다:</span>
+<span class="ln">#        [잠잔 시간, 공부한 시간, 마신 커피 잔 수]</span>
+<span class="ln">alice = [7, 3, 1]</span>
+<span class="ln">bob = [5, 6, 3]</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 두 벡터 더하기: 같은 자리에 있는 숫자끼리 더합니다.</span>
+<span class="ln">total = [a + b for a, b in zip(alice, bob)]</span>
+<span class="ln">print(&quot;alice + bob =&quot;, total)</span>
+<span class="ln"></span>
+<span class="ln"># 숫자 곱하기(스칼라배): 모든 칸에 같은 숫자를 곱합니다.</span>
+<span class="ln">double = [2 * a for a in alice]</span>
+<span class="ln">print(&quot;2 * alice   =&quot;, double)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 내적 손계산: 같은 자리끼리 곱한 다음, 전부 더합니다.</span>
+<span class="ln">dot = 0</span>
+<span class="ln">for a, b in zip(alice, bob):</span>
+<span class="ln">    print(f&quot;  {a} x {b} = {a * b}&quot;)</span>
+<span class="ln">    dot = dot + a * b</span>
+<span class="ln">print(&quot;alice . bob =&quot;, dot)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 같은 계산을 NumPy로. 배열(array)이 반복문을 대신 돌려 줍니다.</span>
+<span class="ln">A = np.array(alice)</span>
+<span class="ln">B = np.array(bob)</span>
+<span class="ln">print(&quot;A + B =&quot;, A + B)</span>
+<span class="ln">print(&quot;2 * A =&quot;, 2 * A)</span>
+<span class="ln">print(&quot;A @ B =&quot;, A @ B)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 길이(노름): 피타고라스 정리를, 차원이 몇 개든 그대로 씁니다.</span>
+<span class="ln">length = np.sqrt(A @ A)</span>
+<span class="ln">print(&quot;length of A by hand :&quot;, round(float(length), 3))</span>
+<span class="ln">print(&quot;length of A by NumPy:&quot;, round(float(np.linalg.norm(A)), 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 코사인 유사도: 두 벡터가 같은 방향을 가리키는가?</span>
+<span class="ln"># 1 = 같은 방향, 0 = 직각(공통점 없음).</span>
+<span class="ln">def cosine(u, v):</span>
+<span class="ln">    return u @ v / (np.linalg.norm(u) * np.linalg.norm(v))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">carol = 2 * A   # 앨리스의 숫자를 모두 두 배로 한 학생</span>
+<span class="ln">print(&quot;cos(alice, bob)   =&quot;, round(float(cosine(A, B)), 3))</span>
+<span class="ln">print(&quot;cos(alice, carol) =&quot;, round(float(cosine(A, carol)), 3), &quot;&lt;- same direction, twice as long&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 2차원에서 벡터는 (0, 0)에서 출발하는 화살표입니다. 벡터를 더한다는 것은</span>
+<span class="ln"># 화살표를 꼬리에 머리를 잇듯 이어 붙이는 것입니다.</span>
+<span class="ln">u = np.array([3, 1])</span>
+<span class="ln">v = np.array([1, 2])</span>
+<span class="ln">fig, ax = plt.subplots(figsize=(4.5, 4.5))</span>
+<span class="ln">for vec, start, color, name in [(u, (0, 0), &quot;tab:blue&quot;, &quot;u = (3, 1)&quot;),</span>
+<span class="ln">                                (v, u, &quot;tab:orange&quot;, &quot;v = (1, 2), drawn from the tip of u&quot;),</span>
+<span class="ln">                                (u + v, (0, 0), &quot;tab:green&quot;, &quot;u + v = (4, 3)&quot;)]:</span>
+<span class="ln">    ax.annotate(&quot;&quot;, xy=np.add(start, vec), xytext=start,</span>
+<span class="ln">                arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=color, lw=2.5))</span>
+<span class="ln">    ax.plot([], [], color=color, lw=2.5, label=name)</span>
+<span class="ln">ax.set_xlim(-0.5, 5)</span>
+<span class="ln">ax.set_ylim(-0.5, 4)</span>
+<span class="ln">ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">ax.grid(alpha=0.3)</span>
+<span class="ln">ax.legend(loc=&quot;upper left&quot;, fontsize=8)</span>
+<span class="ln">ax.set_title(&quot;Adding vectors: tip to tail&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;vectors.png&quot;, dpi=110)  # script-only</span>
+<span class="ln">print(&quot;u + v =&quot;, u + v)</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>alice = [7, 3, 1]</code></pre><p>벡터는 그냥 숫자로 된 Python 리스트입니다. <em>자리</em>가 중요합니다. 첫째 숫자는 항상 잠잔 시간, 둘째는 공부한 시간, 셋째는 커피 잔 수입니다.</p></li><li><pre class="walk-code"><code>total = [a + b for a, b in zip(alice, bob)]</code></pre><p><code>zip</code>은 두 리스트를 나란히 훑으면서 같은 자리의 짝 <code>(a, b)</code>를 하나씩 건네줍니다. 짝마다 더한 값을 모아 새 리스트를 만듭니다.</p></li><li><pre class="walk-code"><code>    dot = dot + a * b</code></pre><p>내적을 한 줄로: 짝을 곱해서 누적 합계에 더합니다. 반복이 끝나면 <code>dot</code>에는 35 + 18 + 3 = 56이 들어 있습니다.</p></li><li><pre class="walk-code"><code>A = np.array(alice)</code></pre><p>리스트를 NumPy <strong>배열</strong>로 바꿉니다. 배열은 수학을 압니다. <code>A + B</code>라고만 쓰면 반복문 없이 자리별로 더해 줍니다.</p></li><li><pre class="walk-code"><code>print(&quot;A @ B =&quot;, A @ B)</code></pre><p><code>@</code>는 NumPy의 내적 연산자입니다. 반복문과 똑같이 56이 나오므로 둘 다 맞았다는 것을 알 수 있습니다.</p></li><li><pre class="walk-code"><code>length = np.sqrt(A @ A)</code></pre><p>벡터를 자기 자신과 내적하면 각 숫자의 제곱의 합이 나옵니다. 그 제곱근이 길이입니다(피타고라스 정리). <code>np.linalg.norm</code>도 같은 일을 합니다.</p></li><li><pre class="walk-code"><code>    return u @ v / (np.linalg.norm(u) * np.linalg.norm(v))</code></pre><p>코사인 유사도: 내적을 두 길이로 나눕니다. 길이로 나누면 길이의 영향이 사라지고 <em>방향</em>만 남습니다.</p></li><li><pre class="walk-code"><code>carol = 2 * A</code></pre><p>캐롤의 숫자는 앨리스의 정확히 두 배입니다. 화살표는 두 배 길지만 방향이 같으므로 코사인 유사도는 정확히 1.0입니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">alice + bob = [12, 9, 4]
+2 * alice   = [14, 6, 2]
+  7 x 5 = 35
+  3 x 6 = 18
+  1 x 3 = 3
+alice . bob = 56
+A + B = [12  9  4]
+2 * A = [14  6  2]
+A @ B = 56
+length of A by hand : 7.681
+length of A by NumPy: 7.681
+cos(alice, bob)   = 0.871
+cos(alice, carol) = 1.0 &lt;- same direction, twice as long
+u + v = [4 3]</pre>
+        </details><figure><img src="../content/vectors/examples/vectors.png" alt="Vectors are lists of numbers" loading="lazy"></figure>
+      </article>
+      <article class="example" id="ex-word_vectors">
+        <div class="example-head">
+          <h3><span lang="en">Words as vectors</span><span lang="ko">단어를 벡터로</span><code lang="en">word_vectors.py</code><code lang="ko">word_vectors.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/vectors/examples/word_vectors.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/vectors/examples/word_vectors.ko.py">소스</a></span>
+          <p><span lang="en">Five words with four hand-made features: which words are similar, and does king − man + woman land on queen?</span><span lang="ko">손으로 만든 특징 4개를 가진 단어 다섯 개: 어떤 단어끼리 비슷한가, 그리고 king − man + woman은 queen에 도착할까?</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · word_vectors.py</summary>
+          <pre class="code"><code><span class="ln"># Words as vectors</span>
+<span class="ln"># Computers cannot read words, but they can compare numbers. Give each word a</span>
+<span class="ln"># few numbers (&quot;features&quot;) and similar words end up pointing the same way.</span>
+<span class="ln"># Real systems learn hundreds of features from text; here we write 4 by hand.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># Each word gets 4 hand-made features:</span>
+<span class="ln">#                    [royal, male, female, animal]</span>
+<span class="ln">words = {</span>
+<span class="ln">    &quot;king&quot;:   np.array([0.9, 0.8, 0.1, 0.0]),</span>
+<span class="ln">    &quot;queen&quot;:  np.array([0.9, 0.1, 0.8, 0.0]),</span>
+<span class="ln">    &quot;man&quot;:    np.array([0.1, 0.9, 0.1, 0.0]),</span>
+<span class="ln">    &quot;woman&quot;:  np.array([0.1, 0.1, 0.9, 0.0]),</span>
+<span class="ln">    &quot;cat&quot;:    np.array([0.0, 0.3, 0.3, 0.9]),</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cosine(a, b):</span>
+<span class="ln">    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># How similar is &quot;king&quot; to each other word?</span>
+<span class="ln">for other in [&quot;queen&quot;, &quot;man&quot;, &quot;woman&quot;, &quot;cat&quot;]:</span>
+<span class="ln">    print(f&quot;cos(king, {other:5}) = {cosine(words['king'], words[other]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Vector arithmetic: start at king, remove &quot;male&quot;, add &quot;female&quot;.</span>
+<span class="ln">target = words[&quot;king&quot;] - words[&quot;man&quot;] + words[&quot;woman&quot;]</span>
+<span class="ln">print(&quot;king - man + woman =&quot;, target.round(2))</span>
+<span class="ln"></span>
+<span class="ln"># Which word is closest to the result?</span>
+<span class="ln">ranking = sorted(words, key=lambda w: -cosine(target, words[w]))</span>
+<span class="ln">for w in ranking[:3]:</span>
+<span class="ln">    print(f&quot;  {w:6} {cosine(target, words[w]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: add &quot;prince&quot; and &quot;princess&quot;, or a fifth feature such as &quot;young&quot;.</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>    &quot;king&quot;:   np.array([0.9, 0.8, 0.1, 0.0]),</code></pre><p>"king" scores high on <em>royal</em> (0.9) and <em>male</em> (0.8), low on <em>female</em> and <em>animal</em>. A <strong>dictionary</strong> (<code>{...}</code>) lets us look a vector up by its word.</p></li><li><pre class="walk-code"><code>    print(f&quot;cos(king, {other:5}) = {cosine(words['king'], words[other]):.3f}&quot;)</code></pre><p>An <strong>f-string</strong> fills values into text. <code>{other:5}</code> pads the word to 5 characters so the columns line up; <code>:.3f</code> shows 3 decimal places.</p></li><li><pre class="walk-code"><code>target = words[&quot;king&quot;] - words[&quot;man&quot;] + words[&quot;woman&quot;]</code></pre><p>Vector arithmetic, position by position. Subtracting "man" removes most of the <em>male</em> feature; adding "woman" puts <em>female</em> in. <em>Royal</em> stays.</p></li><li><pre class="walk-code"><code>ranking = sorted(words, key=lambda w: -cosine(target, words[w]))</code></pre><p>Sort the words by similarity to <code>target</code>. <code>sorted</code> puts small values first, so we sort by the <em>negative</em> similarity to get the most similar word first.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · word_vectors.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 단어를 벡터로</span>
+<span class="ln"># 컴퓨터는 단어를 읽지 못하지만 숫자는 비교할 수 있습니다. 단어마다 숫자 몇 개</span>
+<span class="ln"># (&quot;특징&quot;)를 주면, 비슷한 단어는 비슷한 방향을 가리키게 됩니다.</span>
+<span class="ln"># 실제 시스템은 글에서 특징 수백 개를 스스로 배우지만, 여기서는 4개를 손으로 적습니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># 단어마다 손으로 만든 특징 4개:</span>
+<span class="ln">#                    [왕족, 남성, 여성, 동물]</span>
+<span class="ln">words = {</span>
+<span class="ln">    &quot;king&quot;:   np.array([0.9, 0.8, 0.1, 0.0]),</span>
+<span class="ln">    &quot;queen&quot;:  np.array([0.9, 0.1, 0.8, 0.0]),</span>
+<span class="ln">    &quot;man&quot;:    np.array([0.1, 0.9, 0.1, 0.0]),</span>
+<span class="ln">    &quot;woman&quot;:  np.array([0.1, 0.1, 0.9, 0.0]),</span>
+<span class="ln">    &quot;cat&quot;:    np.array([0.0, 0.3, 0.3, 0.9]),</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cosine(a, b):</span>
+<span class="ln">    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># &quot;king&quot;은 다른 단어들과 얼마나 비슷할까?</span>
+<span class="ln">for other in [&quot;queen&quot;, &quot;man&quot;, &quot;woman&quot;, &quot;cat&quot;]:</span>
+<span class="ln">    print(f&quot;cos(king, {other:5}) = {cosine(words['king'], words[other]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 벡터 산수: king에서 출발해 &quot;남성&quot;을 빼고 &quot;여성&quot;을 더합니다.</span>
+<span class="ln">target = words[&quot;king&quot;] - words[&quot;man&quot;] + words[&quot;woman&quot;]</span>
+<span class="ln">print(&quot;king - man + woman =&quot;, target.round(2))</span>
+<span class="ln"></span>
+<span class="ln"># 결과와 가장 가까운 단어는?</span>
+<span class="ln">ranking = sorted(words, key=lambda w: -cosine(target, words[w]))</span>
+<span class="ln">for w in ranking[:3]:</span>
+<span class="ln">    print(f&quot;  {w:6} {cosine(target, words[w]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: &quot;prince&quot;와 &quot;princess&quot;를 추가하거나, &quot;young&quot; 같은 다섯 번째 특징을 넣어 보세요.</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>    &quot;king&quot;:   np.array([0.9, 0.8, 0.1, 0.0]),</code></pre><p>"king"은 <em>왕족</em>(0.9)과 <em>남성</em>(0.8) 점수가 높고, <em>여성</em>과 <em>동물</em>은 낮습니다. <strong>딕셔너리</strong>(<code>{...}</code>)를 쓰면 단어로 벡터를 찾을 수 있습니다.</p></li><li><pre class="walk-code"><code>    print(f&quot;cos(king, {other:5}) = {cosine(words['king'], words[other]):.3f}&quot;)</code></pre><p><strong>f-문자열</strong>은 글자 사이에 값을 끼워 넣습니다. <code>{other:5}</code>는 단어를 5칸에 맞춰 줄을 가지런히 하고, <code>:.3f</code>는 소수점 셋째 자리까지 보여 줍니다.</p></li><li><pre class="walk-code"><code>target = words[&quot;king&quot;] - words[&quot;man&quot;] + words[&quot;woman&quot;]</code></pre><p>자리별로 하는 벡터 산수입니다. "man"을 빼면 <em>남성</em> 특징이 대부분 사라지고, "woman"을 더하면 <em>여성</em> 특징이 들어옵니다. <em>왕족</em>은 그대로 남습니다.</p></li><li><pre class="walk-code"><code>ranking = sorted(words, key=lambda w: -cosine(target, words[w]))</code></pre><p>단어들을 <code>target</code>과의 유사도 순으로 정렬합니다. <code>sorted</code>는 작은 값을 앞에 두므로, 유사도에 <em>마이너스</em>를 붙여 가장 비슷한 단어가 맨 앞에 오게 합니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">cos(king, queen) = 0.664
+cos(king, man  ) = 0.745
+cos(king, woman) = 0.236
+cos(king, cat  ) = 0.225
+king - man + woman = [0.9 0.  0.9 0. ]
+  queen  0.995
+  woman  0.776
+  king   0.585</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-matrices">
+        <div class="example-head">
+          <h3><span lang="en">Matrices: tables that move points</span><span lang="ko">행렬: 점을 옮기는 숫자 표</span><code lang="en">matrices.py</code><code lang="ko">matrices.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/vectors/examples/matrices.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/vectors/examples/matrices.ko.py">소스</a></span>
+          <p><span lang="en">A matrix as a data table (rows, columns, shape), then as a machine: stretch, rotate and shear a little house, and see that the order of two machines matters.</span><span lang="ko">데이터 표로서의 행렬(행, 열, shape), 그리고 기계로서의 행렬: 작은 집을 늘리고, 돌리고, 기울여 보고, 두 기계의 순서가 결과를 바꾼다는 것을 확인한다.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · matrices.py</summary>
+          <pre class="code"><code><span class="ln"># Matrices: tables of numbers that move points</span>
+<span class="ln"># A matrix is a rectangle of numbers. We use it in two ways: as a table of</span>
+<span class="ln"># data, and as a machine that moves every point of a picture at once.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># Use 1: a matrix as a table of data. One row per student, one column per feature.</span>
+<span class="ln">#                  slept studied coffee</span>
+<span class="ln">data = np.array([[7, 3, 1],     # alice</span>
+<span class="ln">                 [5, 6, 3],     # bob</span>
+<span class="ln">                 [8, 2, 0]])    # chris</span>
+<span class="ln">print(&quot;data:\n&quot;, data)</span>
+<span class="ln">print(&quot;shape (rows, columns):&quot;, data.shape)</span>
+<span class="ln">print(&quot;bob's row:&quot;, data[1])</span>
+<span class="ln">print(&quot;the 'studied' column:&quot;, data[:, 1])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Use 2: a matrix as a machine that moves points.</span>
+<span class="ln"># Multiply a matrix by a point (x, y), step by step:</span>
+<span class="ln">M = np.array([[2, 0],</span>
+<span class="ln">              [0, 1]])</span>
+<span class="ln">p = np.array([3, 4])</span>
+<span class="ln">new_x = M[0, 0] * p[0] + M[0, 1] * p[1]     # first row  . point</span>
+<span class="ln">new_y = M[1, 0] * p[0] + M[1, 1] * p[1]     # second row . point</span>
+<span class="ln">print(&quot;by hand :&quot;, new_x, new_y)</span>
+<span class="ln">print(&quot;by NumPy:&quot;, M @ p)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Three machines:</span>
+<span class="ln">stretch = np.array([[2.0, 0.0],      # x twice as wide</span>
+<span class="ln">                    [0.0, 0.5]])     # y half as tall</span>
+<span class="ln">rotate = np.array([[0.0, -1.0],      # turn 90 degrees</span>
+<span class="ln">                   [1.0,  0.0]])     # counter-clockwise</span>
+<span class="ln">shear = np.array([[1.0, 1.0],        # push the top</span>
+<span class="ln">                  [0.0, 1.0]])       # to the right</span>
+<span class="ln"></span>
+<span class="ln"># A little house: its corners, one point per column (2 rows x 6 columns).</span>
+<span class="ln">house = np.array([[0, 2, 2, 1, 0, 0],</span>
+<span class="ln">                  [0, 0, 2, 3, 2, 0]], dtype=float)</span>
+<span class="ln">for name, m in [(&quot;stretch&quot;, stretch), (&quot;rotate&quot;, rotate), (&quot;shear&quot;, shear)]:</span>
+<span class="ln">    print(f&quot;{name:8} moves (2, 2) to {m @ np.array([2.0, 2.0])}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Order matters: &quot;rotate, then stretch&quot; is not &quot;stretch, then rotate&quot;.</span>
+<span class="ln">rotate_then_stretch = stretch @ rotate     # the right-hand matrix acts first</span>
+<span class="ln">stretch_then_rotate = rotate @ stretch</span>
+<span class="ln">print(&quot;rotate then stretch:\n&quot;, rotate_then_stretch)</span>
+<span class="ln">print(&quot;stretch then rotate:\n&quot;, stretch_then_rotate)</span>
+<span class="ln">print(&quot;same machine?&quot;, np.allclose(rotate_then_stretch, stretch_then_rotate))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Draw the house before and after each machine.</span>
+<span class="ln">pictures = [(&quot;original&quot;, house), (&quot;stretch&quot;, stretch @ house), (&quot;rotate&quot;, rotate @ house),</span>
+<span class="ln">            (&quot;shear&quot;, shear @ house), (&quot;rotate, then stretch&quot;, rotate_then_stretch @ house),</span>
+<span class="ln">            (&quot;stretch, then rotate&quot;, stretch_then_rotate @ house)]</span>
+<span class="ln">fig, axes = plt.subplots(2, 3, figsize=(9, 6))</span>
+<span class="ln">for ax, (title, pts) in zip(axes.flat, pictures):</span>
+<span class="ln">    ax.fill(house[0], house[1], color=&quot;lightgray&quot;)           # the original, for comparison</span>
+<span class="ln">    ax.fill(pts[0], pts[1], color=&quot;tab:blue&quot;, alpha=0.6)</span>
+<span class="ln">    ax.plot(pts[0, 3], pts[1, 3], &quot;o&quot;, color=&quot;tab:red&quot;)     # the roof tip</span>
+<span class="ln">    ax.set_title(title)</span>
+<span class="ln">    ax.set_xlim(-6.5, 5)</span>
+<span class="ln">    ax.set_ylim(-3, 5)</span>
+<span class="ln">    ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">    ax.grid(alpha=0.3)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;matrices.png&quot;, dpi=100)  # script-only</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>print(&quot;shape (rows, columns):&quot;, data.shape)</code></pre><p><code>shape</code> is the size of the table: <code>(3, 3)</code> means 3 rows (students) and 3 columns (features). Always say rows first.</p></li><li><pre class="walk-code"><code>print(&quot;the 'studied' column:&quot;, data[:, 1])</code></pre><p><code>data[1]</code> is row 1 (Bob — counting starts at 0). <code>data[:, 1]</code> means "every row, column 1": everyone's hours studied.</p></li><li><pre class="walk-code"><code>new_x = M[0, 0] * p[0] + M[0, 1] * p[1]</code></pre><p>Matrix times point, by hand: the new x is the dot product of the matrix's <em>first row</em> with the point: 2·3 + 0·4 = 6. The new y uses the second row: 0·3 + 1·4 = 4.</p></li><li><pre class="walk-code"><code>rotate = np.array([[0.0, -1.0],</code></pre><p>Read a 2×2 matrix by its <strong>columns</strong>: the first column (0, 1) is where the point (1, 0) goes; the second (−1, 0) is where (0, 1) goes. Together they turn everything 90°.</p></li><li><pre class="walk-code"><code>house = np.array([[0, 2, 2, 1, 0, 0],</code></pre><p>Six corner points stored as columns: the top row holds the x values, the bottom row the y values. One multiplication <code>rotate @ house</code> moves all six at once.</p></li><li><pre class="walk-code"><code>rotate_then_stretch = stretch @ rotate</code></pre><p>Combining two machines is multiplying their matrices. Read from right to left: the matrix nearest the point acts first, so this one rotates, then stretches.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · matrices.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 행렬: 점을 옮기는 숫자 표</span>
+<span class="ln"># 행렬은 숫자를 직사각형으로 늘어놓은 것입니다. 두 가지로 씁니다. 데이터를 담는</span>
+<span class="ln"># 표로, 그리고 그림의 모든 점을 한꺼번에 옮기는 기계로.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: 노트북 밖에서 실행하면 그림을 파일로 저장</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># 쓰임 1: 데이터 표로서의 행렬. 학생 한 명이 한 행, 특징 하나가 한 열.</span>
+<span class="ln">#                  잠   공부  커피</span>
+<span class="ln">data = np.array([[7, 3, 1],     # alice</span>
+<span class="ln">                 [5, 6, 3],     # bob</span>
+<span class="ln">                 [8, 2, 0]])    # chris</span>
+<span class="ln">print(&quot;data:\n&quot;, data)</span>
+<span class="ln">print(&quot;shape (rows, columns):&quot;, data.shape)</span>
+<span class="ln">print(&quot;bob's row:&quot;, data[1])</span>
+<span class="ln">print(&quot;the 'studied' column:&quot;, data[:, 1])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 쓰임 2: 점을 옮기는 기계로서의 행렬.</span>
+<span class="ln"># 행렬과 점 (x, y)의 곱을 한 단계씩:</span>
+<span class="ln">M = np.array([[2, 0],</span>
+<span class="ln">              [0, 1]])</span>
+<span class="ln">p = np.array([3, 4])</span>
+<span class="ln">new_x = M[0, 0] * p[0] + M[0, 1] * p[1]     # 첫째 행 · 점</span>
+<span class="ln">new_y = M[1, 0] * p[0] + M[1, 1] * p[1]     # 둘째 행 · 점</span>
+<span class="ln">print(&quot;by hand :&quot;, new_x, new_y)</span>
+<span class="ln">print(&quot;by NumPy:&quot;, M @ p)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 기계 세 개:</span>
+<span class="ln">stretch = np.array([[2.0, 0.0],      # 가로는 두 배로 넓게</span>
+<span class="ln">                    [0.0, 0.5]])     # 세로는 절반으로 낮게</span>
+<span class="ln">rotate = np.array([[0.0, -1.0],      # 시계 반대 방향으로</span>
+<span class="ln">                   [1.0,  0.0]])     # 90도 돌리기</span>
+<span class="ln">shear = np.array([[1.0, 1.0],        # 위쪽을 오른쪽으로</span>
+<span class="ln">                  [0.0, 1.0]])       # 밀기</span>
+<span class="ln"></span>
+<span class="ln"># 작은 집: 꼭짓점들을 한 열에 점 하나씩 (2행 x 6열).</span>
+<span class="ln">house = np.array([[0, 2, 2, 1, 0, 0],</span>
+<span class="ln">                  [0, 0, 2, 3, 2, 0]], dtype=float)</span>
+<span class="ln">for name, m in [(&quot;stretch&quot;, stretch), (&quot;rotate&quot;, rotate), (&quot;shear&quot;, shear)]:</span>
+<span class="ln">    print(f&quot;{name:8} moves (2, 2) to {m @ np.array([2.0, 2.0])}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 순서가 중요합니다: &quot;돌린 다음 늘리기&quot;와 &quot;늘린 다음 돌리기&quot;는 다릅니다.</span>
+<span class="ln">rotate_then_stretch = stretch @ rotate     # 오른쪽 행렬이 먼저 작동합니다</span>
+<span class="ln">stretch_then_rotate = rotate @ stretch</span>
+<span class="ln">print(&quot;rotate then stretch:\n&quot;, rotate_then_stretch)</span>
+<span class="ln">print(&quot;stretch then rotate:\n&quot;, stretch_then_rotate)</span>
+<span class="ln">print(&quot;same machine?&quot;, np.allclose(rotate_then_stretch, stretch_then_rotate))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 기계를 통과하기 전과 후의 집을 그립니다.</span>
+<span class="ln">pictures = [(&quot;original&quot;, house), (&quot;stretch&quot;, stretch @ house), (&quot;rotate&quot;, rotate @ house),</span>
+<span class="ln">            (&quot;shear&quot;, shear @ house), (&quot;rotate, then stretch&quot;, rotate_then_stretch @ house),</span>
+<span class="ln">            (&quot;stretch, then rotate&quot;, stretch_then_rotate @ house)]</span>
+<span class="ln">fig, axes = plt.subplots(2, 3, figsize=(9, 6))</span>
+<span class="ln">for ax, (title, pts) in zip(axes.flat, pictures):</span>
+<span class="ln">    ax.fill(house[0], house[1], color=&quot;lightgray&quot;)           # 비교용 원래 집</span>
+<span class="ln">    ax.fill(pts[0], pts[1], color=&quot;tab:blue&quot;, alpha=0.6)</span>
+<span class="ln">    ax.plot(pts[0, 3], pts[1, 3], &quot;o&quot;, color=&quot;tab:red&quot;)     # 지붕 꼭대기</span>
+<span class="ln">    ax.set_title(title)</span>
+<span class="ln">    ax.set_xlim(-6.5, 5)</span>
+<span class="ln">    ax.set_ylim(-3, 5)</span>
+<span class="ln">    ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">    ax.grid(alpha=0.3)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;matrices.png&quot;, dpi=100)  # script-only</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>print(&quot;shape (rows, columns):&quot;, data.shape)</code></pre><p><code>shape</code>는 표의 크기입니다. <code>(3, 3)</code>은 3행(학생)과 3열(특징)이라는 뜻입니다. 항상 행을 먼저 말합니다.</p></li><li><pre class="walk-code"><code>print(&quot;the 'studied' column:&quot;, data[:, 1])</code></pre><p><code>data[1]</code>은 1번 행, 즉 밥입니다(번호는 0부터 셉니다). <code>data[:, 1]</code>은 "모든 행의 1번 열", 즉 모두의 공부 시간입니다.</p></li><li><pre class="walk-code"><code>new_x = M[0, 0] * p[0] + M[0, 1] * p[1]</code></pre><p>행렬 곱하기 점을 손으로: 새 x는 행렬의 <em>첫째 행</em>과 점의 내적입니다. 2·3 + 0·4 = 6. 새 y는 둘째 행을 씁니다. 0·3 + 1·4 = 4.</p></li><li><pre class="walk-code"><code>rotate = np.array([[0.0, -1.0],</code></pre><p>2×2 행렬은 <strong>열</strong>로 읽습니다. 첫째 열 (0, 1)은 점 (1, 0)이 가는 곳이고, 둘째 열 (−1, 0)은 (0, 1)이 가는 곳입니다. 둘이 합쳐 모든 것을 90° 돌립니다.</p></li><li><pre class="walk-code"><code>house = np.array([[0, 2, 2, 1, 0, 0],</code></pre><p>꼭짓점 여섯 개를 열로 저장합니다. 윗줄에는 x 값, 아랫줄에는 y 값이 있습니다. <code>rotate @ house</code> 곱셈 한 번으로 여섯 점이 한꺼번에 움직입니다.</p></li><li><pre class="walk-code"><code>rotate_then_stretch = stretch @ rotate</code></pre><p>두 기계를 합치는 것은 행렬을 곱하는 것입니다. 오른쪽에서 왼쪽으로 읽습니다. 점에 가까운 행렬이 먼저 작동하므로, 이것은 먼저 돌리고 그다음 늘립니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">data:
+ [[7 3 1]
+ [5 6 3]
+ [8 2 0]]
+shape (rows, columns): (3, 3)
+bob's row: [5 6 3]
+the 'studied' column: [3 6 2]
+by hand : 6 4
+by NumPy: [6 4]
+stretch  moves (2, 2) to [4. 1.]
+rotate   moves (2, 2) to [-2.  2.]
+shear    moves (2, 2) to [4. 2.]
+rotate then stretch:
+ [[ 0.  -2. ]
+ [ 0.5  0. ]]
+stretch then rotate:
+ [[ 0.  -0.5]
+ [ 2.   0. ]]
+same machine? False</pre>
+        </details><figure><img src="../content/vectors/examples/matrices.png" alt="Matrices: tables that move points" loading="lazy"></figure>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" lang="en" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/06-vectors.ipynb">Open in Colab</a><a class="btn primary" lang="ko" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/06-vectors.ipynb">Colab에서 열기</a>
+        <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/06-vectors.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/06-vectors.ipynb">노트북 보기</a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-vector_basics"><span lang="en">Vectors are lists of numbers</span><span lang="ko">벡터는 숫자 목록이다</span></a></li><li><a href="#ex-word_vectors"><span lang="en">Words as vectors</span><span lang="ko">단어를 벡터로</span></a></li><li><a href="#ex-matrices"><span lang="en">Matrices: tables that move points</span><span lang="ko">행렬: 점을 옮기는 숫자 표</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Vectors as lists of features</span><span lang="ko">특징 목록으로서의 벡터</span></li><li><span lang="en">Adding and scaling vectors</span><span lang="ko">벡터의 덧셈과 스칼라배</span></li><li><span lang="en">The dot product, length and cosine similarity</span><span lang="ko">내적, 길이, 코사인 유사도</span></li><li><span lang="en">Words as vectors</span><span lang="ko">단어를 벡터로</span></li><li><span lang="en">Matrices as data tables and as transformations</span><span lang="ko">데이터 표이자 변환으로서의 행렬</span></li><li><span lang="en">Why the order of matrix multiplication matters</span><span lang="ko">행렬 곱셈에서 순서가 중요한 이유</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><span lang="en">Deep Learning from Scratch 1 (Saito Koki)</span><span lang="ko">밑바닥부터 시작하는 딥러닝 1 (사이토 고키)</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../coding-with-ai/" title="Coding with AI">← <span lang="en">Ch. 5</span><span lang="ko">5장</span></a><a href="../calculus/" title="Derivatives and Gradient Descent"><span lang="en">Ch. 7</span><span lang="ko">7장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,47 +1,182 @@
 <h2 class="notes-title">Supervised Learning II: Trees, Ensembles and SVMs</h2>
-<p>Chapter 13's models draw straight boundaries or memorise. This chapter covers models that carve the input space into regions (decision trees), combine many weak models into a strong one (random forests and gradient boosting), and find the widest possible margin between classes, bent by kernels (support vector machines). For tables of numbers — the most common data in business and science — boosted trees remain the method to beat.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, proportions (percentages), means, squares and square roots. Splitting data into training and test sets, and what overfitting is, come from <a data-ch="ml-intro"></a>; classifying with a straight line, and k-NN, from <a data-ch="supervised-1"></a>. The dot product of vectors is in <a data-ch="vectors"></a>. For Python, it is enough to have used a list and a <code>for</code> loop.</p>
+<p><strong>What this chapter does:</strong> it teaches three of the most widely used models for table-shaped data: the <em>decision tree</em>, which splits data by asking questions; <em>ensembles</em> (random forests and gradient boosting), which raise accuracy by letting many trees vote; and the <em>support vector machine (SVM)</em>, which makes the widest possible street between two groups. We do each calculation by hand on small numbers first, then check it with code.</p>
+</div>
 
-<h2>1. Decision trees</h2>
-<p>A decision tree asks a sequence of yes/no questions about single features — "colour intensity ≤ 3.46?" — and each leaf gives a prediction. It handles numbers and categories, needs no scaling, and a small tree can be read and checked by a person. <a href="#ex-decision_tree">decision_tree.py</a> learns this rule set for three wine cultivars:</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A bank judges loan applications, a hospital sorts patients by risk from test values, a shop predicts the next action from purchase history. All of these are <strong>data like a spreadsheet, with rows and columns</strong>. For such tables, the models in this chapter are still the most dependable choice. If neural networks are strong on photos and text, tree-based models are strong on tables.</p>
+</div>
+<p>Another important point is that they can be <strong>explained</strong>. A small decision tree becomes rules a person can read and check, such as "if colour intensity is at most 3.46, it is cultivar 1". That helps when you must give a reason to someone whose loan was refused (<a data-ch="xai"></a>).</p>
+
+<h2>1. Decision trees: split by asking questions, like twenty questions</h2>
+<div class="intuition">
+<p>Think of the game of twenty questions. "Is it an animal? Can it fly? Does it lay eggs?" Each answer removes candidates, and at the end you have the answer. A decision tree does exactly this, except that people do not choose the questions: <strong>the computer picks the question that splits the data best.</strong></p>
+</div>
+<div class="terms"><dl>
+<dt>decision tree</dt><dd>a model that asks yes/no questions one after another to split data, and gives a prediction at the end. It looks like a tree branching from a root</dd>
+<dt>node</dt><dd>the place where one question sits</dd>
+<dt>leaf</dt><dd>an end place that asks no more questions and gives the prediction</dd>
+<dt>threshold</dt><dd>the cut value in a question, like the 4.5 in "hours studied &gt; 4.5?"</dd>
+</dl></div>
+<p>There are 178 wines of three cultivars, each with 13 chemical measurements. <a href="#ex-decision_tree">decision_tree.py</a> grows a tree of depth 2 and gets these rules:</p>
 <pre><code>color_intensity ≤ 3.46                        → cultivar 1
-color_intensity > 3.46, flavanoids ≤ 1.58     → cultivar 2
-color_intensity > 3.46, flavanoids > 1.58     → cultivar 0</code></pre>
-<h3>Choosing the questions</h3>
-<p>At each node the algorithm tries every feature and threshold and picks the split that makes the children purest. Purity is measured by <strong>Gini impurity</strong>, 1 − Σ p<sub>k</sub>² (0 when a node holds one class), or by <strong>entropy</strong>, −Σ p<sub>k</sub> log p<sub>k</sub>. It is a greedy search: the best split now, never revisited. For regression trees, the leaves predict the mean and the split minimises squared error.</p>
-<h3>Overfitting</h3>
-<p>Grown without limits, a tree keeps splitting until every leaf is pure — memorising noise. On the breast-cancer data, test accuracy peaks at depth 4 (93.6%) and falls to 90.6% for the unlimited tree, which is perfect on training data. Limits on depth or on the minimum samples per leaf, or pruning after growth, are the tree's regularisation. Trees are also <em>unstable</em>: a small change in the data can produce a very different tree.</p>
-
-<h2>2. Ensembles: many trees</h2>
-<p>If several models make <em>independent</em> errors, a majority vote is right more often than any one of them. Ensembles create that diversity deliberately.</p>
-<h3>Bagging and random forests</h3>
-<p><strong>Bagging</strong> (bootstrap aggregating) trains each tree on a random sample of the rows, drawn with replacement, and averages their predictions. A <strong>random forest</strong> adds one more source of randomness: each split considers only a random subset of the features. The trees are deep (low bias, high variance); averaging hundreds of them removes most of the variance. Forests need little tuning and give a <em>feature importance</em> for free.</p>
-<h3>Boosting</h3>
-<p><strong>Gradient boosting</strong> builds trees one after another. Each new, shallow tree is fitted to the errors (more precisely, the negative gradient of the loss) of the ensemble so far, and added with a small weight — the learning rate. Bagging reduces variance; boosting reduces bias. Implementations such as XGBoost, LightGBM and CatBoost win most competitions on tabular data and are widely used in industry.</p>
-
-<h2>3. Support vector machines</h2>
-<p>Of all lines that separate two classes, which is best? The SVM chooses the one with the <strong>widest margin</strong> — the largest distance to the nearest points of each class. Those nearest points are the <strong>support vectors</strong>; the other points do not affect the boundary at all. A wide margin tends to generalise well. When classes overlap, a <em>soft margin</em> allows some points inside the margin, with a penalty controlled by the hyperparameter C.</p>
-<h3>The kernel trick</h3>
-<p>Data that cannot be separated by a line in the original space often can be in a higher-dimensional one (add x<sub>1</sub>², x<sub>2</sub>², x<sub>1</sub>x<sub>2</sub>, …). The SVM's training only needs dot products between points, and a <strong>kernel</strong> function computes the dot product in the high-dimensional space without ever building it. The RBF (Gaussian) kernel corresponds to an infinite-dimensional space and produces smooth curved boundaries.</p>
-
-<h2>4. Comparing them</h2>
-<p><a href="#ex-ensembles_svm">ensembles_svm.py</a> runs 5-fold cross-validation:</p>
+color_intensity &gt; 3.46, flavanoids ≤ 1.58     → cultivar 2
+color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
+<p>On held-out test wines this tree classifies 0.889 correctly (its accuracy). Two questions out of 13 measurements get this far.</p>
+<h3>What makes a question good: Gini impurity</h3>
+<div class="intuition">
+<p>A good question leaves <strong>each group clean, of one kind</strong>. If a group of passes and fails mixed together is split by "did you study more than 4.5 hours?" and one side turns out to be all fails, that was a good question. Impurity is the number that says how mixed a group is.</p>
+</div>
+<div class="terms"><dl>
+<dt>Gini impurity</dt><dd>a value for how mixed a group is. 0 means all labels are the same (pure); with two labels, half and half gives 0.5, the most mixed</dd>
+</dl></div>
+<p class="formula">Gini = 1 − (p<sub>1</sub>² + p<sub>2</sub>² + … + p<sub>K</sub>²)</p>
+<p class="read">How to read it: "Gini impurity is 1 minus the sum of the squared shares of each label." p<sub>1</sub> is the share of label 1, p<sub>2</sub> the share of label 2, and K is the number of kinds of label. For example, 4 passes and 6 fails give p<sub>1</sub> = 0.4 and p<sub>2</sub> = 0.6, so 1 − (0.16 + 0.36) = 0.48.</p>
+<p>The example does this by hand on ten students. They studied 1, 2, 2, 3, 4, 5, 6, 7, 8, 9 hours. The student who studied 5 hours and the three who studied 7, 8, 9 hours passed (4 students); the other 6 failed. The Gini of all ten is 0.480. We vary t in the question "did you study more than t hours?" and average the Gini of the two groups, weighted by how many students each holds.</p>
 <table>
-<tr><th>Model</th><th>Moons (curved)</th><th>Breast cancer</th></tr>
-<tr><td>Decision tree</td><td>0.857</td><td>0.917</td></tr>
-<tr><td>Random forest</td><td>0.878</td><td>0.960</td></tr>
-<tr><td>Gradient boosting</td><td>0.868</td><td>0.963</td></tr>
+<tr><th>threshold t</th><th>left (t or less) Gini</th><th>right Gini</th><th>weighted Gini</th></tr>
+<tr><td>1.5</td><td>0.000</td><td>0.494</td><td>0.444</td></tr>
+<tr><td>2.5</td><td>0.000</td><td>0.490</td><td>0.343</td></tr>
+<tr><td>3.5</td><td>0.000</td><td>0.444</td><td>0.267</td></tr>
+<tr><td><strong>4.5</strong></td><td>0.000</td><td>0.320</td><td><strong>0.160</strong></td></tr>
+<tr><td>5.5</td><td>0.278</td><td>0.375</td><td>0.317</td></tr>
+<tr><td>6.5</td><td>0.245</td><td>0.000</td><td>0.171</td></tr>
+<tr><td>7.5</td><td>0.375</td><td>0.000</td><td>0.300</td></tr>
+<tr><td>8.5</td><td>0.444</td><td>0.000</td><td>0.400</td></tr>
+</table>
+<p>Let us work out t = 4.5. The left group has 5 students who all failed, so its Gini is 0. The right group has 5 students, 4 passed and 1 failed, so 1 − (0.8² + 0.2²) = 1 − 0.68 = 0.32. The groups are the same size, so the weighted average is 0.5 × 0 + 0.5 × 0.32 = 0.160. This is the smallest value in the table, so "did you study more than 4.5 hours?" is picked as the best question.</p>
+<p>Growing a tree repeats this <strong>for every feature and every threshold</strong>, keeps the question with the smallest weighted Gini, and then does the same inside each of the two groups. The top question of the wine tree was chosen this way, and the example recomputes it by hand. The Gini of the whole training set was 0.657; the question "color_intensity ≤ 3.46" leaves the left side at 0.000 (perfectly pure) and the right side at 0.593, for a weighted average of 0.402, a big drop.</p>
+<p>This is a <strong>greedy</strong> method: it picks the best question for now and never looks back. Another impurity, entropy (−Σ p log p), is sometimes used in place of Gini, and a regression tree, which predicts numbers, has leaves that give the average value.</p>
+<h3>Too deep means memorising: overfitting</h3>
+<div class="intuition">
+<p>A student who has memorised every past exam question scores 100 on those, but is lost on new ones. A tree that grows without limits is like that. It keeps asking until every training point sits in a pure leaf, and so it memorises even the chance noise in the data.</p>
+</div>
+<p>On the breast-cancer data (569 patients, 30 measurements) we vary the depth of the tree, watching training accuracy and test accuracy together.</p>
+<table>
+<tr><th>depth</th><th>leaves</th><th>train accuracy</th><th>test accuracy</th></tr>
+<tr><td>1</td><td>2</td><td>0.920</td><td>0.918</td></tr>
+<tr><td>2</td><td>4</td><td>0.957</td><td>0.895</td></tr>
+<tr><td>3</td><td>8</td><td>0.975</td><td>0.924</td></tr>
+<tr><td>4</td><td>12</td><td>0.987</td><td><strong>0.936</strong></td></tr>
+<tr><td>6</td><td>16</td><td>1.000</td><td>0.906</td></tr>
+<tr><td>8</td><td>16</td><td>1.000</td><td>0.906</td></tr>
+<tr><td>no limit</td><td>16</td><td>1.000</td><td>0.906</td></tr>
+</table>
+<p>Training accuracy keeps rising with depth until it is 1.000 (perfect), but test accuracy is highest at depth 4 (0.936) and falls to 0.906 for the unlimited tree. <strong>When the training score rises while the test score starts to fall, the model has started to memorise.</strong> Limiting the depth, requiring a minimum number of samples per leaf, or pruning after growing are the tree's defences against overfitting. Trees are also <em>unstable</em>: a small change in the data can give a very different tree. That is the starting point of the next section.</p>
+
+<h2>2. Ensembles: a vote of many models</h2>
+<div class="intuition">
+<p>"In a class quiz contest, which is more likely to be right: asking one friend, or asking eleven different friends and going with the majority?" If the friends think separately and make their mistakes separately, the majority is usually right more often. An ensemble gathers several models and answers by majority vote.</p>
+</div>
+<div class="terms"><dl>
+<dt>ensemble</dt><dd>a way of combining the predictions of several models into one answer</dd>
+<dt>independent</dt><dd>one model's mistakes have nothing to do with another's</dd>
+</dl></div>
+<p>Let us see in numbers why voting helps. Each voter is right with probability 70%, and the voters are independent. A majority of three is right if all three are right (0.7 × 0.7 × 0.7 = 0.343) or exactly two are right. Exactly two can happen in 3 ways, depending on who is wrong, each with 0.7 × 0.7 × 0.3 = 0.147, so 3 × 0.147 = 0.441. The total is 0.343 + 0.441 = <strong>0.784</strong>, better than one voter alone (0.700). <a href="#ex-ensembles_svm">ensembles_svm.py</a> does the same sum for more voters.</p>
+<table>
+<tr><th>voters</th><th>1</th><th>3</th><th>11</th><th>101</th></tr>
+<tr><td>chance the majority is right</td><td>0.700</td><td>0.784</td><td>0.922</td><td>1.000</td></tr>
+</table>
+<p>But this holds <strong>only if the mistakes are independent</strong>. A hundred copies of the same model would all be wrong together. So the heart of an ensemble is making the models wrong in different ways.</p>
+<h3>Bagging and random forests: the average of trees grown differently</h3>
+<div class="terms"><dl>
+<dt>bagging</dt><dd>draw rows at random from the data (the same row may be drawn more than once) to make a sample, train one model per sample, and combine their predictions</dd>
+<dt>random forest</dt><dd>a group of trees built with bagging, where in addition each tree sees only a random part of the features when choosing a question</dd>
+<dt>feature importance</dt><dd>a score for how much a model used each feature</dd>
+</dl></div>
+<p>The trees of a random forest grow deep, so each memorises a lot of its training data. But each saw different data and different features, so the direction of the noise each one memorised differs. When hundreds are averaged, most of this noise cancels out. In the example, two trees of the forest give the same answer 0.956 of the time on average. That is high, but the remaining 4.4% of disagreement is what gives the vote its power. The features the forest relied on most were worst concave points (0.137), worst perimeter (0.126) and worst radius (0.123). A random forest works well without much tuning and gives feature importances for free.</p>
+<h3>Gradient boosting: fix the mistakes one after another</h3>
+<div class="intuition">
+<p>If bagging is "many people solve it separately and vote", boosting is a relay: one person solves it, the next re-solves only what the first got wrong, and the next fixes the errors still left.</p>
+</div>
+<p><strong>Gradient boosting</strong> adds shallow trees one at a time. Each new tree is trained to reduce the part the sum so far still gets wrong (the error), and is added after multiplying by a small weight (the learning rate). Bagging reduces the wobble (variance), while boosting reduces the lopsided error (bias). Implementations such as XGBoost, LightGBM and CatBoost often win competitions on tabular data and are widely used in industry.</p>
+
+<h2>3. Support vector machines: make the widest street</h2>
+<div class="intuition">
+<p>Two teams stand apart on a playground and you draw a line between them. There are many possible lines, but the safest is the one that leaves <strong>the widest empty street</strong> up to the nearest person on each team. With a wide street, a new person who stands in a slightly different place is still put in the right team. That is what an SVM does.</p>
+</div>
+<div class="terms"><dl>
+<dt>support vector machine (SVM)</dt><dd>a classification model that draws the boundary so that the empty street (the margin) between two classes is as wide as possible</dd>
+<dt>margin</dt><dd>the width of the empty street on both sides of the boundary</dd>
+<dt>support vector</dt><dd>a point resting on the edge of the street. Only these points decide the boundary; moving any other point does not change it</dd>
+<dt>soft margin</dt><dd>when the classes overlap, letting a few points enter the street for a penalty. How much is allowed is set by the setting C</dd>
+</dl></div>
+<p><a href="#ex-svm_margin">svm_margin.py</a> checks this with six points. Class −1 is (1, 1), (2, 1), (1, 2) and class +1 is (4, 4), (5, 4), (4, 5). The learned boundary is w · x + b = 0 with w = (0.4, 0.4) and b = −2.2. The score w · x + b for every point is:</p>
+<table>
+<tr><th>point</th><th>class</th><th>w · x + b</th></tr>
+<tr><td>(1, 1)</td><td>−1</td><td>−1.400</td></tr>
+<tr><td>(2, 1)</td><td>−1</td><td>−1.000</td></tr>
+<tr><td>(1, 2)</td><td>−1</td><td>−1.000</td></tr>
+<tr><td>(4, 4)</td><td>+1</td><td>1.000</td></tr>
+<tr><td>(5, 4)</td><td>+1</td><td>1.400</td></tr>
+<tr><td>(4, 5)</td><td>+1</td><td>1.400</td></tr>
+</table>
+<p>The points whose score is exactly −1 or +1, namely (2, 1), (1, 2) and (4, 4), are the support vectors, because the two edges of the street are the lines where the score is −1 and +1. For example, for (2, 1): 0.4 × 2 + 0.4 × 1 − 2.2 = −1. In the left half of <code>svm_margin.png</code>, see the three circled points resting on the dashed lines.</p>
+<p>The width of the street is 2 divided by the length of w. By Pythagoras the length of w is √(0.4² + 0.4²) ≈ 0.566, and the width is 2 ÷ 0.566 ≈ 3.536.</p>
+<p class="formula">width = 2 / ‖w‖,  ‖w‖ = √(w<sub>1</sub>² + w<sub>2</sub>²)</p>
+<p class="read">How to read it: "the width of the street is 2 divided by the length of w, and the length of w is the square root of the sum of its squared components." The longer w is, the narrower the street.</p>
+<p>We also check it another way. The two left support vectors (2, 1) and (1, 2) have midpoint (1.5, 1.5), and directly across from it is (4, 4). The distance is √(2.5² + 2.5²) = √12.5 ≈ 3.536, the same value.</p>
+<h3>The kernel trick: if a line fails, add a dimension</h3>
+<div class="intuition">
+<p>Seven points sit on a number line. The middle ones, −1, 0 and 1, are class 1, and the outer ones, −3, −2, 2 and 3, are class 0. No single cut separates them. But give every point a second number, "how far from the origin" (x squared), and the points fall onto a U-shaped curve, and now one flat horizontal line separates them.</p>
+</div>
+<div class="terms"><dl>
+<dt>kernel</dt><dd>a function that computes "the dot product in a space with more dimensions" without building the new feature columns</dd>
+<dt>RBF kernel (radial basis function)</dt><dd>a kernel that treats nearby points as similar. It makes smoothly curved boundaries</dd>
+</dl></div>
+<table>
+<tr><th>x</th><th>x squared</th><th>class</th></tr>
+<tr><td>−3</td><td>9</td><td>0</td></tr>
+<tr><td>−2</td><td>4</td><td>0</td></tr>
+<tr><td>−1</td><td>1</td><td>1</td></tr>
+<tr><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>2</td><td>4</td><td>0</td></tr>
+<tr><td>3</td><td>9</td><td>0</td></tr>
+</table>
+<p>The best any single cut on the number line can do is an accuracy of 0.714 (5 of 7). But the one rule "x squared &lt; 2" has accuracy 1.000. In the right half of the picture the horizontal line passes between the two classes. A linear SVM given x alone reaches only 0.571, but an SVM with the RBF kernel gets 1.000 from the same input, because the kernel does this kind of "lifting" for us without our building the new column.</p>
+
+<h2>4. Comparing them all</h2>
+<div class="intuition">
+<p>When you compare runners, one race may be luck; you want several races and the average. Models are the same: we test them on several different splits of the data and look at the average. That is cross-validation (<a data-ch="evaluation"></a>).</p>
+</div>
+<div class="terms"><dl>
+<dt>5-fold cross-validation</dt><dd>cut the data into 5 parts, train on 4 and test on the remaining 1, changing which part is held out, 5 times in all, which gives 5 scores</dd>
+</dl></div>
+<p><a href="#ex-ensembles_svm">ensembles_svm.py</a> compares five models on two problems. "moons" is made-up data in the shape of two curved half-moons, and "breast cancer" is the data we used above. The values are the mean accuracy over the 5 rounds.</p>
+<table>
+<tr><th>Model</th><th>moons (curved boundary)</th><th>breast cancer</th></tr>
+<tr><td>decision tree</td><td>0.857</td><td>0.917</td></tr>
+<tr><td>random forest (200 trees)</td><td>0.878</td><td>0.960</td></tr>
+<tr><td>gradient boosting</td><td>0.868</td><td>0.963</td></tr>
 <tr><td>SVM, linear</td><td>0.848</td><td>0.972</td></tr>
 <tr><td>SVM, RBF</td><td>0.900</td><td>0.974</td></tr>
 </table>
-<p>No method wins everywhere. The linear SVM is the weakest on curved data and among the best when a straight boundary suffices; the single tree is the weakest on both. This is the "no free lunch" principle: which model is best depends on the problem, which is why we always compare on held-out data.</p>
-<div class="key"><p><strong>Practical defaults for tabular data:</strong> start with a regularised linear model as a baseline, then try a random forest and a gradient-boosted model. Reach for neural networks when the data is images, sound or text — Part 4.</p></div>
+<p>There are three things to notice. First, on breast cancer the single tree (0.917) is the lowest, and on the curved moons it is second lowest, after the linear SVM. The forest and boosting, which combine many trees, beat a single tree on both problems. Second, on the curved moons the linear SVM with its straight boundary is lowest (0.848) and the RBF SVM highest (0.900). On breast cancer, by contrast, a straight line is enough, and the linear SVM is near the top with 0.972. Third, no model wins everywhere. This is called the "no free lunch" principle, and it is why we always compare on held-out data.</p>
+<p>The picture <code>ensembles_svm.png</code> shows each model's boundary on the moons. The decision tree is a staircase that cuts only horizontally and vertically; the forest and boosting split the staircase into finer steps that hug the data more closely; the linear SVM is one straight line, and the RBF SVM a smooth curve. Do not look only at the numbers; check the shape of the boundary too.</p>
+<p><strong>Practical defaults (tabular data):</strong> first take a regularised linear model as the baseline, then try a random forest and gradient boosting. For photos, sound and text, use neural networks (from <a data-ch="neural-nets"></a> on).</p>
+
+<div class="key">
+<p><strong>Chapter summary</strong></p>
+<ul>
+<li>A <strong>decision tree</strong> splits data by asking questions. A question is chosen to make the weighted <strong>Gini impurity</strong> of the groups as small as possible, and the rules are readable by people.</li>
+<li>A tree grown without limits memorises the training data (train 1.000, test 0.906). Limiting the depth improves the test score (0.936 at depth 4).</li>
+<li>An <strong>ensemble</strong> is a vote of models that are wrong in different ways. If they are independent, a majority of three voters who are each 70% right is right 0.784 of the time. A <strong>random forest</strong> averages trees grown differently, and <strong>gradient boosting</strong> has each tree fix the errors of the trees before it.</li>
+<li>An <strong>SVM</strong> makes the widest street between two classes. The width is 2 / ‖w‖, and only the support vectors on the edge of the street decide the boundary.</li>
+<li>The <strong>kernel trick</strong> adds features so that data a line cannot separate becomes separable. Compare models with cross-validation, and which model wins depends on the problem.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Compute by hand the Gini impurity of a node with 40 samples of class A and 10 of class B, and of its two children after a split into (30 A, 0 B) and (10 A, 10 B). Was the split worthwhile?</li>
-<li>In <code>ensembles_svm.py</code>, change the number of trees in the random forest to 1, 10, 50 and 500. Plot accuracy against the number of trees.</li>
-<li>Try the RBF SVM with C = 0.01, 1 and 100 on the moons data. Which value overfits?</li>
-<li>Why does a decision tree not need feature scaling, while an SVM does?</li>
+<li><strong>(By hand)</strong> Find the Gini impurity of a node holding 40 samples of class A and 10 of class B. If it is split into two groups, (30 A, 0 B) and (10 A, 10 B), what is the weighted Gini? Is the split a good one? <em>Hint: the parent is 1 − (0.8² + 0.2²). The two groups have sizes 30 and 20, so weight them by 30/50 and 20/50 and add.</em></li>
+<li><strong>(By hand)</strong> Three voters are each right with probability 60% and are independent. How likely is the majority to be right? <em>Hint: add the case where all three are right, 0.6³, to the 3 cases where exactly two are right, 3 × 0.6² × 0.4.</em></li>
+<li><strong>(By hand)</strong> A linear SVM ends up with w = (3, 4). How wide is its street? <em>Hint: first find ‖w‖ = √(3² + 4²). The width is 2 / ‖w‖.</em></li>
+<li>In <code>ensembles_svm.py</code>, change the number of trees in the random forest to 1, 10, 50 and 500 and compare the breast-cancer accuracy. Is there a point beyond which more trees stop helping? <em>Hint: only the number in <code>RandomForestClassifier(n_estimators=...)</code> needs to change.</em></li>
+<li>Add the class +1 point (3, 3) to the six points in <code>svm_margin.py</code>. How do the support vectors change? Also try C=0.1. <em>Hint: (3, 3) lies inside the present street, so the street must narrow or the boundary must move.</em></li>
+<li>A decision tree needs no feature scaling, but an SVM does. Why? <em>Hint: a tree looks at one feature at a time and asks "is it bigger than some value?". Recall how the width of the SVM's street was computed.</em></li>
 </ol>
 </div>

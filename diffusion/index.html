@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="35. Diffusion Models · Introduction to AI" data-title-ko="35. 확산 모델 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>35. Diffusion Models · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course for beginners in 53 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">35</span><span lang="en">Diffusion Models</span><span lang="ko">확산 모델</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../python-basics/"><span class="toc-num">03</span><span lang="en">First Steps in Python</span><span lang="ko">Python 첫걸음</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">04</span><span lang="en">NumPy and Plots</span><span lang="ko">NumPy와 그래프</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">05</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../vectors/"><span class="toc-num">06</span><span lang="en">Vectors and Matrices</span><span lang="ko">벡터와 행렬</span></a></li>
+          <li><a href="../calculus/"><span class="toc-num">07</span><span lang="en">Derivatives and Gradient Descent</span><span lang="ko">미분과 경사하강법</span></a></li>
+          <li><a href="../statistics/"><span class="toc-num">08</span><span lang="en">Probability and Statistics Basics</span><span lang="ko">확률과 통계 기초</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">09</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">10</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">11</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">12</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">13</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">14</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">15</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">16</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">17</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">18</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">19</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">20</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">21</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">22</span><span lang="en">Perceptrons and Activation Functions</span><span lang="ko">퍼셉트론과 활성화 함수</span></a></li>
+          <li><a href="../backprop/"><span class="toc-num">23</span><span lang="en">Loss and Backpropagation</span><span lang="ko">손실과 역전파</span></a></li>
+          <li><a href="../training/"><span class="toc-num">24</span><span lang="en">Optimizers and Initialization</span><span lang="ko">옵티마이저와 초기화</span></a></li>
+          <li><a href="../regularization/"><span class="toc-num">25</span><span lang="en">Preventing Overfitting</span><span lang="ko">과적합 막기</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">26</span><span lang="en">Convolution and CNNs</span><span lang="ko">합성곱과 CNN</span></a></li>
+          <li><a href="../vision-apps/"><span class="toc-num">27</span><span lang="en">Transfer Learning and Vision Tasks</span><span lang="ko">전이 학습과 비전 응용</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">28</span><span lang="en">RNNs and LSTMs</span><span lang="ko">RNN과 LSTM</span></a></li>
+          <li><a href="../time-series/"><span class="toc-num">29</span><span lang="en">Time-Series Forecasting and Speech</span><span lang="ko">시계열 예측과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">30</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../attention/"><span class="toc-num">31</span><span lang="en">Attention</span><span lang="ko">어텐션</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">32</span><span lang="en">Transformers and a Tiny GPT</span><span lang="ko">트랜스포머와 작은 GPT</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">33</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">34</span><span lang="en">VAEs and GANs</span><span lang="ko">VAE와 GAN</span></a></li>
+          <li><a href="../diffusion/" aria-current="page"><span class="toc-num">35</span><span lang="en">Diffusion Models</span><span lang="ko">확산 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">36</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">37</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">38</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">39</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">40</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">41</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">42</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">43</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">44</span><span lang="en">Reinforcement Learning Basics</span><span lang="ko">강화학습 기초</span></a></li>
+          <li><a href="../deep-rl/"><span class="toc-num">45</span><span lang="en">Deep Reinforcement Learning</span><span lang="ko">심층 강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">46</span><span lang="en">Robots: Localization and Mapping</span><span lang="ko">로봇: 위치 추정과 지도</span></a></li>
+          <li><a href="../robot-control/"><span class="toc-num">47</span><span lang="en">Planning, Control and ROS 2</span><span lang="ko">계획·제어와 ROS 2</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">48</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">49</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">50</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">51</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">52</span><span lang="en">Fairness and Privacy</span><span lang="ko">공정성과 프라이버시</span></a></li>
+          <li><a href="../ai-law/"><span class="toc-num">53</span><span lang="en">Copyright, Regulation and the Future</span><span lang="ko">저작권, 규제, 그리고 미래</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../generative/" title="VAEs and GANs / VAE와 GAN"><span lang="en">VAE &amp; GAN</span><span lang="ko">VAE와 GAN</span></a>
+        <a href="../diffusion/" aria-current="page" title="Diffusion Models / 확산 모델"><span lang="en">Diffusion</span><span lang="ko">확산 모델</span></a>
+        <a href="../multimodal/" title="Multimodal AI / 멀티모달 AI"><span lang="en">Multimodal</span><span lang="ko">멀티모달</span></a>
+        <a href="../pretraining/" title="Building LLMs I: Data and Pretraining / LLM 만들기 I: 데이터와 사전학습"><span lang="en">LLM pretrain</span><span lang="ko">LLM 사전학습</span></a>
+        <a href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment / LLM 만들기 II: 파인튜닝과 정렬"><span lang="en">LLM tuning</span><span lang="ko">LLM 정렬</span></a>
+        <a href="../serving/" title="LLM Inference and Serving / LLM 추론과 서빙"><span lang="en">Serving</span><span lang="ko">서빙</span></a>
+        <a href="../prompting/" title="Prompts and Context Design / 프롬프트와 문맥 설계"><span lang="en">Prompting</span><span lang="ko">프롬프트</span></a>
+        <a href="../rag/" title="Retrieval-Augmented Generation / RAG와 검색"><span lang="en">RAG</span><span lang="ko">RAG</span></a>
+        <a href="../llm-agents/" title="LLM Agents / LLM 에이전트"><span lang="en">LLM agents</span><span lang="ko">LLM 에이전트</span></a>
+        <a href="../multi-agent/" title="Multi-Agent Systems and Agent Operations / 멀티 에이전트와 에이전트 운영"><span lang="en">Multi-agent</span><span lang="ko">멀티 에이전트</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 5 · Generative AI and LLMs — Chapter 35</span><span lang="ko">5부 · 생성형 AI와 LLM — 35장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../generative/" title="VAEs and GANs">← <span lang="en">Ch. 34</span><span lang="ko">34장</span></a><a href="../multimodal/" title="Multimodal AI"><span lang="en">Ch. 36</span><span lang="ko">36장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Diffusion Models</span><span lang="ko">확산 모델</span></h1>
+    <p><span lang="en">Generating by removing noise: the forward noising process, learning to denoise, guidance and text-to-image systems, and flow matching.</span><span lang="ko">노이즈를 걷어 내며 만들기: 노이즈를 더하는 과정, 노이즈 제거를 배우기, 가이던스와 텍스트-이미지 시스템, 그리고 flow matching.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Explain the forward noising process in your own words and say why the noisy picture at the last step carries almost no information.</span><span lang="ko">순방향 노이즈 과정을 자기 말로 설명하고, 마지막 단계의 그림에 정보가 거의 남지 않는 이유를 말할 수 있다.</span></li>
+        <li><span lang="en">Calculate one noising step and the one-jump formula by hand, and say why the jump is allowed.</span><span lang="ko">노이즈 한 단계와 한 번에 건너뛰는 공식을 손으로 계산하고, 건너뛰어도 되는 이유를 말할 수 있다.</span></li>
+        <li><span lang="en">Describe what a diffusion model is trained to predict, and how new data are made by removing noise step by step.</span><span lang="ko">확산 모델이 무엇을 예측하도록 학습되는지, 그리고 노이즈를 한 단계씩 걷어 내며 새 데이터를 만드는 과정을 설명할 수 있다.</span></li>
+        <li><span lang="en">Explain guidance, latent diffusion (Stable Diffusion) and flow matching as ideas, without formulas.</span><span lang="ko">가이던스, 잠재 확산(Stable Diffusion), flow matching을 공식 없이 아이디어로 설명할 수 있다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Diffusion Models</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> the basic ideas of the previous chapter, <a class="xref" href="../generative/" title="VAEs and GANs">Chapter 34</a> (a generative model learns the distribution of data and makes new data; encoders and decoders), neural networks and how they are trained (<a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a>, <a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>), and a feel for the average and the "bell curve" (normal distribution) (<a class="xref" href="../statistics/" title="Probability and Statistics Basics">Chapter 8</a>). For maths, multiplication, square roots and addition are enough. For Python, it is enough to have seen variables, functions and a <code>for</code> loop.</p>
+<p><strong>What this chapter does:</strong> it teaches the <strong>diffusion model</strong>, the core of today's image generators. You will calculate by hand how noise is added to a picture a little at a time, train a network to guess that noise, and then make new data from pure noise by removing the noise step by step. Systems such as Stable Diffusion, which paint a picture from a description, and flow matching are covered as ideas, without formulas.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Imagine playing a film of snow settling on the ground backwards. Snow slowly lifts off a snow-covered landscape, and the trees and houses underneath come back into view. A diffusion model is an AI that has learned to "lift the snow". It starts from a screen of static in which nothing is recognisable (noise), and as the noise is lifted bit by bit, a picture appears.</p>
+</div>
+<p>Many tools that draw a picture from a text prompt, make video or synthesise sound use this method. The GANs of the previous chapter once produced strikingly realistic faces, but they were touchy to train. Diffusion models train steadily and give sharp, varied results, so they have replaced GANs for most image work. The examples here are small, 2-D points and 8×8 pictures, but the ideas are the ones big systems use.</p>
+
+<h2>1. Adding noise: the forward process</h2>
+<div class="intuition">
+<p>Drop a drop of ink into a glass of water. The ink slowly spreads until the whole glass is a pale colour, and it becomes harder and harder to tell where the drop started. Adding "static" to a photo a little at a time is the same: after enough small additions the photo is gone and only static remains. A diffusion model begins by defining this process of <em>deliberately ruining</em> data. There is nothing to learn in it; it is fixed by a rule.</p>
+</div>
+<div class="terms"><dl>
+<dt>noise</dt><dd>values that are mixed in at random. Here, random numbers drawn from the bell curve (mean 0, spread 1), also called "Gaussian noise".</dd>
+<dt>forward process</dt><dd>adding a little noise to data at each step. Only the name is "forward"; what it does is destroy the data.</dd>
+<dt>step, t</dt><dd>the number of the noising step. t = 0 is the clean original, t = T the last step.</dd>
+<dt>noise schedule</dt><dd>the list of how much noise β (beta) is added at each step.</dd>
+</dl></div>
+<p>One step works like this: shrink the old point a little (multiply by √(1 − β)) and mix in a little noise (multiply by √β). Let us apply β = 0.1 and the noise (0.5, −1.0) to the point (2, 1), as in <a href="#ex-noising_by_hand">noising_by_hand.py</a>. (We picked the "random" numbers ourselves so that you can check the arithmetic.)</p>
+<table>
+<tr><th></th><th>x</th><th>y</th></tr>
+<tr><td>old point</td><td>2</td><td>1</td></tr>
+<tr><td>√(1 − 0.1) × old point = 0.9487 × old point</td><td>1.8974</td><td>0.9487</td></tr>
+<tr><td>√0.1 × noise = 0.3162 × noise</td><td>0.1581</td><td>−0.3162</td></tr>
+<tr><td><strong>new point (sum)</strong></td><td><strong>2.0555</strong></td><td><strong>0.6325</strong></td></tr>
+</table>
+<p>The table uses four decimals and the example prints three, so the new point shows as (2.055, 0.632).</p>
+<p class="formula">x<sub>t</sub> = √(1 − β<sub>t</sub>) · x<sub>t−1</sub> + √β<sub>t</sub> · ε</p>
+<p class="read">How to read it: "the point at step t, x<sub>t</sub>, is the point of the previous step, x<sub>t−1</sub>, times the square root of 1 − β<sub>t</sub>, plus the noise ε (epsilon) times the square root of β<sub>t</sub>." The small t underneath says which step we are at.</p>
+<p>With each step the original shrinks and the noise grows. Let us work out "how much of the original is left" for a small 5-step schedule (β = 0.1, 0.2, 0.3, 0.4, 0.5). For each step we compute the kept fraction α = 1 − β, then multiply all of them so far to get ᾱ (alpha bar).</p>
+<table>
+<tr><th>Step</th><th>β</th><th>α = 1 − β</th><th>ᾱ (product of the α's)</th><th>signal √ᾱ</th><th>noise √(1 − ᾱ)</th></tr>
+<tr><td>1</td><td>0.1</td><td>0.9</td><td>0.9000</td><td>0.949</td><td>0.316</td></tr>
+<tr><td>2</td><td>0.2</td><td>0.8</td><td>0.7200</td><td>0.849</td><td>0.529</td></tr>
+<tr><td>3</td><td>0.3</td><td>0.7</td><td>0.5040</td><td>0.710</td><td>0.704</td></tr>
+<tr><td>4</td><td>0.4</td><td>0.6</td><td>0.3024</td><td>0.550</td><td>0.835</td></tr>
+<tr><td>5</td><td>0.5</td><td>0.5</td><td>0.1512</td><td>0.389</td><td>0.921</td></tr>
+</table>
+<p>For step 3, ᾱ = 0.9 × 0.8 × 0.7 = 0.504. And this table hides a surprise: <strong>to get the point at step 3 you do not have to go through steps 1 and 2.</strong> Multiply the original by √ᾱ, multiply the noise by √(1 − ᾱ), and add, all in one go.</p>
+<p class="formula">x<sub>t</sub> = √ᾱ<sub>t</sub> · x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) · ε</p>
+<p class="read">How to read it: "the point at step t is the original x<sub>0</sub> times the signal fraction √ᾱ<sub>t</sub>, plus the noise ε times the noise fraction √(1 − ᾱ<sub>t</sub>)." With this formula we can jump to any step at once.</p>
+<p>Let us jump to step 3 with the same point and noise as above: x = 0.710 × 2 + 0.704 × 0.5 = 1.772 and y = 0.710 × 1 + 0.704 × (−1.0) = 0.006. The example prints (1.772, 0.006). To check that this equals really taking three small steps, the example takes three small steps on 20000 copies of the number 2.0 and measures the mean and spread. It gets mean 1.419 and spread 0.706, while the one-jump formula predicts mean 1.420 and spread 0.704. Individual values differ because they are random, but the overall picture is the same. This property makes training much easier, as the next section shows.</p>
+<p>Now let us noise a ring of 300 points and an 8×8 picture of a digit with a longer, 50-step schedule. In the picture <code>noising_by_hand.png</code> the top row shows the points and the bottom row the digit "0". At step 5 the ring and the 0 can still be seen (signal 0.973); at step 20 they are barely recognisable (signal 0.713, noise 0.701); at step 50 only 0.130 of the signal is left and we see just a cloud of noise.</p>
+<p>The second example, <a href="#ex-diffusion_2d">diffusion_2d.py</a>, uses a 100-step schedule. The signal is 0.955 after 10 steps, 0.277 after 50 and 0.005 after 100. At the end the original has all but vanished and only pure noise is left. This matters because "pure noise" is something we can always make easily. If we can learn the road back, then to generate something we only need to start from noise.</p>
+
+<h2>2. Learning to guess the noise</h2>
+<div class="intuition">
+<p>Suppose you are given a blurred photo and asked to guess exactly what the smudge on it looks like. If you guess the smudge exactly, you can take it off the photo and get the original back. That is why a diffusion model is trained not on "guess the original picture" but on <strong>"guess the noise that was added"</strong>. We know the right answer (the true noise), so grading is easy.</p>
+</div>
+<div class="terms"><dl>
+<dt>denoiser</dt><dd>a neural network that takes noisy data and the step number and guesses the noise mixed into it.</dd>
+<dt>embedding</dt><dd>a learnable list of numbers for each number (step number, label and so on). It is a name tag that tells the network "this is step 37".</dd>
+<dt>loss</dt><dd>a number saying how wrong the network is. Training changes the network's numbers to make it smaller (<a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>).</dd>
+</dl></div>
+<p>Let us check with numbers that knowing the noise means knowing the original. Take a single number x<sub>0</sub> = 2.0 and noise ε = 0.5 at step 3: x<sub>3</sub> = 0.710 × 2.0 + 0.704 × 0.5 = 1.772. If the network sees 1.772 and guesses the noise exactly, 0.5, we can calculate backwards: (1.772 − 0.704 × 0.5) ÷ 0.710 = 2.0. If the network is wrong, the original is rebuilt wrongly. So "guessing the noise" and "rebuilding the original" are the same problem.</p>
+<p>One round of training does this for 256 points at once:</p>
+<ol>
+<li>Draw a point from the real data (x<sub>0</sub>).</li>
+<li>Choose a random step t. Thanks to the formula of the previous section we can jump <em>straight</em> to step t, so there is no need to walk through the steps one by one.</li>
+<li>Draw noise ε and make x<sub>t</sub>.</li>
+<li>Give (x<sub>t</sub>, t) to the network and let it guess the noise.</li>
+<li>Use the difference between the guess and the true noise as the loss and adjust the network.</li>
+</ol>
+<p class="formula">loss = average( (network's guess − true ε)<sup>2</sup> )</p>
+<p class="read">How to read it: "take the noise the network guessed, subtract the true noise, square the result, and average over all the points." It is 0 if the guess is perfect.</p>
+<p>In <code>diffusion_2d.py</code> the data are 4000 points arranged in two half-moons and the network is a small multilayer perceptron. The printed loss is 0.985 at the first training step, 0.210 at step 1000 and 0.180 at step 4000. The starting 0.985 has a meaning: a network that knows nothing guesses the noise to be about 0, and since the noise has spread 1, the average squared error is close to 1. A loss down at 0.180 means the network has learned to guess most of the noise.</p>
+<p>Besides the point, the network in this example is also told the "step number" and "which moon" as name tags (embeddings). The step number is needed because the job differs between a heavily noised step and a lightly noised one. The moon label is used for the guidance of Section 4.</p>
+
+<h2>3. Making new data from noise: sampling</h2>
+<div class="intuition">
+<p>Say you are on a mountain path in thick fog and can barely see one step ahead. Even so, you have a feeling for "the village below is roughly that way". If you go downhill one step at a time in that direction, stumbling a little now and then (randomness), the fog lifts and you reach the village. The denoiser is that "roughly that way" feeling.</p>
+</div>
+<div class="terms"><dl>
+<dt>sampling</dt><dd>drawing a new example from a trained model. For a diffusion model it means starting from pure noise and walking back step by step.</dd>
+<dt>reverse process</dt><dd>the forward process run backwards: walking while lifting the noise.</dd>
+</dl></div>
+<p>Sampling goes like this.</p>
+<ol>
+<li>Draw one point of pure noise (x<sub>T</sub>), here at the far end of 100 steps.</li>
+<li>Give the denoiser the current point and the step number and let it guess the noise mixed in.</li>
+<li>Subtract a suitable share of the guessed noise from the point. The point moves a little closer to the data.</li>
+<li>Unless this is the last step, add a very little fresh randomness. Without it the results crowd into one place.</li>
+<li>Go down one step and return to 2. Repeat 100 times, down to step 1.</li>
+</ol>
+<p class="formula">x<sub>t−1</sub> = ( x<sub>t</sub> − β<sub>t</sub> / √(1 − ᾱ<sub>t</sub>) · ε̂ ) / √α<sub>t</sub> + (a little random value)</p>
+<p class="read">How to read it: "the point one step earlier, x<sub>t−1</sub>, is the current point x<sub>t</sub> minus a suitably scaled share of the noise guess ε̂ (epsilon hat), divided by the square root √α<sub>t</sub> of the fraction kept at that step, plus a little random value." The coefficients are fixed per step by the schedule (β, α, ᾱ), so there is no need to memorise them. What matters is "repeat: subtract a bit of the guessed noise".</p>
+<p>Look at the picture <code>diffusion_2d.png</code>. The leftmost panel is the training data (two moons). The second panel ("no class given") is made from pure noise without a label; it roughly imitates the two moons but the points are scattered widely, because only 15% of the training steps hid the label, so this no-label situation was practised less. The third panel ("moon 0, guidance 0") is made by asking for moon 0, and it looks much more like a moon.</p>
+<p>The model never learned a formula for "moon". At each noise level it only learned "which way leads towards the data". Yet following that direction 100 times turns noise into a moon.</p>
+
+<h2>4. Guidance and text-to-image systems</h2>
+<div class="intuition">
+<p>Ask two people for directions. Ask one "which way should I walk, anywhere is fine" and the other "which way to a good restaurant". The <em>difference</em> between the answers is "how much more to turn to head for a restaurant". Exaggerate that difference and follow it, and you go to the restaurant more directly. That is guidance.</p>
+</div>
+<div class="terms"><dl>
+<dt>condition</dt><dd>information that says what to make. In this example, "which moon"; in an image generator, "the description in words".</dd>
+<dt>classifier-free guidance</dt><dd>asking the same network twice, once with the condition and once with it hidden, and enlarging the difference between the two answers so that the condition is followed more strongly.</dd>
+<dt>guidance scale, w</dt><dd>the number that sets how much the difference is enlarged. 0 means no guidance; the larger it is, the more strictly the condition is followed.</dd>
+</dl></div>
+<p>In training, the label is replaced by "none" for about 15% of the points. The network therefore learns both guesses, with and without the label. At sampling time the guess is corrected like this.</p>
+<p class="formula">ε̂<sub>guided</sub> = ε̂<sub>with</sub> + w · ( ε̂<sub>with</sub> − ε̂<sub>without</sub> )</p>
+<p class="read">How to read it: "the guided noise guess is the guess with the condition, plus w times the difference between the guess with the condition and the guess without it." For example, with 0.8, without 0.5 and w = 1 we get 0.8 + 1 × (0.8 − 0.5) = 1.1. We push further by the difference, going more strongly towards the condition.</p>
+<p>In the example we ask for moon 0 with different guidance scales and score the results. "On the requested moon" counts, for each generated point, whether its nearest real point belongs to the requested moon; "mean distance" is how far a generated point is, on average, from its nearest real point.</p>
+<table>
+<tr><th>Guidance w</th><th>Points on the requested moon</th><th>Mean distance to real data</th></tr>
+<tr><td>0 (none)</td><td>98.5%</td><td>0.042</td></tr>
+<tr><td>1</td><td>100.0%</td><td>0.026</td></tr>
+<tr><td>3</td><td>100.0%</td><td>0.044</td></tr>
+</table>
+<p>With w = 1 the fraction becomes 100% and the points get closer to the real data (0.042 to 0.026): the stray points have gone. But at w = 3 the distance grows again to 0.044. In the rightmost panel of the picture the points gather in a thin arc that stretches past the tips. <strong>Too much guidance kills variety and over-sharpens the shape.</strong> The "guidance scale" slider of an image generator handles the same balance. Raise it and the picture follows the description more faithfully; raise it too far and it looks unnatural.</p>
+<h3>How Stable Diffusion is put together (ideas only)</h3>
+<p>A system that draws a picture from a description is the pieces above joined together.</p>
+<ul>
+<li><strong>Condition:</strong> a <strong>text encoder</strong> turns the description into a list of numbers (how words and pictures can be put into the same world of numbers is the subject of <a class="xref" href="../multimodal/" title="Multimodal AI">Chapter 36</a>). These numbers take the place of the "moon label" in our example, and the guidance scale is still there.</li>
+<li><strong>Latent diffusion:</strong> removing noise at every pixel of a large picture takes a great deal of computation. So, as with the autoencoder of the previous chapter (<a class="xref" href="../generative/" title="VAEs and GANs">Chapter 34</a>), the picture is compressed into a much smaller bundle of numbers (a latent code) and diffusion runs <em>in that small space</em>. At the end a decoder unfolds the small code into the large picture. This design is the heart of Stable Diffusion, and it makes the process far cheaper.</li>
+<li><strong>Denoiser:</strong> a small multilayer perceptron in our example, but in real systems a U-Net (a network that processes a picture while shrinking and enlarging it) or a transformer (<a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>).</li>
+</ul>
+
+<h2>5. A straighter road: flow matching</h2>
+<div class="intuition">
+<p>If the road from noise to picture winds, we must cut our steps small; if it runs straight, a few big steps will do. Flow matching is the idea "let us make the road from noise to data as straight as possible".</p>
+</div>
+<div class="terms"><dl>
+<dt>velocity</dt><dd>which way, and how fast, a point should move right now. It is a vector of a few numbers (<a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>).</dd>
+<dt>flow matching</dt><dd>a method in which a network learns the "velocity" that moves noise to data. A noise point and a data point are joined by a straight line, and the network is trained to guess the velocity along that line.</dd>
+</dl></div>
+<p>A tiny example. The noise point is (−2, 0) and the data point is (1, 1). Joined by a straight line, the velocity along it is the same everywhere: (1 − (−2), 1 − 0) = (3, 1). We are at the noise at time t = 0 and at the data at t = 1, so the point at time t is noise + t × (3, 1). If the network guesses this velocity exactly, three big steps (each of time 1/3) are enough.</p>
+<table>
+<tr><th>Step</th><th>Time t</th><th>Current point</th><th>Velocity × 1/3</th><th>Next point</th></tr>
+<tr><td>1</td><td>0</td><td>(−2, 0)</td><td>(1, 0.333)</td><td>(−1, 0.333)</td></tr>
+<tr><td>2</td><td>1/3</td><td>(−1, 0.333)</td><td>(1, 0.333)</td><td>(0, 0.667)</td></tr>
+<tr><td>3</td><td>2/3</td><td>(0, 0.667)</td><td>(1, 0.333)</td><td>(1, 1)</td></tr>
+</table>
+<p>In three steps we land exactly on the data point. A real model does not know the velocity perfectly and its roads are curved, so it does not land this neatly, but the point is that the straighter the road, the fewer steps are needed. Compare that with a diffusion model, which usually takes tens to hundreds of steps. Several recent image and video models use this method.</p>
+<p><strong>Going further (optional):</strong> the noise prediction of a diffusion model and the velocity prediction of flow matching are siblings. In both, a network learns "the direction from a noisy point towards the data"; what differs is how the noise is added and the shape of the road.</p>
+
+<h2>6. Comparing the three generative models</h2>
+<div class="intuition">
+<p>The three methods are three roads to the same goal: making data out of simple randomness. The VAE learns by practising squeeze-and-rebuild, the GAN by a contest between forger and detective, the diffusion model by practising lifting noise. The first two were covered in detail in <a class="xref" href="../generative/" title="VAEs and GANs">Chapter 34</a>.</p>
+</div>
+<table>
+<tr><th></th><th>VAE</th><th>GAN</th><th>Diffusion</th></tr>
+<tr><td>Training</td><td>stable</td><td>often unstable</td><td>stable</td></tr>
+<tr><td>Sample quality</td><td>blurrier</td><td>sharp</td><td>sharp and diverse</td></tr>
+<tr><td>Sampling speed</td><td>one pass</td><td>one pass</td><td>many steps (fewer with distillation or flow matching)</td></tr>
+<tr><td>Likelihood estimate</td><td>yes (a bound)</td><td>no</td><td>yes (a bound)</td></tr>
+<tr><td>Useful latent space</td><td>yes</td><td>partly</td><td>no explicit one</td></tr>
+</table>
+<p>"Likelihood estimate" asks whether the model can tell you, as a number, how common a picture looks; "distillation" means teaching a smaller model that runs in few steps to imitate a big model that takes many. Generated images and video raise questions of consent, copyright and misinformation, which <a class="xref" href="../ai-law/" title="Copyright, Regulation and the Future">Chapter 53</a> and <a class="xref" href="../ethics/" title="Fairness and Privacy">Chapter 52</a> return to.</p>
+
+<div class="key">
+<p><strong>Chapter summary</strong></p>
+<ul>
+<li>The <strong>forward process</strong> adds a little noise to data at each step until only pure noise is left. It is fixed by a rule, and one formula lets us <strong>jump</strong> to any step at once.</li>
+<li>Training is <strong>guessing the added noise</strong>. If the noise is known the original can be rebuilt, so this becomes a plain error-reduction problem.</li>
+<li>Generation starts from pure noise and returns to data by <strong>removing the guessed noise step by step</strong>.</li>
+<li><strong>Guidance</strong> enlarges the difference between the guesses with and without the condition so that the condition is followed more strongly. Too much reduces variety and over-sharpens the shape.</li>
+<li>Text-to-image systems give the condition through a text encoder and run diffusion in a compressed <strong>latent space</strong> to save cost. <strong>Flow matching</strong> learns a straighter road and finishes in fewer steps.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> Apply one step to the point (4, 2) with β = 0.19 and noise (1.0, −1.0). <em>Hint: √(1 − 0.19) = √0.81 = 0.9, and √0.19 ≈ 0.436.</em></li>
+<li><strong>(By hand)</strong> For a two-step schedule with β = 0.5 and 0.5, find ᾱ after two steps and compute the signal √ᾱ and the noise √(1 − ᾱ). <em>Hint: α = 0.5, and ᾱ is the product of the α's.</em></li>
+<li><strong>(By hand)</strong> In the flow matching example, if the noise point is (0, 0) and the data point is (4, 2), what is the velocity, and where do you land after two steps (each of time 1/2)? <em>Hint: velocity is data point minus noise point.</em></li>
+<li>In <code>noising_by_hand.py</code>, change <code>betas</code> to <code>np.linspace(0.005, 0.05, T)</code> and see how much signal is left after 50 steps. What would you have to do to make the end "almost pure noise"?</li>
+<li>In <code>diffusion_2d.py</code>, set w to 10 in <code>sample(1000, 0, guidance=w)</code>. What happens to the shape of the points and to the distance to real data? What lesson does this give a user of an image generator?</li>
+<li>VAEs and diffusion models both use a "latent space" and "noise", but for different jobs. How does Stable Diffusion use the two together? Explain in two or three sentences. <em>Hint: think about who does the compressing and who does the noise removal.</em></li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">확산 모델</h2>
+<div class="prereq">
+<p><strong>필요한 것:</strong> 앞 장 <a class="xref" href="../generative/" title="VAE와 GAN">34장</a>의 기본 생각(생성 모델은 데이터의 분포를 배워 새 데이터를 만든다, 인코더와 디코더), 신경망과 그 학습(<a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>, <a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>), 그리고 평균과 "종 모양 곡선"(정규분포)이 무엇인지에 대한 감각(<a class="xref" href="../statistics/" title="확률과 통계 기초">8장</a>)입니다. 수학은 곱셈, 제곱근, 덧셈이면 됩니다. Python은 변수, 함수, <code>for</code> 반복문을 본 적이 있으면 됩니다.</p>
+<p><strong>이 장에서 하는 일:</strong> 요즘 이미지 생성기의 핵심인 <strong>확산 모델</strong>을 배웁니다. 그림에 노이즈를 조금씩 더해 가는 과정을 손으로 계산하고, 신경망이 그 노이즈를 알아맞히도록 학습한 다음, 순수한 노이즈에서 노이즈를 한 단계씩 걷어 내며 새 데이터를 만들어 봅니다. 설명을 보고 그림을 그려 주는 Stable Diffusion 같은 시스템과 flow matching은 공식 없이 아이디어만 살펴봅니다.</p>
+</div>
+
+<h2>0. 왜 이걸 배우나요?</h2>
+<div class="intuition">
+<p>흰 눈이 소복이 쌓이는 모습을 거꾸로 돌려 본다고 상상해 보세요. 눈이 덮인 풍경에서 눈이 조금씩 걷히면, 그 아래 나무와 집이 다시 드러납니다. 확산 모델은 이 "눈을 걷어 내는 일"을 배운 AI입니다. 아무것도 알아볼 수 없는 지직거리는 화면(노이즈)에서 시작해 눈을 조금씩 걷으면 그림이 나타납니다.</p>
+</div>
+<p>글을 입력하면 그림을 그려 주는 도구, 영상을 만드는 도구, 소리를 합성하는 도구의 상당수가 이 방식을 씁니다. 앞 장에서 본 GAN은 한때 놀랄 만큼 사실적인 얼굴을 만들었지만 학습이 까다로웠습니다. 확산 모델은 학습이 안정적이고 결과가 선명하며 다양해서 이미지 분야에서 GAN을 대부분 대신하게 되었습니다. 이 장의 예제는 2차원 점과 8×8 그림처럼 작지만, 큰 시스템이 쓰는 생각은 같습니다.</p>
+
+<h2>1. 노이즈를 더해 가기: 순방향 과정</h2>
+<div class="intuition">
+<p>물이 담긴 컵에 잉크를 한 방울 떨어뜨리면 잉크가 조금씩 퍼져서 결국 컵 전체가 옅은 색이 됩니다. 처음 잉크 방울이 어디에 있었는지는 점점 알 수 없게 됩니다. 사진에 "지직거리는 점"을 조금씩 더하는 것도 마찬가지입니다. 한 번에 조금씩 더하다 보면 결국 원래 사진은 사라지고 점만 남습니다. 확산 모델은 먼저 이렇게 <em>일부러 망가뜨리는</em> 과정을 정해 둡니다. 이 과정에는 배울 것이 없고, 규칙으로 고정되어 있습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>노이즈 (noise)</dt><dd>무작위로 섞이는 값. 여기서는 종 모양 곡선(평균 0, 퍼짐 1)에서 뽑은 무작위 숫자입니다. "가우스 노이즈"라고도 합니다.</dd>
+<dt>순방향 과정 (forward process)</dt><dd>데이터에 노이즈를 단계마다 조금씩 더해 가는 과정. 이름만 "순방향"이고 하는 일은 데이터를 망가뜨리는 것입니다.</dd>
+<dt>단계 (step), t</dt><dd>노이즈를 더하는 횟수 번호. t = 0은 깨끗한 원본, t = T는 마지막 단계입니다.</dd>
+<dt>노이즈 일정 (noise schedule)</dt><dd>단계마다 더할 노이즈의 양 β(베타)를 적어 둔 목록.</dd>
+</dl></div>
+<p>한 단계는 이렇게 합니다. 옛 점을 조금 줄이고(√(1 − β)배), 노이즈를 조금 섞습니다(√β배). 예제 <a href="#ex-noising_by_hand">noising_by_hand.py</a>에서 점 하나 (2, 1)에 β = 0.1, 노이즈 (0.5, −1.0)을 적용해 봅시다. (계산을 확인할 수 있게 "무작위" 숫자를 우리가 골랐습니다.)</p>
+<table>
+<tr><th></th><th>x 좌표</th><th>y 좌표</th></tr>
+<tr><td>옛 점</td><td>2</td><td>1</td></tr>
+<tr><td>√(1 − 0.1) × 옛 점 = 0.9487 × 옛 점</td><td>1.8974</td><td>0.9487</td></tr>
+<tr><td>√0.1 × 노이즈 = 0.3162 × 노이즈</td><td>0.1581</td><td>−0.3162</td></tr>
+<tr><td><strong>새 점 (합)</strong></td><td><strong>2.0555</strong></td><td><strong>0.6325</strong></td></tr>
+</table>
+<p>표에는 소수 넷째 자리까지 적었고, 예제는 셋째 자리까지 출력하므로 새 점은 (2.055, 0.632)로 나옵니다.</p>
+<p class="formula">x<sub>t</sub> = √(1 − β<sub>t</sub>) · x<sub>t−1</sub> + √β<sub>t</sub> · ε</p>
+<p class="read">읽는 법: "t단계의 점 x<sub>t</sub>는, 바로 앞 단계의 점 x<sub>t−1</sub>에 1 − β<sub>t</sub>의 제곱근을 곱한 것 더하기, β<sub>t</sub>의 제곱근에 노이즈 ε(엡실론)를 곱한 것." 아래 첨자 t는 몇 번째 단계인지를 뜻합니다.</p>
+<p>단계를 거듭할수록 원본은 줄고 노이즈는 늘어납니다. 5단계짜리 작은 일정(β = 0.1, 0.2, 0.3, 0.4, 0.5)으로 "원본이 얼마나 남았는가"를 계산해 봅시다. 단계마다 남는 비율 α = 1 − β를 구하고, 지금까지 모두 곱한 값 ᾱ(알파 바)를 만듭니다.</p>
+<table>
+<tr><th>단계</th><th>β</th><th>α = 1 − β</th><th>ᾱ (α들의 곱)</th><th>신호 √ᾱ</th><th>노이즈 √(1 − ᾱ)</th></tr>
+<tr><td>1</td><td>0.1</td><td>0.9</td><td>0.9000</td><td>0.949</td><td>0.316</td></tr>
+<tr><td>2</td><td>0.2</td><td>0.8</td><td>0.7200</td><td>0.849</td><td>0.529</td></tr>
+<tr><td>3</td><td>0.3</td><td>0.7</td><td>0.5040</td><td>0.710</td><td>0.704</td></tr>
+<tr><td>4</td><td>0.4</td><td>0.6</td><td>0.3024</td><td>0.550</td><td>0.835</td></tr>
+<tr><td>5</td><td>0.5</td><td>0.5</td><td>0.1512</td><td>0.389</td><td>0.921</td></tr>
+</table>
+<p>3단계의 ᾱ = 0.9 × 0.8 × 0.7 = 0.504입니다. 그런데 이 표에는 놀라운 사실이 숨어 있습니다. <strong>3단계의 점을 구하려고 1, 2단계를 거칠 필요가 없습니다.</strong> 원본에 √ᾱ를 곱하고, 노이즈에 √(1 − ᾱ)를 곱해 한 번에 더하면 됩니다.</p>
+<p class="formula">x<sub>t</sub> = √ᾱ<sub>t</sub> · x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) · ε</p>
+<p class="read">읽는 법: "t단계의 점은, 원본 x<sub>0</sub>에 신호 비율 √ᾱ<sub>t</sub>를 곱한 것 더하기, 노이즈 ε에 노이즈 비율 √(1 − ᾱ<sub>t</sub>)를 곱한 것." 이 식으로 어느 단계든 한 번에 건너뛸 수 있습니다.</p>
+<p>위의 같은 점과 노이즈로 3단계로 곧장 가 봅시다. x = 0.710 × 2 + 0.704 × 0.5 = 1.772, y = 0.710 × 1 + 0.704 × (−1.0) = 0.006입니다. 예제도 (1.772, 0.006)을 출력합니다. 작은 세 걸음을 실제로 밟은 결과와 같다는 것을 확인하기 위해, 예제는 숫자 2.0의 사본 20000개에 작은 걸음 세 번을 밟고 평균과 퍼짐을 잽니다. 평균 1.419, 퍼짐 0.706이 나오는데, 한 번에 건너뛰는 공식은 평균 1.420, 퍼짐 0.704를 예측합니다. 값 하나하나는 무작위라서 다르지만 전체 모습은 같습니다. 이 성질 덕분에 학습할 때 훨씬 편해집니다. 다음 절에서 알 수 있습니다.</p>
+<p>이제 더 긴 일정(50단계)에서 점 300개로 된 고리와 8×8 숫자 그림에 노이즈를 입혀 봅시다. 그림 <code>noising_by_hand.png</code>의 윗줄은 점들이고, 아랫줄은 숫자 "0" 그림입니다. 5단계에서는 고리와 0이 아직 보이고(신호 0.973), 20단계에서는 거의 알아볼 수 없고(신호 0.713, 노이즈 0.701), 50단계에서는 신호가 0.130만 남아서 그냥 노이즈 구름입니다.</p>
+<p>2번째 예제 <a href="#ex-diffusion_2d">diffusion_2d.py</a>는 100단계 일정을 씁니다. 10단계 뒤 신호는 0.955, 50단계 뒤 0.277, 100단계 뒤 0.005입니다. 마지막에는 원본이 사실상 사라지고 순수한 노이즈만 남습니다. 이것이 중요한 이유는, "순수한 노이즈"는 우리가 언제든 쉽게 만들 수 있는 것이기 때문입니다. 거꾸로 걷는 길을 배울 수 있다면, 생성은 노이즈에서 출발하면 됩니다.</p>
+
+<h2>2. 노이즈를 알아맞히는 법 배우기</h2>
+<div class="intuition">
+<p>흐려진 사진을 받고 "여기 낀 얼룩이 정확히 어떤 모양인가?"를 알아맞히는 연습을 한다고 합시다. 얼룩을 정확히 알아맞히면 사진에서 얼룩을 빼서 원래 사진을 얻을 수 있습니다. 그래서 확산 모델은 "원래 그림을 맞혀라"가 아니라 <strong>"더해진 노이즈를 맞혀라"</strong>라는 문제로 학습합니다. 정답(진짜 노이즈)을 우리가 알고 있으니, 채점이 쉽습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>노이즈 제거기 (denoiser)</dt><dd>노이즈 낀 데이터와 단계 번호를 받아서, 거기 섞인 노이즈를 추측하는 신경망.</dd>
+<dt>임베딩 (embedding)</dt><dd>번호(단계 번호, 레이블 등)마다 학습되는 숫자 목록. 신경망에게 "지금 37단계야"라고 알려 주는 이름표입니다.</dd>
+<dt>손실 (loss)</dt><dd>신경망이 얼마나 틀렸는지를 나타내는 숫자. 학습은 이 값을 줄이는 방향으로 신경망의 숫자를 고칩니다 (<a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>).</dd>
+</dl></div>
+<p>노이즈를 알면 원본을 알 수 있다는 것을 숫자로 확인해 봅시다. 숫자 하나 x<sub>0</sub> = 2.0에 3단계 노이즈 ε = 0.5를 입히면 x<sub>3</sub> = 0.710 × 2.0 + 0.704 × 0.5 = 1.772입니다. 신경망이 이 1.772를 보고 노이즈가 0.5라고 정확히 맞혔다면, 거꾸로 계산해 원본을 얻을 수 있습니다. (1.772 − 0.704 × 0.5) ÷ 0.710 = 2.0. 신경망이 틀리면 원본을 틀리게 복원합니다. 그러니 "노이즈를 맞히는 것"과 "원본을 복원하는 것"은 같은 문제입니다.</p>
+<p>학습은 이렇게 합니다. 한 번에 이 일을 256개 점에 대해 합니다.</p>
+<ol>
+<li>진짜 데이터에서 점을 하나 뽑습니다 (x<sub>0</sub>).</li>
+<li>단계 t를 무작위로 고릅니다. 앞 절의 공식 덕분에 t단계로 <em>곧장</em> 건너뛸 수 있으므로, 단계를 하나하나 밟을 필요가 없습니다.</li>
+<li>노이즈 ε를 뽑아서 x<sub>t</sub>를 만듭니다.</li>
+<li>신경망에 (x<sub>t</sub>, t)를 주고 노이즈를 추측하게 합니다.</li>
+<li>추측과 진짜 노이즈의 차이를 손실로 삼아 신경망을 고칩니다.</li>
+</ol>
+<p class="formula">손실 = 평균( (신경망의 추측 − 진짜 ε)<sup>2</sup> )</p>
+<p class="read">읽는 법: "신경망이 추측한 노이즈에서 진짜 노이즈를 빼고, 그것을 제곱하고, 모든 점에 대해 평균 낸 것." 완벽하게 맞히면 0입니다.</p>
+<p>예제 <code>diffusion_2d.py</code>의 데이터는 두 개의 반달 모양으로 놓인 점 4000개이고, 신경망은 작은 다층 퍼셉트론입니다. 학습 중 손실을 보면, 첫 번째 학습에서 0.985, 1000번째에서 0.210, 4000번째에서 0.180입니다. 처음의 0.985는 의미가 있습니다. 아무것도 모르는 신경망은 노이즈를 대략 0이라고 찍는데, 노이즈의 퍼짐이 1이니 제곱 오차의 평균이 1에 가깝습니다. 손실이 0.180까지 내려왔다는 것은 신경망이 노이즈의 대부분을 알아맞히게 되었다는 뜻입니다.</p>
+<p>이 예제의 신경망에는 점 외에 "단계 번호"와 "어느 반달인지"도 이름표(임베딩)로 알려 줍니다. 단계 번호가 필요한 이유는, 노이즈가 많이 낀 단계와 적게 낀 단계에서 해야 할 일이 다르기 때문입니다. 반달 레이블은 4절의 가이던스에서 쓰입니다.</p>
+
+<h2>3. 노이즈에서 새 데이터 만들기: 표본추출</h2>
+<div class="intuition">
+<p>안개가 짙은 산길에서 한 걸음 앞만 겨우 보인다고 합시다. 그래도 "지금 서 있는 곳에서 산 아래(마을)는 대략 이쪽이다"라는 감은 있습니다. 그 방향으로 한 걸음씩, 가끔 살짝 비틀거리며(무작위성) 내려가면 안개가 걷히면서 마을에 닿습니다. 노이즈 제거기가 바로 그 "대략 이쪽이다"라는 감입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>표본추출 (sampling)</dt><dd>학습된 모델에서 새 예제를 하나 뽑아내는 일. 확산 모델에서는 순수한 노이즈에서 시작해 한 단계씩 되돌아가는 것입니다.</dd>
+<dt>역방향 과정 (reverse process)</dt><dd>순방향 과정을 거꾸로, 노이즈를 걷어 내며 걷는 과정.</dd>
+</dl></div>
+<p>표본추출은 이렇게 합니다.</p>
+<ol>
+<li>순수한 노이즈 점 하나를 뽑습니다 (x<sub>T</sub>). 여기서는 100단계의 맨 끝입니다.</li>
+<li>노이즈 제거기에게 현재 점과 단계 번호를 주고, 섞여 있을 노이즈를 추측하게 합니다.</li>
+<li>추측한 노이즈의 알맞은 몫을 점에서 뺍니다. 점이 데이터 쪽으로 조금 다가갑니다.</li>
+<li>마지막 단계가 아니라면 새 무작위성을 아주 조금 더합니다. 이것이 없으면 결과가 한 곳에 몰립니다.</li>
+<li>단계를 하나 줄이고 2번으로 돌아갑니다. 단계 1까지 100번 되풀이합니다.</li>
+</ol>
+<p class="formula">x<sub>t−1</sub> = ( x<sub>t</sub> − β<sub>t</sub> / √(1 − ᾱ<sub>t</sub>) · ε̂ ) / √α<sub>t</sub> + (작은 무작위 값)</p>
+<p class="read">읽는 법: "한 단계 앞의 점 x<sub>t−1</sub>은, 지금 점 x<sub>t</sub>에서 노이즈 추측 ε̂(엡실론 모자)의 알맞게 조절한 몫을 빼고, 그 단계에서 남기는 비율의 제곱근 √α<sub>t</sub>로 나눈 다음, 작은 무작위 값을 더한 것." 계수는 일정표(β, α, ᾱ)에서 단계마다 정해져 있으니 외울 필요는 없습니다. 중요한 것은 "추측한 노이즈를 조금 빼는 일을 되풀이한다"는 것입니다.</p>
+<p>그림 <code>diffusion_2d.png</code>를 봅시다. 맨 왼쪽은 학습 데이터(두 반달)입니다. 둘째 그림("no class given")은 레이블 없이 순수한 노이즈에서 만든 점인데, 반달 두 개를 대략 흉내 내지만 점들이 많이 흩어져 있습니다. 학습 중에 레이블을 숨긴 경우가 전체의 15%뿐이어서 레이블 없는 상태를 덜 연습했기 때문입니다. 셋째 그림("moon 0, guidance 0")은 반달 0을 달라고 요청해 만든 점입니다. 이제 모양이 훨씬 반달답습니다.</p>
+<p>이 모델은 "반달"의 공식을 배운 적이 없습니다. 노이즈 세기마다 "어느 방향으로 가면 데이터에 가까워지는가"만 배웠습니다. 그런데 그 방향을 100번 따라가면 노이즈가 반달이 됩니다.</p>
+
+<h2>4. 가이던스와 텍스트-이미지 시스템</h2>
+<div class="intuition">
+<p>길을 두 사람에게 물어본다고 합시다. 한 사람에게는 "어디든 좋으니 걸어갈 방향"을, 다른 한 사람에게는 "맛집으로 가는 방향"을 묻습니다. 두 대답의 <em>차이</em>가 "맛집 쪽으로 가려면 더 틀어야 하는 방향"입니다. 그 차이를 키워서 따르면 맛집으로 더 곧장 갑니다. 이것이 가이던스입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>조건 (condition)</dt><dd>무엇을 만들지 알려 주는 정보. 이 예제에서는 "어느 반달인가", 이미지 생성기에서는 "글로 쓴 설명"입니다.</dd>
+<dt>분류기 없는 가이던스 (classifier-free guidance)</dt><dd>같은 신경망에 조건을 준 채, 그리고 조건을 숨긴 채 두 번 물어보고, 두 대답의 차이를 키워서 조건을 더 강하게 따르게 하는 방법.</dd>
+<dt>가이던스 세기 (guidance scale), w</dt><dd>그 차이를 얼마나 키울지 정하는 숫자. 0이면 가이던스 없음, 클수록 조건을 엄격히 따릅니다.</dd>
+</dl></div>
+<p>학습 때 점의 약 15%에는 레이블을 "없음"으로 바꿔서 줍니다. 그러면 신경망은 레이블이 있을 때와 없을 때, 두 가지 추측을 모두 배웁니다. 표본추출 때는 추측을 이렇게 고칩니다.</p>
+<p class="formula">ε̂<sub>가이드</sub> = ε̂<sub>조건 있음</sub> + w · ( ε̂<sub>조건 있음</sub> − ε̂<sub>조건 없음</sub> )</p>
+<p class="read">읽는 법: "가이드를 받은 노이즈 추측은, 조건 있을 때의 추측에, 조건 있을 때와 없을 때의 추측의 차이를 w배 한 것을 더한 것." 예를 들어 조건 있음 0.8, 조건 없음 0.5, w = 1이면 0.8 + 1 × (0.8 − 0.5) = 1.1입니다. 차이만큼 더 밀어서 조건 쪽으로 더 가는 것입니다.</p>
+<p>예제에서 반달 0을 요청하고 가이던스 세기를 바꿔 점수를 매깁니다. "요청한 반달에 놓인 비율"은 생성된 점마다 가장 가까운 진짜 점이 요청한 반달에 속하는지 세고, "평균 거리"는 생성된 점이 가장 가까운 진짜 점에서 평균 얼마나 떨어져 있는지입니다.</p>
+<table>
+<tr><th>가이던스 w</th><th>요청한 반달에 놓인 비율</th><th>진짜 데이터까지 평균 거리</th></tr>
+<tr><td>0 (없음)</td><td>98.5%</td><td>0.042</td></tr>
+<tr><td>1</td><td>100.0%</td><td>0.026</td></tr>
+<tr><td>3</td><td>100.0%</td><td>0.044</td></tr>
+</table>
+<p>w = 1에서는 비율이 100%가 되고 점들이 진짜 데이터에 더 가까워집니다(0.042에서 0.026). 엉뚱한 점이 사라진 것입니다. 그런데 w = 3에서는 거리가 0.044로 다시 늘어납니다. 그림의 맨 오른쪽 패널을 보면 점들이 얇은 호로 모이고 끝을 지나쳐 뻗어 있습니다. <strong>너무 센 가이던스는 다양성을 죽이고 모양을 지나치게 날카롭게 만듭니다.</strong> 이미지 생성기의 "가이던스 척도" 슬라이더가 같은 균형을 다룹니다. 올리면 설명에 더 충실해지지만, 너무 올리면 부자연스러워집니다.</p>
+<h3>Stable Diffusion은 어떻게 만들어졌나 (아이디어만)</h3>
+<p>글로 설명하면 그림이 나오는 시스템은 위의 조각들을 이어 붙인 것입니다.</p>
+<ul>
+<li><strong>조건:</strong> 설명 글을 <strong>텍스트 인코더</strong>가 숫자 목록으로 바꿉니다 (글과 그림을 같은 숫자 세계에 놓는 방법은 <a class="xref" href="../multimodal/" title="멀티모달 AI">36장</a>에서 배웁니다). 이 숫자가 위 예제의 "반달 레이블"의 자리에 들어갑니다. 가이던스 척도도 그대로 있습니다.</li>
+<li><strong>잠재 확산:</strong> 큰 그림의 모든 픽셀에서 노이즈를 걷으면 계산이 아주 많이 듭니다. 그래서 앞 장(<a class="xref" href="../generative/" title="VAE와 GAN">34장</a>)에서 본 오토인코더처럼 그림을 훨씬 작은 숫자 묶음(잠재 코드)으로 압축하고, <em>그 작은 공간에서</em> 확산을 돌립니다. 마지막에 디코더가 작은 코드를 큰 그림으로 펼칩니다. 이 설계가 Stable Diffusion의 핵심입니다. 이렇게 하면 훨씬 싸집니다.</li>
+<li><strong>노이즈 제거기:</strong> 예제에서는 작은 다층 퍼셉트론이지만, 실제 시스템에서는 U-Net(그림을 줄였다 늘리며 처리하는 신경망)이나 트랜스포머(<a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>)를 씁니다.</li>
+</ul>
+
+<h2>5. 더 곧은 길: flow matching</h2>
+<div class="intuition">
+<p>노이즈에서 그림까지 가는 길이 구불구불하면 걸음을 잘게 쪼개야 하고, 쭉 뻗은 길이면 큰 걸음 몇 번으로 충분합니다. Flow matching은 "노이즈에서 데이터까지 가는 길을 되도록 곧게 만들자"는 생각입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>속도 (velocity)</dt><dd>한 점이 지금 어느 방향으로, 얼마나 빨리 움직여야 하는지. 숫자 몇 개로 된 벡터입니다 (<a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>).</dd>
+<dt>flow matching</dt><dd>노이즈를 데이터로 옮기는 "속도"를 신경망이 배우는 방법. 노이즈 점과 데이터 점을 직선으로 잇고, 그 직선을 따라가는 속도를 맞히도록 학습합니다.</dd>
+</dl></div>
+<p>아주 작은 예로 봅시다. 노이즈 점이 (−2, 0)이고 데이터 점이 (1, 1)입니다. 둘을 직선으로 이으면 그 길의 속도는 어디서나 같은 (1 − (−2), 1 − 0) = (3, 1)입니다. t = 0에서 노이즈, t = 1에서 데이터에 도착하므로 시간 t에서의 점은 노이즈 + t × (3, 1)입니다. 신경망이 이 속도를 정확히 맞힌다면, 큰 걸음 세 번(각각 시간 1/3)으로도 충분합니다.</p>
+<table>
+<tr><th>걸음</th><th>시간 t</th><th>현재 점</th><th>속도 × 1/3</th><th>다음 점</th></tr>
+<tr><td>1</td><td>0</td><td>(−2, 0)</td><td>(1, 0.333)</td><td>(−1, 0.333)</td></tr>
+<tr><td>2</td><td>1/3</td><td>(−1, 0.333)</td><td>(1, 0.333)</td><td>(0, 0.667)</td></tr>
+<tr><td>3</td><td>2/3</td><td>(0, 0.667)</td><td>(1, 0.333)</td><td>(1, 1)</td></tr>
+</table>
+<p>세 걸음에 정확히 데이터 점에 닿았습니다. 실제 모델은 속도를 완벽히 알지 못하고 길이 휘어 있어서 이렇게 딱 맞지는 않지만, 길이 곧을수록 적은 걸음으로 충분하다는 것이 핵심입니다. 확산 모델이 보통 수십~수백 번의 단계를 밟는 것과 대조됩니다. 최근의 여러 이미지·영상 모델이 이 방식을 씁니다.</p>
+<p><strong>더 알아보기 (선택):</strong> 확산 모델의 노이즈 예측과 flow matching의 속도 예측은 형제 관계입니다. 둘 다 "노이즈 낀 점에서 데이터 쪽으로 가는 방향"을 신경망이 배우는 것이고, 달라지는 것은 노이즈를 입히는 방법과 길의 모양입니다.</p>
+
+<h2>6. 세 가지 생성 모델 비교</h2>
+<div class="intuition">
+<p>세 방법은 같은 목표(간단한 무작위성에서 데이터를 만들기)로 가는 세 갈래 길입니다. VAE는 압축과 복원 연습으로, GAN은 위조범과 탐정의 대결로, 확산 모델은 노이즈를 걷는 연습으로 배웁니다. 앞 두 방법은 <a class="xref" href="../generative/" title="VAE와 GAN">34장</a>에서 자세히 다뤘습니다.</p>
+</div>
+<table>
+<tr><th></th><th>VAE</th><th>GAN</th><th>확산</th></tr>
+<tr><td>학습</td><td>안정적</td><td>불안정한 경우가 많음</td><td>안정적</td></tr>
+<tr><td>표본 품질</td><td>더 흐릿함</td><td>선명함</td><td>선명하고 다양함</td></tr>
+<tr><td>표본추출 속도</td><td>한 번 통과</td><td>한 번 통과</td><td>여러 단계 (증류나 flow matching으로 줄일 수 있음)</td></tr>
+<tr><td>가능도 추정</td><td>예 (하한)</td><td>아니오</td><td>예 (하한)</td></tr>
+<tr><td>쓸모 있는 잠재 공간</td><td>예</td><td>부분적으로</td><td>명시적인 것은 없음</td></tr>
+</table>
+<p>"가능도 추정"은 모델이 "이 그림이 얼마나 흔한 모양인가"를 숫자로 말해 줄 수 있느냐는 뜻이고, "증류"는 많은 단계를 밟는 큰 모델의 솜씨를 적은 단계로 움직이는 작은 모델에 가르치는 것입니다. 생성된 이미지와 영상은 동의, 저작권, 허위 정보의 문제를 낳습니다. 이 문제는 <a class="xref" href="../ai-law/" title="저작권, 규제, 그리고 미래">53장</a>과 <a class="xref" href="../ethics/" title="공정성과 프라이버시">52장</a>에서 다시 다룹니다.</p>
+
+<div class="key">
+<p><strong>이 장의 요약</strong></p>
+<ul>
+<li><strong>순방향 과정</strong>은 데이터에 노이즈를 단계마다 조금씩 더해 결국 순수한 노이즈로 만듭니다. 규칙으로 고정되어 있고, 공식 하나로 어느 단계든 <strong>한 번에 건너뛸 수</strong> 있습니다.</li>
+<li>학습은 "더해진 <strong>노이즈를 알아맞히기</strong>"입니다. 노이즈를 알면 원본을 복원할 수 있으므로, 단순한 오차 줄이기 문제가 됩니다.</li>
+<li>생성은 순수한 노이즈에서 시작해 <strong>추측한 노이즈를 한 단계씩 걷어 내며</strong> 데이터로 돌아갑니다.</li>
+<li><strong>가이던스</strong>는 조건 있을 때와 없을 때의 추측 차이를 키워 조건을 더 강하게 따르게 합니다. 너무 세면 다양성이 줄고 모양이 날카로워집니다.</li>
+<li>텍스트-이미지 시스템은 텍스트 인코더로 조건을 주고, 압축된 <strong>잠재 공간에서</strong> 확산을 돌려 비용을 줄입니다. <strong>Flow matching</strong>은 더 곧은 길을 배워 적은 단계로 끝냅니다.</li>
+</ul>
+</div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><strong>(손으로)</strong> 점 (4, 2)에 β = 0.19, 노이즈 (1.0, −1.0)으로 한 단계를 적용하세요. <em>힌트: √(1 − 0.19) = √0.81 = 0.9이고, √0.19 ≈ 0.436입니다.</em></li>
+<li><strong>(손으로)</strong> β가 0.5, 0.5인 두 단계의 ᾱ를 구하고, 신호 √ᾱ와 노이즈 √(1 − ᾱ)를 계산하세요. <em>힌트: α = 0.5이고 ᾱ는 α들의 곱입니다.</em></li>
+<li><strong>(손으로)</strong> 위의 flow matching 예에서, 노이즈 점이 (0, 0)이고 데이터 점이 (4, 2)라면 속도는 무엇이고, 두 걸음(각 시간 1/2)에 어디에 닿나요? <em>힌트: 속도는 데이터 점 빼기 노이즈 점입니다.</em></li>
+<li><code>noising_by_hand.py</code>의 <code>betas</code>를 <code>np.linspace(0.005, 0.05, T)</code>로 바꾸고 50단계 뒤 신호가 얼마나 남는지 보세요. 노이즈가 "거의 순수한 노이즈"가 되려면 어떻게 해야 할까요?</li>
+<li><code>diffusion_2d.py</code>에서 <code>sample(1000, 0, guidance=w)</code>의 w를 10으로 해 보세요. 점들의 모양과 진짜 데이터까지의 거리는 어떻게 되나요? 이것이 이미지 생성기 사용자에게 주는 교훈은 무엇일까요?</li>
+<li>VAE와 확산 모델은 모두 "잠재 공간"과 "노이즈"를 쓰지만 쓰임새가 다릅니다. Stable Diffusion은 이 둘을 어떻게 함께 쓰나요? 두세 문장으로 설명해 보세요. <em>힌트: 압축하는 일과 노이즈를 걷는 일을 누가 맡는지 생각해 보세요.</em></li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-noising_by_hand">
+        <div class="example-head">
+          <h3><span lang="en">Adding noise step by step, and in one jump</span><span lang="ko">노이즈를 한 단계씩, 그리고 한 번에 더하기</span><code lang="en">noising_by_hand.py</code><code lang="ko">noising_by_hand.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/diffusion/examples/noising_by_hand.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/diffusion/examples/noising_by_hand.ko.py">소스</a></span>
+          <p><span lang="en">One point noised by hand, a five-step schedule in a table, a check that one jump equals several small steps, and a picture of a ring of points and a tiny digit sinking into noise.</span><span lang="ko">점 하나를 손으로 노이즈에 묻어 보고, 5단계 일정을 표로 만들고, 한 번에 건너뛰는 것이 여러 작은 걸음과 같음을 확인합니다. 점들의 고리와 작은 숫자 그림이 노이즈에 묻히는 그림도 그립니다.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · noising_by_hand.py</summary>
+          <pre class="code"><code><span class="ln"># Adding noise step by step, and in one jump</span>
+<span class="ln"># The forward process of a diffusion model: each step shrinks the picture a little and adds a little random noise.</span>
+<span class="ln"># We calculate it by hand with one point, check the one-jump formula, and draw points and a tiny digit getting noisier.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.datasets import load_digits</span>
+<span class="ln"></span>
+<span class="ln"># A random number generator with a fixed seed, so that every run gives the same numbers.</span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># One noising step by hand. Take one point x0 = (2, 1) and a noise amount beta = 0.1.</span>
+<span class="ln"># New point = sqrt(1 - beta) * old point + sqrt(beta) * noise, where &quot;noise&quot; is a pair of random numbers.</span>
+<span class="ln">x0 = np.array([2.0, 1.0])</span>
+<span class="ln">beta = 0.1</span>
+<span class="ln">noise = np.array([0.5, -1.0])          # we pick the &quot;random&quot; numbers ourselves so you can check the arithmetic</span>
+<span class="ln">x1 = np.sqrt(1 - beta) * x0 + np.sqrt(beta) * noise</span>
+<span class="ln">print(&quot;sqrt(1 - beta) =&quot;, round(float(np.sqrt(1 - beta)), 3), &quot;  sqrt(beta) =&quot;, round(float(np.sqrt(beta)), 3))</span>
+<span class="ln">print(&quot;x0 =&quot;, x0, &quot; x1 =&quot;, np.round(x1, 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A noise schedule: a list of beta values, one for each step. Here 5 steps, each noisier than the last.</span>
+<span class="ln">betas = np.array([0.1, 0.2, 0.3, 0.4, 0.5])</span>
+<span class="ln">alphas = 1 - betas                     # the fraction kept at each step (before the square root)</span>
+<span class="ln">alpha_bar = np.cumprod(alphas)         # alpha_bar[t] = alphas[0] * alphas[1] * ... * alphas[t]</span>
+<span class="ln">print(&quot;step  beta  alpha  alpha_bar  signal=sqrt(alpha_bar)  noise=sqrt(1-alpha_bar)&quot;)</span>
+<span class="ln">for t in range(5):</span>
+<span class="ln">    print(f&quot;{t + 1:4}  {betas[t]:.1f}   {alphas[t]:.1f}   {alpha_bar[t]:.4f}      {np.sqrt(alpha_bar[t]):.3f}                   {np.sqrt(1 - alpha_bar[t]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The one-jump formula: x_t = sqrt(alpha_bar_t) * x0 + sqrt(1 - alpha_bar_t) * noise.</span>
+<span class="ln"># By hand for step 3 with the same x0 and the same noise as above.</span>
+<span class="ln">t = 2                                  # Python counts from 0, so index 2 is step 3</span>
+<span class="ln">jump = np.sqrt(alpha_bar[t]) * x0 + np.sqrt(1 - alpha_bar[t]) * noise</span>
+<span class="ln">print(&quot;jump straight to step 3:&quot;, np.round(jump, 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Is one jump really the same as three small steps? Test it on 20000 copies of the number 2.0.</span>
+<span class="ln"># Going step by step uses fresh noise each time, so single values differ; but the mean and the spread must agree.</span>
+<span class="ln">copies = np.full(20000, 2.0)</span>
+<span class="ln">for t in range(3):</span>
+<span class="ln">    copies = np.sqrt(1 - betas[t]) * copies + np.sqrt(betas[t]) * rng.standard_normal(20000)</span>
+<span class="ln">print(f&quot;three small steps: mean {copies.mean():.3f}, spread {copies.std():.3f}&quot;)</span>
+<span class="ln">print(f&quot;one jump formula : mean {np.sqrt(alpha_bar[2]) * 2.0:.3f}, spread {np.sqrt(1 - alpha_bar[2]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Now a longer schedule of 50 small steps, and two things to noise: a ring of 300 points, and an 8x8 picture of a digit.</span>
+<span class="ln">T = 50</span>
+<span class="ln">betas = np.linspace(0.005, 0.15, T)</span>
+<span class="ln">alpha_bar = np.cumprod(1 - betas)</span>
+<span class="ln">angle = rng.uniform(0, 2 * np.pi, 300)</span>
+<span class="ln">ring = np.stack([np.cos(angle), np.sin(angle)], axis=1)                    # 300 points on a circle of radius 1</span>
+<span class="ln">digit = load_digits().images[0] / 8.0 - 1.0                                # pixels now run from -1 to +1</span>
+<span class="ln">steps = [0, 5, 10, 20, 35, 50]</span>
+<span class="ln">for t in steps[1:]:</span>
+<span class="ln">    print(f&quot;after {t:2} steps: signal left {np.sqrt(alpha_bar[t - 1]):.3f}, noise {np.sqrt(1 - alpha_bar[t - 1]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Draw the top row (points) and the bottom row (picture) at the chosen steps, each reached with ONE jump.</span>
+<span class="ln">fig, axes = plt.subplots(2, len(steps), figsize=(12, 4.6))</span>
+<span class="ln">for col, t in enumerate(steps):</span>
+<span class="ln">    keep = 1.0 if t == 0 else np.sqrt(alpha_bar[t - 1])</span>
+<span class="ln">    spread = 0.0 if t == 0 else np.sqrt(1 - alpha_bar[t - 1])</span>
+<span class="ln">    pts = keep * ring + spread * rng.standard_normal(ring.shape)</span>
+<span class="ln">    img = keep * digit + spread * rng.standard_normal(digit.shape)</span>
+<span class="ln">    axes[0, col].scatter(pts[:, 0], pts[:, 1], s=4, color=&quot;#4f46c8&quot;)</span>
+<span class="ln">    axes[0, col].set_xlim(-3, 3)</span>
+<span class="ln">    axes[0, col].set_ylim(-3, 3)</span>
+<span class="ln">    axes[0, col].set_aspect(&quot;equal&quot;)</span>
+<span class="ln">    axes[0, col].set_title(f&quot;step {t}&quot;)</span>
+<span class="ln">    axes[1, col].imshow(img, cmap=&quot;gray_r&quot;, vmin=-2, vmax=2)</span>
+<span class="ln">    axes[1, col].axis(&quot;off&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;noising_by_hand.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: change the schedule (for example betas = np.linspace(0.005, 0.05, T)). How much of the ring is left after 50 steps?</span>
+<span class="ln"># Then ask: if a network could undo ONE small step at a time, could it walk from the last picture back to the first?</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>rng = np.random.default_rng(0)</code></pre><p>A random number generator. The <code>0</code> is its <em>seed</em>: the same seed always produces the same &ldquo;random&rdquo; numbers, so everyone who runs this file sees the same output.</p></li><li><pre class="walk-code"><code>x1 = np.sqrt(1 - beta) * x0 + np.sqrt(beta) * noise</code></pre><p>One noising step. The old point shrinks a little (times 0.949) and a little noise (times 0.316) is added. <code>np.array</code> holds the two numbers of a point, so one line updates x and y together: (2, 1) becomes (2.055, 0.632).</p></li><li><pre class="walk-code"><code>alpha_bar = np.cumprod(alphas)</code></pre><p><code>cumprod</code> is the <em>cumulative product</em>: 0.9, then 0.9 × 0.8 = 0.72, then 0.72 × 0.7 = 0.504, and so on. Each entry tells how much of the original signal survives after that many steps.</p></li><li><pre class="walk-code"><code>jump = np.sqrt(alpha_bar[t]) * x0 + np.sqrt(1 - alpha_bar[t]) * noise</code></pre><p>The one-jump formula for step 3: square brackets pick one entry of a list (<code>alpha_bar[2]</code> is the third, because Python counts from 0). With the same noise as before, (2, 1) lands at (1.772, 0.006) without computing steps 1 and 2.</p></li><li><pre class="walk-code"><code>copies = np.sqrt(1 - betas[t]) * copies + np.sqrt(betas[t]) * rng.standard_normal(20000)</code></pre><p>Inside a <code>for</code> loop we take three real small steps on 20000 copies of the number 2.0 at once, each with fresh random noise. <code>standard_normal(20000)</code> gives 20000 bell-curve random numbers.</p></li><li><pre class="walk-code"><code>print(f&quot;three small steps: mean {copies.mean():.3f}, spread {copies.std():.3f}&quot;)</code></pre><p>An <em>f-string</em> (text starting with <code>f</code>) fills the values in braces into the sentence; <code>:.3f</code> means &ldquo;3 digits after the decimal point&rdquo;. The result, mean 1.419 and spread 0.706, matches the one-jump formula's 1.420 and 0.704.</p></li><li><pre class="walk-code"><code>ring = np.stack([np.cos(angle), np.sin(angle)], axis=1)</code></pre><p>300 random angles become 300 points on a circle: cosine gives x and sine gives y, and <code>stack</code> pairs them up into rows. This ring is our &ldquo;clean data&rdquo;.</p></li><li><pre class="walk-code"><code>img = keep * digit + spread * rng.standard_normal(digit.shape)</code></pre><p>The very same formula works on a picture: every pixel is shrunk by <code>keep</code> and receives its own noise. <code>digit.shape</code> is the picture's size (8 rows by 8 columns), so we get one noise number per pixel.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · noising_by_hand.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 노이즈를 한 단계씩, 그리고 한 번에 더하기</span>
+<span class="ln"># 확산 모델의 순방향 과정: 한 단계마다 그림을 조금 줄이고 무작위 노이즈를 조금 더합니다.</span>
+<span class="ln"># 점 하나로 손계산하고, 한 번에 건너뛰는 공식을 확인한 뒤, 점들과 작은 숫자 그림이 점점 노이즈에 묻히는 모습을 그립니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from sklearn.datasets import load_digits</span>
+<span class="ln"></span>
+<span class="ln"># 씨앗(seed)을 고정한 난수 생성기. 실행할 때마다 똑같은 숫자가 나오게 합니다.</span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 노이즈 한 단계를 손으로. 점 하나 x0 = (2, 1)과 노이즈 양 beta = 0.1을 잡습니다.</span>
+<span class="ln"># 새 점 = sqrt(1 - beta) * 옛 점 + sqrt(beta) * 노이즈. 여기서 &quot;노이즈&quot;는 무작위 숫자 한 쌍입니다.</span>
+<span class="ln">x0 = np.array([2.0, 1.0])</span>
+<span class="ln">beta = 0.1</span>
+<span class="ln">noise = np.array([0.5, -1.0])          # 계산을 확인할 수 있도록 &quot;무작위&quot; 숫자를 우리가 직접 골랐습니다</span>
+<span class="ln">x1 = np.sqrt(1 - beta) * x0 + np.sqrt(beta) * noise</span>
+<span class="ln">print(&quot;sqrt(1 - beta) =&quot;, round(float(np.sqrt(1 - beta)), 3), &quot;  sqrt(beta) =&quot;, round(float(np.sqrt(beta)), 3))</span>
+<span class="ln">print(&quot;x0 =&quot;, x0, &quot; x1 =&quot;, np.round(x1, 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 노이즈 일정: 단계마다 beta 값을 하나씩 적은 목록. 여기서는 5단계이고, 뒤로 갈수록 노이즈가 셉니다.</span>
+<span class="ln">betas = np.array([0.1, 0.2, 0.3, 0.4, 0.5])</span>
+<span class="ln">alphas = 1 - betas                     # 단계마다 남는 비율(제곱근을 씌우기 전)</span>
+<span class="ln">alpha_bar = np.cumprod(alphas)         # alpha_bar[t] = alphas[0] * alphas[1] * ... * alphas[t]</span>
+<span class="ln">print(&quot;step  beta  alpha  alpha_bar  signal=sqrt(alpha_bar)  noise=sqrt(1-alpha_bar)&quot;)</span>
+<span class="ln">for t in range(5):</span>
+<span class="ln">    print(f&quot;{t + 1:4}  {betas[t]:.1f}   {alphas[t]:.1f}   {alpha_bar[t]:.4f}      {np.sqrt(alpha_bar[t]):.3f}                   {np.sqrt(1 - alpha_bar[t]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 한 번에 건너뛰는 공식: x_t = sqrt(alpha_bar_t) * x0 + sqrt(1 - alpha_bar_t) * noise.</span>
+<span class="ln"># 위와 같은 x0, 같은 노이즈로 3단계를 손으로 계산합니다.</span>
+<span class="ln">t = 2                                  # Python은 0부터 세므로 번호 2가 3단계입니다</span>
+<span class="ln">jump = np.sqrt(alpha_bar[t]) * x0 + np.sqrt(1 - alpha_bar[t]) * noise</span>
+<span class="ln">print(&quot;jump straight to step 3:&quot;, np.round(jump, 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 한 번에 건너뛰는 것이 정말 작은 세 걸음과 같을까요? 숫자 2.0의 사본 20000개로 시험해 봅니다.</span>
+<span class="ln"># 한 걸음씩 가면 매번 새 노이즈를 쓰므로 값 하나하나는 다르지만, 평균과 퍼짐은 같아야 합니다.</span>
+<span class="ln">copies = np.full(20000, 2.0)</span>
+<span class="ln">for t in range(3):</span>
+<span class="ln">    copies = np.sqrt(1 - betas[t]) * copies + np.sqrt(betas[t]) * rng.standard_normal(20000)</span>
+<span class="ln">print(f&quot;three small steps: mean {copies.mean():.3f}, spread {copies.std():.3f}&quot;)</span>
+<span class="ln">print(f&quot;one jump formula : mean {np.sqrt(alpha_bar[2]) * 2.0:.3f}, spread {np.sqrt(1 - alpha_bar[2]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 이제 작은 50단계의 더 긴 일정과, 노이즈를 입힐 두 가지: 점 300개로 된 고리와 8x8 숫자 그림입니다.</span>
+<span class="ln">T = 50</span>
+<span class="ln">betas = np.linspace(0.005, 0.15, T)</span>
+<span class="ln">alpha_bar = np.cumprod(1 - betas)</span>
+<span class="ln">angle = rng.uniform(0, 2 * np.pi, 300)</span>
+<span class="ln">ring = np.stack([np.cos(angle), np.sin(angle)], axis=1)                    # 반지름 1인 원 위의 점 300개</span>
+<span class="ln">digit = load_digits().images[0] / 8.0 - 1.0                                # 이제 픽셀 값은 -1에서 +1까지입니다</span>
+<span class="ln">steps = [0, 5, 10, 20, 35, 50]</span>
+<span class="ln">for t in steps[1:]:</span>
+<span class="ln">    print(f&quot;after {t:2} steps: signal left {np.sqrt(alpha_bar[t - 1]):.3f}, noise {np.sqrt(1 - alpha_bar[t - 1]):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 고른 단계마다 윗줄(점)과 아랫줄(그림)을 그립니다. 각각 한 번에 건너뛰어 만든 것입니다.</span>
+<span class="ln">fig, axes = plt.subplots(2, len(steps), figsize=(12, 4.6))</span>
+<span class="ln">for col, t in enumerate(steps):</span>
+<span class="ln">    keep = 1.0 if t == 0 else np.sqrt(alpha_bar[t - 1])</span>
+<span class="ln">    spread = 0.0 if t == 0 else np.sqrt(1 - alpha_bar[t - 1])</span>
+<span class="ln">    pts = keep * ring + spread * rng.standard_normal(ring.shape)</span>
+<span class="ln">    img = keep * digit + spread * rng.standard_normal(digit.shape)</span>
+<span class="ln">    axes[0, col].scatter(pts[:, 0], pts[:, 1], s=4, color=&quot;#4f46c8&quot;)</span>
+<span class="ln">    axes[0, col].set_xlim(-3, 3)</span>
+<span class="ln">    axes[0, col].set_ylim(-3, 3)</span>
+<span class="ln">    axes[0, col].set_aspect(&quot;equal&quot;)</span>
+<span class="ln">    axes[0, col].set_title(f&quot;step {t}&quot;)</span>
+<span class="ln">    axes[1, col].imshow(img, cmap=&quot;gray_r&quot;, vmin=-2, vmax=2)</span>
+<span class="ln">    axes[1, col].axis(&quot;off&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;noising_by_hand.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 일정을 바꿔 보세요(예: betas = np.linspace(0.005, 0.05, T)). 50단계 뒤에 고리가 얼마나 남을까요?</span>
+<span class="ln"># 그리고 생각해 보세요. 신경망이 작은 한 단계만 되돌릴 수 있다면, 마지막 그림에서 첫 그림까지 걸어서 돌아올 수 있을까요?</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>rng = np.random.default_rng(0)</code></pre><p>난수 생성기입니다. <code>0</code>은 <em>씨앗(seed)</em>입니다. 씨앗이 같으면 늘 같은 &ldquo;무작위&rdquo; 숫자가 나오므로, 이 파일을 실행하는 사람은 누구나 같은 결과를 봅니다.</p></li><li><pre class="walk-code"><code>x1 = np.sqrt(1 - beta) * x0 + np.sqrt(beta) * noise</code></pre><p>노이즈를 입히는 한 단계입니다. 옛 점은 조금 줄어들고(0.949배) 노이즈가 조금(0.316배) 더해집니다. <code>np.array</code>가 점의 숫자 두 개를 함께 들고 있으므로 한 줄로 x와 y가 함께 바뀝니다. (2, 1)이 (2.055, 0.632)가 됩니다.</p></li><li><pre class="walk-code"><code>alpha_bar = np.cumprod(alphas)</code></pre><p><code>cumprod</code>는 <em>누적곱</em>입니다. 0.9, 그다음 0.9 × 0.8 = 0.72, 그다음 0.72 × 0.7 = 0.504 하는 식으로 곱해 나갑니다. 각 칸은 그만큼의 단계 뒤에 원래 신호가 얼마나 남는지를 알려 줍니다.</p></li><li><pre class="walk-code"><code>jump = np.sqrt(alpha_bar[t]) * x0 + np.sqrt(1 - alpha_bar[t]) * noise</code></pre><p>3단계로 한 번에 건너뛰는 공식입니다. 대괄호는 목록에서 칸 하나를 고릅니다(Python은 0부터 세므로 <code>alpha_bar[2]</code>가 셋째 칸입니다). 앞에서와 같은 노이즈로, 1, 2단계를 계산하지 않고도 (2, 1)이 (1.772, 0.006)에 도착합니다.</p></li><li><pre class="walk-code"><code>copies = np.sqrt(1 - betas[t]) * copies + np.sqrt(betas[t]) * rng.standard_normal(20000)</code></pre><p><code>for</code> 반복문 안에서, 숫자 2.0의 사본 20000개에 작은 걸음 세 번을 한꺼번에 실제로 밟습니다. 걸음마다 새 무작위 노이즈를 씁니다. <code>standard_normal(20000)</code>은 종 모양 곡선을 따르는 난수 20000개를 줍니다.</p></li><li><pre class="walk-code"><code>print(f&quot;three small steps: mean {copies.mean():.3f}, spread {copies.std():.3f}&quot;)</code></pre><p><em>f-문자열</em>(<code>f</code>로 시작하는 글)은 중괄호 안의 값을 문장에 채워 넣습니다. <code>:.3f</code>는 &ldquo;소수점 아래 세 자리&rdquo;라는 뜻입니다. 결과인 평균 1.419, 퍼짐 0.706은 한 번에 건너뛰는 공식의 1.420, 0.704와 거의 같습니다.</p></li><li><pre class="walk-code"><code>ring = np.stack([np.cos(angle), np.sin(angle)], axis=1)</code></pre><p>무작위 각도 300개가 원 위의 점 300개가 됩니다. 코사인이 x, 사인이 y를 주고, <code>stack</code>이 둘을 짝지어 한 줄씩 만듭니다. 이 고리가 우리의 &ldquo;깨끗한 데이터&rdquo;입니다.</p></li><li><pre class="walk-code"><code>img = keep * digit + spread * rng.standard_normal(digit.shape)</code></pre><p>똑같은 공식이 그림에도 통합니다. 모든 픽셀이 <code>keep</code>만큼 줄어들고 저마다 노이즈를 받습니다. <code>digit.shape</code>는 그림의 크기(8행 8열)이므로 픽셀마다 노이즈 숫자가 하나씩 나옵니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">sqrt(1 - beta) = 0.949   sqrt(beta) = 0.316
+x0 = [2. 1.]  x1 = [2.055 0.632]
+step  beta  alpha  alpha_bar  signal=sqrt(alpha_bar)  noise=sqrt(1-alpha_bar)
+   1  0.1   0.9   0.9000      0.949                   0.316
+   2  0.2   0.8   0.7200      0.849                   0.529
+   3  0.3   0.7   0.5040      0.710                   0.704
+   4  0.4   0.6   0.3024      0.550                   0.835
+   5  0.5   0.5   0.1512      0.389                   0.921
+jump straight to step 3: [1.772 0.006]
+three small steps: mean 1.419, spread 0.706
+one jump formula : mean 1.420, spread 0.704
+after  5 steps: signal left 0.973, noise 0.231
+after 10 steps: signal left 0.912, noise 0.411
+after 20 steps: signal left 0.713, noise 0.701
+after 35 steps: signal left 0.366, noise 0.931
+after 50 steps: signal left 0.130, noise 0.992</pre>
+        </details><figure><img src="../content/diffusion/examples/noising_by_hand.png" alt="Adding noise step by step, and in one jump" loading="lazy"></figure>
+      </article>
+      <article class="example" id="ex-diffusion_2d">
+        <div class="example-head">
+          <h3><span lang="en">A tiny diffusion model with guidance</span><span lang="ko">가이던스를 쓰는 작은 확산 모델</span><code lang="en">diffusion_2d.py</code><code lang="ko">diffusion_2d.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/diffusion/examples/diffusion_2d.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/diffusion/examples/diffusion_2d.ko.py">소스</a></span>
+          <p><span lang="en">A network learns to predict noise on 2-D two-moons data, generates new points from pure noise, and is steered by classifier-free guidance to the moon we ask for.</span><span lang="ko">신경망이 2차원 두 반달 데이터에서 노이즈 예측을 배우고, 순수한 노이즈에서 새 점을 만들며, 분류기 없는 가이던스로 요청한 반달 쪽으로 조종됩니다.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · diffusion_2d.py</summary>
+          <pre class="code"><code><span class="ln"># A tiny diffusion model, with classifier-free guidance</span>
+<span class="ln"># Forward process: add a little noise to the data, step after step, until only noise is left.</span>
+<span class="ln"># Learning: train a network to predict the noise that was added. Generation: start from pure noise and remove the</span>
+<span class="ln"># predicted noise one step at a time. The data are 2-D points on two half-moons, and the network is also told WHICH moon.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import torch</span>
+<span class="ln">from sklearn.datasets import make_moons</span>
+<span class="ln">from torch import nn</span>
+<span class="ln"></span>
+<span class="ln"># Fix the random seed so that every run gives exactly the same numbers.</span>
+<span class="ln">torch.manual_seed(0)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The training data: 4000 points on two half-moons, labelled 0 (one moon) or 1 (the other).</span>
+<span class="ln"># We shift and rescale the points so that they are centred at 0 with spread about 1, which suits noise of spread 1.</span>
+<span class="ln">X_np, y_np = make_moons(n_samples=4000, noise=0.05, random_state=0)</span>
+<span class="ln">X = torch.tensor((X_np - X_np.mean(0)) / X_np.std(0), dtype=torch.float32)</span>
+<span class="ln">y = torch.tensor(y_np)</span>
+<span class="ln">print(&quot;points:&quot;, X.shape[0], &quot; numbers per point:&quot;, X.shape[1])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The noise schedule: 100 steps; beta is the amount of noise added at each step.</span>
+<span class="ln"># alpha_bar[t] is the product of (1 - beta) up to step t: how much of the original signal is still left.</span>
+<span class="ln">T = 100</span>
+<span class="ln">betas = torch.linspace(1e-4, 0.2, T)</span>
+<span class="ln">alphas = 1 - betas</span>
+<span class="ln">alpha_bar = torch.cumprod(alphas, dim=0)</span>
+<span class="ln">print(f&quot;signal left after t=10: {alpha_bar[9].sqrt():.3f}, t=50: {alpha_bar[49].sqrt():.3f}, t=100: {alpha_bar[-1].sqrt():.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The denoiser is a small neural network. It receives a noisy point, the step number t, and the moon label c,</span>
+<span class="ln"># and it answers with its guess of the noise that was added. Label 2 means &quot;no label given&quot;.</span>
+<span class="ln">class Denoiser(nn.Module):</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        super().__init__()</span>
+<span class="ln">        # An embedding is a learnable list of numbers for each step number (or label): its &quot;name tag&quot; for the network.</span>
+<span class="ln">        self.t_emb = nn.Embedding(T, 32)</span>
+<span class="ln">        self.c_emb = nn.Embedding(3, 32)</span>
+<span class="ln">        self.net = nn.Sequential(nn.Linear(2 + 32, 128), nn.SiLU(),</span>
+<span class="ln">                                 nn.Linear(128, 128), nn.SiLU(), nn.Linear(128, 2))</span>
+<span class="ln"></span>
+<span class="ln">    def forward(self, x, t, c):</span>
+<span class="ln">        # Glue the point (2 numbers) and the name tags (32 numbers) side by side, then run the network.</span>
+<span class="ln">        return self.net(torch.cat([x, self.t_emb(t) + self.c_emb(c)], dim=1))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Training. Each round: take 256 real points, hide the label 15% of the time (needed for guidance later),</span>
+<span class="ln"># pick a random step t for each point, jump straight to step t with the one-jump formula, and ask the network</span>
+<span class="ln"># to guess the noise. The loss is the average squared difference between its guess and the true noise.</span>
+<span class="ln">model = Denoiser()</span>
+<span class="ln">opt = torch.optim.Adam(model.parameters(), lr=2e-3)</span>
+<span class="ln">for step in range(1, 4001):</span>
+<span class="ln">    idx = torch.randint(len(X), (256,))</span>
+<span class="ln">    x0, c = X[idx], y[idx].clone()</span>
+<span class="ln">    c[torch.rand(256) &lt; 0.15] = 2                    # for about 15% of the points, replace the label by &quot;none&quot;</span>
+<span class="ln">    t = torch.randint(T, (256,))</span>
+<span class="ln">    eps = torch.randn_like(x0)                       # the true noise</span>
+<span class="ln">    xt = alpha_bar[t].sqrt()[:, None] * x0 + (1 - alpha_bar[t]).sqrt()[:, None] * eps</span>
+<span class="ln">    loss = ((model(xt, t, c) - eps) ** 2).mean()</span>
+<span class="ln">    opt.zero_grad()</span>
+<span class="ln">    loss.backward()</span>
+<span class="ln">    opt.step()</span>
+<span class="ln">    if step in (1, 1000, 4000):</span>
+<span class="ln">        print(f&quot;step {step:4}: noise-prediction loss {loss.item():.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Generating: start from pure noise and walk backwards from step 100 to step 1. At each step the network guesses the</span>
+<span class="ln"># noise, we subtract a little of it, and (except at the last step) add a little fresh randomness.</span>
+<span class="ln"># Guidance: ask the network twice, with the label and without, and push the guess further in the direction &quot;with minus without&quot;.</span>
+<span class="ln">@torch.no_grad()</span>
+<span class="ln">def sample(n, cls, guidance=0.0, seed=0):</span>
+<span class="ln">    g = torch.Generator().manual_seed(seed)</span>
+<span class="ln">    x = torch.randn(n, 2, generator=g)               # start from pure noise</span>
+<span class="ln">    c = torch.full((n,), cls)</span>
+<span class="ln">    none = torch.full((n,), 2)</span>
+<span class="ln">    for t in reversed(range(T)):</span>
+<span class="ln">        tt = torch.full((n,), t)</span>
+<span class="ln">        eps = model(x, tt, c)</span>
+<span class="ln">        if guidance:</span>
+<span class="ln">            eps = eps + guidance * (eps - model(x, tt, none))</span>
+<span class="ln">        x = (x - betas[t] / (1 - alpha_bar[t]).sqrt() * eps) / alphas[t].sqrt()</span>
+<span class="ln">        if t &gt; 0:</span>
+<span class="ln">            x = x + betas[t].sqrt() * torch.randn(n, 2, generator=g)</span>
+<span class="ln">    return x</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># A score card: what fraction of the generated points have their nearest real point on the requested moon,</span>
+<span class="ln"># and how far (on average) is each generated point from the nearest real point?</span>
+<span class="ln">def on_correct_moon(points, cls):</span>
+<span class="ln">    d = torch.cdist(points, X)</span>
+<span class="ln">    return (y[d.argmin(1)] == cls).float().mean().item(), d.min(1).values.mean().item()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Ask for moon 0 with three guidance strengths and score the results.</span>
+<span class="ln">print(&quot;\nasked for moon 0:&quot;)</span>
+<span class="ln">results = {}</span>
+<span class="ln">for w in [0.0, 1.0, 3.0]:</span>
+<span class="ln">    pts = sample(1000, 0, guidance=w)</span>
+<span class="ln">    results[w] = pts</span>
+<span class="ln">    frac, dist = on_correct_moon(pts, 0)</span>
+<span class="ln">    print(f&quot;  guidance {w:3.1f}: {frac:.1%} on the requested moon, mean distance to real data {dist:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Draw: the training data, samples with no label, and samples of moon 0 with guidance 0 and 3.</span>
+<span class="ln">uncond = sample(1000, 2, seed=1)</span>
+<span class="ln">fig, axes = plt.subplots(1, 4, figsize=(12, 3))</span>
+<span class="ln">panels = [(&quot;training data&quot;, X, y), (&quot;no class given&quot;, uncond, None),</span>
+<span class="ln">          (&quot;moon 0, guidance 0&quot;, results[0.0], None), (&quot;moon 0, guidance 3&quot;, results[3.0], None)]</span>
+<span class="ln">for ax, (title, pts, col) in zip(axes, panels):</span>
+<span class="ln">    if col is None:</span>
+<span class="ln">        ax.scatter(pts[:, 0], pts[:, 1], s=2, color=&quot;#4f46c8&quot;)</span>
+<span class="ln">    else:</span>
+<span class="ln">        ax.scatter(pts[:, 0], pts[:, 1], s=2, c=col, cmap=&quot;coolwarm&quot;)</span>
+<span class="ln">    ax.set_title(title)</span>
+<span class="ln">    ax.set_xlim(-2.5, 2.5)</span>
+<span class="ln">    ax.set_ylim(-2.5, 2.5)</span>
+<span class="ln">    ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;diffusion_2d.png&quot;, dpi=100)  # script-only</span>
+<span class="ln">print(&quot;saved diffusion_2d.png&quot;)</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The network never learned a formula for &quot;moon&quot;. At every noise level it learned which direction leads back towards the data.</span>
+<span class="ln"># A little guidance removes stray points; too much (3) over-sharpens into a thin arc that overshoots the tips.</span>
+<span class="ln"># Try: guidance 10, or T = 20 steps (change betas to linspace(1e-4, 0.5, T)). What breaks first?</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>X = torch.tensor((X_np - X_np.mean(0)) / X_np.std(0), dtype=torch.float32)</code></pre><p>Subtract the average and divide by the spread, so that the points are centred at 0 with spread about 1, the same size as our noise. <code>torch.tensor</code> turns the NumPy table into a PyTorch tensor.</p></li><li><pre class="walk-code"><code>self.t_emb = nn.Embedding(T, 32)</code></pre><p>An <strong>embedding</strong> is a table with one learnable row of 32 numbers for each step number. It is how the network is told &ldquo;we are at step 37&rdquo;. The label gets the same treatment on the next line.</p></li><li><pre class="walk-code"><code>c[torch.rand(256) &lt; 0.15] = 2</code></pre><p><code>torch.rand(256) &lt; 0.15</code> makes a list of 256 yes/no answers, about 15% of them yes. Used inside square brackets it picks exactly those points, and we overwrite their label with 2, meaning &ldquo;no label&rdquo;.</p></li><li><pre class="walk-code"><code>xt = alpha_bar[t].sqrt()[:, None] * x0 + (1 - alpha_bar[t]).sqrt()[:, None] * eps</code></pre><p>The one-jump formula for 256 points at once, each at its own random step <code>t</code>. <code>[:, None]</code> turns a list of 256 numbers into a column so that each point's two coordinates are multiplied by the same number.</p></li><li><pre class="walk-code"><code>loss = ((model(xt, t, c) - eps) ** 2).mean()</code></pre><p>The loss: the network's guess of the noise minus the true noise, squared, averaged over the 256 points. It is 0 only if the network guesses the noise perfectly. This is the whole training objective of a diffusion model.</p></li><li><pre class="walk-code"><code>@torch.no_grad()</code></pre><p>A line starting with <code>@</code> is a <em>decorator</em>: it changes how the function below it behaves. Here it says &ldquo;no learning happens inside this function&rdquo;, so PyTorch skips the extra bookkeeping.</p></li><li><pre class="walk-code"><code>eps = eps + guidance * (eps - model(x, tt, none))</code></pre><p>Classifier-free guidance in one line: take the guess made with the label, subtract the guess made without it, and push further in that direction. A bigger <code>guidance</code> follows the label more strictly.</p></li><li><pre class="walk-code"><code>x = (x - betas[t] / (1 - alpha_bar[t]).sqrt() * eps) / alphas[t].sqrt()</code></pre><p>One backwards step: subtract a small, correctly scaled part of the guessed noise from the current points. Repeating this 100 times, from t = 99 down to 0, carries the points from pure noise to the moons.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · diffusion_2d.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 가이던스를 쓰는 작은 확산 모델</span>
+<span class="ln"># 순방향 과정: 데이터에 노이즈를 조금씩, 한 단계씩 더해 결국 노이즈만 남깁니다.</span>
+<span class="ln"># 학습: 더해진 노이즈를 알아맞히도록 신경망을 학습합니다. 생성: 순수한 노이즈에서 시작해 알아맞힌 노이즈를 한 단계씩 걷어 냅니다.</span>
+<span class="ln"># 데이터는 두 개의 반달 모양을 이루는 2차원 점이고, 신경망에게는 어느 반달인지도 알려 줍니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: 노트북 밖에서 실행하면 그림을 파일로 저장</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import torch</span>
+<span class="ln">from sklearn.datasets import make_moons</span>
+<span class="ln">from torch import nn</span>
+<span class="ln"></span>
+<span class="ln"># 난수 씨앗을 고정해서, 실행할 때마다 똑같은 숫자가 나오게 합니다.</span>
+<span class="ln">torch.manual_seed(0)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 학습 데이터: 두 반달 위의 점 4000개. 레이블은 0(한 반달) 또는 1(다른 반달)입니다.</span>
+<span class="ln"># 점들을 옮기고 늘려서 중심이 0, 퍼짐이 대략 1이 되게 합니다. 퍼짐 1인 노이즈와 맞추기 위해서입니다.</span>
+<span class="ln">X_np, y_np = make_moons(n_samples=4000, noise=0.05, random_state=0)</span>
+<span class="ln">X = torch.tensor((X_np - X_np.mean(0)) / X_np.std(0), dtype=torch.float32)</span>
+<span class="ln">y = torch.tensor(y_np)</span>
+<span class="ln">print(&quot;points:&quot;, X.shape[0], &quot; numbers per point:&quot;, X.shape[1])</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 노이즈 일정: 100단계. beta는 단계마다 더하는 노이즈의 양입니다.</span>
+<span class="ln"># alpha_bar[t]는 t단계까지 (1 - beta)를 모두 곱한 값으로, 원래 신호가 얼마나 남았는지를 나타냅니다.</span>
+<span class="ln">T = 100</span>
+<span class="ln">betas = torch.linspace(1e-4, 0.2, T)</span>
+<span class="ln">alphas = 1 - betas</span>
+<span class="ln">alpha_bar = torch.cumprod(alphas, dim=0)</span>
+<span class="ln">print(f&quot;signal left after t=10: {alpha_bar[9].sqrt():.3f}, t=50: {alpha_bar[49].sqrt():.3f}, t=100: {alpha_bar[-1].sqrt():.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 노이즈 제거기는 작은 신경망입니다. 노이즈 낀 점, 단계 번호 t, 반달 레이블 c를 받아서</span>
+<span class="ln"># &quot;더해진 노이즈는 이것일 것이다&quot;라는 추측을 내놓습니다. 레이블 2는 &quot;레이블 없음&quot;입니다.</span>
+<span class="ln">class Denoiser(nn.Module):</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        super().__init__()</span>
+<span class="ln">        # 임베딩은 단계 번호(또는 레이블)마다 학습되는 숫자 목록입니다. 신경망에게 주는 &quot;이름표&quot;인 셈입니다.</span>
+<span class="ln">        self.t_emb = nn.Embedding(T, 32)</span>
+<span class="ln">        self.c_emb = nn.Embedding(3, 32)</span>
+<span class="ln">        self.net = nn.Sequential(nn.Linear(2 + 32, 128), nn.SiLU(),</span>
+<span class="ln">                                 nn.Linear(128, 128), nn.SiLU(), nn.Linear(128, 2))</span>
+<span class="ln"></span>
+<span class="ln">    def forward(self, x, t, c):</span>
+<span class="ln">        # 점(숫자 2개)과 이름표(숫자 32개)를 나란히 이어 붙인 다음 신경망에 넣습니다.</span>
+<span class="ln">        return self.net(torch.cat([x, self.t_emb(t) + self.c_emb(c)], dim=1))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 학습. 한 번에: 진짜 점 256개를 뽑고, 15%는 레이블을 숨기고(나중에 가이던스에 필요합니다),</span>
+<span class="ln"># 점마다 무작위 단계 t를 고르고, 한 번에 건너뛰는 공식으로 t단계까지 곧장 가서,</span>
+<span class="ln"># 신경망에게 노이즈를 알아맞히게 합니다. 손실은 추측과 진짜 노이즈의 차이를 제곱해 평균 낸 값입니다.</span>
+<span class="ln">model = Denoiser()</span>
+<span class="ln">opt = torch.optim.Adam(model.parameters(), lr=2e-3)</span>
+<span class="ln">for step in range(1, 4001):</span>
+<span class="ln">    idx = torch.randint(len(X), (256,))</span>
+<span class="ln">    x0, c = X[idx], y[idx].clone()</span>
+<span class="ln">    c[torch.rand(256) &lt; 0.15] = 2                    # 점의 약 15%는 레이블을 &quot;없음&quot;으로 바꿉니다</span>
+<span class="ln">    t = torch.randint(T, (256,))</span>
+<span class="ln">    eps = torch.randn_like(x0)                       # 진짜 노이즈</span>
+<span class="ln">    xt = alpha_bar[t].sqrt()[:, None] * x0 + (1 - alpha_bar[t]).sqrt()[:, None] * eps</span>
+<span class="ln">    loss = ((model(xt, t, c) - eps) ** 2).mean()</span>
+<span class="ln">    opt.zero_grad()</span>
+<span class="ln">    loss.backward()</span>
+<span class="ln">    opt.step()</span>
+<span class="ln">    if step in (1, 1000, 4000):</span>
+<span class="ln">        print(f&quot;step {step:4}: noise-prediction loss {loss.item():.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 생성: 순수한 노이즈에서 시작해 100단계에서 1단계까지 거꾸로 걸어 내려옵니다. 단계마다 신경망이 노이즈를 추측하면</span>
+<span class="ln"># 그중 조금을 빼고, (마지막 단계만 빼고) 새 무작위성을 조금 더합니다.</span>
+<span class="ln"># 가이던스: 레이블이 있을 때와 없을 때 두 번 물어보고, 추측을 &quot;있을 때 빼기 없을 때&quot; 방향으로 더 밀어 줍니다.</span>
+<span class="ln">@torch.no_grad()</span>
+<span class="ln">def sample(n, cls, guidance=0.0, seed=0):</span>
+<span class="ln">    g = torch.Generator().manual_seed(seed)</span>
+<span class="ln">    x = torch.randn(n, 2, generator=g)               # 순수한 노이즈에서 시작</span>
+<span class="ln">    c = torch.full((n,), cls)</span>
+<span class="ln">    none = torch.full((n,), 2)</span>
+<span class="ln">    for t in reversed(range(T)):</span>
+<span class="ln">        tt = torch.full((n,), t)</span>
+<span class="ln">        eps = model(x, tt, c)</span>
+<span class="ln">        if guidance:</span>
+<span class="ln">            eps = eps + guidance * (eps - model(x, tt, none))</span>
+<span class="ln">        x = (x - betas[t] / (1 - alpha_bar[t]).sqrt() * eps) / alphas[t].sqrt()</span>
+<span class="ln">        if t &gt; 0:</span>
+<span class="ln">            x = x + betas[t].sqrt() * torch.randn(n, 2, generator=g)</span>
+<span class="ln">    return x</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 점수표: 생성된 점 중 가장 가까운 진짜 점이 요청한 반달에 속하는 비율은 얼마이고,</span>
+<span class="ln"># 생성된 점은 가장 가까운 진짜 점에서 평균 얼마나 떨어져 있는가?</span>
+<span class="ln">def on_correct_moon(points, cls):</span>
+<span class="ln">    d = torch.cdist(points, X)</span>
+<span class="ln">    return (y[d.argmin(1)] == cls).float().mean().item(), d.min(1).values.mean().item()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 가이던스 세기 세 가지로 반달 0을 요청하고 결과를 채점합니다.</span>
+<span class="ln">print(&quot;\nasked for moon 0:&quot;)</span>
+<span class="ln">results = {}</span>
+<span class="ln">for w in [0.0, 1.0, 3.0]:</span>
+<span class="ln">    pts = sample(1000, 0, guidance=w)</span>
+<span class="ln">    results[w] = pts</span>
+<span class="ln">    frac, dist = on_correct_moon(pts, 0)</span>
+<span class="ln">    print(f&quot;  guidance {w:3.1f}: {frac:.1%} on the requested moon, mean distance to real data {dist:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 그리기: 학습 데이터, 레이블 없이 만든 표본, 가이던스 0과 3으로 만든 반달 0의 표본.</span>
+<span class="ln">uncond = sample(1000, 2, seed=1)</span>
+<span class="ln">fig, axes = plt.subplots(1, 4, figsize=(12, 3))</span>
+<span class="ln">panels = [(&quot;training data&quot;, X, y), (&quot;no class given&quot;, uncond, None),</span>
+<span class="ln">          (&quot;moon 0, guidance 0&quot;, results[0.0], None), (&quot;moon 0, guidance 3&quot;, results[3.0], None)]</span>
+<span class="ln">for ax, (title, pts, col) in zip(axes, panels):</span>
+<span class="ln">    if col is None:</span>
+<span class="ln">        ax.scatter(pts[:, 0], pts[:, 1], s=2, color=&quot;#4f46c8&quot;)</span>
+<span class="ln">    else:</span>
+<span class="ln">        ax.scatter(pts[:, 0], pts[:, 1], s=2, c=col, cmap=&quot;coolwarm&quot;)</span>
+<span class="ln">    ax.set_title(title)</span>
+<span class="ln">    ax.set_xlim(-2.5, 2.5)</span>
+<span class="ln">    ax.set_ylim(-2.5, 2.5)</span>
+<span class="ln">    ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;diffusion_2d.png&quot;, dpi=100)  # script-only</span>
+<span class="ln">print(&quot;saved diffusion_2d.png&quot;)</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 가이던스를 10으로 해 보거나, T = 20단계로 줄여 보세요(betas를 linspace(1e-4, 0.5, T)로 바꿉니다). 무엇이 먼저 망가질까요?</span>
+<span class="ln"># 신경망은 &quot;반달&quot;의 공식을 배운 적이 없습니다. 노이즈 세기마다 어느 방향이 데이터로 돌아가는 길인지를 배웠을 뿐입니다.</span>
+<span class="ln"># 가이던스가 약간 있으면 엉뚱한 점이 사라지고, 너무 많으면(3) 끝을 넘어가는 가는 호로 지나치게 날카로워집니다.</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>X = torch.tensor((X_np - X_np.mean(0)) / X_np.std(0), dtype=torch.float32)</code></pre><p>평균을 빼고 퍼짐으로 나눠서 점들이 0 중심, 퍼짐 약 1이 되게 합니다. 노이즈와 같은 크기입니다. <code>torch.tensor</code>는 NumPy 표를 PyTorch 텐서로 바꿉니다.</p></li><li><pre class="walk-code"><code>self.t_emb = nn.Embedding(T, 32)</code></pre><p><strong>임베딩</strong>은 단계 번호마다 학습 가능한 32개짜리 줄이 하나씩 있는 표입니다. 신경망에게 &ldquo;지금 37단계입니다&rdquo;라고 알려 주는 방법입니다. 다음 줄에서 레이블도 같은 방식으로 다룹니다.</p></li><li><pre class="walk-code"><code>c[torch.rand(256) &lt; 0.15] = 2</code></pre><p><code>torch.rand(256) &lt; 0.15</code>는 예/아니오 256개짜리 목록을 만들고, 약 15%가 &ldquo;예&rdquo;입니다. 대괄호 안에 넣으면 정확히 그 점들만 골라지고, 그 레이블을 2(&ldquo;레이블 없음&rdquo;)로 덮어씁니다.</p></li><li><pre class="walk-code"><code>xt = alpha_bar[t].sqrt()[:, None] * x0 + (1 - alpha_bar[t]).sqrt()[:, None] * eps</code></pre><p>256개 점에 대한 한 번에 건너뛰는 공식입니다. 점마다 자기 무작위 단계 <code>t</code>를 씁니다. <code>[:, None]</code>은 숫자 256개짜리 목록을 세로 한 줄로 바꿔서, 점마다 두 좌표에 같은 숫자가 곱해지게 합니다.</p></li><li><pre class="walk-code"><code>loss = ((model(xt, t, c) - eps) ** 2).mean()</code></pre><p>손실: 신경망이 추측한 노이즈에서 진짜 노이즈를 빼고, 제곱해서, 256개 점에 대해 평균 냅니다. 신경망이 노이즈를 완벽히 맞히면 0입니다. 이것이 확산 모델 학습 목표의 전부입니다.</p></li><li><pre class="walk-code"><code>@torch.no_grad()</code></pre><p><code>@</code>로 시작하는 줄은 <em>데코레이터</em>로, 아래 함수가 동작하는 방식을 바꿉니다. 여기서는 &ldquo;이 함수 안에서는 학습하지 않는다&rdquo;는 뜻이어서 PyTorch가 불필요한 기록을 건너뜁니다.</p></li><li><pre class="walk-code"><code>eps = eps + guidance * (eps - model(x, tt, none))</code></pre><p>분류기 없는 가이던스를 한 줄로 쓴 것입니다. 레이블이 있을 때의 추측에서 없을 때의 추측을 빼고, 그 방향으로 더 밀어 줍니다. <code>guidance</code>가 클수록 레이블을 더 엄격히 따릅니다.</p></li><li><pre class="walk-code"><code>x = (x - betas[t] / (1 - alpha_bar[t]).sqrt() * eps) / alphas[t].sqrt()</code></pre><p>되돌리는 한 걸음입니다. 추측한 노이즈의 알맞게 조절한 작은 부분을 현재 점들에서 뺍니다. t = 99에서 0까지 100번 되풀이하면 점들이 순수한 노이즈에서 반달로 옮겨 갑니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">points: 4000  numbers per point: 2
+signal left after t=10: 0.955, t=50: 0.277, t=100: 0.005
+step    1: noise-prediction loss 0.985
+step 1000: noise-prediction loss 0.210
+step 4000: noise-prediction loss 0.180
+
+asked for moon 0:
+  guidance 0.0: 98.5% on the requested moon, mean distance to real data 0.042
+  guidance 1.0: 100.0% on the requested moon, mean distance to real data 0.026
+  guidance 3.0: 100.0% on the requested moon, mean distance to real data 0.044
+saved diffusion_2d.png</pre>
+        </details><figure><img src="../content/diffusion/examples/diffusion_2d.png" alt="A tiny diffusion model with guidance" loading="lazy"></figure>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" lang="en" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/35-diffusion.ipynb">Open in Colab</a><a class="btn primary" lang="ko" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/35-diffusion.ipynb">Colab에서 열기</a>
+        <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/35-diffusion.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/35-diffusion.ipynb">노트북 보기</a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-noising_by_hand"><span lang="en">Adding noise step by step, and in one jump</span><span lang="ko">노이즈를 한 단계씩, 그리고 한 번에 더하기</span></a></li><li><a href="#ex-diffusion_2d"><span lang="en">A tiny diffusion model with guidance</span><span lang="ko">가이던스를 쓰는 작은 확산 모델</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Diffusion models: forward noising and learned denoising</span><span lang="ko">확산 모델: 노이즈 추가와 학습된 노이즈 제거</span></li><li><span lang="en">Conditional diffusion, guidance and Stable Diffusion</span><span lang="ko">조건부 확산, 가이던스, Stable Diffusion</span></li><li><span lang="en">Flow matching</span><span lang="ko">Flow matching</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><span lang="en">Deep Learning from Scratch 5 — generative models (Saito Koki)</span><span lang="ko">밑바닥부터 시작하는 딥러닝 5 — 생성 모델 편 (사이토 고키)</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../generative/" title="VAEs and GANs">← <span lang="en">Ch. 34</span><span lang="ko">34장</span></a><a href="../multimodal/" title="Multimodal AI"><span lang="en">Ch. 36</span><span lang="ko">36장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

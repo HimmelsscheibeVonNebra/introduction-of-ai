@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="25. Preventing Overfitting · Introduction to AI" data-title-ko="25. 과적합 막기 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>25. Preventing Overfitting · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course for beginners in 53 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">25</span><span lang="en">Preventing Overfitting</span><span lang="ko">과적합 막기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../python-basics/"><span class="toc-num">03</span><span lang="en">First Steps in Python</span><span lang="ko">Python 첫걸음</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">04</span><span lang="en">NumPy and Plots</span><span lang="ko">NumPy와 그래프</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">05</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../vectors/"><span class="toc-num">06</span><span lang="en">Vectors and Matrices</span><span lang="ko">벡터와 행렬</span></a></li>
+          <li><a href="../calculus/"><span class="toc-num">07</span><span lang="en">Derivatives and Gradient Descent</span><span lang="ko">미분과 경사하강법</span></a></li>
+          <li><a href="../statistics/"><span class="toc-num">08</span><span lang="en">Probability and Statistics Basics</span><span lang="ko">확률과 통계 기초</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">09</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">10</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">11</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">12</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">13</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">14</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">15</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">16</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">17</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">18</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">19</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">20</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">21</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">22</span><span lang="en">Perceptrons and Activation Functions</span><span lang="ko">퍼셉트론과 활성화 함수</span></a></li>
+          <li><a href="../backprop/"><span class="toc-num">23</span><span lang="en">Loss and Backpropagation</span><span lang="ko">손실과 역전파</span></a></li>
+          <li><a href="../training/"><span class="toc-num">24</span><span lang="en">Optimizers and Initialization</span><span lang="ko">옵티마이저와 초기화</span></a></li>
+          <li><a href="../regularization/" aria-current="page"><span class="toc-num">25</span><span lang="en">Preventing Overfitting</span><span lang="ko">과적합 막기</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">26</span><span lang="en">Convolution and CNNs</span><span lang="ko">합성곱과 CNN</span></a></li>
+          <li><a href="../vision-apps/"><span class="toc-num">27</span><span lang="en">Transfer Learning and Vision Tasks</span><span lang="ko">전이 학습과 비전 응용</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">28</span><span lang="en">RNNs and LSTMs</span><span lang="ko">RNN과 LSTM</span></a></li>
+          <li><a href="../time-series/"><span class="toc-num">29</span><span lang="en">Time-Series Forecasting and Speech</span><span lang="ko">시계열 예측과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">30</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../attention/"><span class="toc-num">31</span><span lang="en">Attention</span><span lang="ko">어텐션</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">32</span><span lang="en">Transformers and a Tiny GPT</span><span lang="ko">트랜스포머와 작은 GPT</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">33</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">34</span><span lang="en">VAEs and GANs</span><span lang="ko">VAE와 GAN</span></a></li>
+          <li><a href="../diffusion/"><span class="toc-num">35</span><span lang="en">Diffusion Models</span><span lang="ko">확산 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">36</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">37</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">38</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">39</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">40</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">41</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">42</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">43</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">44</span><span lang="en">Reinforcement Learning Basics</span><span lang="ko">강화학습 기초</span></a></li>
+          <li><a href="../deep-rl/"><span class="toc-num">45</span><span lang="en">Deep Reinforcement Learning</span><span lang="ko">심층 강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">46</span><span lang="en">Robots: Localization and Mapping</span><span lang="ko">로봇: 위치 추정과 지도</span></a></li>
+          <li><a href="../robot-control/"><span class="toc-num">47</span><span lang="en">Planning, Control and ROS 2</span><span lang="ko">계획·제어와 ROS 2</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">48</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">49</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">50</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">51</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">52</span><span lang="en">Fairness and Privacy</span><span lang="ko">공정성과 프라이버시</span></a></li>
+          <li><a href="../ai-law/"><span class="toc-num">53</span><span lang="en">Copyright, Regulation and the Future</span><span lang="ko">저작권, 규제, 그리고 미래</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../neural-nets/" title="Perceptrons and Activation Functions / 퍼셉트론과 활성화 함수"><span lang="en">Perceptrons</span><span lang="ko">퍼셉트론</span></a>
+        <a href="../backprop/" title="Loss and Backpropagation / 손실과 역전파"><span lang="en">Backprop</span><span lang="ko">역전파</span></a>
+        <a href="../training/" title="Optimizers and Initialization / 옵티마이저와 초기화"><span lang="en">Optimizers</span><span lang="ko">옵티마이저</span></a>
+        <a href="../regularization/" aria-current="page" title="Preventing Overfitting / 과적합 막기"><span lang="en">Overfitting</span><span lang="ko">과적합</span></a>
+        <a href="../vision/" title="Convolution and CNNs / 합성곱과 CNN"><span lang="en">CNN</span><span lang="ko">CNN</span></a>
+        <a href="../vision-apps/" title="Transfer Learning and Vision Tasks / 전이 학습과 비전 응용"><span lang="en">Vision tasks</span><span lang="ko">비전 응용</span></a>
+        <a href="../sequences/" title="RNNs and LSTMs / RNN과 LSTM"><span lang="en">RNN</span><span lang="ko">RNN</span></a>
+        <a href="../time-series/" title="Time-Series Forecasting and Speech / 시계열 예측과 음성"><span lang="en">Time series</span><span lang="ko">시계열</span></a>
+        <a href="../nlp/" title="Natural Language Processing Basics / 자연어처리 기초"><span lang="en">NLP</span><span lang="ko">NLP</span></a>
+        <a href="../attention/" title="Attention / 어텐션"><span lang="en">Attention</span><span lang="ko">어텐션</span></a>
+        <a href="../transformers/" title="Transformers and a Tiny GPT / 트랜스포머와 작은 GPT"><span lang="en">Transformers</span><span lang="ko">트랜스포머</span></a>
+        <a href="../graphs/" title="Graphs and Graph Neural Networks / 그래프와 그래프 신경망"><span lang="en">Graphs</span><span lang="ko">그래프</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 4 · Deep Learning — Chapter 25</span><span lang="ko">4부 · 딥러닝 — 25장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../training/" title="Optimizers and Initialization">← <span lang="en">Ch. 24</span><span lang="ko">24장</span></a><a href="../vision/" title="Convolution and CNNs"><span lang="en">Ch. 26</span><span lang="ko">26장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Preventing Overfitting</span><span lang="ko">과적합 막기</span></h1>
+    <p><span lang="en">When a network memorizes instead of learning: spotting overfitting, and the tools against it — weight decay, dropout, batch normalization, early stopping and data augmentation.</span><span lang="ko">신경망이 배우는 대신 외워 버릴 때: 과적합을 알아보는 법과 막는 도구들 — 가중치 감쇠, 드롭아웃, 배치 정규화, 조기 종료, 데이터 증강.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Recognise overfitting on a learning curve: training loss still falling while validation loss rises.</span><span lang="ko">학습 곡선에서 과적합을 알아볼 수 있다: 학습 손실은 계속 내려가는데 검증 손실은 올라간다.</span></li>
+        <li><span lang="en">Explain weight decay, dropout and early stopping in your own words, and say what each one changes during training.</span><span lang="ko">가중치 감쇠, 드롭아웃, 조기 종료를 자기 말로 설명하고, 각각이 학습에서 무엇을 바꾸는지 말할 수 있다.</span></li>
+        <li><span lang="en">Normalize a batch of numbers by hand (batch normalization), and explain how it differs from layer normalization.</span><span lang="ko">숫자 묶음을 손으로 정규화(배치 정규화)하고, 층 정규화와 어떻게 다른지 설명할 수 있다.</span></li>
+        <li><span lang="en">Explain data augmentation and why it needs realistic changes, and choose hyperparameters with a validation set using a random search on a log scale.</span><span lang="ko">데이터 증강과, 증강이 현실적인 변형이어야 하는 이유를 설명하고, 검증 데이터와 로그 척도의 무작위 탐색으로 하이퍼파라미터를 고를 수 있다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Preventing Overfitting</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> middle-school maths such as averages, ratios and squares is enough. You should know the split into train, validation and test data from <a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>, loss and gradients from <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>, and optimizers and the learning rate from <a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>. The examples in this chapter use PyTorch. It is fine if you have never seen it: the example explanations unpack each new piece of syntax one at a time.</p>
+<p><strong>What this chapter does:</strong> It shows how to recognise, on a learning curve, a network memorizing the answers instead of understanding the problem (<em>overfitting</em>), and then tries the tools against it one by one: weight decay, dropout, early stopping, batch normalization, data augmentation, and hyperparameter search, which chooses all these settings using validation data. For each tool we first do a tiny calculation by hand and then check it in code.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A student memorizes the answers to 300 past exam questions. On those questions the student scores 100. But when a new question appears, the student panics, because the answers were memorized, not understood. Neural networks are the same. If a network is perfect on its training data and wrong on data it has never seen, it is useless.</p>
+</div>
+<p>The bigger the network, the greater its power to memorize and the greater this risk. So when we really build a network, we judge it not by "how well did it memorize?" but by "how well does it solve data it has never seen?", and we use tools that get in the way of memorizing. This chapter is that toolbox.</p>
+
+<h2>1. Overfitting and learning curves</h2>
+<div class="intuition">
+<p>Suppose you record every day your score on the workbook you studied and your score on a mock exam you have never seen. At first both rise. Then one day the workbook score keeps rising but the mock-exam score stalls or falls. From that day you are no longer studying, you are memorizing.</p>
+</div>
+<div class="terms"><dl>
+<dt>overfitting</dt><dd>when a model has memorized the details and noise of the training data, so it is good on the training data and bad on new data</dd>
+<dt>training data (train)</dt><dd>the data the network learns from</dd>
+<dt>validation data</dt><dd>data that is not used for learning, but for choosing settings and deciding when to stop</dd>
+<dt>test data</dt><dd>data used exactly once, at the very end, to measure final performance. It must never be used to choose settings</dd>
+<dt>learning curve</dt><dd>a graph of how the loss or accuracy changes as the epochs go by</dd>
+<dt>epoch</dt><dd>one use of the whole training data. In this chapter's examples one step on all 300 pictures at once is one epoch</dd>
+</dl></div>
+<p><a href="#ex-overfitting">overfitting.py</a> deliberately trains a network that is too big on 300 handwritten-digit pictures. It has 64 inputs → 256 → 256 → 10 scores, and the numbers to learn (weights and biases) are (64×256 + 256) + (256×256 + 256) + (256×10 + 10) = 84,234. That is nearly 300 times more weights than pictures. The pictures are split into three piles: 300 for training, 600 for validation, and 897 for the test that is kept untouched until the end.</p>
+<p>This is the record of the plain network (no countermeasure).</p>
+<table>
+<tr><th>Epoch</th><th>Train loss</th><th>Validation loss</th><th>Validation accuracy</th></tr>
+<tr><td>25</td><td>0.842</td><td>0.910</td><td>0.890</td></tr>
+<tr><td>50</td><td>0.129</td><td>0.258</td><td>0.933</td></tr>
+<tr><td>100</td><td>0.019</td><td>0.212</td><td>0.940</td></tr>
+<tr><td>200</td><td>0.003</td><td>0.238</td><td>0.937</td></tr>
+<tr><td>300</td><td>0.001</td><td>0.259</td><td>0.937</td></tr>
+</table>
+<p>The training loss keeps falling from 0.842 to 0.001: the training data is almost perfectly memorized. But the validation loss is lowest at epoch 100, 0.212, and afterwards it <em>rises again</em>, to 0.238 and then 0.259. This widening gap is overfitting. In the left picture of <code>overfitting.png</code> you can see the blue training loss sinking to 0 while the orange validation loss touches bottom and climbs. Every tool in this chapter aims to stop that orange curve from climbing.</p>
+<p>Notice that accuracy only drops very slightly, from 0.940 to 0.937. Loss also measures "how confident the network is in its answer", so it shows the signs of overfitting earlier and more clearly than accuracy.</p>
+
+<h2>2. Weight decay: punishing big weights</h2>
+<div class="intuition">
+<p>To memorize, a network often needs big weights that react very sharply to every single input. If every weight is shrunk a tiny bit at every step, only the weights that really help survive, and the weights used for memorizing wither away. It is like a gardener pruning.</p>
+</div>
+<div class="terms"><dl>
+<dt>weight decay</dt><dd>multiplying the weights at every step by a number a little below 1, pulling them towards 0</dd>
+<dt>L2 penalty</dt><dd>adding "the sum of squared weights" to the loss to punish big weights. It is the same idea as ridge regression in <a class="xref" href="../supervised-1/" title="Supervised Learning I: Regression and Classification">Chapter 16</a>, and has almost the same effect as weight decay</dd>
+</dl></div>
+<p>In numbers: with AdamW, a learning rate of 0.001 and a decay of 3, each step multiplies the weights by (1 − 0.001×3) = 0.997. That is only 0.3% per step, but after 100 steps it is 0.997<sup>100</sup> ≈ 0.74: about a quarter of each weight is gone. Weights that the gradient does not refill stay shrunken.</p>
+<p class="formula">w ← w · (1 − η · λ) − (the move ordered by the gradient)</p>
+<p class="read">How to read it: "The new w is the old w multiplied by (1 − learning rate η times decay λ (lambda)), and then moved as far as the gradient says." The larger λ is, the stronger the force pulling weights to 0.</p>
+<p>Now the results: the lowest validation loss, and the value at epoch 300.</p>
+<table>
+<tr><th>Setting</th><th>Lowest validation loss (epoch)</th><th>Validation loss at epoch 300</th></tr>
+<tr><td>Plain network</td><td>0.212 (100)</td><td>0.259</td></tr>
+<tr><td>Weight decay 3</td><td>0.210 (129)</td><td>0.212</td></tr>
+</table>
+<p>The plain network climbed to 0.259 after its bottom, but with weight decay 3 the loss does not climb above 0.212: it stays flat. The training loss at epoch 300 is also 0.011, not 0.001, so the training data is memorized less perfectly. This is what regularization looks like: give up a little training performance and get stability on new data.</p>
+
+<h2>3. Dropout: switching parts off on purpose</h2>
+<div class="intuition">
+<p>If a few random team members are absent from every meeting in a team project, a team that relies on one person for everything collapses. Everybody has to share the work a little. Dropout switches off about half of the units at random at every training step, so the network cannot lean on any one unit.</p>
+</div>
+<div class="terms"><dl>
+<dt>dropout</dt><dd>setting a random fraction p of the units to 0 at every step during training</dd>
+<dt>training mode / evaluation mode</dt><dd>when dropout is on (training) and when it is off (measuring, real use)</dd>
+</dl></div>
+<p>Let us do it by hand. Say four hidden units output (2, 4, 6, 8) and p = 0.5. If the second and fourth are switched off at random this step, we get (2, 0, 6, 0). If we multiply the units that stayed on by 1/(1 − p) = 2 we get (4, 0, 12, 0), so the average total stays the same as before the switch-off. PyTorch does this correction for us. When evaluating, all units are used as they are, so no adjustment is needed. In the example <code>net.train()</code> and <code>net.eval()</code> switch between the two.</p>
+<p>Dropout is like training a chorus of many small networks, each a different thinned-out version of the network. In the results, dropout 0.5 has a validation-loss bottom of 0.188 (epoch 174), lower than the plain network's 0.212, and afterwards it hardly rises, reaching 0.203. The learning curve comes down more slowly: at epoch 50 the training loss is 0.129 for the plain network but 0.261 with dropout, and the validation accuracy at epoch 300 is 0.948. With weight decay and dropout together (<code>both</code>) the bottom is 0.193 (epoch 294) and the value at epoch 300 is 0.200, the steadiest finish in this experiment. In the right-hand picture of <code>overfitting.png</code>, check that only the plain blue curve climbs while the others go flat.</p>
+<table>
+<tr><th>Setting</th><th>Train loss (epoch 300)</th><th>Validation loss (epoch 300)</th><th>Validation accuracy (epoch 300)</th></tr>
+<tr><td>Plain network</td><td>0.001</td><td>0.259</td><td>0.937</td></tr>
+<tr><td>Weight decay 3</td><td>0.011</td><td>0.212</td><td>0.935</td></tr>
+<tr><td>Dropout 0.5</td><td>0.003</td><td>0.203</td><td>0.948</td></tr>
+<tr><td>Both</td><td>0.034</td><td>0.200</td><td>0.940</td></tr>
+</table>
+<p>The differences in accuracy are small. With 600 validation pictures, a difference of around 0.01 can arise by chance. The trustworthy conclusion of this experiment is not "accuracy went up a lot" but "the rise of the validation loss disappeared".</p>
+
+<h2>4. Early stopping: stop when it is best</h2>
+<div class="intuition">
+<p>Switch off the heat when the dish tastes best. Simmering longer does not make it tastier. Early stopping means remembering the epoch with the lowest validation loss and using the network from that moment.</p>
+</div>
+<div class="terms"><dl>
+<dt>early stopping</dt><dd>stopping training when the validation loss stops improving, and using the weights from the best moment</dd>
+</dl></div>
+<p>The example finds the epoch with the lowest validation loss for the plain network: epoch 100. It then compares the network stopped there with the one trained to the end for 300 epochs, using the 897 test pictures that have never been used.</p>
+<table>
+<tr><th>Network</th><th>Test accuracy</th></tr>
+<tr><td>Trained to epoch 300</td><td>0.936</td></tr>
+<tr><td>Stopped at epoch 100</td><td>0.941</td></tr>
+</table>
+<p>The difference is small, but its direction is consistent: the one trained longer is worse. Early stopping is free. It needs hardly any extra code and works with any model. In practice a rule like "stop if the validation loss has not improved for several epochs in a row" is used, and what is used is the validation data, not the test data. In the example too, the stopping epoch is chosen by the validation loss and the test pictures are used only for the final measurement.</p>
+
+<h2>5. Batch normalization: tidying the numbers every time</h2>
+<div class="intuition">
+<p>If every school used a different grading scale, comparing them would be hard: one school grades out of 100, another out of 10. First convert both to the same ruler, "mean 0, spread 1", and then compare. Batch normalization puts the numbers that each layer of a network produces on the same ruler.</p>
+</div>
+<div class="terms"><dl>
+<dt>batch normalization</dt><dd>a layer that, over a mini-batch, subtracts the mean and divides by the standard deviation for each feature, giving mean 0 and spread 1</dd>
+<dt>variance</dt><dd>the average of the squared distances of the numbers from their mean. Its square root is the standard deviation</dd>
+<dt>running average</dt><dd>an average that is updated continuously by keeping most of the old value and mixing in a little of each new one</dd>
+<dt>layer normalization</dt><dd>normalizing across all the features of one picture instead of across a batch. Used in Transformers</dd>
+</dl></div>
+<p>Here is the hand calculation in <a href="#ex-batchnorm">batchnorm.py</a>. For 4 pictures, some feature has the values (2, 4, 6, 12). The mean is (2+4+6+12)/4 = 6. The distances from the mean are (−4, −2, 0, 6), their squares are (16, 4, 0, 36), whose average is the variance 14, and its square root is the standard deviation 3.742. Subtract the mean and divide by the standard deviation.</p>
+<table>
+<tr><th>Original value</th><th>Minus the mean</th><th>Divided by 3.742 (normalized)</th></tr>
+<tr><td>2</td><td>−4</td><td>−1.069</td></tr>
+<tr><td>4</td><td>−2</td><td>−0.535</td></tr>
+<tr><td>6</td><td>0</td><td>0.000</td></tr>
+<tr><td>12</td><td>6</td><td>1.604</td></tr>
+</table>
+<p>The new mean is 0 and the new variance is 1.</p>
+<p class="formula">x̂ = (x − μ) / √(σ² + ε) ,  y = γ · x̂ + β</p>
+<p class="read">How to read it: "The normalized value x̂ is x minus the batch mean μ (mu), divided by the square root of the variance σ² (sigma squared) plus a tiny number ε (epsilon, 1e-5, which prevents division by zero). The final output y is that, stretched by γ (gamma) and shifted by β (beta)." γ and β are numbers the network learns; at first γ = 1 and β = 0, which changes nothing. If we set γ = 2 and β = 0.5 in the example, −1.069 becomes 2×(−1.069) + 0.5 = −1.638.</p>
+<p>The normalization is done separately for each feature (column). The 6×3 batch in the example has column means (8.14, −3.02, −9.69) and standard deviations (4.61, 0.05, 31.89), all different, but after normalization every column has mean 0 and standard deviation 1.</p>
+<p>The effect is clearest in a deep network. For 10 ReLU layers of 100 units, with four sizes of starting weights, the spread of the last layer's output is as follows (the same kind of experiment as in <a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>, but with different random numbers, so the values differ).</p>
+<table>
+<tr><th>Weight size</th><th>Without batch normalization</th><th>With batch normalization</th></tr>
+<tr><td>std 0.01</td><td>2.20e−12 (vanishes)</td><td>0.594</td></tr>
+<tr><td>std 1.0</td><td>2.20e+08 (explodes)</td><td>0.595</td></tr>
+<tr><td>Xavier, 1/√n</td><td>2.20e−02</td><td>0.595</td></tr>
+<tr><td>He, √(2/n)</td><td>0.703</td><td>0.595</td></tr>
+</table>
+<p>Even with a dreadful initialization, the numbers are tidied again at every layer, so every case ends near 0.59. Training becomes much less sensitive to the starting weights and also tolerates larger learning rates.</p>
+<p>At test time only one picture may arrive, so there is no batch to average over. That is why a <strong>running average</strong> of the mean and variance is recorded during training and used later. In the example, after 200 batches of 32 values with true mean 5 and standard deviation 2, the running averages are 5.07 and 1.90, close to the truth, and a test value of 7.0 is normalized to (7.0 − 5.07)/1.90 ≈ 1.014.</p>
+<p><strong>Layer normalization</strong> applies the same formula to the features of one picture, not to a batch. In the example, if you read (2, 4, 6, 12) as the four features of one picture, the result is (−1.069, −0.535, 0, 1.604), the same as in the table above. It needs neither a batch nor a running average, so it is used in Transformers (<a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>), which handle texts of very different lengths.</p>
+
+<h2>6. Data augmentation: more experience from the same data</h2>
+<div class="intuition">
+<p>If a child learns "cat" from a photo, a slightly tilted photo or its mirror image is still a cat. Making more training data by applying changes that leave the label unchanged is data augmentation. It makes memorizing harder much more cheaply than collecting new data.</p>
+</div>
+<div class="terms"><dl>
+<dt>data augmentation</dt><dd>making more training examples with changes that leave the label unchanged (shifting, flipping, cropping, rotating and so on)</dd>
+</dl></div>
+<p><a href="#ex-augment_and_search">augment_and_search.py</a> shifts the digit pictures by one pixel up, down, left and right, growing the training set from 300 to 1,500 pictures (<code>augmentation.png</code> shows a digit 0 and its four copies). And it checks honestly. With the same network and settings, the validation accuracy for three seeds is:</p>
+<table>
+<tr><th>Seed</th><th>Without augmentation</th><th>With shifted copies</th></tr>
+<tr><td>0</td><td>0.935</td><td>0.912</td></tr>
+<tr><td>1</td><td>0.937</td><td>0.912</td></tr>
+<tr><td>2</td><td>0.925</td><td>0.915</td></tr>
+</table>
+<p>This time augmentation was actually <strong>worse</strong>. That is an important lesson: augmentation is not magic. These digit pictures are tiny (8×8) and centred, so moving them one pixel moves an eighth of the picture, which is a big change. The test pictures never show shifted digits, so the shifted copies make the network learn "pictures that do not occur in reality". Augmentation works when it imitates <em>changes that really happen</em>. Flipping a photo left to right, cropping slightly and changing the brightness are typical examples, and image models use them in <a class="xref" href="../vision/" title="Convolution and CNNs">Chapter 26</a>. Which augmentation is good differs from problem to problem and must be checked with validation data.</p>
+
+<h2>7. Hyperparameter search: choosing settings cleverly</h2>
+<div class="intuition">
+<p>It is like deciding how much salt a new dish needs: add a spoonful at a time and taste. But a neural network has not one kind of salt but several (learning rate, decay, dropout rate, network size), and each taste takes minutes to days. You need a knack for deciding where to taste first.</p>
+</div>
+<div class="terms"><dl>
+<dt>hyperparameter</dt><dd>a setting chosen by a person in advance, not found by learning: learning rate, decay, dropout rate, number of layers, width of layers and so on</dd>
+<dt>grid search</dt><dd>choosing a few candidate values for each setting and trying every combination</dd>
+<dt>random search</dt><dd>trying combinations in which each setting is drawn at random from a range</dd>
+<dt>log scale</dt><dd>handling values with steps that multiply by 10, like 0.0001, 0.001, 0.01</dd>
+</dl></div>
+<p>A learning rate or weight decay is chosen from a range such as 0.0001 to 0.1, which spans more than a thousandfold. If you simply draw numbers at random from that range, almost all land near 0.01 to 0.1. So we draw the exponent at random. <code>10 ** uniform(−4, −1)</code> lies between 0.0001 and 0.1 and is equally likely in every power-of-ten interval. This is random search on a log scale.</p>
+<p>The example makes the same 9 trials with both methods. These are validation accuracies (100 epochs).</p>
+<table>
+<tr><th>Grid search: learning rate</th><th>weight decay 0.01</th><th>0.1</th><th>1.0</th></tr>
+<tr><td>0.0001</td><td>0.582</td><td>0.582</td><td>0.582</td></tr>
+<tr><td>0.001</td><td>0.927</td><td>0.927</td><td>0.922</td></tr>
+<tr><td>0.01</td><td>0.937</td><td>0.938</td><td>0.945</td></tr>
+</table>
+<p>The best of the grid is 0.945, at learning rate 0.01 and decay 1.0. But the grid tried only <strong>three</strong> different learning rates. The learning rate matters most for accuracy, so the three decay values were in effect the same learning rate looked at three times. The random search tries <strong>nine</strong> different learning rates. Its best is 0.948, at learning rate 0.00661 and decay 1.543. The difference is small, but because it tries the important settings in more variety, random search is generally said to beat grid search.</p>
+<p>The practical advice is this. First sweep a wide range with short training runs, and when a good region appears, narrow the range and search again. Always choose settings with <strong>validation</strong> data. If you choose with the test data, you overfit to the test data and can no longer trust the final score.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li><strong>Overfitting</strong> is when the training loss keeps falling while the validation loss rises again; you recognise it on the learning curve.</li>
+<li><strong>Weight decay</strong> shrinks the weights a little at every step and <strong>dropout</strong> switches units off at random during training so the network cannot lean on one unit. Both stopped the validation loss from rising again.</li>
+<li><strong>Early stopping</strong> is a free tool: stop at the epoch with the lowest validation loss.</li>
+<li><strong>Batch normalization</strong> sets mean 0 and spread 1 at every layer, so training stays stable even with bad initialization, and it uses a running average at test time. <strong>Layer normalization</strong> normalizes inside one example, with no batch.</li>
+<li><strong>Data augmentation</strong> helps only when it imitates changes that happen in reality. In this experiment a one-pixel shift was even harmful.</li>
+<li>Choose <strong>hyperparameters</strong> with validation data, using random search on a log scale. Use the test data only once, at the end.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> A network's training loss at epochs 10, 20, 30, 40 is 0.9, 0.5, 0.2, 0.05 and its validation loss is 0.95, 0.6, 0.55, 0.7. At which epoch would early stopping stop it? Between which epochs did overfitting begin? <em>Hint: find the epoch with the lowest validation loss.</em></li>
+<li><strong>(By hand)</strong> Apply batch normalization (γ = 1, β = 0, ignore ε) to the values (1, 3, 5, 7). <em>Hint: the mean is 4, the deviations are (−3, −1, 1, 3), and the average of their squares (the variance) is 5. Divide by √5 ≈ 2.236.</em></li>
+<li><strong>(By hand)</strong> With dropout p = 0.5, the second and third of the hidden outputs (3, 6, 9, 12) are switched off. What is the training-time output after the 1/(1 − p) correction? <em>Hint: multiply the units that stayed on by 2.</em></li>
+<li>In <code>overfitting.py</code>, change the dropout from 0.5 to 0.8. How does the learning curve change? Why is too much dropout a problem? <em>Hint: think how much information is left for the network to learn from when 80% of the units are off.</em></li>
+<li>In <code>overfitting.py</code>, reduce the training pictures from 300 to 100 (<code>train_size=100</code>). Does the gap between the training loss and the validation loss grow? Explain why overfitting gets worse when there is less data.</li>
+<li>Add the four diagonal shifts to the augmentation in <code>augment_and_search.py</code>. Is the version without augmentation still better? Compare why augmentation hurts 8×8 digits but works well on large photos.</li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">과적합 막기</h2>
+<div class="prereq">
+<p><strong>필요한 것:</strong> 평균, 비율, 제곱 같은 중학교 수학이면 충분합니다. <a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>에서 배운 학습·검증·테스트 데이터의 구분, <a class="xref" href="../backprop/" title="손실과 역전파">23장</a>의 손실과 기울기, <a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>의 옵티마이저와 학습률을 알고 있어야 합니다. 이 장의 예제는 PyTorch를 씁니다. 코드를 처음 봐도 괜찮습니다. 예제 설명에서 새 문법을 하나씩 풀어 줍니다.</p>
+<p><strong>이 장에서 하는 일:</strong> 신경망이 문제를 이해하는 대신 정답을 통째로 외워 버리는 일(<em>과적합</em>)을 학습 곡선으로 알아보고, 막는 도구들을 하나씩 써 봅니다. 가중치 감쇠, 드롭아웃, 조기 종료, 배치 정규화, 데이터 증강, 그리고 이 모든 설정을 검증 데이터로 고르는 하이퍼파라미터 탐색입니다. 도구마다 먼저 아주 작은 숫자로 손계산을 하고, 그다음 코드로 확인합니다.</p>
+</div>
+
+<h2>0. 왜 이걸 배우나요?</h2>
+<div class="intuition">
+<p>시험 전날 기출문제 300개의 정답을 통째로 외운 학생이 있습니다. 기출문제를 풀면 100점입니다. 하지만 새 문제가 나오면 당황합니다. 문제를 이해한 것이 아니라 답을 외웠기 때문입니다. 신경망도 똑같습니다. 학습 데이터에서는 완벽한데 처음 보는 데이터에서는 틀린다면, 그 신경망은 쓸모가 없습니다.</p>
+</div>
+<p>큰 신경망일수록 외우는 능력이 커서 이 위험이 큽니다. 그래서 실제로 신경망을 만들 때는 "얼마나 잘 외웠나"가 아니라 "처음 보는 데이터를 얼마나 잘 푸나"를 기준으로 삼고, 외우지 못하게 방해하는 도구를 함께 씁니다. 이 장은 그 도구 상자입니다.</p>
+
+<h2>1. 과적합과 학습 곡선</h2>
+<div class="intuition">
+<p>공부한 문제집의 점수와, 처음 보는 모의고사의 점수를 매일 함께 기록한다고 해 봅시다. 처음에는 둘 다 오릅니다. 그러다 어느 날부터 문제집 점수는 계속 오르는데 모의고사 점수는 멈추거나 떨어집니다. 그날부터 공부가 아니라 암기를 하고 있다는 신호입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>과적합 (overfitting)</dt><dd>학습 데이터의 세부 사항과 잡음까지 외워서, 학습 데이터에서는 좋지만 새 데이터에서는 나쁜 상태</dd>
+<dt>학습 데이터 (train)</dt><dd>신경망이 배우는 데 쓰는 데이터</dd>
+<dt>검증 데이터 (validation)</dt><dd>학습에는 쓰지 않고, 설정을 고르거나 멈출 때를 정하는 데 쓰는 데이터</dd>
+<dt>테스트 데이터 (test)</dt><dd>마지막에 딱 한 번 최종 성능을 재는 데이터. 설정을 고르는 데 쓰면 안 된다</dd>
+<dt>학습 곡선 (learning curve)</dt><dd>에폭(학습이 데이터를 한 바퀴 도는 것)이 지남에 따라 손실이나 정확도가 어떻게 변하는지 그린 그래프</dd>
+<dt>에폭 (epoch)</dt><dd>학습 데이터 전체를 한 번 사용하는 것. 이 장의 예제에서는 그림 300개 전체를 한꺼번에 쓰는 한 걸음이 한 에폭이다</dd>
+</dl></div>
+<p>예제 <a href="#ex-overfitting">overfitting.py</a>는 손글씨 숫자 그림 300개으로 일부러 너무 큰 신경망을 학습시킵니다. 입력 64개 → 256 → 256 → 점수 10개이고, 학습할 숫자(가중치와 편향)가 (64×256 + 256) + (256×256 + 256) + (256×10 + 10) = 84,234개입니다. 그림 300개에 비해 가중치가 거의 300배 많습니다. 그림은 세 묶음으로 나눕니다. 학습 300개, 검증 600개, 마지막까지 건드리지 않는 테스트 897개입니다.</p>
+<p>평범한 신경망(아무 대책 없음)의 기록입니다.</p>
+<table>
+<tr><th>에폭</th><th>학습 손실</th><th>검증 손실</th><th>검증 정확도</th></tr>
+<tr><td>25</td><td>0.842</td><td>0.910</td><td>0.890</td></tr>
+<tr><td>50</td><td>0.129</td><td>0.258</td><td>0.933</td></tr>
+<tr><td>100</td><td>0.019</td><td>0.212</td><td>0.940</td></tr>
+<tr><td>200</td><td>0.003</td><td>0.238</td><td>0.937</td></tr>
+<tr><td>300</td><td>0.001</td><td>0.259</td><td>0.937</td></tr>
+</table>
+<p>학습 손실은 0.842에서 0.001까지 계속 내려갑니다. 학습 데이터는 거의 완벽하게 외운 것입니다. 그런데 검증 손실은 에폭 100에서 0.212로 가장 낮고, 그 뒤로 0.238, 0.259로 <em>다시 올라갑니다</em>. 이 벌어지는 틈이 과적합입니다. <code>overfitting.png</code>의 왼쪽 그림에서 파란 학습 손실은 0으로 가라앉는데 주황 검증 손실은 바닥을 찍고 올라가는 모양이 보입니다. 이 장의 도구는 모두 이 주황 곡선이 다시 올라가지 못하게 하려는 것입니다.</p>
+<p>정확도는 0.940에서 0.937로 아주 조금 떨어질 뿐이라는 점에 주목하세요. 손실은 "정답에 얼마나 자신이 있는가"까지 재기 때문에 정확도보다 과적합의 신호를 먼저, 더 뚜렷하게 보여 줍니다.</p>
+
+<h2>2. 가중치 감쇠: 큰 가중치에 벌주기</h2>
+<div class="intuition">
+<p>외우려면 신경망은 입력 하나하나에 아주 날카롭게 반응하도록 큰 가중치를 써야 하는 경우가 많습니다. 걸음마다 모든 가중치를 아주 조금씩 줄여 주면, 정말 도움이 되는 가중치만 살아남고 "외우기용" 가중치는 시들어 버립니다. 가지치기하는 정원사와 같습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>가중치 감쇠 (weight decay)</dt><dd>걸음마다 가중치에 1보다 조금 작은 수를 곱해 0 쪽으로 당기는 것</dd>
+<dt>L2 벌점</dt><dd>손실에 "가중치 제곱의 합"을 더해 큰 가중치에 벌을 주는 방법. <a class="xref" href="../supervised-1/" title="지도학습 I: 회귀와 분류">16장</a>의 릿지 회귀와 같은 아이디어로, 가중치 감쇠와 거의 같은 효과를 낸다</dd>
+</dl></div>
+<p>숫자로 보면, AdamW에서 학습률이 0.001이고 감쇠가 3이면 걸음마다 가중치가 (1 − 0.001×3) = 0.997배가 됩니다. 한 걸음에는 0.3%뿐이지만 100걸음이면 0.997<sup>100</sup> ≈ 0.74배, 가중치의 약 4분의 1이 사라집니다. 기울기가 그만큼을 다시 채워 주지 못하는 가중치는 줄어든 채로 남습니다.</p>
+<p class="formula">w ← w · (1 − η · λ) − (기울기에 따른 이동)</p>
+<p class="read">읽는 법: "새 w는 옛 w에 (1 − 학습률 η × 감쇠 λ(람다))를 곱한 다음, 기울기가 시키는 만큼 움직인 것." 감쇠 λ가 클수록 가중치를 0으로 끄는 힘이 셉니다.</p>
+<p>결과를 봅시다. 검증 손실이 가장 낮은 값과 에폭 300에서의 값입니다.</p>
+<table>
+<tr><th>설정</th><th>가장 낮은 검증 손실 (에폭)</th><th>에폭 300의 검증 손실</th></tr>
+<tr><td>평범한 신경망</td><td>0.212 (100)</td><td>0.259</td></tr>
+<tr><td>가중치 감쇠 3</td><td>0.210 (129)</td><td>0.212</td></tr>
+</table>
+<p>평범한 신경망은 바닥 뒤에 0.259까지 올라갔지만, 가중치 감쇠 3은 0.212에서 더 올라가지 않고 평평하게 유지됩니다. 학습 손실도 에폭 300에서 0.001이 아니라 0.011로, 학습 데이터를 덜 완벽하게 외웁니다. 이것이 규제의 모습입니다. 학습 성적을 조금 포기하고 새 데이터에서의 안정성을 얻습니다.</p>
+
+<h2>3. 드롭아웃: 일부러 일부를 끄기</h2>
+<div class="intuition">
+<p>팀 프로젝트에서 매번 무작위로 몇 명이 결석한다면, 한 사람에게 모든 것을 의존하는 팀은 무너집니다. 모두가 조금씩 일을 나눠 가질 수밖에 없습니다. 드롭아웃은 학습할 때마다 단위의 절반쯤을 무작위로 꺼서, 신경망이 어느 한 단위에 기대지 못하게 합니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>드롭아웃 (dropout)</dt><dd>학습하는 동안 걸음마다 단위의 일부(비율 p)를 무작위로 0으로 만드는 방법</dd>
+<dt>학습 모드 / 평가 모드</dt><dd>드롭아웃을 켜는 때(학습)와 끄는 때(측정, 실제 사용)</dd>
+</dl></div>
+<p>손으로 해 봅시다. 은닉 단위 네 개의 출력이 (2, 4, 6, 8)이고 p = 0.5라고 합시다. 이번 걸음에 무작위로 둘째와 넷째가 꺼지면 (2, 0, 6, 0)이 됩니다. 켜진 단위의 값을 1/(1 − p) = 2배로 키워 주면 (4, 0, 12, 0)이 되어, 평균적인 합계가 꺼지기 전과 같게 유지됩니다. 이 보정은 PyTorch가 자동으로 해 줍니다. 평가할 때는 모든 단위를 그대로 켜서 쓰므로 이 조정이 필요 없습니다. 예제에서 <code>net.train()</code>과 <code>net.eval()</code>이 이 둘을 바꿉니다.</p>
+<p>드롭아웃은 신경망을 매번 다르게 솎아 낸 수많은 작은 신경망의 합창을 학습하는 것과 비슷합니다. 결과를 보면 드롭아웃 0.5는 검증 손실의 바닥이 0.188(에폭 174)로, 평범한 신경망의 0.212보다 낮고 그 뒤에도 0.203으로 거의 올라가지 않습니다. 학습 곡선은 더 천천히 내려옵니다. 에폭 50에서 학습 손실이 평범한 쪽은 0.129인데 드롭아웃은 0.261이고, 검증 정확도는 에폭 300에서 0.948입니다. 가중치 감쇠와 드롭아웃을 함께 쓰면(<code>both</code>) 바닥이 0.193(에폭 294)이고 에폭 300의 값은 0.200으로, 이 실험에서 가장 안정적으로 끝납니다. 오른쪽 그림 <code>overfitting.png</code>에서 평범한 파란 곡선만 위로 올라가고 나머지는 평평해지는 것을 확인하세요.</p>
+<table>
+<tr><th>설정</th><th>학습 손실 (에폭 300)</th><th>검증 손실 (에폭 300)</th><th>검증 정확도 (에폭 300)</th></tr>
+<tr><td>평범한 신경망</td><td>0.001</td><td>0.259</td><td>0.937</td></tr>
+<tr><td>가중치 감쇠 3</td><td>0.011</td><td>0.212</td><td>0.935</td></tr>
+<tr><td>드롭아웃 0.5</td><td>0.003</td><td>0.203</td><td>0.948</td></tr>
+<tr><td>둘 다</td><td>0.034</td><td>0.200</td><td>0.940</td></tr>
+</table>
+<p>정확도 차이는 작습니다. 검증 그림이 600개이라 0.01 정도의 차이는 우연으로도 생길 수 있습니다. 이 실험에서 믿을 만한 결론은 "정확도가 크게 올랐다"가 아니라 "검증 손실이 다시 올라가는 현상이 사라졌다"입니다.</p>
+
+<h2>4. 조기 종료: 가장 좋을 때 멈추기</h2>
+<div class="intuition">
+<p>요리가 가장 맛있을 때 불을 끄면 됩니다. 더 끓인다고 더 맛있어지지 않습니다. 검증 손실이 가장 낮은 에폭을 기억해 두었다가 그때의 신경망을 쓰는 것이 조기 종료입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>조기 종료 (early stopping)</dt><dd>검증 손실이 더 좋아지지 않으면 학습을 멈추고, 가장 좋았던 시점의 가중치를 쓰는 것</dd>
+</dl></div>
+<p>예제는 평범한 신경망에서 검증 손실이 가장 낮은 에폭을 찾습니다. 에폭 100입니다. 거기서 멈춘 신경망과 끝까지 300에폭 학습한 신경망을 한 번도 쓰지 않은 테스트 그림 897개으로 비교합니다.</p>
+<table>
+<tr><th>신경망</th><th>테스트 정확도</th></tr>
+<tr><td>300에폭까지 학습</td><td>0.936</td></tr>
+<tr><td>에폭 100에서 멈춤</td><td>0.941</td></tr>
+</table>
+<p>차이는 작지만 방향은 일관됩니다. 더 오래 학습한 쪽이 더 나쁩니다. 조기 종료는 공짜입니다. 코드를 거의 더하지 않아도 되고 어떤 모델에도 쓸 수 있습니다. 실제로는 "검증 손실이 몇 번 연속 나아지지 않으면 멈춘다"는 규칙을 쓰며, 이때 쓰는 것은 검증 데이터이지 테스트 데이터가 아닙니다. 예제에서도 멈출 에폭을 검증 손실로 정하고, 테스트 그림은 마지막 측정에만 썼습니다.</p>
+
+<h2>5. 배치 정규화: 숫자를 매번 가지런히</h2>
+<div class="intuition">
+<p>학교마다 성적 체계가 다르면 비교가 어렵습니다. 어느 학교는 100점 만점이고 어느 학교는 10점 만점이라면, 먼저 "평균이 0, 퍼짐이 1"이 되도록 같은 자로 바꿔 놓고 비교하면 됩니다. 배치 정규화는 신경망의 각 층이 내놓는 숫자를 이렇게 같은 자로 가지런히 맞춰 줍니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>배치 정규화 (batch normalization)</dt><dd>미니배치 전체에서 특징마다 평균을 빼고 표준편차로 나눠 평균 0, 퍼짐 1로 만드는 층</dd>
+<dt>분산 (variance)</dt><dd>각 숫자가 평균에서 떨어진 거리를 제곱해서 평균 낸 값. 제곱근이 표준편차</dd>
+<dt>이동 평균 (running average)</dt><dd>옛 값의 대부분을 남기고 새 값을 조금씩 섞어 계속 갱신하는 평균</dd>
+<dt>층 정규화 (layer normalization)</dt><dd>배치 대신 그림 한 장의 특징들 전체에 걸쳐 정규화하는 방법. 트랜스포머에서 쓴다</dd>
+</dl></div>
+<p>예제 <a href="#ex-batchnorm">batchnorm.py</a>의 손계산입니다. 그림 4개의 어떤 특징 값이 (2, 4, 6, 12)입니다. 평균은 (2+4+6+12)/4 = 6입니다. 평균에서 떨어진 거리는 (−4, −2, 0, 6)이고, 제곱은 (16, 4, 0, 36), 평균하면 분산 14, 제곱근을 구하면 표준편차 3.742입니다. 평균을 빼고 표준편차로 나눕니다.</p>
+<table>
+<tr><th>원래 값</th><th>평균을 뺌</th><th>3.742로 나눔 (정규화)</th></tr>
+<tr><td>2</td><td>−4</td><td>−1.069</td></tr>
+<tr><td>4</td><td>−2</td><td>−0.535</td></tr>
+<tr><td>6</td><td>0</td><td>0.000</td></tr>
+<tr><td>12</td><td>6</td><td>1.604</td></tr>
+</table>
+<p>새 평균은 0, 새 분산은 1입니다.</p>
+<p class="formula">x̂ = (x − μ) / √(σ² + ε) ,  y = γ · x̂ + β</p>
+<p class="read">읽는 법: "정규화한 값 x̂은, x에서 배치 평균 μ(뮤)를 빼고, 분산 σ²(시그마 제곱)에 아주 작은 수 ε(엡실론, 0으로 나누기를 막는 1e-5)을 더한 것의 제곱근으로 나눈 것. 최종 출력 y는 그것을 γ(감마)배로 늘이고 β(베타)만큼 옮긴 것." γ와 β는 신경망이 학습하는 숫자로, 처음에는 γ = 1, β = 0이라 아무것도 바꾸지 않습니다. 예제에서 γ = 2, β = 0.5로 바꾸면 −1.069는 2×(−1.069) + 0.5 = −1.638이 됩니다.</p>
+<p>정규화는 특징(열)마다 따로 합니다. 예제의 6×3 배치는 열 평균이 (8.14, −3.02, −9.69), 표준편차가 (4.61, 0.05, 31.89)로 제각각이지만, 정규화 뒤에는 모든 열이 평균 0, 표준편차 1입니다.</p>
+<p>효과는 깊은 신경망에서 가장 잘 보입니다. 단위 100개짜리 ReLU 층 10개에서 네 가지 초기 가중치 크기로 마지막 층 출력의 퍼짐을 재면 이렇습니다(<a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>의 실험과 같은 종류지만 무작위 숫자가 달라 값이 다릅니다).</p>
+<table>
+<tr><th>가중치 크기</th><th>배치 정규화 없이</th><th>배치 정규화 있음</th></tr>
+<tr><td>표준편차 0.01</td><td>2.20e−12 (사라짐)</td><td>0.594</td></tr>
+<tr><td>표준편차 1.0</td><td>2.20e+08 (폭발)</td><td>0.595</td></tr>
+<tr><td>Xavier, 1/√n</td><td>2.20e−02</td><td>0.595</td></tr>
+<tr><td>He, √(2/n)</td><td>0.703</td><td>0.595</td></tr>
+</table>
+<p>초기화가 형편없어도 층마다 숫자를 다시 가지런히 하니까 모든 경우에 0.59 근처로 끝납니다. 학습이 초기 가중치에 훨씬 덜 민감해지고, 더 큰 학습률도 견딥니다.</p>
+<p>테스트할 때는 그림 한 장만 들어올 수도 있어서 평균을 낼 배치가 없습니다. 그래서 학습하는 동안 평균과 분산의 <strong>이동 평균</strong>을 기록해 두었다가 씁니다. 예제에서 평균 5, 표준편차 2인 값들의 32개짜리 배치 200개를 지나면 이동 평균은 5.07과 1.90으로 진짜 값에 가까워지고, 테스트 값 7.0은 (7.0 − 5.07)/1.90 ≈ 1.014로 정규화됩니다.</p>
+<p><strong>층 정규화</strong>는 같은 식을 배치가 아니라 그림 한 장의 특징들에 적용합니다. 예제에서 (2, 4, 6, 12)를 한 장의 특징 네 개로 보면 결과가 위의 표와 같은 (−1.069, −0.535, 0, 1.604)입니다. 배치도 이동 평균도 필요 없어서 길이가 제각각인 글을 다루는 트랜스포머(<a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>)에서 씁니다.</p>
+
+<h2>6. 데이터 증강: 같은 데이터로 더 많은 경험</h2>
+<div class="intuition">
+<p>고양이 사진을 보고 고양이를 배우는 아이에게 사진을 살짝 기울이거나 거울에 비춰서 다시 보여 줘도 여전히 고양이입니다. 이렇게 라벨이 바뀌지 않는 변형을 가해서 학습 데이터를 늘리는 것이 데이터 증강입니다. 새 데이터를 구하는 것보다 훨씬 싸게 외우기를 어렵게 만듭니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>데이터 증강 (data augmentation)</dt><dd>라벨이 바뀌지 않는 변형(옮기기, 뒤집기, 자르기, 돌리기 등)으로 학습 예제를 늘리는 것</dd>
+</dl></div>
+<p><a href="#ex-augment_and_search">augment_and_search.py</a>는 숫자 그림을 위, 아래, 왼쪽, 오른쪽으로 한 픽셀씩 옮겨서 학습 그림을 300개에서 1,500개으로 늘립니다(<code>augmentation.png</code>에서 숫자 0과 그 복사본 네 개를 볼 수 있습니다). 그리고 정직하게 확인합니다. 같은 신경망, 같은 설정으로 시드 세 개를 시험한 검증 정확도는 이렇습니다.</p>
+<table>
+<tr><th>시드</th><th>증강 없음</th><th>옮긴 복사본 포함</th></tr>
+<tr><td>0</td><td>0.935</td><td>0.912</td></tr>
+<tr><td>1</td><td>0.937</td><td>0.912</td></tr>
+<tr><td>2</td><td>0.925</td><td>0.915</td></tr>
+</table>
+<p>이번에는 증강이 오히려 <strong>나빴습니다</strong>. 이것이 중요한 교훈입니다. 증강은 마법이 아닙니다. 이 숫자 그림은 8×8로 아주 작고 가운데에 맞춰져 있어서, 한 픽셀 옮기는 것은 그림의 8분의 1을 옮기는 큰 변화입니다. 테스트 그림에는 옮겨진 숫자가 나오지 않으므로, 옮긴 복사본은 신경망에게 "현실에서는 나오지 않는 그림"을 배우게 합니다. 증강은 <em>현실에서 실제로 일어날 변화</em>를 흉내 낼 때 효과가 있습니다. 사진에서의 좌우 뒤집기, 살짝 자르기, 밝기 바꾸기가 대표적이며, 이것은 <a class="xref" href="../vision/" title="합성곱과 CNN">26장</a>에서 이미지 모델에 쓰입니다. 어떤 증강이 좋은지는 문제마다 다르고, 검증 데이터로 직접 확인해야 합니다.</p>
+
+<h2>7. 하이퍼파라미터 탐색: 설정을 똑똑하게 고르기</h2>
+<div class="intuition">
+<p>새 요리의 소금 양을 정할 때 한 번에 한 숟가락씩 넣어 가며 맛보는 것과 비슷합니다. 하지만 신경망에는 소금이 하나가 아니라 여러 개(학습률, 감쇠, 드롭아웃 비율, 신경망 크기)이고, 한 번 맛보는 데 몇 분에서 며칠이 걸립니다. 어디를 먼저 맛볼지 정하는 요령이 필요합니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>하이퍼파라미터 (hyperparameter)</dt><dd>학습으로 정해지지 않고 사람이 미리 정하는 설정. 학습률, 감쇠, 드롭아웃 비율, 층 수, 층의 너비 등</dd>
+<dt>격자 탐색 (grid search)</dt><dd>각 설정의 후보값을 몇 개 정해서 모든 조합을 시험하는 방법</dd>
+<dt>무작위 탐색 (random search)</dt><dd>각 설정을 범위 안에서 무작위로 뽑은 조합을 시험하는 방법</dd>
+<dt>로그 척도 (log scale)</dt><dd>0.0001, 0.001, 0.01처럼 10배씩 곱해지는 간격으로 값을 다루는 방식</dd>
+</dl></div>
+<p>학습률이나 가중치 감쇠는 0.0001과 0.1처럼 천 배 넘게 차이 나는 범위에서 고릅니다. 이 범위에서 단순히 무작위로 뽑으면 거의 다 0.01~0.1 근처에 몰립니다. 그래서 지수를 무작위로 뽑습니다. <code>10 ** uniform(−4, −1)</code>은 0.0001에서 0.1 사이이고 10의 거듭제곱 구간마다 같은 확률로 나옵니다. 이것이 로그 척도의 무작위 탐색입니다.</p>
+<p>예제는 두 방법으로 같은 9번의 시험을 합니다. 검증 정확도입니다(100에폭).</p>
+<table>
+<tr><th>격자 탐색: 학습률</th><th>가중치 감쇠 0.01</th><th>0.1</th><th>1.0</th></tr>
+<tr><td>0.0001</td><td>0.582</td><td>0.582</td><td>0.582</td></tr>
+<tr><td>0.001</td><td>0.927</td><td>0.927</td><td>0.922</td></tr>
+<tr><td>0.01</td><td>0.937</td><td>0.938</td><td>0.945</td></tr>
+</table>
+<p>격자의 최고는 학습률 0.01, 감쇠 1.0일 때의 0.945입니다. 그런데 격자는 서로 다른 학습률을 <strong>세 가지</strong>만 시험했습니다. 학습률이 정확도를 가장 크게 좌우하므로, 감쇠 값 세 개는 사실상 같은 학습률을 세 번씩 다시 본 셈입니다. 무작위 탐색은 서로 다른 학습률을 <strong>아홉 가지</strong> 시험합니다. 최고는 학습률 0.00661, 감쇠 1.543일 때의 0.948입니다. 차이는 작지만, 중요한 설정을 더 다양하게 시험한다는 점 때문에 무작위 탐색이 보통 격자 탐색보다 낫다고 알려져 있습니다.</p>
+<p>실전 요령은 이렇습니다. 처음에는 짧은 학습으로 넓은 범위를 훑고, 좋은 구역이 보이면 범위를 좁혀 다시 탐색합니다. 설정은 언제나 <strong>검증</strong> 데이터로 고릅니다. 테스트 데이터로 고르면 테스트 데이터에 과적합되어 최종 점수를 믿을 수 없게 됩니다.</p>
+
+<div class="key">
+<p><strong>이 장의 요약</strong></p>
+<ul>
+<li><strong>과적합</strong>은 학습 손실은 계속 내려가는데 검증 손실이 다시 올라가는 현상으로 학습 곡선에서 알아봅니다.</li>
+<li><strong>가중치 감쇠</strong>는 걸음마다 가중치를 조금씩 줄이고, <strong>드롭아웃</strong>은 학습 중 단위를 무작위로 꺼서 신경망이 한 단위에 기대지 못하게 합니다. 둘 다 검증 손실이 다시 오르는 것을 막았습니다.</li>
+<li><strong>조기 종료</strong>는 검증 손실이 가장 낮은 에폭에서 멈추는 공짜 도구입니다.</li>
+<li><strong>배치 정규화</strong>는 층마다 평균 0, 퍼짐 1로 맞춰 나쁜 초기화에도 학습이 안정되게 하고, 테스트 때는 이동 평균을 씁니다. <strong>층 정규화</strong>는 배치 없이 한 예제 안에서 정규화합니다.</li>
+<li><strong>데이터 증강</strong>은 현실에서 일어날 변화를 흉내 낼 때만 도움이 됩니다. 이 실험에서는 한 픽셀 이동이 오히려 해로웠습니다.</li>
+<li><strong>하이퍼파라미터</strong>는 검증 데이터로, 로그 척도의 무작위 탐색으로 고릅니다. 테스트 데이터는 마지막에 한 번만 씁니다.</li>
+</ul>
+</div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><strong>(손으로)</strong> 어떤 신경망의 학습 손실이 에폭 10, 20, 30, 40에서 0.9, 0.5, 0.2, 0.05이고 검증 손실은 0.95, 0.6, 0.55, 0.7입니다. 조기 종료를 쓴다면 어느 에폭에서 멈추나요? 과적합은 어느 구간에서 시작되었다고 볼 수 있나요? <em>힌트: 검증 손실이 가장 낮은 에폭을 찾으세요.</em></li>
+<li><strong>(손으로)</strong> 값 (1, 3, 5, 7)을 배치 정규화(γ = 1, β = 0, ε는 무시)해 보세요. <em>힌트: 평균은 4, 편차는 (−3, −1, 1, 3), 제곱의 평균(분산)은 5입니다. √5 ≈ 2.236으로 나누세요.</em></li>
+<li><strong>(손으로)</strong> 드롭아웃 p = 0.5에서 은닉 출력 (3, 6, 9, 12) 가운데 둘째와 셋째가 꺼졌습니다. 1/(1 − p) 보정까지 하면 학습 때의 출력은 무엇인가요? <em>힌트: 켜진 값에 2를 곱합니다.</em></li>
+<li><code>overfitting.py</code>에서 드롭아웃을 0.5에서 0.8로 바꿔 보세요. 학습 곡선이 어떻게 달라지나요? 너무 큰 드롭아웃은 왜 문제가 될까요? <em>힌트: 단위의 80%가 꺼지면 신경망이 배울 정보가 얼마나 남을지 생각해 보세요.</em></li>
+<li><code>overfitting.py</code>에서 학습 그림을 300개에서 100개으로 줄여 보세요(<code>train_size=100</code>). 학습 손실과 검증 손실 사이의 틈이 커지나요? 데이터가 적을수록 과적합이 심해지는 이유를 설명해 보세요.</li>
+<li><code>augment_and_search.py</code>의 증강에 대각선 이동 네 가지를 더해 보세요. 이번에도 증강 없는 쪽이 더 좋은가요? 8×8 숫자에 증강이 해로운 이유와, 큰 사진에 증강이 효과적인 이유를 비교해 보세요.</li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-overfitting">
+        <div class="example-head">
+          <h3><span lang="en">Overfitting: memorizing instead of learning</span><span lang="ko">과적합: 배우는 대신 외워 버리기</span><code lang="en">overfitting.py</code><code lang="ko">overfitting.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/regularization/examples/overfitting.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/regularization/examples/overfitting.ko.py">소스</a></span>
+          <p><span lang="en">A network with 84,234 weights learns 300 handwritten digits: training loss falls to 0.001 while validation loss turns upward. Four runs compare weight decay and dropout, early stopping is marked on the learning curve, and a final test measures it.</span><span lang="ko">가중치 84,234개짜리 신경망이 손글씨 숫자 300개을 배웁니다. 학습 손실은 0.001까지 내려가는데 검증 손실은 다시 올라갑니다. 가중치 감쇠와 드롭아웃을 비교한 네 번의 학습, 학습 곡선에 표시한 조기 종료, 마지막 테스트 측정.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · overfitting.py</summary>
+          <pre class="code"><code><span class="ln"># Overfitting: memorizing instead of learning</span>
+<span class="ln"># A network with far more weights than examples can memorize 300 handwritten</span>
+<span class="ln"># digits perfectly. We watch the training loss and the validation loss, and try</span>
+<span class="ln"># weight decay, dropout and early stopping against overfitting.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import torch</span>
+<span class="ln">import torch.nn as nn</span>
+<span class="ln">from sklearn.datasets import load_digits</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln"></span>
+<span class="ln"># One CPU thread: the numbers come out exactly the same on every run.</span>
+<span class="ln">torch.set_num_threads(1)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Three piles of pictures: 300 to learn from (train), 600 to judge and choose</span>
+<span class="ln"># with (validation), and the rest kept untouched until the very end (test).</span>
+<span class="ln">digits = load_digits()</span>
+<span class="ln">X = digits.data / 16.0                    # 64 pixel values per picture, scaled to 0..1</span>
+<span class="ln">y = digits.target</span>
+<span class="ln">X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)</span>
+<span class="ln">X_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, train_size=600, random_state=0, stratify=y_rest)</span>
+<span class="ln">print(&quot;pictures in train / validation / test:&quot;, len(X_train), len(X_val), len(X_test))</span>
+<span class="ln"></span>
+<span class="ln"># PyTorch works with tensors (arrays that can compute gradients), so convert once.</span>
+<span class="ln">def tensors(images, labels):</span>
+<span class="ln">    return torch.tensor(images, dtype=torch.float32), torch.tensor(labels, dtype=torch.long)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">train_x, train_y = tensors(X_train, y_train)</span>
+<span class="ln">val_x, val_y = tensors(X_val, y_val)</span>
+<span class="ln">test_x, test_y = tensors(X_test, y_test)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A network that is much too big for 300 pictures: 64 -&gt; 256 -&gt; 256 -&gt; 10 scores.</span>
+<span class="ln"># (64*256 + 256) + (256*256 + 256) + (256*10 + 10) = 84,234 numbers to learn.</span>
+<span class="ln"># nn.Dropout(p) switches off a random fraction p of the units while training.</span>
+<span class="ln">def make_net(dropout):</span>
+<span class="ln">    return nn.Sequential(</span>
+<span class="ln">        nn.Linear(64, 256), nn.ReLU(), nn.Dropout(dropout),</span>
+<span class="ln">        nn.Linear(256, 256), nn.ReLU(), nn.Dropout(dropout),</span>
+<span class="ln">        nn.Linear(256, 10),</span>
+<span class="ln">    )</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Train for a number of epochs and record the losses after every epoch. One epoch</span>
+<span class="ln"># here is one step on all 300 pictures at once. The recorded losses are measured</span>
+<span class="ln"># in &quot;eval&quot; mode, which switches dropout off, so they are not disturbed by it.</span>
+<span class="ln">def fit(weight_decay, dropout, epochs=300):</span>
+<span class="ln">    torch.manual_seed(0)                                 # the same starting weights every time</span>
+<span class="ln">    net = make_net(dropout)</span>
+<span class="ln">    optimizer = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=weight_decay)</span>
+<span class="ln">    loss_fn = nn.CrossEntropyLoss()</span>
+<span class="ln">    history = []</span>
+<span class="ln">    for epoch in range(epochs):</span>
+<span class="ln">        net.train()                                      # training mode: dropout is active</span>
+<span class="ln">        optimizer.zero_grad()                            # forget the previous gradients</span>
+<span class="ln">        loss_fn(net(train_x), train_y).backward()        # forward pass, then backpropagation</span>
+<span class="ln">        optimizer.step()                                 # one AdamW step</span>
+<span class="ln">        net.eval()                                       # evaluation mode: dropout is off</span>
+<span class="ln">        with torch.no_grad():                            # no gradients needed for measuring</span>
+<span class="ln">            train_loss = loss_fn(net(train_x), train_y).item()</span>
+<span class="ln">            val_out = net(val_x)</span>
+<span class="ln">            val_loss = loss_fn(val_out, val_y).item()</span>
+<span class="ln">            val_acc = (val_out.argmax(dim=1) == val_y).float().mean().item()</span>
+<span class="ln">        history.append((train_loss, val_loss, val_acc))</span>
+<span class="ln">    return net, np.array(history)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Four runs that differ only in the regularization.</span>
+<span class="ln">settings = {&quot;plain&quot;: (0.0, 0.0), &quot;weight decay 3&quot;: (3.0, 0.0),</span>
+<span class="ln">            &quot;dropout 0.5&quot;: (0.0, 0.5), &quot;both&quot;: (3.0, 0.5)}</span>
+<span class="ln">runs = {}</span>
+<span class="ln">for name, (wd, p) in settings.items():</span>
+<span class="ln">    runs[name] = fit(wd, p)[1]</span>
+<span class="ln"></span>
+<span class="ln"># Training loss, validation loss and validation accuracy at a few epochs</span>
+<span class="ln">for name, h in runs.items():</span>
+<span class="ln">    print(f&quot;\n{name}&quot;)</span>
+<span class="ln">    for epoch in (25, 50, 100, 200, 300):</span>
+<span class="ln">        train_loss, val_loss, val_acc = h[epoch - 1]</span>
+<span class="ln">        print(f&quot;  epoch {epoch:3}  train loss {train_loss:.3f}  val loss {val_loss:.3f}  val acc {val_acc:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Early stopping: the best moment is the epoch with the lowest validation loss.</span>
+<span class="ln">print()</span>
+<span class="ln">for name, h in runs.items():</span>
+<span class="ln">    best = int(h[:, 1].argmin()) + 1</span>
+<span class="ln">    print(f&quot;{name:15} lowest val loss {h[:, 1].min():.3f} at epoch {best:3};  at epoch 300 it is {h[-1, 1]:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># Stop the plain network at its best epoch and measure on the untouched test pictures.</span>
+<span class="ln">best_plain = int(runs[&quot;plain&quot;][:, 1].argmin()) + 1</span>
+<span class="ln">for label, epochs in [(&quot;plain, trained to epoch 300&quot;, 300), (f&quot;plain, stopped at epoch {best_plain}&quot;, best_plain)]:</span>
+<span class="ln">    net, _ = fit(0.0, 0.0, epochs)</span>
+<span class="ln">    net.eval()</span>
+<span class="ln">    with torch.no_grad():</span>
+<span class="ln">        test_acc = (net(test_x).argmax(dim=1) == test_y).float().mean().item()</span>
+<span class="ln">    print(f&quot;{label:30} test accuracy {test_acc:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Picture: the learning curves. Left: the plain network. Its training loss keeps</span>
+<span class="ln"># falling towards 0, but the validation loss turns upward after the best epoch.</span>
+<span class="ln"># Right: the validation loss of all four runs.</span>
+<span class="ln">fig, axes = plt.subplots(1, 2, figsize=(11, 4))</span>
+<span class="ln">epochs_axis = np.arange(1, 301)</span>
+<span class="ln">h = runs[&quot;plain&quot;]</span>
+<span class="ln">axes[0].plot(epochs_axis, h[:, 0], label=&quot;train loss&quot;, lw=2)</span>
+<span class="ln">axes[0].plot(epochs_axis, h[:, 1], label=&quot;validation loss&quot;, lw=2)</span>
+<span class="ln">axes[0].axvline(best_plain, color=&quot;gray&quot;, ls=&quot;--&quot;)</span>
+<span class="ln">axes[0].annotate(f&quot;early stopping:\nepoch {best_plain}&quot;, (best_plain, 0.6), xytext=(best_plain + 15, 0.6))</span>
+<span class="ln">axes[0].set_title(&quot;Plain network: memorizing the training set&quot;)</span>
+<span class="ln">for name, h in runs.items():</span>
+<span class="ln">    axes[1].plot(epochs_axis, h[:, 1], label=name, lw=2)</span>
+<span class="ln">axes[1].set_title(&quot;Validation loss with and without regularization&quot;)</span>
+<span class="ln">for ax in axes:</span>
+<span class="ln">    ax.set_xlabel(&quot;epoch&quot;)</span>
+<span class="ln">    ax.set_ylabel(&quot;loss&quot;)</span>
+<span class="ln">    ax.set_ylim(0, 1.0)</span>
+<span class="ln">    ax.grid(alpha=0.3)</span>
+<span class="ln">    ax.legend()</span>
+<span class="ln">axes[1].set_ylim(0.15, 0.6)               # zoom in on the interesting part</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;overfitting.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: change dropout from 0.5 to 0.8 or weight decay from 3 to 10. Which curve moves?</span>
+<span class="ln"># Try: train on 100 pictures instead of 300 (train_size=100). Does the gap grow?</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)</code></pre><p><code>train_test_split</code> cuts the data in two pieces. One line returns <em>four</em> things at once, and Python hands them to four names (<strong>unpacking</strong>). <code>stratify=y</code> keeps the share of each digit equal in both pieces.</p></li><li><pre class="walk-code"><code>nn.Linear(64, 256), nn.ReLU(), nn.Dropout(dropout),</code></pre><p>A layer is a building block: <code>Linear(64, 256)</code> multiplies 64 inputs by weights to get 256 outputs, <code>ReLU</code> bends, and <code>Dropout</code> randomly switches some units off while training. <code>nn.Sequential</code> runs the blocks in order.</p></li><li><pre class="walk-code"><code>torch.manual_seed(0)</code></pre><p>Fixes the random numbers, so that the starting weights (and the dropout choices) are the same on every run, and different settings are compared fairly.</p></li><li><pre class="walk-code"><code>optimizer = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=weight_decay)</code></pre><p>AdamW from the optimizers chapter, told which numbers to adjust (<code>net.parameters()</code>), the learning rate <code>1e-3</code> (= 0.001) and the weight decay.</p></li><li><pre class="walk-code"><code>loss_fn(net(train_x), train_y).backward()</code></pre><p>Three things in one line: run the network forward on all 300 pictures, measure the loss against the right answers, and call <code>.backward()</code> to backpropagate and fill in every gradient.</p></li><li><pre class="walk-code"><code>with torch.no_grad():</code></pre><p>A <code>with</code> block applies a setting to the indented lines only. Here it tells PyTorch not to record gradients, which saves time and memory when we only want to <em>measure</em>.</p></li><li><pre class="walk-code"><code>val_acc = (val_out.argmax(dim=1) == val_y).float().mean().item()</code></pre><p><code>argmax</code> picks the digit with the highest score; <code>==</code> compares with the true digits (True/False); the mean of True/False is the share of right answers. <code>.item()</code> turns the result into a plain number.</p></li><li><pre class="walk-code"><code>best = int(h[:, 1].argmin()) + 1</code></pre><p>Early stopping in one line: <code>h[:, 1]</code> is the validation-loss column of the history, <code>argmin</code> finds the position of its lowest value, and <code>+ 1</code> turns "position" into "epoch number".</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · overfitting.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 과적합: 배우는 대신 외워 버리기</span>
+<span class="ln"># 예제보다 가중치가 훨씬 많은 신경망은 손글씨 숫자 300장을</span>
+<span class="ln"># 완벽하게 외울 수 있습니다. 학습 손실과 검증 손실을 지켜보고,</span>
+<span class="ln"># 과적합을 막으려고 가중치 감쇠, 드롭아웃, 조기 종료를 써 봅니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: 노트북 밖에서 실행하면 그림을 파일로 저장</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import torch</span>
+<span class="ln">import torch.nn as nn</span>
+<span class="ln">from sklearn.datasets import load_digits</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln"></span>
+<span class="ln"># CPU 스레드 하나: 실행할 때마다 숫자가 정확히 똑같이 나옵니다.</span>
+<span class="ln">torch.set_num_threads(1)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 그림을 세 묶음으로 나눕니다. 배울 300장(학습), 판단하고 고르는 데 쓸 600장(검증),</span>
+<span class="ln"># 그리고 마지막까지 건드리지 않고 남겨 둘 나머지(테스트)입니다.</span>
+<span class="ln">digits = load_digits()</span>
+<span class="ln">X = digits.data / 16.0                    # 그림 한 장에 픽셀 값 64개, 0~1로 맞춤</span>
+<span class="ln">y = digits.target</span>
+<span class="ln">X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)</span>
+<span class="ln">X_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, train_size=600, random_state=0, stratify=y_rest)</span>
+<span class="ln">print(&quot;pictures in train / validation / test:&quot;, len(X_train), len(X_val), len(X_test))</span>
+<span class="ln"></span>
+<span class="ln"># PyTorch는 텐서(기울기를 계산할 수 있는 배열)로 일하므로 한 번 바꿔 둡니다.</span>
+<span class="ln">def tensors(images, labels):</span>
+<span class="ln">    return torch.tensor(images, dtype=torch.float32), torch.tensor(labels, dtype=torch.long)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">train_x, train_y = tensors(X_train, y_train)</span>
+<span class="ln">val_x, val_y = tensors(X_val, y_val)</span>
+<span class="ln">test_x, test_y = tensors(X_test, y_test)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 그림 300장에는 너무 큰 신경망: 64 -&gt; 256 -&gt; 256 -&gt; 점수 10개.</span>
+<span class="ln"># (64*256 + 256) + (256*256 + 256) + (256*10 + 10) = 학습할 숫자 84,234개.</span>
+<span class="ln"># nn.Dropout(p)는 학습하는 동안 단위의 무작위 비율 p를 꺼 둡니다.</span>
+<span class="ln">def make_net(dropout):</span>
+<span class="ln">    return nn.Sequential(</span>
+<span class="ln">        nn.Linear(64, 256), nn.ReLU(), nn.Dropout(dropout),</span>
+<span class="ln">        nn.Linear(256, 256), nn.ReLU(), nn.Dropout(dropout),</span>
+<span class="ln">        nn.Linear(256, 10),</span>
+<span class="ln">    )</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 여러 에폭 동안 학습하면서 에폭마다 손실을 기록합니다. 여기서 한 에폭은</span>
+<span class="ln"># 그림 300장 전체를 한꺼번에 쓴 한 걸음입니다. 기록하는 손실은 드롭아웃을 끄는</span>
+<span class="ln"># &quot;eval&quot; 모드에서 재므로 드롭아웃의 방해를 받지 않습니다.</span>
+<span class="ln">def fit(weight_decay, dropout, epochs=300):</span>
+<span class="ln">    torch.manual_seed(0)                                 # 매번 같은 시작 가중치</span>
+<span class="ln">    net = make_net(dropout)</span>
+<span class="ln">    optimizer = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=weight_decay)</span>
+<span class="ln">    loss_fn = nn.CrossEntropyLoss()</span>
+<span class="ln">    history = []</span>
+<span class="ln">    for epoch in range(epochs):</span>
+<span class="ln">        net.train()                                      # 학습 모드: 드롭아웃이 켜져 있습니다</span>
+<span class="ln">        optimizer.zero_grad()                            # 이전 기울기를 지웁니다</span>
+<span class="ln">        loss_fn(net(train_x), train_y).backward()        # 순전파, 그다음 역전파</span>
+<span class="ln">        optimizer.step()                                 # AdamW 한 걸음</span>
+<span class="ln">        net.eval()                                       # 평가 모드: 드롭아웃이 꺼져 있습니다</span>
+<span class="ln">        with torch.no_grad():                            # 잴 때는 기울기가 필요 없습니다</span>
+<span class="ln">            train_loss = loss_fn(net(train_x), train_y).item()</span>
+<span class="ln">            val_out = net(val_x)</span>
+<span class="ln">            val_loss = loss_fn(val_out, val_y).item()</span>
+<span class="ln">            val_acc = (val_out.argmax(dim=1) == val_y).float().mean().item()</span>
+<span class="ln">        history.append((train_loss, val_loss, val_acc))</span>
+<span class="ln">    return net, np.array(history)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 규제만 다른 네 번의 학습.</span>
+<span class="ln">settings = {&quot;plain&quot;: (0.0, 0.0), &quot;weight decay 3&quot;: (3.0, 0.0),</span>
+<span class="ln">            &quot;dropout 0.5&quot;: (0.0, 0.5), &quot;both&quot;: (3.0, 0.5)}</span>
+<span class="ln">runs = {}</span>
+<span class="ln">for name, (wd, p) in settings.items():</span>
+<span class="ln">    runs[name] = fit(wd, p)[1]</span>
+<span class="ln"></span>
+<span class="ln"># 몇몇 에폭에서의 학습 손실, 검증 손실, 검증 정확도</span>
+<span class="ln">for name, h in runs.items():</span>
+<span class="ln">    print(f&quot;\n{name}&quot;)</span>
+<span class="ln">    for epoch in (25, 50, 100, 200, 300):</span>
+<span class="ln">        train_loss, val_loss, val_acc = h[epoch - 1]</span>
+<span class="ln">        print(f&quot;  epoch {epoch:3}  train loss {train_loss:.3f}  val loss {val_loss:.3f}  val acc {val_acc:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 조기 종료: 가장 좋은 시점은 검증 손실이 가장 낮은 에폭입니다.</span>
+<span class="ln">print()</span>
+<span class="ln">for name, h in runs.items():</span>
+<span class="ln">    best = int(h[:, 1].argmin()) + 1</span>
+<span class="ln">    print(f&quot;{name:15} lowest val loss {h[:, 1].min():.3f} at epoch {best:3};  at epoch 300 it is {h[-1, 1]:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># 평범한 신경망을 가장 좋은 에폭에서 멈추고, 건드리지 않은 테스트 그림으로 잽니다.</span>
+<span class="ln">best_plain = int(runs[&quot;plain&quot;][:, 1].argmin()) + 1</span>
+<span class="ln">for label, epochs in [(&quot;plain, trained to epoch 300&quot;, 300), (f&quot;plain, stopped at epoch {best_plain}&quot;, best_plain)]:</span>
+<span class="ln">    net, _ = fit(0.0, 0.0, epochs)</span>
+<span class="ln">    net.eval()</span>
+<span class="ln">    with torch.no_grad():</span>
+<span class="ln">        test_acc = (net(test_x).argmax(dim=1) == test_y).float().mean().item()</span>
+<span class="ln">    print(f&quot;{label:30} test accuracy {test_acc:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 그림: 학습 곡선. 왼쪽은 평범한 신경망입니다. 학습 손실은 계속</span>
+<span class="ln"># 0을 향해 내려가지만, 검증 손실은 가장 좋은 에폭 뒤에 다시 올라갑니다.</span>
+<span class="ln"># 오른쪽은 네 번의 학습 모두의 검증 손실입니다.</span>
+<span class="ln">fig, axes = plt.subplots(1, 2, figsize=(11, 4))</span>
+<span class="ln">epochs_axis = np.arange(1, 301)</span>
+<span class="ln">h = runs[&quot;plain&quot;]</span>
+<span class="ln">axes[0].plot(epochs_axis, h[:, 0], label=&quot;train loss&quot;, lw=2)</span>
+<span class="ln">axes[0].plot(epochs_axis, h[:, 1], label=&quot;validation loss&quot;, lw=2)</span>
+<span class="ln">axes[0].axvline(best_plain, color=&quot;gray&quot;, ls=&quot;--&quot;)</span>
+<span class="ln">axes[0].annotate(f&quot;early stopping:\nepoch {best_plain}&quot;, (best_plain, 0.6), xytext=(best_plain + 15, 0.6))</span>
+<span class="ln">axes[0].set_title(&quot;Plain network: memorizing the training set&quot;)</span>
+<span class="ln">for name, h in runs.items():</span>
+<span class="ln">    axes[1].plot(epochs_axis, h[:, 1], label=name, lw=2)</span>
+<span class="ln">axes[1].set_title(&quot;Validation loss with and without regularization&quot;)</span>
+<span class="ln">for ax in axes:</span>
+<span class="ln">    ax.set_xlabel(&quot;epoch&quot;)</span>
+<span class="ln">    ax.set_ylabel(&quot;loss&quot;)</span>
+<span class="ln">    ax.set_ylim(0, 1.0)</span>
+<span class="ln">    ax.grid(alpha=0.3)</span>
+<span class="ln">    ax.legend()</span>
+<span class="ln">axes[1].set_ylim(0.15, 0.6)               # 흥미로운 부분을 확대합니다</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;overfitting.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 드롭아웃을 0.5에서 0.8로, 또는 가중치 감쇠를 3에서 10으로 바꿔 보세요. 어떤 곡선이 움직이나요?</span>
+<span class="ln"># 해 보기: 그림 300장 대신 100장으로 학습해 보세요(train_size=100). 격차가 커지나요?</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)</code></pre><p><code>train_test_split</code>은 데이터를 두 묶음으로 자릅니다. 한 줄이 네 가지를 한꺼번에 돌려주고, Python이 그것을 이름 네 개에 나눠 담습니다(<strong>언패킹</strong>). <code>stratify=y</code>는 숫자별 비율을 두 묶음에서 똑같이 맞춰 줍니다.</p></li><li><pre class="walk-code"><code>nn.Linear(64, 256), nn.ReLU(), nn.Dropout(dropout),</code></pre><p>층은 블록입니다. <code>Linear(64, 256)</code>은 입력 64개에 가중치를 곱해 출력 256개를 만들고, <code>ReLU</code>는 꺾고, <code>Dropout</code>은 학습하는 동안 일부 단위를 무작위로 끕니다. <code>nn.Sequential</code>은 블록들을 차례로 실행합니다.</p></li><li><pre class="walk-code"><code>torch.manual_seed(0)</code></pre><p>무작위 숫자를 고정합니다. 시작 가중치(와 드롭아웃의 선택)가 실행할 때마다 같아지므로 설정끼리 공정하게 비교할 수 있습니다.</p></li><li><pre class="walk-code"><code>optimizer = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=weight_decay)</code></pre><p>옵티마이저 장의 AdamW입니다. 어떤 숫자를 조절할지(<code>net.parameters()</code>), 학습률 <code>1e-3</code>(= 0.001), 가중치 감쇠를 알려 줍니다.</p></li><li><pre class="walk-code"><code>loss_fn(net(train_x), train_y).backward()</code></pre><p>한 줄에 세 가지가 들어 있습니다. 그림 300개 전체에 신경망을 순전파하고, 정답과 비교해 손실을 재고, <code>.backward()</code>로 역전파해 모든 기울기를 채웁니다.</p></li><li><pre class="walk-code"><code>with torch.no_grad():</code></pre><p><code>with</code> 블록은 들여 쓴 줄에서만 설정을 적용합니다. 여기서는 PyTorch에게 기울기를 기록하지 말라고 알려 줍니다. <em>재기만</em> 할 때는 시간과 메모리를 아낍니다.</p></li><li><pre class="walk-code"><code>val_acc = (val_out.argmax(dim=1) == val_y).float().mean().item()</code></pre><p><code>argmax</code>가 점수가 가장 높은 숫자를 고르고, <code>==</code>가 실제 숫자와 비교하고(참/거짓), 참/거짓의 평균이 정답 비율입니다. <code>.item()</code>은 결과를 보통 숫자로 바꿔 줍니다.</p></li><li><pre class="walk-code"><code>best = int(h[:, 1].argmin()) + 1</code></pre><p>조기 종료를 한 줄로: <code>h[:, 1]</code>은 기록에서 검증 손실 열이고, <code>argmin</code>은 그 최솟값의 위치를 찾고, <code>+ 1</code>은 "위치"를 "에폭 번호"로 바꿉니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">pictures in train / validation / test: 300 600 897
+
+plain
+  epoch  25  train loss 0.842  val loss 0.910  val acc 0.890
+  epoch  50  train loss 0.129  val loss 0.258  val acc 0.933
+  epoch 100  train loss 0.019  val loss 0.212  val acc 0.940
+  epoch 200  train loss 0.003  val loss 0.238  val acc 0.937
+  epoch 300  train loss 0.001  val loss 0.259  val acc 0.937
+
+weight decay 3
+  epoch  25  train loss 0.964  val loss 1.025  val acc 0.880
+  epoch  50  train loss 0.182  val loss 0.300  val acc 0.932
+  epoch 100  train loss 0.049  val loss 0.212  val acc 0.942
+  epoch 200  train loss 0.020  val loss 0.212  val acc 0.935
+  epoch 300  train loss 0.011  val loss 0.212  val acc 0.935
+
+dropout 0.5
+  epoch  25  train loss 1.114  val loss 1.166  val acc 0.858
+  epoch  50  train loss 0.261  val loss 0.374  val acc 0.918
+  epoch 100  train loss 0.069  val loss 0.220  val acc 0.932
+  epoch 200  train loss 0.012  val loss 0.194  val acc 0.942
+  epoch 300  train loss 0.003  val loss 0.203  val acc 0.948
+
+both
+  epoch  25  train loss 1.232  val loss 1.278  val acc 0.855
+  epoch  50  train loss 0.345  val loss 0.448  val acc 0.907
+  epoch 100  train loss 0.123  val loss 0.256  val acc 0.932
+  epoch 200  train loss 0.052  val loss 0.208  val acc 0.938
+  epoch 300  train loss 0.034  val loss 0.200  val acc 0.940
+
+plain           lowest val loss 0.212 at epoch 100;  at epoch 300 it is 0.259
+weight decay 3  lowest val loss 0.210 at epoch 129;  at epoch 300 it is 0.212
+dropout 0.5     lowest val loss 0.188 at epoch 174;  at epoch 300 it is 0.203
+both            lowest val loss 0.193 at epoch 294;  at epoch 300 it is 0.200
+plain, trained to epoch 300    test accuracy 0.936
+plain, stopped at epoch 100    test accuracy 0.941</pre>
+        </details><figure><img src="../content/regularization/examples/overfitting.png" alt="Overfitting: memorizing instead of learning" loading="lazy"></figure>
+      </article>
+      <article class="example" id="ex-batchnorm">
+        <div class="example-head">
+          <h3><span lang="en">Batch normalization, by hand and in a deep network</span><span lang="ko">배치 정규화: 손계산과 깊은 신경망</span><code lang="en">batchnorm.py</code><code lang="ko">batchnorm.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/regularization/examples/batchnorm.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/regularization/examples/batchnorm.ko.py">소스</a></span>
+          <p><span lang="en">Four numbers normalized by hand, a whole batch normalized column by column, a 10-layer ReLU network rescued from bad starting weights, a running average for test time, and layer normalization.</span><span lang="ko">숫자 네 개의 손계산 정규화, 열마다 정규화하는 배치 전체, 나쁜 시작 가중치에서 구해 낸 10층 ReLU 신경망, 테스트 때 쓰는 이동 평균, 그리고 층 정규화.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · batchnorm.py</summary>
+          <pre class="code"><code><span class="ln"># Batch normalization, by hand and in a deep network</span>
+<span class="ln"># Batch normalization rescales the numbers a layer produces so that, over a</span>
+<span class="ln"># batch, each feature has mean 0 and spread 1. We do it on four numbers by hand,</span>
+<span class="ln"># watch it rescue a 10-layer network with bad starting weights, and see how</span>
+<span class="ln"># a test-time example is normalized.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># By hand: one feature (say, the output of one hidden unit) for a batch of 4 pictures.</span>
+<span class="ln">z = np.array([2.0, 4.0, 6.0, 12.0])</span>
+<span class="ln">mean = z.mean()                                   # the average of the batch</span>
+<span class="ln">var = ((z - mean) ** 2).mean()                    # the variance: average squared distance from the mean</span>
+<span class="ln">print(f&quot;mean = {mean},  variance = {var},  standard deviation = {np.sqrt(var):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># Subtract the mean, divide by the standard deviation (1e-5 avoids dividing by 0).</span>
+<span class="ln">z_hat = (z - mean) / np.sqrt(var + 1e-5)</span>
+<span class="ln">print(&quot;normalized:&quot;, z_hat.round(3), &quot;  new mean:&quot;, round(float(z_hat.mean()), 3),</span>
+<span class="ln">      &quot;  new variance:&quot;, round(float(z_hat.var()), 3))</span>
+<span class="ln"></span>
+<span class="ln"># The network may still want a different mean and spread, so it learns two numbers:</span>
+<span class="ln"># gamma (stretch) and beta (shift). Starting at gamma = 1 and beta = 0 changes nothing.</span>
+<span class="ln">gamma, beta = 2.0, 0.5</span>
+<span class="ln">print(&quot;after stretch and shift:&quot;, (gamma * z_hat + beta).round(3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A whole batch: 6 pictures with 3 features each. Normalize every COLUMN (feature)</span>
+<span class="ln"># separately, using the 6 values in that column.</span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">batch = rng.normal([10.0, -3.0, 0.5], [4.0, 0.1, 50.0], size=(6, 3))</span>
+<span class="ln">print(&quot;column means before:&quot;, batch.mean(axis=0).round(2), &quot; column stds before:&quot;, batch.std(axis=0).round(2))</span>
+<span class="ln">normalized = (batch - batch.mean(axis=0)) / np.sqrt(batch.var(axis=0) + 1e-5)</span>
+<span class="ln">print(&quot;column means after: &quot;, normalized.mean(axis=0).round(2), &quot; column stds after: &quot;, normalized.std(axis=0).round(2))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A 10-layer network with 100 units per layer and ReLU. Four sizes of random</span>
+<span class="ln"># starting weights, once without and once with batch normalization.</span>
+<span class="ln">x0 = rng.normal(0, 1, (1000, 100))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def relu(z):</span>
+<span class="ln">    return np.maximum(0, z)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def last_layer_std(scale, use_batchnorm, layers=10, n=100):</span>
+<span class="ln">    weight_rng = np.random.default_rng(1)         # the same random weights with and without batch norm</span>
+<span class="ln">    x = x0</span>
+<span class="ln">    for _ in range(layers):</span>
+<span class="ln">        W = weight_rng.normal(0, 1, (n, n)) * scale</span>
+<span class="ln">        z = x @ W</span>
+<span class="ln">        if use_batchnorm:</span>
+<span class="ln">            z = (z - z.mean(axis=0)) / np.sqrt(z.var(axis=0) + 1e-5)    # normalize each unit over the batch</span>
+<span class="ln">        x = relu(z)</span>
+<span class="ln">    return x.std()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">sizes = {&quot;std 0.01&quot;: 0.01, &quot;std 1.0&quot;: 1.0, &quot;Xavier 1/sqrt(n)&quot;: 0.1, &quot;He sqrt(2/n)&quot;: np.sqrt(2 / 100)}</span>
+<span class="ln">print(&quot;spread of the outputs after 10 ReLU layers:&quot;)</span>
+<span class="ln">print(f&quot;  {'weights':17} {'without':&gt;10} {'with batch norm':&gt;16}&quot;)</span>
+<span class="ln">for name, scale in sizes.items():</span>
+<span class="ln">    print(f&quot;  {name:17} {last_layer_std(scale, False):10.2e} {last_layer_std(scale, True):16.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># At test time there may be only ONE picture, so there is no batch to average over.</span>
+<span class="ln"># During training we therefore keep a running average of each feature's mean and variance</span>
+<span class="ln"># and use those numbers later. Here: 200 training batches of 32 values.</span>
+<span class="ln">true_mean, true_std = 5.0, 2.0</span>
+<span class="ln">running_mean, running_var = 0.0, 1.0</span>
+<span class="ln">momentum = 0.1                                    # how fast the running average follows new batches</span>
+<span class="ln">for step in range(200):</span>
+<span class="ln">    values = rng.normal(true_mean, true_std, 32)</span>
+<span class="ln">    running_mean = (1 - momentum) * running_mean + momentum * values.mean()</span>
+<span class="ln">    running_var = (1 - momentum) * running_var + momentum * values.var()</span>
+<span class="ln">print(f&quot;running mean {running_mean:.2f} (true {true_mean}),  running std {np.sqrt(running_var):.2f} (true {true_std})&quot;)</span>
+<span class="ln"></span>
+<span class="ln">single = 7.0                                      # one test value, normalized with the running numbers</span>
+<span class="ln">print(&quot;one test value 7.0 becomes&quot;, round((single - running_mean) / np.sqrt(running_var + 1e-5), 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Layer normalization (used in Transformers) normalizes across the FEATURES of one</span>
+<span class="ln"># picture instead of across the batch, so it needs no batch and no running average.</span>
+<span class="ln">one_picture = np.array([2.0, 4.0, 6.0, 12.0])</span>
+<span class="ln">layer_norm = (one_picture - one_picture.mean()) / np.sqrt(one_picture.var() + 1e-5)</span>
+<span class="ln">print(&quot;layer norm of one picture:&quot;, layer_norm.round(3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: change the batch size 6 to 2 in the second cell. Are the normalized columns still sensible?</span>
+<span class="ln"># Try: add a &quot;sigmoid&quot; or &quot;tanh&quot; network to the third cell. Does batch norm help there too?</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>var = ((z - mean) ** 2).mean()</code></pre><p>The variance: how far each number is from the mean, squared, then averaged. Here (16 + 4 + 0 + 36) / 4 = 14, so the standard deviation is about 3.742.</p></li><li><pre class="walk-code"><code>z_hat = (z - mean) / np.sqrt(var + 1e-5)</code></pre><p>The normalization itself: subtract the mean, divide by the standard deviation. The tiny <code>1e-5</code> (= 0.00001) prevents a division by zero. The new mean is 0 and the new spread is 1.</p></li><li><pre class="walk-code"><code>print(&quot;after stretch and shift:&quot;, (gamma * z_hat + beta).round(3))</code></pre><p>The two learnable numbers: <code>gamma</code> stretches, <code>beta</code> shifts. The network can learn to undo the normalization if that is best for it.</p></li><li><pre class="walk-code"><code>normalized = (batch - batch.mean(axis=0)) / np.sqrt(batch.var(axis=0) + 1e-5)</code></pre><p><code>axis=0</code> means "down the rows, one answer per column". So every feature (column) is normalized with its own mean and spread, using the 6 pictures of the batch.</p></li><li><pre class="walk-code"><code>z = (z - z.mean(axis=0)) / np.sqrt(z.var(axis=0) + 1e-5)</code></pre><p>The same operation placed inside the deep network, after each layer's multiplication and before the ReLU. With it, every starting size ends with a spread of about 0.59.</p></li><li><pre class="walk-code"><code>running_mean = (1 - momentum) * running_mean + momentum * values.mean()</code></pre><p>A running average: keep 90% of the old value and blend in 10% of each new batch's mean. After 200 batches it settles near the true mean 5.0.</p></li><li><pre class="walk-code"><code>layer_norm = (one_picture - one_picture.mean()) / np.sqrt(one_picture.var() + 1e-5)</code></pre><p>Layer normalization: the same formula, but the mean and spread come from the features of <em>one</em> picture, not from a batch. The result equals the batch example because the four numbers are the same.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · batchnorm.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 배치 정규화: 손계산과 깊은 신경망</span>
+<span class="ln"># 배치 정규화는 층이 내놓는 숫자의 크기를 조정해서, 배치 전체로 볼 때</span>
+<span class="ln"># 특징마다 평균 0, 퍼짐 1이 되게 합니다. 먼저 숫자 네 개로 손계산을 하고,</span>
+<span class="ln"># 나쁜 시작 가중치를 가진 10층 신경망을 구해 내는 모습을 보고,</span>
+<span class="ln"># 테스트할 때 예제 하나가 어떻게 정규화되는지 봅니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 손계산: 그림 4장짜리 배치에서 특징 하나(예: 은닉 단위 하나의 출력).</span>
+<span class="ln">z = np.array([2.0, 4.0, 6.0, 12.0])</span>
+<span class="ln">mean = z.mean()                                   # 배치의 평균</span>
+<span class="ln">var = ((z - mean) ** 2).mean()                    # 분산: 평균에서 떨어진 거리의 제곱의 평균</span>
+<span class="ln">print(f&quot;mean = {mean},  variance = {var},  standard deviation = {np.sqrt(var):.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># 평균을 빼고 표준편차로 나눕니다(1e-5는 0으로 나누는 것을 막습니다).</span>
+<span class="ln">z_hat = (z - mean) / np.sqrt(var + 1e-5)</span>
+<span class="ln">print(&quot;normalized:&quot;, z_hat.round(3), &quot;  new mean:&quot;, round(float(z_hat.mean()), 3),</span>
+<span class="ln">      &quot;  new variance:&quot;, round(float(z_hat.var()), 3))</span>
+<span class="ln"></span>
+<span class="ln"># 신경망이 다른 평균과 퍼짐을 원할 수도 있으므로 숫자 두 개를 학습합니다.</span>
+<span class="ln"># gamma(늘이기)와 beta(옮기기)입니다. gamma = 1, beta = 0으로 시작하면 아무것도 바뀌지 않습니다.</span>
+<span class="ln">gamma, beta = 2.0, 0.5</span>
+<span class="ln">print(&quot;after stretch and shift:&quot;, (gamma * z_hat + beta).round(3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 배치 전체: 특징이 3개인 그림 6장. 열(특징)마다 따로,</span>
+<span class="ln"># 그 열의 값 6개를 써서 정규화합니다.</span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">batch = rng.normal([10.0, -3.0, 0.5], [4.0, 0.1, 50.0], size=(6, 3))</span>
+<span class="ln">print(&quot;column means before:&quot;, batch.mean(axis=0).round(2), &quot; column stds before:&quot;, batch.std(axis=0).round(2))</span>
+<span class="ln">normalized = (batch - batch.mean(axis=0)) / np.sqrt(batch.var(axis=0) + 1e-5)</span>
+<span class="ln">print(&quot;column means after: &quot;, normalized.mean(axis=0).round(2), &quot; column stds after: &quot;, normalized.std(axis=0).round(2))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 층마다 단위 100개이고 ReLU를 쓰는 10층 신경망입니다. 무작위 시작 가중치의</span>
+<span class="ln"># 크기 네 가지를 배치 정규화 없이, 그리고 있이 시험합니다.</span>
+<span class="ln">x0 = rng.normal(0, 1, (1000, 100))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def relu(z):</span>
+<span class="ln">    return np.maximum(0, z)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def last_layer_std(scale, use_batchnorm, layers=10, n=100):</span>
+<span class="ln">    weight_rng = np.random.default_rng(1)         # 배치 정규화가 있을 때와 없을 때 같은 무작위 가중치를 씁니다</span>
+<span class="ln">    x = x0</span>
+<span class="ln">    for _ in range(layers):</span>
+<span class="ln">        W = weight_rng.normal(0, 1, (n, n)) * scale</span>
+<span class="ln">        z = x @ W</span>
+<span class="ln">        if use_batchnorm:</span>
+<span class="ln">            z = (z - z.mean(axis=0)) / np.sqrt(z.var(axis=0) + 1e-5)    # 단위마다 배치 전체에 걸쳐 정규화합니다</span>
+<span class="ln">        x = relu(z)</span>
+<span class="ln">    return x.std()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">sizes = {&quot;std 0.01&quot;: 0.01, &quot;std 1.0&quot;: 1.0, &quot;Xavier 1/sqrt(n)&quot;: 0.1, &quot;He sqrt(2/n)&quot;: np.sqrt(2 / 100)}</span>
+<span class="ln">print(&quot;spread of the outputs after 10 ReLU layers:&quot;)</span>
+<span class="ln">print(f&quot;  {'weights':17} {'without':&gt;10} {'with batch norm':&gt;16}&quot;)</span>
+<span class="ln">for name, scale in sizes.items():</span>
+<span class="ln">    print(f&quot;  {name:17} {last_layer_std(scale, False):10.2e} {last_layer_std(scale, True):16.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 테스트할 때는 그림이 한 장뿐일 수 있어서 평균을 낼 배치가 없습니다.</span>
+<span class="ln"># 그래서 학습하는 동안 특징마다 평균과 분산의 이동 평균을 계속 기록해 두고</span>
+<span class="ln"># 나중에 그 숫자를 씁니다. 여기서는 32개짜리 학습 배치 200개를 씁니다.</span>
+<span class="ln">true_mean, true_std = 5.0, 2.0</span>
+<span class="ln">running_mean, running_var = 0.0, 1.0</span>
+<span class="ln">momentum = 0.1                                    # 이동 평균이 새 배치를 따라가는 빠르기</span>
+<span class="ln">for step in range(200):</span>
+<span class="ln">    values = rng.normal(true_mean, true_std, 32)</span>
+<span class="ln">    running_mean = (1 - momentum) * running_mean + momentum * values.mean()</span>
+<span class="ln">    running_var = (1 - momentum) * running_var + momentum * values.var()</span>
+<span class="ln">print(f&quot;running mean {running_mean:.2f} (true {true_mean}),  running std {np.sqrt(running_var):.2f} (true {true_std})&quot;)</span>
+<span class="ln"></span>
+<span class="ln">single = 7.0                                      # 테스트 값 하나를 이동 평균 숫자로 정규화합니다</span>
+<span class="ln">print(&quot;one test value 7.0 becomes&quot;, round((single - running_mean) / np.sqrt(running_var + 1e-5), 3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 층 정규화(트랜스포머에서 씁니다)는 배치 대신 그림 한 장의 특징들에 걸쳐</span>
+<span class="ln"># 정규화하므로 배치도 이동 평균도 필요 없습니다.</span>
+<span class="ln">one_picture = np.array([2.0, 4.0, 6.0, 12.0])</span>
+<span class="ln">layer_norm = (one_picture - one_picture.mean()) / np.sqrt(one_picture.var() + 1e-5)</span>
+<span class="ln">print(&quot;layer norm of one picture:&quot;, layer_norm.round(3))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 두 번째 셀에서 배치 크기 6을 2로 바꿔 보세요. 정규화한 열이 여전히 쓸 만한가요?</span>
+<span class="ln"># 해 보기: 세 번째 셀에 &quot;sigmoid&quot;나 &quot;tanh&quot; 신경망을 추가해 보세요. 배치 정규화가 거기서도 도움이 되나요?</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>var = ((z - mean) ** 2).mean()</code></pre><p>분산: 각 숫자가 평균에서 떨어진 거리를 제곱하고 평균을 낸 것입니다. 여기서는 (16 + 4 + 0 + 36) / 4 = 14이므로 표준편차는 약 3.742입니다.</p></li><li><pre class="walk-code"><code>z_hat = (z - mean) / np.sqrt(var + 1e-5)</code></pre><p>정규화 그 자체입니다. 평균을 빼고 표준편차로 나눕니다. 아주 작은 <code>1e-5</code>(= 0.00001)는 0으로 나누는 일을 막습니다. 새 평균은 0, 새 퍼짐은 1이 됩니다.</p></li><li><pre class="walk-code"><code>print(&quot;after stretch and shift:&quot;, (gamma * z_hat + beta).round(3))</code></pre><p>학습되는 숫자 두 개입니다. <code>gamma</code>는 늘이고 <code>beta</code>는 옮깁니다. 그게 신경망에 더 좋다면 정규화를 되돌리는 것도 학습할 수 있습니다.</p></li><li><pre class="walk-code"><code>normalized = (batch - batch.mean(axis=0)) / np.sqrt(batch.var(axis=0) + 1e-5)</code></pre><p><code>axis=0</code>은 "행들을 따라 내려가며 열마다 하나씩 답을 구한다"는 뜻입니다. 그래서 특징(열)마다 배치의 그림 6개으로 자기 평균과 퍼짐을 구해 정규화합니다.</p></li><li><pre class="walk-code"><code>z = (z - z.mean(axis=0)) / np.sqrt(z.var(axis=0) + 1e-5)</code></pre><p>같은 연산을 깊은 신경망 안, 층의 곱셈 뒤 ReLU 앞에 넣은 것입니다. 이것이 있으면 어떤 시작 크기든 퍼짐이 약 0.59로 끝납니다.</p></li><li><pre class="walk-code"><code>running_mean = (1 - momentum) * running_mean + momentum * values.mean()</code></pre><p>이동 평균: 옛 값의 90%를 남기고 새 배치 평균을 10%만 섞습니다. 배치 200개를 지나면 진짜 평균 5.0 근처에 자리 잡습니다.</p></li><li><pre class="walk-code"><code>layer_norm = (one_picture - one_picture.mean()) / np.sqrt(one_picture.var() + 1e-5)</code></pre><p>층 정규화: 식은 같지만 평균과 퍼짐을 배치가 아니라 그림 <em>한 장</em>의 특징들에서 구합니다. 숫자 네 개가 앞의 예와 같아서 결과도 같습니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">mean = 6.0,  variance = 14.0,  standard deviation = 3.742
+normalized: [-1.069 -0.535  0.     1.604]   new mean: 0.0   new variance: 1.0
+after stretch and shift: [-1.638 -0.569  0.5    3.707]
+column means before: [ 8.14 -3.02 -9.69]  column stds before: [ 4.61  0.05 31.89]
+column means after:  [0. 0. 0.]  column stds after:  [1. 1. 1.]
+spread of the outputs after 10 ReLU layers:
+  weights              without  with batch norm
+  std 0.01            2.20e-12            0.594
+  std 1.0             2.20e+08            0.595
+  Xavier 1/sqrt(n)    2.20e-02            0.595
+  He sqrt(2/n)        7.03e-01            0.595
+running mean 5.07 (true 5.0),  running std 1.90 (true 2.0)
+one test value 7.0 becomes 1.014
+layer norm of one picture: [-1.069 -0.535  0.     1.604]</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-augment_and_search">
+        <div class="example-head">
+          <h3><span lang="en">Data augmentation and hyperparameter search</span><span lang="ko">데이터 증강과 하이퍼파라미터 탐색</span><code lang="en">augment_and_search.py</code><code lang="ko">augment_and_search.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/regularization/examples/augment_and_search.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/regularization/examples/augment_and_search.ko.py">소스</a></span>
+          <p><span lang="en">Shifted copies of the training digits (and an honest test of whether they help), then 9 learning-rate and weight-decay combinations chosen by a grid and by a random search on a log scale.</span><span lang="ko">학습용 숫자를 옮긴 복사본(그리고 도움이 되는지 솔직하게 확인하기), 그다음 격자 탐색과 로그 척도의 무작위 탐색으로 고르는 학습률·가중치 감쇠 조합 9개.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · augment_and_search.py</summary>
+          <pre class="code"><code><span class="ln"># Data augmentation and hyperparameter search</span>
+<span class="ln"># Part 1: make extra training pictures by shifting the digits, look at them, and</span>
+<span class="ln"># check honestly whether they help. Part 2: choose the learning rate and the weight</span>
+<span class="ln"># decay with a validation set, comparing a grid with a random search.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import torch</span>
+<span class="ln">import torch.nn as nn</span>
+<span class="ln">from scipy.ndimage import shift</span>
+<span class="ln">from sklearn.datasets import load_digits</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln"></span>
+<span class="ln">torch.set_num_threads(1)   # one CPU thread: the same numbers on every run</span>
+<span class="ln"></span>
+<span class="ln"># The same three piles as in the overfitting example: 300 train, 600 validation, the rest test</span>
+<span class="ln">digits = load_digits()</span>
+<span class="ln">X = digits.data / 16.0</span>
+<span class="ln">y = digits.target</span>
+<span class="ln">X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)</span>
+<span class="ln">X_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, train_size=600, random_state=0, stratify=y_rest)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Augmentation: move every picture one pixel up, down, left and right. The label</span>
+<span class="ln"># (which digit it is) does not change, so we get 5 times as many training pictures.</span>
+<span class="ln">def augment(images, labels):</span>
+<span class="ln">    pictures = images.reshape(-1, 8, 8)               # back to 8 x 8 pictures</span>
+<span class="ln">    all_images, all_labels = [pictures], [labels]</span>
+<span class="ln">    for move in [(0, 1), (0, -1), (1, 0), (-1, 0)]:   # (rows, columns) to move</span>
+<span class="ln">        moved = np.stack([shift(p, move, order=0, mode=&quot;constant&quot;) for p in pictures])</span>
+<span class="ln">        all_images.append(moved)</span>
+<span class="ln">        all_labels.append(labels)</span>
+<span class="ln">    return np.concatenate(all_images).reshape(-1, 64), np.concatenate(all_labels)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">X_aug, y_aug = augment(X_train, y_train)</span>
+<span class="ln">print(&quot;training pictures before / after augmentation:&quot;, len(X_train), len(X_aug))</span>
+<span class="ln"></span>
+<span class="ln"># Look at one digit and its four shifted copies</span>
+<span class="ln">fig, axes = plt.subplots(1, 5, figsize=(9, 2))</span>
+<span class="ln">titles = [&quot;original&quot;, &quot;right&quot;, &quot;left&quot;, &quot;down&quot;, &quot;up&quot;]</span>
+<span class="ln">for k, ax in enumerate(axes):</span>
+<span class="ln">    ax.imshow(X_aug[k * len(X_train)].reshape(8, 8), cmap=&quot;gray_r&quot;)   # picture 0 of each block</span>
+<span class="ln">    ax.set_title(titles[k])</span>
+<span class="ln">    ax.axis(&quot;off&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;augmentation.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A small network and a function that trains it and returns the validation accuracy.</span>
+<span class="ln">def train_and_score(images, labels, lr, weight_decay, epochs=150, seed=0):</span>
+<span class="ln">    torch.manual_seed(seed)</span>
+<span class="ln">    net = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 10))</span>
+<span class="ln">    optimizer = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=weight_decay)</span>
+<span class="ln">    loss_fn = nn.CrossEntropyLoss()</span>
+<span class="ln">    x = torch.tensor(images, dtype=torch.float32)</span>
+<span class="ln">    t = torch.tensor(labels, dtype=torch.long)</span>
+<span class="ln">    for epoch in range(epochs):</span>
+<span class="ln">        optimizer.zero_grad()</span>
+<span class="ln">        loss_fn(net(x), t).backward()</span>
+<span class="ln">        optimizer.step()</span>
+<span class="ln">    with torch.no_grad():</span>
+<span class="ln">        predictions = net(torch.tensor(X_val, dtype=torch.float32)).argmax(dim=1)</span>
+<span class="ln">    return (predictions == torch.tensor(y_val)).float().mean().item()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Does the augmentation help here? Same network, same settings, three random seeds.</span>
+<span class="ln">for seed in range(3):</span>
+<span class="ln">    plain = train_and_score(X_train, y_train, 1e-3, 0.0, seed=seed)</span>
+<span class="ln">    augmented = train_and_score(X_aug, y_aug, 1e-3, 0.0, seed=seed)</span>
+<span class="ln">    print(f&quot;seed {seed}: validation accuracy plain {plain:.3f}   with shifted copies {augmented:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Hyperparameter search. We try 9 combinations of learning rate and weight decay</span>
+<span class="ln"># and judge each one on the validation set (never on the test set).</span>
+<span class="ln"># Grid search: 3 values of each, 3 x 3 = 9 combinations.</span>
+<span class="ln">grid = [(lr, wd) for lr in (1e-4, 1e-3, 1e-2) for wd in (0.01, 0.1, 1.0)]</span>
+<span class="ln"></span>
+<span class="ln"># Random search: 9 combinations, each number drawn at random on a LOG scale.</span>
+<span class="ln"># 10 ** uniform(-4, -1) is a number between 0.0001 and 0.1, equally likely at</span>
+<span class="ln"># every power of ten.</span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">random_trials = [(10 ** rng.uniform(-4, -1), 10 ** rng.uniform(-2, 1)) for _ in range(9)]</span>
+<span class="ln"></span>
+<span class="ln">for name, trials in [(&quot;grid&quot;, grid), (&quot;random&quot;, random_trials)]:</span>
+<span class="ln">    print(f&quot;\n{name} search&quot;)</span>
+<span class="ln">    results = []</span>
+<span class="ln">    for lr, wd in trials:</span>
+<span class="ln">        acc = train_and_score(X_train, y_train, lr, wd, epochs=100)</span>
+<span class="ln">        results.append((acc, lr, wd))</span>
+<span class="ln">        print(f&quot;  learning rate {lr:.5f}  weight decay {wd:.3f}  validation accuracy {acc:.3f}&quot;)</span>
+<span class="ln">    best = max(results)</span>
+<span class="ln">    print(f&quot;  best: learning rate {best[1]:.5f}, weight decay {best[2]:.3f} -&gt; {best[0]:.3f}&quot;)</span>
+<span class="ln">    print(f&quot;  different learning rates tried: {len(set(r[1] for r in results))}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: add 4 more shifted copies (diagonal moves) to the augmentation. Does it change the result?</span>
+<span class="ln"># Try: search 20 random combinations instead of 9. How often does the best value change?</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>moved = np.stack([shift(p, move, order=0, mode=&quot;constant&quot;) for p in pictures])</code></pre><p>A <strong>list comprehension</strong> shifts every picture by <code>move</code> pixels; pixels pushed off the edge disappear and the gap is filled with 0 (white background). <code>np.stack</code> glues the pictures back into one array.</p></li><li><pre class="walk-code"><code>return np.concatenate(all_images).reshape(-1, 64), np.concatenate(all_labels)</code></pre><p><code>np.concatenate</code> puts the five blocks (original + four shifts) one after another. The labels are copied unchanged, since a shifted 3 is still a 3. <code>reshape(-1, 64)</code> flattens each picture to 64 numbers.</p></li><li><pre class="walk-code"><code>ax.imshow(X_aug[k * len(X_train)].reshape(8, 8), cmap=&quot;gray_r&quot;)</code></pre><p>Draws one 8 × 8 picture. The augmented array is five blocks of 300, so picture number <code>k * 300</code> is the first picture of block <code>k</code>: the same digit, shifted differently.</p></li><li><pre class="walk-code"><code>def train_and_score(images, labels, lr, weight_decay, epochs=150, seed=0):</code></pre><p>Everything needed to try one setting, packed into a function: give it data and a learning rate and weight decay, and it trains a fresh network and returns the validation accuracy. <code>epochs=150</code> is a default that can be overridden.</p></li><li><pre class="walk-code"><code>return (predictions == torch.tensor(y_val)).float().mean().item()</code></pre><p>The share of validation pictures the network gets right. This one number is what the searches below try to make large.</p></li><li><pre class="walk-code"><code>grid = [(lr, wd) for lr in (1e-4, 1e-3, 1e-2) for wd in (0.01, 0.1, 1.0)]</code></pre><p>A list comprehension with two loops builds all 3 × 3 = 9 pairs. A grid tries only three different learning rates, however many weight-decay values we add.</p></li><li><pre class="walk-code"><code>random_trials = [(10 ** rng.uniform(-4, -1), 10 ** rng.uniform(-2, 1)) for _ in range(9)]</code></pre><p>Draw an exponent at random, then raise 10 to it: that spreads the values evenly over every power of ten. 9 pairs give 9 different learning rates. The loop variable <code>_</code> means "I do not need the counter".</p></li><li><pre class="walk-code"><code>best = max(results)</code></pre><p><code>results</code> holds (accuracy, learning rate, weight decay) triples. <code>max</code> compares triples by their first number first, so it returns the triple with the highest accuracy.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · augment_and_search.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 데이터 증강과 하이퍼파라미터 탐색</span>
+<span class="ln"># 1부: 숫자를 옮겨서 학습 그림을 더 만들고, 눈으로 보고,</span>
+<span class="ln"># 도움이 되는지 솔직하게 확인합니다. 2부: 검증 데이터로 학습률과 가중치</span>
+<span class="ln"># 감쇠를 고르며, 격자 탐색과 무작위 탐색을 비교합니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: 노트북 밖에서 실행하면 그림을 파일로 저장</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln">import torch</span>
+<span class="ln">import torch.nn as nn</span>
+<span class="ln">from scipy.ndimage import shift</span>
+<span class="ln">from sklearn.datasets import load_digits</span>
+<span class="ln">from sklearn.model_selection import train_test_split</span>
+<span class="ln"></span>
+<span class="ln">torch.set_num_threads(1)   # CPU 스레드 하나: 실행할 때마다 같은 숫자</span>
+<span class="ln"></span>
+<span class="ln"># 과적합 예제와 같은 세 묶음: 학습 300장, 검증 600장, 나머지는 테스트</span>
+<span class="ln">digits = load_digits()</span>
+<span class="ln">X = digits.data / 16.0</span>
+<span class="ln">y = digits.target</span>
+<span class="ln">X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)</span>
+<span class="ln">X_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, train_size=600, random_state=0, stratify=y_rest)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 증강: 모든 그림을 위, 아래, 왼쪽, 오른쪽으로 한 픽셀씩 옮깁니다. 라벨</span>
+<span class="ln"># (어떤 숫자인지)은 바뀌지 않으므로 학습 그림이 5배가 됩니다.</span>
+<span class="ln">def augment(images, labels):</span>
+<span class="ln">    pictures = images.reshape(-1, 8, 8)               # 다시 8 x 8 그림으로</span>
+<span class="ln">    all_images, all_labels = [pictures], [labels]</span>
+<span class="ln">    for move in [(0, 1), (0, -1), (1, 0), (-1, 0)]:   # 옮길 만큼 (행, 열)</span>
+<span class="ln">        moved = np.stack([shift(p, move, order=0, mode=&quot;constant&quot;) for p in pictures])</span>
+<span class="ln">        all_images.append(moved)</span>
+<span class="ln">        all_labels.append(labels)</span>
+<span class="ln">    return np.concatenate(all_images).reshape(-1, 64), np.concatenate(all_labels)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">X_aug, y_aug = augment(X_train, y_train)</span>
+<span class="ln">print(&quot;training pictures before / after augmentation:&quot;, len(X_train), len(X_aug))</span>
+<span class="ln"></span>
+<span class="ln"># 숫자 하나와 옮긴 복사본 네 개를 봅니다</span>
+<span class="ln">fig, axes = plt.subplots(1, 5, figsize=(9, 2))</span>
+<span class="ln">titles = [&quot;original&quot;, &quot;right&quot;, &quot;left&quot;, &quot;down&quot;, &quot;up&quot;]</span>
+<span class="ln">for k, ax in enumerate(axes):</span>
+<span class="ln">    ax.imshow(X_aug[k * len(X_train)].reshape(8, 8), cmap=&quot;gray_r&quot;)   # 각 묶음의 0번 그림</span>
+<span class="ln">    ax.set_title(titles[k])</span>
+<span class="ln">    ax.axis(&quot;off&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;augmentation.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 작은 신경망과, 그것을 학습시키고 검증 정확도를 돌려주는 함수.</span>
+<span class="ln">def train_and_score(images, labels, lr, weight_decay, epochs=150, seed=0):</span>
+<span class="ln">    torch.manual_seed(seed)</span>
+<span class="ln">    net = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 10))</span>
+<span class="ln">    optimizer = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=weight_decay)</span>
+<span class="ln">    loss_fn = nn.CrossEntropyLoss()</span>
+<span class="ln">    x = torch.tensor(images, dtype=torch.float32)</span>
+<span class="ln">    t = torch.tensor(labels, dtype=torch.long)</span>
+<span class="ln">    for epoch in range(epochs):</span>
+<span class="ln">        optimizer.zero_grad()</span>
+<span class="ln">        loss_fn(net(x), t).backward()</span>
+<span class="ln">        optimizer.step()</span>
+<span class="ln">    with torch.no_grad():</span>
+<span class="ln">        predictions = net(torch.tensor(X_val, dtype=torch.float32)).argmax(dim=1)</span>
+<span class="ln">    return (predictions == torch.tensor(y_val)).float().mean().item()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 여기서는 증강이 도움이 될까요? 같은 신경망, 같은 설정, 무작위 시드 세 개.</span>
+<span class="ln">for seed in range(3):</span>
+<span class="ln">    plain = train_and_score(X_train, y_train, 1e-3, 0.0, seed=seed)</span>
+<span class="ln">    augmented = train_and_score(X_aug, y_aug, 1e-3, 0.0, seed=seed)</span>
+<span class="ln">    print(f&quot;seed {seed}: validation accuracy plain {plain:.3f}   with shifted copies {augmented:.3f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 하이퍼파라미터 탐색. 학습률과 가중치 감쇠의 조합 9개를 시도하고</span>
+<span class="ln"># 각 조합을 검증 데이터로 판단합니다(테스트 데이터로는 절대 하지 않습니다).</span>
+<span class="ln"># 격자 탐색: 각각 값 3개, 3 x 3 = 9개 조합.</span>
+<span class="ln">grid = [(lr, wd) for lr in (1e-4, 1e-3, 1e-2) for wd in (0.01, 0.1, 1.0)]</span>
+<span class="ln"></span>
+<span class="ln"># 무작위 탐색: 조합 9개, 각 숫자를 로그 척도에서 무작위로 뽑습니다.</span>
+<span class="ln"># 10 ** uniform(-4, -1)은 0.0001과 0.1 사이의 수이며, 10의 거듭제곱 구간마다</span>
+<span class="ln"># 뽑힐 확률이 같습니다.</span>
+<span class="ln">rng = np.random.default_rng(0)</span>
+<span class="ln">random_trials = [(10 ** rng.uniform(-4, -1), 10 ** rng.uniform(-2, 1)) for _ in range(9)]</span>
+<span class="ln"></span>
+<span class="ln">for name, trials in [(&quot;grid&quot;, grid), (&quot;random&quot;, random_trials)]:</span>
+<span class="ln">    print(f&quot;\n{name} search&quot;)</span>
+<span class="ln">    results = []</span>
+<span class="ln">    for lr, wd in trials:</span>
+<span class="ln">        acc = train_and_score(X_train, y_train, lr, wd, epochs=100)</span>
+<span class="ln">        results.append((acc, lr, wd))</span>
+<span class="ln">        print(f&quot;  learning rate {lr:.5f}  weight decay {wd:.3f}  validation accuracy {acc:.3f}&quot;)</span>
+<span class="ln">    best = max(results)</span>
+<span class="ln">    print(f&quot;  best: learning rate {best[1]:.5f}, weight decay {best[2]:.3f} -&gt; {best[0]:.3f}&quot;)</span>
+<span class="ln">    print(f&quot;  different learning rates tried: {len(set(r[1] for r in results))}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 증강에 옮긴 복사본 4개(대각선 이동)를 더 추가해 보세요. 결과가 바뀌나요?</span>
+<span class="ln"># 해 보기: 9개 대신 무작위 조합 20개를 탐색해 보세요. 가장 좋은 값이 얼마나 자주 바뀌나요?</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>moved = np.stack([shift(p, move, order=0, mode=&quot;constant&quot;) for p in pictures])</code></pre><p><strong>리스트 컴프리헨션</strong>이 모든 그림을 <code>move</code> 픽셀만큼 옮깁니다. 가장자리 밖으로 밀려난 픽셀은 사라지고 빈자리는 0(흰 배경)으로 채웁니다. <code>np.stack</code>이 그림들을 다시 배열 하나로 붙입니다.</p></li><li><pre class="walk-code"><code>return np.concatenate(all_images).reshape(-1, 64), np.concatenate(all_labels)</code></pre><p><code>np.concatenate</code>가 다섯 묶음(원본 + 이동 네 개)을 차례로 이어 붙입니다. 옮긴 3도 여전히 3이므로 라벨은 그대로 복사합니다. <code>reshape(-1, 64)</code>는 그림마다 숫자 64개로 펼칩니다.</p></li><li><pre class="walk-code"><code>ax.imshow(X_aug[k * len(X_train)].reshape(8, 8), cmap=&quot;gray_r&quot;)</code></pre><p>8 × 8 그림 한 장을 그립니다. 증강한 배열은 300개짜리 묶음 다섯 개이므로 <code>k * 300</code>번 그림은 <code>k</code>번째 묶음의 첫 그림, 즉 같은 숫자를 다르게 옮긴 것입니다.</p></li><li><pre class="walk-code"><code>def train_and_score(images, labels, lr, weight_decay, epochs=150, seed=0):</code></pre><p>설정 하나를 시험하는 데 필요한 모든 것을 함수 하나에 담았습니다. 데이터와 학습률, 가중치 감쇠를 주면 새 신경망을 학습시키고 검증 정확도를 돌려줍니다. <code>epochs=150</code>은 바꿀 수 있는 기본값입니다.</p></li><li><pre class="walk-code"><code>return (predictions == torch.tensor(y_val)).float().mean().item()</code></pre><p>신경망이 맞힌 검증 그림의 비율입니다. 아래의 탐색은 이 숫자 하나를 키우려고 합니다.</p></li><li><pre class="walk-code"><code>grid = [(lr, wd) for lr in (1e-4, 1e-3, 1e-2) for wd in (0.01, 0.1, 1.0)]</code></pre><p>반복문 두 개가 있는 리스트 컴프리헨션이 3 × 3 = 9쌍을 모두 만듭니다. 격자는 가중치 감쇠 값을 아무리 늘려도 서로 다른 학습률은 세 가지만 시험합니다.</p></li><li><pre class="walk-code"><code>random_trials = [(10 ** rng.uniform(-4, -1), 10 ** rng.uniform(-2, 1)) for _ in range(9)]</code></pre><p>지수를 무작위로 뽑고 10을 그만큼 거듭제곱합니다. 값이 10의 거듭제곱 구간마다 고르게 퍼집니다. 9쌍이면 서로 다른 학습률이 9개입니다. 반복 변수 <code>_</code>는 "번호는 필요 없다"는 뜻입니다.</p></li><li><pre class="walk-code"><code>best = max(results)</code></pre><p><code>results</code>에는 (정확도, 학습률, 가중치 감쇠) 묶음이 들어 있습니다. <code>max</code>는 묶음을 첫 숫자부터 비교하므로 정확도가 가장 높은 묶음을 돌려줍니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">training pictures before / after augmentation: 300 1500
+seed 0: validation accuracy plain 0.935   with shifted copies 0.912
+seed 1: validation accuracy plain 0.937   with shifted copies 0.912
+seed 2: validation accuracy plain 0.925   with shifted copies 0.915
+
+grid search
+  learning rate 0.00010  weight decay 0.010  validation accuracy 0.582
+  learning rate 0.00010  weight decay 0.100  validation accuracy 0.582
+  learning rate 0.00010  weight decay 1.000  validation accuracy 0.582
+  learning rate 0.00100  weight decay 0.010  validation accuracy 0.927
+  learning rate 0.00100  weight decay 0.100  validation accuracy 0.927
+  learning rate 0.00100  weight decay 1.000  validation accuracy 0.922
+  learning rate 0.01000  weight decay 0.010  validation accuracy 0.937
+  learning rate 0.01000  weight decay 0.100  validation accuracy 0.938
+  learning rate 0.01000  weight decay 1.000  validation accuracy 0.945
+  best: learning rate 0.01000, weight decay 1.000 -&gt; 0.945
+  different learning rates tried: 3
+
+random search
+  learning rate 0.00814  weight decay 0.064  validation accuracy 0.937
+  learning rate 0.00013  weight decay 0.011  validation accuracy 0.692
+  learning rate 0.02753  weight decay 5.474  validation accuracy 0.945
+  learning rate 0.00661  weight decay 1.543  validation accuracy 0.948
+  learning rate 0.00427  weight decay 6.386  validation accuracy 0.935
+  learning rate 0.02803  weight decay 0.010  validation accuracy 0.937
+  learning rate 0.03734  weight decay 0.013  validation accuracy 0.932
+  learning rate 0.01545  weight decay 0.034  validation accuracy 0.930
+  learning rate 0.03886  weight decay 0.421  validation accuracy 0.947
+  best: learning rate 0.00661, weight decay 1.543 -&gt; 0.948
+  different learning rates tried: 9</pre>
+        </details><figure><img src="../content/regularization/examples/augmentation.png" alt="Data augmentation and hyperparameter search" loading="lazy"></figure>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" lang="en" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/25-regularization.ipynb">Open in Colab</a><a class="btn primary" lang="ko" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/25-regularization.ipynb">Colab에서 열기</a>
+        <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/25-regularization.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/25-regularization.ipynb">노트북 보기</a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-overfitting"><span lang="en">Overfitting: memorizing instead of learning</span><span lang="ko">과적합: 배우는 대신 외워 버리기</span></a></li><li><a href="#ex-batchnorm"><span lang="en">Batch normalization, by hand and in a deep network</span><span lang="ko">배치 정규화: 손계산과 깊은 신경망</span></a></li><li><a href="#ex-augment_and_search"><span lang="en">Data augmentation and hyperparameter search</span><span lang="ko">데이터 증강과 하이퍼파라미터 탐색</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Batch normalisation, dropout and weight decay</span><span lang="ko">배치 정규화, 드롭아웃, 가중치 감쇠</span></li><li><span lang="en">Hyperparameter search</span><span lang="ko">하이퍼파라미터 탐색</span></li><li><span lang="en">Overfitting and learning curves</span><span lang="ko">과적합과 학습 곡선</span></li><li><span lang="en">Early stopping and data augmentation</span><span lang="ko">조기 종료와 데이터 증강</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><span lang="en">Deep Learning from Scratch 1 (Saito Koki)</span><span lang="ko">밑바닥부터 시작하는 딥러닝 1 (사이토 고키)</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../training/" title="Optimizers and Initialization">← <span lang="en">Ch. 24</span><span lang="ko">24장</span></a><a href="../vision/" title="Convolution and CNNs"><span lang="en">Ch. 26</span><span lang="ko">26장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

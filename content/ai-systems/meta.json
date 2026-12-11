@@ -1,36 +1,260 @@
 {
   "objectives": {
     "en": [
-      "Explain why GPUs and other accelerators speed up deep learning, and use the roofline model to tell memory-bound from compute-bound work.",
-      "Describe data, tensor, pipeline and sharded parallelism, and show that averaging per-worker gradients reproduces the full-batch gradient.",
-      "Estimate the memory needed to train and serve a model, including the KV cache, from its parameter count.",
-      "Estimate training compute with 6·N·D and turn it into GPU-hours, energy and cost under stated assumptions; know what changes for on-device inference."
+      "Explain in your own words why a GPU speeds up deep learning, and tell a memory-bound task from a compute-bound one using FLOPs per byte.",
+      "Show by hand and in code that averaging the gradients of several workers gives the gradient of the whole batch, and name what must be sent over the network.",
+      "Estimate by hand how much memory training and serving a model need from its number of parameters, including the KV cache.",
+      "Quantise a handful of weights to integers by hand, and say what it saves and what it costs.",
+      "Estimate training compute with 6 × parameters × tokens and turn it into GPU-hours, energy and cost, stating the assumptions."
     ],
     "ko": [
-      "GPU 같은 가속기가 딥러닝을 빠르게 하는 이유를 설명하고, 루프라인 모델로 메모리 제약 작업과 연산 제약 작업을 구분한다.",
-      "데이터·텐서·파이프라인·샤딩 병렬화를 설명하고, 워커별 기울기의 평균이 전체 배치 기울기와 같음을 보인다.",
-      "파라미터 수로부터 모델을 학습하고 서빙하는 데 필요한 메모리를 KV 캐시까지 포함해 추정한다.",
-      "6·N·D로 학습 연산량을 추정하고, 명시한 가정 아래 GPU 시간·에너지·비용으로 환산한다. 온디바이스 추론에서는 무엇이 달라지는지 안다."
+      "GPU가 딥러닝을 빠르게 하는 이유를 자기 말로 설명하고, 바이트당 FLOP로 메모리 제약 작업과 연산 제약 작업을 구분할 수 있다.",
+      "여러 워커의 기울기를 평균하면 배치 전체의 기울기가 된다는 것을 손으로, 그리고 코드로 보이고, 네트워크로 무엇을 보내야 하는지 말할 수 있다.",
+      "파라미터 수로부터 모델을 학습하고 서빙하는 데 필요한 메모리를 KV 캐시까지 포함해 손으로 추정할 수 있다.",
+      "가중치 몇 개를 손으로 정수로 양자화하고, 그것으로 무엇을 아끼고 무엇을 잃는지 말할 수 있다.",
+      "6 × 파라미터 수 × 토큰 수로 학습 연산량을 추정하고, 가정을 밝히면서 GPU 시간, 에너지, 비용으로 바꿀 수 있다."
     ]
   },
   "examples": [
     {
       "name": "roofline",
       "file": "roofline.py",
-      "title": { "en": "Memory-bound or compute-bound? A roofline on your machine", "ko": "메모리 제약인가 연산 제약인가? 내 컴퓨터의 루프라인" },
-      "summary": {
-        "en": "Times vector addition, matrix multiplication of growing size and three number formats, and places each on a roofline plot of FLOP/s against arithmetic intensity.",
-        "ko": "벡터 덧셈, 크기를 키워 가는 행렬 곱, 세 가지 수 형식의 시간을 재고, 각각을 산술 강도 대 FLOP/s 루프라인 그림에 놓는다."
+      "title": {
+        "en": "Memory-bound or compute-bound? A roofline on your machine",
+        "ko": "메모리 제약인가 연산 제약인가? 내 컴퓨터의 루프라인"
       },
-      "images": ["roofline.png"]
+      "summary": {
+        "en": "Arithmetic intensity worked out by hand for a vector add and a 2 × 2 matrix product, then timings of vector addition, matrix multiplication of growing size and three number formats, drawn on a roofline plot.",
+        "ko": "벡터 덧셈과 2 × 2 행렬 곱의 산술 강도를 손으로 계산하고, 벡터 덧셈, 크기를 키워 가는 행렬 곱, 세 가지 수 형식의 시간을 잰 뒤 루프라인 그림으로 그립니다."
+      },
+      "images": [
+        "roofline.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "vector_flops, vector_bytes = 3, 9 * 4",
+            "text": "Two assignments in one line: <code>vector_flops</code> becomes 3 and <code>vector_bytes</code> becomes 9 &times; 4 = 36. The 9 is 3 elements times 3 numbers each (two inputs read, one result written), and the 4 is bytes per number."
+          },
+          {
+            "code": "{vector_flops / vector_bytes:.3f} FLOP per byte",
+            "text": "An <strong>f-string</strong> (text starting with <code>f</code>) computes whatever is inside the curly brackets and pastes it in. <code>:.3f</code> means three decimals. The result, 3 / 36 = 0.083, is the arithmetic intensity of adding vectors, whatever their length."
+          },
+          {
+            "code": "best = float(\"inf\")",
+            "text": "<code>float(\"inf\")</code> is \"infinity\", bigger than any real number. Starting the best time at infinity means the first measured time will always replace it."
+          },
+          {
+            "code": "best = min(best, time.perf_counter() - t)",
+            "text": "<code>time.perf_counter()</code> reads a very precise clock. Subtracting the start time <code>t</code> gives how long the call took, and <code>min</code> keeps the smaller of the old best and the new time."
+          },
+          {
+            "code": "t = timeit(lambda: torch.add(a, b))",
+            "text": "A <strong>lambda</strong> is a tiny function with no name: \"when called, add <code>a</code> and <code>b</code>\". We hand it to <code>timeit</code> so that the stopwatch can start it, stop it and repeat it by itself."
+          },
+          {
+            "code": "flops, bytes_moved = 2 * n ** 3, 3 * 4 * n ** 2",
+            "text": "The matrix version: <code>**</code> means \"to the power\". For n = 1024 that is 2 &times; 1024<sup>3</sup> operations on 3 &times; 4 &times; 1024<sup>2</sup> bytes. The ratio is n / 6 = 170.7, so a big matrix does a lot of arithmetic per byte fetched."
+          },
+          {
+            "code": "for dtype in [torch.float64, torch.float32, torch.bfloat16]:",
+            "text": "Loop over three number formats: 8, 4 and 2 bytes per number (<code>bfloat16</code> keeps float32's range but fewer digits). The same multiplication moves fewer bytes each time, and the measured speed usually grows."
+          },
+          {
+            "code": "ax.loglog(*zip(*add_points)",
+            "text": "<code>zip(*add_points)</code> turns a list of (x, y) pairs into a list of all x and a list of all y; the <code>*</code> spreads them into the plot call. <code>loglog</code> uses logarithmic axes so numbers that differ by factors of ten fit on one picture."
+          }
+        ],
+        "ko": [
+          {
+            "code": "vector_flops, vector_bytes = 3, 9 * 4",
+            "text": "한 줄에 대입이 두 개입니다. <code>vector_flops</code>는 3, <code>vector_bytes</code>는 9 &times; 4 = 36이 됩니다. 9는 원소 3개 곱하기 3개(읽는 숫자 둘과 쓰는 숫자 하나)이고, 4는 숫자 하나의 바이트 수입니다."
+          },
+          {
+            "code": "{vector_flops / vector_bytes:.3f} FLOP per byte",
+            "text": "<strong>f-문자열</strong>(앞에 <code>f</code>가 붙은 글)은 중괄호 안을 계산해서 그 값을 끼워 넣습니다. <code>:.3f</code>는 소수점 아래 세 자리입니다. 결과 3 / 36 = 0.083이 벡터 덧셈의 산술 강도이고, 길이와 상관없이 같습니다."
+          },
+          {
+            "code": "best = float(\"inf\")",
+            "text": "<code>float(\"inf\")</code>는 \"무한대\"로, 어떤 실제 숫자보다 큽니다. 최고 기록을 무한대로 시작하면 처음 잰 시간이 반드시 그것을 대체합니다."
+          },
+          {
+            "code": "best = min(best, time.perf_counter() - t)",
+            "text": "<code>time.perf_counter()</code>는 아주 정밀한 시계를 읽습니다. 시작 시각 <code>t</code>를 빼면 호출에 걸린 시간이고, <code>min</code>은 이전 최고 기록과 새 시간 중 작은 쪽을 남깁니다."
+          },
+          {
+            "code": "t = timeit(lambda: torch.add(a, b))",
+            "text": "<strong>lambda</strong>는 이름 없는 작은 함수입니다. \"호출되면 <code>a</code>와 <code>b</code>를 더하라\"는 뜻입니다. 이것을 <code>timeit</code>에 건네주면 스톱워치가 알아서 시작하고, 멈추고, 되풀이합니다."
+          },
+          {
+            "code": "flops, bytes_moved = 2 * n ** 3, 3 * 4 * n ** 2",
+            "text": "행렬의 경우입니다. <code>**</code>는 \"거듭제곱\"입니다. n = 1024이면 3 &times; 4 &times; 1024<sup>2</sup> 바이트에 대해 2 &times; 1024<sup>3</sup>번 연산합니다. 비율은 n / 6 = 170.7이므로, 큰 행렬은 가져온 바이트당 연산을 많이 합니다."
+          },
+          {
+            "code": "for dtype in [torch.float64, torch.float32, torch.bfloat16]:",
+            "text": "수 형식 세 가지를 차례로 돌립니다. 숫자당 8, 4, 2바이트입니다(<code>bfloat16</code>은 float32와 같은 범위를 쓰되 자릿수는 적습니다). 같은 곱셈이 매번 더 적은 바이트를 옮기고, 측정된 속도는 보통 올라갑니다."
+          },
+          {
+            "code": "ax.loglog(*zip(*add_points)",
+            "text": "<code>zip(*add_points)</code>는 (x, y) 짝의 목록을 모든 x의 목록과 모든 y의 목록으로 바꾸고, <code>*</code>는 그것들을 그리기 함수에 펼쳐 넣습니다. <code>loglog</code>는 로그 눈금을 써서 열 배씩 차이 나는 값을 한 그림에 담습니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "edge_quantization",
+      "file": "edge_quantization.py",
+      "title": {
+        "en": "Fewer bits per weight: quantisation for small devices",
+        "ko": "비트를 줄이기: 작은 기기를 위한 양자화"
+      },
+      "summary": {
+        "en": "Four weights rounded to 8-bit and 4-bit integers by hand, the same method on a random layer at 8, 4 and 2 bits with the error in its output, and the memory of a 7-billion-parameter model in four number formats.",
+        "ko": "가중치 네 개를 손으로 8비트와 4비트 정수로 반올림하고, 같은 방법을 무작위 층에 8, 4, 2비트로 적용해 출력의 오차를 재고, 70억 파라미터 모델의 메모리를 네 가지 수 형식으로 계산합니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "scale = np.abs(weights).max() / 127",
+            "text": "<code>np.abs</code> drops the signs and <code>.max()</code> takes the largest, 0.90. Dividing by 127 gives the <strong>scale</strong>, the size of one step on our whole-number ruler: 0.90 / 127 = 0.007087."
+          },
+          {
+            "code": "stored = np.round(weights / scale).astype(int)",
+            "text": "Divide every weight by the scale to count how many steps it is, <code>np.round</code> rounds to the nearest whole number, and <code>.astype(int)</code> makes them true integers. Our weights become 44, &minus;104, 7 and 127: numbers that fit in one byte each."
+          },
+          {
+            "code": "restored = stored * scale",
+            "text": "To use the weights again, multiply the integers by the scale. We get 0.3118 instead of 0.31 and &minus;0.737 instead of &minus;0.74: close, but not identical. That small rounding error is the price of the smaller size."
+          },
+          {
+            "code": "top = 2 ** (bits - 1) - 1",
+            "text": "With <code>bits</code> binary digits one is used for the sign, leaving 2<sup>bits&minus;1</sup> &minus; 1 as the largest whole number: 127 for 8 bits, 7 for 4 bits, 1 for 2 bits. Fewer bits mean a coarser ruler."
+          },
+          {
+            "code": "np.clip(np.round(w / scale), -top, top)",
+            "text": "<code>np.clip</code> forces every value into the allowed range from <code>-top</code> to <code>top</code>. With the scale chosen from the largest weight nothing should overflow, so this is a safety net."
+          },
+          {
+            "code": "output_error = np.linalg.norm(W_hat @ x - exact) / np.linalg.norm(exact)",
+            "text": "What matters is the layer's output. <code>W_hat @ x</code> is the output with the rounded weights, minus <code>exact</code> gives the error vector, and <code>np.linalg.norm</code> is a vector's length. Error length divided by output length is the <em>relative</em> error: 1.1% at 8 bits but 21.6% at 4 bits."
+          },
+          {
+            "code": "n_params * bytes_each / 1e9",
+            "text": "Memory in gigabytes is parameters times bytes each, divided by a billion. At float32 the 7 billion weights take 28 GB; at 4 bits they take 3.5 GB, small enough for a phone or laptop."
+          }
+        ],
+        "ko": [
+          {
+            "code": "scale = np.abs(weights).max() / 127",
+            "text": "<code>np.abs</code>는 부호를 떼고 <code>.max()</code>는 가장 큰 값 0.90을 고릅니다. 127로 나누면 <strong>배율</strong>, 즉 정수 눈금자 한 칸의 크기가 됩니다. 0.90 / 127 = 0.007087."
+          },
+          {
+            "code": "stored = np.round(weights / scale).astype(int)",
+            "text": "모든 가중치를 배율로 나누어 몇 칸인지 세고, <code>np.round</code>로 가장 가까운 정수로 반올림하고, <code>.astype(int)</code>로 진짜 정수로 바꿉니다. 가중치는 44, &minus;104, 7, 127이 되어 하나가 1바이트에 들어갑니다."
+          },
+          {
+            "code": "restored = stored * scale",
+            "text": "가중치를 다시 쓰려면 정수에 배율을 곱합니다. 0.31 대신 0.3118, &minus;0.74 대신 &minus;0.737이 나옵니다. 비슷하지만 똑같지는 않습니다. 이 작은 반올림 오차가 크기를 줄인 대가입니다."
+          },
+          {
+            "code": "top = 2 ** (bits - 1) - 1",
+            "text": "이진 숫자 <code>bits</code>개 중 하나는 부호에 쓰이므로, 가장 큰 정수는 2<sup>bits&minus;1</sup> &minus; 1입니다. 8비트는 127, 4비트는 7, 2비트는 1입니다. 비트가 적을수록 눈금이 거칠어집니다."
+          },
+          {
+            "code": "np.clip(np.round(w / scale), -top, top)",
+            "text": "<code>np.clip</code>은 모든 값을 <code>-top</code>부터 <code>top</code>까지의 허용 범위 안으로 밀어 넣습니다. 배율을 가장 큰 가중치에서 정했으므로 넘칠 일은 없고, 안전장치입니다."
+          },
+          {
+            "code": "output_error = np.linalg.norm(W_hat @ x - exact) / np.linalg.norm(exact)",
+            "text": "중요한 것은 층의 출력입니다. <code>W_hat @ x</code>는 반올림한 가중치로 낸 출력이고, <code>exact</code>를 빼면 오차 벡터이며, <code>np.linalg.norm</code>은 벡터의 길이입니다. 오차의 길이를 출력의 길이로 나눈 것이 <em>상대</em> 오차로, 8비트에서 1.1%, 4비트에서 21.6%입니다."
+          },
+          {
+            "code": "n_params * bytes_each / 1e9",
+            "text": "기가바이트로 나타낸 메모리는 파라미터 수 곱하기 바이트를 10억으로 나눈 것입니다. float32에서는 70억 개 가중치가 28 GB, 4비트에서는 3.5 GB로, 휴대폰이나 노트북에 들어갈 만큼 작아집니다."
+          }
+        ]
+      }
     },
     {
       "name": "data_parallel_memory",
       "file": "data_parallel_memory.py",
-      "title": { "en": "Data parallelism, memory and the cost of training", "ko": "데이터 병렬화, 메모리, 그리고 학습 비용" },
+      "title": {
+        "en": "Data parallelism, memory and the cost of training",
+        "ko": "데이터 병렬화, 메모리, 그리고 학습 비용"
+      },
       "summary": {
-        "en": "Four simulated workers reproduce the full-batch gradient; then memory for training, inference and the KV cache, and compute, energy and cost from 6·N·D under labelled assumptions.",
-        "ko": "가상의 워커 네 개가 전체 배치 기울기를 재현한다. 이어서 학습·추론·KV 캐시 메모리를 계산하고, 표시한 가정 아래 6·N·D로 연산량·에너지·비용을 구한다."
+        "en": "Averaging gradients over workers by hand and with four simulated workers; memory for training, inference and the KV cache; and compute, energy and cost from 6·N·D under labelled assumptions.",
+        "ko": "워커별 기울기의 평균을 손으로, 그리고 가상의 워커 네 개로 확인합니다. 이어서 학습, 추론, KV 캐시 메모리를 계산하고, 표시한 가정 아래 6·N·D로 연산량, 에너지, 비용을 구합니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "two_workers = (sum(example_grads[:2]) / 2 + sum(example_grads[2:]) / 2) / 2",
+            "text": "<code>[:2]</code> is a <strong>slice</strong>: the first two items; <code>[2:]</code> is everything from the third item on. Each half is averaged by its own worker, then the two answers are averaged. The result, 5.0, equals the single worker's 5.0."
+          },
+          {
+            "code": "full_grad = [p.grad.clone() for p in model.parameters()]",
+            "text": "A <strong>list comprehension</strong> builds a list in one line. For every parameter <code>p</code> of the model (every weight and bias), <code>p.grad</code> is the gradient that <code>backward()</code> just computed, and <code>.clone()</code> keeps a separate copy so it is not overwritten later."
+          },
+          {
+            "code": "for w, xb, yb in zip(workers, X.chunk(4), y.chunk(4)):",
+            "text": "<code>X.chunk(4)</code> cuts the 256 examples into 4 pieces of 64. <code>zip</code> walks through the workers and the two sets of pieces together, so each worker <code>w</code> gets its own inputs <code>xb</code> and answers <code>yb</code>."
+          },
+          {
+            "code": "averaged = [torch.stack(gs).mean(0) for gs in zip(*local_grads)]",
+            "text": "This is the <strong>all-reduce</strong>. <code>zip(*local_grads)</code> regroups the gradients by parameter, <code>torch.stack</code> piles the 4 workers' versions into one array, and <code>.mean(0)</code> averages across the workers (axis 0). On real hardware this is the step that needs the network."
+          },
+          {
+            "code": "diff = max((a - b).abs().max().item() for a, b in zip(averaged, full_grad))",
+            "text": "For every parameter, subtract the full-batch gradient from the averaged one, take absolute values, and find the biggest difference; then <code>max</code> picks the biggest over all parameters. It prints 1.9e-08, which is 0.000000019: decimal rounding, not a real difference."
+          },
+          {
+            "code": "per_param = bytes_weights + bytes_grads + bytes_master + bytes_adam",
+            "text": "Adds up the bytes kept for every parameter during training: 2 + 2 + 4 + 8 = 16. The function arguments have <em>default values</em> (<code>bytes_weights=2</code> and so on) that you can override to try other setups."
+          },
+          {
+            "code": "return 2 * layers * d_model * seq_len * batch * bytes_per / 1e9",
+            "text": "The KV cache stores two things (keys and values) for each of <code>layers</code> layers, each of <code>seq_len</code> tokens, each of <code>batch</code> requests, with <code>d_model</code> numbers apiece. For 32 layers, 4,096 wide, 4,096 tokens, batch 8 this is 17.2 GB."
+          },
+          {
+            "code": "gpu_hours = flops / (ASSUMED_GPU_FLOPS * ASSUMED_UTILISATION) / 3600",
+            "text": "Total operations divided by the speed we really get (peak &times; 40%) gives seconds, and dividing by 3600 turns seconds into hours. For the 125M run it is 3.26 GPU-hours, exactly our hand calculation."
+          }
+        ],
+        "ko": [
+          {
+            "code": "two_workers = (sum(example_grads[:2]) / 2 + sum(example_grads[2:]) / 2) / 2",
+            "text": "<code>[:2]</code>는 <strong>슬라이스</strong>로 앞의 두 항목이고, <code>[2:]</code>는 세 번째부터 끝까지입니다. 각 절반은 자기 워커가 평균을 내고, 그 두 답을 다시 평균합니다. 결과 5.0은 워커 한 명의 5.0과 같습니다."
+          },
+          {
+            "code": "full_grad = [p.grad.clone() for p in model.parameters()]",
+            "text": "<strong>리스트 컴프리헨션</strong>은 한 줄로 리스트를 만듭니다. 모델의 파라미터 <code>p</code>(모든 가중치와 편향)마다 <code>p.grad</code>는 방금 <code>backward()</code>가 계산한 기울기이고, <code>.clone()</code>은 나중에 덮어쓰이지 않도록 따로 복사해 둡니다."
+          },
+          {
+            "code": "for w, xb, yb in zip(workers, X.chunk(4), y.chunk(4)):",
+            "text": "<code>X.chunk(4)</code>는 예제 256개를 64개씩 4조각으로 자릅니다. <code>zip</code>은 워커와 두 종류의 조각을 함께 훑어서, 워커 <code>w</code>마다 자기 입력 <code>xb</code>와 정답 <code>yb</code>를 받게 합니다."
+          },
+          {
+            "code": "averaged = [torch.stack(gs).mean(0) for gs in zip(*local_grads)]",
+            "text": "이것이 <strong>all-reduce</strong>입니다. <code>zip(*local_grads)</code>는 기울기를 파라미터별로 다시 묶고, <code>torch.stack</code>은 워커 4명의 것을 하나의 배열로 쌓고, <code>.mean(0)</code>은 워커들(0번 축) 사이의 평균을 냅니다. 실제 하드웨어에서 네트워크가 필요한 단계가 이것입니다."
+          },
+          {
+            "code": "diff = max((a - b).abs().max().item() for a, b in zip(averaged, full_grad))",
+            "text": "파라미터마다 평균 기울기에서 전체 배치 기울기를 빼고 절댓값을 취해 가장 큰 차이를 찾고, 다시 <code>max</code>가 모든 파라미터 중 가장 큰 값을 고릅니다. 1.9e-08, 즉 0.000000019가 출력됩니다. 소수 반올림 때문이지 진짜 차이가 아닙니다."
+          },
+          {
+            "code": "per_param = bytes_weights + bytes_grads + bytes_master + bytes_adam",
+            "text": "학습 중 파라미터마다 보관하는 바이트를 더합니다. 2 + 2 + 4 + 8 = 16. 함수 인자에는 <em>기본값</em>(<code>bytes_weights=2</code> 등)이 있어서, 다른 설정을 시험하려면 값을 바꿔 넣으면 됩니다."
+          },
+          {
+            "code": "return 2 * layers * d_model * seq_len * batch * bytes_per / 1e9",
+            "text": "KV 캐시는 <code>layers</code>개 층 각각, <code>seq_len</code>개 토큰 각각, <code>batch</code>개 요청 각각에 대해 두 가지(키와 값)를 <code>d_model</code>개씩 저장합니다. 32층, 폭 4,096, 토큰 4,096개, 배치 8이면 17.2 GB입니다."
+          },
+          {
+            "code": "gpu_hours = flops / (ASSUMED_GPU_FLOPS * ASSUMED_UTILISATION) / 3600",
+            "text": "전체 연산 수를 실제로 얻는 속도(최대 &times; 40%)로 나누면 초가 되고, 3600으로 나누면 시간이 됩니다. 1억 2,500만 파라미터 학습은 3.26 GPU-시간으로, 손으로 계산한 값과 정확히 같습니다."
+          }
+        ]
       }
     }
   ]

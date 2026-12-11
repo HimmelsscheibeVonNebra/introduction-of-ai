@@ -1,7 +1,32 @@
 <h2 class="notes-title">Multi-Agent Systems and Agent Operations</h2>
-<p>One agent with one context window runs into limits on long or broad tasks: the context fills up, one role must do everything, and one failure stops the whole job. <strong>Multi-agent systems</strong> split the work: an orchestrator delegates subtasks to specialised workers, which share results and coordinate. That brings new problems that are familiar from distributed systems and from human teams: who is responsible for what, how shared state stays consistent, what happens after a crash, and how anyone can tell what actually happened. This chapter is about operating agents, not just building them.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> to know that an agent calls tools and that a runtime checks those calls (<a data-ch="llm-agents"></a>). The maths is addition, multiplication and working out times. For Python, it helps to have seen lists, dictionaries, <code>for</code> loops and functions; if not, start with <a data-ch="python-basics"></a>.</p>
+<p><strong>What this chapter does:</strong> it looks at the new problems that appear when work too big for one agent is shared among several: an orchestrator that delegates and reviews, shared state that agents can write without clobbering each other, resuming after a crash, and tracing what happened. It runs with scripted worker functions, without a real LLM.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>One person writing a report is not the same as a research team, a writing team and a review team making it together. A team raises new questions: who does what, what happens if two people edit the same document at once, and where does the work pick up if one person falls ill. The same questions arise when several agents work together.</p>
+</div>
+<p>One agent with one context window runs into limits on long or broad tasks: the context fills up, one role must do everything, and one failure stops the whole job. <strong>Multi-agent systems</strong> split the work: an orchestrator delegates subtasks to specialised workers, which share results and coordinate. That brings new problems that are familiar from distributed systems and from human teams:</p>
+<ul>
+<li>who is responsible for what (section 1);</li>
+<li>how shared state stays consistent (section 2);</li>
+<li>what happens after a crash (section 3);</li>
+<li>how anyone can tell what actually happened (section 4).</li>
+</ul>
+<p>This chapter is about <em>operating</em> agents, not just building them.</p>
+<div class="terms"><dl>
+<dt>multi-agent system</dt><dd>a system in which several agents with different roles share the work</dd>
+<dt>orchestrator</dt><dd>the agent that splits the job, hands pieces to workers, and checks and assembles their results</dd>
+<dt>worker</dt><dd>an agent that does one subtask. In the example: a researcher, a writer and a reviewer</dd>
+</dl></div>
 
 <h2>1. Delegation and responsibility</h2>
+<div class="intuition">
+<p>A team leader may hand a report to a team member, but if the report is wrong, it is the leader who is called in by the boss. Work can be shared out; responsibility cannot. So a good leader checks the team member's result before using it.</p>
+</div>
+<p>There are four common multi-agent patterns:</p>
 <table>
 <tr><th>Pattern</th><th>How it works</th><th>Good for</th></tr>
 <tr><td>Orchestrator–workers</td><td>one agent plans, delegates subtasks, checks and assembles results</td><td>research, reports, code changes across many files</td></tr>
@@ -9,29 +34,105 @@
 <tr><td>Debate / critique</td><td>agents propose and criticise each other's answers</td><td>finding errors, checking claims</td></tr>
 <tr><td>Parallel fan-out</td><td>the same task split into independent pieces</td><td>searching many sources, processing many files</td></tr>
 </table>
-<p>Delegating a task does not delegate the responsibility for it. In <a href="#ex-orchestrator">orchestrator.py</a> the orchestrator gives three topics to a researcher, a writer and a reviewer, and uses nothing it has not checked: the reviewer rejects the first "attention" draft because it dropped a fact, and the writer has to try again. The same rule applies to humans supervising agents: whoever deploys the system owns its outcomes. Each delegation should state the task, the inputs, the expected output, the permissions (Chapter 33) and how the result will be checked.</p>
+<p>Delegating a task does not delegate the responsibility for it. In <a href="#ex-orchestrator">orchestrator.py</a> the orchestrator splits "make a study guide" into three topics (search, probability, attention) and gives each topic in turn to a researcher, a writer and a reviewer. It uses nothing it has not checked. The reviewer compares each draft with the list of facts. The first "attention" draft is careless and drops the sentence "A causal mask hides future tokens.", so the reviewer rejects it. The writer tries again, and the second draft passes.</p>
+<p>Put in words, the orchestrator handles one topic like this:</p>
+<ol>
+<li>Give it to the researcher: it writes the topic's facts to the "notes" entry on the board.</li>
+<li>Give it to the writer: it reads the facts and writes a draft in the "draft" entry.</li>
+<li>Give it to the reviewer: it compares the draft with the facts and reports what is missing.</li>
+<li>If nothing is missing, accept the draft and go to the next topic. Otherwise hand it back to the writer (at most three tries).</li>
+</ol>
+<p>The same rule applies to humans supervising agents: whoever deploys the system owns its outcomes. Every delegation should state:</p>
+<ul>
+<li>the task, the inputs and the expected output;</li>
+<li>the permissions the worker gets (the least-privilege rule of <a data-ch="llm-agents"></a>);</li>
+<li>how the result will be checked.</li>
+</ul>
 
 <h2>2. Shared state and coordination</h2>
-<p>Agents coordinate through shared state: a <strong>blackboard</strong>, a task queue, a database or a shared folder. Shared state needs rules:</p>
+<div class="intuition">
+<p>Think of a notice board in an office. Everyone pins results on it and reads from it. But if two people rewrite the same notice at the same time, the later one can silently wipe out the earlier person's edit. An agents' notice board needs rules to prevent that.</p>
+</div>
+<div class="terms"><dl>
+<dt>blackboard</dt><dd>a shared board where agents leave and read intermediate results. A task queue, a database or a shared folder can play the same role</dd>
+<dt>version</dt><dd>a number counting how many times an entry has been written. It goes up by 1 with every write</dd>
+<dt>conflict</dt><dd>two agents that read the same version of the same entry both try to write it</dd>
+<dt>provenance</dt><dd>a record of who wrote each entry and from what inputs</dd>
+</dl></div>
+<p>Agents coordinate through shared state, and shared state needs rules:</p>
 <ul>
 <li><strong>Ownership</strong> — who may write which part.</li>
-<li><strong>Versions</strong> — detect when an agent writes based on a stale read. In the example, two writers read the same version of an entry; the first write succeeds and the second is rejected as a conflict instead of silently overwriting it.</li>
+<li><strong>Versions</strong> — detect when an agent writes based on a stale read.</li>
 <li><strong>Provenance</strong> — record who wrote each entry and from what inputs, so an error can be traced back.</li>
 </ul>
+<p>Let us follow by hand how the example's blackboard uses versions. An agent that wants to write must say which version it read.</p>
+<table>
+<tr><th>Order</th><th>Who</th><th>What they did</th><th>Version on the board</th><th>Result</th></tr>
+<tr><td>1</td><td>writer A and B</td><td>both read the entry "demo"</td><td>0</td><td>both see version 0</td></tr>
+<tr><td>2</td><td>writer A</td><td>writes, based on version 0</td><td>0 → 1</td><td>succeeds</td></tr>
+<tr><td>3</td><td>writer B</td><td>writes, based on version 0</td><td>already 1</td><td>refused: conflict</td></tr>
+</table>
+<p>In step 3, B offers 0 but the real version is 1, which reveals that "someone wrote in the meantime". The example prints the message <code>conflict on 'demo': writer B wrote from an old version</code>. B's write was refused instead of quietly overwriting A's work.</p>
 <p>More agents are not automatically better. Every hand-off loses context, errors from one agent become inputs for the next, and agents can repeat each other's work or wait on each other. Add agents when tasks are genuinely independent or need different tools or permissions, and measure whether the result improves.</p>
 
 <h2>3. Logs, checkpoints and recovery</h2>
+<div class="intuition">
+<p>Games have "save points". If the power goes out, you do not start from the beginning; you continue from the last save. Long agent runs need save points too. But unlike in a game, things the agent has already done (such as sending an email) are not undone when you go back to a save. That is the central difficulty of this section.</p>
+</div>
 <p>Long runs fail part-way: timeouts, rate limits, lost connections, restarts. Starting over wastes time and money and, worse, repeats side effects. The standard tools come from databases and distributed systems:</p>
+<div class="terms"><dl>
+<dt>journal</dt><dd>a record to which completed steps are appended one after another, written to disk as each step finishes</dd>
+<dt>checkpoint</dt><dd>a snapshot of state from which a run can resume</dd>
+<dt>idempotency</dt><dd>the property that doing the same request several times has the same effect as doing it once</dd>
+<dt>idempotency key</dt><dd>an unchanging label attached to a request. If the receiver has seen the key before, it treats the request as a repeat and ignores it</dd>
+</dl></div>
 <ul>
 <li>a <strong>journal</strong> — an append-only log of completed steps, flushed to disk as each step finishes;</li>
 <li><strong>checkpoints</strong> — snapshots of state from which a run can resume;</li>
 <li><strong>idempotency</strong> — designing steps so that running them twice has the same effect as running them once, for example by attaching a stable idempotency key to every external request.</li>
 </ul>
-<p><a href="#ex-checkpoint_recovery">checkpoint_recovery.py</a> grades five reports and emails each student, then crashes right after emailing the third student but before recording that step. On resume, the journal skips the 5 finished steps, so only 2 gradings and 3 emails are redone. Without idempotency keys, the student whose email was in flight receives it twice; with keys, the mail system ignores the repeat.</p>
+<p><a href="#ex-checkpoint_recovery">checkpoint_recovery.py</a> grades the reports of five students (kim, lee, park, choi, jung) and emails each of them. Each student has two steps, "grade" and "email", so the job has ten steps. The run crashes right after emailing park, <em>before</em> that step is recorded in the journal.</p>
+<p>At the moment of the crash, the journal holds five steps: <code>grade:kim</code>, <code>email:kim</code>, <code>grade:lee</code>, <code>email:lee</code> and <code>grade:park</code>. But park's email has already gone out. That is the gap: the work happened, but there is no record. Here is what happens when we resume:</p>
+<table>
+<tr><th></th><th>without idempotency keys</th><th>with idempotency keys</th></tr>
+<tr><td>the resumed run</td><td>2 gradings, 3 emails attempted, 5 skipped</td><td>the same (2 gradings, 3 emails attempted, 5 skipped)</td></tr>
+<tr><td>emails actually delivered</td><td>kim, lee, <strong>park, park</strong>, choi, jung (6)</td><td>kim, lee, park, choi, jung (5)</td></tr>
+<tr><td>duplicates</td><td>park</td><td>none</td></tr>
+</table>
+<p>Thanks to the journal, the 5 finished steps were skipped and only the rest was done. But park's email step, which crashed between "act" and "record", runs again on resume. Repeating a grading step would be harmless (it computes the same grade), but a repeated email reaches park twice when there are no keys. With keys, the mail system sees a key it already knows and ignores the repeat. In the example the key is simply the step name, <code>email:park</code>. The step name is the same every time the step is re-run, which makes it a stable key.</p>
+<p>There is a way to shrink this gap further. Write "about to email park" in the journal <em>before</em> sending, and write "done" afterwards. On resume you can then tell "this step was in flight, so let us ask the mail system whether it already went out". Recording the intention before acting, and the completion after, is an old technique from databases. It is safest when combined with keys.</p>
 <div class="key"><p><strong>Assume every step can be interrupted and re-run.</strong> Record progress durably, make external actions idempotent, and design each step so that "run it again" is safe.</p></div>
 
 <h2>4. Tracing and evaluating agents</h2>
-<p>A final answer says little about how it was produced. A <strong>trace</strong> records every step as a span: which agent, which task, when it started and ended, what it cost, whether it succeeded. The example's trace shows 11 spans over 33 simulated time units and 6,800 (made-up) tokens, including one rejected review that cost an extra round. Traces answer the operational questions:</p>
+<div class="intuition">
+<p>An aeroplane carries a black box so that, after an accident, what happened in flight can be replayed. An agent's <strong>trace</strong> is its black box. A final answer says very little about how it was produced.</p>
+</div>
+<div class="terms"><dl>
+<dt>trace</dt><dd>a record of every step of a run, in order</dd>
+<dt>span</dt><dd>one line of a trace: which agent, which task, when it started and ended, what it cost and how it turned out</dd>
+<dt>token</dt><dd>the piece a language model counts when it reads and writes text; used as a unit of cost. The token numbers in the example are made up</dd>
+<dt>wall-clock time</dt><dd>the real time that passed, as measured by a wall clock. If things run at the same time, it is shorter than the sum of the work</dd>
+<dt>critical path</dt><dd>the longest chain of steps that depend on each other; it decides the total time</dd>
+</dl></div>
+<p>A trace records every step as a span. The first part of the example's trace looks like this:</p>
+<table>
+<tr><th>Agent</th><th>Task</th><th>Status</th><th>Time (simulated units)</th></tr>
+<tr><td>researcher</td><td>research search</td><td>ok</td><td>0 → 3</td></tr>
+<tr><td>writer</td><td>write search (try 1)</td><td>ok</td><td>3 → 7</td></tr>
+<tr><td>reviewer</td><td>review search</td><td>ok</td><td>7 → 9</td></tr>
+<tr><td colspan="4">… (probability has the same three steps) …</td></tr>
+<tr><td>reviewer</td><td>review attention</td><td>rejected</td><td>25 → 27</td></tr>
+<tr><td>writer</td><td>write attention (try 2)</td><td>ok</td><td>27 → 31</td></tr>
+<tr><td>reviewer</td><td>review attention</td><td>ok</td><td>31 → 33</td></tr>
+</table>
+<p>In all, the trace shows 11 spans over 33 simulated time units and 6,800 (made-up) tokens, including one rejected review that cost an extra round. Per agent:</p>
+<table>
+<tr><th>Agent</th><th>Time busy</th><th>Tokens</th></tr>
+<tr><td>researcher</td><td>9</td><td>3,200</td></tr>
+<tr><td>writer</td><td>16</td><td>2,400</td></tr>
+<tr><td>reviewer</td><td>8</td><td>1,200</td></tr>
+</table>
+<p>Traces answer the operational questions:</p>
 <table>
 <tr><th>Question</th><th>Metric</th></tr>
 <tr><td>Did it work?</td><td>task success rate on a fixed set of test tasks; review rejections</td></tr>
@@ -40,14 +141,30 @@
 <tr><td>Was it safe?</td><td>refused or denied actions, policy violations, side effects outside the plan</td></tr>
 <tr><td>Is it stable?</td><td>variation across repeated runs of the same task</td></tr>
 </table>
-<p>The trace also shows where to improve: the three research steps in the example do not depend on each other and could run in parallel, cutting wall-clock time at the same token cost. Evaluate agents on whole trajectories, repeat runs because results vary, and keep the traces — the same monitoring discipline as Chapter 18, applied to systems that act. Chapter 38 returns to trustworthy evaluation and Chapter 40 to safety.</p>
+<p>The trace also shows where to improve. The three research steps in the example do not depend on each other, so they could run in parallel. One after another they take 3 + 3 + 3 = 9 units; at the same time, only the longest, 3 units, counts. The whole run then takes 33 − 9 + 3 = 27 units. The tokens stay the same, 6,800. <strong>Parallel work saves time but not tokens.</strong></p>
+<p>Evaluate agents on whole trajectories, repeat runs because results vary, and keep the traces. This is the same monitoring discipline as in <a data-ch="mlops"></a>, applied to systems that act. <a data-ch="eval-trust"></a> returns to trustworthy evaluation and <a data-ch="safety"></a> to safety.</p>
+<p><strong>Going further (optional):</strong> the example's simulated clock assumes the steps follow one another in a single line. In reality, while writer A writes about search, the researcher could already be researching probability, so the critical path is shorter. Drawing which step depends on which as a picture (a directed graph) lets you find the critical path.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>Multi-agent systems share out the work, but not the responsibility. The orchestrator uses results only after checking them.</li>
+<li>Shared state (a blackboard) needs ownership, versions and provenance. A version number catches a write based on a stale read as a conflict.</li>
+<li>More agents are not always better: every hand-off loses context and errors can spread.</li>
+<li>A long run records finished steps in a journal so it can resume, and steps with outside effects, such as email, carry an idempotency key.</li>
+<li>A trace shows who did what, when and at what cost, and shows where work could run in parallel (33 → 27 units in the example).</li>
+<li>Evaluate agents on success, cost, time, safety and stability, repeat runs, and keep the traces.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>orchestrator.py</code>, let the writer also drop a fact from "search" in its first attempt. How do the trace and the totals change?</li>
-<li>Rewrite the orchestrator so that the three research steps run "in parallel" on the simulated clock. What is the new total time, and does the token cost change?</li>
-<li>In <code>checkpoint_recovery.py</code>, crash after emailing "choi" instead. How many steps are skipped on resume, and who receives a duplicate without keys?</li>
-<li>For a multi-agent system that writes and submits weekly reports, list which steps must be idempotent, which need human approval, and what you would put in the trace.</li>
+<li>(By hand) In the example, finishing one topic takes 3 (research) + 4 (write) + 2 (review) units, and there are three topics. How long would the whole run take if no draft had ever been rejected? What explains the difference from the real 33 units? <em>Hint: compute (3 + 4 + 2) × 3, then count the steps that were redone after the rejection.</em></li>
+<li>(By hand, in writing) For a multi-agent system that writes and submits weekly reports, list which steps must be idempotent, which need human approval, and what you would put in the trace. <em>Hint: first find the step that has an effect on the outside world, such as "submit".</em></li>
+<li>(By hand) In <code>checkpoint_recovery.py</code>, suppose the run crashes right after emailing "choi". How many steps are in the journal at the moment of the crash? Who receives a duplicate when there are no keys? <em>Hint: grade and email alternate for kim, lee, park and choi in that order, and the email step of the student who was just emailed is not yet in the journal.</em></li>
+<li>(Code) Make the change from exercise 3 and run it, then compare with your hand result. <em>Hint: change <code>crash_after_send_of="park"</code> to <code>"choi"</code>.</em></li>
+<li>(Code) In <code>orchestrator.py</code>, let the writer also drop a fact from "search" in its first attempt. How do the trace and the totals change? <em>Hint: change the condition <code>if topic == "attention"</code> in the <code>writer</code> function so that it covers two topics.</em></li>
+<li>(Think) When two agents try to edit the same entry at once, what other way besides version numbers could prevent a conflict? <em>Hint: what if each entry had exactly one owner?</em></li>
 </ol>
 </div>

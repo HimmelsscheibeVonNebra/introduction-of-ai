@@ -1,0 +1,217 @@
+<h2 class="notes-title">Copyright, Regulation and the Future</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> percentages and fractions, and counting days between dates. There are almost no new formulas here, only one share computed by division. You met "a model learns from text" in <a data-ch="pretraining"></a> and what generative AI is in <a data-ch="generative"></a>. The chapter just before this one, <a data-ch="ethics"></a>, covered fairness and privacy; this one widens the story to <em>law</em> and <em>society</em>. In Python you only need to have seen lists and <code>for</code> loops; if not, read <a data-ch="python-basics"></a> first.</p>
+<p><strong>What this chapter does:</strong> three things. (1) May AI learn from copyrighted works, and how do we measure whether a model repeats the text it learned from? (2) What do the EU AI Act and Korea's AI Basic Act require, and from when? (3) How might AI change work and education? This is not a law textbook; it is <strong>the big picture that people who build and use AI should know</strong>. Laws keep changing, so for a real decision you need the current text and professional advice. Nothing in this chapter is legal advice.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Imagine a cooking student who read tens of thousands of famous cookbooks and then wrote their own recipes. Is it fine to have learned from the books? What if they copied sentences word for word? What if they got the books illegally? AI meets exactly the same questions. And AI is much bigger, has companies that build and sell it and people who use its results, so countries have started to answer with laws.</p>
+</div>
+<p>This matters even if you never build AI. Whether you may publish a sentence an AI wrote, what a company must do when it uses AI to decide on hiring or loans, which legal category your own service falls into: all are questions of this chapter. And you should know that there are different views on how AI will change your job and your education, so that you can form your own.</p>
+
+<h2>1. Training data and copyright: what is the problem?</h2>
+<div class="intuition">
+<p>Learning from a book is different from copying the book and selling it. Copyright is an agreement that draws a line somewhere in between. For AI, where that line lies is still being decided.</p>
+</div>
+<div class="terms"><dl>
+<dt>copyright</dt><dd>the right of the maker of a creative work (text, pictures, music, code) to control its copying and use</dd>
+<dt>fair use</dt><dd>an exception that lets you use a work without permission. In the US courts weigh the purpose, the amount, the effect on the market and so on, case by case</dd>
+<dt>text and data mining (TDM)</dt><dd>reading large amounts of text and data by machine to find patterns. Training a model counts as this</dd>
+<dt>opt-out</dt><dd>a rights holder saying in advance, "do not use my works for training"</dd>
+<dt>memorisation</dt><dd>when a model keeps part of its training text as it is, instead of generalising, and can output it again</dd>
+</dl></div>
+<p>Large models are trained on text, images, music and code collected from the web, and much of it is under copyright (<a data-ch="pretraining"></a>). Three questions are being argued in courts and parliaments.</p>
+<ol>
+<li>Is <strong>training</strong> itself lawful? (copying works to build a model)</li>
+<li>If a model's <strong>output</strong> resembles a work, is that an infringement?</li>
+<li>Can AI-generated results be <strong>protected as works</strong>?</li>
+</ol>
+<p>The answers differ by country and are still developing. The state of things here is as of late 2026. First we learn to measure the second question with numbers (Section 2), then we look at each country (Section 3).</p>
+
+<h2>2. Measuring whether a model copies: n-gram overlap</h2>
+<div class="intuition">
+<p>"These two texts are similar" is vague. "A 10-word sentence is the same without one letter changed" is clear. If we count how many runs of consecutive words are shared, we can put a number on copying.</p>
+</div>
+<div class="terms"><dl>
+<dt>n-gram</dt><dd>a run of n words in a row. The 3-grams of "the river runs past" are "the river runs" and "river runs past"</dd>
+<dt>overlap</dt><dd>the share of the output's n-grams that also appear in the source text</dd>
+<dt>longest run</dt><dd>the number of words in the longest stretch that appears in both texts in the same order</dd>
+</dl></div>
+<p>First by hand. The source is "the old mill by the river" and the model's output is "the old mill by the sea". The output has four 3-grams.</p>
+<table>
+<tr><th>3-gram of the output</th><th>In the source?</th></tr>
+<tr><td>the old mill</td><td>yes</td></tr>
+<tr><td>old mill by</td><td>yes</td></tr>
+<tr><td>mill by the</td><td>yes</td></tr>
+<tr><td>by the sea</td><td>no (the source has "by the river")</td></tr>
+</table>
+<p class="formula">n-gram overlap = (number of output n-grams that are also in the source) ÷ (number of output n-grams)</p>
+<p class="read">How to read it: "Overlap is the count of the output's n-grams that also occur in the source, divided by the count of all the output's n-grams." In the table above that is 3 ÷ 4 = 0.75, that is 75%. The longest shared run is "the old mill by the", 5 words.</p>
+<p>The example <a href="#ex-memorization_check">memorization_check.py</a> does this in code (the "tiny example" in its first output is the same 75% and 5 words as the hand calculation), and compares three candidate outputs with an invented song (26 words, appearing exactly once in the training text).</p>
+<table>
+<tr><th>Candidate output</th><th>1-gram</th><th>2-gram</th><th>4-gram</th><th>8-gram</th><th>Longest run</th></tr>
+<tr><td>copied (1 word changed)</td><td>96%</td><td>92%</td><td>83%</td><td>68%</td><td>20 words</td></tr>
+<tr><td>paraphrased</td><td>45%</td><td>7%</td><td>0%</td><td>0%</td><td>2 words</td></tr>
+<tr><td>unrelated</td><td>53%</td><td>6%</td><td>0%</td><td>0%</td><td>2 words</td></tr>
+</table>
+<p>Two things to notice in the table. First, <strong>overlap of 1-grams (single words) cannot be trusted.</strong> Even a text unrelated to the song overlaps by 53%, because common words such as "the" and "and" are everywhere. Second, <strong>overlap of long n-grams is not an accident.</strong> The copy still overlaps by 68% at 8-grams and shares a run of 20 words, while the paraphrase drops to 0% from 4-grams on. So when we talk about copying, we look at long n-grams and long runs.</p>
+<h3>When does a small language model memorise?</h3>
+<div class="intuition">
+<p>Take a model that looks at the previous few words and picks the next one. If it looks at only one word, then after "the" anything may follow, so it cannot memorise the song. But if it looks at three words, then after "the lantern keeper" the training text always had the same next word, so by picking it again and again the whole song unrolls.</p>
+</div>
+<p>The example builds three such tiny models. Each one counts, in the training text, which word followed each context of k words, and always picks the most frequent one. Then we give it the first k words of the song and let it continue.</p>
+<table>
+<tr><th>Context length k</th><th>Contexts remembered</th><th>Longest run copied from the song</th><th>4-gram overlap</th></tr>
+<tr><td>1 word</td><td>60</td><td>1 word</td><td>0%</td></tr>
+<tr><td>2 words</td><td>93</td><td>6 words</td><td>25%</td></tr>
+<tr><td>3 words</td><td>99</td><td>23 words</td><td>100%</td></tr>
+</table>
+<p>The longer the context, the more the model keeps, and with k = 3 it reproduces the song word for word, 23 words in a row, even though the song appeared in the training text <strong>only once</strong>. A rare passage is easier to memorise, and so is a passage in a model big enough to hold it. It is known that real large models can also output rare training text, and that is both a copyright problem and a privacy problem like the one in <a data-ch="ethics"></a>. The memorisation that courts look at is real and measurable. (This example is a toy. How much a real model memorises must be measured separately, at a much larger scale.)</p>
+
+<h2>3. Where countries stand, and different positions</h2>
+<div class="intuition">
+<p>It is not strange that countries give different answers to the same question. A law reflects where a country puts the weight between "protecting creators" and "encouraging innovation". Much is still unsettled, so look at "what reasoning did the court use" more than "who won".</p>
+</div>
+<ul>
+<li><strong>United States</strong> (fair use, decided case by case): in June 2025 two federal judges in California held that training on books was fair use in the cases before them (<em>Bartz v. Anthropic</em>, <em>Kadrey v. Meta</em>), but in <em>Bartz</em> keeping millions of pirated books in a library was not; that case was later settled for US$1.5 billion. In <em>Thomson Reuters v. Ross</em> (February 2025) copying legal headnotes to train a competing tool was not fair use; an appeal is pending. News publishers' cases against OpenAI continue. Copyright still requires a human author (the Supreme Court declined to hear <em>Thaler v. Perlmutter</em> in March 2026).</li>
+<li><strong>European Union</strong>: text and data mining is allowed unless the rights holder opts out in a machine-readable way (Copyright Directive 2019/790, Art. 4), and the AI Act requires general-purpose model providers to have a copyright policy and publish a summary of training content. In November 2025 a Munich court held in <em>GEMA v. OpenAI</em> that song lyrics memorised by a model and reproduced in outputs infringed copyright.</li>
+<li><strong>United Kingdom</strong>: in <em>Getty Images v. Stability AI</em> (4 November 2025) the High Court found that the model weights were not an infringing copy because they do not store the works; claims about training failed partly because training took place outside the UK.</li>
+<li><strong>Korea</strong>: the Copyright Act has a general fair-use clause but, as of this writing, no specific text-and-data-mining exception; how it applies to training is not settled.</li>
+</ul>
+<p>The positions are genuinely contested. Developers and many researchers argue that learning statistical patterns from works is like a person reading them, and that licensing everything is impossible. Many authors, artists and publishers argue that their work is being used without consent or payment to build products that compete with them. Licensing deals, opt-out registries and payment schemes are all being tried. Both sides have a point, so before you call one side "wrong", you should be able to explain both lines of reasoning.</p>
+
+<h2>4. Regulation 1: the EU AI Act, sorting by risk</h2>
+<div class="intuition">
+<p>Think of road rules. A bicycle and a lorry do not get the same rules. The greater the danger, the more licences, inspections and records. The EU AI Act follows the same idea: it sorts AI systems into <strong>four tiers by risk</strong> and sets different duties for each tier.</p>
+</div>
+<div class="terms"><dl>
+<dt>risk-based approach</dt><dd>not regulating all AI in the same way, but making the duties bigger the more harm a system can do</dd>
+<dt>high-risk AI</dt><dd>AI used in areas that can strongly affect people's lives or rights. It must meet strict requirements before it is used</dd>
+<dt>general-purpose AI model</dt><dd>a large model that can be used for many tasks; large language models are the main example</dd>
+</dl></div>
+<p>Regulation (EU) 2024/1689 entered into force on 1 August 2024 and applies in stages.</p>
+<table>
+<tr><th>Tier</th><th>Examples</th><th>Duties</th></tr>
+<tr><td>Unacceptable risk (prohibited)</td><td>social scoring, manipulation exploiting vulnerabilities, untargeted scraping of facial images, emotion recognition at work or school (with exceptions)</td><td>banned since 2 February 2025</td></tr>
+<tr><td>High risk</td><td>AI in hiring, education, credit, essential services, law enforcement, migration, justice (Annex III); safety components of regulated products (Annex I)</td><td>risk management, data governance, documentation, logging, human oversight, accuracy and robustness, conformity assessment</td></tr>
+<tr><td>Transparency risk</td><td>chatbots, deepfakes, AI-generated content</td><td>tell people they are dealing with AI; mark synthetic content</td></tr>
+<tr><td>Minimal risk</td><td>spam filters, game AI</td><td>none beyond existing law</td></tr>
+</table>
+<p>General-purpose AI models have their own duties (documentation, copyright policy, training-content summary) since 2 August 2025, with extra duties for models with systemic risk (presumed above 10<sup>25</sup> training FLOPs). Fines for prohibited practices can reach €35 million or 7% of worldwide annual turnover.</p>
+<h3>The 2026 change: the Digital Omnibus</h3>
+<p>In 2026 the "Digital Omnibus on AI" (Regulation (EU) 2026/1744) was published in the Official Journal on 24 July 2026 and entered into force on 27 July 2026. Its biggest change is a delay of the high-risk duties.</p>
+<table>
+<tr><th>What</th><th>Original date</th><th>After the Omnibus</th></tr>
+<tr><td>high-risk duties: Annex III areas (hiring, education, credit and so on)</td><td>2 August 2026</td><td><strong>2 December 2027</strong></td></tr>
+<tr><td>high-risk duties: Annex I products (safety components)</td><td>2 August 2027</td><td><strong>2 August 2028</strong></td></tr>
+<tr><td>Article 50 transparency duties (telling people they talk to a chatbot and so on)</td><td>2 August 2026</td><td>applies from 2 August 2026 (not delayed)</td></tr>
+<tr><td>Article 50(2) (machine-readable marking of AI-generated content)</td><td>2 August 2026</td><td>applies from 2 December 2026 (already started)</td></tr>
+</table>
+<p>As of today (11 December 2026), Article 50(2) has applied since 2 December. The high-risk duties have not started yet; for the Annex III areas it is 2 December 2027, 356 days away. The Omnibus also added a prohibition of AI systems that generate child sexual abuse material and non-consensual intimate material, which is reported to apply from 2 December 2026 (as summarised by the Future of Privacy Forum). Supporters describe the Act as a global benchmark for trustworthy AI; critics on one side say it burdens European innovation, and critics on the other say the delays weaken protection.</p>
+
+<h2>5. Regulation 2: Korea's AI Basic Act</h2>
+<div class="intuition">
+<p>If the EU law leans towards "stopping what is dangerous", Korea's law leans towards "growing the field while making it trustworthy". Promotion and regulation sit in one law, and the duties are relatively light.</p>
+</div>
+<p>The <em>Framework Act on the Development of Artificial Intelligence and the Establishment of a Foundation for Trust</em> (인공지능 발전과 신뢰 기반 조성 등에 관한 기본법, Act No. 20676) was passed on 26 December 2024, promulgated on 21 January 2025, and took effect on <strong>22 January 2026</strong>. It combines promotion (national AI plans every three years, support for R&D, data, AI data centres, start-ups and talent) with a lighter set of duties:</p>
+<ul>
+<li><strong>High-impact AI</strong>: systems that can significantly affect life, physical safety or fundamental rights, used in areas the Act lists. The listed areas include energy supply, drinking-water production, health and medical services and medical devices, nuclear safety, biometric analysis in criminal investigation, judgments that significantly affect a person's rights and obligations (such as hiring and <strong>loan screening</strong>), transport, decisions by the state and local governments, and the <strong>evaluation of students</strong> in early-childhood, primary and secondary education, plus other areas set by presidential decree. The duties are risk management, explanation where feasible, user protection, human oversight and documentation.</li>
+<li><strong>Generative AI</strong>: tell users in advance that AI is used, and label outputs, especially realistic images, audio or video that are hard to tell apart from real ones.</li>
+<li><strong>Very large models</strong> (training compute of at least 10<sup>26</sup> FLOPs): risk identification, mitigation and reporting.</li>
+<li>Foreign providers above revenue or user thresholds must appoint a <strong>domestic representative</strong>. The thresholds are any one of: prior-year total revenue above 1 trillion won, prior-year AI service revenue above 10 billion won, or more than one million average daily users in Korea in the three months before the prior year ended (for providers without an office in Korea).</li>
+</ul>
+<p>Administrative fines are capped at 30 million won, and the Ministry of Science and ICT announced a grace period of at least a year during which fines are generally not imposed. Supporters see a balance between growth and trust; some industry groups worry about unclear definitions, while some civil-society groups find the duties and penalties too weak. Both laws will be shaped by implementing rules and guidance, so check the current text before relying on any detail.</p>
+
+<h2>6. Sorting for yourself: a toy sorter and a timeline</h2>
+<div class="intuition">
+<p>The best way to understand legal tiers is to sort real cases yourself. But the sorter in this chapter is a <strong>teaching toy</strong>. The real laws have many more definitions, exceptions and details, so its output must not be used as a legal judgement.</p>
+</div>
+<p>The example <a href="#ex-risk_tiers">risk_tiers.py</a> puts ten AI uses into EU tiers and Korean categories using a few yes/no questions. The key is to ask the questions in order, from the most serious tier down: "Is it a banned practice? A high-risk area? A product safety component? Does it talk to people? Does it generate content?" The result is:</p>
+<table>
+<tr><th>AI use</th><th>EU AI Act tier (simplified)</th><th>EU duties from</th><th>Korea AI Basic Act (simplified)</th></tr>
+<tr><td>CV screening at a bank</td><td>high risk</td><td>2027-12-02</td><td>high-impact AI</td></tr>
+<tr><td>credit scoring for loans</td><td>high risk</td><td>2027-12-02</td><td>high-impact AI</td></tr>
+<tr><td>grading school exams</td><td>high risk</td><td>2027-12-02</td><td>high-impact AI</td></tr>
+<tr><td>medical image reader (a medical device)</td><td>high risk (product)</td><td>2028-08-02</td><td>high-impact AI</td></tr>
+<tr><td>reading employees' emotions at work</td><td>banned</td><td>2025-02-02</td><td>-</td></tr>
+<tr><td>city-wide social scoring</td><td>banned</td><td>2025-02-02</td><td>high-impact AI</td></tr>
+<tr><td>customer-service chatbot</td><td>transparency</td><td>2026-08-02</td><td>generative AI: notice + label</td></tr>
+<tr><td>AI image generator</td><td>transparency</td><td>2026-12-02</td><td>generative AI: notice + label</td></tr>
+<tr><td>spam filter</td><td>minimal</td><td>-</td><td>-</td></tr>
+<tr><td>opponent in a video game</td><td>minimal</td><td>-</td><td>-</td></tr>
+</table>
+<p>Be careful reading the table. A "-" in the Korea column means "none of the two simplified categories", not "allowed". "City-wide social scoring" shows "high-impact AI" for Korea only because the sorter put it in the "public decisions" area; it is not a legal conclusion about how Korea would treat it. The sorter also has one area called "school exams", but the real Korean Act narrows it to the evaluation of students in early-childhood, primary and secondary education, and the EU law has exceptions that can take a use out of "high risk". And some uses carry two duties at once, such as the "customer-service chatbot" (telling people they talk to an AI applies from 2 August 2026, marking synthetic content from 2 December 2026). If you change the code and try, you will feel that the places where you have to guess are exactly where lawyers and regulators argue.</p>
+<p>The same example then prints a timeline and draws it in the picture <code>ai_law_timeline.png</code> (blue is the EU, red is Korea, the dashed line is today, 2026-12-11). What already applies today, and how many days remain, is:</p>
+<table>
+<tr><th>Date</th><th>Law</th><th>What starts</th><th>As of 2026-12-11</th></tr>
+<tr><td>2024-08-01</td><td>EU</td><td>AI Act enters into force</td><td>applies</td></tr>
+<tr><td>2025-02-02</td><td>EU</td><td>banned practices</td><td>applies</td></tr>
+<tr><td>2025-08-02</td><td>EU</td><td>general-purpose AI models</td><td>applies</td></tr>
+<tr><td>2026-01-22</td><td>Korea</td><td>AI Basic Act takes effect</td><td>applies</td></tr>
+<tr><td>2026-07-27</td><td>EU</td><td>AI Omnibus in force</td><td>applies</td></tr>
+<tr><td>2026-08-02</td><td>EU</td><td>transparency (Art. 50)</td><td>applies</td></tr>
+<tr><td>2026-12-02</td><td>EU</td><td>marking AI content (Art. 50(2))</td><td>applies</td></tr>
+<tr><td>2027-12-02</td><td>EU</td><td>high risk: Annex III areas</td><td>in 356 days</td></tr>
+<tr><td>2028-08-02</td><td>EU</td><td>high risk: Annex I products</td><td>in 600 days</td></tr>
+</table>
+<p>Let us check a date by hand. From 11 December 2026 to 11 December 2027 is 365 days. The target date, 2 December, is 9 days before 11 December, so 365 − 9 = <strong>356 days</strong>. This is the same as the code's output.</p>
+
+<h2>7. Work, education and the future</h2>
+<div class="intuition">
+<p>When calculators appeared, some said "nobody needs to learn arithmetic now" and others said "maths matters even more". How a new tool changes work and learning depends less on the tool than on <strong>how we decide to use it</strong>. AI is the same.</p>
+</div>
+<div class="terms"><dl>
+<dt>augmentation</dt><dd>AI takes over part of the work so that people can do more valuable work</dd>
+<dt>automation</dt><dd>AI takes over the whole job, so the people who did it are no longer needed</dd>
+</dl></div>
+<p><strong>Work.</strong> Studies of AI assistants in customer support, writing and programming have found productivity gains, often largest for less experienced workers, while other studies find smaller effects or new kinds of errors. Economists disagree about the overall effect on jobs. One view stresses <em>augmentation</em>: as with earlier technologies, AI takes over tasks, people do more valuable work, and new jobs appear. Another stresses <em>automation</em> of a wide range of cognitive work and the risk that gains concentrate among a few firms. Most analyses agree that <strong>tasks</strong>, rather than whole occupations, are what change first, and that who gains depends on policy and on choices by employers.</p>
+<p><strong>Education.</strong> AI can be a patient tutor and a tool for feedback, and it can also replace the effort through which learning happens. Many schools and universities are moving from bans towards rules on when and how AI may be used, assessments that check understanding (oral exams, in-class work, process logs), and teaching AI literacy itself, which is one purpose of this course.</p>
+<p><strong>Further ahead.</strong> Oversight of increasingly autonomous systems, concentration of power, security, and who decides how AI is built (<a data-ch="safety"></a>, <a data-ch="alignment"></a>) become questions for society as a whole. People who understand how these systems work, what they can and cannot do, and how to measure their effects are needed in every part of that debate.</p>
+
+<h2>8. If you build it yourself: practical rules</h2>
+<div class="intuition">
+<p>You do not have to memorise the laws. The biggest protection is the habit of asking a few questions before you build, and writing the answers down.</p>
+</div>
+<ol>
+<li><strong>Who could be harmed, and who is missing from the data?</strong> (<a data-ch="ethics"></a>)</li>
+<li><strong>Measure outcomes by group, with more than one criterion.</strong></li>
+<li><strong>Collect and keep only the personal data you need, and test for memorisation.</strong> Methods such as the n-gram overlap of Section 2 exist for that.</li>
+<li><strong>Record where training data came from and under what terms.</strong></li>
+<li><strong>Check which law applies, and when.</strong> Writing the dates into a table, like the timeline in Section 6, helps. Then confirm the details against the current text and with an expert.</li>
+<li><strong>Involve the people affected.</strong></li>
+</ol>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>The copyright of training data is answered differently in each country and is still moving: case-by-case fair use in the US, a TDM exception with opt-out in the EU, and not yet settled in Korea.</li>
+<li>Whether a model copies can be measured with <strong>n-gram overlap</strong>. Overlap of single words is high by accident, but long n-grams or a long shared run point to copying.</li>
+<li>The <strong>EU AI Act</strong> sorts AI by risk into banned, high-risk, transparency and minimal. The 2026 Omnibus moved the high-risk duties to 2 December 2027 (Annex III) and 2 August 2028 (Annex I), and Article 50(2) has applied since 2 December 2026.</li>
+<li><strong>Korea's AI Basic Act</strong> took effect on 22 January 2026. With promotion, it sets light duties for high-impact AI (loan screening, student evaluation and others), labelling of generative AI, very large models and domestic representatives. Fines are capped at 30 million won and there is a grace period.</li>
+<li>The risk-tier sorter is a <strong>teaching simplification</strong>, not legal advice. On work and education there are different positions, augmentation and automation among them.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> The source is "the cat sat on the mat" and the output is "the cat sat on a mat". How many 3-grams does the output have, and how many are also in the source? What is the 3-gram overlap in %, and how many words long is the longest shared run? <em>Hint: the output's 3-grams are "the cat sat", "cat sat on", "sat on a", "on a mat". Compare each with the source's 3-grams.</em></li>
+<li><strong>(By hand)</strong> How many days are there from 11 December 2026 to 2 August 2028? Check that it matches the timeline in the example (600 days). <em>Hint: from 2026-12-11 to 2027-12-11 is 365 days. Then from 2027-12-11 to 2028-08-02, add the 20 days left in December, 31 for January, 29 for February (2028 is a leap year), 31 for March, 30 for April, 31 for May, 30 for June, 31 for July, and 2 days of August.</em></li>
+<li><strong>(By hand)</strong> Without looking at the table in Section 6, guess the tier of a loan-screening AI, a music recommender and a customer-service chatbot, then compare. Which areas does the Korean Act list? <em>Hint: is it a judgement that strongly affects a person's rights? Does it talk to people?</em></li>
+<li>In <code>memorization_check.py</code>, add a second copy of the song to the training text, or a common sentence that contains "at night and", and run it again. Which model still repeats the song? Why? <em>Hint: if more than one word can follow a context, the model picks the most common one.</em></li>
+<li>Add an AI use of your own (a homework helper, a self-driving shuttle) to <code>risk_tiers.py</code> and sort it. Where did you have to guess? What kind of definition in the real laws would that guess correspond to?</li>
+<li>Write a one-page policy for AI use in a university course. Present at least two positions on one contested point fairly, and explain your choice. <em>Hint: check whether each position is written so fairly that its supporters would say "yes, that is my view".</em></li>
+</ol>
+</div>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus">Future of Privacy Forum: The AI Act implementation timeline — what changes under the AI Omnibus</a></li>
+<li><a href="https://www.law.go.kr/lsInfoP.do?lsiSeq=268543">Korea Law Information Center: 인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 (Act No. 20676)</a></li>
+<li><a href="https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=73499&amp;lang=ENG">Korea Legislation Research Institute: Framework Act on the Development of Artificial Intelligence and the Creation of a Foundation for Trust (English)</a></li>
+<li><a href="https://www.trade.gov/market-intelligence/south-korea-ai-basic-act">U.S. International Trade Administration: South Korea AI Basic Act</a></li>
+<li><a href="https://www.cooley.com/news/insight/2026/2026-01-27-south-koreas-ai-basic-act-overview-and-key-takeaways">Cooley: South Korea's AI Basic Act — overview and key takeaways (January 2026)</a></li>
+<li><a href="https://www.nortonrosefulbright.com/en/knowledge/publications/ce8eaa5f/ai-in-litigation-series-an-update-on-ai-copyright-cases-in-2026">Norton Rose Fulbright: An update on AI copyright cases in 2026</a></li>
+<li><a href="https://www.nortonrosefulbright.com/en/knowledge/publications/656613b2/germany-delivers-landmark-copyright-ruling-against-openai-what-it-means-for-ai-and-ip">Norton Rose Fulbright: Germany delivers landmark copyright ruling against OpenAI (with Getty v. Stability AI)</a></li>
+</ul>

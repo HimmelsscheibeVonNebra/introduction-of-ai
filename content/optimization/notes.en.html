@@ -1,56 +1,171 @@
 <h2 class="notes-title">Optimization and Constraint Satisfaction</h2>
-<p>In Chapters 6–7 the answer was a <em>path</em>. In many problems only the final state matters: a timetable with no clashes, a chip layout with short wires, eight queens that do not attack each other. This chapter covers two ways to find such states: <strong>local search</strong>, which improves one candidate step by step, and <strong>constraint satisfaction</strong>, which exploits the structure of the constraints.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> the ideas of "state, neighbour and search" from <a data-ch="search"></a> and <a data-ch="heuristic-search"></a>. For maths, adding, multiplying, dividing and powers are enough; for the exponent e<sup>x</sup> we only explain how to use a calculator below. For Python you should be able to read a list, a dictionary and a function. If these are new, read <a data-ch="python-basics"></a> first.</p>
+<p><strong>What this chapter does:</strong> in the last two chapters the answer was a <em>path</em>. Here we deal with problems where the answer is <em>one final state</em>. We learn two methods. One is <strong>local search</strong>, which improves a single candidate bit by bit (hill climbing, simulated annealing, genetic algorithms). The other is the <strong>constraint satisfaction problem</strong>, which uses the rules of the problem to find the answer (map colouring, Sudoku). We do every calculation by hand first and then check it with code.</p>
+</div>
 
-<h2>1. Local search</h2>
-<p>Local search keeps a single current state and repeatedly moves to a neighbouring state. It uses almost no memory and works on huge or continuous spaces, but it does not remember how it got there and gives no guarantee of finding the best state.</p>
-<p>Picture the <strong>state-space landscape</strong>: each state has a height given by an objective (or a cost to minimise). We want the global minimum, but the landscape has traps:</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Say you are making a class timetable. No teacher can be in two classes at once, and one room cannot hold two classes. What we want is not "the way to get there" but <strong>the timetable itself, one that obeys all the rules</strong>. Unlike path finding, only "the final picture" matters.</p>
+</div>
+<p>Timetables, chip wiring layouts, dispatching delivery vehicles, sharing out radio frequencies and scheduling a factory are all problems of this kind. There are too many candidates (even one timetable has an astronomical number of possibilities) to check them one by one. So we need two clever tricks: improving a candidate step by step (local search), and using the rules to throw out impossible candidates early (constraint satisfaction).</p>
+
+<h2>1. Local search: improving from where you stand</h2>
+<div class="intuition">
+<p>Say you are looking for the highest peak on a mountain in thick fog. You have no map and cannot see far. All you can do is "step to the higher side around where you stand". That is local search. It remembers only one candidate and moves to its neighbours, getting better and better.</p>
+</div>
+<div class="terms"><dl>
+<dt>local search</dt><dd>search that keeps only the current state and moves to neighbouring states to improve it. It does not remember the way it came</dd>
+<dt>neighbour</dt><dd>another state obtained by changing the state a little</dd>
+<dt>objective / cost</dt><dd>a number saying how good (or bad) a state is. If higher is better it is called an objective, and if lower is better it is called a cost</dd>
+<dt>state-space landscape</dt><dd>a picture of hills and valleys, drawn by using the objective value of each state as its height</dd>
+<dt>local maximum</dt><dd>a peak whose neighbours are all lower, but which is not the highest place overall. For a cost it is called a "local minimum"</dd>
+<dt>plateau</dt><dd>a flat area where all neighbours have the same height. There is no way to tell which direction is better</dd>
+<dt>ridge</dt><dd>a narrow, slanting path where, going one step at a time, you must keep going down and up again</dd>
+</dl></div>
+<p>The advantage is that it uses almost no memory; the disadvantage is that there is no promise of finding the best state. First let us try a very small landscape by hand. In <a href="#ex-landscape_by_hand">landscape_by_hand.py</a> there are 12 spots in a row with these heights.</p>
+<table>
+<tr><th>Spot</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th></tr>
+<tr><td>Height</td><td>2</td><td>4</td><td>6</td><td>5</td><td>3</td><td>3</td><td>3</td><td>4</td><td>7</td><td>9</td><td>8</td><td>5</td></tr>
+</table>
+<p>The rule is simple. Go to the higher of the two neighbours, and stop if no neighbour is higher than the spot you are on. Let us start from a few spots by hand.</p>
 <ul>
-<li><strong>local minima</strong> — every neighbour is worse, but the state is not the best overall;</li>
-<li><strong>plateaus</strong> — flat regions where all neighbours are equal;</li>
-<li><strong>ridges</strong> — sequences of local minima that are hard to walk along one step at a time.</li>
+<li><strong>Start at 3</strong> (height 5): the neighbours are spot 2 (6) and spot 4 (3). We go to the higher one, spot 2. The neighbours of spot 2 are spot 1 (4) and spot 3 (5), both lower than 6, so we stop. It is a <strong>local maximum</strong> of height 6.</li>
+<li><strong>Start at 5</strong> (height 3): the neighbours spot 4 (3) and spot 6 (3) are equally high, so there is no reason to go either way. We cannot move and stop. This is a <strong>plateau</strong>.</li>
+<li><strong>Start at 7</strong> (height 4): of the neighbours spot 6 (3) and spot 8 (7), we go to spot 8, and then to spot 9 (9). The neighbours of spot 9, spot 8 (7) and spot 10 (8), are lower, so we stop. This is the real <strong>top</strong>.</li>
 </ul>
+<p>The example starts from all 12 spots. The result is:</p>
+<table>
+<tr><th>Start spot</th><th>Stops at</th><th>Height</th></tr>
+<tr><td>0, 1, 2, 3, 4</td><td>spot 2</td><td>6 (local maximum)</td></tr>
+<tr><td>5</td><td>spot 5 (cannot move)</td><td>3 (plateau)</td></tr>
+<tr><td>6, 7, 8, 9, 10, 11</td><td>spot 9</td><td><strong>9 (the top)</strong></td></tr>
+</table>
+<p>The last line of the output is <code>6 of 12 starts reach the highest point</code>. <strong>With an unlucky start we never reach the best place.</strong> This is the basic problem of hill climbing, and every improvement below is a way of escaping this trap.</p>
 
 <h2>2. Hill climbing and its fixes</h2>
-<p><strong>Steepest-descent hill climbing</strong> moves to the best neighbour until no neighbour is better. In <a href="#ex-queens_local_search">queens_local_search.py</a> it solves only about 12% of random 8-queens boards: the rest stop in a local minimum with one or two attacking pairs. Three classic fixes:</p>
+<div class="intuition">
+<p>What can you do if you are lost on the same mountain? (1) On a plateau, walk sideways anyway. (2) If you are stuck, be dropped by helicopter somewhere else and start again. (3) Sometimes walk downhill on purpose. The three methods below are exactly these three.</p>
+</div>
+<div class="terms"><dl>
+<dt>hill climbing</dt><dd>keep moving to the best neighbour and stop when there is no better neighbour</dd>
+<dt>sideways move</dt><dd>moving to a neighbour that is exactly as good as where you are. It lets you cross a plateau</dd>
+<dt>random restart</dt><dd>starting again from a random state whenever you are stuck</dd>
+<dt>simulated annealing</dt><dd>a method that sometimes moves to a worse state, but makes this less and less likely as time goes on</dd>
+</dl></div>
+<h3>The 8-queens problem</h3>
+<p>The problem is to place 8 queens on a chessboard so that no two attack each other. A queen attacks pieces in the same row, the same column and on the same diagonals. <a href="#ex-queens_local_search">queens_local_search.py</a> fixes one queen per column and writes the state as "the row number of the queen in each of the 8 columns". The cost is <strong>the number of pairs of queens that attack each other</strong>, and 0 means solved. A neighbour is "a board where one queen has been moved to another row of its own column".</p>
+<p>Let us calculate by hand. In the board (0, 1, 2, 3, 4, 5, 6, 7), with all queens on one diagonal, any two queens attack each other. With 8 queens there are 8 × 7 ÷ 2 = 28 pairs, so the cost is 28. The board (4, 6, 0, 2, 7, 5, 3, 1), which is a solution, has cost 0. A board has 8 queens × 7 other rows each = 56 neighbours. The first three lines of the output agree with these numbers.</p>
+<h3>Results of three fixes</h3>
+<p>Starting from 200 random boards, the share of runs in which each method found a solution is:</p>
 <table>
 <tr><th>Method</th><th>Idea</th><th>8-queens result</th></tr>
-<tr><td>Sideways moves</td><td>allow up to k moves to equally good neighbours to cross plateaus</td><td>≈ 96% solved</td></tr>
-<tr><td>Random restarts</td><td>if stuck, start again from a random state</td><td>100%, about 7 restarts on average</td></tr>
-<tr><td>Simulated annealing</td><td>pick a random neighbour; always accept improvements, accept a worse move with probability e<sup>−Δ/T</sup>; lower the "temperature" T slowly</td><td>≈ 96% solved</td></tr>
+<tr><td>plain hill climbing</td><td>stop when there is no better neighbour</td><td>only 12% solved</td></tr>
+<tr><td>allowing sideways moves</td><td>move to equally good neighbours, up to 100 times, to cross plateaus</td><td>about 96% solved</td></tr>
+<tr><td>random restarts</td><td>if stuck, start again from a random board</td><td>100%, about 7.1 starts on average</td></tr>
+<tr><td>simulated annealing</td><td>pick a random neighbour; accept it if it is better, and even if it is worse accept it with probability e<sup>−Δ/T</sup></td><td>about 96% solved</td></tr>
 </table>
-<p>Simulated annealing is named after cooling metal slowly so its atoms settle into a low-energy state. Early on, high T lets the search escape local minima; later, low T makes it behave like hill climbing.</p>
+<p>Plain hill climbing solves only 12% because most boards stop in a local minimum with one or two attacking pairs left. Sideways moves or restarts get us out of that trap.</p>
+<h3>Reading the probability in simulated annealing</h3>
+<p>The name comes from annealing, where a metal is cooled slowly so that its atoms settle into a stable arrangement. At first the temperature is high and things move around; as it cools, they settle into the most stable place. The search behaves in the same way.</p>
+<p class="formula">probability of accepting = e<sup>−Δ / T</sup></p>
+<p class="read">How to read it: "take Δ (delta, how much worse the cost becomes) divided by the temperature T, put a minus sign in front, and raise e (about 2.718) to that power; the result is the probability of accepting the worse move." The larger Δ is, and the lower T is, the smaller the probability. It is a probability, so it is between 0 and 1.</p>
+<table>
+<tr><th>Situation</th><th>Δ</th><th>T</th><th>−Δ / T</th><th>Probability e<sup>−Δ/T</sup></th></tr>
+<tr><td>hot, slightly worse move</td><td>1</td><td>2</td><td>−0.5</td><td>about 0.61</td></tr>
+<tr><td>cooled, slightly worse move</td><td>1</td><td>0.2</td><td>−5</td><td>about 0.0067</td></tr>
+<tr><td>much worse move</td><td>3</td><td>1</td><td>−3</td><td>about 0.050</td></tr>
+</table>
+<p>When it is hot, a slightly worse move is accepted about 6 times in 10, but after cooling it is accepted less than once in 150 times. So early on the search gets out of local minima, and later it becomes careful like hill climbing. In the example the temperature starts at 2.0 and is multiplied by 0.995 at every step.</p>
 <h3>Genetic algorithms</h3>
-<p>A <strong>genetic algorithm</strong> keeps a <em>population</em> of states. It selects fitter individuals as parents, combines pairs by <strong>crossover</strong> (e.g. the left half of one board with the right half of another) and applies random <strong>mutation</strong>. Crossover helps when good parts of different solutions can be combined independently. Gradient descent (Chapter 5) is local search on a continuous landscape where the slope tells you the best direction.</p>
+<div class="intuition">
+<p>When breeding animals we pair good individuals, take their young, keep the good ones, and repeat. A genetic algorithm applies this process to candidate solutions.</p>
+</div>
+<div class="terms"><dl>
+<dt>genetic algorithm</dt><dd>a method that keeps a <em>population</em> of candidate states, chooses fit individuals as parents, mixes them and changes them a little to make the next generation</dd>
+<dt>crossover</dt><dd>making a child by joining a part of one parent to a part of the other</dd>
+<dt>mutation</dt><dd>changing a small part of a child at random</dd>
+</dl></div>
+<p>Let us do a crossover by hand with 8-queens. The parents are two solved boards, (4, 6, 0, 2, 7, 5, 3, 1) and (1, 5, 7, 2, 0, 3, 6, 4). Taking the first 4 columns from the first parent and the last 4 from the second gives the child (4, 6, 0, 2, 0, 3, 6, 4). The output of the example is <code>parents: 0 and 0 attacking pairs; child (4, 6, 0, 2, 0, 3, 6, 4) has 5</code>. It shows that two good parents do not always give a good child. That is why the algorithm keeps a whole population and lets only the fitter children survive. Crossover works especially well on problems where good parts of different solutions can be combined independently.</p>
+<p><strong>Going further (optional):</strong> gradient descent (<a data-ch="calculus"></a>) is also local search. The difference is that the state is a continuous number, and the slope tells you directly which way is best.</p>
 
-<h2>3. Constraint satisfaction problems</h2>
-<p>A <strong>CSP</strong> is defined by:</p>
+<h2>3. Constraint satisfaction problems (CSPs)</h2>
+<div class="intuition">
+<p>When we solve Sudoku we cross out candidates with the rules: "this cell already has a 5 in its row, so it cannot be 5". A constraint satisfaction problem writes down, in a standard form, <strong>"what the cells are, which values can go in them, and what is forbidden"</strong>. Since the form is standard, one general solver can solve timetables, Sudoku and map colouring.</p>
+</div>
+<div class="terms"><dl>
+<dt>variable</dt><dd>something whose value must be decided. In Sudoku, the 81 cells; in map colouring, the regions</dd>
+<dt>domain</dt><dd>the range of values a variable can take. A Sudoku cell takes 1 to 9; in map colouring, the colours we may use</dd>
+<dt>constraint</dt><dd>a rule saying which combinations of values are allowed. "Neighbouring regions must have different colours"</dd>
+<dt>constraint satisfaction problem (CSP)</dt><dd>a problem made of variables, domains and constraints. The goal is to find values for all variables that obey every constraint</dd>
+</dl></div>
+<table>
+<tr><th>Problem</th><th>Variables</th><th>Domain</th><th>Constraints</th></tr>
+<tr><td>map colouring</td><td>each region</td><td>colours (e.g. red, green, blue)</td><td>neighbouring regions have different colours</td></tr>
+<tr><td>Sudoku</td><td>81 cells</td><td>1 to 9</td><td>digits differ in every row, column and 3 × 3 box</td></tr>
+<tr><td>timetable</td><td>each class</td><td>(time, room) pairs</td><td>the same teacher, room and time do not overlap</td></tr>
+</table>
+<p>The first part of <a href="#ex-csp_sudoku">csp_sudoku.py</a> colours the map of Australia. The map has 7 regions, WA, NT, SA, Q, NSW, V and T (the island of Tasmania), and the regions that touch are linked in a dictionary. For example WA touches NT and SA.</p>
+
+<h2>4. Solving CSPs: backtracking and pruning</h2>
+<div class="intuition">
+<p>In a maze you choose one side at every fork, and when you hit a dead end you go back to the last fork and try the other side. That is backtracking. We decide the variables one at a time, and as soon as a rule is broken we undo the last choice. What matters is that we never go on from a state that already breaks a rule.</p>
+</div>
+<div class="terms"><dl>
+<dt>backtracking</dt><dd>depth-first search that decides the variables one at a time, and at a dead end cancels the last choice and tries another value</dd>
+</dl></div>
+<h3>Map colouring by hand</h3>
+<p>Let us colour Australia in order with red, green and blue. Each region gets the first colour that its neighbours do not use.</p>
+<table>
+<tr><th>Order</th><th>Region</th><th>Colours already used by neighbours</th><th>Colour chosen</th></tr>
+<tr><td>1</td><td>WA</td><td>none</td><td>red</td></tr>
+<tr><td>2</td><td>NT</td><td>WA: red</td><td>green</td></tr>
+<tr><td>3</td><td>SA</td><td>WA: red, NT: green</td><td>blue</td></tr>
+<tr><td>4</td><td>Q</td><td>NT: green, SA: blue</td><td>red</td></tr>
+<tr><td>5</td><td>NSW</td><td>Q: red, SA: blue</td><td>green</td></tr>
+<tr><td>6</td><td>V</td><td>SA: blue, NSW: green</td><td>red</td></tr>
+<tr><td>7</td><td>T</td><td>no neighbours</td><td>red</td></tr>
+</table>
+<p>This map was solved without ever going back, and the first line of the output matches the table. But what if we give only <strong>two</strong> colours? WA, NT and SA are three regions that all touch each other. Three regions that all touch cannot be given different colours with two colours, so there is no solution. The output of the example is <code>with 2 colours: None</code>. Backtracking either finds a solution or proves that there is none. This is where it differs from local search.</p>
+<h3>Tricks to make it fast</h3>
+<div class="terms"><dl>
+<dt>minimum remaining values (MRV)</dt><dd>a rule for the next variable to decide: choose the one with the fewest values left. By deciding the place most likely to get stuck first, we find failures early ("fail first")</dd>
+<dt>least constraining value</dt><dd>a rule for choosing a value: try first the value that removes the fewest options from the neighbours</dd>
+<dt>forward checking</dt><dd>when variable X is given value v, delete v from the domains of X's neighbours, and go back at once if any domain becomes empty</dd>
+<dt>arc consistency (AC-3)</dt><dd>going one step further: keep deleting from a domain every value that has no partner value in a neighbour, until nothing changes any more</dd>
+</dl></div>
+<p>Let us do forward checking on the map. At first every region has the domain {red, green, blue}. If WA is set to red, red is deleted from the domains of its neighbours NT and SA, and both become {green, blue}. Then if NT is set to green, its neighbour SA is left with only {blue}, and Q becomes {red, blue}. SA's choice has become forced, so choosing SA, which has only one option, as the next variable is MRV. We have found the place that will get stuck before reaching it.</p>
+<h3>The effect on Sudoku</h3>
+<p>The constraint of Sudoku is "in every cell, the digit must differ from the other cells in its row, column and box". The cells that must differ from one cell (its peers) are 8 in the row, 8 in the column and the 4 in the box that are not in the row or column, 20 in all. The output of the example, <code>every cell has 20 peers</code>, agrees with this count.</p>
+<p>The example solves the same puzzle in three ways and counts the digits placed (the assignments).</p>
+<table>
+<tr><th>Way</th><th>Assignments</th></tr>
+<tr><td>plain backtracking</td><td>4,208</td></tr>
+<tr><td>forward checking</td><td>516</td></tr>
+<tr><td>MRV + forward checking</td><td><strong>51</strong></td></tr>
+</table>
+<p>The answer is the same in all three, but the search became 4,208 ÷ 51 ≈ 82 times smaller. This puzzle has 51 empty cells, so the last way solved it with almost no going back.</p>
+<div class="key"><p><strong>Local search or backtracking, which one?</strong> Backtracking with pruning is <em>complete</em>: it finds a solution or proves that there is none. Local search (for example, fixing a board by moving towards fewer conflicts) is not complete, but can be astonishingly fast on very large problems such as a board of a million queens or large scheduling problems.</p></div>
+
+<div class="key">
+<p><strong>Summary</strong></p>
 <ul>
-<li>a set of <strong>variables</strong> X<sub>1</sub> … X<sub>n</sub>;</li>
-<li>a <strong>domain</strong> of possible values for each;</li>
-<li><strong>constraints</strong> that say which combinations are allowed.</li>
+<li>Many problems have as their answer a <strong>final state</strong>, not a path. <strong>Local search</strong> improves one current state through its neighbours, and a <strong>CSP</strong> uses rules to cross out possibilities.</li>
+<li>Hill climbing gets stuck in <strong>local maxima</strong> and on <strong>plateaus</strong>. In the small landscape only 6 of the 12 starts reached the top, and in 8-queens only 12% were solved.</li>
+<li>Sideways moves (about 96%), random restarts (100%, about 7.1 starts on average) and simulated annealing (about 96%) are ways out of the trap. Simulated annealing accepts a worse move with probability e<sup>−Δ/T</sup> and becomes more careful as the temperature T falls.</li>
+<li>A CSP is written with <strong>variables, domains and constraints</strong>. Map colouring, Sudoku and timetables all have the same form.</li>
+<li>Adding <strong>MRV</strong> and <strong>forward checking</strong> to backtracking cut the assignments in the Sudoku example from 4,208 to 51.</li>
 </ul>
-<p>Map colouring: variables are regions, domains are colours, constraints say neighbours differ. Sudoku: 81 variables with domain 1–9 and "all different" constraints on rows, columns and boxes. Timetabling, frequency assignment and configuring products are CSPs too. Because the representation is standard, one general solver handles them all.</p>
-
-<h2>4. Solving CSPs</h2>
-<h3>Backtracking search</h3>
-<p>Assign one variable at a time; after each assignment check the constraints; if a variable has no legal value left, undo the last assignment and try the next value. This is depth-first search, but it never extends an assignment that already breaks a constraint.</p>
-<h3>Making it fast</h3>
-<ul>
-<li><strong>Minimum remaining values (MRV)</strong>: assign next the variable with the fewest legal values — the one most likely to fail, so failures are found early ("fail first").</li>
-<li><strong>Least constraining value</strong>: try first the value that rules out the fewest options for neighbours.</li>
-<li><strong>Forward checking</strong>: after assigning X = v, delete v from the domains of X's neighbours. If a domain becomes empty, backtrack immediately.</li>
-<li><strong>Arc consistency (AC-3)</strong>: propagate further — remove any value that has no compatible value in some neighbour, repeating until nothing changes.</li>
-</ul>
-<p>In <a href="#ex-csp_sudoku">csp_sudoku.py</a>, plain backtracking needs 4,208 assignments for a standard Sudoku, forward checking 516, and MRV with forward checking 51. The answer is the same; the search is 80 times smaller. The same program also shows that the map of Australia can be coloured with three colours but not with two.</p>
-
-<div class="key"><p><strong>Local search or backtracking?</strong> Backtracking with propagation is complete: it finds a solution or proves there is none. Local search (e.g. min-conflicts) is incomplete but can be astonishingly fast on huge problems such as a million-queens board or large scheduling tasks.</p></div>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Set N = 20 in <code>queens_local_search.py</code>. Which methods still succeed, and how does the running time change?</li>
-<li>Change the cooling rate of simulated annealing to 0.9 and to 0.9995. Explain the change in success rate.</li>
-<li>Formulate your weekly class timetable as a CSP: variables, domains and at least three kinds of constraints.</li>
-<li>Find a Sudoku labelled "hard" and run it through <code>csp_sudoku.py</code>. How does the gap between the three settings change?</li>
+<li><strong>(By hand)</strong> In the landscape (2, 4, 6, 5, 3, 3, 3, 4, 7, 9, 8, 5), write where hill climbing stops when it starts at spot 10 and at spot 4. <em>Hint: move only to the higher of the two neighbours. Stop if no neighbour is higher.</em></li>
+<li><strong>(By hand)</strong> In simulated annealing with Δ = 2, compute the probability e<sup>−Δ/T</sup> of accepting the worse move at T = 2 and at T = 0.5. Use the e<sup>x</sup> button of a calculator, or Python's <code>math.exp(-1)</code>. <em>Hint: −Δ/T is −1 and −4.</em></li>
+<li><strong>(By hand)</strong> In the map of Australia, NSW, V and SA are three regions that all touch each other. Can these three be coloured with two colours? If not, explain why. <em>Hint: once one region is red, the colours of the other two are forced, and those two touch each other as well.</em></li>
+<li>Set N to 20 in <code>queens_local_search.py</code>. Which methods still succeed, and how does the running time change? <em>Hint: the number of neighbours grows to N × (N − 1). If it takes too long, reduce <code>trials</code> to 20.</em></li>
+<li>Change the cooling rate 0.995 of simulated annealing to 0.9 and to 0.9995, and explain the change in the success rate. <em>Hint: if it cools too fast, it behaves like hill climbing from early on.</em></li>
+<li>Write your own weekly class timetable as a CSP. Give the variables, the domains and at least three kinds of constraints. <em>Hint: "one person cannot be in two places at the same time" is one constraint.</em></li>
 </ol>
 </div>

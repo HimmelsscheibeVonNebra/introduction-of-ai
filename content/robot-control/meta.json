@@ -1,0 +1,84 @@
+{
+  "objectives": {
+    "en": [
+      "Explain how A* plans a path on a grid, and why obstacles are inflated by the robot's radius before planning.",
+      "Explain what the P, I and D parts of a PID controller each do, and read overshoot and steady-state error from a response picture.",
+      "Describe how pure pursuit follows a path and what the look-ahead distance changes.",
+      "Describe ROS 2 nodes, topics, publishing and subscribing, and read a short rclpy node.",
+      "Say how learning is used in robotics, and name the main building blocks of a self-driving car."
+    ],
+    "ko": [
+      "A*가 격자에서 경로를 어떻게 계획하는지, 그리고 계획 전에 장애물을 로봇 반지름만큼 부풀리는 이유를 설명할 수 있다.",
+      "PID 제어기의 P, I, D 부분이 각각 무슨 일을 하는지 설명하고, 반응 그림에서 오버슈트와 정상 상태 오차를 읽을 수 있다.",
+      "순수 추종이 경로를 어떻게 따라가는지, 전방 주시 거리가 무엇을 바꾸는지 설명할 수 있다.",
+      "ROS 2의 노드, 토픽, 발행과 구독을 설명하고 짧은 rclpy 노드를 읽을 수 있다.",
+      "로보틱스에서 학습이 어떻게 쓰이는지 말하고, 자율주행차의 주요 구성 요소를 말할 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "pid_control",
+      "file": "pid_control.py",
+      "title": { "en": "P, PI and PID: following a target", "ko": "P, PI, PID: 목표 따라가기" },
+      "summary": {
+        "en": "One control decision worked by hand, then a cart on a slope is driven to a target by a P, a PI and a PID controller. The picture shows the typical behaviour of each: an offset, an overshoot, and a calm approach.",
+        "ko": "제어 결정 한 번을 손으로 계산한 뒤, 경사면의 수레를 P, PI, PID 제어기로 목표까지 보냅니다. 그림은 각각의 전형적인 모습, 곧 남는 오차, 오버슈트, 차분한 접근을 보여 줍니다."
+      },
+      "images": ["pid_control.png"],
+      "walk": {
+        "en": [
+          { "code": "p_part = kp * error\ni_part = ki * error_sum\nd_part = kd * error_change", "text": "The three parts of the command, each a <em>gain</em> times something we measure: the present error (P), the sum of past errors (I) and how fast the error is changing (D). The command is their sum: 5.0 + 1.6 − 0.6 = 6.0." },
+          { "code": "MASS, FRICTION, SLOPE = 1.0, 2.0, 0.5", "text": "Three names given values in one line (Python pairs them up in order). The cart weighs 1, friction slows it, and the slope is a constant push of 0.5 against the motor. That constant push is what makes a plain P controller fall short." },
+          { "code": "error_sum = error_sum + error * DT", "text": "The integral: every 0.01 s we add the current error times the time step, so a small error that lasts a long time grows into a big number. This is how the I part \"notices\" it." },
+          { "code": "error_change = (error - previous_error) / DT", "text": "The derivative: how much the error changed since last step, divided by the time step, i.e. the error's speed. If it is negative we are closing in on the target, and the D part brakes." },
+          { "code": "command = kp * error + ki * error_sum + kd * error_change", "text": "The whole PID controller in one line. With <code>ki = 0</code> and <code>kd = 0</code> it is a P controller, with only <code>kd = 0</code> a PI controller." },
+          { "code": "speed = speed + force / MASS * DT", "text": "Physics in two lines: force divided by mass is the acceleration, which changes the speed a little each step; the next line moves the position by speed × time step. The loop repeats this 1200 times." },
+          { "code": "results = {name: simulate(*gains) for name, gains in controllers.items()}", "text": "A dictionary comprehension: for every controller in the <code>controllers</code> dictionary, run <code>simulate</code>. The <code>*</code> in <code>*gains</code> unpacks the three gains (kp, ki, kd) into three separate arguments." },
+          { "code": "outside = np.flatnonzero(np.abs(errors) > 0.02 * TARGET)", "text": "Finds all the moments when the cart was more than 2% of the target away: <code>np.abs</code> ignores the sign, the comparison gives True/False for every time step, and <code>np.flatnonzero</code> lists the positions of the Trues. The last one tells us when the cart settled for good." }
+        ],
+        "ko": [
+          { "code": "p_part = kp * error\ni_part = ki * error_sum\nd_part = kd * error_change", "text": "명령의 세 부분입니다. 각각 <em>이득</em>에 우리가 잰 값을 곱한 것입니다. 지금의 오차(P), 과거 오차의 합(I), 오차가 변하는 속도(D). 명령은 세 부분의 합으로 5.0 + 1.6 − 0.6 = 6.0입니다." },
+          { "code": "MASS, FRICTION, SLOPE = 1.0, 2.0, 0.5", "text": "한 줄에서 이름 세 개에 값을 줍니다(Python이 순서대로 짝을 지어 줍니다). 수레의 질량은 1, 마찰은 속도를 줄이고, 경사는 모터에 맞서는 0.5의 일정한 힘입니다. 이 일정한 힘 때문에 단순한 P 제어기는 목표에 못 미칩니다." },
+          { "code": "error_sum = error_sum + error * DT", "text": "적분: 0.01초마다 지금의 오차에 시간 간격을 곱해 더합니다. 오래 가는 작은 오차는 쌓여서 큰 숫자가 됩니다. I 부분이 이렇게 오차를 \"알아챕니다\"." },
+          { "code": "error_change = (error - previous_error) / DT", "text": "미분: 지난 걸음 이후 오차가 얼마나 변했는지를 시간 간격으로 나눈 것, 곧 오차의 속도입니다. 음수면 목표에 다가가는 중이고, D 부분이 브레이크를 겁니다." },
+          { "code": "command = kp * error + ki * error_sum + kd * error_change", "text": "PID 제어기 전체가 한 줄입니다. <code>ki = 0</code>이고 <code>kd = 0</code>이면 P 제어기이고, <code>kd = 0</code>만이면 PI 제어기입니다." },
+          { "code": "speed = speed + force / MASS * DT", "text": "두 줄의 물리입니다. 힘을 질량으로 나누면 가속도이고, 매 걸음 속도를 조금 바꿉니다. 다음 줄은 위치를 속도 × 시간 간격만큼 옮깁니다. 반복문이 이것을 1200번 되풀이합니다." },
+          { "code": "results = {name: simulate(*gains) for name, gains in controllers.items()}", "text": "딕셔너리 컴프리헨션입니다. <code>controllers</code> 딕셔너리의 제어기마다 <code>simulate</code>를 실행합니다. <code>*gains</code>의 <code>*</code>는 이득 세 개(kp, ki, kd)를 세 개의 인자로 풀어서 넘깁니다." },
+          { "code": "outside = np.flatnonzero(np.abs(errors) > 0.02 * TARGET)", "text": "수레가 목표에서 2% 넘게 벗어났던 모든 순간을 찾습니다. <code>np.abs</code>는 부호를 무시하고, 비교는 시간 단계마다 참/거짓을 주며, <code>np.flatnonzero</code>가 참인 자리의 번호를 나열합니다. 마지막 번호가 수레가 완전히 자리 잡은 시점을 알려 줍니다." }
+        ]
+      }
+    },
+    {
+      "name": "map_plan_follow",
+      "file": "map_plan_follow.py",
+      "title": { "en": "Map, plan, follow: grid + A* + pure pursuit", "ko": "지도, 계획, 추종: 격자 + A* + 순수 추종" },
+      "summary": {
+        "en": "The three steps a robot takes to drive somewhere on its own: build a map from simulated LiDAR scans, plan a path with A* on the inflated map, and follow it with a pure-pursuit controller. The picture shows the map, the planned route and the driven route.",
+        "ko": "로봇이 스스로 어딘가로 가는 세 단계입니다. 시뮬레이션한 LiDAR 스캔으로 지도를 만들고, 부풀린 지도 위에서 A*로 경로를 계획하고, 순수 추종 제어기로 따라갑니다. 그림은 지도와 계획한 경로, 실제로 달린 경로를 보여 줍니다."
+      },
+      "images": ["map_plan_follow.png"],
+      "walk": {
+        "en": [
+          { "code": "world[0:32, 16:18] = True", "text": "A <strong>slice</strong> picks a block of the grid: rows 0 to 31 and columns 16 to 17 (the end number is not included). Setting it to True builds a wall 2 cells wide and 32 cells long, with a gap at the top." },
+          { "code": "blocked = occupied | unknown", "text": "<code>|</code> means \"or\", cell by cell: a cell is blocked if it is occupied <em>or</em> unknown. The robot is cautious and does not drive into places it has not seen." },
+          { "code": "inflated |= np.roll(np.roll(blocked, dr, 0), dc, 1)", "text": "<strong>Inflation</strong>: shift the whole blocked map by (dr, dc) cells and mark those cells blocked as well. Doing this for every shift within the robot's radius makes each obstacle fatter, so we can plan for a single point and the round robot still clears the walls." },
+          { "code": "h = lambda c: np.hypot(c[0] - goal[0], c[1] - goal[1])", "text": "The <em>heuristic</em>, as a small nameless function (<code>lambda</code>): the straight-line distance from cell <code>c</code> to the goal, by Pythagoras (<code>np.hypot</code>). It never over-estimates, which is what keeps A* correct." },
+          { "code": "_, cur = heapq.heappop(frontier)", "text": "<code>frontier</code> is a <strong>priority queue</strong>: <code>heappop</code> always takes out the entry with the smallest score first. Each entry is (score, cell), so we get the most promising cell; the <code>_</code> throws away the score we no longer need." },
+          { "code": "if ng < g.get(nxt, np.inf):", "text": "<code>g</code> is a dictionary of the cheapest cost found so far to reach each cell. <code>g.get(nxt, np.inf)</code> looks the cell up and gives infinity if it has not been reached yet. So we only continue if this new route is cheaper than any known before." },
+          { "code": "alpha = np.arctan2(dy, dx) - pose[2]", "text": "Pure pursuit, step 1: the direction of the look-ahead point seen from the robot (<code>arctan2</code> turns an arrow (dx, dy) into an angle) minus the robot's own heading gives how far it must turn." },
+          { "code": "w = np.clip(SPEED * curvature, -2.0, 2.0)", "text": "The turning rate is the speed times the curvature of the circle that reaches the look-ahead point. <code>np.clip</code> cuts it to between −2 and +2, because real wheels cannot turn the robot infinitely fast." }
+        ],
+        "ko": [
+          { "code": "world[0:32, 16:18] = True", "text": "<strong>슬라이스</strong>는 격자의 한 덩어리를 고릅니다. 0행부터 31행, 16열부터 17열입니다(끝 번호는 포함되지 않습니다). 이것을 True로 하면 폭 2칸, 길이 32칸의 벽이 만들어지고 위쪽에 틈이 남습니다." },
+          { "code": "blocked = occupied | unknown", "text": "<code>|</code>는 칸별로 \"또는\"입니다. 막혀 있거나 <em>또는</em> 모르는 칸은 막힌 것으로 칩니다. 로봇은 조심스러워서 본 적 없는 곳으로는 가지 않습니다." },
+          { "code": "inflated |= np.roll(np.roll(blocked, dr, 0), dc, 1)", "text": "<strong>팽창</strong>: 막힌 지도를 통째로 (dr, dc)칸 옮겨서 그 칸들도 막힌 것으로 표시합니다. 로봇 반지름 안의 모든 이동에 대해 이렇게 하면 장애물이 뚱뚱해져서, 점 하나에 대해서만 계획해도 둥근 로봇이 벽에서 떨어질 수 있습니다." },
+          { "code": "h = lambda c: np.hypot(c[0] - goal[0], c[1] - goal[1])", "text": "<em>휴리스틱</em>을 이름 없는 작은 함수(<code>lambda</code>)로 쓴 것입니다. 칸 <code>c</code>에서 목표까지의 직선 거리를 피타고라스(<code>np.hypot</code>)로 구합니다. 절대 과대 추정하지 않아서 A*가 옳은 답을 냅니다." },
+          { "code": "_, cur = heapq.heappop(frontier)", "text": "<code>frontier</code>는 <strong>우선순위 큐</strong>입니다. <code>heappop</code>은 점수가 가장 작은 항목을 먼저 꺼냅니다. 항목이 (점수, 칸)이라서 가장 유망한 칸을 얻고, <code>_</code>는 더는 필요 없는 점수를 버립니다." },
+          { "code": "if ng < g.get(nxt, np.inf):", "text": "<code>g</code>는 각 칸에 지금까지 찾은 가장 싼 비용을 담은 딕셔너리입니다. <code>g.get(nxt, np.inf)</code>는 칸을 찾아보고, 아직 도달한 적이 없으면 무한대를 줍니다. 그래서 이번 길이 지금까지 알던 어떤 길보다 쌀 때만 계속합니다." },
+          { "code": "alpha = np.arctan2(dy, dx) - pose[2]", "text": "순수 추종의 첫 단계입니다. 로봇에서 본 전방 주시점의 방향(<code>arctan2</code>가 화살표 (dx, dy)를 각도로 바꿈)에서 로봇 자신의 방향을 빼면, 얼마나 돌아야 하는지가 나옵니다." },
+          { "code": "w = np.clip(SPEED * curvature, -2.0, 2.0)", "text": "회전 속도는 속도 × 전방 주시점에 닿는 원의 곡률입니다. <code>np.clip</code>은 값을 −2와 +2 사이로 자릅니다. 실제 바퀴는 로봇을 무한히 빠르게 돌릴 수 없기 때문입니다." }
+        ]
+      }
+    }
+  ]
+}

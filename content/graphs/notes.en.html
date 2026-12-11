@@ -1,64 +1,144 @@
 <h2 class="notes-title">Graphs and Graph Neural Networks</h2>
-<p>Images are grids, text is a sequence, but much of the world is a <strong>network</strong>: friends and followers, atoms and bonds, roads and junctions, papers and citations, users and products. This chapter treats graphs as data. The first half stores knowledge as a graph and answers questions by following edges; the second half learns from graph structure with <strong>graph neural networks</strong> (GNNs), whose core operation — each node gathering messages from its neighbours — is a close relative of the attention of Chapter 24.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying and averaging, plus the matrices and matrix multiplication of <a data-ch="vectors"></a>. Layers and ReLU appeared in <a data-ch="neural-nets"></a> and breadth-first search in <a data-ch="search"></a>. If you do not remember them, we explain what is needed here. In Python you should have used lists and <code>for</code> loops.</p>
+<p><strong>What this chapter does:</strong> teaches how to treat "connections" as data. First we write a graph as a table of numbers (the adjacency matrix) and store knowledge as a graph to answer questions. Then, with one simple calculation, "gather the information of your neighbours and average it", we let a neural network learn from a graph.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A photo is dots laid out in a grid, and a text is words in a line. But much of the world is neither a grid nor a line: friendships, a subway map, the bonds between atoms in a molecule, the citations between papers. In these the key is "who is connected to whom". A picture of such connections is a <strong>graph</strong>.</p>
+</div>
+<p>Connection information is powerful in itself. If you do not know someone's taste, you can often guess it quite well from the tastes of their friends. The last example of this chapter takes a karate club of 34 members, is told the side of just two people, and gets almost everyone else right. The only clue it uses is the friendships. The big idea of the chapter fits in a line: <strong>structure is information.</strong></p>
 
 <h2>1. Graphs as data</h2>
-<p>A graph G = (V, E) has <strong>nodes</strong> V and <strong>edges</strong> E. Edges can be directed (A follows B) or undirected (A and B are friends), weighted (road length) or typed (born_in, located_in). Nodes and edges can carry features: an atom's element, a user's age, a road's speed limit.</p>
-<p>The standard numeric form is the <strong>adjacency matrix</strong> A, with A<sub>ij</sub> = 1 if i and j are connected. Its row i lists i's neighbours; the number of neighbours is the node's <strong>degree</strong>. Large real graphs are sparse — most entries are 0 — so they are stored as edge lists.</p>
+<div class="intuition">
+<p>Imagine a group photo with lines drawn between people who know each other. People are dots (nodes) and acquaintances are lines (edges). Dots and lines make a graph. The length of a line and the position of a dot do not matter; only <em>who is joined to whom</em> does.</p>
+</div>
+<div class="terms"><dl>
+<dt>graph</dt><dd>a structure made of nodes and edges</dd>
+<dt>node</dt><dd>a dot of the graph: a person, an atom, a junction, a paper</dd>
+<dt>edge</dt><dd>a line joining two nodes. It may have a direction (A follows B) or not (A and B are friends), and may carry a weight (road length) or a type (born_in, located_in)</dd>
+<dt>neighbour</dt><dd>a node joined to this one directly by an edge</dd>
+<dt>degree</dt><dd>the number of neighbours of a node</dd>
+<dt>adjacency matrix</dt><dd>a square table with a 1 in row i and column j if nodes i and j are joined, and a 0 otherwise</dd>
+</dl></div>
+<p>Let us do it with <a href="#ex-graph_basics">graph_basics.py</a>. Four friends: Ana, Ben, Cho and Dia. Ana, Ben and Cho are all friends with each other, and Dia knows only Cho. The left side of the picture <code>graph_basics.png</code> shows this graph. To turn it into a table of numbers, number the people 0 to 3 and write 1 for friends.</p>
+<table>
+<tr><th></th><th>Ana</th><th>Ben</th><th>Cho</th><th>Dia</th><th>friends (degree)</th></tr>
+<tr><td>Ana</td><td>0</td><td>1</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><td>Ben</td><td>1</td><td>0</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><td>Cho</td><td>1</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+<tr><td>Dia</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+</table>
+<p>This table is the adjacency matrix A. It is the same as the example's output <code>[[0 1 1 0] [1 0 1 0] [1 1 0 1] [0 0 1 0]]</code>. Two things can be read from it. First, <strong>row i</strong> is the list of neighbours of i: in Cho's row the 1s are in the columns of Ana, Ben and Dia. Second, the sum of a row is the degree (3 for Cho, 1 for Dia). A friendship works both ways, so the table is mirror-symmetric about the diagonal.</p>
+<p>Big real graphs are mostly zeros (sparse) and are stored as edge lists, but this table is the easiest way to explain calculations.</p>
+<p>There are three main jobs to do with graphs.</p>
 <table>
 <tr><th>Task</th><th>Question</th><th>Example</th></tr>
-<tr><td>Node classification</td><td>what is this node?</td><td>which side did each club member join; is this account a bot?</td></tr>
-<tr><td>Link prediction</td><td>should these two nodes be connected?</td><td>friend suggestions, drug–target interactions, recommendation</td></tr>
-<tr><td>Graph classification</td><td>what is this whole graph?</td><td>is this molecule toxic?</td></tr>
+<tr><td>node classification</td><td>What is this node?</td><td>Which side did each club member join; is this account a bot?</td></tr>
+<tr><td>link prediction</td><td>Should these two nodes be connected?</td><td>friend suggestions, drug–target interactions, recommender systems</td></tr>
+<tr><td>graph classification</td><td>What is this whole graph?</td><td>Is this molecule toxic?</td></tr>
 </table>
 
 <h2>2. Knowledge graphs</h2>
-<p>A <strong>knowledge graph</strong> stores facts as (subject, relation, object) <em>triples</em>: (Alan Turing, born_in, London). It is the scalable descendant of the ontologies of Chapter 9; Wikidata and the graphs behind search engines hold hundreds of millions of facts. <a href="#ex-knowledge_graph">knowledge_graph.py</a> builds one from 18 facts about AI history and answers three kinds of question:</p>
+<div class="intuition">
+<p>The sentence "Alan Turing was born in London" can be written as one arrow: "Turing —born in→ London". Collect countless such arrows and you get a map of knowledge. On the map, "what did Turing do?" means reading the arrows leaving Turing, and "how are A and B related?" means finding a road between two dots.</p>
+</div>
+<div class="terms"><dl>
+<dt>knowledge graph</dt><dd>a graph that stores facts as a collection of (subject, relation, object) triples</dd>
+<dt>triple</dt><dd>one fact with three slots, such as (Alan Turing, born_in, London)</dd>
+<dt>entity</dt><dd>a person, place, concept and so on that becomes a node of a knowledge graph</dd>
+</dl></div>
+<p><a href="#ex-knowledge_graph">knowledge_graph.py</a> builds a graph from 18 facts about AI history, involving 19 distinct entities. It is a scalable descendant of the ontologies (organised systems of concepts and relations) of <a data-ch="logic"></a>; the graphs behind Wikidata and search engines hold hundreds of millions of facts. The example answers three kinds of question.</p>
 <ul>
-<li><strong>One hop</strong>: "What did Alan Turing do?" — follow the outgoing edges.</li>
-<li><strong>Transitive chains</strong>: GPT is_a transformer is_a neural network.</li>
-<li><strong>Connections</strong>: breadth-first search (Chapter 6) finds the shortest path from Frank Rosenblatt to Marvin Minsky — through the perceptron and the book that criticised it.</li>
+<li><strong>One hop</strong>: "What did Alan Turing do?" Follow the edges leaving him. The answers are <code>born_in -&gt; London</code>, <code>worked_at -&gt; University of Manchester</code> and <code>proposed -&gt; Turing test</code>.</li>
+<li><strong>Transitive chains</strong>: if "GPT is_a transformer" and "transformer is_a neural network", then GPT is a neural network. The example finds <code>GPT is a ... ['transformer', 'neural network']</code>. In the same way it concludes that the University of Manchester is in Manchester, and in the United Kingdom.</li>
+<li><strong>Connections</strong>: breadth-first search (<a data-ch="search"></a>) finds the shortest path between two entities. Frank Rosenblatt and Marvin Minsky are linked like this: Rosenblatt invented the perceptron, a book criticised the perceptron, and Minsky co-authored the book.</li>
 </ul>
-<p>The appeal is that every answer comes with its <em>evidence path</em>. The limit is coverage: the graph knows only what was put into it. That is why modern systems combine knowledge graphs with language models — the graph supplies verifiable facts, the model supplies language (graph-based retrieval, Chapter 32). Graphs can also be embedded: methods such as TransE learn a vector per entity and relation so that <em>subject + relation ≈ object</em>, the graph version of word vectors (Chapter 23).</p>
+<p>The strength of this method is that every answer comes with an <em>evidence path</em>, which a language model's free-text answer does not have. The limit is coverage: the graph knows only what was put into it. In the example, Turing and GPT are not connected, so there is no answer. That is why modern systems combine a knowledge graph with a language model: the graph supplies checkable facts, the model supplies language (graph-based retrieval, <a data-ch="rag"></a>).</p>
+<p><strong>Going further (optional)</strong> Graphs can also be turned into vectors. Methods such as TransE learn a vector for every entity and relation so that <em>subject + relation ≈ object</em>. It is the graph version of word vectors (<a data-ch="nlp"></a>).</p>
 
-<h2>3. Message passing</h2>
-<p>How can a network learn from a graph? Not with a CNN, which needs a grid, nor an MLP, which needs a fixed input order: graphs have neither. The answer is <strong>message passing</strong>. In each layer, every node:</p>
-<ol>
-<li>collects messages (feature vectors) from its neighbours,</li>
-<li>aggregates them with an order-independent function (sum, mean or max),</li>
-<li>combines the result with its own features and passes it through a learned transformation.</li>
-</ol>
-<p>After k layers, a node's representation summarises its k-hop neighbourhood. The same weights are shared by every node — just as a CNN shares filters across positions — so the network works for graphs of any size.</p>
-<h3>Graph convolutional networks (GCN)</h3>
-<p>The GCN of Kipf and Welling (2017) writes one layer as a matrix product:</p>
-<p><strong>H<sup>(l+1)</sup> = ReLU( Â H<sup>(l)</sup> W<sup>(l)</sup> )</strong>, where Â = D<sup>−½</sup>(A + I)D<sup>−½</sup></p>
-<p>Adding I lets each node keep its own features; the D<sup>−½</sup> factors normalise by degree so high-degree nodes do not dominate. Other GNNs differ in how they weight neighbours: <strong>GraphSAGE</strong> samples them for very large graphs, and <strong>graph attention networks</strong> learn attention weights over neighbours. A transformer is, in fact, message passing on a fully connected graph of tokens.</p>
+<h2>3. Message passing: asking the neighbours</h2>
+<div class="intuition">
+<p>On your first day in a new class you do not know what is popular. So you ask the friends sitting next to you, "What do you find fun?", and mix what you heard with your own opinion. The next day your friends have asked their own friends, so you hear indirectly what friends of friends know. This is what a graph neural network does: every node asks its neighbours at the same time, averages, and updates its own information.</p>
+</div>
+<div class="terms"><dl>
+<dt>message passing</dt><dd>a calculation in which each node collects its neighbours' values, combines them into one (aggregation) and updates its own value</dd>
+<dt>aggregation</dt><dd>combining the neighbours' values into one. It uses calculations such as sum, average or maximum, which <em>do not depend on the order of the neighbours</em></dd>
+<dt>graph neural network (GNN)</dt><dd>a neural network made of stacked message-passing layers with learned weights</dd>
+</dl></div>
+<p>Why must the calculation ignore order? Because the neighbours of a node have no "first, second". Also, images are grids and so allow a CNN, and text is a line and so allows a recurrent network, but a graph has no such regular shape. So we need a new framework: "neighbours mix their information".</p>
+<p>Give the four people of the example a number (their age) and try it by hand: Ana 20, Ben 30, Cho 40, Dia 50. One step is "add my number and my friends' numbers, and take the average".</p>
+<ul>
+<li>Cho: friends Ana (20), Ben (30), Dia (50), and Cho is 40. (20 + 30 + 40 + 50) ÷ 4 = <strong>35</strong></li>
+<li>Ana: friends Ben (30), Cho (40), and Ana is 20. (20 + 30 + 40) ÷ 3 = <strong>30</strong></li>
+<li>Dia: friend Cho (40), and Dia is 50. (40 + 50) ÷ 2 = <strong>45</strong></li>
+</ul>
+<p>Ben also gets 30, like Ana. All together: [30, 30, 35, 45], which is what both the loop and the matrix version of the example print (<code>same answer? True</code>). The right side of the picture is the result after one step. One more step gives [31.67, 31.67, 35, 40]. Dia's number went from 45 down to 40 because Dia has now heard, through Cho, about the ages of Ana and Ben. <strong>With k layers a node summarises neighbours up to k steps away.</strong></p>
+<p>This can be written in one line with matrices. Adding the identity matrix I (a table with 1s on the diagonal) to the adjacency matrix makes "everyone their own friend". Then multiplying (A + I) by the vector of numbers x means "add my number and my friends' numbers", and dividing by the row sums gives the average. That is the example's <code>(A_self @ x) / A_self.sum(axis=1)</code>.</p>
 
-<h2>4. Learning from two labels</h2>
-<p>Zachary's karate club (1977) is the classic small social network: 34 members, 78 friendships, and a real split into two clubs after a dispute between the instructor (node 0) and the administrator (node 33). In <a href="#ex-gcn_karate">gcn_karate.py</a> we reveal only those two members' sides:</p>
+<h3>The graph convolutional network (GCN)</h3>
+<p>The GCN of Kipf and Welling (2017) adds two things to this. It uses a <em>normalised</em> sum instead of the average, and it multiplies the result by a learned matrix W. One layer is written like this.</p>
+<p class="formula">H<sup>(l+1)</sup> = ReLU( Â · H<sup>(l)</sup> · W<sup>(l)</sup> ),&nbsp; Â = D<sup>−½</sup> (A + I) D<sup>−½</sup></p>
+<p class="read">How to read it: "the node representations H of layer l+1 are the representations H of layer l multiplied by Â to mix neighbours, then multiplied by the learned weights W, then passed through ReLU (negatives become 0). Â is the table A + I normalised by D, the entry counts of the nodes." D is a table with every node's entry count (friends + itself) on the diagonal, and D<sup>−½</sup> means one over the square root of each count. Put simply: divide entry (i, j) by √(d<sub>i</sub> · d<sub>j</sub>).</p>
+<p>Normalisation keeps popular nodes from dominating the sums. For example, the entry between Cho (4 entries) and Dia (2 entries) becomes 1 ÷ √(4 × 2) ≈ 0.35, Cho's own entry 1 ÷ 4 = 0.25, and Dia's own entry 1 ÷ 2 = 0.5. All nodes share the same W, so the network works for graphs of any size (just as a CNN shares its filter across positions), and only W has to be learned.</p>
+<p>Other GNNs weight the neighbours differently. <strong>GraphSAGE</strong> samples neighbours for very large graphs, and a <strong>graph attention network</strong> learns attention weights over the neighbours (<a data-ch="attention"></a>). In fact a transformer (<a data-ch="transformers"></a>) can be seen as message passing on a fully connected graph of tokens, where every token is a neighbour of every token.</p>
+
+<h2>4. Learning from two labels: the karate club</h2>
+<div class="intuition">
+<p>A class held an election for class president. You know who supports each of the two candidates, but nobody else. Still, looking at which of the two groups of supporters a classmate is closer to, you can usually guess whom they voted for, since friends tend to resemble each other. Inferring the rest from the few whose answer we know is <strong>semi-supervised learning</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>semi-supervised learning</dt><dd>learning when very little data has an answer (a label): it also uses the structure of the unlabelled data</dd>
+<dt>homophily</dt><dd>the tendency of connected nodes to be similar</dd>
+<dt>accuracy</dt><dd>the share of correct answers</dd>
+</dl></div>
+<p>Zachary's karate club (1977) is a classic small social network: 34 members and 78 friendships. After a dispute between the instructor (node 0) and the administrator (node 33) it really split into two clubs, 17 members each (<code>final split [17, 17]</code>). In <a href="#ex-gcn_karate">gcn_karate.py</a> we reveal only which side these two people are on.</p>
+<p>First a method with no learning at all: starting from the two known people, average beliefs with the neighbours, 10 times (label propagation). Next, a <strong>two-layer GCN</strong> written by hand in NumPy. A node's only feature is "who it is" (an identity matrix), and the weights are trained for 200 steps on the error for the 2 labels. The calculation that sends the error backwards (backpropagation, <a data-ch="backprop"></a>) is written out by hand.</p>
 <table>
-<tr><th>Method</th><th>Correct on all 34 members</th></tr>
-<tr><td>Label propagation (average over neighbours, no learning)</td><td>97%</td></tr>
-<tr><td>Two-layer GCN in NumPy, trained on 2 labelled nodes</td><td>97%</td></tr>
+<tr><th>Method</th><th>Accuracy on all 34 members</th></tr>
+<tr><td>label propagation (average of neighbours, no learning)</td><td>97%</td></tr>
+<tr><td>two-layer GCN in NumPy, trained on 2 labels</td><td>97%</td></tr>
 </table>
-<p>The one member both get wrong has 2 friends on the side they joined and 3 on the other. This is <strong>semi-supervised learning</strong>: a handful of labels plus the graph's structure, under the assumption that connected nodes tend to be alike (<em>homophily</em>). When that assumption fails — in fraud networks, fraudsters connect to honest accounts on purpose — simple GNNs struggle.</p>
-
+<p>The GCN's accuracy during training goes: 85% at step 1, 97% at step 50 and 97% at step 200. 97% is 33 of 34 members. The one who is wrong (member 8) really belongs to side 0, but has 2 friends on side 0 and 3 on side 1. The network followed the side with more friends, which is a case a person would also find hard.</p>
+<p>The method rests on the assumption of homophily. When it fails, for instance in a fraud network where fraudsters deliberately link to honest accounts, a simple GNN struggles.</p>
 <div class="key"><p><strong>Structure is information.</strong> Who is connected to whom often predicts more than any feature of the node itself.</p></div>
 
 <h2>5. Applications and limits</h2>
+<div class="intuition">
+<p>The idea "gather information from the neighbours and fix your own" can be used wherever you can draw dots and lines. A molecule is atoms and bonds, a road map is junctions and roads, and even the purchase records of users and products form a graph of lines.</p>
+</div>
 <ul>
-<li><strong>Science</strong>: predicting molecular properties, protein structure (AlphaFold's network reasons over relations between residues), materials discovery.</li>
-<li><strong>Recommendation</strong>: user–item graphs (Chapter 17); large platforms use GNN-based recommenders.</li>
-<li><strong>Transport and logistics</strong>: traffic forecasting on road graphs, route planning.</li>
-<li><strong>Security</strong>: fraud rings and bot networks.</li>
+<li><strong>Science</strong>: predicting molecular properties, protein structure (AlphaFold's network reasons about relations between residues), materials discovery.</li>
+<li><strong>Recommendation</strong>: user–item graphs (<a data-ch="recommender"></a>); large platforms use GNN-based recommenders.</li>
+<li><strong>Traffic and logistics</strong>: forecasting traffic on a road graph, route planning.</li>
+<li><strong>Security</strong>: finding fraud rings and bot networks.</li>
 </ul>
-<p>Limits: stacking many layers makes all node representations alike (<em>over-smoothing</em>); information from far away is squeezed through few edges (<em>over-squashing</em>); and huge graphs need sampling and careful engineering.</p>
+<div class="terms"><dl>
+<dt>over-smoothing</dt><dd>when too many layers keep averaging, the representations of all nodes become alike</dd>
+<dt>over-squashing</dt><dd>when a lot of information from far away is squeezed through a few edges into one vector</dd>
+</dl></div>
+<p>There are limits too. In the number example above, if you keep averaging, everyone's number gets closer and closer. That is <em>over-smoothing</em>. There is also <em>over-squashing</em>, where information from far away is crushed by passing through few edges, and huge graphs need sampling and careful engineering.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>A <strong>graph</strong> is nodes and edges, and the <strong>adjacency matrix</strong> writes it as a table of 0s and 1s. Row i lists the neighbours of i, and the row sum is the degree.</li>
+<li>A <strong>knowledge graph</strong> stores facts as (subject, relation, object) triples. It answers with one-hop queries, chains and shortest paths, and every answer has an evidence path. Its limit is that it knows only what was put in.</li>
+<li><strong>Message passing</strong> means every node averages its neighbours' values to update its own. With k layers a node summarises neighbours up to k steps away. In matrix form it is Â · H · W.</li>
+<li>A <strong>GCN</strong> is message passing with learned weights. In the karate club it got 33 of 34 members' sides right from only 2 labels.</li>
+<li>It works when <strong>homophily</strong> (friends resemble each other) holds, and too many layers cause <strong>over-smoothing</strong>.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Ask <code>knowledge_graph.py</code> how "Alan Turing" is connected to "GPT". Add one true fact that creates a connection and explain the path it produces.</li>
-<li>Write the adjacency matrix of a triangle with one extra node attached to a corner. Compute Â by hand.</li>
-<li>In <code>gcn_karate.py</code>, reveal a third label (choose any member). Does accuracy change? Try revealing only node 0: what happens, and why?</li>
-<li>Give one real network where homophily holds and one where it does not. What would a GNN learn in each?</li>
+<li><strong>(By hand)</strong> Write the adjacency matrix of the graph in which nodes 0, 1 and 2 are all joined to each other and node 3 is joined only to node 2. What is the degree of each node? <em>Hint: it has the same shape as the graph in graph_basics.py.</em></li>
+<li><strong>(By hand)</strong> In that graph, nodes 0, 1, 2 and 3 hold the numbers 4, 8, 12 and 16. After one step of message passing (the average of itself and its neighbours), what is the number of node 2? <em>Hint: node 2 is joined to 0, 1 and 3, and counts itself.</em></li>
+<li><strong>(By hand)</strong> When building Â, what is the entry between a node with 4 entries and a node with 2 entries? <em>Hint: 1 ÷ √(4 × 2).</em></li>
+<li>Add a fifth person, Eli, to <code>graph_basics.py</code> (a friend of Dia only). Predict how many steps it takes before Eli's number contains information from Ana, then check.</li>
+<li>In <code>knowledge_graph.py</code> ask how "Alan Turing" is connected to "GPT". Add one true fact that creates a connection, and explain the path that results.</li>
+<li>In <code>gcn_karate.py</code> reveal one more label (any member). Does the accuracy change? What happens if you reveal only node 0, and why? Then name one real network in which homophily holds and one in which it does not.</li>
 </ol>
 </div>

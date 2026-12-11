@@ -1,37 +1,187 @@
 {
   "objectives": {
     "en": [
-      "Explain how text, images, audio and video are turned into sequences of vectors, including vision transformers.",
-      "Train a CLIP-style model with a symmetric contrastive loss and use it for zero-shot classification and text-to-image search.",
-      "Describe how vision-language models connect an image encoder to a language model.",
-      "Compute a spectrogram and explain why audio models work on spectrograms rather than raw waveforms."
+      "Explain how text, images and sound are each turned into lists of numbers (vectors) that a network can use.",
+      "Explain contrastive learning in your own words, and work out the similarity table and loss for a tiny example by hand.",
+      "Use a CLIP-style model for zero-shot classification and text-to-image search, and explain a shortcut it can learn.",
+      "Describe how a vision-language model joins an image encoder to a language model.",
+      "Turn a sound into a spectrogram and explain why audio models prefer it to the raw samples."
     ],
     "ko": [
-      "텍스트, 이미지, 오디오, 영상이 비전 트랜스포머를 포함해 어떻게 벡터 순서열로 바뀌는지 설명한다.",
-      "대칭 대조 손실로 CLIP 방식 모델을 학습하고, 제로샷 분류와 텍스트-이미지 검색에 쓴다.",
-      "비전-언어 모델이 이미지 인코더를 언어 모델에 연결하는 방식을 설명한다.",
-      "스펙트로그램을 계산하고, 오디오 모델이 원래 파형 대신 스펙트로그램을 쓰는 이유를 설명한다."
+      "텍스트, 이미지, 소리가 각각 신경망이 쓸 수 있는 숫자 목록(벡터)으로 바뀌는 과정을 설명할 수 있다.",
+      "대조 학습을 자기 말로 설명하고, 작은 예에서 유사도 표와 손실을 손으로 계산할 수 있다.",
+      "CLIP 방식 모델로 제로샷 분류와 글로 그림 찾기를 하고, 모델이 배울 수 있는 지름길을 설명할 수 있다.",
+      "비전-언어 모델이 이미지 인코더를 언어 모델에 어떻게 잇는지 설명할 수 있다.",
+      "소리를 스펙트로그램으로 바꾸고, 오디오 모델이 원래 샘플보다 스펙트로그램을 선호하는 이유를 설명할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "clip_digits",
       "file": "clip_digits.py",
-      "title": { "en": "A tiny CLIP for digits and captions", "ko": "숫자와 캡션을 위한 작은 CLIP" },
+      "title": {
+        "en": "A tiny CLIP for digits and captions",
+        "ko": "숫자와 캡션을 위한 작은 CLIP"
+      },
       "summary": {
-        "en": "Contrastive training on (image, caption) pairs, zero-shot classification with unseen prompts, text-to-image search -- and a shortcut the model learned.",
-        "ko": "(이미지, 캡션) 쌍으로 대조 학습하고, 처음 보는 프롬프트로 제로샷 분류와 텍스트-이미지 검색을 한다. 모델이 배운 지름길도 드러난다."
+        "en": "The similarity table and loss worked by hand, then contrastive training on (picture, caption) pairs, zero-shot classification with unseen prompts, text-to-image search, and a shortcut the model learned.",
+        "ko": "유사도 표와 손실을 손으로 계산한 뒤, (그림, 캡션) 쌍으로 대조 학습을 하고, 처음 보는 프롬프트로 제로샷 분류와 글로 그림 검색을 합니다. 모델이 배운 지름길도 드러납니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "sims = pics @ caps.T",
+            "text": "<code>@</code> multiplies two tables of numbers, and <code>.T</code> <em>transposes</em> the second (swaps rows and columns). The result is a 3 by 3 table of dot products: row i, column j is how similar picture i is to caption j."
+          },
+          {
+            "code": "probs = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)",
+            "text": "This is the <strong>softmax</strong>. Raise e to each score (so every number becomes positive), then divide each row by its own total so that the row adds up to 1. <code>axis=1</code> means &ldquo;along each row&rdquo;. The diagonal now says how likely each picture finds its own caption: 0.834, 0.674, 0.478."
+          },
+          {
+            "code": "return t.format(n=NAMES[d], p=\"even\" if d % 2 == 0 else \"odd\")",
+            "text": "<code>format</code> fills the blanks <code>{n}</code> and <code>{p}</code> of a template with words. <code>d % 2 == 0</code> asks &ldquo;is the remainder after dividing by 2 equal to zero?&rdquo;, i.e. is the digit even; the <code>&ldquo;even&rdquo; if … else &ldquo;odd&rdquo;</code> pattern picks one of two words."
+          },
+          {
+            "code": "w2i = {w: i for i, w in enumerate(vocab)}",
+            "text": "A <strong>dictionary</strong> (curly braces) looks things up by name. This one maps every word to its position in the vocabulary: <code>enumerate</code> hands out the positions 0, 1, 2, …, and the <code>for</code> inside the braces builds the whole dictionary in one line."
+          },
+          {
+            "code": "image_enc = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 32))",
+            "text": "The picture encoder: 64 pixels in, a hidden layer of 128 numbers, 32 numbers out. The caption encoder on the next line also ends in 32 numbers, which is what lets us compare a picture with a caption."
+          },
+          {
+            "code": "logits = log_temp.exp() * img @ txt.T",
+            "text": "The 128 by 128 similarity table for a whole batch: every picture against every caption, multiplied by the learned temperature. The correct pairs sit on the diagonal."
+          },
+          {
+            "code": "loss = (F.cross_entropy(logits, target) + F.cross_entropy(logits.T, target)) / 2",
+            "text": "Cross-entropy is the &ldquo;−log of the probability of the right answer&rdquo; from the hand example. We read the table by rows (which caption belongs to this picture?) and by columns (which picture belongs to this caption?) and average the two. It falls from 5.384 to 1.284."
+          },
+          {
+            "code": "return float(np.mean((img @ txt.T).argmax(1).numpy() == labels[idx_te]))",
+            "text": "Zero-shot: for every test picture, <code>argmax(1)</code> finds the position of the most similar caption, which is the predicted digit. <code>== labels[idx_te]</code> checks it against the truth and <code>np.mean</code> turns the list of right/wrong into an accuracy."
+          }
+        ],
+        "ko": [
+          {
+            "code": "sims = pics @ caps.T",
+            "text": "<code>@</code>는 숫자 표 두 개를 곱하고, <code>.T</code>는 두 번째 표를 <em>전치</em>(행과 열 바꾸기)합니다. 결과는 내적으로 채운 3 × 3 표입니다. i행 j열은 i번째 그림이 j번째 캡션과 얼마나 비슷한지입니다."
+          },
+          {
+            "code": "probs = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)",
+            "text": "이것이 <strong>소프트맥스</strong>입니다. 점수마다 e를 거듭제곱해서(모든 숫자가 양수가 됩니다) 각 줄을 자기 합계로 나누면 줄의 합이 1이 됩니다. <code>axis=1</code>은 &ldquo;각 줄을 따라&rdquo;라는 뜻입니다. 이제 대각선은 각 그림이 자기 캡션을 고를 확률을 알려 줍니다. 0.834, 0.674, 0.478입니다."
+          },
+          {
+            "code": "return t.format(n=NAMES[d], p=\"even\" if d % 2 == 0 else \"odd\")",
+            "text": "<code>format</code>은 틀의 빈칸 <code>{n}</code>과 <code>{p}</code>를 단어로 채웁니다. <code>d % 2 == 0</code>은 &ldquo;2로 나눈 나머지가 0인가?&rdquo;, 곧 짝수인가를 묻고, <code>\"even\" if … else \"odd\"</code> 꼴은 두 단어 중 하나를 고릅니다."
+          },
+          {
+            "code": "w2i = {w: i for i, w in enumerate(vocab)}",
+            "text": "<strong>사전</strong>(중괄호)은 이름으로 값을 찾습니다. 이 사전은 단어마다 어휘 안에서의 위치를 알려 줍니다. <code>enumerate</code>가 0, 1, 2, … 순서를 나눠 주고, 중괄호 안의 <code>for</code>가 사전 전체를 한 줄로 만듭니다."
+          },
+          {
+            "code": "image_enc = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 32))",
+            "text": "그림 인코더입니다. 픽셀 64개가 들어가 128개짜리 은닉층을 거쳐 숫자 32개가 나옵니다. 다음 줄의 캡션 인코더도 숫자 32개로 끝나므로, 그림과 캡션을 비교할 수 있습니다."
+          },
+          {
+            "code": "logits = log_temp.exp() * img @ txt.T",
+            "text": "배치 전체의 128 × 128 유사도 표입니다. 모든 그림을 모든 캡션과 비교하고, 학습되는 온도를 곱합니다. 맞는 짝은 대각선에 있습니다."
+          },
+          {
+            "code": "loss = (F.cross_entropy(logits, target) + F.cross_entropy(logits.T, target)) / 2",
+            "text": "교차 엔트로피는 손계산에서 본 &ldquo;정답 확률의 −log&rdquo;입니다. 표를 줄 방향(이 그림의 캡션은?)과 열 방향(이 캡션의 그림은?)으로 읽어 둘을 평균합니다. 손실은 5.384에서 1.284로 내려갑니다."
+          },
+          {
+            "code": "return float(np.mean((img @ txt.T).argmax(1).numpy() == labels[idx_te]))",
+            "text": "제로샷: 시험용 그림마다 <code>argmax(1)</code>이 가장 비슷한 캡션의 위치, 곧 예측한 숫자를 찾습니다. <code>== labels[idx_te]</code>로 정답과 맞춰 보고, <code>np.mean</code>이 맞음/틀림 목록을 정확도로 바꿉니다."
+          }
+        ]
       }
     },
     {
       "name": "audio_spectrogram",
       "file": "audio_spectrogram.py",
-      "title": { "en": "Sound as an image: spectrograms", "ko": "그림이 된 소리: 스펙트로그램" },
-      "summary": {
-        "en": "Three synthetic sound 'words' as waveforms and spectrograms; a linear classifier reaches 1.000 on spectrograms and 0.644 on raw samples.",
-        "ko": "합성한 소리 '단어' 세 가지를 파형과 스펙트로그램으로 보고, 선형 분류기가 스펙트로그램에서는 1.000, 원래 샘플에서는 0.644를 얻는다."
+      "title": {
+        "en": "Sound as an image: spectrograms",
+        "ko": "그림이 된 소리: 스펙트로그램"
       },
-      "images": ["spectrograms.png"]
+      "summary": {
+        "en": "A tiny Fourier transform by hand, then three synthetic sound 'words' as waveforms and spectrograms; a simple classifier reaches 1.000 on spectrograms and 0.644 on raw samples.",
+        "ko": "작은 푸리에 변환을 손으로 해 본 뒤, 합성한 소리 '단어' 세 가지를 파형과 스펙트로그램으로 봅니다. 단순한 분류기가 스펙트로그램에서는 1.000, 원래 샘플에서는 0.644를 얻습니다."
+      },
+      "images": [
+        "spectrograms.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "power = np.abs(np.fft.rfft(tiny)) ** 2",
+            "text": "The Fourier transform <code>rfft</code> measures how strongly each repeat-rate occurs; <code>abs(...) ** 2</code> turns that into energy. Our tiny sound repeats exactly twice, so all the energy (16) sits at &ldquo;2 repeats&rdquo; and the other four slots are 0."
+          },
+          {
+            "code": "t = np.arange(int(0.5 * SR)) / SR",
+            "text": "<code>np.arange(4000)</code> counts 0, 1, 2, …, 3999; dividing by 8000 turns each count into a time in seconds. So <code>t</code> is the list of moments at which we measure the sound."
+          },
+          {
+            "code": "freq = f0 + 1200 * t / t[-1]",
+            "text": "The pitch of the rising chirp: start at <code>f0</code> and climb 1200 Hz over the half second. <code>t[-1]</code> means &ldquo;the last entry of the list&rdquo; (the end time), so <code>t / t[-1]</code> runs from 0 to 1."
+          },
+          {
+            "code": "phase = 2 * np.pi * np.cumsum(freq) / SR",
+            "text": "A wiggle whose pitch changes cannot just be <code>sin(freq × t)</code>. Instead we add up (<code>cumsum</code>, a running total) how much the wave has turned so far; <code>np.sin(phase)</code> then gives the wiggling signal."
+          },
+          {
+            "code": "frames = np.stack([wave[i:i + frame] * window for i in range(0, len(wave) - frame, hop)])",
+            "text": "A <em>list comprehension</em>: for every start position <code>i</code>, 0, 128, 256, …, cut out 256 samples with the slice <code>wave[i:i + frame]</code> and fade the ends with <code>window</code>. <code>np.stack</code> then piles the pieces into one table, one row per window."
+          },
+          {
+            "code": "return np.log(power + 1e-6).T",
+            "text": "Loud and quiet parts differ enormously, so we take the logarithm to bring them to a comparable scale (the tiny <code>1e-6</code> avoids log of 0). <code>.T</code> flips the table so that rows are frequencies and columns are moments in time, like a picture."
+          },
+          {
+            "code": "waves = np.stack([make_sound(k) for k in kinds])",
+            "text": "Make 600 sounds, one for each entry of <code>kinds</code> (a random 0, 1 or 2), and pile them into one table of 600 rows. The next line turns each into a spectrogram."
+          },
+          {
+            "code": "clf = LogisticRegression(max_iter=2000).fit(X_tr, y_tr)",
+            "text": "Create a logistic-regression classifier and <code>fit</code> it (train it) on the training sounds. The same model is later fitted to raw samples; only the input representation changes, from 1.000 to 0.644 in test accuracy."
+          }
+        ],
+        "ko": [
+          {
+            "code": "power = np.abs(np.fft.rfft(tiny)) ** 2",
+            "text": "푸리에 변환 <code>rfft</code>는 각 반복 속도가 얼마나 세게 들어 있는지 잽니다. <code>abs(...) ** 2</code>는 그것을 에너지로 바꿉니다. 작은 소리는 정확히 두 번 반복하므로 에너지 16이 모두 &ldquo;2번 반복&rdquo; 칸에 있고, 나머지 네 칸은 0입니다."
+          },
+          {
+            "code": "t = np.arange(int(0.5 * SR)) / SR",
+            "text": "<code>np.arange(4000)</code>은 0, 1, 2, …, 3999를 세고, 8000으로 나누면 각각이 초 단위의 시각이 됩니다. 그래서 <code>t</code>는 소리를 재는 순간들의 목록입니다."
+          },
+          {
+            "code": "freq = f0 + 1200 * t / t[-1]",
+            "text": "올라가는 칩의 음높이입니다. <code>f0</code>에서 시작해 0.5초 동안 1200 Hz만큼 올라갑니다. <code>t[-1]</code>은 &ldquo;목록의 마지막 칸&rdquo;(끝 시각)이므로 <code>t / t[-1]</code>은 0에서 1까지 변합니다."
+          },
+          {
+            "code": "phase = 2 * np.pi * np.cumsum(freq) / SR",
+            "text": "음높이가 변하는 출렁임은 단순히 <code>sin(freq × t)</code>로 쓸 수 없습니다. 대신 지금까지 파동이 얼마나 돌았는지를 누적합니다(<code>cumsum</code>은 누적 합계입니다). 그 값의 <code>np.sin(phase)</code>가 출렁이는 신호가 됩니다."
+          },
+          {
+            "code": "frames = np.stack([wave[i:i + frame] * window for i in range(0, len(wave) - frame, hop)])",
+            "text": "<em>리스트 컴프리헨션</em>입니다. 시작 위치 <code>i</code>가 0, 128, 256, …일 때마다 슬라이스 <code>wave[i:i + frame]</code>로 샘플 256개를 잘라 내고 <code>window</code>로 양 끝을 서서히 줄입니다. 그다음 <code>np.stack</code>이 조각들을 창마다 한 줄씩 쌓아 표 하나로 만듭니다."
+          },
+          {
+            "code": "return np.log(power + 1e-6).T",
+            "text": "큰 소리와 작은 소리는 크기 차이가 엄청나므로 로그를 취해 비슷한 척도로 맞춥니다(아주 작은 <code>1e-6</code>은 0의 로그를 피하려는 것입니다). <code>.T</code>는 표를 뒤집어서 행이 주파수, 열이 시간이 되게 합니다. 그림처럼요."
+          },
+          {
+            "code": "waves = np.stack([make_sound(k) for k in kinds])",
+            "text": "<code>kinds</code>의 칸마다(무작위 0, 1, 2) 소리를 하나씩, 모두 600개 만들어서 600줄짜리 표 하나로 쌓습니다. 다음 줄에서 각각을 스펙트로그램으로 바꿉니다."
+          },
+          {
+            "code": "clf = LogisticRegression(max_iter=2000).fit(X_tr, y_tr)",
+            "text": "로지스틱 회귀 분류기를 만들고 학습용 소리로 <code>fit</code>(학습)합니다. 나중에 같은 모델을 원래 샘플에도 학습시킵니다. 바뀌는 것은 입력 표현뿐인데, 시험 정확도가 1.000에서 0.644로 달라집니다."
+          }
+        ]
+      }
     }
   ]
 }

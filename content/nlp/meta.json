@@ -1,35 +1,273 @@
 {
   "objectives": {
     "en": [
-      "Compare word, character and subword tokenization, and build a byte-pair-encoding tokenizer.",
-      "Explain why language models see token IDs, not letters, and what that costs for non-English text.",
-      "Represent words and documents with bag-of-words, TF-IDF, co-occurrence, PPMI and SVD.",
-      "Explain word2vec (CBOW, skip-gram), the embedding layer and negative sampling, and compare count- and prediction-based vectors."
+      "Explain why a language model sees token IDs instead of letters, and why that matters for non-English text.",
+      "Build a small byte-pair-encoding (BPE) tokenizer and use it to split words it has never seen.",
+      "Turn documents into count vectors, weight them with TF-IDF, and search them with cosine similarity.",
+      "Explain the idea that a word is known by its neighbours, and how counting (PPMI + SVD) and predicting (word2vec) both turn it into a vector.",
+      "Say what an embedding layer and negative sampling are, and why a word2vec vector cannot tell two meanings of one word apart."
     ],
     "ko": [
-      "단어, 문자, 서브워드 토큰화를 비교하고, 바이트 페어 인코딩 토크나이저를 만든다.",
-      "언어 모델이 글자가 아니라 토큰 ID를 보는 이유와, 그것이 영어가 아닌 텍스트에 주는 비용을 설명한다.",
-      "bag-of-words, TF-IDF, 동시발생, PPMI, SVD로 단어와 문서를 표현한다.",
-      "word2vec(CBOW, skip-gram), 임베딩 계층, 네거티브 샘플링을 설명하고, 통계 기반 벡터와 예측 기반 벡터를 비교한다."
+      "언어 모델이 글자가 아니라 토큰 ID를 보는 이유와, 그것이 영어가 아닌 글에 왜 중요한지 설명할 수 있다.",
+      "작은 바이트 페어 인코딩(BPE) 토크나이저를 만들고, 본 적 없는 단어를 나누는 데 쓸 수 있다.",
+      "문서를 개수 벡터로 바꾸고, TF-IDF로 가중치를 주고, 코사인 유사도로 검색할 수 있다.",
+      "단어는 이웃으로 알 수 있다는 생각과, 세기(PPMI + SVD)와 예측하기(word2vec)가 각각 그것을 벡터로 바꾸는 방법을 설명할 수 있다.",
+      "임베딩 계층과 네거티브 샘플링이 무엇인지, 그리고 word2vec 벡터가 한 단어의 두 가지 뜻을 구별하지 못하는 이유를 말할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "bpe_tokenizer",
       "file": "bpe_tokenizer.py",
-      "title": { "en": "Byte-pair encoding from scratch", "ko": "처음부터 만드는 바이트 페어 인코딩" },
+      "title": {
+        "en": "Byte-pair encoding from scratch",
+        "ko": "처음부터 만드는 바이트 페어 인코딩"
+      },
       "summary": {
-        "en": "Learn 28 merges from a small corpus, tokenize unseen words into known pieces, and see how many UTF-8 bytes English, Korean and emoji take.",
-        "ko": "작은 말뭉치에서 병합 28개를 배우고, 본 적 없는 단어를 아는 조각으로 나누며, 영어, 한국어, 이모지가 UTF-8로 몇 바이트인지 본다."
+        "en": "See text as bytes, then learn 28 merges from a small corpus, tokenize unseen words into known pieces, and compare how many UTF-8 bytes English, Korean and emoji take.",
+        "ko": "글을 바이트로 보고, 작은 말뭉치에서 병합 28개를 배우고, 본 적 없는 단어를 아는 조각으로 나누며, 영어·한국어·이모지가 UTF-8로 몇 바이트인지 비교한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "b = text.encode(\"utf-8\")",
+            "text": "<code>encode(\"utf-8\")</code> turns text into its bytes: whole numbers from 0 to 255. <code>len(b)</code> counts them. \"AI\" needs 2 bytes, but \"인공지능\" needs 12."
+          },
+          {
+            "code": "print(\"characters:\", list(sentence.replace(\" \", \"_\")))",
+            "text": "<code>list(...)</code> chops a string into its single characters, and <code>replace</code> swaps each space for <code>_</code> so we can see it. Cutting into characters gives a tiny vocabulary but a long sequence."
+          },
+          {
+            "code": "words = Counter(tuple(w) + (\"_\",) for w in corpus)",
+            "text": "Every word becomes a <strong>tuple</strong> (a list that cannot change) of single characters plus an end mark <code>_</code>. A <code>Counter</code> is a dictionary that counts how many times each one appears."
+          },
+          {
+            "code": "for a, b in zip(symbols, symbols[1:]):",
+            "text": "<code>symbols[1:]</code> is the list without its first item, so <code>zip</code> pairs every symbol with the one right after it. Those neighbouring pairs are what BPE counts."
+          },
+          {
+            "code": "best, count = pairs.most_common(1)[0]",
+            "text": "<code>most_common(1)</code> returns the single most frequent pair with its count; <code>[0]</code> takes it out of the list. This is the pair we glue together next."
+          },
+          {
+            "code": "words = merge(words, best)",
+            "text": "Glue the chosen pair together in every word. Repeating \"count pairs, merge the best\" 28 times is the whole training of BPE."
+          },
+          {
+            "code": "    symbols = list(word) + [\"_\"]",
+            "text": "To tokenize a new word, start from its single characters and then replay the merges in the order they were learned. The order matters, because later merges build on earlier ones."
+          },
+          {
+            "code": "print(f\"{w:12} -> {tokenize(w)}\")",
+            "text": "An <strong>f-string</strong> (<code>f\"...\"</code>) fills values into text; <code>{w:12}</code> pads the word to 12 characters so the arrows line up. \"newest\" becomes two pieces, but the unseen \"robot\" falls back to single characters."
+          }
+        ],
+        "ko": [
+          {
+            "code": "b = text.encode(\"utf-8\")",
+            "text": "<code>encode(\"utf-8\")</code>는 글을 바이트, 즉 0~255 사이의 정수로 바꿉니다. <code>len(b)</code>는 그 개수를 셉니다. \"AI\"는 2바이트, \"인공지능\"은 12바이트입니다."
+          },
+          {
+            "code": "print(\"characters:\", list(sentence.replace(\" \", \"_\")))",
+            "text": "<code>list(...)</code>는 문자열을 글자 하나하나로 쪼개고, <code>replace</code>는 띄어쓰기를 <code>_</code>로 바꿔 눈에 보이게 합니다. 글자 단위로 자르면 어휘는 아주 작지만 시퀀스는 길어집니다."
+          },
+          {
+            "code": "words = Counter(tuple(w) + (\"_\",) for w in corpus)",
+            "text": "단어마다 글자 하나하나에 끝 표시 <code>_</code>를 붙인 <strong>튜플</strong>(바꿀 수 없는 리스트)로 만듭니다. <code>Counter</code>는 각각이 몇 번 나왔는지 세는 딕셔너리입니다."
+          },
+          {
+            "code": "for a, b in zip(symbols, symbols[1:]):",
+            "text": "<code>symbols[1:]</code>은 첫 항목을 뺀 리스트이므로, <code>zip</code>이 모든 기호를 바로 다음 기호와 짝지어 줍니다. BPE가 세는 것이 이 이웃 쌍입니다."
+          },
+          {
+            "code": "best, count = pairs.most_common(1)[0]",
+            "text": "<code>most_common(1)</code>은 가장 자주 나온 쌍 하나를 횟수와 함께 돌려주고, <code>[0]</code>은 그것을 리스트에서 꺼냅니다. 다음에 붙일 쌍이 이것입니다."
+          },
+          {
+            "code": "words = merge(words, best)",
+            "text": "고른 쌍을 모든 단어에서 붙입니다. \"쌍을 세고, 가장 좋은 것을 합친다\"를 28번 되풀이하는 것이 BPE 학습의 전부입니다."
+          },
+          {
+            "code": "    symbols = list(word) + [\"_\"]",
+            "text": "새 단어를 토큰으로 나눌 때는 글자 하나하나에서 시작해, 배운 순서대로 병합을 다시 적용합니다. 뒤의 병합이 앞의 병합 위에 쌓이므로 순서가 중요합니다."
+          },
+          {
+            "code": "print(f\"{w:12} -> {tokenize(w)}\")",
+            "text": "<strong>f-문자열</strong>(<code>f\"...\"</code>)은 글 사이에 값을 끼워 넣습니다. <code>{w:12}</code>는 단어를 12칸에 맞춰 화살표를 가지런히 합니다. \"newest\"는 두 조각이 되지만, 처음 보는 \"robot\"은 글자 하나하나로 돌아갑니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "tfidf_search",
+      "file": "tfidf_search.py",
+      "title": {
+        "en": "Bag of words and TF-IDF: a tiny search engine",
+        "ko": "Bag of words와 TF-IDF: 아주 작은 검색 엔진"
+      },
+      "summary": {
+        "en": "Count the words of three documents, weight the counts with TF-IDF, and search with cosine similarity to see why rare words matter more than common ones.",
+        "ko": "문서 세 개의 단어를 세고, TF-IDF로 가중치를 주고, 코사인 유사도로 검색해서 드문 단어가 흔한 단어보다 중요한 이유를 확인한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "vocab = sorted({w for t in tokens for w in t})",
+            "text": "The curly braces with a <code>for</code> inside build a <strong>set</strong>: every distinct word, each only once. <code>sorted</code> puts them in alphabetical order, giving every word a fixed column."
+          },
+          {
+            "code": "counts = np.array([[t.count(w) for w in vocab] for t in tokens])",
+            "text": "A <strong>list comprehension</strong> builds a list in one line. For each document, <code>t.count(w)</code> says how often word <code>w</code> appears, so each row of the table is one document's count vector."
+          },
+          {
+            "code": "tf = counts / counts.sum(axis=1, keepdims=True)",
+            "text": "Each row divided by its own total gives the <em>share</em> of the document taken by each word. <code>axis=1</code> means \"add along the row\"; <code>keepdims=True</code> keeps the shape so the division lines up."
+          },
+          {
+            "code": "df = (counts > 0).sum(axis=0)",
+            "text": "<code>counts &gt; 0</code> is a table of True/False, and adding down each column (<code>axis=0</code>) counts True as 1. The result is the number of documents that contain each word."
+          },
+          {
+            "code": "idf = np.log(N / df)",
+            "text": "Inverse document frequency: a word found in every document gets <code>log(1) = 0</code>, a word found in only one gets <code>log(3)</code>. Common words are switched off, rare words are boosted."
+          },
+          {
+            "code": "tfidf = tf * idf",
+            "text": "Multiply each word's share in a document by its IDF. A word counts for a lot only if it is frequent <em>here</em> and rare <em>elsewhere</em>."
+          },
+          {
+            "code": "    return float(u @ v / (np.linalg.norm(u) * np.linalg.norm(v)))",
+            "text": "Cosine similarity again: the dot product divided by both lengths. The line above it returns 0 when a vector is all zeros, so we never divide by zero."
+          },
+          {
+            "code": "    q_tfidf = q_counts / len(q_words) * idf",
+            "text": "The query is turned into the same kind of vector as the documents, using the documents' IDF values, so the two can be compared."
+          }
+        ],
+        "ko": [
+          {
+            "code": "vocab = sorted({w for t in tokens for w in t})",
+            "text": "중괄호 안에 <code>for</code>를 쓰면 <strong>집합</strong>(set)이 만들어집니다. 서로 다른 단어가 한 번씩만 들어갑니다. <code>sorted</code>가 가나다순으로 정렬해서 단어마다 정해진 열이 생깁니다."
+          },
+          {
+            "code": "counts = np.array([[t.count(w) for w in vocab] for t in tokens])",
+            "text": "<strong>리스트 컴프리헨션</strong>은 리스트를 한 줄로 만듭니다. 문서마다 <code>t.count(w)</code>가 단어 <code>w</code>가 몇 번 나오는지 알려 주므로, 표의 한 행이 문서 하나의 개수 벡터가 됩니다."
+          },
+          {
+            "code": "tf = counts / counts.sum(axis=1, keepdims=True)",
+            "text": "각 행을 그 행의 합계로 나누면 문서에서 각 단어가 차지하는 <em>비율</em>이 됩니다. <code>axis=1</code>은 \"행을 따라 더하기\"이고, <code>keepdims=True</code>는 모양을 유지해서 나눗셈이 맞아떨어지게 합니다."
+          },
+          {
+            "code": "df = (counts > 0).sum(axis=0)",
+            "text": "<code>counts &gt; 0</code>은 True/False 표이고, 열 방향(<code>axis=0</code>)으로 더하면 True가 1로 세어집니다. 결과는 각 단어가 들어 있는 문서의 수입니다."
+          },
+          {
+            "code": "idf = np.log(N / df)",
+            "text": "역문서 빈도: 모든 문서에 있는 단어는 <code>log(1) = 0</code>, 한 문서에만 있는 단어는 <code>log(3)</code>이 됩니다. 흔한 단어는 꺼지고 드문 단어는 커집니다."
+          },
+          {
+            "code": "tfidf = tf * idf",
+            "text": "문서 안에서 단어가 차지하는 비율에 IDF를 곱합니다. 단어가 <em>이 문서에서는 자주</em>, <em>다른 문서에서는 드물게</em> 나올 때만 크게 반영됩니다."
+          },
+          {
+            "code": "    return float(u @ v / (np.linalg.norm(u) * np.linalg.norm(v)))",
+            "text": "다시 코사인 유사도입니다. 내적을 두 길이로 나눕니다. 바로 위 줄은 벡터가 전부 0일 때 0을 돌려주어 0으로 나누는 일을 막습니다."
+          },
+          {
+            "code": "    q_tfidf = q_counts / len(q_words) * idf",
+            "text": "질문을 문서와 같은 종류의 벡터로 바꿉니다. 문서들의 IDF 값을 그대로 써야 둘을 비교할 수 있습니다."
+          }
+        ]
       }
     },
     {
       "name": "word_vectors",
       "file": "word_vectors.py",
-      "title": { "en": "Word vectors: counting and predicting", "ko": "단어 벡터: 세기와 예측하기" },
+      "title": {
+        "en": "Word vectors: counting and predicting",
+        "ko": "단어 벡터: 세기와 예측하기"
+      },
       "summary": {
         "en": "PPMI + SVD and skip-gram with negative sampling, both in NumPy, discover animals, foods and cities in a corpus without being told.",
         "ko": "NumPy로 만든 PPMI + SVD와 네거티브 샘플링 skip-gram이, 알려 주지 않아도 말뭉치에서 동물, 음식, 도시를 찾아낸다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "idx = {w: i for i, w in enumerate(vocab)}",
+            "text": "A <strong>dictionary</strong> built in one line: each word maps to its row number. <code>enumerate</code> hands out the numbers 0, 1, 2 … together with the words."
+          },
+          {
+            "code": "C[idx[w], idx[s[j]]] += 1",
+            "text": "Every time word <code>s[j]</code> appears within 2 places of word <code>w</code>, add 1 to that cell of the co-occurrence table <code>C</code>."
+          },
+          {
+            "code": "pmi = np.log((C * total) / (C.sum(1, keepdims=True) * C.sum(0, keepdims=True)) + 1e-12)",
+            "text": "PMI compares how often two words really meet (<code>C * total</code>) with how often they would meet by chance (row total times column total). The tiny <code>1e-12</code> stops us taking the log of zero."
+          },
+          {
+            "code": "ppmi = np.maximum(pmi, 0)",
+            "text": "Keep only the positive part: pairs that meet <em>more</em> than chance. Negative values are replaced by 0."
+          },
+          {
+            "code": "U, S, _ = np.linalg.svd(ppmi)",
+            "text": "SVD splits the table into parts ordered by how much information they carry. The next line keeps the 10 strongest, so each word gets a 10-number vector."
+          },
+          {
+            "code": "W_in = rng.normal(0, 0.1, (V, D))",
+            "text": "The <strong>embedding layer</strong>: a table with one row of 10 random small numbers per word. Training will change these numbers; at the end the row <em>is</em> the word's vector."
+          },
+          {
+            "code": "        negs = rng.choice(V, size=k_neg, p=neg_p)",
+            "text": "For each real pair we draw 5 random \"negative\" words. Frequent words are drawn a bit more often, in proportion to frequency<sup>0.75</sup>."
+          },
+          {
+            "code": "        scores = sigmoid(W_out[targets] @ W_in[w])",
+            "text": "One dot product per target word, squeezed to 0&ndash;1 by the sigmoid: how strongly the model believes \"this word really appears next to <code>w</code>\"."
+          },
+          {
+            "code": "        W_in[w] -= lr * grad_in",
+            "text": "The learning step: move the word's vector a little (<code>lr</code> = 0.05) in the direction that makes its guesses less wrong. Repeating this millions of times is the training."
+          }
+        ],
+        "ko": [
+          {
+            "code": "idx = {w: i for i, w in enumerate(vocab)}",
+            "text": "한 줄로 만든 <strong>딕셔너리</strong>입니다. 단어마다 행 번호가 붙습니다. <code>enumerate</code>는 단어와 함께 0, 1, 2 … 번호를 나눠 줍니다."
+          },
+          {
+            "code": "C[idx[w], idx[s[j]]] += 1",
+            "text": "단어 <code>s[j]</code>가 단어 <code>w</code>의 앞뒤 2칸 안에 나올 때마다, 동시발생 표 <code>C</code>의 그 칸에 1을 더합니다."
+          },
+          {
+            "code": "pmi = np.log((C * total) / (C.sum(1, keepdims=True) * C.sum(0, keepdims=True)) + 1e-12)",
+            "text": "PMI는 두 단어가 실제로 만난 횟수(<code>C * total</code>)를 우연히 만났을 때의 횟수(행 합계 × 열 합계)와 비교합니다. 아주 작은 <code>1e-12</code>는 0의 로그를 구하는 일을 막습니다."
+          },
+          {
+            "code": "ppmi = np.maximum(pmi, 0)",
+            "text": "양수 부분만 남깁니다. 우연보다 <em>더</em> 자주 만나는 쌍만 남고, 음수는 0이 됩니다."
+          },
+          {
+            "code": "U, S, _ = np.linalg.svd(ppmi)",
+            "text": "SVD는 표를 정보가 많은 순서로 정렬된 부분들로 쪼갭니다. 다음 줄에서 가장 센 10개만 남기므로 단어마다 숫자 10개짜리 벡터가 생깁니다."
+          },
+          {
+            "code": "W_in = rng.normal(0, 0.1, (V, D))",
+            "text": "<strong>임베딩 계층</strong>입니다. 단어마다 작은 무작위 숫자 10개짜리 행이 하나씩 있는 표입니다. 학습이 이 숫자들을 바꾸고, 끝나면 그 행이 <em>곧</em> 단어의 벡터입니다."
+          },
+          {
+            "code": "        negs = rng.choice(V, size=k_neg, p=neg_p)",
+            "text": "실제 쌍마다 무작위 \"부정\" 단어 5개를 뽑습니다. 흔한 단어가 조금 더 자주 뽑히며, 빈도<sup>0.75</sup>에 비례합니다."
+          },
+          {
+            "code": "        scores = sigmoid(W_out[targets] @ W_in[w])",
+            "text": "목표 단어마다 내적을 하나씩 구하고 시그모이드로 0~1 사이로 눌러 줍니다. \"이 단어가 정말 <code>w</code> 옆에 나온다\"고 모델이 얼마나 믿는지입니다."
+          },
+          {
+            "code": "        W_in[w] -= lr * grad_in",
+            "text": "학습 한 걸음입니다. 추측이 덜 틀리는 쪽으로 단어의 벡터를 조금(<code>lr</code> = 0.05) 움직입니다. 이것을 수백만 번 되풀이하는 것이 학습입니다."
+          }
+        ]
       }
     }
   ]

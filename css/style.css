@@ -20,7 +20,7 @@
   --term-bg: #0f141b;
   --shadow: 0 1px 2px rgba(27, 34, 48, 0.05), 0 6px 20px rgba(27, 34, 48, 0.05);
   --radius: 12px;
-  --mono: "SF Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "D2Coding", monospace;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "D2Coding", "Nanum Gothic Coding", "Noto Sans Mono CJK KR", monospace;
   color-scheme: light;
 }
 
@@ -690,3 +690,53 @@ pre.output {
 
 .site-foot { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
 .chapter-layout.single { grid-template-columns: minmax(0, 1fr); }
+
+/* ---- beginner aids in the notes ---- */
+
+.notes .prereq, .notes .intuition, .notes .terms {
+  margin: 16px 0;
+  padding: 12px 18px 12px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.notes .prereq::before, .notes .intuition::before, .notes .terms::before {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.notes .prereq { background: var(--bg-soft); border: 1px dashed var(--border-strong); }
+.notes[lang="en"] .prereq::before { content: "Before you start"; color: var(--muted); }
+.notes[lang="ko"] .prereq::before { content: "시작하기 전에"; color: var(--muted); }
+.notes .intuition { background: var(--callout-bg); border-left: 4px solid var(--yellow); }
+.notes[lang="en"] .intuition::before { content: "The idea in plain words"; color: #9a6b00; }
+.notes[lang="ko"] .intuition::before { content: "쉽게 말하면"; color: #9a6b00; }
+.notes .terms { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.notes[lang="en"] .terms::before { content: "Words to know"; color: var(--accent); }
+.notes[lang="ko"] .terms::before { content: "용어 풀이"; color: var(--accent); }
+.notes .terms dl { margin: 0; display: grid; grid-template-columns: fit-content(16em) 1fr; gap: 4px 16px; }
+.notes .terms dt { font-weight: 700; }
+.notes .terms dd { margin: 0; }
+@media (max-width: 640px) { .notes .terms dl { grid-template-columns: 1fr; } .notes .terms dd { margin-bottom: 6px; } }
+.notes .prereq > :first-child, .notes .intuition > :first-child { margin-top: 0; }
+.notes .prereq > :last-child, .notes .intuition > :last-child { margin-bottom: 0; }
+.notes .formula { margin: 14px 0; padding: 10px 16px; text-align: center; font-size: 17px; background: var(--bg-soft); border-radius: 10px; }
+.notes .formula + .read { margin-top: -6px; font-size: 14.5px; color: var(--muted); text-align: center; }
+.notes a.xref { white-space: nowrap; }
+
+/* line-by-line walk under an example's code */
+.walk { border-top: 1px solid var(--border); }
+.walk > ol { margin: 0; padding: 8px 18px 14px 40px; }
+.walk li { margin: 10px 0; }
+.walk li::marker { color: var(--muted); font-weight: 700; }
+.walk .walk-code { margin: 0 0 4px; padding: 6px 10px; background: var(--code-bg); border-radius: 8px; font-size: 13px; line-height: 1.5; overflow-x: auto; white-space: pre; }
+.walk .walk-code code { background: none; padding: 0; }
+.walk p { margin: 0; font-size: 14.5px; line-height: 1.7; }
+
+/* the chapter bar fades at an edge that has more chapters behind it */
+.chapnav.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.chapnav.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+.chapnav.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }

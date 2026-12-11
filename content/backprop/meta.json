@@ -1,0 +1,264 @@
+{
+  "objectives": {
+    "en": [
+      "Explain a loss function as one number that measures how wrong a guess is, and compute squared error and cross-entropy on small examples.",
+      "Compute a numerical gradient with tiny nudges, and use it to check a gradient found by hand.",
+      "Draw a small computation as a graph and pass gradients backwards through it by hand (backpropagation).",
+      "Read a two-layer network built from forward/backward layer classes, and a tiny automatic-differentiation framework."
+    ],
+    "ko": [
+      "손실 함수를 추측이 얼마나 틀렸는지 재는 숫자 하나로 설명하고, 작은 예에서 제곱 오차와 교차 엔트로피를 계산할 수 있다.",
+      "아주 작은 변화로 수치 기울기를 구하고, 손으로 구한 기울기를 그것으로 확인할 수 있다.",
+      "작은 계산을 그래프로 그리고, 그 위에서 기울기를 손으로 거꾸로 전달할 수 있다(역전파).",
+      "forward/backward 계층 클래스로 쌓은 2층 신경망과 작은 자동 미분 프레임워크의 코드를 읽을 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "xor_backprop",
+      "file": "xor_backprop.py",
+      "title": {
+        "en": "Backpropagation by hand: from loss functions to XOR",
+        "ko": "손으로 하는 역전파: 손실 함수에서 XOR까지"
+      },
+      "summary": {
+        "en": "Squared error and cross-entropy on small numbers, a four-node calculation differentiated backwards by hand and checked numerically, then a network with one hidden layer that learns XOR with hand-written backpropagation and a gradient check on every weight.",
+        "ko": "작은 숫자로 보는 제곱 오차와 교차 엔트로피, 노드 네 개짜리 계산을 손으로 거꾸로 미분하고 수치로 확인하기, 그리고 손으로 짠 역전파로 XOR을 배우는 은닉층 하나짜리 신경망과 모든 가중치의 기울기 확인."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "print(f\"probability given to the right answer {p_right:4}: cross-entropy = {-np.log(p_right):.3f}\")",
+            "text": "Cross-entropy is minus the logarithm of the probability given to the right answer. 0.9 costs only 0.105, 0.5 costs 0.693, and 0.01 costs 4.605: the more confidently wrong, the bigger the loss."
+          },
+          {
+            "code": "d_err = 1.0 * 2 * err",
+            "text": "The backward pass starts with 1 at the loss (the loss changes by 1 when the loss changes by 1) and multiplies by the local slope of each node. The square node has slope 2 × err, so 1 × 2 × 2 = 4."
+          },
+          {
+            "code": "d_w = d_wx * x",
+            "text": "At a \"times\" node the gradient for one input is the incoming gradient times the <em>other</em> input. So dL/dw = 4 × 2 = 8: raising <code>w</code> by 1 would raise the loss by about 8."
+          },
+          {
+            "code": "numeric = (((w + h) * x + b - y) ** 2 - ((w - h) * x + b - y) ** 2) / (2 * h)",
+            "text": "The numerical gradient: compute the loss with <code>w</code> nudged up by a tiny <code>h</code> and down by <code>h</code>, subtract, and divide by the width <code>2h</code>. It prints 8.0000, matching the backward pass."
+          },
+          {
+            "code": "d_logit = (out - Y) / n",
+            "text": "For a sigmoid output with cross-entropy loss the gradient at the output simplifies to \"prediction minus right answer\", divided by the number of examples <code>n</code> because the loss is an average."
+          },
+          {
+            "code": "d_hpre = d_h * (1 - h ** 2)",
+            "text": "Back through the tanh nodes: multiply by tanh's slope, which is 1 minus tanh squared. Where a unit is saturated (<code>h</code> near ±1) the slope is near 0 and the gradient fades."
+          },
+          {
+            "code": "for idx in np.ndindex(p[name].shape):",
+            "text": "<code>np.ndindex</code> visits every position of a table, one at a time. For each weight we nudge it up, nudge it down, measure the loss twice, and compare with backprop. Differences of about 10<sup>-10</sup> mean the hand-written gradients are right."
+          },
+          {
+            "code": "params[name] -= lr * grads[name]",
+            "text": "One gradient-descent step for every parameter: <code>-=</code> means \"subtract from itself\". The loss falls from 0.663 to 0.0012 over 2,000 steps and the four answers come out right."
+          }
+        ],
+        "ko": [
+          {
+            "code": "print(f\"probability given to the right answer {p_right:4}: cross-entropy = {-np.log(p_right):.3f}\")",
+            "text": "교차 엔트로피는 정답에 준 확률의 로그에 마이너스를 붙인 값입니다. 0.9면 0.105뿐이고, 0.5면 0.693, 0.01이면 4.605입니다. 자신 있게 틀릴수록 손실이 커집니다."
+          },
+          {
+            "code": "d_err = 1.0 * 2 * err",
+            "text": "역전파는 손실에서 1로 시작해서 노드마다 국소 기울기를 곱합니다. 제곱 노드의 기울기는 2 × err이므로 1 × 2 × 2 = 4입니다."
+          },
+          {
+            "code": "d_w = d_wx * x",
+            "text": "\"곱셈\" 노드에서 한 입력의 기울기는 들어온 기울기에 <em>반대쪽</em> 입력을 곱한 것입니다. 그래서 dL/dw = 4 × 2 = 8입니다. <code>w</code>를 1 올리면 손실이 약 8 올라갑니다."
+          },
+          {
+            "code": "numeric = (((w + h) * x + b - y) ** 2 - ((w - h) * x + b - y) ** 2) / (2 * h)",
+            "text": "수치 기울기: <code>w</code>를 아주 작은 <code>h</code>만큼 올렸을 때와 내렸을 때의 손실을 계산해서 빼고, 폭 <code>2h</code>로 나눕니다. 8.0000이 나오며 역전파의 답과 일치합니다."
+          },
+          {
+            "code": "d_logit = (out - Y) / n",
+            "text": "시그모이드 출력과 교차 엔트로피 손실에서는 출력단의 기울기가 \"예측 빼기 정답\"으로 단순해지고, 손실이 평균이므로 예제 수 <code>n</code>으로 나눕니다."
+          },
+          {
+            "code": "d_hpre = d_h * (1 - h ** 2)",
+            "text": "tanh 노드를 거슬러 갑니다. tanh의 기울기, 즉 1 빼기 tanh의 제곱을 곱합니다. 단위가 포화되어(<code>h</code>가 ±1 근처) 있으면 기울기가 0에 가까워 기울기가 약해집니다."
+          },
+          {
+            "code": "for idx in np.ndindex(p[name].shape):",
+            "text": "<code>np.ndindex</code>는 표의 모든 위치를 하나씩 방문합니다. 가중치마다 올리고, 내리고, 손실을 두 번 재서 역전파와 비교합니다. 약 10<sup>-10</sup>의 차이면 손으로 짠 기울기가 맞다는 뜻입니다."
+          },
+          {
+            "code": "params[name] -= lr * grads[name]",
+            "text": "모든 매개변수에 대한 경사하강법 한 걸음입니다. <code>-=</code>는 \"자기 자신에서 뺀다\"는 뜻입니다. 2,000걸음 동안 손실이 0.663에서 0.0012로 내려가고 네 답이 모두 맞게 나옵니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "two_layer_net",
+      "file": "two_layer_net.py",
+      "title": {
+        "en": "A two-layer network built from layers",
+        "ko": "계층으로 쌓은 2층 신경망"
+      },
+      "summary": {
+        "en": "Affine, ReLU and SoftmaxWithLoss classes, each with forward() and backward(), stacked into a network and trained with mini-batch SGD on handwritten digits: 96.7% test accuracy.",
+        "ko": "forward()와 backward()를 가진 Affine, ReLU, SoftmaxWithLoss 클래스를 쌓은 신경망을 손글씨 숫자에서 미니배치 SGD로 학습한다. 테스트 정확도 96.7%."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "def __init__(self, W, b):\n        self.W, self.b = W, b",
+            "text": "A <strong>class</strong> bundles data with the actions that use it. <code>__init__</code> runs when an object is created, and <code>self</code> means \"this object\": the Affine layer stores its weights <code>W</code> and biases <code>b</code> in itself."
+          },
+          {
+            "code": "self.dW = self.x.T @ dout",
+            "text": "The backward rule of a layer that computes x @ W + b: the weight gradient is the remembered input transposed (<code>.T</code>) times the gradient coming from above. That is why <code>forward</code> stored <code>self.x</code>."
+          },
+          {
+            "code": "self.mask = x <= 0",
+            "text": "ReLU remembers which inputs were switched off: <code>x &lt;= 0</code> is a table of True/False. In <code>backward</code> the gradient is set to 0 at exactly those places."
+          },
+          {
+            "code": "dx[np.arange(len(self.t)), self.t] -= 1",
+            "text": "Softmax with cross-entropy has a beautifully simple backward pass: the gradient is the probabilities minus the one-hot answer. This line subtracts 1 from the probability of the right class of each picture. For the first picture the right digit 6 gets -0.92."
+          },
+          {
+            "code": "for layer in reversed(self.layers):",
+            "text": "This is backpropagation in one line: call <code>backward</code> on the layers in <em>reverse</em> order, passing each layer's result on to the one before it."
+          },
+          {
+            "code": "affines = [layer for layer in net.layers if isinstance(layer, Affine)]",
+            "text": "A <strong>list comprehension</strong> with a filter: keep only the layers that are Affine layers, since only they have weights to update."
+          },
+          {
+            "code": "order = rng.permutation(len(X_train))",
+            "text": "Shuffles the numbers 0 to 1,256 into a random order. Each epoch walks through the training pictures in a new order, 32 at a time (a mini-batch)."
+          },
+          {
+            "code": "a.W -= lr * a.dW",
+            "text": "Plain SGD: move each weight a little against its gradient, by the learning rate <code>lr</code>. Over 30 epochs the test accuracy rises from 0.098 (chance) to 0.967."
+          }
+        ],
+        "ko": [
+          {
+            "code": "def __init__(self, W, b):\n        self.W, self.b = W, b",
+            "text": "<strong>클래스</strong>는 데이터와 그것을 쓰는 동작을 한데 묶습니다. <code>__init__</code>은 객체를 만들 때 실행되고, <code>self</code>는 \"이 객체 자신\"입니다. Affine 계층은 가중치 <code>W</code>와 편향 <code>b</code>를 자기 안에 저장합니다."
+          },
+          {
+            "code": "self.dW = self.x.T @ dout",
+            "text": "x @ W + b를 계산하는 계층의 역전파 규칙입니다. 가중치의 기울기는 기억해 둔 입력의 전치(<code>.T</code>)에 위에서 내려온 기울기를 곱한 것입니다. 그래서 <code>forward</code>가 <code>self.x</code>를 저장해 두었습니다."
+          },
+          {
+            "code": "self.mask = x <= 0",
+            "text": "ReLU는 어느 입력이 꺼졌는지 기억합니다. <code>x &lt;= 0</code>은 참/거짓으로 된 표입니다. <code>backward</code>에서는 바로 그 자리의 기울기를 0으로 만듭니다."
+          },
+          {
+            "code": "dx[np.arange(len(self.t)), self.t] -= 1",
+            "text": "softmax와 교차 엔트로피의 역전파는 아주 단순합니다. 기울기는 확률에서 정답(원-핫)을 뺀 것입니다. 이 줄은 그림마다 정답 클래스의 확률에서 1을 뺍니다. 첫 그림에서는 정답 숫자 6이 -0.92가 됩니다."
+          },
+          {
+            "code": "for layer in reversed(self.layers):",
+            "text": "이것이 역전파를 한 줄로 쓴 것입니다. 계층들의 <code>backward</code>를 <em>거꾸로</em> 순서대로 부르며 각 계층의 결과를 앞 계층에 넘깁니다."
+          },
+          {
+            "code": "affines = [layer for layer in net.layers if isinstance(layer, Affine)]",
+            "text": "<strong>리스트 컴프리헨션</strong>에 걸러내기를 더한 것입니다. 갱신할 가중치가 있는 Affine 계층만 남깁니다."
+          },
+          {
+            "code": "order = rng.permutation(len(X_train))",
+            "text": "0부터 1,256까지의 번호를 무작위 순서로 섞습니다. 에폭마다 학습 그림을 새 순서로 32개씩(미니배치) 훑습니다."
+          },
+          {
+            "code": "a.W -= lr * a.dW",
+            "text": "평범한 SGD입니다. 각 가중치를 기울기의 반대로 학습률 <code>lr</code>만큼 조금 움직입니다. 30에폭 동안 테스트 정확도가 0.098(찍는 수준)에서 0.967로 오릅니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "mini_autograd",
+      "file": "mini_autograd.py",
+      "title": {
+        "en": "A tiny autograd framework",
+        "ko": "작은 자동 미분 프레임워크"
+      },
+      "summary": {
+        "en": "Variables and Functions that record a graph while the code runs, a reverse-order backward pass, a straight line fitted with it, and, as an optional extra, second derivatives for Newton's method.",
+        "ko": "코드가 실행되는 동안 그래프를 기록하는 Variable과 Function, 역순 역전파, 그것으로 맞추는 직선, 그리고 선택 사항으로 뉴턴 방법을 위한 이계도함수."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "self.creator = creator",
+            "text": "Every <code>Variable</code> remembers the <code>Function</code> that created it. These links, from results back to inputs, <em>are</em> the computational graph."
+          },
+          {
+            "code": "x.grad = gx if x.grad is None else x.grad + gx",
+            "text": "If a variable is used in two places it receives two gradients, and the chain rule says to <em>add</em> them. A <strong>conditional expression</strong> either stores the first gradient or adds to the stored one."
+          },
+          {
+            "code": "def __mul__(self, o): return mul(self, o)",
+            "text": "Python lets a class define what <code>*</code> means for it. Because of this line, writing <code>x * y</code> on Variables calls <code>mul</code>, which builds a graph node. That is how ordinary-looking maths gets recorded."
+          },
+          {
+            "code": "return _sum_to(gy * b, a.data.shape), _sum_to(gy * a, b.data.shape)",
+            "text": "The \"times\" rule again, now as a general tool: the gradient for <code>a</code> is <code>gy * b</code> and for <code>b</code> is <code>gy * a</code>. The <code>_sum_to</code> helper only fixes shapes when a small array was stretched to match a big one."
+          },
+          {
+            "code": "y = x ** 3 + 2 * x",
+            "text": "We write ordinary maths and the framework records the graph. At x = 2, <code>y.backward()</code> gives 14, the same as the derivative 3x² + 2 worked by hand."
+          },
+          {
+            "code": "loss = sum_((pred - Variable(Y)) ** 2) * (1 / len(X))",
+            "text": "The mean squared error of 100 predictions, built from the framework's own operations: subtract, square, sum, multiply by 1/100. Every step is recorded, so <code>loss.backward()</code> can differentiate all of it."
+          },
+          {
+            "code": "W.grad = b.grad = None",
+            "text": "Gradients add up, so before each new backward pass we erase the old ones. Forgetting this is a classic bug. After 500 steps the fit is y = 4.999 + 1.988 x (true: 5 + 2x)."
+          },
+          {
+            "code": "y.backward(create_graph=True)",
+            "text": "<strong>Optional.</strong> With <code>create_graph=True</code> the backward pass is itself recorded as a graph, so the result <code>x.grad</code> can be differentiated again. That gives the second derivative needed for Newton's method."
+          }
+        ],
+        "ko": [
+          {
+            "code": "self.creator = creator",
+            "text": "모든 <code>Variable</code>은 자신을 만든 <code>Function</code>을 기억합니다. 결과에서 입력으로 거슬러 가는 이 연결이 곧 계산 그래프입니다."
+          },
+          {
+            "code": "x.grad = gx if x.grad is None else x.grad + gx",
+            "text": "변수가 두 곳에서 쓰이면 기울기를 두 개 받고, 연쇄 법칙에 따라 <em>더해야</em> 합니다. <strong>조건 표현식</strong>이 첫 기울기를 저장하거나 이미 저장된 것에 더합니다."
+          },
+          {
+            "code": "def __mul__(self, o): return mul(self, o)",
+            "text": "Python에서는 클래스가 <code>*</code>의 의미를 직접 정할 수 있습니다. 이 줄 덕분에 Variable끼리 <code>x * y</code>라고 쓰면 <code>mul</code>이 불려 그래프 노드가 만들어집니다. 평범해 보이는 수식이 이렇게 기록됩니다."
+          },
+          {
+            "code": "return _sum_to(gy * b, a.data.shape), _sum_to(gy * a, b.data.shape)",
+            "text": "\"곱셈\" 규칙을 이번에는 범용 도구로 씁니다. <code>a</code>의 기울기는 <code>gy * b</code>, <code>b</code>의 기울기는 <code>gy * a</code>입니다. <code>_sum_to</code>는 작은 배열이 큰 배열에 맞춰 늘어났을 때 모양만 바로잡아 줍니다."
+          },
+          {
+            "code": "y = x ** 3 + 2 * x",
+            "text": "평범한 수식을 쓰면 프레임워크가 그래프를 기록합니다. x = 2에서 <code>y.backward()</code>는 14를 주며, 손으로 구한 도함수 3x² + 2와 같습니다."
+          },
+          {
+            "code": "loss = sum_((pred - Variable(Y)) ** 2) * (1 / len(X))",
+            "text": "예측 100개의 평균 제곱 오차를 프레임워크의 연산으로 만듭니다. 빼고, 제곱하고, 더하고, 1/100을 곱합니다. 모든 단계가 기록되므로 <code>loss.backward()</code>가 전체를 미분할 수 있습니다."
+          },
+          {
+            "code": "W.grad = b.grad = None",
+            "text": "기울기는 더해지므로 새 역전파 전에 이전 기울기를 지웁니다. 이것을 잊는 것은 흔한 버그입니다. 500걸음 뒤의 직선은 y = 4.999 + 1.988 x입니다(정답은 5 + 2x)."
+          },
+          {
+            "code": "y.backward(create_graph=True)",
+            "text": "<strong>선택 사항.</strong> <code>create_graph=True</code>를 주면 역전파 자체가 그래프로 기록되므로 결과 <code>x.grad</code>를 다시 미분할 수 있습니다. 이것으로 뉴턴 방법에 필요한 이계도함수를 얻습니다."
+          }
+        ]
+      }
+    }
+  ]
+}

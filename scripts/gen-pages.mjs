@@ -19,7 +19,8 @@
 //   content/<id>/notes.en.html        lecture notes (HTML fragment, English)
 //   content/<id>/examples/<file>      example sources; <name>.out = captured output
 //                                     (scripts/run-examples.py writes it)
-//   notebooks/<NN>-<id>.ipynb         Colab notebook (scripts/make-notebooks.py)
+//   notebooks/{en,ko}/<NN>-<id>.ipynb  Colab notebooks, one per language (scripts/make-notebooks.py)
+//   content/<id>/examples/<name>.ko.py same code with Korean comments (optional)
 //
 // Outputs
 //   index.html, <id>/index.html for every chapter, 404.html
@@ -54,12 +55,28 @@ data.parts.forEach((part, pi) => {
         en: readOr(path.join(dir, "notes.en.html")),
         ko: readOr(path.join(dir, "notes.ko.html")),
       };
-      ch.notebook = `notebooks/${pad(ch.num)}-${ch.id}.ipynb`;
-      ch.hasNotebook = fs.existsSync(path.join(ROOT, ch.notebook));
+      ch.notebook = {
+        en: `notebooks/en/${pad(ch.num)}-${ch.id}.ipynb`,
+        ko: `notebooks/ko/${pad(ch.num)}-${ch.id}.ipynb`,
+      };
+      ch.hasNotebook = fs.existsSync(path.join(ROOT, ch.notebook.en));
     }
     chapters.push(ch);
   });
 });
+// <a data-ch="id"></a> in notes -> link with the chapter's current number
+const byId = Object.fromEntries(chapters.map((c) => [c.id, c]));
+for (const ch of chapters) {
+  if (!ch.ready) continue;
+  for (const lang of ["en", "ko"]) {
+    ch.notes[lang] = ch.notes[lang].replace(/<a data-ch="([\w-]+)"><\/a>/g, (_, id) => {
+      const t = byId[id];
+      if (!t) throw new Error(`unknown chapter ref ${id} in ${ch.id}`);
+      const label = lang === "ko" ? `${t.num}장` : `Chapter ${t.num}`;
+      return `<a class="xref" href="../${id}/" title="${esc(t.title[lang])}">${label}</a>`;
+    });
+  }
+}
 const readyCount = chapters.filter((c) => c.ready).length;
 const exampleCount = chapters.reduce((n, c) => n + (c.ready ? c.meta.examples.length : 0), 0);
 
@@ -81,7 +98,7 @@ function head(root, titleEn, titleKo) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(titleEn)}</title>
-  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course in 41 chapters.">
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course for beginners in ${chapters.length} chapters.">
   <link rel="icon" href="${ICON}">
   <script src="${root}js/lang.js"></script>
   <link rel="stylesheet" href="${root}css/style.css">
@@ -187,16 +204,16 @@ ${topbar("", null)}
       <p class="eyebrow">${biText({ en: "Online course · English / 한국어", ko: "온라인 강의 · 영어 / 한국어" })}</p>
       <h1>${biText({ en: "Introduction to Artificial Intelligence", ko: "인공지능 개론" })}</h1>
       <p class="lead">${biText({
-        en: "From search and logic to deep learning, large language models, agents and robots — one continuous course in seven parts. Read the notes here and run every example in Google Colab.",
-        ko: "탐색과 논리에서 딥러닝, 대규모 언어 모델, 에이전트, 로봇까지 — 일곱 부로 이어지는 하나의 과정입니다. 강의 노트는 여기서 읽고, 모든 예제는 Google Colab에서 실행합니다.",
+        en: "From search and logic to deep learning, large language models, agents and robots — one continuous course in seven parts. No programming or maths background is needed: every idea starts in plain words, every formula is read aloud, and every example is explained line by line. Read the notes here and run the examples in Google Colab.",
+        ko: "탐색과 논리에서 딥러닝, 대규모 언어 모델, 에이전트, 로봇까지 — 일곱 부로 이어지는 하나의 과정입니다. 프로그래밍이나 수학을 몰라도 됩니다. 모든 개념은 쉬운 말로 시작하고, 수식에는 읽는 법을, 예제에는 한 줄씩 해설을 붙였습니다. 강의 노트는 여기서 읽고, 예제는 Google Colab에서 실행합니다.",
       })}</p>
       <div class="hero-actions">
         <a class="btn primary" href="${first.id}/">${biText({ en: "Start with Chapter 1", ko: "1장부터 시작하기" })}</a>
         <a class="btn" href="#${data.parts[0].id}">${biText({ en: "Browse the chapters", ko: "목차 보기" })}</a>
       </div>
       <p class="hero-stats">${biText(readyCount === chapters.length ? {
-        en: `7 parts · ${chapters.length} chapters · ${exampleCount} examples · ${chapters.length} Colab notebooks`,
-        ko: `7부 · ${chapters.length}개 장 · 예제 ${exampleCount}개 · Colab 노트북 ${chapters.length}개`,
+        en: `7 parts · ${chapters.length} chapters · ${exampleCount} examples · Colab notebooks in English and Korean`,
+        ko: `7부 · ${chapters.length}개 장 · 예제 ${exampleCount}개 · 한국어·영어 Colab 노트북`,
       } : {
         en: `7 parts · ${chapters.length} chapters · ${readyCount} published so far · ${exampleCount} examples`,
         ko: `7부 · ${chapters.length}개 장 · 현재 ${readyCount}개 장 공개 · 예제 ${exampleCount}개`,
@@ -217,13 +234,13 @@ ${topbar("", null)}
 
   <section class="howto" aria-label="How to use / 사용법">
     <ol>
-      <li><span class="n">1</span><div><strong>${biText({ en: "Read the notes", ko: "노트 읽기" })}</strong><p>${biText({ en: "Each chapter opens with learning objectives, then the lecture notes.", ko: "각 장은 학습 목표로 시작하고 강의 노트가 이어집니다." })}</p></div></li>
-      <li><span class="n">2</span><div><strong>${biText({ en: "Run it in Colab", ko: "Colab에서 실행하기" })}</strong><p>${biText({ en: "Every chapter has a notebook. Open it in Colab, run each cell, then change the code and run it again.", ko: "모든 장에 노트북이 있습니다. Colab에서 열어 셀을 실행하고, 코드를 바꿔 다시 실행해 보세요." })}</p></div></li>
+      <li><span class="n">1</span><div><strong>${biText({ en: "Read the notes", ko: "노트 읽기" })}</strong><p>${biText({ en: "Each chapter opens with learning objectives, then the lecture notes: a plain-words box at the start of every section, small examples worked by hand, and a box for every new term.", ko: "각 장은 학습 목표로 시작하고 강의 노트가 이어집니다. 절마다 \"쉽게 말하면\" 상자로 시작하고, 손으로 풀어 보는 작은 예와 새 용어 풀이 상자가 있습니다." })}</p></div></li>
+      <li><span class="n">2</span><div><strong>${biText({ en: "Run it in Colab", ko: "Colab에서 실행하기" })}</strong><p>${biText({ en: "Every chapter has a notebook in English and one in Korean (with the code comments translated). Open it in Colab, run each cell, read the line-by-line notes, then change the code and run it again.", ko: "모든 장에 한국어 노트북과 영어 노트북이 있습니다 (코드 주석도 번역됨). Colab에서 열어 셀을 실행하고, 한 줄씩 읽기 해설을 본 다음, 코드를 바꿔 다시 실행해 보세요." })}</p></div></li>
       <li><span class="n">3</span><div><strong>${biText({ en: "Check yourself", ko: "스스로 확인하기" })}</strong><p>${biText({ en: "Exercises at the end of each section. Write lab reports as hypothesis → measurement → first mismatch → conclusion.", ko: "절마다 연습 문제가 있습니다. 실습 보고서는 가설 → 측정 → 처음 어긋난 지점 → 결론 순서로 씁니다." })}</p></div></li>
     </ol>
     <p class="tip">${bi({
-      en: 'Short addresses: add a chapter name to the site address, e.g. <a href="agents/"><code>agents/</code></a> or <a href="math/"><code>math/</code></a>.',
-      ko: '짧은 주소: 사이트 주소 뒤에 장 이름을 붙이면 됩니다. 예: <a href="agents/"><code>agents/</code></a>, <a href="math/"><code>math/</code></a>',
+      en: 'Short addresses: add a chapter name to the site address, e.g. <a href="agents/"><code>agents/</code></a> or <a href="vectors/"><code>vectors/</code></a>.',
+      ko: '짧은 주소: 사이트 주소 뒤에 장 이름을 붙이면 됩니다. 예: <a href="agents/"><code>agents/</code></a>, <a href="vectors/"><code>vectors/</code></a>',
     })}</p>
   </section>
 
@@ -283,6 +300,24 @@ function chapterPage(ch, idx) {
     for (const e of m.examples) {
       const srcPath = `content/${ch.id}/examples/${e.file}`;
       const src = fs.readFileSync(path.join(ROOT, srcPath), "utf8");
+      const koFile = e.file.replace(/\.py$/, ".ko.py");
+      const koPath = `content/${ch.id}/examples/${koFile}`;
+      const srcKo = fs.existsSync(path.join(ROOT, koPath)) ? fs.readFileSync(path.join(ROOT, koPath), "utf8") : null;
+      const files = { en: [e.file, srcPath, src], ko: srcKo ? [koFile, koPath, srcKo] : [e.file, srcPath, src] };
+      const walk = (lang) => {
+        const items = (e.walk && e.walk[lang]) || [];
+        if (!items.length) return "";
+        const [, , code] = files[lang];
+        for (const it of items) {
+          if (!code.includes(it.code)) throw new Error(`walk snippet not in ${files[lang][0]} (${ch.id}): ${it.code}`);
+        }
+        const lis = items.map((it) => `<li><pre class="walk-code"><code>${esc(it.code)}</code></pre><p>${it.text}</p></li>`).join("");
+        return `
+        <details class="walk" open lang="${lang}">
+          <summary>${lang === "ko" ? "코드 한 줄씩 읽기" : "Reading the code, line by line"}</summary>
+          <ol>${lis}</ol>
+        </details>`;
+      };
       const outPath = path.join(ROOT, "content", ch.id, "examples", e.name + ".out");
       const out = fs.existsSync(outPath) ? fs.readFileSync(outPath, "utf8") : null;
       const imgs = (e.images || [])
@@ -291,14 +326,15 @@ function chapterPage(ch, idx) {
       ex += `
       <article class="example" id="ex-${e.name}">
         <div class="example-head">
-          <h3>${biText(e.title)}<code>${esc(e.file)}</code></h3>
-          <span class="example-links"><a href="${ghUrl(srcPath)}">${biText({ en: "Source", ko: "소스" })}</a></span>
+          <h3>${biText(e.title)}<code lang="en">${esc(files.en[0])}</code><code lang="ko">${esc(files.ko[0])}</code></h3>
+          <span class="example-links"><a lang="en" href="${ghUrl(files.en[1])}">Source</a><a lang="ko" href="${ghUrl(files.ko[1])}">소스</a></span>
           <p>${biText(e.summary)}</p>
         </div>
-        <details>
-          <summary>${biText({ en: "Code", ko: "코드" })} · ${esc(e.file)}</summary>
-          ${codeBlock(src)}
-        </details>${
+${["en", "ko"].map((lang) => `
+        <details lang="${lang}"${e.walk ? " open" : ""}>
+          <summary>${lang === "ko" ? "코드" : "Code"} · ${esc(files[lang][0])}</summary>
+          ${codeBlock(files[lang][2])}
+        </details>${walk(lang)}`).join("")}${
           out !== null
             ? `
         <details open>
@@ -324,8 +360,8 @@ ${notes}
     <h2 class="section-title" id="examples">${biText({ en: "Examples", ko: "예제" })}</h2>${ex}`;
 
     const nb = ch.hasNotebook
-      ? `<a class="btn primary" href="${colabUrl(ch.notebook)}">${biText({ en: "Open in Colab", ko: "Colab에서 열기" })}</a>
-        <a class="btn" href="${ghUrl(ch.notebook)}">${biText({ en: "View notebook", ko: "노트북 보기" })}</a>`
+      ? `<a class="btn primary" lang="en" href="${colabUrl(ch.notebook.en)}">Open in Colab</a><a class="btn primary" lang="ko" href="${colabUrl(ch.notebook.ko)}">Colab에서 열기</a>
+        <a class="btn" lang="en" href="${ghUrl(ch.notebook.en)}">View notebook</a><a class="btn" lang="ko" href="${ghUrl(ch.notebook.ko)}">노트북 보기</a>`
       : "";
     const exLinks = m.examples.map((e) => `<li><a href="#ex-${e.name}">${biText(e.title)}</a></li>`).join("");
     side =
@@ -412,3 +448,15 @@ fs.writeFileSync(path.join(ROOT, "404.html"), notFound());
 console.log(`${chapters.length} chapters (${readyCount} written, ${exampleCount} examples)`);
 const noNb = chapters.filter((c) => c.ready && !c.hasNotebook).map((c) => c.id);
 if (noNb.length) console.log("no notebook yet:", noNb.join(", "));
+
+// Remove the pages of chapters that no longer exist (e.g. after a chapter was split or renamed).
+const keepIds = new Set(chapters.map((c) => c.id));
+for (const name of fs.readdirSync(ROOT)) {
+  const dir = path.join(ROOT, name);
+  const page = path.join(dir, "index.html");
+  if (keepIds.has(name) || !fs.statSync(dir).isDirectory() || !fs.existsSync(page)) continue;
+  if (fs.readdirSync(dir).length === 1 && fs.readFileSync(page, "utf8").includes('class="page-head"')) {
+    fs.rmSync(dir, { recursive: true });
+    console.log("removed the page of a chapter that no longer exists:", name);
+  }
+}

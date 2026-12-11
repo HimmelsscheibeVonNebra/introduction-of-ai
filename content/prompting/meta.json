@@ -1,35 +1,255 @@
 {
   "objectives": {
     "en": [
-      "Render a conversation through a chat template and explain the role of special tokens and the system prompt.",
-      "Choose between zero-shot, few-shot, chain-of-thought and decomposition for a task.",
-      "Get reliable structured output with schema validation and a bounded repair loop.",
-      "Manage a finite context window with truncation, summarisation, retrieval and memory."
+      "Explain how a list of chat messages becomes one token sequence through a chat template, and what the generation prompt and the system prompt do.",
+      "Write a clear instruction, and decide between zero-shot, few-shot, chain-of-thought and splitting a task into steps.",
+      "Check a model's JSON answer against a schema and ask for a repair with a limit on attempts.",
+      "Fit a long conversation into a token budget and name ways to keep older information: summary, retrieval and memory."
     ],
     "ko": [
-      "대화를 채팅 템플릿으로 펼치고, 특수 토큰과 시스템 프롬프트의 역할을 설명한다.",
-      "과제에 맞게 제로샷, 퓨샷, 사고의 연쇄, 분해 중에서 고른다.",
-      "스키마 검증과 횟수가 제한된 수정 루프로 믿을 만한 구조화된 출력을 얻는다.",
-      "잘라 내기, 요약, 검색, 기억으로 유한한 문맥 창을 관리한다."
+      "채팅 메시지의 목록이 채팅 템플릿을 거쳐 토큰 한 줄이 되는 과정과, 생성 프롬프트와 시스템 프롬프트의 역할을 설명할 수 있다.",
+      "분명한 지시문을 쓰고, 제로샷, 퓨샷, 사고의 연쇄, 과제 나누기 중에서 고를 수 있다.",
+      "모델이 낸 JSON 답을 스키마로 검사하고, 시도 횟수를 제한하면서 고쳐 달라고 다시 요청할 수 있다.",
+      "긴 대화를 토큰 예산에 맞추고, 오래된 정보를 지키는 방법(요약, 검색, 기억)을 댈 수 있다."
     ]
   },
   "examples": [
     {
       "name": "chat_template",
       "file": "chat_template.py",
-      "title": { "en": "What the model actually sees", "ko": "모델이 실제로 보는 것" },
+      "title": {
+        "en": "What the model actually sees",
+        "ko": "모델이 실제로 보는 것"
+      },
       "summary": {
-        "en": "Messages rendered into one marked-up token sequence, then a 61-message chat fitted into 4,000, 1,000 and 400-token budgets.",
-        "ko": "메시지를 표지가 붙은 토큰 시퀀스 하나로 펼치고, 61개 메시지짜리 대화를 4,000, 1,000, 400토큰 예산에 맞춰 넣는다."
+        "en": "Messages become one marked-up token sequence, tokens are counted by hand and by code, and a 61-message chat is fitted into 4,000, 1,000 and 400-token budgets.",
+        "ko": "메시지가 표지가 붙은 토큰 한 줄로 펼쳐지고, 토큰을 손으로도 코드로도 세어 보며, 61개 메시지짜리 대화를 4,000, 1,000, 400토큰 예산에 맞춘다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "{\"role\": \"system\", \"content\": \"You are a teaching assistant for an AI course. Answer in two sentences.\"},",
+            "text": "One message is a <strong>dictionary</strong>: a set of <code>name: value</code> pairs in curly braces. This one has a <code>role</code> (who is speaking) and a <code>content</code> (what they say). The whole conversation is a <em>list</em> of such dictionaries."
+          },
+          {
+            "code": "        text += f\"<|im_start|>{m['role']}\\n{m['content']}<|im_end|>\\n\"",
+            "text": "An <strong>f-string</strong> (the <code>f</code> before the quote) fills the values in braces into the text. For each message we write the start marker, the role, a line break (<code>\\n</code>), the content and the end marker. <code>+=</code> adds the piece to the end of <code>text</code>."
+          },
+          {
+            "code": "        text += \"<|im_start|>assistant\\n\"",
+            "text": "The <em>generation prompt</em>: an open assistant turn with nothing in it. The model continues from exactly here and stops when it writes the end marker."
+          },
+          {
+            "code": "    return re.findall(r\"<\\|im_start\\|>|<\\|im_end\\|>|\\w+|[^\\w\\s]|\\n\", text)",
+            "text": "A <em>regular expression</em> says what counts as one piece: a marker, or a run of letters and digits (<code>\\w+</code>), or one punctuation mark, or a line break. <code>re.findall</code> returns all the pieces as a list, so counting tokens is just taking its length."
+          },
+          {
+            "code": "print(f\"{len(toks)} tokens; special tokens: {sum(t in SPECIAL for t in toks)}; \"",
+            "text": "<code>sum(t in SPECIAL for t in toks)</code> counts the tokens that are special markers: each <code>True</code> counts as 1. The output says 75 tokens in all, 9 of them markers."
+          },
+          {
+            "code": "    for m in reversed(rest):\n        trial = [system] + [m] + kept\n        if len(tokens(apply_template(trial))) + reserve_for_answer > budget:\n            break\n        kept.insert(0, m)",
+            "text": "Walk through the messages from newest to oldest (<code>reversed</code>). Try adding one more message; if the total would pass the budget, <code>break</code> out of the loop. Otherwise <code>kept.insert(0, m)</code> puts it at the <em>front</em> of the kept list, so the order stays chronological."
+          },
+          {
+            "code": "    first_user = next(m[\"content\"][:12] for m in fitted if m[\"role\"] == \"user\")",
+            "text": "Find the first user message that survived and show its first 12 characters (<code>[:12]</code> is a <em>slice</em>). It reveals how far back the model can still see: Question 1, Question 11, or only Question 24."
+          }
+        ],
+        "ko": [
+          {
+            "code": "{\"role\": \"system\", \"content\": \"You are a teaching assistant for an AI course. Answer in two sentences.\"},",
+            "text": "메시지 하나는 <strong>딕셔너리</strong>, 즉 중괄호 안의 <code>이름: 값</code> 쌍 묶음입니다. 이 메시지에는 <code>role</code>(누가 말하는가)과 <code>content</code>(무엇을 말하는가)가 있습니다. 대화 전체는 이런 딕셔너리의 <em>리스트</em>입니다."
+          },
+          {
+            "code": "        text += f\"<|im_start|>{m['role']}\\n{m['content']}<|im_end|>\\n\"",
+            "text": "<strong>f-문자열</strong>(따옴표 앞의 <code>f</code>)은 중괄호 안의 값을 글에 끼워 넣습니다. 메시지마다 시작 표지, 역할, 줄바꿈(<code>\\n</code>), 내용, 끝 표지를 씁니다. <code>+=</code>는 <code>text</code>의 끝에 덧붙입니다."
+          },
+          {
+            "code": "        text += \"<|im_start|>assistant\\n\"",
+            "text": "<em>생성 프롬프트</em>입니다. 아무 내용도 없는 열린 도우미 차례를 붙입니다. 모델은 정확히 여기서부터 이어 쓰고, 끝 표지를 쓰면 멈춥니다."
+          },
+          {
+            "code": "    return re.findall(r\"<\\|im_start\\|>|<\\|im_end\\|>|\\w+|[^\\w\\s]|\\n\", text)",
+            "text": "<em>정규 표현식</em>이 \"한 조각\"을 정합니다. 표지, 또는 글자와 숫자가 이어진 덩어리(<code>\\w+</code>), 또는 문장부호 하나, 또는 줄바꿈입니다. <code>re.findall</code>이 조각들을 리스트로 돌려주므로, 토큰 수는 그 길이입니다."
+          },
+          {
+            "code": "print(f\"{len(toks)} tokens; special tokens: {sum(t in SPECIAL for t in toks)}; \"",
+            "text": "<code>sum(t in SPECIAL for t in toks)</code>는 특수 표지인 토큰을 셉니다. <code>True</code> 하나가 1로 계산됩니다. 출력은 전체 75토큰 중 9개가 표지라고 알려 줍니다."
+          },
+          {
+            "code": "    for m in reversed(rest):\n        trial = [system] + [m] + kept\n        if len(tokens(apply_template(trial))) + reserve_for_answer > budget:\n            break\n        kept.insert(0, m)",
+            "text": "메시지를 최신 것부터 거꾸로(<code>reversed</code>) 훑습니다. 하나를 더 넣어 보고, 합계가 예산을 넘으면 <code>break</code>로 반복을 끝냅니다. 아니면 <code>kept.insert(0, m)</code>가 그것을 남길 목록의 <em>맨 앞</em>에 넣어서 시간 순서가 유지됩니다."
+          },
+          {
+            "code": "    first_user = next(m[\"content\"][:12] for m in fitted if m[\"role\"] == \"user\")",
+            "text": "살아남은 첫 user 메시지를 찾아 앞 12글자(<code>[:12]</code>는 <em>슬라이스</em>)를 보여 줍니다. 모델이 얼마나 먼 과거까지 볼 수 있는지 알려 줍니다. Question 1, Question 11, 혹은 Question 24부터입니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "few_shot",
+      "file": "few_shot.py",
+      "title": {
+        "en": "Few-shot prompts: a model that copies the pattern",
+        "ko": "퓨샷 프롬프트: 패턴을 따라 하는 모델"
+      },
+      "summary": {
+        "en": "Build zero-shot and few-shot prompts, then use a scripted stand-in that copies the most similar example to see how more examples, a wrong example and the order of examples change the accuracy.",
+        "ko": "제로샷과 퓨샷 프롬프트를 만들고, 가장 비슷한 예시를 따라 하는 대본 있는 대역으로 예시 수, 틀린 예시, 예시 순서가 정확도를 어떻게 바꾸는지 본다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "    (\"when is the midterm exam\", \"logistics\"),",
+            "text": "One labelled example is a <strong>tuple</strong>: two values in round brackets, the question and its label. <code>EXAMPLES</code> is a list of such tuples."
+          },
+          {
+            "code": "        lines.append(f\"Question: {q}\\nLabel: {label}\")",
+            "text": "For each example add a block of text: the question, a line break, the label. <code>append</code> adds it to the end of the list <code>lines</code>."
+          },
+          {
+            "code": "    return \"\\n\\n\".join(lines)",
+            "text": "<code>join</code> glues all the blocks into one text, with a blank line (two line breaks) between them. This text is what a real model would receive."
+          },
+          {
+            "code": "    return {w for w in text.lower().split() if w not in STOP}",
+            "text": "A <strong>set comprehension</strong>: split the text into words, make them lowercase, drop the little words in <code>STOP</code>, and collect the rest in a <em>set</em> (a collection with no repeats)."
+          },
+          {
+            "code": "        score = len(words(q) & words(question))",
+            "text": "The similarity score. <code>&amp;</code> keeps only the words that appear in both sets, and <code>len</code> counts them. More shared words means a more similar example."
+          },
+          {
+            "code": "        if score >= best_score and score > 0:\n            best_label, best_score = label, score",
+            "text": "Remember the label of the best-matching example so far. Because the test is <code>&gt;=</code>, a later example with the same score replaces an earlier one: that is the tie-break that makes order matter."
+          },
+          {
+            "code": "    right = sum(copycat_model(examples, q) == label for q, label in TEST)",
+            "text": "Grade the model: for each test question ask the copycat for a label, compare with the true label (<code>==</code> gives True or False), and add up the Trues. Dividing by 12 gives the accuracy."
+          },
+          {
+            "code": "spoiled = [(q, \"code\" if q == \"which room is the lecture in\" else label) for q, label in balanced]",
+            "text": "Copy all the examples, but when the question is \"which room is the lecture in\" replace its label with the wrong one, <code>\"code\"</code>. This is a list comprehension with an <code>if … else</code> inside."
+          }
+        ],
+        "ko": [
+          {
+            "code": "    (\"when is the midterm exam\", \"logistics\"),",
+            "text": "라벨이 붙은 예시 하나는 <strong>튜플</strong>, 즉 둥근 괄호 안의 값 두 개(질문과 라벨)입니다. <code>EXAMPLES</code>는 이런 튜플의 리스트입니다."
+          },
+          {
+            "code": "        lines.append(f\"Question: {q}\\nLabel: {label}\")",
+            "text": "예시마다 글 한 덩어리(질문, 줄바꿈, 라벨)를 만들어 <code>lines</code> 리스트의 끝에 <code>append</code>로 덧붙입니다."
+          },
+          {
+            "code": "    return \"\\n\\n\".join(lines)",
+            "text": "<code>join</code>이 모든 덩어리를 빈 줄(줄바꿈 두 번)을 사이에 두고 하나의 글로 이어 붙입니다. 진짜 모델이 받는 글이 바로 이것입니다."
+          },
+          {
+            "code": "    return {w for w in text.lower().split() if w not in STOP}",
+            "text": "<strong>집합 컴프리헨션</strong>입니다. 글을 단어로 나누고, 소문자로 바꾸고, <code>STOP</code>에 있는 짧은 단어를 빼고, 나머지를 <em>집합</em>(중복이 없는 모음)에 모읍니다."
+          },
+          {
+            "code": "        score = len(words(q) & words(question))",
+            "text": "비슷함의 점수입니다. <code>&amp;</code>는 두 집합에 모두 있는 단어만 남기고, <code>len</code>이 그 개수를 셉니다. 겹치는 단어가 많을수록 더 비슷한 예시입니다."
+          },
+          {
+            "code": "        if score >= best_score and score > 0:\n            best_label, best_score = label, score",
+            "text": "지금까지 가장 비슷한 예시의 라벨을 기억합니다. 조건이 <code>&gt;=</code>이므로 점수가 같으면 나중 예시가 앞의 것을 대체합니다. 순서가 중요해지는 동점 처리 방식입니다."
+          },
+          {
+            "code": "    right = sum(copycat_model(examples, q) == label for q, label in TEST)",
+            "text": "모델을 채점합니다. 시험 질문마다 따라쟁이에게 라벨을 묻고, 정답 라벨과 비교하고(<code>==</code>는 True나 False를 줍니다), True를 더합니다. 12로 나누면 정확도입니다."
+          },
+          {
+            "code": "spoiled = [(q, \"code\" if q == \"which room is the lecture in\" else label) for q, label in balanced]",
+            "text": "예시를 전부 복사하되, 질문이 \"which room is the lecture in\"일 때는 라벨을 틀린 <code>\"code\"</code>로 바꿉니다. 안에 <code>if … else</code>가 들어 있는 리스트 컴프리헨션입니다."
+          }
+        ]
       }
     },
     {
       "name": "structured_output",
       "file": "structured_output.py",
-      "title": { "en": "Structured output: validate, then repair", "ko": "구조화된 출력: 검증하고, 고치기" },
+      "title": {
+        "en": "Structured output: validate, then repair",
+        "ko": "구조화된 출력: 검증하고, 고치기"
+      },
       "summary": {
-        "en": "A schema validator and retry loop against a scripted stand-in model: valid results rise from 66.7% to 99.4% with up to three attempts.",
-        "ko": "각본대로 움직이는 대역 모델을 상대로 스키마 검증과 재시도 루프를 돌린다. 시도를 세 번까지 허용하면 유효한 결과가 66.7%에서 99.4%로 오른다."
+        "en": "Parse and validate a model's JSON reply against a schema, read the error messages, and loop with repair requests using a scripted stand-in model.",
+        "ko": "모델의 JSON 답을 파싱하고 스키마로 검증하며, 오류 메시지를 읽고, 대본 있는 대역 모델로 고치기 요청을 반복한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "json.loads('{\"minutes\": 45}')",
+            "text": "<code>json.loads</code> turns JSON text into a Python dictionary. Here it gives <code>{'minutes': 45}</code>. If the text is broken it raises an error instead; the <code>try</code> / <code>except</code> in the next lines catches that error and prints its message."
+          },
+          {
+            "code": "    \"minutes\": (int, lambda v: 1 <= v <= 240),",
+            "text": "One line of the schema: <code>minutes</code> must be an integer (<code>int</code>) and pass a check. <code>lambda v: 1 &lt;= v &lt;= 240</code> is a tiny function with no name that takes <code>v</code> and returns True if it is between 1 and 240."
+          },
+          {
+            "code": "    start, end = text.find(\"{\"), text.rfind(\"}\")",
+            "text": "Find the position of the first <code>{</code> and of the last <code>}</code>. Everything between them is the JSON; chatter before or after (\"Sure! Here is the JSON:\") is ignored. If either is missing (<code>-1</code>), there is no JSON at all."
+          },
+          {
+            "code": "        data = json.loads(text[start:end + 1])",
+            "text": "Cut out the JSON with a slice (<code>text[start:end + 1]</code>) and parse it into a dictionary. A trailing comma or other broken syntax raises <code>JSONDecodeError</code>, and the surrounding <code>try</code> turns it into a readable error message."
+          },
+          {
+            "code": "    for field, (typ, check) in SCHEMA.items():",
+            "text": "Loop over every field of the schema, unpacking each entry into its name (<code>field</code>), its required type (<code>typ</code>) and its check function (<code>check</code>). The three <code>if</code>s inside report a missing field, a wrong type, or a bad value."
+          },
+          {
+            "code": "    p_ok = 0.6 if \"Your previous answer was invalid\" not in prompt else 0.85\n    return GOOD if rng.random() < p_ok else rng.choice(MISTAKES)",
+            "text": "The scripted stand-in. It is right with probability 0.6, or 0.85 once the prompt contains an error message. <code>rng.random()</code> gives a number between 0 and 1; if it is below <code>p_ok</code> we return the good answer, otherwise a random mistake."
+          },
+          {
+            "code": "        prompt = f\"{task}\\nYour previous answer was invalid: {error}\\nReturn only the corrected JSON.\"",
+            "text": "The repair step. The next prompt is the original task plus the exact error message and a request for a fix. The more precise the message, the easier it is for the model to correct itself."
+          },
+          {
+            "code": "    results = [ask(task, rng, max_attempts) for _ in range(1000)]",
+            "text": "A list comprehension that makes 1000 requests and keeps each result. The underscore <code>_</code> is a loop variable we do not need. Counting the valid ones gives the percentages in the output."
+          }
+        ],
+        "ko": [
+          {
+            "code": "json.loads('{\"minutes\": 45}')",
+            "text": "<code>json.loads</code>는 JSON 글을 Python 딕셔너리로 바꿉니다. 여기서는 <code>{'minutes': 45}</code>가 나옵니다. 글이 깨져 있으면 오류가 나는데, 다음 줄의 <code>try</code> / <code>except</code>가 그 오류를 붙잡아 메시지를 출력합니다."
+          },
+          {
+            "code": "    \"minutes\": (int, lambda v: 1 <= v <= 240),",
+            "text": "스키마의 한 줄입니다. <code>minutes</code>는 정수(<code>int</code>)여야 하고 검사를 통과해야 합니다. <code>lambda v: 1 &lt;= v &lt;= 240</code>은 이름 없는 작은 함수로, <code>v</code>를 받아 1과 240 사이이면 True를 돌려줍니다."
+          },
+          {
+            "code": "    start, end = text.find(\"{\"), text.rfind(\"}\")",
+            "text": "첫 <code>{</code>와 마지막 <code>}</code>의 위치를 찾습니다. 그 사이가 JSON이고, 앞뒤의 잡담(\"Sure! Here is the JSON:\")은 무시합니다. 둘 중 하나라도 없으면(<code>-1</code>) JSON이 전혀 없는 것입니다."
+          },
+          {
+            "code": "        data = json.loads(text[start:end + 1])",
+            "text": "슬라이스(<code>text[start:end + 1]</code>)로 JSON을 잘라 내 딕셔너리로 파싱합니다. 끝에 쉼표가 있는 등 문법이 깨져 있으면 <code>JSONDecodeError</code>가 나고, 둘러싼 <code>try</code>가 그것을 읽기 쉬운 오류 메시지로 바꿉니다."
+          },
+          {
+            "code": "    for field, (typ, check) in SCHEMA.items():",
+            "text": "스키마의 모든 필드를 훑으면서, 항목을 이름(<code>field</code>), 필요한 자료형(<code>typ</code>), 검사 함수(<code>check</code>)로 풀어 냅니다. 안쪽의 <code>if</code> 세 개가 필드 누락, 잘못된 자료형, 잘못된 값을 각각 알려 줍니다."
+          },
+          {
+            "code": "    p_ok = 0.6 if \"Your previous answer was invalid\" not in prompt else 0.85\n    return GOOD if rng.random() < p_ok else rng.choice(MISTAKES)",
+            "text": "대본 있는 대역입니다. 확률 0.6으로 맞게 답하고, 프롬프트에 오류 메시지가 들어 있으면 0.85로 맞게 답합니다. <code>rng.random()</code>은 0과 1 사이의 수를 주고, <code>p_ok</code>보다 작으면 올바른 답을, 아니면 무작위 실수를 돌려줍니다."
+          },
+          {
+            "code": "        prompt = f\"{task}\\nYour previous answer was invalid: {error}\\nReturn only the corrected JSON.\"",
+            "text": "고치기 단계입니다. 다음 프롬프트는 원래 과제에 정확한 오류 메시지와 수정 요청을 덧붙인 것입니다. 메시지가 정확할수록 모델이 스스로 고치기 쉽습니다."
+          },
+          {
+            "code": "    results = [ask(task, rng, max_attempts) for _ in range(1000)]",
+            "text": "요청 1000개를 보내고 결과를 모으는 리스트 컴프리헨션입니다. 밑줄 <code>_</code>은 쓸 일 없는 반복 변수입니다. 올바른 결과를 세면 출력의 비율이 나옵니다."
+          }
+        ]
       }
     }
   ]

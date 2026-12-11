@@ -1,0 +1,206 @@
+{
+  "objectives": {
+    "en": [
+      "Explain the bottleneck of sequence-to-sequence translation and how attention removed it.",
+      "Describe attention as a soft dictionary lookup: compare a query with every key, turn scores into weights with softmax, and average the values.",
+      "Compute attention weights for a tiny example by hand and check them with NumPy.",
+      "Say what queries, keys and values are in self-attention, and why scores are divided by the square root of the key size.",
+      "Explain what multiple heads add, and read a table of attention weights."
+    ],
+    "ko": [
+      "시퀀스-투-시퀀스 번역의 병목이 무엇이고, 어텐션이 그것을 어떻게 없앴는지 설명할 수 있다.",
+      "어텐션을 부드러운 사전 조회로 설명할 수 있다. 질의를 모든 키와 비교하고, 점수를 소프트맥스로 가중치로 바꾸고, 값들을 평균 낸다.",
+      "아주 작은 예에서 어텐션 가중치를 손으로 계산하고 NumPy로 확인할 수 있다.",
+      "셀프 어텐션의 질의, 키, 값이 무엇인지, 그리고 점수를 키 크기의 제곱근으로 나누는 이유를 말할 수 있다.",
+      "멀티헤드가 무엇을 더해 주는지 설명하고, 어텐션 가중치 표를 읽을 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "attention_by_hand",
+      "file": "attention_by_hand.py",
+      "title": {
+        "en": "Attention by hand: a soft dictionary lookup",
+        "ko": "손으로 해 보는 어텐션: 부드러운 사전 조회"
+      },
+      "summary": {
+        "en": "A normal dictionary versus a soft lookup of a \"bun\" among apple, bread and milk, then self-attention on 'Mina fed the cat because it was hungry' with a heat map showing that \"it\" looks at \"cat\".",
+        "ko": "보통의 딕셔너리와, apple·bread·milk 사이에서 \"bun\"을 찾는 부드러운 조회. 이어서 'Mina fed the cat because it was hungry'의 셀프 어텐션과, \"it\"이 \"cat\"을 보고 있음을 보여 주는 히트맵."
+      },
+      "images": [
+        "attention_by_hand.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "prices = {\"apple\": 3.0, \"bread\": 5.0, \"milk\": 2.0}",
+            "text": "A Python <strong>dictionary</strong>: curly braces holding <em>key: value</em> pairs. <code>prices[\"bread\"]</code> finds the value for the exact key \"bread\". A key that is not there, like \"bun\", finds nothing."
+          },
+          {
+            "code": "values = np.array([3.0, 5.0, 2.0])",
+            "text": "The <em>values</em> are what we want to read out: here the three prices. <code>np.array</code> turns a list into a NumPy array, which can do maths on all its numbers at once."
+          },
+          {
+            "code": "query = np.array([1.0, 0.6])",
+            "text": "The question. A \"bun\" is baked (1.0) and fairly sweet (0.6), written with the same two features that describe the keys."
+          },
+          {
+            "code": "scores = keys @ query",
+            "text": "<code>@</code> is the dot product. For each key (each row of <code>keys</code>) we get one number: how well it matches the question. Bread scores highest, 1.12."
+          },
+          {
+            "code": "e = np.exp(scores)",
+            "text": "The first half of <strong>softmax</strong>. <code>np.exp</code> raises <em>e</em> (about 2.718) to each score, which makes every number positive and makes bigger scores stand out more."
+          },
+          {
+            "code": "weights = e / e.sum()",
+            "text": "Dividing by the total makes the three numbers add up to 1, so they can be read as shares of attention: 0.299, 0.504 and 0.197."
+          },
+          {
+            "code": "answer = weights @ values",
+            "text": "The answer is a <strong>weighted average</strong> of the values: 0.299 × 3 + 0.504 × 5 + 0.197 × 2 = 3.81. Not an exact price, but a blend dominated by bread."
+          },
+          {
+            "code": "Q = X @ W_q",
+            "text": "Self-attention starts here: multiplying every word's feature row by a matrix gives every word its own <em>query</em>. In a real model this matrix is learned; here we wrote it by hand."
+          },
+          {
+            "code": "weights = np.exp(scores) / np.exp(scores).sum(axis=1, keepdims=True)",
+            "text": "The same softmax, but for all words at once. <code>axis=1</code> means \"add up along each row\", so every row of the table adds up to 1."
+          },
+          {
+            "code": "output = weights @ V",
+            "text": "Each word's new vector is the weighted average of all the value rows. For \"it\" this is almost entirely the vector of \"cat\"."
+          }
+        ],
+        "ko": [
+          {
+            "code": "prices = {\"apple\": 3.0, \"bread\": 5.0, \"milk\": 2.0}",
+            "text": "Python <strong>딕셔너리</strong>입니다. 중괄호 안에 <em>키: 값</em> 쌍을 넣습니다. <code>prices[\"bread\"]</code>는 정확히 \"bread\"라는 키의 값을 찾습니다. \"bun\"처럼 없는 키로는 아무것도 찾지 못합니다."
+          },
+          {
+            "code": "values = np.array([3.0, 5.0, 2.0])",
+            "text": "<em>값</em>은 읽어 내고 싶은 내용입니다. 여기서는 세 가지 가격입니다. <code>np.array</code>는 리스트를 NumPy 배열로 바꿔, 모든 숫자에 한꺼번에 계산을 할 수 있게 합니다."
+          },
+          {
+            "code": "query = np.array([1.0, 0.6])",
+            "text": "질문입니다. \"bun\"(빵)은 구웠고(1.0) 꽤 달콤합니다(0.6). 키를 설명한 것과 같은 두 특징으로 적었습니다."
+          },
+          {
+            "code": "scores = keys @ query",
+            "text": "<code>@</code>는 내적입니다. 키(<code>keys</code>의 각 행)마다 숫자 하나가 나옵니다. 질문과 얼마나 잘 맞는지입니다. bread가 1.12로 가장 높습니다."
+          },
+          {
+            "code": "e = np.exp(scores)",
+            "text": "<strong>소프트맥스</strong>의 앞절반입니다. <code>np.exp</code>는 <em>e</em>(약 2.718)를 각 점수만큼 거듭제곱해서, 모든 숫자를 양수로 만들고 큰 점수가 더 두드러지게 합니다."
+          },
+          {
+            "code": "weights = e / e.sum()",
+            "text": "합계로 나누면 세 숫자의 합이 1이 되어 어텐션의 몫으로 읽을 수 있습니다. 0.299, 0.504, 0.197입니다."
+          },
+          {
+            "code": "answer = weights @ values",
+            "text": "답은 값들의 <strong>가중 평균</strong>입니다. 0.299 × 3 + 0.504 × 5 + 0.197 × 2 = 3.81. 정확한 가격은 아니지만, bread가 크게 반영된 섞음입니다."
+          },
+          {
+            "code": "Q = X @ W_q",
+            "text": "셀프 어텐션은 여기서 시작합니다. 모든 단어의 특징 행에 행렬을 곱하면 단어마다 자기만의 <em>질의</em>가 생깁니다. 실제 모델에서는 이 행렬을 학습하지만, 여기서는 손으로 썼습니다."
+          },
+          {
+            "code": "weights = np.exp(scores) / np.exp(scores).sum(axis=1, keepdims=True)",
+            "text": "같은 소프트맥스를 모든 단어에 한꺼번에 합니다. <code>axis=1</code>은 \"각 행을 따라 더하기\"이므로 표의 모든 행의 합이 1이 됩니다."
+          },
+          {
+            "code": "output = weights @ V",
+            "text": "각 단어의 새 벡터는 모든 값 행의 가중 평균입니다. \"it\"의 경우 거의 전부 \"cat\"의 벡터입니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "attention_numpy",
+      "file": "attention_numpy.py",
+      "title": {
+        "en": "Self-attention in NumPy",
+        "ko": "NumPy로 만드는 셀프 어텐션"
+      },
+      "summary": {
+        "en": "Queries, keys and values for seven tokens with random weights, why scores are divided by √d_k, and four heads side by side.",
+        "ko": "무작위 가중치로 토큰 일곱 개의 질의·키·값을 만들고, 점수를 √d_k로 나누는 이유를 보고, 헤드 네 개를 나란히 돌린다."
+      },
+      "images": [
+        "causal_weights.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "X = rng.normal(0, 1, (T, d_model))",
+            "text": "A table of random numbers with 7 rows (one per token) and 16 columns. They stand in for token embeddings. <code>rng</code> has a fixed seed, so every run gives the same numbers."
+          },
+          {
+            "code": "    z = z - z.max(axis=axis, keepdims=True)",
+            "text": "Softmax with a safety trick: subtracting the biggest score first gives the same weights but keeps <code>exp</code> from producing numbers too large for the computer."
+          },
+          {
+            "code": "scores = Q @ K.swapaxes(-1, -2) / np.sqrt(d_k)",
+            "text": "The heart of attention. <code>Q @ K.swapaxes(-1, -2)</code> is every query dotted with every key: a 7 × 7 table of scores. Dividing by √d_k keeps the scores a sensible size."
+          },
+          {
+            "code": "        scores = np.where(future, -np.inf, scores)",
+            "text": "Optional mask: wherever <code>future</code> is True (a later token), the score becomes minus infinity, and softmax turns that into a weight of exactly 0."
+          },
+          {
+            "code": "Wq, Wk, Wv = (rng.normal(0, d_model ** -0.5, (d_model, 8)) for _ in range(3))",
+            "text": "Three random matrices, made by one expression and unpacked into three names. Multiplying <code>X</code> by them gives queries, keys and values of 8 numbers per token."
+          },
+          {
+            "code": "for d_k in [4, 64, 1024]:",
+            "text": "A <code>for</code> loop that tries three sizes. It shows that dot products of random vectors spread out more as the vectors get longer (2.0, 8.3, 30.8), and that dividing by √d_k brings the spread back to about 1."
+          },
+          {
+            "code": "split = lambda M: M.reshape(T, h, d_head).transpose(1, 0, 2)",
+            "text": "A <strong>lambda</strong> is a one-line function. This one cuts each 16-number row into 4 pieces of 4 numbers (<code>reshape</code>) and moves the head number to the front (<code>transpose</code>), so each head gets its own small table."
+          },
+          {
+            "code": "merged = heads.transpose(1, 0, 2).reshape(T, d_model) @ Wo",
+            "text": "Put the 4 heads' outputs side by side again (back to 16 numbers per token) and mix them with one more matrix, <code>Wo</code>."
+          }
+        ],
+        "ko": [
+          {
+            "code": "X = rng.normal(0, 1, (T, d_model))",
+            "text": "행 7개(토큰마다 하나), 열 16개짜리 무작위 숫자 표입니다. 토큰 임베딩을 대신합니다. <code>rng</code>는 씨앗이 고정되어 있어서 실행할 때마다 같은 숫자가 나옵니다."
+          },
+          {
+            "code": "    z = z - z.max(axis=axis, keepdims=True)",
+            "text": "안전장치가 있는 소프트맥스입니다. 가장 큰 점수를 먼저 빼도 가중치는 같지만, <code>exp</code>가 컴퓨터가 다루기엔 너무 큰 수를 내는 일을 막아 줍니다."
+          },
+          {
+            "code": "scores = Q @ K.swapaxes(-1, -2) / np.sqrt(d_k)",
+            "text": "어텐션의 핵심입니다. <code>Q @ K.swapaxes(-1, -2)</code>는 모든 질의와 모든 키의 내적, 즉 7 × 7 점수 표입니다. √d_k로 나누면 점수가 알맞은 크기로 유지됩니다."
+          },
+          {
+            "code": "        scores = np.where(future, -np.inf, scores)",
+            "text": "선택 사항인 마스크입니다. <code>future</code>가 True인 곳(뒤의 토큰)의 점수를 마이너스 무한대로 바꾸고, 소프트맥스가 그것을 정확히 0인 가중치로 만듭니다."
+          },
+          {
+            "code": "Wq, Wk, Wv = (rng.normal(0, d_model ** -0.5, (d_model, 8)) for _ in range(3))",
+            "text": "무작위 행렬 세 개를 식 하나로 만들어 이름 세 개에 풀어 담습니다. <code>X</code>에 곱하면 토큰마다 숫자 8개짜리 질의, 키, 값이 나옵니다."
+          },
+          {
+            "code": "for d_k in [4, 64, 1024]:",
+            "text": "크기 세 가지를 시험하는 <code>for</code> 반복문입니다. 무작위 벡터의 내적은 벡터가 길어질수록 더 넓게 퍼지고(2.0, 8.3, 30.8), √d_k로 나누면 퍼짐이 다시 약 1로 돌아옴을 보여 줍니다."
+          },
+          {
+            "code": "split = lambda M: M.reshape(T, h, d_head).transpose(1, 0, 2)",
+            "text": "<strong>lambda</strong>는 한 줄짜리 함수입니다. 이 함수는 16개짜리 각 행을 4개씩 4조각으로 자르고(<code>reshape</code>), 헤드 번호를 맨 앞으로 옮겨서(<code>transpose</code>) 헤드마다 자기 작은 표를 갖게 합니다."
+          },
+          {
+            "code": "merged = heads.transpose(1, 0, 2).reshape(T, d_model) @ Wo",
+            "text": "헤드 4개의 출력을 다시 나란히 붙이고(토큰당 숫자 16개로 복귀), 행렬 하나 <code>Wo</code>로 섞습니다."
+          }
+        ]
+      }
+    }
+  ]
+}

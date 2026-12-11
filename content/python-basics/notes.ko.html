@@ -1,0 +1,324 @@
+<h2 class="notes-title">Python 첫걸음</h2>
+<div class="prereq">
+<p><strong>필요한 것:</strong> 프로그래밍 경험은 전혀 필요 없습니다. 더하기·빼기·곱하기·나누기를 할 수 있고, 인터넷 브라우저(Chrome 같은)와 Google 계정이 있으면 됩니다. 설치할 프로그램은 없습니다.</p>
+<p><strong>이 장에서 하는 일:</strong> 이 과목의 모든 예제를 읽고 고칠 수 있을 만큼의 Python을 배웁니다. 먼저 Google Colab에서 노트북을 열고 코드를 실행하는 법을 익히고, 그다음 값과 변수, 출력, 리스트, 반복, 조건, 함수, 딕셔너리, <code>import</code>를 한 걸음씩 배웁니다. 마지막으로 오류 메시지를 차분히 읽는 법을 연습합니다. 이 장에 나오지 않는 문법은 이 과목에서도 거의 나오지 않습니다.</p>
+</div>
+
+<h2>0. 왜 이걸 배우나요?</h2>
+<div class="intuition">
+<p>요리를 처음 배울 때는 레시피를 읽을 줄 알아야 합니다. "물 500 mL를 끓인다, 면을 넣는다, 4분 기다린다." 컴퓨터에게 일을 시키는 레시피가 <strong>프로그램</strong>이고, 그 레시피를 쓰는 언어 가운데 AI 분야에서 가장 널리 쓰이는 것이 <strong>Python</strong>입니다. 이 장은 레시피를 읽고 조금 고쳐 쓰는 법을 가르칩니다.</p>
+</div>
+<p>이 과목에서는 개념을 말로만 설명하지 않고, 장마다 작은 예제를 직접 실행해 숫자와 그림으로 확인합니다. 그 예제가 모두 Python으로 쓰여 있습니다. 처음에는 낯설겠지만, 이 장에서 배울 내용은 생각보다 적습니다. 값 몇 종류, 리스트, 반복, 조건, 함수. 그것이 전부입니다. 대부분의 AI 코드는 이 몇 가지 조각을 이어 붙인 것입니다.</p>
+<p>그리고 한 가지 약속을 드립니다. <strong>실수해도 괜찮습니다.</strong> 코드를 잘못 쓰면 컴퓨터가 어디가 잘못됐는지 알려 주는 메시지를 보여 줍니다. 컴퓨터가 고장 나지도 않고, 다시 실행하면 그만입니다. 10절에서 그 메시지를 읽는 법을 따로 연습합니다.</p>
+
+<h2>1. Google Colab에서 노트북 열고 실행하기</h2>
+<div class="intuition">
+<p>노트북은 공책과 계산기를 합친 것입니다. 공책처럼 설명 글과 코드가 번갈아 적혀 있고, 코드 칸마다 "실행" 버튼이 있어서 누르면 바로 아래에 결과가 나옵니다. 그리고 이 공책은 구글의 컴퓨터가 대신 계산해 주기 때문에 내 컴퓨터에는 아무것도 설치할 필요가 없습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>Python</dt><dd>컴퓨터에게 일을 시키는 데 쓰는 프로그래밍 언어. AI 분야에서 가장 많이 씁니다</dd>
+<dt>코드 (code)</dt><dd>프로그래밍 언어로 쓴 지시문. 이 장에서는 Python 문장들</dd>
+<dt>노트북 (notebook)</dt><dd>설명 글, 코드, 실행 결과를 한 문서에 모아 놓은 것. 파일 이름은 .ipynb로 끝납니다</dd>
+<dt>셀 (cell)</dt><dd>노트북을 이루는 한 칸. 글을 적는 셀과 코드를 적는 셀이 있고, 코드 셀은 따로따로 실행할 수 있습니다</dd>
+<dt>Google Colab</dt><dd>브라우저에서 노트북을 실행하게 해 주는 구글의 무료 서비스. NumPy, matplotlib 같은 AI용 도구가 이미 설치되어 있습니다</dd>
+<dt>런타임 (runtime)</dt><dd>내 노트북의 코드를 실제로 계산해 주는, 구글 쪽의 컴퓨터(의 한 부분). Python이 그 안에서 돌아가고, 방금 한 일을 기억합니다</dd>
+</dl></div>
+<h3>노트북 열기</h3>
+<ol>
+<li>이 사이트의 장 페이지에서 <strong>Open in Colab</strong> 버튼을 누릅니다. 한국어 페이지에서는 한국어 노트북이, 영어 페이지에서는 영어 노트북이 열립니다.</li>
+<li>Google 계정으로 로그인합니다. 처음이라면 계정이 없을 경우 만들어야 합니다. 무료입니다.</li>
+<li>"이 노트북은 Google이 작성한 것이 아닙니다"라는 경고가 뜰 수 있습니다. 이 과목의 노트북은 직접 확인할 수 있는 공개 저장소에 있으므로 <strong>그래도 실행</strong>(Run anyway)을 눌러도 됩니다.</li>
+<li>노트북이 열렸으면 화면 위쪽의 <strong>Drive로 복사</strong>(Copy to Drive)를 눌러 내 Drive에 복사본을 만드세요. 이 장에 나오는 버튼과 메뉴 이름은 Colab 버전과 언어 설정에 따라 조금 다를 수 있습니다. 원본 위에서는 고친 내용이 저장되지 않지만, 복사본은 마음껏 고치고 저장할 수 있습니다.</li>
+</ol>
+<h3>셀 하나 실행하기</h3>
+<p>코드 셀의 왼쪽에는 동그란 <strong>실행 버튼(▶)</strong>이 있습니다. 이 버튼을 누르거나, 셀을 클릭한 뒤 키보드의 <kbd>Shift</kbd>+<kbd>Enter</kbd>를 누르면 그 셀의 코드가 실행되고 결과가 셀 바로 아래에 나옵니다. 처음 실행할 때는 구글의 컴퓨터에 연결하느라 몇 초 걸릴 수 있습니다.</p>
+<p>가장 간단한 코드부터 실행해 봅시다. 새 코드 셀에 다음을 쓰고 실행해 보세요.</p>
+<pre><code>print("Hello, AI!")</code></pre>
+<p>셀 아래에 <code>Hello, AI!</code>가 나오면 성공입니다. 방금 한 일은 <code>print</code>라는 도구에게 "괄호 안의 것을 화면에 보여 줘"라고 시킨 것입니다. 따옴표 안의 글자가 그대로 나옵니다.</p>
+<h3>함정 하나: 숨은 상태</h3>
+<div class="terms"><dl>
+<dt>숨은 상태 (hidden state)</dt><dd>지금 화면에는 보이지 않지만, 런타임이 이전에 실행한 셀 때문에 기억하고 있는 것. 노트북이 "내 컴퓨터에서만 되는" 이유가 됩니다</dd>
+</dl></div>
+<p>한 노트북의 모든 셀은 같은 런타임을 씁니다. 그래서 위의 셀에서 만든 것을 아래 셀이 이어서 쓸 수 있습니다. 편리하지만 위험하기도 합니다. 셀을 <strong>순서 없이</strong> 실행하거나, 지워 버린 셀 덕분에만 돌아가는 노트북이 생길 수 있기 때문입니다.</p>
+<ul>
+<li>기본 규칙: <strong>위에서 아래로 순서대로</strong> 실행합니다. 이 과목의 노트북은 그 순서를 기준으로 쓰여 있습니다.</li>
+<li>이상한 오류가 나거나 결과가 설명과 다르면, 메뉴에서 <em>런타임 → 세션 다시 시작 후 모두 실행</em>(영어 화면에서는 <em>Runtime → Restart session and run all</em>)을 선택하세요. 런타임의 기억을 지우고 처음부터 끝까지 다시 실행합니다. 이것이 가장 확실한 해결책입니다.</li>
+<li>한참 쉬었다가 돌아오면 구글이 런타임을 끊어 두어서 이전 결과가 사라져 있을 수 있습니다. 고장이 아닙니다. 맨 위 셀부터 다시 실행하면 됩니다.</li>
+<li>신경망을 학습시키는 뒷부분의 장에서는 <em>런타임 → 런타임 유형 변경</em>에서 GPU를 고르면 빨라지는 경우가 있습니다. 이 장에서는 필요 없습니다.</li>
+</ul>
+<p>이 장의 예제는 <a href="#ex-first_steps">first_steps.py</a>, <a href="#ex-functions_and_errors">functions_and_errors.py</a>, <a href="#ex-word_count">word_count.py</a> 세 개입니다. 노트북의 셀을 하나씩 실행하면서 이 노트를 읽으세요. 읽기만 하는 것보다 직접 실행하고, 숫자를 바꿔서 다시 실행해 보는 쪽이 훨씬 빨리 익습니다.</p>
+
+<h2>2. 값과 변수: 이름표를 붙인 상자</h2>
+<div class="intuition">
+<p>이삿짐 상자에 "주방용품"이라고 이름표를 붙이듯이, Python에서는 값에 <strong>이름</strong>을 붙여 두고 나중에 그 이름으로 꺼내 씁니다. 상자의 이름이 <strong>변수</strong>이고, 안에 든 것이 <strong>값</strong>입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>값 (value)</dt><dd>프로그램이 다루는 데이터 하나. 숫자나 글자 같은 것</dd>
+<dt>정수 (int)</dt><dd>소수점이 없는 수. 예: 20, −3</dd>
+<dt>실수 (float)</dt><dd>소수점이 있는 수. 예: 1.62. 컴퓨터는 이런 수를 근삿값으로 저장합니다</dd>
+<dt>문자열 (str, string)</dt><dd>따옴표로 감싼 글자들. 예: "Mina". 큰따옴표와 작은따옴표 모두 쓸 수 있습니다</dd>
+<dt>변수 (variable)</dt><dd>값에 붙인 이름. <code>이름 = 값</code> 모양으로 만듭니다</dd>
+</dl></div>
+<p>예제 <a href="#ex-first_steps">first_steps.py</a>의 첫 셀은 학생 한 명의 정보를 변수에 담습니다.</p>
+<pre><code>name = "Mina"
+age = 20
+height = 1.62
+print(name, age, height)</code></pre>
+<p>결과는 <code>Mina 20 1.62</code>입니다. <code>print</code>에 값을 쉼표로 여러 개 주면 한 줄에 공백으로 띄워 보여 줍니다. 값이 어떤 종류인지는 <code>type()</code>으로 알 수 있고, 예제의 출력은 <code>&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt;</code>입니다. 문자열, 정수, 실수라는 뜻입니다.</p>
+<h3>계산기처럼 계산하기</h3>
+<table>
+<tr><th>쓰는 법</th><th>뜻</th><th>7과 3으로 계산한 결과</th></tr>
+<tr><td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td><td>더하기, 빼기, 곱하기, 나누기</td><td>10, 4, 21, 2.3333333333333335</td></tr>
+<tr><td><code>//</code></td><td>나누고 나머지는 버린 몫</td><td>7 // 3 = 2</td></tr>
+<tr><td><code>%</code></td><td>나눈 나머지</td><td>7 % 3 = 1</td></tr>
+<tr><td><code>**</code></td><td>거듭제곱 ("~의 몇 제곱")</td><td>7 ** 2 = 49</td></tr>
+</table>
+<p>곱하기가 ×가 아니라 <code>*</code>인 것에 유의하세요. 키보드에 × 키가 없기 때문입니다. 나눗셈 결과 2.3333333333333335의 끝에 이상한 5가 붙은 것은 컴퓨터가 실수를 근삿값으로 저장하기 때문이며, 틀린 것이 아닙니다.</p>
+<h3>= 는 "같다"가 아니라 "저장한다"</h3>
+<div class="intuition">
+<p>수학에서 <code>=</code>는 "양쪽이 같다"는 뜻입니다. Python에서는 <strong>"오른쪽을 계산해서 왼쪽 이름에 저장하라"</strong>는 명령입니다. 방향이 있는 화살표라고 생각하세요.</p>
+</div>
+<p>예제의 다음 부분을 한 줄씩 따라가 봅시다.</p>
+<pre><code>count = 0
+count = count + 1
+count = count + 1
+print("count:", count)</code></pre>
+<table>
+<tr><th>실행한 줄</th><th>Python이 하는 일</th><th>그 뒤 count</th></tr>
+<tr><td><code>count = 0</code></td><td>0을 count에 저장</td><td>0</td></tr>
+<tr><td><code>count = count + 1</code></td><td>오른쪽을 먼저 계산: 0 + 1 = 1. 그 값을 count에 저장</td><td>1</td></tr>
+<tr><td><code>count = count + 1</code></td><td>오른쪽 계산: 1 + 1 = 2. 저장</td><td>2</td></tr>
+</table>
+<p>수학에서 <code>count = count + 1</code>은 불가능한 식이지만, Python에서는 "count를 1 늘려라"라는 아주 흔한 문장입니다. 예제는 <code>count: 2</code>를 출력합니다. 이 "하나씩 늘려 가며 쌓기"가 5절의 반복문에서 계속 나옵니다.</p>
+
+<h2>3. print와 f-문자열: 값을 글 속에 넣기</h2>
+<div class="intuition">
+<p>편지 양식에 "___님, 안녕하세요" 빈칸이 있고 이름만 바꿔 끼우는 것과 같습니다. f-문자열은 글 속에 <strong>빈칸 { }</strong>을 만들어 두고, 거기에 변수의 값이 들어가게 하는 방법입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>함수 호출 (call)</dt><dd><code>print(...)</code>처럼 이름 뒤에 괄호를 붙여 그 이름의 도구를 실행하는 것. 괄호 안에 넣는 것이 도구에게 주는 재료입니다</dd>
+<dt>f-문자열 (f-string)</dt><dd>여는 따옴표 앞에 <code>f</code>를 붙인 문자열. 안의 <code>{ }</code>에 적은 변수나 계산식이 그 값으로 바뀝니다</dd>
+</dl></div>
+<pre><code>print(f"{name} is {age} years old and {height} m tall.")</code></pre>
+<p>결과: <code>Mina is 20 years old and 1.62 m tall.</code> 중괄호 안에는 계산식도 쓸 수 있고, 콜론(:) 뒤에 <strong>모양 지정</strong>을 붙일 수 있습니다.</p>
+<table>
+<tr><th>쓴 것</th><th>뜻</th><th>결과 예</th></tr>
+<tr><td><code>{7 / 3:.2f}</code></td><td>소수점 아래 2자리까지 (<code>.2f</code>)</td><td>2.33</td></tr>
+<tr><td><code>{s:3d}</code></td><td>정수를 폭 3칸에 맞춰서 (<code>3d</code>)</td><td>&nbsp;72, &nbsp;95, 100</td></tr>
+<tr><td><code>{name:5}</code></td><td>글자를 폭 5칸에 맞춰서 (<code>5</code>)</td><td>Ana&nbsp;&nbsp;, Chae&nbsp;</td></tr>
+</table>
+<p>폭을 맞추는 이유는 여러 줄을 출력할 때 숫자가 세로로 줄 맞춰 읽히게 하기 위해서입니다. 이 과목의 예제는 이 세 가지 모양 지정을 계속 씁니다. 외울 필요는 없고, 나올 때마다 이 표로 돌아오면 됩니다.</p>
+
+<h2>4. 리스트: 순서가 있는 값의 목록</h2>
+<div class="intuition">
+<p>출석부를 떠올려 보세요. 학생 이름이 번호 순서대로 한 줄씩 적혀 있습니다. <strong>리스트</strong>는 값 여러 개를 순서대로 담는 목록이고, 각 값은 "몇 번째인가"로 찾을 수 있습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>리스트 (list)</dt><dd>대괄호 [ ] 안에 값을 쉼표로 늘어놓은 목록. 순서가 있고 나중에 늘리거나 고칠 수 있습니다</dd>
+<dt>인덱스 (index)</dt><dd>리스트 안의 자리 번호. <strong>0부터</strong> 셉니다. 첫 번째 값의 번호가 0, 두 번째가 1입니다</dd>
+<dt>슬라이스 (slice)</dt><dd><code>[시작:끝]</code>으로 리스트의 연속된 일부를 잘라 낸 것. 시작 자리는 포함하고 끝 자리는 <strong>포함하지 않습니다</strong></dd>
+</dl></div>
+<pre><code>scores = [72, 95, 58, 84, 66]</code></pre>
+<table>
+<tr><th>자리 번호 (앞에서부터)</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>값</th><td>72</td><td>95</td><td>58</td><td>84</td><td>66</td></tr>
+<tr><th>자리 번호 (뒤에서부터)</th><td>−5</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td></tr>
+</table>
+<ul>
+<li><code>len(scores)</code>는 길이(값의 개수)로 5입니다.</li>
+<li><code>scores[0]</code>은 72, <code>scores[1]</code>은 95입니다. 0부터 세는 것은 처음에 가장 헷갈리는 부분이지만 곧 익숙해집니다. "첫 번째 값은 처음에서 0칸 떨어진 곳"이라고 생각하면 됩니다.</li>
+<li><code>scores[-1]</code>은 <strong>맨 뒤</strong> 값인 66입니다. 음수 번호는 뒤에서부터 셉니다.</li>
+<li><code>scores[0:3]</code>은 0번, 1번, 2번을 잘라 낸 <code>[72, 95, 58]</code>입니다. 끝 번호 3은 포함하지 않습니다. 그래서 자른 개수가 3 − 0 = 3개로 딱 맞습니다.</li>
+<li><code>scores.append(90)</code>은 리스트 맨 끝에 90을 덧붙입니다. 이제 <code>[72, 95, 58, 84, 66, 90]</code>, 6개입니다.</li>
+</ul>
+<p>예제의 출력은 <code>first: 72  second: 95  last: 66</code>과 <code>first three: [72, 95, 58]</code>입니다. 직접 <code>scores[2:5]</code>를 예상해 보고 실행해서 맞는지 확인해 보세요. (답: <code>[58, 84, 66]</code>)</p>
+<p>AI에서는 이 리스트가 곳곳에 나옵니다. 학생 한 명의 특징 숫자들, 한 문장의 단어들, 모델의 오차가 줄어드는 기록이 모두 리스트입니다. 벡터(<a data-ch="vectors"></a>)도 숫자 리스트일 뿐입니다.</p>
+
+<h2>5. for 반복문: 같은 일을 되풀이하기</h2>
+<div class="intuition">
+<p>시험지 서른 장을 채점한다고 합시다. "한 장 집어서, 점수를 합계에 더하고, 다음 장으로" 이 동작을 30번 되풀이하죠. 컴퓨터는 이런 되풀이를 가장 잘합니다. <strong>for 반복문</strong>은 "목록의 항목마다 이 일을 해라"라는 뜻입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>반복문 (loop)</dt><dd>같은 코드를 여러 번 실행하게 하는 구조</dd>
+<dt>들여쓰기 (indentation)</dt><dd>줄 맨 앞의 공백(보통 4칸). Python은 어느 줄이 반복되는 내용(<code>for</code> 아래)인지를 들여쓰기로 알아봅니다</dd>
+<dt>누적 (accumulate)</dt><dd>반복하면서 합계 같은 값에 계속 더해 쌓아 가는 패턴</dd>
+</dl></div>
+<pre><code>total = 0
+for s in scores:
+    total = total + s
+    print(f"  added {s:3d} -> running total {total}")</code></pre>
+<p>첫 줄 <code>for s in scores:</code>는 "scores의 값을 하나씩 꺼내 s라고 부르면서"라는 뜻이고, 끝의 콜론(:)을 잊지 마세요. 그 아래 <strong>들여쓴 줄들</strong>이 값 하나마다 한 번씩 실행됩니다. 아래 표는 Python이 하는 일을 손으로 따라간 것입니다. 예제의 출력과 같습니다.</p>
+<table>
+<tr><th>회차</th><th>s (꺼낸 값)</th><th>total = total + s</th><th>그 뒤 total</th></tr>
+<tr><td>1</td><td>72</td><td>0 + 72</td><td>72</td></tr>
+<tr><td>2</td><td>95</td><td>72 + 95</td><td>167</td></tr>
+<tr><td>3</td><td>58</td><td>167 + 58</td><td>225</td></tr>
+<tr><td>4</td><td>84</td><td>225 + 84</td><td>309</td></tr>
+<tr><td>5</td><td>66</td><td>309 + 66</td><td>375</td></tr>
+<tr><td>6</td><td>90</td><td>375 + 90</td><td>465</td></tr>
+</table>
+<p>합계 465를 값의 개수 6으로 나누면 평균 465 ÷ 6 = 77.5입니다. 예제는 <code>average: 77.5</code>를 출력합니다. 이런 흔한 계산은 Python이 이미 도구로 갖고 있어서 <code>sum(scores)</code>는 465, <code>max(scores)</code>는 95, <code>min(scores)</code>는 58입니다.</p>
+<h3>range: 번호를 세는 도구</h3>
+<p><code>range(n)</code>은 0, 1, 2, …, n−1을 차례로 내놓습니다. n개를 세지만 <strong>0부터 시작해서 n−1에서 끝납니다</strong>. 리스트의 자리 번호와 똑같이 센다는 점이 중요합니다. 예제는 이름 리스트와 점수 리스트를 같은 자리 번호로 짝지을 때 씁니다.</p>
+<pre><code>for i in range(len(names)):</code></pre>
+<p><code>len(names)</code>가 6이므로 <code>range(6)</code>은 0, 1, 2, 3, 4, 5이고, 이것은 이름 리스트의 모든 자리 번호입니다. 그러면 i번째 이름 <code>names[i]</code>와 i번째 점수 <code>scores[i]</code>를 함께 쓸 수 있습니다.</p>
+<h3>나중에 만날 지름길 두 가지</h3>
+<p><strong>더 알아보기 (선택):</strong> 뒤의 장들에서 자주 나오는 두 가지 축약 표현이 있습니다. 지금 완전히 이해하지 못해도 괜찮습니다. 나오면 이 부분으로 돌아오세요.</p>
+<ul>
+<li><code>zip(names, scores)</code>는 두 리스트를 <strong>나란히</strong> 걸으며 짝을 하나씩 내놓습니다. <code>for n, s in zip(names, scores):</code>라고 쓰면 반복마다 이름 하나(n)와 점수 하나(s)를 한꺼번에 받습니다.</li>
+<li><strong>리스트 컴프리헨션</strong>은 for 반복문을 대괄호 안에 한 줄로 쓴 것입니다. <code>[s + 5 for s in scores]</code>는 "scores의 각 s에 대해 s + 5를 모은 새 리스트"라고 읽습니다. 예제의 결과는 <code>curved scores: [77, 100, 63, 89, 71, 95]</code>입니다.</li>
+</ul>
+
+<h2>6. if / elif / else: 경우에 따라 다르게 하기</h2>
+<div class="intuition">
+<p>갈림길에 표지판이 서 있는 것과 같습니다. "90점 이상이면 A로 가시오. 아니면 70점 이상이면 B로 가시오. 그 외에는 C로 가시오." 위에서부터 차례로 조건을 확인하다가, <strong>처음으로 참인 길 하나</strong>로만 갑니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>조건 (condition)</dt><dd>참(True) 또는 거짓(False)이 나오는 질문. 예: <code>s &gt;= 90</code></dd>
+<dt>비교 연산자</dt><dd><code>&gt;=</code> 크거나 같다, <code>&lt;=</code> 작거나 같다, <code>&gt;</code> 크다, <code>&lt;</code> 작다, <code>==</code> 같다, <code>!=</code> 다르다. 같은지 물을 때는 = 두 개(<code>==</code>)를 씁니다. = 하나는 저장하라는 뜻이었으니까요</dd>
+</dl></div>
+<pre><code>if s &gt;= 90:
+    grade = "A"
+elif s &gt;= 70:
+    grade = "B"
+else:
+    grade = "C"</code></pre>
+<p><code>elif</code>는 "else if", 즉 "그렇지 않고 만약 …라면"의 줄임말입니다. <code>else</code>는 "위의 어느 것도 아니라면"입니다. 반복문처럼 콜론과 들여쓰기가 필요합니다. 예제의 점수에 적용한 결과를 손으로 확인해 봅시다.</p>
+<table>
+<tr><th>점수 s</th><th>s ≥ 90?</th><th>s ≥ 70?</th><th>등급</th></tr>
+<tr><td>72</td><td>거짓</td><td>참</td><td>B</td></tr>
+<tr><td>95</td><td>참</td><td>(확인 안 함)</td><td>A</td></tr>
+<tr><td>58</td><td>거짓</td><td>거짓</td><td>C</td></tr>
+<tr><td>84</td><td>거짓</td><td>참</td><td>B</td></tr>
+<tr><td>66</td><td>거짓</td><td>거짓</td><td>C</td></tr>
+<tr><td>90</td><td>참</td><td>(확인 안 함)</td><td>A</td></tr>
+</table>
+<p>95는 첫 조건이 참이라 거기서 끝나고 <code>elif</code>는 확인하지도 않습니다. 이것이 "처음 참인 하나만"의 뜻입니다. 90점도 <code>&gt;=</code> 덕분에 A입니다. 만약 <code>&gt;</code>를 썼다면 90점은 B가 되었을 겁니다. 한 글자 차이가 결과를 바꿉니다.</p>
+<p>예제 뒷부분은 for와 if를 합쳐서 합격 여부를 가립니다. 60점 이상이면 합격으로 세는데, 점수가 58인 Chae만 불합격이라 <code>5 of 6 students passed</code>가 출력됩니다. 이 패턴, 즉 "반복하면서 조건을 검사하고 개수를 센다"는 과목 전체에서 가장 자주 만나는 모양입니다. 예를 들어 분류 모델이 몇 개나 맞혔는지 셀 때가 그렇습니다(<a data-ch="evaluation"></a>).</p>
+
+<h2>7. 함수: 이름을 붙인 레시피</h2>
+<div class="intuition">
+<p>"라면 끓이기"를 한 번 레시피로 적어 두면, 매번 물 끓이는 법부터 설명하지 않고 "라면 끓여 줘"라고만 하면 됩니다. <strong>함수</strong>는 계산 단계를 묶어 이름을 붙인 레시피입니다. 재료(입력)를 주면 요리(결과)를 돌려줍니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>함수 (function)</dt><dd><code>def</code>로 정의한, 이름 붙은 코드 묶음. 입력을 받아 계산한 뒤 결과를 돌려줍니다</dd>
+<dt>매개변수 (parameter)</dt><dd>함수가 받는 입력의 이름. <code>def average(numbers):</code>에서 numbers</dd>
+<dt>반환 (return)</dt><dd>함수가 계산 결과를 부른 쪽에 돌려주는 것. <code>return</code> 문장이 합니다. 실행되면 함수는 거기서 끝납니다</dd>
+<dt>기본값 (default value)</dt><dd>매개변수에 미리 정해 둔 값. 부르는 쪽이 생략하면 이 값을 씁니다</dd>
+</dl></div>
+<p><a href="#ex-functions_and_errors">functions_and_errors.py</a>의 첫 함수는 5절의 합계 계산을 레시피로 묶은 것입니다.</p>
+<pre><code>def average(numbers):
+    total = 0
+    for x in numbers:
+        total = total + x
+    return total / len(numbers)</code></pre>
+<p><code>def</code>로 정의하는 것만으로는 아무 일도 일어나지 않고, 레시피를 적어 둔 것뿐입니다. 부를 때 비로소 실행됩니다. <code>average([72, 95, 58])</code>을 부르면 [72, 95, 58]이 numbers에 들어가고, 합계 225를 개수 3으로 나눈 75.0이 돌아옵니다. 예제의 첫 출력도 <code>75.0</code>입니다. 이제 평균이 필요할 때마다 반복문을 다시 쓸 필요가 없습니다.</p>
+<p>같은 방식으로 6절의 등급 계산도 <code>grade(score)</code>라는 함수로 묶여 있고, 출력은 <code>A B C</code>입니다(95, 72, 58의 등급).</p>
+<h3>입력이 여럿인 함수와 기본값</h3>
+<pre><code>def describe(name, score, pass_mark=60):</code></pre>
+<p>입력이 세 개이고, 마지막 <code>pass_mark=60</code>에는 기본값이 있습니다. <code>describe("Ana", 72)</code>처럼 생략하면 합격선 60을 쓰고, <code>describe("Ben", 72, pass_mark=80)</code>처럼 쓰면 80을 씁니다. 같은 72점이어도 Ana는 <code>(B, pass)</code>, Ben은 <code>(B, fail)</code>이 나옵니다. 또 함수 안에서 다른 함수(<code>grade</code>)를 부를 수도 있습니다.</p>
+<p>이 과목의 예제에는 함수가 아주 많이 나옵니다. 이제 <code>def</code>를 보면 "아, 레시피를 적어 놓는구나. 입력은 괄호 안, 결과는 return 뒤"라고 읽으면 됩니다.</p>
+
+<h2>8. 딕셔너리: 이름표로 찾는 값</h2>
+<div class="intuition">
+<p>국어사전은 단어(찾는 말)로 뜻을 찾습니다. 몇 번째 쪽인지로 찾지 않죠. <strong>딕셔너리</strong>도 값을 <strong>이름표(키)</strong>로 찾는 자료입니다. 리스트는 번호로, 딕셔너리는 이름으로 찾는다고 기억하세요.</p>
+</div>
+<div class="terms"><dl>
+<dt>딕셔너리 (dictionary)</dt><dd>중괄호 { } 안에 <code>키: 값</code> 짝을 쉼표로 늘어놓은 자료. 키로 값을 찾습니다</dd>
+<dt>키 (key)</dt><dd>딕셔너리에서 값을 찾는 이름표. 보통 문자열</dd>
+</dl></div>
+<pre><code>student = {"name": "Chae", "year": 2, "scores": [84, 91, 77]}</code></pre>
+<p>키는 "name", "year", "scores"이고 값은 "Chae", 2, 리스트입니다. 이렇게 다른 종류의 값을 한꺼번에 담을 수 있습니다.</p>
+<ul>
+<li><code>student["name"]</code>은 "Chae"입니다. 대괄호 안에 키를 씁니다.</li>
+<li><code>student["major"] = "AI"</code>는 새 짝을 추가하고, <code>student["year"] = 3</code>은 기존 값을 바꿉니다.</li>
+<li><code>for key, value in student.items():</code>는 짝을 하나씩 꺼내 키와 값을 각각 받습니다.</li>
+</ul>
+<p>예제의 출력은 name → Chae, year → 3, scores → [84, 91, 77], major → AI입니다. year가 2에서 3으로 바뀌어 있습니다. 그리고 딕셔너리 속의 점수 리스트로 앞에서 만든 함수를 쓰면 <code>average(student["scores"])</code>가 84.0입니다. (84 + 91 + 77 = 252, 252 ÷ 3 = 84)</p>
+<p>딕셔너리는 "무엇이 몇 번 나왔는지"를 셀 때 특히 유용합니다. 단어를 키로, 횟수를 값으로 쓰면 되는데, 11절의 단어 세기가 그 예입니다. 또 모델의 설정값 묶음, 데이터 한 건의 정보가 딕셔너리로 자주 표현됩니다.</p>
+
+<h2>9. import: 남이 만든 도구 빌려 쓰기</h2>
+<div class="intuition">
+<p>요리할 때 모든 도구를 직접 만들 필요가 없습니다. 칼과 냄비는 주방에서 빌려 쓰죠. Python에도 수학이나 그래프 같은 일을 대신해 주는 도구 상자가 많이 있고, <code>import</code>로 필요한 상자를 꺼내 옵니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>모듈 (module) / 라이브러리 (library)</dt><dd>다른 사람이 미리 만들어 둔 코드 모음. <code>import 이름</code>으로 불러 옵니다</dd>
+<dt>as</dt><dd>불러온 모듈에 짧은 별명을 주는 말. <code>import numpy as np</code>는 numpy를 np라고 부르게 합니다</dd>
+</dl></div>
+<pre><code>import math
+import numpy as np
+
+print(math.sqrt(16), round(math.pi, 4))
+print(np.mean([84, 91, 77]))</code></pre>
+<p><code>math.sqrt(16)</code>은 math 상자 안의 sqrt(제곱근) 도구에 16을 주는 것이라 4.0이고, <code>math.pi</code>는 원주율을 4자리로 반올림한 3.1416입니다. <code>np.mean</code>은 NumPy 상자의 평균 도구이고 결과는 84.0입니다. 점 (.)은 "이 상자 안의"라는 뜻입니다.</p>
+<p>NumPy는 숫자 표를 빠르게 다루는 도구 상자이고 다음 장 <a data-ch="tools"></a>에서 자세히 배웁니다. 이 과목의 코드는 맨 위에 <code>import</code>가 몇 줄 있고, 그 아래에 본론이 나오는 모양이 대부분입니다. 그러니 <code>import</code>는 "이 코드에 필요한 도구 상자를 준비한다"로만 읽으면 충분합니다.</p>
+
+<h2>10. 오류 메시지 차분하게 읽기</h2>
+<div class="intuition">
+<p>내비게이션이 "경로를 벗어났습니다"라고 말할 때 화를 내는 사람은 없습니다. 어디서 벗어났는지 알려 주는 고마운 안내니까요. 오류 메시지도 같습니다. 컴퓨터가 "이 줄을 이해하지 못했습니다, 이유는 이렇습니다"라고 알려 주는 것입니다. 빨간 글씨에 놀라지 말고 <strong>맨 아래 줄부터</strong> 읽으세요.</p>
+</div>
+<div class="terms"><dl>
+<dt>오류 (error) / 예외 (exception)</dt><dd>코드를 실행하다가 더 진행할 수 없을 때 Python이 멈추고 알리는 것</dd>
+<dt>오류 메시지 (traceback)</dt><dd>Python이 멈추면서 보여 주는 보고서. 어느 줄에서 멈췄는지 알려 주고, <strong>마지막 줄</strong>에 오류의 종류와 이유가 있습니다</dd>
+<dt>try / except</dt><dd>"이 코드를 시도하고, 오류가 나면 멈추지 말고 이렇게 처리하라"는 문장. 이 장의 예제에서는 오류 메시지를 한 줄로 보여 주기 위해서만 씁니다</dd>
+</dl></div>
+<p>오류가 나면 다음 순서로 읽으세요.</p>
+<ol>
+<li><strong>맨 아래 줄</strong>의 오류 종류(예: <code>NameError</code>)와 설명을 읽습니다.</li>
+<li>그 위에 나온 줄 번호와 코드 한 줄을 보고, 그 줄 근처를 살펴봅니다.</li>
+<li>고쳐서 그 셀만 다시 실행합니다. 안 되면 오류 메시지를 그대로 복사해 검색하거나 AI 도우미에게 물어봅니다(<a data-ch="coding-with-ai"></a>).</li>
+</ol>
+<p>예제 <a href="#ex-functions_and_errors">functions_and_errors.py</a>는 일부러 다섯 가지 흔한 실수를 하고, 각 오류의 마지막 줄을 출력합니다. 지금 보는 것들이 앞으로 가장 자주 만날 오류입니다.</p>
+<table>
+<tr><th>오류 종류</th><th>예제의 출력</th><th>무슨 일이 일어났나</th><th>고치는 법</th></tr>
+<tr><td>NameError</td><td>name 'stduent' is not defined</td><td>없는 이름을 썼다. 철자를 틀렸다(student가 맞다)</td><td>철자를 확인한다. 변수를 만든 셀을 먼저 실행했는지도 확인한다</td></tr>
+<tr><td>ZeroDivisionError</td><td>division by zero</td><td>빈 리스트의 평균을 구하려고 0으로 나눴다</td><td>나누기 전에 리스트가 비었는지 확인한다</td></tr>
+<tr><td>IndexError</td><td>list index out of range</td><td>값이 3개인 리스트에서 3번 자리를 찾았다. 자리는 0, 1, 2뿐이다</td><td>번호를 0부터 (길이 − 1)까지로 한다</td></tr>
+<tr><td>KeyError</td><td>'email'</td><td>딕셔너리에 없는 키로 찾았다</td><td>있는 키를 쓰거나, 먼저 그 키를 추가한다</td></tr>
+<tr><td>TypeError</td><td>can only concatenate str (not "int") to str</td><td>글자에 숫자를 + 로 이으려 했다</td><td><code>str(95)</code>로 글자로 바꾸거나 f-문자열을 쓴다</td></tr>
+</table>
+<p>마지막 TypeError의 고친 모습은 <code>"score: " + str(95)</code>와 <code>f"score: {95}"</code>이고, 둘 다 <code>score: 95</code>를 출력합니다.</p>
+<p>IndexError가 가장 자주 나오는 이유는 4절의 "0부터 센다" 때문입니다. 값이 3개인 리스트의 마지막 값은 <code>marks[2]</code>입니다. <code>marks[3]</code>이 아닙니다.</p>
+<p>그리고 하나만 더 말씀드립니다. 들여쓰기를 맞추지 않았을 때 나오는 <code>IndentationError</code>나 괄호를 닫지 않았을 때 나오는 <code>SyntaxError</code>도 있습니다. 이런 것도 마지막 줄이 이유를 말해 줍니다. 예제의 "해 보기"에서 일부러 닫는 괄호를 지워 보세요. 그리고 오류를 읽어 보세요. 일부러 내 본 오류는 다시는 무섭지 않습니다.</p>
+
+<h2>11. 모두 합치기: 단어 세기</h2>
+<div class="intuition">
+<p>투표 용지를 개표하는 모습을 상상해 보세요. 한 장씩 꺼내 후보 이름을 확인하고 그 후보 칸에 작대기를 하나 긋습니다. 이름이 처음 나오면 새 칸을 만들고, 이미 있으면 작대기만 더합니다. 단어 세기도 똑같고, 칸이 딕셔너리입니다.</p>
+</div>
+<p>컴퓨터가 글을 "읽는" 첫걸음은 글을 단어로 쪼개고 단어마다 몇 번 나왔는지 세는 것입니다. 이것은 이 장의 모든 것을 한꺼번에 씁니다. <a href="#ex-word_count">word_count.py</a>의 흐름입니다.</p>
+<ol>
+<li><code>text.split()</code>이 문장을 공백에서 잘라 단어 리스트로 만듭니다. 예제 문장은 단어가 13개입니다 (출력 <code>13 words</code>).</li>
+<li>반복문으로 단어를 하나씩 보면서, 딕셔너리에 이미 있으면 횟수에 1을 더하고(<code>in</code>은 "들어 있나?"를 묻습니다), 없으면 1로 새로 만듭니다.</li>
+<li>결과: <code>{'the': 4, 'cat': 1, 'sat': 2, 'on': 2, 'mat': 1, 'and': 1, 'dog': 1, 'log': 1}</code>. "the"가 4번으로 가장 많습니다. 문장에서 직접 세어 확인해 보세요.</li>
+<li>횟수가 큰 순서로 정렬해서 글자 막대그래프를 그립니다. <code>'#' * n</code>은 #을 n번 반복한 글자입니다. 출력의 첫 줄은 <code>the  #### 4</code>입니다.</li>
+<li>마지막에 전체를 함수 <code>count_words</code>로 묶어 어떤 글에도 쓸 수 있게 합니다. <code>count_words("To be or not to be")</code>는 <code>{'to': 2, 'be': 2, 'or': 1, 'not': 1}</code>을 돌려줍니다. 대문자 To와 소문자 to를 같은 단어로 세도록 <code>lower()</code>로 소문자로 바꿨고, <code>counts.get(w, 0) + 1</code>은 "있으면 그 횟수에, 없으면 0에 1을 더한다"를 한 줄로 쓴 것입니다.</li>
+</ol>
+<p><strong>더 알아보기 (선택):</strong> 정렬 줄 <code>sorted(pairs, key=lambda pair: pair[1], reverse=True)</code>는 처음 보면 어렵습니다. <code>pairs</code>의 각 항목은 <code>('the', 4)</code> 같은 <strong>튜플</strong>(소괄호로 묶은, 바꿀 수 없는 짝)이고, <code>lambda pair: pair[1]</code>은 "짝을 받으면 1번 자리(횟수)를 돌려주는" 이름 없는 아주 짧은 함수입니다. 즉 "횟수를 기준으로, 큰 것부터(<code>reverse=True</code>) 정렬하라"는 뜻입니다. 나중에 이 모양이 나오면 이렇게 읽으면 됩니다.</p>
+<p>AI와의 연결: 언어 모델이 글을 다루는 첫 단계가 이렇게 글을 조각으로 나누고 조각마다 번호를 매기는 것입니다(<a data-ch="nlp"></a>). 단어 횟수 세기는 가장 오래된 텍스트 분석 방법이기도 합니다.</p>
+
+<div class="key">
+<p><strong>이 장의 요약</strong></p>
+<ul>
+<li>노트북은 <strong>위에서 아래로 순서대로</strong> 실행합니다. 이상하면 <em>세션 다시 시작 후 모두 실행</em>이 가장 확실한 해결책입니다.</li>
+<li><code>=</code>는 "오른쪽을 계산해 왼쪽 이름에 저장"이고, 같은지 묻는 것은 <code>==</code>입니다. f-문자열 <code>f"{x}"</code>로 값을 글 속에 넣습니다.</li>
+<li>리스트의 자리 번호는 <strong>0부터</strong> 시작하고, 슬라이스 <code>[a:b]</code>는 b를 포함하지 않습니다. <code>for</code> 반복문은 항목마다 들여쓴 줄들을 실행합니다.</li>
+<li><code>if / elif / else</code>는 위에서부터 확인해 <strong>처음 참인 하나</strong>만 실행합니다. <code>def</code>와 <code>return</code>으로 계산에 이름을 붙이고, 딕셔너리는 이름표(키)로 값을 찾습니다.</li>
+<li>오류 메시지는 <strong>맨 아래 줄</strong>부터 읽습니다. 종류(NameError, IndexError …)가 무엇이 잘못됐는지 말해 줍니다.</li>
+</ul>
+</div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><strong>(손으로)</strong> <code>nums = [10, 20, 30, 40]</code>일 때 <code>nums[1]</code>, <code>nums[-1]</code>, <code>nums[1:3]</code>은 각각 무엇인가요? <em>힌트: 자리 번호는 0부터 세고, 슬라이스의 끝 번호는 포함하지 않습니다. 답은 20, 40, [20, 30]입니다.</em></li>
+<li><strong>(손으로)</strong> 다음 코드가 끝난 뒤 total은 얼마인가요? 5절처럼 표를 그려서 따라가 보세요.
+<pre><code>total = 0
+for n in [3, 1, 4]:
+    total = total + n * 2</code></pre>
+<em>힌트: 매번 n의 2배를 더합니다. 1회차 후 6, 2회차 후 8입니다.</em></li>
+<li><strong>(손으로)</strong> 7절의 <code>grade</code> 함수는 점수 70, 89.9, 90에 각각 무슨 등급을 돌려주나요? <em>힌트: 위에서부터 처음 참인 것 하나만 따르고, <code>&gt;=</code>는 같은 값도 포함합니다.</em></li>
+<li>3개짜리 리스트 <code>marks = [72, 95, 58]</code>에 <code>marks[3]</code>이라고 쓰면 어떤 오류가 나나요? 그리고 <code>"age: " + 20</code>은요? 코드를 실행하기 전에 먼저 예상하고, 실행해서 맞는지 확인한 다음 두 줄을 각각 고쳐 보세요. <em>힌트: 10절의 표를 보세요. 마지막 자리 번호는 길이보다 1 작습니다.</em></li>
+<li><code>first_steps.py</code>의 두 리스트에 일곱 번째 학생(이름과 점수)을 추가하고 셀들을 다시 실행해 보세요. 합격선을 60에서 70으로 바꾸면 누가 불합격이 되는지 먼저 예상하고 확인하세요. <em>힌트: 두 리스트의 길이가 같아야 <code>range(len(names))</code>가 맞게 돌아갑니다.</em></li>
+<li><code>word_count.py</code>에서 좋아하는 문장 하나를 <code>count_words</code>에 넣어 보세요. 쉼표가 붙은 "cat,"과 "cat"이 같은 단어로 세어지나요? 어떻게 고칠 수 있을까요? <em>힌트: <code>text.replace(",", "")</code>으로 쉼표를 지울 수 있습니다.</em></li>
+</ol>
+</div>

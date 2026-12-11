@@ -1,35 +1,263 @@
 {
   "objectives": {
     "en": [
-      "Formulate a problem as states, actions, a transition model, a goal test and action costs.",
-      "Explain the generic graph-search loop and why a reached set is needed.",
-      "Run BFS, DFS and uniform-cost search and predict which path each returns.",
-      "Compare strategies on completeness, optimality, time and space, including iterative deepening."
+      "Describe a problem as states, actions, a goal test and step costs, using a maze and the 8-puzzle as examples.",
+      "Explain the search loop (frontier, expand, already-seen list) and why the already-seen list is needed.",
+      "Run breadth-first, depth-first and uniform-cost search by hand on a small map and say which path each one finds.",
+      "Compare the strategies on whether they always find a solution, whether it is the best one, and how much time and memory they need."
     ],
     "ko": [
-      "문제를 상태, 행동, 전이 모델, 목표 검사, 행동 비용으로 기술한다.",
-      "일반적인 그래프 탐색 루프와 reached 집합이 필요한 이유를 설명한다.",
-      "BFS, DFS, 균일 비용 탐색을 실행하고, 각각이 돌려줄 경로를 예측한다.",
-      "반복 심화를 포함해 전략들을 완전성, 최적성, 시간, 공간으로 비교한다."
+      "미로와 8-퍼즐을 예로 들어 문제를 상태, 행동, 목표 검사, 걸음 비용으로 나타낼 수 있다.",
+      "탐색 루프(프런티어, 펼치기, 이미 본 장소 목록)를 설명하고, 이미 본 장소 목록이 왜 필요한지 말할 수 있다.",
+      "작은 지도에서 너비 우선, 깊이 우선, 균일 비용 탐색을 손으로 돌려 보고 각각 어떤 경로를 찾는지 말할 수 있다.",
+      "전략들이 해를 반드시 찾는지, 그 해가 최선인지, 시간과 메모리가 얼마나 드는지로 비교할 수 있다."
     ]
   },
   "examples": [
     {
+      "name": "search_by_hand",
+      "file": "search_by_hand.py",
+      "title": {
+        "en": "Searching a tiny map step by step",
+        "ko": "작은 지도를 한 단계씩 탐색하기"
+      },
+      "summary": {
+        "en": "Six places joined by roads, one with a loop. We print the frontier after every step for breadth-first and depth-first search and see that only the choice of the next place differs.",
+        "ko": "도로로 이어진 장소 여섯 곳(순환 하나 포함). 너비 우선·깊이 우선 탐색에서 한 걸음마다 프런티어를 출력해, 다음 장소를 고르는 방법만 다르다는 것을 확인한다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "    \"S\": [\"B\", \"A\"],",
+            "text": "A <strong>dictionary</strong> (the curly brackets <code>{ }</code>) stores pairs of <em>key: value</em>. Here the key <code>\"S\"</code> is a place and the value is a <strong>list</strong> (square brackets) of the places you can walk to from it. So from S you can go to B or to A."
+          },
+          {
+            "code": "def search(take_newest):",
+            "text": "A <strong>function</strong> is a named recipe we can run many times. <code>take_newest</code> is its input. We will give it <code>True</code> or <code>False</code>, and that single choice decides which search strategy runs."
+          },
+          {
+            "code": "frontier = [START]",
+            "text": "The frontier starts as a list holding only the start place. It is the waiting line of places we have found but not yet visited."
+          },
+          {
+            "code": "place = frontier.pop(-1 if take_newest else 0)",
+            "text": "<code>pop(i)</code> removes the item at position <code>i</code> and gives it back. Position <code>0</code> is the front of the list (the oldest item) and <code>-1</code> is the end (the newest). <code>-1 if take_newest else 0</code> picks one of the two. This one line is the whole difference between depth-first and breadth-first search."
+          },
+          {
+            "code": "while parent[path[-1]] is not None:",
+            "text": "When we reach the goal we rebuild the path backwards. <code>path[-1]</code> is the last place in the list so far; <code>parent[...]</code> tells where we came from; the loop stops at the start, whose parent is <code>None</code> (Python's word for \"nothing\")."
+          },
+          {
+            "code": "for nxt in ROADS[place]:",
+            "text": "A <code>for</code> loop repeats the lines under it once for each item in the list. Here it goes through every place we can walk to from the place we are visiting."
+          },
+          {
+            "code": "if nxt not in parent:",
+            "text": "We only add a place we have not seen before. Without this check the loop between A and C would send depth-first search round and round forever. <code>parent</code> doubles as the list of places already seen."
+          },
+          {
+            "code": "bfs_path = search(take_newest=False)",
+            "text": "Run the search taking the oldest place first. It returns the short path S, B, G (2 roads). The depth-first run below returns S, A, C, D, G (4 roads): it found <em>a</em> path, not the shortest."
+          }
+        ],
+        "ko": [
+          {
+            "code": "    \"S\": [\"B\", \"A\"],",
+            "text": "<strong>딕셔너리</strong>(중괄호 <code>{ }</code>)는 <em>키: 값</em> 쌍을 저장합니다. 여기서 키 <code>\"S\"</code>는 장소이고, 값은 거기서 걸어갈 수 있는 장소들의 <strong>리스트</strong>(대괄호)입니다. 즉 S에서는 B나 A로 갈 수 있습니다."
+          },
+          {
+            "code": "def search(take_newest):",
+            "text": "<strong>함수</strong>는 이름을 붙여 여러 번 실행할 수 있는 조리법입니다. <code>take_newest</code>는 함수가 받는 입력으로, <code>True</code>나 <code>False</code>를 넣으며 이 하나의 선택이 어떤 탐색 전략이 실행될지를 정합니다."
+          },
+          {
+            "code": "frontier = [START]",
+            "text": "프런티어는 출발 장소 하나만 든 리스트로 시작합니다. 찾아냈지만 아직 방문하지 않은 장소들이 기다리는 줄입니다."
+          },
+          {
+            "code": "place = frontier.pop(-1 if take_newest else 0)",
+            "text": "<code>pop(i)</code>는 <code>i</code>번 자리의 항목을 빼서 돌려줍니다. <code>0</code>번은 리스트의 맨 앞(가장 오래된 항목), <code>-1</code>번은 맨 끝(가장 새 항목)입니다. <code>-1 if take_newest else 0</code>은 둘 중 하나를 고릅니다. 깊이 우선과 너비 우선의 차이는 바로 이 한 줄입니다."
+          },
+          {
+            "code": "while parent[path[-1]] is not None:",
+            "text": "목표에 닿으면 경로를 거꾸로 다시 만듭니다. <code>path[-1]</code>은 지금까지 만든 리스트의 마지막 장소이고, <code>parent[...]</code>는 어디서 왔는지 알려 줍니다. 출발점은 부모가 <code>None</code>(Python에서 \"없음\"을 뜻하는 말)이라서 거기서 반복이 멈춥니다."
+          },
+          {
+            "code": "for nxt in ROADS[place]:",
+            "text": "<code>for</code> 반복문은 아래 줄들을 리스트의 항목마다 한 번씩 되풀이합니다. 여기서는 지금 방문한 장소에서 걸어갈 수 있는 모든 장소를 하나씩 살펴봅니다."
+          },
+          {
+            "code": "if nxt not in parent:",
+            "text": "아직 보지 못한 장소만 줄에 넣습니다. 이 검사가 없으면 A와 C 사이의 순환 때문에 깊이 우선 탐색이 영원히 빙빙 돕니다. <code>parent</code>가 \"이미 본 장소\" 목록도 겸합니다."
+          },
+          {
+            "code": "bfs_path = search(take_newest=False)",
+            "text": "가장 오래된 장소부터 꺼내는 탐색을 실행합니다. 짧은 경로 S, B, G(도로 2개)를 돌려줍니다. 아래 깊이 우선 실행은 S, A, C, D, G(도로 4개)를 돌려줍니다. 경로 \"하나\"를 찾았을 뿐 가장 짧은 경로는 아닙니다."
+          }
+        ]
+      }
+    },
+    {
       "name": "maze_search",
       "file": "maze_search.py",
-      "title": { "en": "BFS, DFS and UCS in a maze", "ko": "미로에서 BFS, DFS, UCS" },
+      "title": {
+        "en": "BFS, DFS and UCS in a maze",
+        "ko": "미로에서 BFS, DFS, UCS"
+      },
       "summary": {
-        "en": "One maze with a muddy shortcut. BFS takes the fewest steps, UCS the cheapest route, DFS a long detour.",
-        "ko": "진흙 지름길이 있는 미로 하나. BFS는 걸음이 가장 적은 길, UCS는 가장 싼 길, DFS는 긴 우회로를 고른다."
+        "en": "One maze with a muddy shortcut. BFS takes the fewest steps, UCS the cheapest route, DFS a long detour. The cost of the BFS path is also worked out by hand.",
+        "ko": "진흙 지름길이 있는 미로 하나. BFS는 걸음이 가장 적은 길, UCS는 가장 싼 길, DFS는 긴 우회로를 고른다. BFS 경로의 비용은 손으로도 계산해 본다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "\"\"\".strip().splitlines()",
+            "text": "The maze is one long piece of text between triple quotes <code>\"\"\"</code>. <code>.strip()</code> removes the blank line at each end and <code>.splitlines()</code> cuts the text into a <strong>list</strong> of rows, so <code>MAZE[r][c]</code> is the character in row <code>r</code>, column <code>c</code>."
+          },
+          {
+            "code": "START = next((r, c) for r in range(ROWS) for c in range(COLS) if MAZE[r][c] == \"S\")",
+            "text": "This goes through every row <code>r</code> and column <code>c</code> and produces the pairs <code>(r, c)</code> where the maze shows <code>S</code>. <code>next(...)</code> takes the first one. A pair of numbers in round brackets is a <strong>tuple</strong>; here it is a position."
+          },
+          {
+            "code": "for dr, dc in [(0, 1), (0, -1), (-1, 0), (1, 0)]:",
+            "text": "Each pair says how to move: <code>(0, 1)</code> is zero rows and one column to the right, <code>(-1, 0)</code> is one row up, and so on. The function then uses <code>yield</code> to hand back the allowed neighbours one at a time, instead of building a whole list."
+          },
+          {
+            "code": "return 5 if MAZE[r][c] == \"~\" else 1",
+            "text": "A one-line choice: the step costs 5 if the cell is mud (<code>~</code>), otherwise 1. Costs are what make \"shortest in steps\" and \"cheapest\" different questions."
+          },
+          {
+            "code": "node = frontier.popleft()",
+            "text": "Breadth-first search uses a <code>deque</code> (a double-ended queue). <code>popleft()</code> takes the item that has waited longest, so cells are examined in order of how many steps away they are."
+          },
+          {
+            "code": "node = frontier.pop()",
+            "text": "Depth-first search uses an ordinary list as a <strong>stack</strong>: <code>pop()</code> takes the newest item, so it keeps following the last road it found until a dead end."
+          },
+          {
+            "code": "g, node = heapq.heappop(frontier)",
+            "text": "<code>heapq</code> is a ready-made <strong>priority queue</strong>. <code>heappop</code> always returns the entry with the smallest first number, here the cost so far <code>g</code>. Writing <code>g, node =</code> unpacks the pair into two names."
+          },
+          {
+            "code": "cost = sum(step_cost(cell) for cell in path[1:])",
+            "text": "<code>path[1:]</code> is a <strong>slice</strong>: the list without its first item (we do not pay to step <em>into</em> the start). We add up the cost of every remaining step. This is why the BFS path costs 22 even though it has only 10 steps."
+          }
+        ],
+        "ko": [
+          {
+            "code": "\"\"\".strip().splitlines()",
+            "text": "미로는 따옴표 세 개 <code>\"\"\"</code> 사이에 쓴 긴 글자 덩어리입니다. <code>.strip()</code>은 앞뒤의 빈 줄을 없애고 <code>.splitlines()</code>는 줄마다 잘라 <strong>리스트</strong>로 만듭니다. 그래서 <code>MAZE[r][c]</code>는 <code>r</code>행 <code>c</code>열의 글자입니다."
+          },
+          {
+            "code": "START = next((r, c) for r in range(ROWS) for c in range(COLS) if MAZE[r][c] == \"S\")",
+            "text": "모든 행 <code>r</code>과 열 <code>c</code>를 돌면서 미로에 <code>S</code>가 있는 쌍 <code>(r, c)</code>를 만들어 내고, <code>next(...)</code>가 그중 첫 번째를 꺼냅니다. 둥근 괄호로 묶은 숫자 쌍은 <strong>튜플</strong>이라고 하며, 여기서는 위치를 나타냅니다."
+          },
+          {
+            "code": "for dr, dc in [(0, 1), (0, -1), (-1, 0), (1, 0)]:",
+            "text": "각 쌍은 움직이는 방법입니다. <code>(0, 1)</code>은 행은 그대로, 열은 오른쪽으로 한 칸이고 <code>(-1, 0)</code>은 위로 한 행입니다. 함수는 <code>yield</code>로 허용된 이웃을 리스트로 모으지 않고 하나씩 건네줍니다."
+          },
+          {
+            "code": "return 5 if MAZE[r][c] == \"~\" else 1",
+            "text": "한 줄짜리 선택입니다. 칸이 진흙(<code>~</code>)이면 걸음의 비용이 5, 아니면 1입니다. 비용 때문에 \"걸음 수가 가장 적은 길\"과 \"가장 싼 길\"이 서로 다른 질문이 됩니다."
+          },
+          {
+            "code": "node = frontier.popleft()",
+            "text": "너비 우선 탐색은 <code>deque</code>(양쪽 끝에서 넣고 뺄 수 있는 큐)를 씁니다. <code>popleft()</code>는 가장 오래 기다린 항목을 꺼내므로, 걸음 수가 적은 칸부터 차례로 살펴봅니다."
+          },
+          {
+            "code": "node = frontier.pop()",
+            "text": "깊이 우선 탐색은 보통 리스트를 <strong>스택</strong>으로 씁니다. <code>pop()</code>은 가장 새 항목을 꺼내므로, 막다른 길에 닿을 때까지 가장 최근에 찾은 길을 계속 따라갑니다."
+          },
+          {
+            "code": "g, node = heapq.heappop(frontier)",
+            "text": "<code>heapq</code>는 이미 만들어진 <strong>우선순위 큐</strong>입니다. <code>heappop</code>은 첫 번째 숫자, 여기서는 지금까지의 비용 <code>g</code>가 가장 작은 항목을 늘 먼저 돌려줍니다. <code>g, node =</code>는 쌍을 두 이름으로 풀어 받는 문법입니다."
+          },
+          {
+            "code": "cost = sum(step_cost(cell) for cell in path[1:])",
+            "text": "<code>path[1:]</code>은 <strong>슬라이스</strong>로, 첫 항목을 뺀 리스트입니다(출발점에는 \"들어가는\" 비용을 내지 않으니까요). 남은 걸음마다의 비용을 모두 더합니다. 그래서 BFS 경로는 10걸음뿐인데도 비용이 22입니다."
+          }
+        ]
       }
     },
     {
       "name": "eight_puzzle",
       "file": "eight_puzzle.py",
-      "title": { "en": "The 8-puzzle as a search problem", "ko": "탐색 문제로서의 8-퍼즐" },
+      "title": {
+        "en": "The 8-puzzle as a search problem",
+        "ko": "탐색 문제로서의 8-퍼즐"
+      },
       "summary": {
-        "en": "Breadth-first search solves four boards, from 2 moves to the hardest 31-move case that touches all 181,440 reachable states.",
-        "ko": "너비 우선 탐색으로 판 네 개를 푼다. 2수짜리부터 도달 가능한 상태 181,440개를 모두 건드리는 가장 어려운 31수까지."
+        "en": "First the moves from one board by hand, then breadth-first search on four boards, from 2 moves to the hardest 31-move case that touches all 181,440 reachable states.",
+        "ko": "먼저 한 판에서 가능한 이동을 손으로 살펴보고, 너비 우선 탐색으로 판 네 개를 푼다. 2수짜리부터 도달 가능한 상태 181,440개를 모두 건드리는 가장 어려운 31수까지."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "GOAL = (1, 2, 3,\n        4, 5, 6,\n        7, 8, 0)",
+            "text": "A board is a <strong>tuple</strong> of 9 numbers read row by row; <code>0</code> stands for the blank. A tuple cannot be changed, which is exactly what we want for a state: every move makes a <em>new</em> board."
+          },
+          {
+            "code": "MOVES = {\"up\": -3, \"down\": 3, \"left\": -1, \"right\": 1}",
+            "text": "A dictionary from a move's name to how far the blank travels in the list of 9. One row is 3 squares, so up and down are ∓3; left and right are ∓1."
+          },
+          {
+            "code": "row, col = divmod(i, 3)",
+            "text": "<code>divmod(i, 3)</code> divides <code>i</code> by 3 and gives the whole-number answer and the remainder at once. For the blank at position 7 that is row 2, column 1. We need the row and column to avoid moving off the edge."
+          },
+          {
+            "code": "board[i], board[j] = board[j], board[i]",
+            "text": "Swapping the blank with the neighbouring tile is how a tile \"slides\". Python lets us swap two list items in one line. (We turned the tuple into a list first, because a tuple cannot be changed.)"
+          },
+          {
+            "code": "parent = {start: None}",
+            "text": "A dictionary that records, for every board we have seen, the board before it and the move used. The start has no parent. Its length at the end is the number of states reached."
+          },
+          {
+            "code": "if child not in parent:",
+            "text": "Only new boards go into the frontier. This stops the search going round in circles (slide a tile and slide it back), and it is why BFS handles 181,440 states without repeating any."
+          },
+          {
+            "code": "print(\"9! =\", f\"{math.factorial(9):,}\"",
+            "text": "<code>9!</code> (\"9 factorial\") means 9 × 8 × 7 × … × 1 = 362,880, the number of ways to line up 9 tiles. In the string, <code>f\"{...:,}\"</code> puts the value in the text and <code>:,</code> adds thousands separators."
+          },
+          {
+            "code": "moves, reached = bfs(start)",
+            "text": "Run breadth-first search on each board. It gives back the list of moves (<code>None</code> if the board cannot be solved) and how many boards were reached. The counts grow fast: 14, 16, 9,021, then 181,440."
+          }
+        ],
+        "ko": [
+          {
+            "code": "GOAL = (1, 2, 3,\n        4, 5, 6,\n        7, 8, 0)",
+            "text": "판은 행 순서로 읽은 숫자 9개의 <strong>튜플</strong>이고, <code>0</code>은 빈칸입니다. 튜플은 바꿀 수 없는데, 상태로는 오히려 좋습니다. 이동할 때마다 <em>새</em> 판이 만들어지니까요."
+          },
+          {
+            "code": "MOVES = {\"up\": -3, \"down\": 3, \"left\": -1, \"right\": 1}",
+            "text": "이동 이름에서 \"빈칸이 목록에서 얼마나 움직이는가\"로 가는 딕셔너리입니다. 한 행이 칸 3개라서 위·아래는 ∓3, 왼쪽·오른쪽은 ∓1입니다."
+          },
+          {
+            "code": "row, col = divmod(i, 3)",
+            "text": "<code>divmod(i, 3)</code>은 <code>i</code>를 3으로 나눈 몫과 나머지를 한꺼번에 줍니다. 빈칸이 7번 자리에 있으면 2행 1열입니다. 판 밖으로 나가지 않게 하려고 행과 열이 필요합니다."
+          },
+          {
+            "code": "board[i], board[j] = board[j], board[i]",
+            "text": "빈칸과 이웃 타일을 맞바꾸는 것이 타일을 \"미는\" 동작입니다. Python은 리스트의 두 항목을 한 줄로 맞바꿀 수 있습니다. (튜플은 바꿀 수 없어서 먼저 리스트로 바꿨습니다.)"
+          },
+          {
+            "code": "parent = {start: None}",
+            "text": "지금까지 본 판마다 \"그 전의 판과 사용한 이동\"을 기록하는 딕셔너리입니다. 출발 판에는 부모가 없습니다. 끝났을 때 이 딕셔너리의 길이가 도달한 상태의 수입니다."
+          },
+          {
+            "code": "if child not in parent:",
+            "text": "새로운 판만 프런티어에 넣습니다. 그래서 빙빙 도는 일(타일을 밀었다가 되돌리기)이 없고, BFS가 181,440개 상태를 하나도 되풀이하지 않고 다룰 수 있습니다."
+          },
+          {
+            "code": "print(\"9! =\", f\"{math.factorial(9):,}\"",
+            "text": "<code>9!</code>(\"9 팩토리얼\")은 9 × 8 × 7 × … × 1 = 362,880으로, 타일 9개를 늘어놓는 방법의 수입니다. 문자열의 <code>f\"{...:,}\"</code>는 값을 글 속에 끼워 넣고, <code>:,</code>는 천 단위 쉼표를 붙입니다."
+          },
+          {
+            "code": "moves, reached = bfs(start)",
+            "text": "각 판에 너비 우선 탐색을 실행합니다. 이동 목록(풀 수 없는 판이면 <code>None</code>)과 도달한 판의 수를 돌려줍니다. 수가 빠르게 불어납니다: 14, 16, 9,021, 그리고 181,440."
+          }
+        ]
       }
     }
   ]

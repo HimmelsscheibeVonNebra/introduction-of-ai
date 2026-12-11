@@ -1,36 +1,260 @@
 {
   "objectives": {
     "en": [
-      "Compute a convolution by hand, including padding, stride and output size, and explain local connectivity and weight sharing.",
-      "Implement convolution with im2col and max pooling in NumPy.",
-      "Build and train a CNN in PyTorch and explain why it handles shifted images better than a fully connected network.",
-      "Describe LeNet, AlexNet, VGG and ResNet, transfer learning, and the detection and segmentation tasks."
+      "Compute a convolution by hand on a tiny picture and say what a filter, a feature map, padding and stride are.",
+      "Use the formula for the output size of a convolution and check it against real output.",
+      "Explain how im2col turns a convolution into one matrix multiplication, and why that is faster.",
+      "Read a small CNN written in PyTorch layer by layer and follow the shape of an image through it.",
+      "Explain why a CNN copes better than a plain network when a digit is moved by one pixel."
     ],
     "ko": [
-      "패딩, 스트라이드, 출력 크기를 포함해 합성곱을 손으로 계산하고, 지역 연결과 가중치 공유를 설명한다.",
-      "NumPy로 im2col 합성곱과 최대 풀링을 구현한다.",
-      "PyTorch로 CNN을 만들어 학습하고, 옮겨진 이미지를 완전 연결 신경망보다 잘 다루는 이유를 설명한다.",
-      "LeNet, AlexNet, VGG, ResNet, 전이 학습, 탐지와 분할 과제를 설명한다."
+      "작은 그림에서 합성곱을 손으로 계산하고, 필터·특징 지도·패딩·스트라이드가 무엇인지 말할 수 있다.",
+      "합성곱의 출력 크기 공식을 쓰고, 실제 출력과 맞는지 확인할 수 있다.",
+      "im2col이 합성곱을 행렬 곱셈 한 번으로 바꾸는 방법과, 그것이 왜 더 빠른지 설명할 수 있다.",
+      "PyTorch로 쓴 작은 CNN을 층마다 읽고, 이미지의 모양이 층을 지나며 어떻게 바뀌는지 따라갈 수 있다.",
+      "숫자를 한 픽셀 옮겼을 때 CNN이 일반 신경망보다 잘 버티는 이유를 설명할 수 있다."
     ]
   },
   "examples": [
     {
+      "name": "conv_by_hand",
+      "file": "conv_by_hand.py",
+      "title": {
+        "en": "Convolution by hand on a tiny picture",
+        "ko": "작은 그림에서 손으로 하는 합성곱"
+      },
+      "summary": {
+        "en": "A 7×7 picture with one vertical edge and a 3×3 edge filter: one position multiplied out by hand, the whole feature map, the output-size formula for padding and stride, and 2×2 max pooling.",
+        "ko": "세로 경계선이 하나 있는 7×7 그림과 3×3 경계선 필터: 한 자리를 손으로 곱해 보고, 전체 특징 지도, 패딩과 스트라이드에 따른 출력 크기 공식, 2×2 최대 풀링을 다룹니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "image = np.array([[0, 0, 0, 9, 9, 9, 9]] * 7)",
+            "text": "The picture is a grid of numbers: 0 is black, 9 is bright. We write one row, then <code>* 7</code> repeats that row seven times, so we get a 7×7 grid that is dark on the left and bright on the right."
+          },
+          {
+            "code": "patch = image[0:3, 1:4]",
+            "text": "<em>Slicing</em> cuts a piece out of a grid. <code>0:3</code> means rows 0, 1 and 2 (the last number is not included) and <code>1:4</code> means columns 1, 2 and 3. Python counts from 0, so this is a 3×3 patch near the top."
+          },
+          {
+            "code": "products = patch * edge_filter",
+            "text": "With NumPy, <code>*</code> multiplies two grids <em>cell by cell</em> (not the matrix product). This gives the nine small products that the notes add up."
+          },
+          {
+            "code": "def convolve(img, filt, padding=0, stride=1):",
+            "text": "A <strong>function</strong> is a named recipe we can reuse. This one takes a picture, a filter, and two settings with default values (padding 0 and stride 1 unless we say otherwise)."
+          },
+          {
+            "code": "out[i, j] = np.sum(img[r:r + k, c:c + k] * filt)",
+            "text": "The heart of convolution: cut out the patch whose corner is at (r, c), multiply it cell by cell with the filter, add everything up, and store the single number in the output. The two <code>for</code> loops above repeat this for every position."
+          },
+          {
+            "code": "for padding, stride in [(0, 1), (1, 1), (0, 2), (1, 2)]:",
+            "text": "Each round of this loop takes one pair from the list, so we try four settings in a row. For each one we compare the formula for the output size with the size we really get."
+          },
+          {
+            "code": "pooled[i, j] = block.max()",
+            "text": "Max pooling: from each 2×2 block we keep only the largest number. The result has a quarter as many numbers but the strongest signals survive."
+          }
+        ],
+        "ko": [
+          {
+            "code": "image = np.array([[0, 0, 0, 9, 9, 9, 9]] * 7)",
+            "text": "그림은 숫자로 된 격자입니다. 0은 검정, 9는 밝은 색입니다. 한 줄을 적고 <code>* 7</code>로 일곱 번 반복하면, 왼쪽은 어둡고 오른쪽은 밝은 7×7 격자가 됩니다."
+          },
+          {
+            "code": "patch = image[0:3, 1:4]",
+            "text": "<em>슬라이싱</em>은 격자에서 한 조각을 잘라 내는 문법입니다. <code>0:3</code>은 0, 1, 2번 행(끝 번호는 포함하지 않습니다), <code>1:4</code>는 1, 2, 3번 열입니다. Python은 0부터 세므로 위쪽의 3×3 조각이 됩니다."
+          },
+          {
+            "code": "products = patch * edge_filter",
+            "text": "NumPy에서 <code>*</code>는 두 격자를 <em>칸마다</em> 곱합니다(행렬 곱이 아닙니다). 그 결과가 노트에서 더하게 될 작은 곱 아홉 개입니다."
+          },
+          {
+            "code": "def convolve(img, filt, padding=0, stride=1):",
+            "text": "<strong>함수</strong>는 이름을 붙여 두고 다시 쓸 수 있는 조리법입니다. 이 함수는 그림, 필터, 그리고 기본값이 있는 설정 둘(따로 말하지 않으면 패딩 0, 스트라이드 1)을 받습니다."
+          },
+          {
+            "code": "out[i, j] = np.sum(img[r:r + k, c:c + k] * filt)",
+            "text": "합성곱의 핵심입니다. 모서리가 (r, c)인 조각을 잘라 내 필터와 칸마다 곱하고, 모두 더해서 숫자 하나를 출력에 저장합니다. 위의 <code>for</code> 반복문 두 개가 이 일을 모든 자리에서 되풀이합니다."
+          },
+          {
+            "code": "for padding, stride in [(0, 1), (1, 1), (0, 2), (1, 2)]:",
+            "text": "이 반복문은 한 바퀴마다 목록에서 짝 하나를 꺼내므로 설정 네 가지를 차례로 시험합니다. 설정마다 출력 크기 공식의 값과 실제로 나온 크기를 비교합니다."
+          },
+          {
+            "code": "pooled[i, j] = block.max()",
+            "text": "최대 풀링: 2×2 블록마다 가장 큰 수 하나만 남깁니다. 숫자는 4분의 1로 줄지만 가장 강한 신호는 살아남습니다."
+          }
+        ]
+      }
+    },
+    {
       "name": "conv_im2col",
       "file": "conv_im2col.py",
-      "title": { "en": "Convolution from scratch: loops and im2col", "ko": "처음부터 만드는 합성곱: 반복문과 im2col" },
-      "summary": {
-        "en": "Edge, identity and blur filters applied to a digit with nested loops and with im2col — the same output, dozens of times faster — then 2×2 max pooling.",
-        "ko": "경계, 항등, 흐림 필터를 중첩 반복문과 im2col로 숫자에 적용한다. 출력은 같고 속도는 수십 배 빠르다. 이어서 2×2 최대 풀링을 한다."
+      "title": {
+        "en": "Filters on real digits: loops and im2col",
+        "ko": "진짜 숫자에 필터 적용하기: 반복문과 im2col"
       },
-      "images": ["filters.png"]
+      "summary": {
+        "en": "Edge, identity and blur filters applied to handwritten digits with nested loops and with im2col (same answer, much faster), an im2col table on a 3×3 picture you can read, and 2×2 max pooling.",
+        "ko": "경계선·항등·흐림 필터를 손글씨 숫자에 중첩 반복문과 im2col로 적용합니다(답은 같고 훨씬 빠릅니다). 읽을 수 있는 3×3 그림의 im2col 표와 2×2 최대 풀링도 있습니다."
+      },
+      "images": [
+        "filters.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "def conv_loops(x, w, stride=1, pad=0):",
+            "text": "The slow, easy-to-read version. <code>x</code> holds many images and <code>w</code> holds many filters, so the function needs four nested loops: images, filters, output rows, output columns."
+          },
+          {
+            "code": "patch = x[n, :, i * stride:i * stride + kh, j * stride:j * stride + kw]",
+            "text": "Cut out the patch under the filter for image <code>n</code>. A lone <code>:</code> means \"all of them\" (here: all channels). The stride tells how many pixels the window moves between neighbouring outputs."
+          },
+          {
+            "code": "col[:, :, i, j] = x[:, :, i:i + stride * out_h:stride, j:j + stride * out_w:stride]",
+            "text": "The trick of im2col. Instead of looping over every patch, we loop only over the 9 positions <em>inside</em> the filter. For each of them one slice grabs that pixel of <em>every</em> patch at once."
+          },
+          {
+            "code": "out = col @ w.reshape(F, -1).T",
+            "text": "Now the whole convolution is one matrix multiplication: the table of patches times the table of flattened filters. <code>@</code> is the matrix-product operator, and <code>.T</code> turns a table on its side."
+          },
+          {
+            "code": "x = digits.images[:200, None, :, :] / 16.0",
+            "text": "Take the first 200 digit pictures. <code>None</code> adds a new axis of length 1 for the channel (a grey picture has one channel). Dividing by 16 turns brightness 0–16 into 0–1."
+          },
+          {
+            "code": "table, _, _ = im2col(tiny, 2, 2)",
+            "text": "The function returns three things; we keep the first (the table) and throw away the other two into <code>_</code>, the usual name for a value we do not need. Look at the printed table: each row is one 2×2 patch."
+          },
+          {
+            "code": "print(\"output:\", fast.shape, \"  same result:\", np.allclose(slow, fast))",
+            "text": "<code>np.allclose</code> asks whether two arrays agree up to tiny rounding errors. <code>True</code> tells us the fast method computes exactly what the slow one does."
+          },
+          {
+            "code": "return x.reshape(N, C, H // size, size, W // size, size).max(axis=(3, 5))",
+            "text": "Max pooling without loops: reshaping gives every 2×2 block its own two axes, and <code>max(axis=(3, 5))</code> takes the largest value over exactly those two axes."
+          }
+        ],
+        "ko": [
+          {
+            "code": "def conv_loops(x, w, stride=1, pad=0):",
+            "text": "느리지만 읽기 쉬운 버전입니다. <code>x</code>에는 이미지가 여러 장, <code>w</code>에는 필터가 여러 개 들어 있으므로 이미지, 필터, 출력 행, 출력 열의 반복문 네 겹이 필요합니다."
+          },
+          {
+            "code": "patch = x[n, :, i * stride:i * stride + kh, j * stride:j * stride + kw]",
+            "text": "<code>n</code>번 이미지에서 필터 아래에 놓인 조각을 잘라 냅니다. <code>:</code> 하나는 \"전부\"라는 뜻입니다(여기서는 모든 채널). 스트라이드는 이웃한 출력 사이에서 창이 몇 픽셀 움직이는지 정합니다."
+          },
+          {
+            "code": "col[:, :, i, j] = x[:, :, i:i + stride * out_h:stride, j:j + stride * out_w:stride]",
+            "text": "im2col의 비결입니다. 조각마다 반복하는 대신 필터 <em>안의</em> 9개 자리에 대해서만 반복합니다. 한 자리마다 슬라이스 하나가 <em>모든</em> 조각의 그 픽셀을 한꺼번에 가져옵니다."
+          },
+          {
+            "code": "out = col @ w.reshape(F, -1).T",
+            "text": "이제 합성곱 전체가 행렬 곱셈 한 번입니다. 조각 표와 펼쳐 놓은 필터 표를 곱합니다. <code>@</code>는 행렬 곱 연산자이고, <code>.T</code>는 표를 옆으로 눕힙니다(전치)."
+          },
+          {
+            "code": "x = digits.images[:200, None, :, :] / 16.0",
+            "text": "숫자 그림 처음 200장을 가져옵니다. <code>None</code>은 길이 1짜리 새 축(채널)을 만듭니다. 흑백 그림은 채널이 하나입니다. 16으로 나누면 밝기 0~16이 0~1이 됩니다."
+          },
+          {
+            "code": "table, _, _ = im2col(tiny, 2, 2)",
+            "text": "함수가 값을 세 개 돌려주는데 첫째(표)만 쓰고 나머지 둘은 <code>_</code>에 버립니다. <code>_</code>는 필요 없는 값에 흔히 쓰는 이름입니다. 출력된 표를 보세요. 한 행이 2×2 조각 하나입니다."
+          },
+          {
+            "code": "print(\"output:\", fast.shape, \"  same result:\", np.allclose(slow, fast))",
+            "text": "<code>np.allclose</code>는 두 배열이 아주 작은 반올림 오차를 빼고 같은지 묻습니다. <code>True</code>가 나오면 빠른 방법이 느린 방법과 똑같이 계산한다는 뜻입니다."
+          },
+          {
+            "code": "return x.reshape(N, C, H // size, size, W // size, size).max(axis=(3, 5))",
+            "text": "반복문 없는 최대 풀링입니다. 모양을 바꾸면 2×2 블록마다 자기만의 축 두 개가 생기고, <code>max(axis=(3, 5))</code>가 바로 그 두 축에서 가장 큰 값을 고릅니다."
+          }
+        ]
+      }
     },
     {
       "name": "cnn_vs_mlp",
       "file": "cnn_vs_mlp.py",
-      "title": { "en": "A CNN in PyTorch vs. a fully connected network", "ko": "PyTorch CNN 대 완전 연결 신경망" },
+      "title": {
+        "en": "A CNN in PyTorch vs a plain network",
+        "ko": "PyTorch CNN과 일반 신경망 비교"
+      },
       "summary": {
-        "en": "Similar accuracy on centred digits (98.5% vs. 97.8%), but shifted by one pixel the CNN keeps 66.7% and the MLP falls to 45.5%.",
-        "ko": "가운데 정렬된 숫자에서는 정확도가 비슷하지만(98.5% 대 97.8%), 한 픽셀 옮기면 CNN은 66.7%를 유지하고 MLP는 45.5%로 떨어진다."
+        "en": "A small CNN and a fully connected network of about the same size learn the 8×8 digits. On centred digits they are close (98.5% vs 97.8%); moved by one pixel the CNN keeps 66.7% and the plain network falls to 45.5%.",
+        "ko": "작은 CNN과 비슷한 크기의 완전 연결 신경망이 8×8 숫자를 학습합니다. 제자리 숫자에서는 비슷하지만(98.5% 대 97.8%), 한 픽셀 옮기면 CNN은 66.7%를 지키고 일반 신경망은 45.5%로 떨어집니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "torch.manual_seed(0)",
+            "text": "Neural networks start from random weights. Fixing the <em>seed</em> makes the \"random\" numbers the same every run, so you see the same results as the notes."
+          },
+          {
+            "code": "X = torch.tensor(digits.images / 16.0, dtype=torch.float32).unsqueeze(1)",
+            "text": "A <strong>tensor</strong> is PyTorch's array. <code>unsqueeze(1)</code> inserts the channel axis, so the shape becomes (images, 1 channel, 8 rows, 8 columns) — the shape every convolution layer expects."
+          },
+          {
+            "code": "nn.Conv2d(1, 16, kernel_size=3, padding=1), nn.ReLU(),",
+            "text": "One convolution layer: 1 channel in, 16 filters of size 3×3 out, with a border of zeros so the picture keeps its size. ReLU then sets negative numbers to 0. The layers sit in a list inside <code>nn.Sequential</code>, which runs them one after another."
+          },
+          {
+            "code": "for layer in cnn:",
+            "text": "Loop over the layers one by one and push a single image through each. The printed shapes show the picture shrinking (8×8, then 4×4, then 2×2) while the number of channels grows (1, 16, 32)."
+          },
+          {
+            "code": "loss.backward()",
+            "text": "Backpropagation in one line: PyTorch works out how much every weight contributed to the loss. The optimizer's <code>step()</code> then nudges every weight a little in the helpful direction."
+          },
+          {
+            "code": "    with torch.no_grad():\n        return (model(X).argmax(1) == y).float().mean().item()",
+            "text": "<code>with torch.no_grad():</code> means \"we are only measuring, not learning, so do not record anything for backpropagation\". <code>argmax(1)</code> picks the highest of the 10 scores, the comparison with <code>y</code> gives True/False for each image, and the mean of those is the accuracy."
+          },
+          {
+            "code": "shifted = [accuracy(model, shift(X_test, dx, dy), y_test) for dx, dy in moves]",
+            "text": "A <strong>list comprehension</strong>: a compact loop that builds a list. For each of the four directions we move every test image by one pixel and measure the accuracy."
+          },
+          {
+            "code": "w = cnn[0].weight.detach().numpy()[:4, 0]",
+            "text": "<code>cnn[0]</code> is the first layer. Its <code>weight</code> holds the learned filters; <code>detach().numpy()</code> turns them into a plain NumPy array, and <code>[:4, 0]</code> keeps the first four filters of the single input channel."
+          }
+        ],
+        "ko": [
+          {
+            "code": "torch.manual_seed(0)",
+            "text": "신경망은 무작위 가중치에서 시작합니다. <em>시드</em>를 고정하면 \"무작위\" 숫자가 매번 같아져서 노트와 같은 결과를 볼 수 있습니다."
+          },
+          {
+            "code": "X = torch.tensor(digits.images / 16.0, dtype=torch.float32).unsqueeze(1)",
+            "text": "<strong>텐서</strong>는 PyTorch의 배열입니다. <code>unsqueeze(1)</code>이 채널 축을 끼워 넣어서 모양이 (이미지 수, 채널 1, 행 8, 열 8)이 됩니다. 모든 합성곱 층이 기대하는 모양입니다."
+          },
+          {
+            "code": "nn.Conv2d(1, 16, kernel_size=3, padding=1), nn.ReLU(),",
+            "text": "합성곱 층 하나입니다. 입력 채널 1개, 3×3 필터 16개이고, 0으로 된 테두리를 둘러서 그림 크기가 유지됩니다. 그다음 ReLU가 음수를 0으로 바꿉니다. 층들은 <code>nn.Sequential</code> 안의 목록으로 들어가 차례로 실행됩니다."
+          },
+          {
+            "code": "for layer in cnn:",
+            "text": "층을 하나씩 돌면서 이미지 한 장을 통과시킵니다. 출력되는 모양을 보면 그림은 8×8, 4×4, 2×2로 작아지고 채널 수는 1, 16, 32로 늘어납니다."
+          },
+          {
+            "code": "loss.backward()",
+            "text": "역전파를 한 줄로: PyTorch가 각 가중치가 손실에 얼마나 기여했는지 계산합니다. 이어서 옵티마이저의 <code>step()</code>이 모든 가중치를 도움이 되는 방향으로 조금씩 움직입니다."
+          },
+          {
+            "code": "    with torch.no_grad():\n        return (model(X).argmax(1) == y).float().mean().item()",
+            "text": "<code>with torch.no_grad():</code>는 \"지금은 학습이 아니라 측정만 하니 역전파용 기록을 하지 마라\"는 뜻입니다. <code>argmax(1)</code>은 점수 10개 중 가장 높은 것을 고르고, <code>y</code>와 비교하면 이미지마다 참/거짓이 나오며, 그 평균이 정확도입니다."
+          },
+          {
+            "code": "shifted = [accuracy(model, shift(X_test, dx, dy), y_test) for dx, dy in moves]",
+            "text": "<strong>리스트 컴프리헨션</strong>은 목록을 만드는 짧은 반복문입니다. 네 방향마다 시험 이미지를 한 픽셀씩 옮기고 정확도를 잽니다."
+          },
+          {
+            "code": "w = cnn[0].weight.detach().numpy()[:4, 0]",
+            "text": "<code>cnn[0]</code>은 첫 번째 층입니다. <code>weight</code>에 학습된 필터가 들어 있고, <code>detach().numpy()</code>가 이를 평범한 NumPy 배열로 바꾸며, <code>[:4, 0]</code>은 입력 채널 하나에 대한 필터 처음 4개를 고릅니다."
+          }
+        ]
       }
     }
   ]

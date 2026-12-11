@@ -1,0 +1,258 @@
+{
+  "objectives": {
+    "en": [
+      "Open a course notebook in Google Colab, run its cells in order, and restart it cleanly.",
+      "Store values in variables, calculate with them, and print results with f-strings.",
+      "Keep values in a list, pick items by position, and repeat work with a for loop.",
+      "Choose between cases with if/elif/else and package a calculation as a function.",
+      "Read an error message from its last line and find what to fix."
+    ],
+    "ko": [
+      "Google Colab에서 이 과목의 노트북을 열고, 셀을 차례로 실행하고, 깨끗하게 다시 시작할 수 있다.",
+      "값을 변수에 저장하고, 계산하고, f-문자열로 결과를 출력할 수 있다.",
+      "값을 리스트에 담고, 자리 번호로 꺼내고, for 반복문으로 같은 일을 되풀이할 수 있다.",
+      "if/elif/else로 경우를 나누고, 계산을 함수로 묶을 수 있다.",
+      "오류 메시지를 마지막 줄부터 읽고 고칠 곳을 찾을 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "first_steps",
+      "file": "first_steps.py",
+      "title": {
+        "en": "First steps: a tiny grade book",
+        "ko": "첫걸음: 작은 성적표"
+      },
+      "summary": {
+        "en": "Values and variables, arithmetic, f-strings, a list of scores, a for loop that adds them up, grades with if/elif/else, range, and two shortcuts: zip and list comprehensions.",
+        "ko": "값과 변수, 산수, f-문자열, 점수 리스트, 점수를 더하는 for 반복문, if/elif/else로 매기는 학점, range, 그리고 지름길 두 가지(zip과 리스트 컴프리헨션)."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "name = \"Mina\"",
+            "text": "A <strong>variable</strong> is a name for a value: the name goes on the left of <code>=</code>, the value on the right. Text needs quotes (<code>\"Mina\"</code> is a <em>string</em>, <code>str</code>); <code>20</code> is a whole number (<code>int</code>) and <code>1.62</code> a number with a decimal point (<code>float</code>). <code>type()</code> on the next lines tells you which kind each one is."
+          },
+          {
+            "code": "count = count + 1",
+            "text": "This is not an equation (it would be impossible in maths). <code>=</code> means \"store\": Python first works out the right-hand side with the old value (0 + 1 = 1), then stores the result back under <code>count</code>. After two such lines <code>count</code> is 2."
+          },
+          {
+            "code": "print(f\"7 / 3 = {7 / 3:.2f}\")",
+            "text": "An <strong>f-string</strong> (an <code>f</code> before the quotes) fills in whatever is inside <code>{}</code>. After the colon, <code>.2f</code> means \"show 2 digits after the decimal point\", so the long <code>2.3333333333333335</code> printed earlier becomes <code>2.33</code>."
+          },
+          {
+            "code": "print(\"first:\", scores[0], \" second:\", scores[1], \" last:\", scores[-1])",
+            "text": "Square brackets after a list pick one item by its position (<strong>index</strong>). Python counts from 0, so <code>scores[0]</code> is the first score (72) and <code>scores[1]</code> the second (95). <code>scores[-1]</code> counts from the end: the last score (66). The next line's <code>scores[0:3]</code> is a <em>slice</em>: positions 0, 1, 2 — the stop number is left out."
+          },
+          {
+            "code": "for s in scores:\n    total = total + s",
+            "text": "A <strong>for loop</strong>: <code>s</code> takes each score in turn, and the indented lines under the colon run once per score. The indentation (4 spaces) is how Python knows which lines belong to the loop. <code>total</code> starts at 0 and collects the sum — 72, 167, 225, … up to 465."
+          },
+          {
+            "code": "    if s >= 90:\n        grade = \"A\"\n    elif s >= 70:",
+            "text": "<code>if</code> tests a condition; <code>&gt;=</code> means \"greater than or equal to\". If it is <code>True</code>, its indented block runs and the rest is skipped. Otherwise <code>elif</code> (\"else if\") tests the next condition, and <code>else</code> catches everything left. So 95 gets A, 72 gets B and 58 gets C."
+          },
+          {
+            "code": "for i in range(len(names)):",
+            "text": "<code>len(names)</code> is 6, and <code>range(6)</code> counts 0, 1, 2, 3, 4, 5 — exactly the positions of the list. With the number <code>i</code> we can look at <code>names[i]</code> and <code>scores[i]</code>, the same student in two lists."
+          },
+          {
+            "code": "curved = [s + 5 for s in scores]",
+            "text": "A <strong>list comprehension</strong>: a for loop written inside square brackets. Read it as \"the list of <code>s + 5</code> for every <code>s</code> in scores\". It does the same as an empty list plus a loop with <code>append</code>, in one line."
+          }
+        ],
+        "ko": [
+          {
+            "code": "name = \"Mina\"",
+            "text": "<strong>변수</strong>는 값에 붙인 이름입니다. <code>=</code> 왼쪽에 이름, 오른쪽에 값을 씁니다. 글자에는 따옴표가 필요합니다(<code>\"Mina\"</code>는 <em>문자열</em>, <code>str</code>). <code>20</code>은 정수(<code>int</code>), <code>1.62</code>는 소수점이 있는 수(<code>float</code>)입니다. 다음 줄들의 <code>type()</code>이 각각 어떤 종류인지 알려 줍니다."
+          },
+          {
+            "code": "count = count + 1",
+            "text": "이것은 방정식이 아닙니다(수학이라면 말이 안 되죠). <code>=</code>는 \"저장하라\"는 뜻입니다. Python은 먼저 예전 값으로 오른쪽을 계산하고(0 + 1 = 1), 그 결과를 다시 <code>count</code>에 저장합니다. 이런 줄이 두 번 있으니 <code>count</code>는 2가 됩니다."
+          },
+          {
+            "code": "print(f\"7 / 3 = {7 / 3:.2f}\")",
+            "text": "<strong>f-문자열</strong>(따옴표 앞에 <code>f</code>)은 <code>{}</code> 안의 값을 채워 넣습니다. 콜론 뒤의 <code>.2f</code>는 \"소수점 아래 2자리까지 보여라\"라는 뜻이어서, 앞에서 길게 나온 <code>2.3333333333333335</code>가 <code>2.33</code>이 됩니다."
+          },
+          {
+            "code": "print(\"first:\", scores[0], \" second:\", scores[1], \" last:\", scores[-1])",
+            "text": "리스트 뒤의 대괄호는 자리 번호(<strong>인덱스</strong>)로 항목 하나를 꺼냅니다. Python은 0부터 세므로 <code>scores[0]</code>은 첫 번째 점수(72), <code>scores[1]</code>은 두 번째 점수(95)입니다. <code>scores[-1]</code>은 끝에서부터 셉니다. 마지막 점수(66)입니다. 다음 줄의 <code>scores[0:3]</code>은 <em>슬라이스</em>입니다. 0, 1, 2번 자리를 가져오고, 끝 번호 3은 빠집니다."
+          },
+          {
+            "code": "for s in scores:\n    total = total + s",
+            "text": "<strong>for 반복문</strong>입니다. <code>s</code>가 점수를 하나씩 차례로 받고, 콜론 아래 들여쓴 줄들이 점수마다 한 번씩 실행됩니다. 어떤 줄이 반복에 속하는지는 들여쓰기(공백 4칸)로 정해집니다. <code>total</code>은 0에서 시작해 합계를 모아 갑니다. 72, 167, 225, … 마지막에 465가 됩니다."
+          },
+          {
+            "code": "    if s >= 90:\n        grade = \"A\"\n    elif s >= 70:",
+            "text": "<code>if</code>는 조건을 검사합니다. <code>&gt;=</code>는 \"크거나 같다\"입니다. 조건이 참(<code>True</code>)이면 들여쓴 블록이 실행되고 나머지는 건너뜁니다. 아니면 <code>elif</code>(\"그게 아니고 만약\")가 다음 조건을 검사하고, <code>else</code>가 남은 경우를 모두 받습니다. 그래서 95는 A, 72는 B, 58은 C가 됩니다."
+          },
+          {
+            "code": "for i in range(len(names)):",
+            "text": "<code>len(names)</code>는 6이고, <code>range(6)</code>은 0, 1, 2, 3, 4, 5를 셉니다. 리스트의 자리 번호와 정확히 같습니다. 번호 <code>i</code>가 있으면 두 리스트에서 같은 학생인 <code>names[i]</code>와 <code>scores[i]</code>를 함께 볼 수 있습니다."
+          },
+          {
+            "code": "curved = [s + 5 for s in scores]",
+            "text": "<strong>리스트 컴프리헨션</strong>은 대괄호 안에 쓴 for 반복문입니다. \"scores의 모든 <code>s</code>에 대해 <code>s + 5</code>를 모은 리스트\"라고 읽으세요. 빈 리스트를 만들고 반복문에서 <code>append</code>하는 것과 같은 일을 한 줄로 합니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "functions_and_errors",
+      "file": "functions_and_errors.py",
+      "title": {
+        "en": "Functions, dictionaries and error messages",
+        "ko": "함수, 딕셔너리, 오류 메시지"
+      },
+      "summary": {
+        "en": "Write functions with def and return, give a parameter a default value, keep a student in a dictionary, import math and numpy, and read five common error messages.",
+        "ko": "def와 return으로 함수를 만들고, 매개변수에 기본값을 주고, 학생 한 명을 딕셔너리에 담고, math와 numpy를 import하고, 흔한 오류 메시지 다섯 개를 읽어 본다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "def average(numbers):\n    total = 0\n    for x in numbers:\n        total = total + x\n    return total / len(numbers)",
+            "text": "<code>def</code> defines a <strong>function</strong> called <code>average</code> with one input, <code>numbers</code>. Defining it runs nothing yet; it only remembers the recipe. When the function is used, its indented lines add up the numbers and <code>return</code> sends the answer back."
+          },
+          {
+            "code": "print(average([72, 95, 58]))",
+            "text": "Here the function is <em>called</em>: the list goes into <code>numbers</code>, the recipe runs, and the returned value (225 / 3 = <code>75.0</code>) takes the place of <code>average(...)</code>, so <code>print</code> shows it."
+          },
+          {
+            "code": "def describe(name, score, pass_mark=60):",
+            "text": "Three inputs, and the last has a <strong>default value</strong>. <code>describe(\"Ana\", 72)</code> uses pass mark 60; <code>describe(\"Ben\", 72, pass_mark=80)</code> gives it by name, so the same 72 now fails."
+          },
+          {
+            "code": "    return f\"{name}: {score} ({grade(score)}, fail)\"",
+            "text": "A function can call another function: <code>grade(score)</code> runs inside the f-string. Notice there is no <code>else</code>: <code>return</code> ends the function at once, so this line is reached only when the <code>if</code> above was false."
+          },
+          {
+            "code": "student = {\"name\": \"Chae\", \"year\": 2, \"scores\": [84, 91, 77]}",
+            "text": "A <strong>dictionary</strong> (curly braces) stores <em>key: value</em> pairs. You look a value up by its key — <code>student[\"name\"]</code> is <code>\"Chae\"</code> — instead of by a position number. A value can even be a list."
+          },
+          {
+            "code": "for key, value in student.items():",
+            "text": "<code>.items()</code> hands out the dictionary's pairs one at a time, and the loop unpacks each pair into two names, <code>key</code> and <code>value</code>. The new key <code>\"major\"</code> comes last because it was added last."
+          },
+          {
+            "code": "import numpy as np",
+            "text": "<code>import</code> loads a <strong>module</strong>, code that someone else wrote. NumPy is the number-crunching library used in almost every chapter; <code>as np</code> lets us write the short name <code>np.mean(...)</code> instead of <code>numpy.mean(...)</code>."
+          },
+          {
+            "code": "try:\n    print(stduent)\nexcept NameError as error:",
+            "text": "<code>try</code> runs the indented line; if it raises the named error, Python jumps to <code>except</code> instead of stopping, and <code>error</code> holds the message. Here the typo <code>stduent</code> gives <code>name 'stduent' is not defined</code> — the fix is the spelling <code>student</code>."
+          }
+        ],
+        "ko": [
+          {
+            "code": "def average(numbers):\n    total = 0\n    for x in numbers:\n        total = total + x\n    return total / len(numbers)",
+            "text": "<code>def</code>는 입력 하나(<code>numbers</code>)를 받는 <strong>함수</strong> <code>average</code>를 정의합니다. 정의만 해서는 아무것도 실행되지 않고, 요리법을 기억해 둘 뿐입니다. 함수를 쓰면 들여쓴 줄들이 숫자를 더하고, <code>return</code>이 답을 돌려보냅니다."
+          },
+          {
+            "code": "print(average([72, 95, 58]))",
+            "text": "여기서 함수를 <em>부릅니다</em>. 리스트가 <code>numbers</code>로 들어가고, 요리법이 실행되고, 돌려받은 값(225 / 3 = <code>75.0</code>)이 <code>average(...)</code> 자리를 차지하므로 <code>print</code>가 그 값을 보여 줍니다."
+          },
+          {
+            "code": "def describe(name, score, pass_mark=60):",
+            "text": "입력이 세 개이고, 마지막 입력에는 <strong>기본값</strong>이 있습니다. <code>describe(\"Ana\", 72)</code>는 합격 기준 60을 쓰고, <code>describe(\"Ben\", 72, pass_mark=80)</code>은 이름을 붙여 값을 주므로 같은 72점이 이번에는 불합격입니다."
+          },
+          {
+            "code": "    return f\"{name}: {score} ({grade(score)}, fail)\"",
+            "text": "함수 안에서 다른 함수를 부를 수 있습니다. f-문자열 안에서 <code>grade(score)</code>가 실행됩니다. <code>else</code>가 없다는 점도 보세요. <code>return</code>은 함수를 바로 끝내므로, 위의 <code>if</code>가 거짓일 때만 이 줄에 도착합니다."
+          },
+          {
+            "code": "student = {\"name\": \"Chae\", \"year\": 2, \"scores\": [84, 91, 77]}",
+            "text": "<strong>딕셔너리</strong>(중괄호)는 <em>키: 값</em> 짝을 저장합니다. 자리 번호 대신 키로 값을 찾습니다. <code>student[\"name\"]</code>은 <code>\"Chae\"</code>입니다. 값으로 리스트를 넣을 수도 있습니다."
+          },
+          {
+            "code": "for key, value in student.items():",
+            "text": "<code>.items()</code>는 딕셔너리의 짝을 하나씩 건네주고, 반복문은 짝마다 두 이름 <code>key</code>와 <code>value</code>로 풀어 담습니다. 새 키 <code>\"major\"</code>는 마지막에 추가했으므로 맨 끝에 나옵니다."
+          },
+          {
+            "code": "import numpy as np",
+            "text": "<code>import</code>는 다른 사람이 작성한 코드인 <strong>모듈</strong>을 불러옵니다. NumPy는 거의 모든 장에서 쓰는 숫자 계산 라이브러리이고, <code>as np</code> 덕분에 <code>numpy.mean(...)</code> 대신 짧게 <code>np.mean(...)</code>이라고 쓸 수 있습니다."
+          },
+          {
+            "code": "try:\n    print(stduent)\nexcept NameError as error:",
+            "text": "<code>try</code>는 들여쓴 줄을 실행합니다. 거기서 지정한 오류가 나면 Python은 멈추는 대신 <code>except</code>로 건너뛰고, <code>error</code>에 메시지가 담깁니다. 여기서는 오타 <code>stduent</code> 때문에 <code>name 'stduent' is not defined</code>가 나옵니다. 철자를 <code>student</code>로 고치면 됩니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "word_count",
+      "file": "word_count.py",
+      "title": {
+        "en": "Putting it together: counting words",
+        "ko": "모두 합치기: 단어 세기"
+      },
+      "summary": {
+        "en": "Split a sentence into words, count them with a dictionary, sort by count and wrap it all in a function — a first taste of how computers read text.",
+        "ko": "문장을 단어로 쪼개고, 딕셔너리로 세고, 횟수로 정렬하고, 전부 함수로 감싼다. 컴퓨터가 글을 읽는 방법의 첫맛이다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "words = text.split()",
+            "text": "<code>.split()</code> cuts the text wherever there is a space and returns a list of words — 13 of them here. Strings have their own built-in functions (<em>methods</em>), called with a dot, like <code>scores.append</code> for lists."
+          },
+          {
+            "code": "    if w in counts:",
+            "text": "<code>in</code> asks \"is this word already a key of the dictionary?\". The first time we see a word the answer is <code>False</code>, so the <code>else</code> branch creates it with count 1."
+          },
+          {
+            "code": "        counts[w] = counts[w] + 1",
+            "text": "For a word we have seen before, read its count, add 1 and store it back — the same \"update\" pattern as <code>count = count + 1</code>, now inside a dictionary. \"the\" ends at 4."
+          },
+          {
+            "code": "pairs = list(counts.items())",
+            "text": "Each pair such as <code>('the', 4)</code> is a <strong>tuple</strong>: values in round brackets that belong together and are not meant to change. <code>list(...)</code> collects all the pairs into a list we can sort."
+          },
+          {
+            "code": "pairs = sorted(pairs, key=lambda pair: pair[1], reverse=True)",
+            "text": "<code>sorted</code> returns a sorted copy. <code>key</code> says what to sort by: <code>lambda pair: pair[1]</code> is a tiny one-line function meaning \"given a pair, use its second item, the count\". <code>reverse=True</code> puts the largest first."
+          },
+          {
+            "code": "    print(f\"{word:4} {'#' * n} {n}\")",
+            "text": "Multiplying a string by a number repeats it: <code>'#' * 4</code> is <code>####</code>, a text bar as long as the count. Inside an f-string that uses double quotes, the <code>'#'</code> uses single quotes so Python can tell them apart."
+          },
+          {
+            "code": "        counts[w] = counts.get(w, 0) + 1",
+            "text": "A shorter way to count: <code>counts.get(w, 0)</code> returns the count if the word is there and 0 if not, so no <code>if</code> is needed. <code>text.lower()</code> above turns \"To\" into \"to\" so both spellings are counted together."
+          }
+        ],
+        "ko": [
+          {
+            "code": "words = text.split()",
+            "text": "<code>.split()</code>은 글을 띄어쓰기마다 잘라 단어 리스트를 돌려줍니다. 여기서는 13개입니다. 문자열에도 점(.)으로 부르는 자기만의 함수(<em>메서드</em>)가 있습니다. 리스트의 <code>scores.append</code>처럼요."
+          },
+          {
+            "code": "    if w in counts:",
+            "text": "<code>in</code>은 \"이 단어가 이미 딕셔너리의 키인가?\"를 묻습니다. 어떤 단어를 처음 보면 답이 <code>False</code>이므로 <code>else</code> 갈래가 횟수 1로 새로 만듭니다."
+          },
+          {
+            "code": "        counts[w] = counts[w] + 1",
+            "text": "전에 본 단어라면 횟수를 읽어 1을 더한 뒤 다시 저장합니다. <code>count = count + 1</code>과 같은 \"갱신\" 패턴을 딕셔너리 안에서 쓰는 것입니다. \"the\"는 4가 됩니다."
+          },
+          {
+            "code": "pairs = list(counts.items())",
+            "text": "<code>('the', 4)</code> 같은 짝 하나하나는 <strong>튜플</strong>입니다. 함께 다니며 바꾸지 않을 값들을 둥근 괄호로 묶은 것입니다. <code>list(...)</code>는 모든 짝을 정렬할 수 있는 리스트로 모읍니다."
+          },
+          {
+            "code": "pairs = sorted(pairs, key=lambda pair: pair[1], reverse=True)",
+            "text": "<code>sorted</code>는 정렬된 사본을 돌려줍니다. <code>key</code>는 무엇을 기준으로 정렬할지 정합니다. <code>lambda pair: pair[1]</code>은 \"짝이 주어지면 두 번째 항목, 즉 횟수를 써라\"라는 한 줄짜리 작은 함수입니다. <code>reverse=True</code>는 큰 것을 앞에 둡니다."
+          },
+          {
+            "code": "    print(f\"{word:4} {'#' * n} {n}\")",
+            "text": "문자열에 숫자를 곱하면 그만큼 반복됩니다. <code>'#' * 4</code>는 <code>####</code>로, 횟수만큼 긴 글자 막대가 됩니다. 큰따옴표로 쓴 f-문자열 안에서는 <code>'#'</code>에 작은따옴표를 써야 Python이 둘을 구분할 수 있습니다."
+          },
+          {
+            "code": "        counts[w] = counts.get(w, 0) + 1",
+            "text": "더 짧게 세는 방법입니다. <code>counts.get(w, 0)</code>은 단어가 있으면 그 횟수를, 없으면 0을 돌려주므로 <code>if</code>가 필요 없습니다. 위의 <code>text.lower()</code>는 \"To\"를 \"to\"로 바꿔 두 표기를 함께 셉니다."
+          }
+        ]
+      }
+    }
+  ]
+}

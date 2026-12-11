@@ -1,46 +1,112 @@
 {
   "objectives": {
     "en": [
-      "Explain the exploration-exploitation trade-off and compare epsilon-greedy and UCB on a multi-armed bandit.",
-      "Formulate a Markov decision process and solve it exactly with value iteration and policy iteration.",
-      "Contrast Monte Carlo, SARSA and Q-learning, and explain why on-policy and off-policy learners choose different routes.",
-      "Describe how DQN and policy-gradient methods (REINFORCE, actor-critic, PPO) scale reinforcement learning with neural networks."
+      "Describe the agent–environment loop and say what a state, an action, a reward and a policy are.",
+      "Explain exploration versus exploitation, and compare greedy, epsilon-greedy and UCB on a slot-machine problem.",
+      "Work out a value with the Bellman equation by hand on a small grid, and explain how value iteration spreads values out from the goal.",
+      "Explain how Monte Carlo and temporal-difference learning learn from experience, and say why SARSA and Q-learning choose different routes on the cliff."
     ],
     "ko": [
-      "탐험과 활용의 트레이드오프를 설명하고, 다중 슬롯머신 문제에서 엡실론-그리디와 UCB를 비교한다.",
-      "마르코프 결정 과정을 정식화하고 가치 반복과 정책 반복으로 정확히 푼다.",
-      "몬테카를로, SARSA, Q-러닝을 비교하고, 온-정책과 오프-정책 학습자가 다른 경로를 고르는 이유를 설명한다.",
-      "DQN과 정책 경사 방법(REINFORCE, 액터-크리틱, PPO)이 신경망으로 강화학습을 확장하는 방식을 설명한다."
+      "에이전트–환경 순환을 설명하고, 상태·행동·보상·정책이 무엇인지 말할 수 있다.",
+      "탐험과 활용의 차이를 설명하고, 슬롯머신 문제에서 그리디, 엡실론-그리디, UCB를 비교할 수 있다.",
+      "작은 격자에서 벨만 방정식으로 가치를 손으로 계산하고, 가치 반복이 목표에서 바깥으로 값을 퍼뜨리는 과정을 설명할 수 있다.",
+      "몬테카를로와 시간차 학습이 경험에서 어떻게 배우는지 설명하고, 절벽에서 SARSA와 Q-learning이 왜 다른 길을 고르는지 말할 수 있다."
     ]
   },
   "examples": [
     {
-      "name": "bandit_and_dp",
-      "file": "bandit_and_dp.py",
-      "title": { "en": "Bandits and dynamic programming", "ko": "슬롯머신과 동적 프로그래밍" },
+      "name": "bandit",
+      "file": "bandit.py",
+      "title": { "en": "Slot machines: exploring or exploiting?", "ko": "슬롯머신: 탐험할까, 활용할까?" },
       "summary": {
-        "en": "Greedy, epsilon-greedy and UCB on a 10-armed bandit, then a 3x4 gridworld solved exactly by value iteration and policy iteration.",
-        "ko": "10개 팔 슬롯머신에서 그리디, 엡실론-그리디, UCB를 비교하고, 3x4 격자 세계를 가치 반복과 정책 반복으로 정확히 푼다."
+        "en": "A 10-pull warm-up on a 3-armed machine where every number can be followed, then 500 ten-armed machines played with four strategies (greedy, two epsilon values, UCB) and a picture of their learning curves.",
+        "ko": "팔이 3개인 슬롯머신을 10번 당기며 모든 숫자를 따라가 보고, 팔이 10개인 슬롯머신 500대를 네 가지 전략(그리디, 엡실론 두 가지, UCB)으로 플레이해 학습 곡선 그림으로 비교합니다."
       },
-      "images": ["bandit.png"]
+      "images": ["bandit.png"],
+      "walk": {
+        "en": [
+          { "code": "hidden_means = [1.0, 2.0, 1.5]", "text": "A <strong>list</strong> holds the true average payout of each arm. The agent is never allowed to look at it — it can only pull an arm and see the reward. Arm 1 (the second number, counting from 0) is secretly the best." },
+          { "code": "if demo_rng.random() < eps:", "text": "<code>random()</code> gives a number between 0 and 1, like rolling a very fine die. With <code>eps = 0.3</code> it is below 0.3 about 30% of the time, and then we <em>explore</em>; otherwise the <code>else</code> branch <em>exploits</em>." },
+          { "code": "arm = int(np.argmax(estimate))", "text": "<code>np.argmax</code> returns the <em>position</em> of the biggest number in a list. So this picks the arm whose estimated average is highest right now." },
+          { "code": "estimate[arm] += (reward - estimate[arm]) / pulls[arm]", "text": "The running average without storing old rewards: move the estimate a fraction <code>1 / pulls</code> of the way towards the new reward. <code>+=</code> means \"add to what is already there\". With estimate 1.82, reward 1.36 and 2 pulls this gives 1.82 + (1.36 − 1.82)/2 = 1.59, exactly the number in the printout." },
+          { "code": "true_means = rng.normal(0, 1, (RUNS, ARMS))", "text": "Now 500 machines at once. This draws a table of random numbers with 500 rows and 10 columns: each row is one machine, each column one arm's hidden average." },
+          { "code": "return np.where(explore, rng.integers(0, ARMS, RUNS), greedy)", "text": "<code>np.where(test, a, b)</code> goes through the machines one by one and takes the value from <code>a</code> where the test is true and from <code>b</code> where it is false. Here: a random arm where the dice said explore, the best-looking arm otherwise." },
+          { "code": "bonus = c * np.sqrt(np.log(t + 1) / np.maximum(N, 1e-9))", "text": "The UCB bonus: it is large for an arm that has been pulled only a few times (small <code>N</code> in the denominator) and shrinks as the arm gets tried. <code>np.maximum(N, 1e-9)</code> only avoids dividing by zero." },
+          { "code": "print(f\"{name:15} average reward, last 100 steps: {curve[-100:].mean():.3f}\")", "text": "An <strong>f-string</strong> (a string starting with <code>f</code>) puts values into <code>{...}</code> holes. <code>:15</code> pads the name to 15 characters, <code>:.3f</code> shows 3 decimals, and <code>curve[-100:]</code> means \"the last 100 entries\"." }
+        ],
+        "ko": [
+          { "code": "hidden_means = [1.0, 2.0, 1.5]", "text": "<strong>리스트</strong>에 각 팔의 진짜 평균 보상을 담았습니다. 에이전트는 이 값을 볼 수 없고, 팔을 당겨 보상만 볼 수 있습니다. 1번 팔(0부터 세어 둘째 숫자)이 사실은 가장 좋습니다." },
+          { "code": "if demo_rng.random() < eps:", "text": "<code>random()</code>은 0과 1 사이의 숫자를 줍니다. 아주 촘촘한 주사위를 굴리는 셈입니다. <code>eps = 0.3</code>이면 약 30%는 0.3보다 작아서 <em>탐험</em>하고, 아니면 <code>else</code> 쪽에서 <em>활용</em>합니다." },
+          { "code": "arm = int(np.argmax(estimate))", "text": "<code>np.argmax</code>는 리스트에서 가장 큰 숫자의 <em>자리 번호</em>를 돌려줍니다. 지금 추정 평균이 가장 높은 팔을 고르는 줄입니다." },
+          { "code": "estimate[arm] += (reward - estimate[arm]) / pulls[arm]", "text": "지난 보상을 저장하지 않고 평균을 갱신하는 방법입니다. 추정값을 새 보상 쪽으로 <code>1 / 당긴 횟수</code>만큼 옮깁니다. <code>+=</code>는 \"원래 값에 더한다\"는 뜻입니다. 추정 1.82, 보상 1.36, 당긴 횟수 2이면 1.82 + (1.36 − 1.82)/2 = 1.59로, 출력된 숫자와 같습니다." },
+          { "code": "true_means = rng.normal(0, 1, (RUNS, ARMS))", "text": "이제 500대를 한꺼번에 다룹니다. 행 500개, 열 10개짜리 무작위 숫자 표를 만듭니다. 행 하나가 슬롯머신 한 대, 열 하나가 팔 하나의 숨은 평균입니다." },
+          { "code": "return np.where(explore, rng.integers(0, ARMS, RUNS), greedy)", "text": "<code>np.where(조건, a, b)</code>는 기계를 하나씩 보면서 조건이 참이면 <code>a</code>에서, 거짓이면 <code>b</code>에서 값을 가져옵니다. 여기서는 주사위가 탐험이라고 한 기계는 아무 팔, 나머지는 가장 좋아 보이는 팔입니다." },
+          { "code": "bonus = c * np.sqrt(np.log(t + 1) / np.maximum(N, 1e-9))", "text": "UCB의 보너스입니다. 몇 번 안 당긴 팔(분모의 <code>N</code>이 작음)은 보너스가 크고, 자주 당길수록 줄어듭니다. <code>np.maximum(N, 1e-9)</code>는 0으로 나누는 일을 피하기 위한 것입니다." },
+          { "code": "print(f\"{name:15} average reward, last 100 steps: {curve[-100:].mean():.3f}\")", "text": "<strong>f-문자열</strong>(앞에 <code>f</code>가 붙은 문자열)은 <code>{...}</code> 자리에 값을 끼워 넣습니다. <code>:15</code>는 이름을 15칸으로 맞추고, <code>:.3f</code>는 소수 셋째 자리까지 보여 주며, <code>curve[-100:]</code>는 \"마지막 100개\"입니다." }
+        ]
+      }
+    },
+    {
+      "name": "gridworld_dp",
+      "file": "gridworld_dp.py",
+      "title": { "en": "A tiny grid world solved exactly", "ko": "작은 격자 세계를 정확히 풀기" },
+      "summary": {
+        "en": "A 3×4 grid with an apple, a bomb and a wall. Value iteration sweeps over the squares and prints the values after every sweep; policy iteration reaches the same best moves in another way.",
+        "ko": "사과, 폭탄, 벽이 있는 3×4 격자입니다. 가치 반복은 칸들을 훑으며 매번 값을 출력하고, 정책 반복은 다른 방법으로 같은 최선의 행동에 도달합니다."
+      },
+      "walk": {
+        "en": [
+          { "code": "ACTIONS = {\"^\": (-1, 0), \"v\": (1, 0), \"<\": (0, -1), \">\": (0, 1)}", "text": "A <strong>dictionary</strong> (<code>{key: value, ...}</code>) looks things up by name. Each action's symbol maps to how the (row, column) changes. \"^\" means row −1: up, because row 0 is the top." },
+          { "code": "STATES = [(r, c) for r in range(H) for c in range(W) if (r, c) != WALL]", "text": "A <strong>list comprehension</strong> builds a list in one line: for every row <code>r</code> and column <code>c</code>, keep the pair <code>(r, c)</code> unless it is the wall. That is the 11 squares the robot can stand on." },
+          { "code": "reward = 1.0 if n == GOAL else -1.0 if n == BOMB else 0.0", "text": "A one-line choice: +1 if we reached the apple, otherwise −1 if we reached the bomb, otherwise 0. The function <code>step</code> is the <em>rules of the world</em>: give it a square and an action, get the next square and the reward." },
+          { "code": "best = max(r + GAMMA * V[n] for n, r in (step(s, a) for a in ACTIONS))", "text": "The Bellman equation in one line. For each of the four actions look up (next square <code>n</code>, reward <code>r</code>), compute reward + 0.9 × value of the next square, and keep the <code>max</code>, the best of the four." },
+          { "code": "V[s] = best", "text": "Overwrite the square's value with the new, better one. Because squares are updated one after another, good news can travel several squares in a single sweep." },
+          { "code": "if biggest_change < 1e-6:", "text": "<code>1e-6</code> means 0.000001. When no value moved by more than that during a whole sweep, nothing more can improve, so we stop. The printout shows this happens at sweep 4." },
+          { "code": "pi[s] = max(ACTIONS, key=lambda a: step(s, a)[1] + GAMMA * V[step(s, a)[0]])", "text": "Pick the action with the best \"reward + discounted value of where it leads\". <code>lambda a: ...</code> is a tiny nameless function that scores one action; <code>max(..., key=...)</code> returns the action with the highest score." },
+          { "code": "pi = {s: \"^\" for s in STATES if s not in (GOAL, BOMB)}", "text": "Policy iteration starts from a silly policy, \"always go up\", written as a dictionary comprehension (one entry per square). It then alternates <em>evaluate</em> and <em>improve</em> until nothing changes." }
+        ],
+        "ko": [
+          { "code": "ACTIONS = {\"^\": (-1, 0), \"v\": (1, 0), \"<\": (0, -1), \">\": (0, 1)}", "text": "<strong>딕셔너리</strong>(<code>{키: 값, ...}</code>)는 이름으로 값을 찾는 자료형입니다. 행동 기호마다 (행, 열)이 어떻게 변하는지 적었습니다. 0행이 맨 위이므로 \"^\"는 행 −1, 곧 위쪽입니다." },
+          { "code": "STATES = [(r, c) for r in range(H) for c in range(W) if (r, c) != WALL]", "text": "<strong>리스트 컴프리헨션</strong>은 리스트를 한 줄로 만듭니다. 모든 행 <code>r</code>과 열 <code>c</code>에 대해 짝 <code>(r, c)</code>를 담되 벽은 뺍니다. 로봇이 설 수 있는 11칸입니다." },
+          { "code": "reward = 1.0 if n == GOAL else -1.0 if n == BOMB else 0.0", "text": "한 줄짜리 선택입니다. 사과에 닿았으면 +1, 아니고 폭탄에 닿았으면 −1, 둘 다 아니면 0입니다. 함수 <code>step</code>은 <em>세계의 규칙</em>입니다. 칸과 행동을 주면 다음 칸과 보상을 돌려줍니다." },
+          { "code": "best = max(r + GAMMA * V[n] for n, r in (step(s, a) for a in ACTIONS))", "text": "벨만 방정식을 한 줄로 쓴 것입니다. 네 행동 각각에 대해 (다음 칸 <code>n</code>, 보상 <code>r</code>)을 구하고, 보상 + 0.9 × 다음 칸의 가치를 계산한 뒤, 그중 가장 큰 값을 <code>max</code>로 고릅니다." },
+          { "code": "V[s] = best", "text": "그 칸의 가치를 새롭고 더 나은 값으로 덮어씁니다. 칸을 차례로 갱신하기 때문에 좋은 소식이 한 번 훑는 동안 여러 칸을 건너갈 수도 있습니다." },
+          { "code": "if biggest_change < 1e-6:", "text": "<code>1e-6</code>은 0.000001입니다. 한 번 훑는 동안 어느 값도 이보다 많이 움직이지 않았으면 더는 나아질 것이 없으므로 멈춥니다. 출력을 보면 4번째 훑기에서 멈춥니다." },
+          { "code": "pi[s] = max(ACTIONS, key=lambda a: step(s, a)[1] + GAMMA * V[step(s, a)[0]])", "text": "\"보상 + 그 행동이 이끄는 칸의 할인된 가치\"가 가장 큰 행동을 고릅니다. <code>lambda a: ...</code>는 행동 하나의 점수를 매기는 이름 없는 작은 함수이고, <code>max(..., key=...)</code>는 점수가 가장 높은 행동을 돌려줍니다." },
+          { "code": "pi = {s: \"^\" for s in STATES if s not in (GOAL, BOMB)}", "text": "정책 반복은 \"항상 위로\"라는 엉뚱한 정책에서 시작합니다. 칸마다 항목 하나인 딕셔너리 컴프리헨션입니다. 그다음 <em>평가</em>와 <em>개선</em>을 번갈아 하며 더 이상 바뀌지 않을 때까지 갑니다." }
+        ]
+      }
     },
     {
       "name": "td_cliff",
       "file": "td_cliff.py",
-      "title": { "en": "Cliff walking: SARSA vs Q-learning", "ko": "절벽 걷기: SARSA 대 Q-러닝" },
+      "title": { "en": "Cliff walking: Monte Carlo, SARSA and Q-learning", "ko": "절벽 걷기: 몬테카를로, SARSA, Q-learning" },
       "summary": {
-        "en": "Learning from experience on the cliff: SARSA takes the safe road, Q-learning the edge, and Monte Carlo barely learns at all.",
-        "ko": "절벽에서 경험으로 배우기: SARSA는 안전한 길을, Q-러닝은 벼랑 끝을 고르고, 몬테카를로는 거의 배우지 못한다."
+        "en": "One learning update worked by hand, then three methods that learn to cross a cliff-side grid from experience only. They end up with very different routes and scores.",
+        "ko": "먼저 학습 갱신 한 번을 손으로 계산한 다음, 규칙을 모르고 경험만으로 절벽 옆 격자를 건너는 법을 배우는 세 방법을 비교합니다. 방법마다 경로와 점수가 크게 다릅니다."
       },
-      "images": ["cliff.png"]
-    },
-    {
-      "name": "dqn_reinforce",
-      "file": "dqn_reinforce.py",
-      "title": { "en": "DQN and REINFORCE", "ko": "DQN과 REINFORCE" },
-      "summary": {
-        "en": "A small Q-network with replay buffer and target network, and a policy network trained by REINFORCE with and without a baseline.",
-        "ko": "재생 버퍼와 타깃 네트워크를 갖춘 작은 Q-네트워크, 그리고 기준선이 있을 때와 없을 때 REINFORCE로 학습하는 정책 네트워크."
+      "images": ["cliff.png"],
+      "walk": {
+        "en": [
+          { "code": "target = reward + gamma * q_next", "text": "The heart of temporal-difference learning, by hand: the move cost −1, and the square we landed on is worth about −10, so a better guess for this move is −1 + (−10) = −11. <code>gamma = 1</code> means no discounting here." },
+          { "code": "q_new = q_now + alpha * (target - q_now)", "text": "Do not jump to the new guess; move a fraction <code>alpha</code> (here one half) of the way: 0 + 0.5 × (−11 − 0) = −5.5. Every learning method below repeats exactly this line." },
+          { "code": "r, c = min(max(r, 0), H - 1), min(max(c, 0), W - 1)", "text": "Keeps the agent inside the grid. <code>max(r, 0)</code> stops the row going below 0, and <code>min(..., H - 1)</code> stops it going past the last row, so walking into an edge just leaves you where you are." },
+          { "code": "return int(rng.choice(np.flatnonzero(q == q.max())))", "text": "When several actions are equally good (all zeros at the start), pick one of them at random. <code>q == q.max()</code> marks the best ones, <code>np.flatnonzero</code> lists their positions, and <code>rng.choice</code> draws one." },
+          { "code": "target = r + gamma * Q[s2][a2] * (not done)", "text": "<strong>SARSA</strong>: the target uses the value of the action <code>a2</code> the agent will <em>really</em> take next, exploring mistakes included. <code>(not done)</code> is 0 when the episode ended (nothing comes after the goal) and 1 otherwise." },
+          { "code": "target = r + gamma * Q[s2].max() * (not done)", "text": "<strong>Q-learning</strong>: the target uses the <em>best</em> next action, whatever the agent actually does. This single line is the whole difference between the two methods." },
+          { "code": "for s_t, a_t, r_t in reversed(trace):", "text": "Monte Carlo waits until the episode is over, then walks through the recorded <code>trace</code> of (square, action, reward) from the <em>end backwards</em>, so each step's return can be built from the next one." },
+          { "code": "Q[s_t][a_t] += (G - Q[s_t][a_t]) / N[s_t][a_t]", "text": "Move the estimate towards the return <code>G</code> that really happened, as a running average over the <code>N</code> times this (square, action) pair has been visited." }
+        ],
+        "ko": [
+          { "code": "target = reward + gamma * q_next", "text": "시간차 학습의 핵심을 손으로 해 본 것입니다. 이번 행동은 −1이 들었고, 도착한 칸의 가치는 약 −10이므로 이 행동에 대한 더 나은 추측은 −1 + (−10) = −11입니다. <code>gamma = 1</code>은 여기서 할인을 하지 않는다는 뜻입니다." },
+          { "code": "q_new = q_now + alpha * (target - q_now)", "text": "새 추측으로 단숨에 뛰지 않고 <code>alpha</code>(여기서는 절반)만큼만 다가갑니다. 0 + 0.5 × (−11 − 0) = −5.5. 아래의 모든 학습 방법이 정확히 이 줄을 반복합니다." },
+          { "code": "r, c = min(max(r, 0), H - 1), min(max(c, 0), W - 1)", "text": "에이전트를 격자 안에 붙잡아 둡니다. <code>max(r, 0)</code>은 행이 0 아래로 내려가지 않게 하고, <code>min(..., H - 1)</code>은 마지막 행을 넘지 않게 하므로, 가장자리로 걸어가면 그 자리에 머뭅니다." },
+          { "code": "return int(rng.choice(np.flatnonzero(q == q.max())))", "text": "여러 행동이 똑같이 좋을 때(처음에는 모두 0) 그중 하나를 무작위로 고릅니다. <code>q == q.max()</code>가 가장 좋은 행동에 표시를 하고, <code>np.flatnonzero</code>가 그 자리 번호를 나열하며, <code>rng.choice</code>가 하나를 뽑습니다." },
+          { "code": "target = r + gamma * Q[s2][a2] * (not done)", "text": "<strong>SARSA</strong>: 목표값에 에이전트가 다음에 <em>실제로</em> 할 행동 <code>a2</code>의 가치를 씁니다. 탐험하다 하는 실수도 포함됩니다. <code>(not done)</code>은 에피소드가 끝났으면 0(목표 다음에는 아무것도 없음), 아니면 1입니다." },
+          { "code": "target = r + gamma * Q[s2].max() * (not done)", "text": "<strong>Q-learning</strong>: 에이전트가 실제로 무엇을 하든 다음 행동 중 <em>가장 좋은</em> 것의 가치를 씁니다. 두 방법의 차이는 이 한 줄뿐입니다." },
+          { "code": "for s_t, a_t, r_t in reversed(trace):", "text": "몬테카를로는 에피소드가 끝날 때까지 기다린 뒤, 기록해 둔 (칸, 행동, 보상)의 <code>trace</code>를 <em>끝에서부터 거꾸로</em> 훑습니다. 그래야 각 걸음의 수익을 다음 걸음의 수익에서 만들 수 있습니다." },
+          { "code": "Q[s_t][a_t] += (G - Q[s_t][a_t]) / N[s_t][a_t]", "text": "실제로 일어난 수익 <code>G</code> 쪽으로 추정값을 옮깁니다. 이 (칸, 행동) 짝을 방문한 횟수 <code>N</code>에 대한 이동 평균입니다." }
+        ]
       }
     }
   ]

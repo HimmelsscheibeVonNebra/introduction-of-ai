@@ -1,65 +1,191 @@
-<h2 class="notes-title">Generative Models</h2>
-<p>Most models so far answered a question about an input: which class, what number. A <strong>generative model</strong> learns the distribution of the data itself, p(x), well enough to produce new examples — faces that never existed, molecules nobody has made, the next word of a sentence. This chapter follows the path of <em>Deep Learning from Scratch 5</em>: from maximum likelihood to latent-variable models, then to the three families behind today's image, audio and video generators — VAEs, GANs and diffusion models.</p>
+<h2 class="notes-title">VAEs and GANs</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> a feel for probability as "how likely something is, as a number between 0 and 1", plus basic multiplication and logarithms (<a data-ch="probability"></a>); the idea that a neural network is a function that takes numbers and returns numbers (<a data-ch="neural-nets"></a>); and the idea that training a network means nudging its numbers to reduce a loss (<a data-ch="training"></a>). For Python, it is enough to have seen variables, functions and a <code>for</code> loop. New syntax is explained when it first appears, in the "reading the code line by line" boxes below each example.</p>
+<p><strong>What this chapter does:</strong> so far our models answered "what is this picture?". The models in this chapter do the opposite: they <em>make new pictures</em>. You will learn the basic idea of generating data and then run its first two methods on small examples: the <strong>VAE</strong> (learn by squeezing and rebuilding) and the <strong>GAN</strong> (a contest between a forger and a detective). The third method, diffusion models, is the next chapter (<a data-ch="diffusion"></a>).</p>
+</div>
 
-<h2>1. Generative and discriminative models</h2>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Looking at a picture and saying "that is a cat" is a very different job from drawing a cat. The first is recognising; the second is creating. We are much better at recognising cats than at drawing them, because drawing needs us to know about eyes, ears, whiskers and the grain of the fur. That is why creating is harder, and why a model that can do it must understand more.</p>
+</div>
+<p>Many of the AI tools people use today create. Chatbots that continue a text, image generators that paint from a description, and tools that synthesise a voice all do. Generative models are also used to propose candidate drug molecules, to make extra practice data when real data are scarce, and to fill in the parts of a photo that were erased. In this chapter you learn the first two ideas, using numbers small enough to calculate by hand.</p>
+
+<h2>1. Discriminative and generative models</h2>
+<div class="intuition">
+<p>An art expert looks at a painting and says "genuine" or "fake". A painter starts with an empty canvas and paints something new. The expert <strong>discriminates</strong>; the painter <strong>generates</strong>. An expert who has seen thousands of genuine paintings may understand some of the painter's craft, but ask the expert to paint and they will struggle.</p>
+</div>
+<div class="terms"><dl>
+<dt>discriminative model</dt><dd>a model that, given an input, predicts an answer (a label), such as "90% likely to be a cat".</dd>
+<dt>generative model</dt><dd>a model that learns what the data look like and can make new data like them.</dd>
+<dt>distribution</dt><dd>how often each value occurs. A die's distribution is 1/6 for each of 1 to 6. The distribution of a dataset says "pictures of this shape are common; pictures of that shape almost never occur".</dd>
+</dl></div>
+<p>What a generative model learns is exactly this <strong>distribution of the data</strong>. Once it has learned the distribution of handwritten digits, "drawing a sample" from it gives a new, realistic-looking digit.</p>
 <table>
 <tr><th></th><th>Discriminative</th><th>Generative</th></tr>
-<tr><td>Learns</td><td>p(y | x): the label given the input</td><td>p(x), or p(x | y): the data itself</td></tr>
-<tr><td>Can</td><td>classify, predict</td><td>sample new data, estimate how likely an input is, fill in missing parts</td></tr>
-<tr><td>Examples</td><td>logistic regression, CNN classifiers</td><td>Gaussian mixtures, VAEs, GANs, diffusion models, language models</td></tr>
+<tr><td>Learns</td><td>the answer given the input</td><td>the shape of the data itself (its distribution)</td></tr>
+<tr><td>Can</td><td>classify, predict</td><td>make new data, judge how common an input looks, fill in missing parts</td></tr>
+<tr><td>Examples</td><td>logistic regression, image classifier networks</td><td>Gaussian mixtures, VAEs, GANs, diffusion models, language models</td></tr>
 </table>
-<p>A language model is generative too: it learns p(next token | previous tokens), and multiplying those gives p(text) (Chapter 28).</p>
+<p>A language model that continues a text is generative too. It learns "given the words so far, which word is likely next?", and writes a sentence by drawing one word at a time from that distribution (<a data-ch="nlp"></a>). The VAE and the GAN of this chapter do the same job for data such as pictures or points.</p>
 
-<h2>2. From maximum likelihood to latent variables</h2>
-<p>The basic recipe is <strong>maximum likelihood</strong> (Chapter 5): choose parameters θ that make the training data most probable. For simple data one Gaussian is enough. Real data — images, sounds — are far too complex for any formula, so we assume each example was produced from a hidden <strong>latent variable</strong> z: first pick z (which digit, which style), then generate x from it.</p>
-<p><strong>p(x) = ∫ p(x | z) p(z) dz</strong></p>
-<p>The Gaussian mixture of Chapter 15 is the simplest case: z says which cluster. EM fitted it because the posterior p(z | x) could be computed exactly. With a neural network as p(x | z), it cannot — which is the problem the VAE solves.</p>
-
-<h2>3. Variational autoencoders</h2>
-<p>A VAE adds an <strong>encoder</strong> q(z | x) that guesses the latent code of an input, next to the <strong>decoder</strong> p(x | z). Training maximises the <strong>evidence lower bound</strong> (ELBO), a lower bound on log p(x):</p>
-<p><strong>ELBO = E<sub>q(z|x)</sub>[ log p(x | z) ] − KL( q(z | x) ‖ p(z) )</strong></p>
-<ul>
-<li>The first term says <em>reconstruct the input well</em>.</li>
-<li>The second keeps the codes close to the prior p(z) = N(0, I), so that random z later decode to sensible outputs.</li>
-<li>The <strong>reparameterisation trick</strong> writes z = μ + σ·ε with ε ~ N(0, I), so gradients can flow through the random sampling step.</li>
-</ul>
-<p><a href="#ex-vae_digits">vae_digits.py</a> trains a VAE with a two-number latent code on the 8×8 digits. −ELBO falls from 33.03 to 24.47 per image (22.01 reconstruction + 2.45 KL). The latent space organises itself by digit without ever seeing a label, random codes decode to new digits, and walking in a straight line from the average "0" to the average "7" morphs one into the other. Samples are blurry: two numbers cannot hold much detail, and VAEs tend to average over possibilities. <strong>Hierarchical VAEs</strong> stack several levels of latent variables — coarse layout first, fine detail later — to get sharper results.</p>
-
-<h2>4. Generative adversarial networks</h2>
-<p>A GAN (Goodfellow et al., 2014) trains two networks against each other. The <strong>generator</strong> turns random noise into fake examples; the <strong>discriminator</strong> tries to tell fakes from real data. The generator is trained to fool the discriminator. At equilibrium the fakes are indistinguishable from real data. GANs produced the first strikingly realistic faces, but training is unstable and they can suffer <em>mode collapse</em> — producing only a few kinds of output. Diffusion models have largely replaced them for images, though GAN-style losses are still used inside other systems.</p>
-
-<h2>5. Diffusion models</h2>
-<p>A diffusion model learns to reverse a gradual noising process.</p>
-<ul>
-<li><strong>Forward process</strong> (fixed, no learning): over T steps, add a little Gaussian noise each time until the data become pure noise. Any step t can be reached in one jump: x<sub>t</sub> = √ᾱ<sub>t</sub> x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) ε.</li>
-<li><strong>Training</strong>: pick a data point and a random step, add noise, and train a network to <strong>predict the noise ε</strong> that was added — a simple regression loss.</li>
-<li><strong>Generation</strong>: start from pure noise and repeatedly subtract the predicted noise, step by step back to data.</li>
-</ul>
-<p><a href="#ex-diffusion_2d">diffusion_2d.py</a> does this with T = 100 on 2-D "two moons" data. With the schedule used, 95.5% of the signal remains after 10 steps, 27.7% after 50 and 0.5% after 100. A small MLP learns to predict the noise (loss from 0.985 to 0.180), and sampling turns noise back into moon-shaped point clouds.</p>
-<h3>Conditioning and guidance</h3>
-<p>To control <em>what</em> is generated, feed a condition c — a class, or a text embedding — into the denoiser. <strong>Classifier-free guidance</strong> trains the same network sometimes with and sometimes without c, and at sampling time pushes the prediction further in the direction "with c" minus "without c". In the example, asking for moon 0 gives 98.5% of points on the right moon without guidance and 100% with guidance 1, with the mean distance to real data falling from 0.042 to 0.026. Guidance 3 over-sharpens: a thin arc that overshoots past the tips (distance 0.044). Image generators expose the same trade-off as a "guidance scale" slider.</p>
-<h3>Stable Diffusion and flow matching</h3>
-<p><strong>Latent diffusion</strong> (the design behind Stable Diffusion) runs the diffusion process not on pixels but in the compressed latent space of an autoencoder, which makes it far cheaper; a text encoder (Chapter 27) supplies the condition; the denoiser is a U-Net or a transformer. <strong>Flow matching</strong> learns a velocity field that moves noise to data along straight-ish paths, needing fewer sampling steps; several recent image and video models use it.</p>
-
-<div class="key"><p><strong>All three families learn to turn simple randomness into data.</strong> They differ in how they are trained: VAEs by a likelihood bound, GANs by a game, diffusion models by learning to remove noise.</p></div>
-
-<h2>6. Comparison</h2>
+<h2>2. From maximum likelihood to hidden variables</h2>
+<div class="intuition">
+<p>Someone cooking soup has a <em>hidden choice</em> in their head: "anchovy stock today, or kelp stock?" We only see the bowl, not the choice, but if we knew the choice we could explain the taste much better. Generative models do the same: assuming an invisible choice makes complicated data easy to explain.</p>
+</div>
+<h3>Likelihood: picking the numbers that explain the data best</h3>
+<div class="terms"><dl>
+<dt>likelihood</dt><dd>"if my chosen setting is true, how probable is the data I actually saw?" The larger it is, the better the setting explains the data.</dd>
+<dt>maximum likelihood</dt><dd>the method of choosing the setting with the largest likelihood.</dd>
+</dl></div>
+<p>Take coin flipping. We flip a coin 10 times and get 7 heads. What should we believe the probability p of heads is? If the probability is p, then "7 heads and 3 tails" has probability p multiplied 7 times and (1 − p) multiplied 3 times. Let us compute it for a few values of p.</p>
 <table>
-<tr><th></th><th>VAE</th><th>GAN</th><th>Diffusion</th></tr>
-<tr><td>Training</td><td>stable</td><td>often unstable</td><td>stable</td></tr>
-<tr><td>Sample quality</td><td>blurrier</td><td>sharp</td><td>sharp and diverse</td></tr>
-<tr><td>Sampling speed</td><td>one pass</td><td>one pass</td><td>many steps (fewer with distillation or flow matching)</td></tr>
-<tr><td>Likelihood estimate</td><td>yes (a bound)</td><td>no</td><td>yes (a bound)</td></tr>
-<tr><td>Useful latent space</td><td>yes</td><td>partly</td><td>no explicit one</td></tr>
+<tr><th>p (chance of heads)</th><th>Calculation</th><th>Likelihood</th></tr>
+<tr><td>0.5</td><td>0.5<sup>7</sup> × 0.5<sup>3</sup></td><td>0.00098</td></tr>
+<tr><td>0.7</td><td>0.7<sup>7</sup> × 0.3<sup>3</sup></td><td>0.00222</td></tr>
+<tr><td>0.9</td><td>0.9<sup>7</sup> × 0.1<sup>3</sup></td><td>0.00048</td></tr>
 </table>
-<p>Generated media raise questions of consent, copyright and misinformation; Chapter 41 returns to them.</p>
+<p>The likelihood is largest at p = 0.7, which is no surprise since we saw 7 heads in 10. Choosing the setting that makes the observed data most probable is maximum likelihood, and most loss functions used to train networks (cross-entropy, for instance) come from this idea (<a data-ch="supervised-1"></a>).</p>
+<p>For a generative model it reads: "choose the model's numbers so that the distribution p(x) of the pictures it makes considers the real pictures most plausible." Here x stands for one picture (64 numbers).</p>
+
+<h3>Adding a hidden variable</h3>
+<p>One p is enough for one coin, but handwritten pictures vary far too much for a single formula. So we assume a <strong>hidden variable</strong>: "a picture is made by first deciding which digit to write and in which style (the hidden choice), then drawing it to match."</p>
+<div class="terms"><dl>
+<dt>latent variable</dt><dd>a value assumed to be hiding behind the data. We see the picture but never this value. It is usually called z.</dd>
+<dt>latent space</dt><dd>the space of all values z can take. In this chapter's example z has 2 numbers, so the space is a plane.</dd>
+</dl></div>
+<p>A tiny example. A box holds two coins, A and B, in equal numbers. A lands heads with probability 0.9, B with 0.2. With eyes closed you pull out one coin and flip it. How likely is heads? Split the question by which coin it was (the hidden variable z), calculate each case and add.</p>
+<table>
+<tr><th>Hidden choice z</th><th>Chance of z</th><th>Chance of heads then</th><th>Product</th></tr>
+<tr><td>coin A</td><td>0.5</td><td>0.9</td><td>0.45</td></tr>
+<tr><td>coin B</td><td>0.5</td><td>0.2</td><td>0.10</td></tr>
+<tr><td colspan="3"><strong>Chance of heads (sum)</strong></td><td><strong>0.55</strong></td></tr>
+</table>
+<p class="formula">p(x) = Σ<sub>z</sub> p(z) · p(x | z)</p>
+<p class="read">How to read it: "the probability p(x) of seeing x is, over every possible z, the probability p(z) that z was chosen, times the probability p(x | z) of x given that z, all added up." The vertical bar | reads "given", and Σ (sigma) means "add up all of these".</p>
+<p>If z can be any point of a plane instead of one of two coins, the sum becomes an <strong>integral</strong> (∫, a sum over continuously many values). The shape of the formula stays the same. The Gaussian mixture model of <a data-ch="unsupervised"></a> has exactly this structure: z says "which cluster", and there were few enough clusters to add up every case.</p>
+<p>The trouble starts when p(x | z) is a neural network. If a network is a function that takes z and draws a picture, there is no way to run it backwards and compute "which z did this picture come from?" exactly, and we cannot add up all the z either. The VAE of the next section is a way around this dead end.</p>
+
+<h2>3. Variational autoencoders (VAEs)</h2>
+<div class="intuition">
+<p>Imagine describing a picture to a friend over the phone so that they can redraw it. The call is so short that you can say only 2 numbers. You look at the picture and say "that is (1.2, −0.5)", and your friend rebuilds the picture from those two numbers alone. For this to work, the two of you must agree beforehand on a code book: which numbers mean which shapes. Learning that code book with neural networks is what an autoencoder does. A VAE adds one rule: "do not put the two numbers just anywhere; keep them in order."</p>
+</div>
+<div class="terms"><dl>
+<dt>encoder</dt><dd>a network that turns a picture into a short code (here 2 numbers).</dd>
+<dt>decoder</dt><dd>a network that turns a code back into a picture.</dd>
+<dt>autoencoder</dt><dd>an encoder and a decoder joined together and trained so that the picture coming out equals the picture going in.</dd>
+<dt>reconstruction</dt><dd>the picture rebuilt from the code. How much it differs from the original is the loss.</dd>
+</dl></div>
+<p>An ordinary autoencoder has a weakness. Where each picture sits in code space is arbitrary, so if you feed the decoder some random code you get an unrecognisable picture: there are "empty lands" between the digits. To create new pictures we need <em>any code we feed in to give a sensible picture</em>.</p>
+<p>A VAE changes two things.</p>
+<ol>
+<li>The encoder outputs not one point but a <strong>cloud</strong>. For each code number it gives a "mean" and a "spread (variance)", and we draw one random point from that cloud and give it to the decoder.</li>
+<li>Every cloud is penalised for being far from the <strong>standard bell curve</strong> (mean 0, spread 1). The clouds then lie close together around the origin without gaps, so later, a random point near the origin decodes to a sensible picture.</li>
+</ol>
+<div class="terms"><dl>
+<dt>variance</dt><dd>how widely values are spread around their mean. Its square root is the <strong>standard deviation</strong> (σ). The example works with the logarithm of the variance (logvar) because that is convenient.</dd>
+<dt>reparameterisation trick</dt><dd>instead of "drawing a point from the cloud", write "mean + standard deviation × a standard random number". The randomness now enters from outside the network, so the error can still be sent back through the mean and standard deviation for learning.</dd>
+<dt>KL divergence</dt><dd>a number measuring how different two distributions are: 0 if they are the same, larger the more they differ. Here it compares "the cloud the encoder made" with "the standard bell curve".</dd>
+<dt>ELBO (evidence lower bound)</dt><dd>"how well we reconstructed" minus the "KL penalty". Bigger is better; it is the goal we increase instead of the p(x) we cannot compute. As a loss we flip the sign and reduce <strong>−ELBO</strong>.</dd>
+</dl></div>
+<p>Let us put in two numbers. The start of <a href="#ex-vae_digits">vae_digits.py</a> does exactly this calculation. Suppose the encoder gives means (1.0, −0.5) and logvars (0, −1) for the two code numbers.</p>
+<table>
+<tr><th></th><th>First code number</th><th>Second code number</th></tr>
+<tr><td>mean μ</td><td>1.0</td><td>−0.5</td></tr>
+<tr><td>logvar</td><td>0</td><td>−1</td></tr>
+<tr><td>standard deviation σ = e<sup>logvar/2</sup></td><td>1.0</td><td>0.607</td></tr>
+<tr><td>random number we picked ε</td><td>0.5</td><td>−1.0</td></tr>
+<tr><td>drawn code z = μ + σ × ε</td><td>1.0 + 1.0 × 0.5 = 1.5</td><td>−0.5 + 0.607 × (−1.0) = −1.107</td></tr>
+<tr><td>KL penalty</td><td>0.5</td><td>0.309</td></tr>
+</table>
+<p>The KL penalties add up to 0.809. With mean 0 and σ = 1 the penalty is exactly 0, and it grows when the mean moves away or the cloud becomes too narrow. The formulas are:</p>
+<p class="formula">−ELBO = reconstruction error + KL, with KL for one code number = −½ · (1 + logvar − μ<sup>2</sup> − e<sup>logvar</sup>)</p>
+<p class="read">How to read it: "The loss is a sum of two parts. First, how much the rebuilt picture differs from the original. Second, how much the code cloud differs from the standard bell curve. The second part, for each code number, is minus one half times: one plus logvar minus μ squared minus e to the power logvar; add these up over the code numbers." In the first column of the table: −½ × (1 + 0 − 1 − 1) = 0.5.</p>
+<p>Now we train on real handwritten digits (8×8 pictures, 1797 of them). Watch the loss that <code>vae_digits.py</code> prints.</p>
+<table>
+<tr><th>Epoch (one pass over all the data)</th><th>Reconstruction error</th><th>KL</th><th>−ELBO</th></tr>
+<tr><td>1</td><td>31.60</td><td>1.44</td><td>33.03</td></tr>
+<tr><td>10</td><td>26.00</td><td>0.72</td><td>26.72</td></tr>
+<tr><td>50</td><td>23.50</td><td>1.79</td><td>25.30</td></tr>
+<tr><td>200</td><td>22.01</td><td>2.45</td><td>24.47</td></tr>
+</table>
+<p>−ELBO falls from 33.03 to 24.47. The reconstruction error keeps shrinking, but KL first drops and then rises a little: once the code starts carrying information about the picture, the clouds move away from the standard curve a bit. This tug of war is the heart of the VAE.</p>
+<p>Look at the picture <code>vae_digits.png</code>.</p>
+<ul>
+<li><strong>Left (code space):</strong> each dot is the code of one picture, coloured by its true digit. The model never saw a digit label, yet pictures of the same digit mostly sit together. For example the average codes of 2, 4 and 7 are (−0.57, −1.42), (1.71, 0.47) and (0.45, 1.52), far from each other. It is not perfectly tidy: some digits such as 1 are split over two places, and digits mix near the centre. With only 2 code numbers that is unavoidable.</li>
+<li><strong>Middle (new digits):</strong> 16 random codes drawn from the standard bell curve and decoded. All of them are <em>new pictures</em> that were not in the training data. They are blurry, though: two numbers cannot hold all the detail, and because the code is drawn from a cloud the model tends to draw an average of several possibilities.</li>
+<li><strong>Right (a walk):</strong> we walk in a straight line from the average code of "0" to that of "7" and decode 8 points. Read it row by row, left to right: the 0 gradually turns into a 7. This shows the code space has been arranged in an orderly way.</li>
+</ul>
+<p><strong>Going further (optional):</strong> a single step gives blurry results, so a <em>hierarchical VAE</em> stacks several levels of hidden variables. The first level decides the rough layout (the overall shape of the digit), later levels decide the details (thickness, slant). It is like a painter starting with a sketch, and it gives sharper results.</p>
+
+<h2>4. Generative adversarial networks (GANs)</h2>
+<div class="intuition">
+<p>A counterfeiter and a police officer. The counterfeiter tries to make bank notes that look real; the officer tries to tell real from fake. If the officer catches fakes easily, the counterfeiter must work more carefully, and as the counterfeiter improves, the officer must become sharper. If this contest goes on long enough, the forged notes become indistinguishable from real ones. A GAN uses this contest itself as the way to learn.</p>
+</div>
+<div class="terms"><dl>
+<dt>generator</dt><dd>a network that turns random numbers into fake data: the forger.</dd>
+<dt>discriminator</dt><dd>a network that takes one piece of data and outputs "how likely it is real": the detective.</dd>
+<dt>adversarial</dt><dd>having opposing goals and competing. The discriminator tries to expose fakes, the generator tries to fool it.</dd>
+<dt>binary cross-entropy</dt><dd>the penalty for a yes/no question. If the probability given to the right answer is p, the penalty is −log(p).</dd>
+<dt>mode collapse</dt><dd>a failure in which the generator does not produce variety but keeps making only one or two kinds of result.</dd>
+</dl></div>
+<p>Let us calculate the penalties by hand (the start of <a href="#ex-gan_2d">gan_2d.py</a>). Suppose the detective gives the real point a "probability of being real" of 0.8 and the fake point 0.3.</p>
+<table>
+<tr><th>Item</th><th>Right answer</th><th>Probability the detective gave the right answer</th><th>Penalty −log(probability)</th></tr>
+<tr><td>real point</td><td>real</td><td>0.8</td><td>0.223</td></tr>
+<tr><td>fake point</td><td>fake</td><td>1 − 0.3 = 0.7</td><td>0.357</td></tr>
+<tr><td>(forger's view) fake point</td><td>real (it must fool D)</td><td>0.3</td><td>1.204</td></tr>
+</table>
+<p class="formula">detective's penalty = −log(probability given to the real point) − log(1 − probability given to the fake point),  forger's penalty = −log(probability given to the fake point)</p>
+<p class="read">How to read it: "The detective's penalty is small when it is sure the real point is real and sure the fake point is fake. The forger's penalty is small when the detective is sure that the same fake point is real." The log is nearly 0 when the probability is close to 1 and grows very large when it is close to 0.</p>
+<p>For the same fake point the detective's penalty (0.357) is small and the forger's (1.204) is large. Two players trying to reduce <em>the same number in opposite directions</em> is the GAN. One round of training has two turns: first only the detective learns a little, then only the forger learns a little.</p>
+<p>The example uses 2-D points. The real data are 8 small blobs of points placed on a circle of radius 1.5, like the numbers of a clock face. The generator turns 2 random numbers into one point (x, y); the discriminator gives one score to a point. A fake counts as "inside a blob" if it is closer than 0.3 to a blob's centre.</p>
+<table>
+<tr><th>Training step</th><th>Fakes inside a blob</th><th>Blobs covered</th><th>Average score D gives real / fake</th></tr>
+<tr><td colspan="4"><strong>Fair game (D learning rate 0.001)</strong></td></tr>
+<tr><td>1</td><td>0%</td><td>0/8</td><td>0.53 / 0.50</td></tr>
+<tr><td>500</td><td>21%</td><td>2/8</td><td>0.59 / 0.41</td></tr>
+<tr><td>1000</td><td>54%</td><td>8/8</td><td>0.52 / 0.47</td></tr>
+<tr><td>3000</td><td>90%</td><td>8/8</td><td>0.51 / 0.46</td></tr>
+<tr><td colspan="4"><strong>Lazy detective (D learning rate 0.0001, ten times slower)</strong></td></tr>
+<tr><td>1000</td><td>9%</td><td>1/8</td><td>0.50 / 0.51</td></tr>
+<tr><td>3000</td><td>36%</td><td>1/8</td><td>0.50 / 0.49</td></tr>
+</table>
+<p>In the fair game all 8 blobs are covered around step 1000, and by step 3000 90% of fakes are inside a blob. It is also a good sign that the detective gives almost the same score to real (0.51) and fake (0.46) points: the fakes have become hard to tell apart. With the lazy detective, only 1 of the 8 blobs is covered. Compare the three panels of <code>gan_2d.png</code>. The left panel is the real data, the middle one the fakes of the fair game (a ring that passes through all 8 blobs), the right one the fakes of the lazy detective (a line crowded in one place). In the middle panel some points are scattered between the blobs, which shows the forger is not yet perfect.</p>
+<p>GANs are unstable because the contest balances on a knife edge. If the detective becomes too strong, the forger gets no hint about what to improve; if it is too weak, the forger settles on one easy spot. The two players must be kept at about the same skill. GANs were the first to produce strikingly realistic face photos, but because they are so touchy, diffusion models, the topic of the next chapter, have replaced them for most image work.</p>
+
+<h2>5. Putting the two methods side by side</h2>
+<div class="intuition">
+<p>The two methods head for the same goal by different roads. The VAE learns to make new pictures by practising "squeeze and rebuild"; the GAN learns by a contest with a detective. Practice is steady but gives blurry results; a contest gives sharp results but is risky.</p>
+</div>
+<table>
+<tr><th></th><th>VAE</th><th>GAN</th></tr>
+<tr><td>How it learns</td><td>rebuilding practice + a penalty that keeps codes in order</td><td>a contest between forger and detective</td></tr>
+<tr><td>Training</td><td>stable</td><td>often unstable</td></tr>
+<tr><td>Results</td><td>tend to be blurry</td><td>sharp</td></tr>
+<tr><td>Useful latent space</td><td>yes (we could walk from 0 to 7)</td><td>partly</td></tr>
+<tr><td>Typical failure</td><td>a blurry average</td><td>mode collapse</td></tr>
+</table>
+<p>The table that adds diffusion models to this comparison is at the end of <a data-ch="diffusion"></a>. Diffusion models are a completely different method: they learn to remove noise a little at a time. Pictures made this way also raise issues of copyright, consent and misinformation (<a data-ch="ai-law"></a>, <a data-ch="ethics"></a>).</p>
+
+<div class="key">
+<p><strong>Chapter summary</strong></p>
+<ul>
+<li>A <strong>generative model</strong> learns the distribution of the data and can make new data. A discriminative model only predicts answers for inputs.</li>
+<li>To explain complicated data we assume a <strong>hidden variable z</strong>: choose z first, then draw the data to match it.</li>
+<li>A <strong>VAE</strong> has an encoder that outputs a code cloud and a decoder that rebuilds. Its loss is "reconstruction error + KL penalty" (−ELBO), and the KL penalty is why any code we feed in gives a sensible picture.</li>
+<li>A <strong>GAN</strong> learns through a forger (generator) and a detective (discriminator) with opposite goals. The two must be balanced; when they are not, <strong>mode collapse</strong> appears.</li>
+<li>VAEs are stable but blurry; GANs are sharp but unstable.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>vae_digits.py</code>, remove the KL term from the loss. What happens to the latent-space plot and to samples from random z? Explain.</li>
-<li>Show that if q(z | x) = N(μ, σ²) and p(z) = N(0, 1) in one dimension, the KL term equals −½(1 + log σ² − μ² − σ²).</li>
-<li>In <code>diffusion_2d.py</code>, reduce T to 20 (keep the noise reaching ~0 at the last step). How do the samples change?</li>
-<li>A text-to-image system produces images of one style no matter the prompt. Which failure from this chapter does that resemble, and how might guidance make it better or worse?</li>
+<li><strong>(By hand)</strong> In the 10-flip coin example, compute the likelihood at p = 0.6. Is it larger or smaller than at 0.7 (0.00222)? <em>Hint: 0.6<sup>7</sup> ≈ 0.02799 and 0.4<sup>3</sup> = 0.064.</em></li>
+<li><strong>(By hand)</strong> In the coin box, coin A lands heads with probability 0.9 and B with 0.2. If A is drawn with probability 0.25 and B with 0.75, what is the overall chance of heads? <em>Hint: redo the "Product" column of the table and add.</em></li>
+<li><strong>(By hand)</strong> For one code number with mean 2 and logvar 0, compute the KL penalty −½ · (1 + logvar − μ<sup>2</sup> − e<sup>logvar</sup>). Is it bigger than for mean 0? <em>Hint: e<sup>0</sup> = 1.</em></li>
+<li>In <code>vae_digits.py</code>, change <code>loss = recon + kl</code> to <code>loss = recon</code> and run it again. How do the new digit pictures change? Why does that happen without the KL penalty? <em>Hint: the clouds may sit anywhere without penalty. What if the place where we draw random codes and the place where the clouds are do not match?</em></li>
+<li>In <code>gan_2d.py</code>, change <code>seed</code> in <code>train(...)</code> to 1 and 2. For the lazy detective, is the number of covered blobs always the same? What does it say about GAN training that the same setting can give different results?</li>
+<li>If an AI always produces the same face, which failure of this chapter does it resemble? How could the detective be changed to reduce it? <em>Hint: think about the situation where the detective is "too easily fooled".</em></li>
 </ol>
 </div>

@@ -1,0 +1,262 @@
+{
+  "objectives": {
+    "en": [
+      "Recognise overfitting on a learning curve: training loss still falling while validation loss rises.",
+      "Explain weight decay, dropout and early stopping in your own words, and say what each one changes during training.",
+      "Normalize a batch of numbers by hand (batch normalization), and explain how it differs from layer normalization.",
+      "Explain data augmentation and why it needs realistic changes, and choose hyperparameters with a validation set using a random search on a log scale."
+    ],
+    "ko": [
+      "학습 곡선에서 과적합을 알아볼 수 있다: 학습 손실은 계속 내려가는데 검증 손실은 올라간다.",
+      "가중치 감쇠, 드롭아웃, 조기 종료를 자기 말로 설명하고, 각각이 학습에서 무엇을 바꾸는지 말할 수 있다.",
+      "숫자 묶음을 손으로 정규화(배치 정규화)하고, 층 정규화와 어떻게 다른지 설명할 수 있다.",
+      "데이터 증강과, 증강이 현실적인 변형이어야 하는 이유를 설명하고, 검증 데이터와 로그 척도의 무작위 탐색으로 하이퍼파라미터를 고를 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "overfitting",
+      "file": "overfitting.py",
+      "title": {
+        "en": "Overfitting: memorizing instead of learning",
+        "ko": "과적합: 배우는 대신 외워 버리기"
+      },
+      "summary": {
+        "en": "A network with 84,234 weights learns 300 handwritten digits: training loss falls to 0.001 while validation loss turns upward. Four runs compare weight decay and dropout, early stopping is marked on the learning curve, and a final test measures it.",
+        "ko": "가중치 84,234개짜리 신경망이 손글씨 숫자 300개을 배웁니다. 학습 손실은 0.001까지 내려가는데 검증 손실은 다시 올라갑니다. 가중치 감쇠와 드롭아웃을 비교한 네 번의 학습, 학습 곡선에 표시한 조기 종료, 마지막 테스트 측정."
+      },
+      "images": [
+        "overfitting.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)",
+            "text": "<code>train_test_split</code> cuts the data in two pieces. One line returns <em>four</em> things at once, and Python hands them to four names (<strong>unpacking</strong>). <code>stratify=y</code> keeps the share of each digit equal in both pieces."
+          },
+          {
+            "code": "nn.Linear(64, 256), nn.ReLU(), nn.Dropout(dropout),",
+            "text": "A layer is a building block: <code>Linear(64, 256)</code> multiplies 64 inputs by weights to get 256 outputs, <code>ReLU</code> bends, and <code>Dropout</code> randomly switches some units off while training. <code>nn.Sequential</code> runs the blocks in order."
+          },
+          {
+            "code": "torch.manual_seed(0)",
+            "text": "Fixes the random numbers, so that the starting weights (and the dropout choices) are the same on every run, and different settings are compared fairly."
+          },
+          {
+            "code": "optimizer = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=weight_decay)",
+            "text": "AdamW from the optimizers chapter, told which numbers to adjust (<code>net.parameters()</code>), the learning rate <code>1e-3</code> (= 0.001) and the weight decay."
+          },
+          {
+            "code": "loss_fn(net(train_x), train_y).backward()",
+            "text": "Three things in one line: run the network forward on all 300 pictures, measure the loss against the right answers, and call <code>.backward()</code> to backpropagate and fill in every gradient."
+          },
+          {
+            "code": "with torch.no_grad():",
+            "text": "A <code>with</code> block applies a setting to the indented lines only. Here it tells PyTorch not to record gradients, which saves time and memory when we only want to <em>measure</em>."
+          },
+          {
+            "code": "val_acc = (val_out.argmax(dim=1) == val_y).float().mean().item()",
+            "text": "<code>argmax</code> picks the digit with the highest score; <code>==</code> compares with the true digits (True/False); the mean of True/False is the share of right answers. <code>.item()</code> turns the result into a plain number."
+          },
+          {
+            "code": "best = int(h[:, 1].argmin()) + 1",
+            "text": "Early stopping in one line: <code>h[:, 1]</code> is the validation-loss column of the history, <code>argmin</code> finds the position of its lowest value, and <code>+ 1</code> turns \"position\" into \"epoch number\"."
+          }
+        ],
+        "ko": [
+          {
+            "code": "X_train, X_rest, y_train, y_rest = train_test_split(X, y, train_size=300, random_state=0, stratify=y)",
+            "text": "<code>train_test_split</code>은 데이터를 두 묶음으로 자릅니다. 한 줄이 네 가지를 한꺼번에 돌려주고, Python이 그것을 이름 네 개에 나눠 담습니다(<strong>언패킹</strong>). <code>stratify=y</code>는 숫자별 비율을 두 묶음에서 똑같이 맞춰 줍니다."
+          },
+          {
+            "code": "nn.Linear(64, 256), nn.ReLU(), nn.Dropout(dropout),",
+            "text": "층은 블록입니다. <code>Linear(64, 256)</code>은 입력 64개에 가중치를 곱해 출력 256개를 만들고, <code>ReLU</code>는 꺾고, <code>Dropout</code>은 학습하는 동안 일부 단위를 무작위로 끕니다. <code>nn.Sequential</code>은 블록들을 차례로 실행합니다."
+          },
+          {
+            "code": "torch.manual_seed(0)",
+            "text": "무작위 숫자를 고정합니다. 시작 가중치(와 드롭아웃의 선택)가 실행할 때마다 같아지므로 설정끼리 공정하게 비교할 수 있습니다."
+          },
+          {
+            "code": "optimizer = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=weight_decay)",
+            "text": "옵티마이저 장의 AdamW입니다. 어떤 숫자를 조절할지(<code>net.parameters()</code>), 학습률 <code>1e-3</code>(= 0.001), 가중치 감쇠를 알려 줍니다."
+          },
+          {
+            "code": "loss_fn(net(train_x), train_y).backward()",
+            "text": "한 줄에 세 가지가 들어 있습니다. 그림 300개 전체에 신경망을 순전파하고, 정답과 비교해 손실을 재고, <code>.backward()</code>로 역전파해 모든 기울기를 채웁니다."
+          },
+          {
+            "code": "with torch.no_grad():",
+            "text": "<code>with</code> 블록은 들여 쓴 줄에서만 설정을 적용합니다. 여기서는 PyTorch에게 기울기를 기록하지 말라고 알려 줍니다. <em>재기만</em> 할 때는 시간과 메모리를 아낍니다."
+          },
+          {
+            "code": "val_acc = (val_out.argmax(dim=1) == val_y).float().mean().item()",
+            "text": "<code>argmax</code>가 점수가 가장 높은 숫자를 고르고, <code>==</code>가 실제 숫자와 비교하고(참/거짓), 참/거짓의 평균이 정답 비율입니다. <code>.item()</code>은 결과를 보통 숫자로 바꿔 줍니다."
+          },
+          {
+            "code": "best = int(h[:, 1].argmin()) + 1",
+            "text": "조기 종료를 한 줄로: <code>h[:, 1]</code>은 기록에서 검증 손실 열이고, <code>argmin</code>은 그 최솟값의 위치를 찾고, <code>+ 1</code>은 \"위치\"를 \"에폭 번호\"로 바꿉니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "batchnorm",
+      "file": "batchnorm.py",
+      "title": {
+        "en": "Batch normalization, by hand and in a deep network",
+        "ko": "배치 정규화: 손계산과 깊은 신경망"
+      },
+      "summary": {
+        "en": "Four numbers normalized by hand, a whole batch normalized column by column, a 10-layer ReLU network rescued from bad starting weights, a running average for test time, and layer normalization.",
+        "ko": "숫자 네 개의 손계산 정규화, 열마다 정규화하는 배치 전체, 나쁜 시작 가중치에서 구해 낸 10층 ReLU 신경망, 테스트 때 쓰는 이동 평균, 그리고 층 정규화."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "var = ((z - mean) ** 2).mean()",
+            "text": "The variance: how far each number is from the mean, squared, then averaged. Here (16 + 4 + 0 + 36) / 4 = 14, so the standard deviation is about 3.742."
+          },
+          {
+            "code": "z_hat = (z - mean) / np.sqrt(var + 1e-5)",
+            "text": "The normalization itself: subtract the mean, divide by the standard deviation. The tiny <code>1e-5</code> (= 0.00001) prevents a division by zero. The new mean is 0 and the new spread is 1."
+          },
+          {
+            "code": "print(\"after stretch and shift:\", (gamma * z_hat + beta).round(3))",
+            "text": "The two learnable numbers: <code>gamma</code> stretches, <code>beta</code> shifts. The network can learn to undo the normalization if that is best for it."
+          },
+          {
+            "code": "normalized = (batch - batch.mean(axis=0)) / np.sqrt(batch.var(axis=0) + 1e-5)",
+            "text": "<code>axis=0</code> means \"down the rows, one answer per column\". So every feature (column) is normalized with its own mean and spread, using the 6 pictures of the batch."
+          },
+          {
+            "code": "z = (z - z.mean(axis=0)) / np.sqrt(z.var(axis=0) + 1e-5)",
+            "text": "The same operation placed inside the deep network, after each layer's multiplication and before the ReLU. With it, every starting size ends with a spread of about 0.59."
+          },
+          {
+            "code": "running_mean = (1 - momentum) * running_mean + momentum * values.mean()",
+            "text": "A running average: keep 90% of the old value and blend in 10% of each new batch's mean. After 200 batches it settles near the true mean 5.0."
+          },
+          {
+            "code": "layer_norm = (one_picture - one_picture.mean()) / np.sqrt(one_picture.var() + 1e-5)",
+            "text": "Layer normalization: the same formula, but the mean and spread come from the features of <em>one</em> picture, not from a batch. The result equals the batch example because the four numbers are the same."
+          }
+        ],
+        "ko": [
+          {
+            "code": "var = ((z - mean) ** 2).mean()",
+            "text": "분산: 각 숫자가 평균에서 떨어진 거리를 제곱하고 평균을 낸 것입니다. 여기서는 (16 + 4 + 0 + 36) / 4 = 14이므로 표준편차는 약 3.742입니다."
+          },
+          {
+            "code": "z_hat = (z - mean) / np.sqrt(var + 1e-5)",
+            "text": "정규화 그 자체입니다. 평균을 빼고 표준편차로 나눕니다. 아주 작은 <code>1e-5</code>(= 0.00001)는 0으로 나누는 일을 막습니다. 새 평균은 0, 새 퍼짐은 1이 됩니다."
+          },
+          {
+            "code": "print(\"after stretch and shift:\", (gamma * z_hat + beta).round(3))",
+            "text": "학습되는 숫자 두 개입니다. <code>gamma</code>는 늘이고 <code>beta</code>는 옮깁니다. 그게 신경망에 더 좋다면 정규화를 되돌리는 것도 학습할 수 있습니다."
+          },
+          {
+            "code": "normalized = (batch - batch.mean(axis=0)) / np.sqrt(batch.var(axis=0) + 1e-5)",
+            "text": "<code>axis=0</code>은 \"행들을 따라 내려가며 열마다 하나씩 답을 구한다\"는 뜻입니다. 그래서 특징(열)마다 배치의 그림 6개으로 자기 평균과 퍼짐을 구해 정규화합니다."
+          },
+          {
+            "code": "z = (z - z.mean(axis=0)) / np.sqrt(z.var(axis=0) + 1e-5)",
+            "text": "같은 연산을 깊은 신경망 안, 층의 곱셈 뒤 ReLU 앞에 넣은 것입니다. 이것이 있으면 어떤 시작 크기든 퍼짐이 약 0.59로 끝납니다."
+          },
+          {
+            "code": "running_mean = (1 - momentum) * running_mean + momentum * values.mean()",
+            "text": "이동 평균: 옛 값의 90%를 남기고 새 배치 평균을 10%만 섞습니다. 배치 200개를 지나면 진짜 평균 5.0 근처에 자리 잡습니다."
+          },
+          {
+            "code": "layer_norm = (one_picture - one_picture.mean()) / np.sqrt(one_picture.var() + 1e-5)",
+            "text": "층 정규화: 식은 같지만 평균과 퍼짐을 배치가 아니라 그림 <em>한 장</em>의 특징들에서 구합니다. 숫자 네 개가 앞의 예와 같아서 결과도 같습니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "augment_and_search",
+      "file": "augment_and_search.py",
+      "title": {
+        "en": "Data augmentation and hyperparameter search",
+        "ko": "데이터 증강과 하이퍼파라미터 탐색"
+      },
+      "summary": {
+        "en": "Shifted copies of the training digits (and an honest test of whether they help), then 9 learning-rate and weight-decay combinations chosen by a grid and by a random search on a log scale.",
+        "ko": "학습용 숫자를 옮긴 복사본(그리고 도움이 되는지 솔직하게 확인하기), 그다음 격자 탐색과 로그 척도의 무작위 탐색으로 고르는 학습률·가중치 감쇠 조합 9개."
+      },
+      "images": [
+        "augmentation.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "moved = np.stack([shift(p, move, order=0, mode=\"constant\") for p in pictures])",
+            "text": "A <strong>list comprehension</strong> shifts every picture by <code>move</code> pixels; pixels pushed off the edge disappear and the gap is filled with 0 (white background). <code>np.stack</code> glues the pictures back into one array."
+          },
+          {
+            "code": "return np.concatenate(all_images).reshape(-1, 64), np.concatenate(all_labels)",
+            "text": "<code>np.concatenate</code> puts the five blocks (original + four shifts) one after another. The labels are copied unchanged, since a shifted 3 is still a 3. <code>reshape(-1, 64)</code> flattens each picture to 64 numbers."
+          },
+          {
+            "code": "ax.imshow(X_aug[k * len(X_train)].reshape(8, 8), cmap=\"gray_r\")",
+            "text": "Draws one 8 × 8 picture. The augmented array is five blocks of 300, so picture number <code>k * 300</code> is the first picture of block <code>k</code>: the same digit, shifted differently."
+          },
+          {
+            "code": "def train_and_score(images, labels, lr, weight_decay, epochs=150, seed=0):",
+            "text": "Everything needed to try one setting, packed into a function: give it data and a learning rate and weight decay, and it trains a fresh network and returns the validation accuracy. <code>epochs=150</code> is a default that can be overridden."
+          },
+          {
+            "code": "return (predictions == torch.tensor(y_val)).float().mean().item()",
+            "text": "The share of validation pictures the network gets right. This one number is what the searches below try to make large."
+          },
+          {
+            "code": "grid = [(lr, wd) for lr in (1e-4, 1e-3, 1e-2) for wd in (0.01, 0.1, 1.0)]",
+            "text": "A list comprehension with two loops builds all 3 × 3 = 9 pairs. A grid tries only three different learning rates, however many weight-decay values we add."
+          },
+          {
+            "code": "random_trials = [(10 ** rng.uniform(-4, -1), 10 ** rng.uniform(-2, 1)) for _ in range(9)]",
+            "text": "Draw an exponent at random, then raise 10 to it: that spreads the values evenly over every power of ten. 9 pairs give 9 different learning rates. The loop variable <code>_</code> means \"I do not need the counter\"."
+          },
+          {
+            "code": "best = max(results)",
+            "text": "<code>results</code> holds (accuracy, learning rate, weight decay) triples. <code>max</code> compares triples by their first number first, so it returns the triple with the highest accuracy."
+          }
+        ],
+        "ko": [
+          {
+            "code": "moved = np.stack([shift(p, move, order=0, mode=\"constant\") for p in pictures])",
+            "text": "<strong>리스트 컴프리헨션</strong>이 모든 그림을 <code>move</code> 픽셀만큼 옮깁니다. 가장자리 밖으로 밀려난 픽셀은 사라지고 빈자리는 0(흰 배경)으로 채웁니다. <code>np.stack</code>이 그림들을 다시 배열 하나로 붙입니다."
+          },
+          {
+            "code": "return np.concatenate(all_images).reshape(-1, 64), np.concatenate(all_labels)",
+            "text": "<code>np.concatenate</code>가 다섯 묶음(원본 + 이동 네 개)을 차례로 이어 붙입니다. 옮긴 3도 여전히 3이므로 라벨은 그대로 복사합니다. <code>reshape(-1, 64)</code>는 그림마다 숫자 64개로 펼칩니다."
+          },
+          {
+            "code": "ax.imshow(X_aug[k * len(X_train)].reshape(8, 8), cmap=\"gray_r\")",
+            "text": "8 × 8 그림 한 장을 그립니다. 증강한 배열은 300개짜리 묶음 다섯 개이므로 <code>k * 300</code>번 그림은 <code>k</code>번째 묶음의 첫 그림, 즉 같은 숫자를 다르게 옮긴 것입니다."
+          },
+          {
+            "code": "def train_and_score(images, labels, lr, weight_decay, epochs=150, seed=0):",
+            "text": "설정 하나를 시험하는 데 필요한 모든 것을 함수 하나에 담았습니다. 데이터와 학습률, 가중치 감쇠를 주면 새 신경망을 학습시키고 검증 정확도를 돌려줍니다. <code>epochs=150</code>은 바꿀 수 있는 기본값입니다."
+          },
+          {
+            "code": "return (predictions == torch.tensor(y_val)).float().mean().item()",
+            "text": "신경망이 맞힌 검증 그림의 비율입니다. 아래의 탐색은 이 숫자 하나를 키우려고 합니다."
+          },
+          {
+            "code": "grid = [(lr, wd) for lr in (1e-4, 1e-3, 1e-2) for wd in (0.01, 0.1, 1.0)]",
+            "text": "반복문 두 개가 있는 리스트 컴프리헨션이 3 × 3 = 9쌍을 모두 만듭니다. 격자는 가중치 감쇠 값을 아무리 늘려도 서로 다른 학습률은 세 가지만 시험합니다."
+          },
+          {
+            "code": "random_trials = [(10 ** rng.uniform(-4, -1), 10 ** rng.uniform(-2, 1)) for _ in range(9)]",
+            "text": "지수를 무작위로 뽑고 10을 그만큼 거듭제곱합니다. 값이 10의 거듭제곱 구간마다 고르게 퍼집니다. 9쌍이면 서로 다른 학습률이 9개입니다. 반복 변수 <code>_</code>는 \"번호는 필요 없다\"는 뜻입니다."
+          },
+          {
+            "code": "best = max(results)",
+            "text": "<code>results</code>에는 (정확도, 학습률, 가중치 감쇠) 묶음이 들어 있습니다. <code>max</code>는 묶음을 첫 숫자부터 비교하므로 정확도가 가장 높은 묶음을 돌려줍니다."
+          }
+        ]
+      }
+    }
+  ]
+}

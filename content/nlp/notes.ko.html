@@ -1,40 +1,239 @@
 <h2 class="notes-title">자연어처리 기초</h2>
-<p>컴퓨터는 숫자로 일하고, 언어는 단어로 되어 있습니다. 그래서 모든 자연어처리 시스템은 두 질문에서 시작합니다. 텍스트를 어떤 단위로 자를 것인가, 그리고 각 단위를 의미를 담은 숫자로 어떻게 바꿀 것인가? 이 장은 두 질문에 답하며, 손으로 만든 사전에서 통계 기반 방법을 거쳐 학습된 단어 벡터(word2vec)에 이르는 길을 따라갑니다. 5부의 모든 언어 모델이 여전히 이 토대 위에 서 있습니다.</p>
+<div class="prereq">
+<p><strong>필요한 것:</strong> 더하기·곱하기·나누기, 비율(분수)을 아는 정도면 충분합니다. 벡터, 내적, 코사인 유사도는 <a data-ch="vectors"></a>에서 배운 것을 씁니다. 모르면 그 장의 3~4절만 먼저 보세요. Python은 리스트와 <code>for</code> 반복문을 써 본 적이 있으면 됩니다. 새로 나오는 문법(딕셔너리, 집합, 리스트 컴프리헨션)은 예제 해설에서 그때그때 설명합니다.</p>
+<p><strong>이 장에서 하는 일:</strong> 컴퓨터가 글을 숫자로 바꾸는 과정을 처음부터 따라갑니다. 글을 조각(토큰)으로 자르고, 조각을 센 다음, 마지막에는 조각의 <em>뜻</em>을 숫자 목록(벡터)에 담는 방법까지 갑니다. 모든 계산을 먼저 손으로 한 번 해 보고, 그다음 예제 코드로 확인합니다.</p>
+</div>
 
-<h2>1. 토큰화</h2>
-<p><strong>토크나이저</strong>는 텍스트를 <em>토큰</em>으로 나누고 각 토큰을 정수 ID로 바꿉니다. 기본 선택지는 세 가지입니다.</p>
+<h2>0. 왜 이걸 배우나요?</h2>
+<div class="intuition">
+<p>스마트폰 번역기, 검색창의 자동 완성, ChatGPT 같은 챗봇은 모두 우리가 쓴 글을 읽습니다. 하지만 컴퓨터 안에는 글자가 없습니다. 있는 것은 숫자뿐입니다. 그러니 "글을 숫자로 바꾸는 규칙"이 모든 언어 AI의 첫 단계입니다. 이 규칙이 어설프면 그 뒤에 아무리 똑똑한 모델이 와도 소용이 없습니다.</p>
+</div>
+<p>이 장은 두 가지 질문에 답합니다.</p>
+<ol>
+<li><strong>글을 어떤 단위로 자를까요?</strong> 글자 단위로, 단어 단위로, 아니면 그 중간으로?</li>
+<li><strong>각 조각을 어떤 숫자로 바꿔야 "뜻"이 담길까요?</strong> "고양이"와 "강아지"는 비슷하고 "고양이"와 "냉장고"는 멀다는 사실을 숫자가 알려 줘야 합니다.</li>
+</ol>
+<p>우리는 손으로 만든 사전, 단어 세기, 이웃 단어 세기, 그리고 학습으로 얻은 단어 벡터(word2vec)의 순서로 갑니다. 뒤에 나올 모든 언어 모델이 아직도 이 토대 위에 서 있습니다.</p>
+
+<h2>1. 토큰화: 글을 조각으로 자르기</h2>
+<div class="intuition">
+<p>레고로 집을 지으려면 먼저 블록의 종류를 정해야 합니다. 아주 작은 블록 몇 종류만 쓰면 무엇이든 만들 수 있지만 쌓는 데 시간이 오래 걸립니다. 집 한 채짜리 블록을 쓰면 빠르지만, 블록에 없는 집은 못 짓습니다. 글을 자를 때도 같습니다. 어떤 크기의 조각을 쓸지 정하는 일이 <strong>토큰화</strong>입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>토큰 (token)</dt><dd>글을 자른 조각 하나. 단어일 수도, 글자일 수도, 단어의 일부일 수도 있습니다</dd>
+<dt>토크나이저 (tokenizer)</dt><dd>글을 토큰으로 자르고, 각 토큰에 정수 번호를 붙여 주는 도구</dd>
+<dt>어휘 (vocabulary)</dt><dd>토크나이저가 아는 토큰 전체의 목록</dd>
+<dt>토큰 ID (token ID)</dt><dd>어휘에서 토큰이 차지하는 번호. 모델은 글자가 아니라 이 정수를 받습니다</dd>
+</dl></div>
+<p>글을 자르는 방법은 크게 세 가지입니다.</p>
 <table>
 <tr><th>단위</th><th>어휘 크기</th><th>문제</th></tr>
 <tr><td>단어</td><td>엄청나게 큼 (모든 단어의 모든 형태)</td><td>본 적 없는 단어는 "모름"이 된다. "learn", "learner", "learning"이 아무것도 공유하지 않는다</td></tr>
 <tr><td>문자</td><td>아주 작음</td><td>시퀀스가 매우 길어진다. 모델이 철자부터 배워야 한다</td></tr>
-<tr><td><strong>서브워드</strong></td><td>정한 크기, 예: 32,000–200,000</td><td>거의 모든 현대 모델이 쓰는 절충안</td></tr>
+<tr><td><strong>서브워드</strong> (단어의 일부)</td><td>정한 크기, 예: 32,000–200,000</td><td>거의 모든 현대 모델이 쓰는 절충안</td></tr>
 </table>
-<h3>바이트 페어 인코딩</h3>
-<p><strong>BPE</strong>는 데이터에서 서브워드를 배웁니다. 문자 하나하나에서 시작해, 가장 자주 붙어 나오는 쌍을 찾아 새 토큰으로 합치기를 되풀이하고, 정한 횟수만큼 합친 뒤 멈춥니다. <a href="#ex-bpe_tokenizer">bpe_tokenizer.py</a>에서 첫 병합은 <code>e+n</code>(10번)과 <code>l+o</code>이고, 28번 병합한 뒤에는 <code>learn</code>, <code>agent</code>, <code>tokeniz</code> 같은 덩어리가 토큰 하나가 됩니다. 새 단어는 아는 조각으로 만들어집니다. "newest"는 <code>new + est_</code>, "tokenizers"는 <code>tokeniz + er + s_</code>가 되고, 한 번도 본 적 없는 "robot"도 문자 단위로 처리됩니다.</p>
-<p>실제 토크나이저는 BPE를 <strong>바이트</strong>(UTF-8) 위에서 돌리므로, 어떤 텍스트든 "모름" 토큰 없이 인코딩할 수 있습니다. 대가는 불균등합니다. "AI"는 2바이트지만 "인공지능"은 4글자에 12바이트입니다. 토크나이저 학습 데이터에 드물었던 언어는 단어당 토큰이 더 많이 필요해서, 처리가 더 느리고 비쌉니다.</p>
-<div class="key"><p><strong>언어 모델은 글자를 보지 않는다.</strong> 모델이 보는 것은 <code>[learn][ing]</code> 같은 토큰 ID입니다. 그래서 LLM은 유창한 글을 쓰면서도 "strawberry에 r이 몇 개인가", 단어 뒤집기, 간단한 글자 퍼즐에서 실수합니다.</p></div>
+<p>예제 <a href="#ex-bpe_tokenizer">bpe_tokenizer.py</a>의 두 번째 칸에서 문장 "the learner is learning to relearn"을 두 방법으로 잘라 봅니다. 단어로 자르면 6개이고, 문자로 자르면 34개입니다(띄어쓰기는 <code>_</code>로 표시). 같은 문장이 다섯 배 넘게 길어졌습니다. 반대로 단어 단위에서는 "learner"와 "learning"이 서로 아무 관계도 없는 두 낱말이 됩니다.</p>
 
-<h2>2. 의미 표현하기: 사전에서 통계로</h2>
-<h3>시소러스</h3>
-<p>첫 접근은 의미를 손으로 적는 것이었습니다. WordNet(프린스턴, 1985년부터)은 영어 단어를 동의어 집합으로 묶고 "~의 일종" 같은 관계로 잇습니다. 정확하지만 만드는 데 비용이 크고, 갱신이 느리며("스마트폰"은 누군가 추가해야 했습니다), 미묘한 뉘앙스나 새로운 쓰임을 놓칩니다.</p>
-<h3>Bag-of-words와 TF-IDF</h3>
-<p>문서를 나타내는 가장 단순한 방법은 순서를 무시하고 단어 수를 세는 <strong>bag of words</strong>입니다. <strong>TF-IDF</strong>는 이 수에 가중치를 다시 줍니다. 이 문서에서의 단어 빈도에, 그 단어를 포함하는 문서 비율의 역수에 로그를 취한 값을 곱합니다. 그러면 어디에나 나오는 단어("the", "is")는 거의 무시되고 특징적인 단어가 크게 반영됩니다. 코사인 유사도를 쓰는 TF-IDF는 지금도 검색의 강력한 기준선이며, 32장 하이브리드 검색의 "키워드" 쪽 절반입니다.</p>
-<h3>분포 가설</h3>
-<p>"단어는 그 단어와 함께 다니는 단어들로 알 수 있다"(J. R. 퍼스, 1957). 비슷한 맥락에서 쓰이는 단어는 뜻도 비슷한 경향이 있습니다. 이를 활용하려면 <strong>동시발생 행렬</strong>을 만듭니다. 각 단어가 다른 모든 단어의 작은 창 안에 몇 번 함께 나오는지 세는 것입니다.</p>
-<ul>
-<li>날 것의 횟수는 흔한 단어가 지배합니다. <strong>점별 상호정보량</strong> PMI(x, y) = log P(x, y) / (P(x) P(y))는 두 단어가 우연히 기대되는 것보다 얼마나 더 자주 함께 나오는지 묻고, <strong>PPMI</strong>는 양수 값만 남깁니다.</li>
-<li>PPMI 행렬은 어휘 크기만큼 넓고 대부분 0입니다. <strong>SVD</strong>(15장의 PCA와 같은 아이디어)가 각 행을 짧고 밀집된 벡터로 압축합니다.</li>
-</ul>
-<p><a href="#ex-word_vectors">word_vectors.py</a>에서는 동물, 음식, 도시가 나오는 문장 3,600개를 생성합니다. 어느 단어가 무엇인지 아무도 알려 주지 않았는데도, 10차원 PPMI + SVD 벡터에서 "seoul"의 최근접 이웃은 london, tokyo, paris, busan이고, "rice"의 이웃은 noodles, bread, soup입니다.</p>
+<h3>컴퓨터 안에서 글은 이미 숫자입니다</h3>
+<p>사실 컴퓨터는 글자를 이미 숫자로 저장하고 있습니다. <strong>UTF-8</strong>이라는 규칙은 글자 하나를 <strong>바이트</strong> 1~4개로 저장합니다. 바이트 하나는 0부터 255까지의 정수입니다. 예제 첫 칸의 결과입니다.</p>
+<table>
+<tr><th>글</th><th>글자 수</th><th>바이트 수</th><th>바이트</th></tr>
+<tr><td>AI</td><td>2</td><td>2</td><td>65, 73</td></tr>
+<tr><td>인공지능</td><td>4</td><td>12</td><td>236, 157, 184, 234, 179, 181, …</td></tr>
+<tr><td>🤖</td><td>1</td><td>4</td><td>240, 159, 164, 150</td></tr>
+</table>
+<p>영어 글자는 1바이트인데 한글 한 글자는 3바이트입니다. 이 차이가 뒤에서 비용 문제가 됩니다.</p>
 
-<h2>3. word2vec: 세는 대신 예측하기</h2>
-<p><strong>word2vec</strong>(Mikolov 외, 2013)은 작은 신경망을 예측 과제로 학습시켜 벡터를 얻습니다.</p>
+<h3>바이트 페어 인코딩 (BPE)</h3>
+<div class="intuition">
+<p>BPE는 "자주 붙어 다니는 글자는 아예 한 덩어리로 묶자"는 방법입니다. 받아쓰기를 할 때 자주 나오는 "-ing"를 매번 세 글자로 쓰지 않고 한 기호로 줄여 쓰는 것과 같습니다. 어느 덩어리를 만들지는 사람이 정하지 않고, 글을 통계로 세어서 정합니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>말뭉치 (corpus)</dt><dd>학습에 쓰는 글 모음</dd>
+<dt>병합 (merge)</dt><dd>이웃한 두 기호를 새 기호 하나로 합치는 일</dd>
+<dt>BPE (byte-pair encoding)</dt><dd>가장 자주 이웃하는 쌍을 찾아 합치는 일을 되풀이하며 서브워드를 배우는 방법</dd>
+</dl></div>
+<p>아주 작은 말뭉치로 손으로 해 봅시다. 말뭉치에 단어 "low", "lower", "lowest"만 있다고 합시다. 단어 끝에는 <code>_</code>를 붙여 끝을 표시합니다.</p>
+<ol>
+<li>처음에는 글자 하나하나입니다: <code>l o w _</code>, <code>l o w e r _</code>, <code>l o w e s t _</code>.</li>
+<li>이웃한 쌍을 셉니다. <code>l+o</code>는 3번, <code>o+w</code>도 3번, <code>w+e</code>는 2번 … 가장 많은 쌍 하나를 고릅니다. 같으면 먼저 나온 것을 고릅니다. <code>l+o</code>를 합쳐 새 기호 <code>lo</code>를 만듭니다.</li>
+<li>다시 세면 <code>lo+w</code>가 3번으로 1등입니다. 합쳐서 <code>low</code>. 이제 세 단어 모두 <code>low</code>라는 덩어리로 시작합니다.</li>
+<li>정한 횟수만큼 되풀이하고 멈춥니다.</li>
+</ol>
+<p>예제는 이 일을 단어 24개짜리 말뭉치로 합니다. 병합을 28번 했을 때 처음 몇 단계는 이렇습니다.</p>
+<table>
+<tr><th>단계</th><th>합친 쌍</th><th>나온 횟수</th></tr>
+<tr><td>1</td><td><code>e</code> + <code>n</code> → <code>en</code></td><td>10</td></tr>
+<tr><td>2</td><td><code>l</code> + <code>o</code> → <code>lo</code></td><td>6</td></tr>
+<tr><td>3</td><td><code>lo</code> + <code>w</code> → <code>low</code></td><td>6</td></tr>
+<tr><td>10</td><td><code>lear</code> + <code>n</code> → <code>learn</code></td><td>5</td></tr>
+</table>
+<p>28번 병합한 뒤에는 <code>learn</code>, <code>agent</code>, <code>token</code>, <code>tokeniz</code> 같은 덩어리가 토큰 하나가 됩니다. 학습이 끝나면 처음 보는 단어도 <strong>배운 순서대로 병합을 다시 적용</strong>해서 자릅니다. 예제의 결과입니다.</p>
+<table>
+<tr><th>단어</th><th>토큰</th></tr>
+<tr><td>learning</td><td><code>learn</code> + <code>i</code> + <code>n</code> + <code>g</code> + <code>_</code></td></tr>
+<tr><td>newest</td><td><code>new</code> + <code>est_</code></td></tr>
+<tr><td>tokenizers</td><td><code>tokeniz</code> + <code>er</code> + <code>s_</code></td></tr>
+<tr><td>robot</td><td><code>r</code> + <code>o</code> + <code>b</code> + <code>o</code> + <code>t_</code></td></tr>
+</table>
+<p>"learn"처럼 말뭉치에 자주 나온 조각은 한 덩어리가 되고, 한 번도 못 본 "robot"은 글자 하나하나로 돌아갑니다. 그래도 "모름"이 되지는 않습니다. 이것이 서브워드의 장점입니다.</p>
+<p><strong>실제 토크나이저는</strong> BPE를 글자 대신 <strong>바이트</strong> 위에서 돌립니다. 그러면 어떤 글이든 "모름" 토큰 없이 인코딩할 수 있습니다. 대가는 불균등합니다. "AI"는 2바이트지만 "인공지능"은 4글자에 12바이트입니다. 토크나이저 학습 데이터에 드물었던 언어는 단어 하나에 토큰이 더 많이 필요해서, 처리가 더 느리고 비쌉니다.</p>
+<div class="key"><p><strong>언어 모델은 글자를 보지 않습니다.</strong> 모델이 보는 것은 <code>[learn][ing]</code> 같은 토큰 ID입니다. 그래서 LLM은 유창한 글을 쓰면서도 "strawberry에 r이 몇 개인가", 단어 뒤집기, 간단한 글자 퍼즐에서 실수합니다. 글자가 아니라 덩어리를 보고 있기 때문입니다.</p></div>
+
+<h2>2. 단어 세기: Bag of words와 TF-IDF</h2>
+<div class="intuition">
+<p>두 책이 비슷한지 알고 싶다면, 책장을 넘기지 않고 "각 단어가 몇 번 나오는지"만 세어 비교해도 꽤 알 수 있습니다. 요리책에는 "볶다", "소금"이 많이 나오고 축구 기사에는 "골", "감독"이 많이 나옵니다. 단어를 세는 것은 글을 숫자로 바꾸는 가장 쉬운 방법입니다.</p>
+</div>
+<p>손으로 해 봅시다. 문서 세 개가 있습니다.</p>
 <ul>
-<li><strong>CBOW</strong>(continuous bag of words): 주변 단어로 가운데 단어를 예측합니다.</li>
-<li><strong>Skip-gram</strong>: 가운데 단어로 주변 단어를 예측합니다.</li>
+<li>문서 0: <code>the robot cleans the floor</code></li>
+<li>문서 1: <code>the robot learns to walk</code></li>
+<li>문서 2: <code>the cat sleeps on the floor</code></li>
 </ul>
-<p>신경망의 첫 가중치 행렬이 <strong>임베딩 계층</strong>입니다. 원-핫 벡터를 곱하면 행 하나를 고르는 것과 같으므로 실제로는 조회 표이고, 그 행이 <em>곧</em> 단어의 벡터입니다. 소프트맥스로 어휘 전체를 예측하는 것은 비싸기 때문에, word2vec은 <strong>네거티브 샘플링</strong>을 씁니다. 실제로 나온 (단어, 문맥) 쌍마다 두 벡터를 끌어당기고, 무작위로 뽑은 "부정" 단어 몇 개(빈도<sup>0.75</sup>에 비례해 추출)와는 밀어냅니다. 거대한 다중 분류 문제 하나가 이진 로지스틱 회귀(13장) 몇 개로 바뀝니다.</p>
-<p>이렇게 3 에폭 학습한 예제의 word2vec도 동물, 음식, 도시를 묶어 내고, 더 미세한 구조까지 잡아냅니다. "apple"은 "rice"와 "noodles"(0.85, 0.84)보다 "bread"와 "soup"(0.99, 0.98)에 더 가깝습니다. 말뭉치에서 동물들이 먹는 다른 음식이기 때문입니다. 수십억 단어로 100–300차원을 학습한 실제 word2vec 모델은 king − man + woman ≈ queen 같은 유추로 유명합니다 (5장의 장난감 벡터와 비교해 보세요).</p>
+<p>서로 다른 단어는 10개입니다(cat, cleans, floor, learns, on, robot, sleeps, the, to, walk). 문서마다 각 단어가 몇 번 나오는지 세어 표에 적습니다. 이 표의 한 행이 문서 하나를 나타내는 10차원 벡터입니다.</p>
+<div class="terms"><dl>
+<dt>Bag of words (단어 가방)</dt><dd>글을 단어 개수의 벡터로 바꾸는 방법. 단어 순서는 버립니다. 단어를 가방에 넣고 흔든 것과 같습니다</dd>
+<dt>어휘 (vocabulary)</dt><dd>서로 다른 단어의 목록. 표의 열이 됩니다</dd>
+</dl></div>
+<table>
+<tr><th></th><th>cat</th><th>cleans</th><th>floor</th><th>learns</th><th>on</th><th>robot</th><th>sleeps</th><th>the</th><th>to</th><th>walk</th></tr>
+<tr><td>문서 0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>문서 1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>문서 2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>2</td><td>0</td><td>0</td></tr>
+</table>
+<p>이 표는 <a href="#ex-tfidf_search">tfidf_search.py</a>가 출력하는 표와 같습니다. 이제 질문("the robot")도 같은 방식으로 벡터로 바꾸면, <a data-ch="vectors"></a>의 코사인 유사도로 어느 문서가 가장 비슷한지 점수를 매길 수 있습니다. 이것이 검색 엔진의 뼈대입니다.</p>
+<p>그런데 문제가 있습니다. 예제에서 "the robot"을 검색하면 단어 개수로는 문서 0이 0.802, 문서 1이 0.632, 문서 2가 <strong>0.500</strong>이 나옵니다. 문서 2는 로봇 얘기가 아닌데 점수가 꽤 높습니다. "the"가 문서마다 흔하게 나오기 때문입니다. "the"는 어디에나 있으므로 문서를 구별하는 데 아무 도움이 안 됩니다.</p>
+
+<h3>TF-IDF: 드문 단어에 더 큰 점수를</h3>
+<div class="intuition">
+<p>시험 문제에서 모든 학생이 맞힌 문제는 학생을 구별해 주지 못합니다. 몇 명만 맞힌 어려운 문제가 실력을 알려 줍니다. 단어도 같습니다. 모든 문서에 나오는 단어는 점수를 거의 주지 말고, 소수의 문서에만 나오는 단어에 큰 점수를 주자는 것이 TF-IDF입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>TF (term frequency, 단어 빈도)</dt><dd>문서 안에서 그 단어가 차지하는 비율. 단어 수 ÷ 문서의 전체 단어 수</dd>
+<dt>DF (document frequency, 문서 빈도)</dt><dd>그 단어가 들어 있는 문서의 수</dd>
+<dt>IDF (inverse document frequency, 역문서 빈도)</dt><dd>DF가 작을수록(드문 단어일수록) 커지는 값</dd>
+<dt>로그 (log)</dt><dd>큰 수를 작게 눌러 주는 함수. 여기서는 "1이면 0, 커질수록 천천히 커진다"만 알면 됩니다. 컴퓨터가 계산해 줍니다</dd>
+</dl></div>
+<p>예제 단어들의 IDF를 계산해 봅시다. 문서는 전체 N = 3개입니다.</p>
+<table>
+<tr><th>단어</th><th>들어 있는 문서 수</th><th>IDF = log(3 ÷ 문서 수)</th></tr>
+<tr><td>the</td><td>3</td><td>log(3/3) = log(1) = 0.000</td></tr>
+<tr><td>floor, robot</td><td>2</td><td>log(3/2) = 0.405</td></tr>
+<tr><td>cleans, cat, walk …</td><td>1</td><td>log(3/1) = 1.099</td></tr>
+</table>
+<p>세 문서에 모두 있는 "the"의 IDF는 정확히 0입니다. 완전히 꺼 버리는 것입니다.</p>
+<p class="formula">TF-IDF(단어, 문서) = TF × IDF = (단어 수 ÷ 문서의 전체 단어 수) × log(N ÷ DF)</p>
+<p class="read">읽는 법: "이 문서에서 그 단어가 차지하는 비율에, 전체 문서 수를 그 단어가 든 문서 수로 나눈 값의 로그를 곱한다." N은 전체 문서 수, DF는 그 단어가 든 문서 수입니다.</p>
+<p>문서 0("the robot cleans the floor", 단어 5개)으로 계산합니다.</p>
+<table>
+<tr><th>단어</th><th>TF</th><th>IDF</th><th>TF × IDF</th></tr>
+<tr><td>the</td><td>2/5 = 0.4</td><td>0.000</td><td>0.000</td></tr>
+<tr><td>cleans</td><td>1/5 = 0.2</td><td>1.099</td><td>0.220</td></tr>
+<tr><td>robot</td><td>1/5 = 0.2</td><td>0.405</td><td>0.081</td></tr>
+<tr><td>floor</td><td>1/5 = 0.2</td><td>0.405</td><td>0.081</td></tr>
+</table>
+<p>"the"는 두 번이나 나오는데도 0이고, 한 번밖에 안 나온 "cleans"가 가장 큰 가중치를 받습니다. 예제가 출력한 TF-IDF 표의 문서 0 줄(<code>0.220</code>, <code>0.081</code>, <code>0.081</code>)과 같습니다.</p>
+<p>이제 같은 질문 "the robot"을 TF-IDF로 검색하면 어떻게 될까요?</p>
+<table>
+<tr><th>문서</th><th>단어 개수 점수</th><th>TF-IDF 점수</th></tr>
+<tr><td>문서 0 (the robot cleans the floor)</td><td>0.802</td><td>0.327</td></tr>
+<tr><td>문서 1 (the robot learns to walk)</td><td>0.632</td><td>0.208</td></tr>
+<tr><td>문서 2 (the cat sleeps on the floor)</td><td>0.500</td><td>0.000</td></tr>
+</table>
+<p>로봇과 상관없는 문서 2의 점수가 0.500에서 <strong>0.000</strong>으로 떨어졌습니다. "the"를 꺼 버렸기 때문입니다. 질문 "robot floor"에서는 문서 0이 0.463으로 1등이고, 두 단어가 하나씩 걸리는 문서 1과 문서 2는 둘 다 0.147로 비깁니다. 결과가 우리 직관과 맞습니다.</p>
+<p>TF-IDF에 코사인 유사도를 합친 방식은 지금도 검색의 강력한 기준선이며, <a data-ch="rag"></a>에서 보는 하이브리드 검색의 "키워드" 쪽 절반입니다.</p>
+<p><strong>더 알아보기 (선택)</strong> 단어 개수로 만든 벡터는 순서를 버리므로 "개가 사람을 문다"와 "사람이 개를 문다"를 구별하지 못합니다. 또 "자동차"와 "차"는 서로 다른 열이어서 전혀 관계없는 단어로 취급됩니다. 이 한계를 넘으려는 시도가 다음 절부터입니다.</p>
+
+<h2>3. 이웃으로 뜻 알아내기: 동시발생, PPMI, SVD</h2>
+<div class="intuition">
+<p>"스마트폰"이라는 낱말을 처음 들어도, "스마트폰으로 사진을 찍었다", "스마트폰 배터리가 닳았다", "스마트폰을 충전했다"라는 문장을 여러 번 보면 어떤 물건인지 감이 옵니다. 낱말의 뜻은 사전에만 있는 것이 아니라 <strong>그 낱말 옆에 어떤 낱말들이 오는지</strong>에 드러납니다. 이 생각을 <strong>분포 가설</strong>이라고 하며, "단어는 그 단어와 함께 다니는 단어들로 알 수 있다"(J. R. 퍼스, 1957)로 요약됩니다.</p>
+</div>
+<p>참고로 이 생각이 나오기 전에는 의미를 손으로 적었습니다. WordNet(프린스턴, 1985년부터)은 영어 단어를 동의어 집합으로 묶고 "~의 일종" 같은 관계로 잇는 <strong>시소러스</strong>(유의어 사전)입니다. 정확하지만 만드는 데 비용이 크고, 갱신이 느리며("스마트폰"은 누군가 추가해야 했습니다), 미묘한 뉘앙스나 새로운 쓰임을 놓칩니다.</p>
+<div class="terms"><dl>
+<dt>분포 가설 (distributional hypothesis)</dt><dd>비슷한 맥락에서 쓰이는 단어는 뜻도 비슷하다는 생각</dd>
+<dt>창 (window)</dt><dd>단어 앞뒤로 몇 칸까지를 "이웃"으로 볼지 정한 범위. 창 크기 2면 앞뒤 2칸씩</dd>
+<dt>동시발생 행렬 (co-occurrence matrix)</dt><dd>단어 i 곁(창 안)에 단어 j가 몇 번 나왔는지 센 표. 행도 열도 단어입니다</dd>
+</dl></div>
+<p>손으로 한 문장만 세어 봅시다. "the cat sleeps on the floor"에서 창 크기 1(바로 옆 칸만)이라고 하면 이웃 쌍은 the–cat, cat–sleeps, sleeps–on, on–the, the–floor 다섯 개입니다. 양방향으로 세면 표가 이렇게 됩니다.</p>
+<table>
+<tr><th></th><th>the</th><th>cat</th><th>sleeps</th><th>on</th><th>floor</th></tr>
+<tr><td>the</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>cat</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>sleeps</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>on</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>floor</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</table>
+<p>"the" 행은 (0, 1, 0, 1, 1)입니다. "the" 옆에는 cat, on, floor가 왔다는 뜻입니다. 이 행이 곧 "the"를 나타내는 벡터입니다. 말뭉치가 커지면 단어마다 이런 행이 생기고, 이웃이 비슷한 단어는 비슷한 행을 갖게 됩니다.</p>
+<p><a href="#ex-word_vectors">word_vectors.py</a>는 같은 일을 문장 3,600개, 서로 다른 단어 42개로 합니다. 문장은 틀로 만든 가짜 글입니다. 틀의 빈칸에 동물 5종(cat, dog, horse, rabbit, tiger), 음식 5종(rice, bread, noodles, apple, soup), 도시 5종(seoul, busan, paris, tokyo, london)을 무작위로 넣습니다. 방법에게는 "이 단어는 동물이다"라는 정보를 <strong>전혀 주지 않습니다</strong>. 또 동물 몇 마리에게는 좋아하는 음식(토끼와 말은 apple, 개는 bread, 고양이는 soup)을 붙여 둡니다. 나중에 이 구조가 드러나는지 봅시다.</p>
+
+<h3>흔한 단어 문제와 PPMI</h3>
+<div class="intuition">
+<p>"the"는 거의 모든 단어 옆에 나옵니다. 그러니 "rabbit 옆에 the가 자주 나온다"는 사실은 rabbit에 대해 알려 주는 것이 없습니다. 알고 싶은 것은 "우연히 기대되는 것보다 <em>더</em> 자주 붙어 다니는" 쌍입니다. 반 친구 모두와 친한 아이보다, 유독 한 친구와만 늘 붙어 다니는 아이가 둘의 특별한 관계를 보여 주는 것과 같습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>PMI (pointwise mutual information, 점별 상호정보량)</dt><dd>두 단어가 실제로 함께 나오는 비율을, 우연히 함께 나올 것으로 기대되는 비율과 비교한 값. 우연보다 많이 만나면 양수, 적게 만나면 음수</dd>
+<dt>PPMI (positive PMI)</dt><dd>PMI에서 음수를 0으로 바꿔 양수만 남긴 것</dd>
+</dl></div>
+<p>숫자를 하나 지어 봅시다. 단어 쌍 전체 중 (rabbit, hungry)가 함께 나온 비율이 0.002이고, rabbit이 나오는 비율이 0.01, hungry가 나오는 비율이 0.05라고 합시다. 둘이 서로 무관하다면 함께 나올 비율은 0.01 × 0.05 = 0.0005일 것입니다. 실제는 0.002이므로 우연의 4배입니다. 4배면 PMI는 양수(log 4)입니다. 반대로 실제가 우연의 4분의 1이면 PMI는 음수이고, PPMI는 이것을 0으로 바꿉니다.</p>
+<p class="formula">PMI(x, y) = log [ P(x, y) ÷ ( P(x) · P(y) ) ]</p>
+<p class="read">읽는 법: "단어 x와 y의 PMI는, x와 y가 함께 나올 확률 P(x, y)를 x가 나올 확률과 y가 나올 확률의 곱으로 나눈 값의 로그." 분모 P(x)·P(y)는 둘이 무관할 때 함께 나올 확률입니다. 분수가 1보다 크면 로그가 양수, 1이면 0, 1보다 작으면 음수입니다.</p>
+<p>예제는 "rabbit"의 이웃을 두 방식으로 뽑아 비교합니다.</p>
+<table>
+<tr><th>기준</th><th>rabbit의 이웃 상위 4개</th></tr>
+<tr><td>날 것의 횟수</td><td>the, ate, near, chased</td></tr>
+<tr><td>PPMI</td><td>my, hungry, near, chased</td></tr>
+</table>
+<p>횟수로는 "the"가 1등입니다. PPMI에서는 "the"가 사라지고 "my"와 "hungry"처럼 rabbit이 들어가는 문장 틀("my rabbit is hungry")에 특징적인 단어가 올라옵니다.</p>
+
+<h3>SVD: 긴 행을 짧게 압축하기</h3>
+<div class="intuition">
+<p>PPMI 표의 한 행은 어휘 크기만큼 깁니다(여기서는 42칸이고, 실제 어휘는 수만 칸입니다). 그리고 대부분 0입니다. 한 사람을 소개할 때 수만 가지 항목을 말하는 대신 "활발함, 꼼꼼함, 유머" 같은 핵심 몇 가지만 말하는 것처럼, 긴 행을 핵심 정보만 남긴 짧은 벡터로 줄이고 싶습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>SVD (특이값 분해)</dt><dd>표를 "정보가 큰 순서로 정렬된 부분들"로 쪼개는 계산. 앞쪽 몇 개만 남기면 표를 거의 그대로 흉내 내는 짧은 벡터를 얻습니다. <a data-ch="unsupervised"></a>의 PCA와 같은 아이디어입니다</dd>
+<dt>밀집 벡터 (dense vector)</dt><dd>대부분 0이 아니라 모든 칸에 의미 있는 숫자가 들어 있는 짧은 벡터</dd>
+</dl></div>
+<p>예제는 42칸짜리 행을 10칸으로 줄입니다(결과 모양 <code>(42, 10)</code>: 단어 42개, 단어당 숫자 10개). 그다음 코사인 유사도로 가장 가까운 단어를 찾으면 이렇습니다.</p>
+<table>
+<tr><th>단어</th><th>가장 가까운 이웃 (코사인 유사도)</th></tr>
+<tr><td>rabbit</td><td>dog 1.0, cat 1.0, horse 1.0, tiger 0.99</td></tr>
+<tr><td>apple</td><td>bread 1.0, soup 1.0, noodles 0.99, rice 0.99</td></tr>
+<tr><td>rice</td><td>noodles 1.0, bread 1.0, soup 1.0, apple 0.99</td></tr>
+<tr><td>seoul</td><td>london 1.0, tokyo 1.0, paris 1.0, busan 1.0</td></tr>
+</table>
+<p>동물은 동물끼리, 음식은 음식끼리, 도시는 도시끼리 모였습니다. 어느 단어가 무엇인지 아무도 알려 주지 않았는데도 말입니다. 문장에서 같은 자리에 들어가는 단어끼리 가까워진 것입니다.</p>
+
+<h2>4. word2vec: 세는 대신 예측하기</h2>
+<div class="intuition">
+<p>이웃을 세어서 표를 만드는 대신, "빈칸 맞히기 퀴즈"를 풀게 하면 어떨까요? "my ___ is hungry"에서 빈칸에 rabbit이 들어가는지 맞히려면 rabbit이 어떤 단어인지 알아야 합니다. 퀴즈를 많이 풀수록 단어마다 붙은 숫자 목록이 퀴즈를 잘 푸는 방향으로 조금씩 고쳐지고, 그 숫자 목록이 곧 단어의 벡터가 됩니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>word2vec</dt><dd>작은 신경망에게 이웃 단어 맞히기 퀴즈를 풀게 해서 단어 벡터를 얻는 방법 (Mikolov 외, 2013)</dd>
+<dt>CBOW (continuous bag of words)</dt><dd>주변 단어로 가운데 단어를 맞히는 방식</dd>
+<dt>skip-gram</dt><dd>가운데 단어로 주변 단어를 맞히는 방식. 이 장의 예제가 쓰는 방식</dd>
+<dt>임베딩 계층 (embedding layer)</dt><dd>단어마다 숫자 목록 한 줄이 있는 조회 표. 단어 번호로 행을 꺼내면 그 행이 단어의 벡터입니다</dd>
+<dt>네거티브 샘플링 (negative sampling)</dt><dd>"진짜 이웃"과 "무작위로 뽑은 가짜 이웃"을 구별하게 하는 학습 요령</dd>
+<dt>에폭 (epoch)</dt><dd>학습 데이터를 처음부터 끝까지 한 번 훑는 것</dd>
+</dl></div>
+<p>신경망의 첫 가중치 행렬이 <strong>임베딩 계층</strong>입니다. 단어 하나를 "해당 칸만 1이고 나머지는 0"인 긴 벡터(원-핫 벡터)로 나타내고 이 행렬에 곱하면 결국 행 하나를 고르는 것과 같습니다. 그래서 실제로는 번호로 행을 꺼내는 조회 표처럼 쓰고, 그 행이 <em>곧</em> 단어의 벡터입니다. 예제에서는 <code>W_in</code>이 이 표입니다. 단어 42개에 칸 10개짜리, 처음에는 작은 무작위 숫자입니다.</p>
+<p>어휘 전체를 한꺼번에 예측(소프트맥스)하면 단어가 수만 개일 때 너무 비쌉니다. 그래서 <strong>네거티브 샘플링</strong>을 씁니다.</p>
+<ol>
+<li>말뭉치에서 실제로 이웃한 (단어, 문맥) 쌍을 하나 꺼냅니다. 예: (rabbit, hungry). 정답은 "진짜 이웃"(1)입니다.</li>
+<li>무작위로 단어 5개를 뽑아 가짜 쌍을 만듭니다. 예: (rabbit, london). 정답은 "가짜"(0)입니다. 흔한 단어가 조금 더 자주 뽑히도록 빈도<sup>0.75</sup>에 비례해 뽑습니다.</li>
+<li>두 벡터의 내적을 시그모이드(0~1 사이로 누르는 함수)에 넣어 "진짜일 확률"을 예측합니다.</li>
+<li>예측이 틀린 만큼 두 벡터를 조금 움직입니다. 진짜 쌍은 서로 끌어당기고, 가짜 쌍은 밀어냅니다.</li>
+</ol>
+<p>이렇게 거대한 다중 분류 문제 하나가 "진짜냐 가짜냐" 이진 분류 여섯 개로 바뀝니다. 이것은 <a data-ch="supervised-1"></a>의 로지스틱 회귀와 같은 종류의 문제입니다. 이웃 쌍은 모두 49,136개이고, 3 에폭을 학습합니다. 학습이 진행되며 쌍당 평균 오차(loss)가 1.810, 1.694, 1.730으로 변합니다. 세 번째에 조금 올라간 것은 무작위로 뽑는 가짜 쌍이 매번 달라서 생기는 흔들림이고, 이 정도는 정상입니다.</p>
+<p>학습이 끝난 word2vec의 이웃은 이렇습니다.</p>
+<table>
+<tr><th>단어</th><th>가장 가까운 이웃 (코사인 유사도)</th></tr>
+<tr><td>rabbit</td><td>dog 0.99, cat 0.98, horse 0.97, tiger 0.94</td></tr>
+<tr><td>apple</td><td>bread 0.99, soup 0.98, rice 0.85, noodles 0.84</td></tr>
+<tr><td>rice</td><td>noodles 0.99, soup 0.91, bread 0.91, apple 0.85</td></tr>
+<tr><td>seoul</td><td>london 0.99, paris 0.99, tokyo 0.99, busan 0.97</td></tr>
+</table>
+<p>PPMI + SVD와 마찬가지로 동물, 음식, 도시가 묶입니다. 한 가지 더 흥미로운 점이 있습니다. "apple"은 "rice", "noodles"(0.85, 0.84)보다 "bread"와 "soup"(0.99, 0.98)에 더 가깝습니다. 앞에서 말뭉치에 "토끼와 말은 apple을 먹고, 개는 bread, 고양이는 soup을 먹는다"는 구조를 넣어 두었기 때문입니다. 동물들이 먹는 음식이 apple, bread, soup이고 rice와 noodles는 그런 문장에 나오지 않습니다. 모델이 이 미세한 차이까지 잡아낸 것입니다.</p>
+<p>수십억 단어로 100~300차원을 학습한 실제 word2vec 모델은 king − man + woman ≈ queen 같은 <strong>유추</strong>로 유명합니다. <a data-ch="vectors"></a>의 손으로 만든 장난감 벡터와 비교해 보세요. 그쪽은 우리가 특징을 직접 적었고, 여기서는 기계가 특징을 스스로 배웁니다.</p>
 <table>
 <tr><th></th><th>통계 기반 (PPMI + SVD)</th><th>예측 기반 (word2vec)</th></tr>
 <tr><td>학습</td><td>한 번 세고, 행렬 분해 한 번</td><td>작은 SGD 단계를 많이</td></tr>
@@ -43,15 +242,35 @@
 <tr><td>품질</td><td colspan="2">잘 조정하면 실제로 비슷하다 (Levy &amp; Goldberg, 2014는 둘이 밀접하게 관련됨을 보였다)</td></tr>
 </table>
 
-<h2>4. 단어 벡터에서 언어 모델로</h2>
-<p>word2vec 벡터는 <em>정적</em>입니다. "bank"는 강둑이든 은행이든 벡터가 하나뿐입니다. 순환 신경망(22장)과 그 뒤의 트랜스포머(24장)는 문장 전체에 따라 달라지는 <strong>문맥적</strong> 벡터를 계산합니다. 하지만 첫 단계는 같습니다. 토크나이저, 그리고 각 토큰 ID를 학습된 벡터로 바꾸는 임베딩 계층입니다. 추천 시스템(17장)의 사용자·항목 ID 임베딩도 다른 어휘에 같은 아이디어를 적용한 것입니다.</p>
+<h2>5. 단어 벡터에서 언어 모델로</h2>
+<div class="intuition">
+<p>word2vec의 단어 벡터는 사전에 한 줄씩 적힌 뜻풀이 같습니다. "배"라는 단어에는 먹는 배, 타는 배, 신체의 배가 있는데 사전의 한 줄은 하나뿐입니다. 문장을 읽고 그때그때 뜻을 정하려면 문장 전체를 보는 모델이 필요합니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>정적 벡터 (static vector)</dt><dd>문장과 상관없이 단어마다 항상 같은 벡터</dd>
+<dt>문맥적 벡터 (contextual vector)</dt><dd>같은 단어라도 문장에 따라 달라지는 벡터</dd>
+</dl></div>
+<p>word2vec 벡터는 <em>정적</em>입니다. "bank"는 강둑이든 은행이든 벡터가 하나뿐이어서, 두 뜻이 한 벡터에 뒤섞입니다. 순환 신경망(<a data-ch="sequences"></a>)과 그 뒤의 어텐션과 트랜스포머(<a data-ch="attention"></a>, <a data-ch="transformers"></a>)는 문장 전체에 따라 달라지는 <strong>문맥적</strong> 벡터를 계산합니다. 하지만 첫 단계는 모두 같습니다. 토크나이저로 글을 토큰 ID로 바꾸고, 임베딩 계층으로 각 ID를 학습된 벡터로 바꿉니다. 추천 시스템(<a data-ch="recommender"></a>)의 사용자·항목 ID 임베딩도 다른 어휘에 같은 아이디어를 적용한 것입니다.</p>
+
+<div class="key">
+<p><strong>이 장의 요약</strong></p>
+<ul>
+<li>모델은 글자가 아니라 <strong>토큰 ID</strong>를 봅니다. 서브워드(BPE)는 글자와 단어의 절충안이고, 처음 보는 단어도 아는 조각으로 자릅니다.</li>
+<li>한글은 한 글자가 3바이트라서, 영어 중심으로 학습된 토크나이저에서는 같은 뜻을 담는 데 토큰이 더 많이 듭니다.</li>
+<li><strong>Bag of words</strong>는 단어 개수의 벡터입니다. <strong>TF-IDF</strong>는 흔한 단어(the)의 가중치를 0에 가깝게, 드문 단어의 가중치를 크게 만들어 검색을 좋게 합니다.</li>
+<li>단어의 뜻은 이웃 단어에 드러납니다(분포 가설). 이웃을 세어 PPMI와 SVD로 압축하든, word2vec으로 이웃을 예측하게 하든, 비슷한 자리에 쓰이는 단어는 비슷한 벡터가 됩니다.</li>
+<li><strong>임베딩 계층</strong>은 단어 번호로 벡터를 꺼내는 조회 표입니다. 이 벡터는 정적이어서 한 단어의 여러 뜻을 구별하지 못합니다.</li>
+</ul>
+</div>
 
 <h2>연습 문제</h2>
 <div class="exercise">
 <ol>
-<li>BPE 말뭉치에 한국어 단어 열 개(예: 학습, 학습자, 학습하다, 재학습)를 추가하세요. 문자 단위와 UTF-8 바이트 단위로 각각 BPE를 돌려 보세요. 어느 쪽이 쓸모 있는 한국어 서브워드를 더 빨리 배우고, 왜 그런가요?</li>
-<li>직접 만든 짧은 문서 세 개에서 단어 "agent"의 TF-IDF를 손으로 계산하세요. 그다음 "the"의 가중치가 0에 가까운 이유를 설명하세요.</li>
-<li><code>word_vectors.py</code>에서 창 크기를 2에서 1과 4로 바꿔 보세요. 최근접 이웃이 어떻게 바뀌나요?</li>
-<li>"bank"(또는 한국어 "배")가 서로 다른 뜻으로 쓰인 문장 두 개를 쓰세요. word2vec 벡터 하나로 두 뜻을 모두 잘 나타낼 수 없는 이유는 무엇인가요?</li>
+<li><strong>(손으로)</strong> "the cat sat"과 "the dog sat" 두 문서만 있을 때 서로 다른 단어는 몇 개이고, 각 문서의 bag-of-words 벡터는 무엇인가요? 두 벡터의 코사인 유사도를 계산하세요. <em>힌트: 어휘를 (cat, dog, sat, the) 순서로 놓고, 공통인 칸은 sat과 the입니다.</em></li>
+<li><strong>(손으로)</strong> 문서 세 개 중 두 개에만 나오는 단어의 IDF는 얼마인가요? 세 개 모두에 나오는 단어는요? 왜 후자가 검색에 쓸모없는지 한 문장으로 설명하세요. <em>힌트: IDF = log(N ÷ DF)이고 log(1) = 0입니다.</em></li>
+<li><strong>(손으로)</strong> 말뭉치에 단어 "lo", "low", "lowest"가 있을 때 BPE를 두 단계 손으로 해 보세요. 첫 번째로 합칠 쌍은 무엇인가요? <em>힌트: 모든 단어의 끝에 <code>_</code>를 붙이고, 이웃한 쌍이 몇 번 나오는지 세어 보세요.</em></li>
+<li><code>tfidf_search.py</code>에 네 번째 문서 "the robot sleeps"를 추가하고 "the robot"을 다시 검색하세요. 어떤 숫자가 바뀌나요? 다른 문서에 있는 단어의 IDF까지 바뀌는 이유는 무엇인가요? <em>힌트: N이 4가 되고 DF도 바뀝니다.</em></li>
+<li><code>bpe_tokenizer.py</code>의 말뭉치에 한국어 단어 열 개(학습, 학습자, 학습하다, 재학습 …)를 추가하세요. BPE는 어떤 조각을 배우나요? 글자 단위로 돌릴 때와 UTF-8 바이트 단위로 돌릴 때를 비교하면 어느 쪽이 쓸모 있는 한국어 조각을 더 빨리 배울까요? <em>힌트: 한글 한 글자가 바이트 몇 개인지 첫 칸의 출력을 보세요.</em></li>
+<li><code>word_vectors.py</code>에서 창 크기를 2에서 1과 4로 바꿔 보세요(<code>- 2</code>와 <code>+ 3</code>). 최근접 이웃이 어떻게 바뀌나요? 그리고 "bank"(또는 한국어 "배")가 서로 다른 뜻으로 쓰인 문장 두 개를 쓰고, word2vec 벡터 하나가 두 뜻을 모두 잘 나타내지 못하는 이유를 설명하세요. <em>힌트: 정적 벡터는 단어마다 하나뿐입니다.</em></li>
 </ol>
 </div>

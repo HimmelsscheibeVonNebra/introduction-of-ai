@@ -1,17 +1,45 @@
 <h2 class="notes-title">Coding with AI</h2>
-<p>You will write a lot of code in this course, and AI assistants can help you write it faster. They can also hand you code that looks right, runs, passes a test — and is wrong. This chapter is about getting the speed without the errors: what these tools are, how to ask them well, how they fail, and how to verify their output before you rely on it.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> the lists, <code>for</code> loops, <code>if</code>, functions and error-message reading from <a data-ch="python-basics"></a> are enough. The examples use plain Python without NumPy. One example uses random numbers, so recall the reproducibility section of <a data-ch="tools"></a> for why we fix a seed. Syntax you have not seen yet (<code>assert</code>, <code>try</code>/<code>except</code>, slices, <code>while</code> and so on) is explained by the "Reading the code, line by line" box under each example as it appears. The code in this chapter is for <strong>reading, running and changing</strong>, not for memorising.</p>
+<p><strong>What this chapter does:</strong> it shows what AI coding assistants are, how to ask them well, how they go wrong, and how to check their output before you trust it. You will test one plausible-looking but wrong function by hand to find its bug, and then see how to make the computer find bugs for you.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>In this course you read and change a lot of code. Ask an AI assistant and code appears in seconds. But that code is written <strong>confidently and plausibly</strong>. When it is wrong, it does not look wrong. It is like copying homework from a senior student who explains everything with confidence and not checking it. If it is right, you are lucky; if it is wrong, it is your responsibility.</p>
+</div>
+<p>The goal of this chapter is to get the speed without the errors. AI assistants are very useful tools, but <em>checking</em> a tool's output is the human's job. The checking methods in this chapter (tests, edge cases, property checks) are just as useful for code you write yourself.</p>
 
 <h2>1. Kinds of coding assistance</h2>
+<div class="intuition">
+<p>"Help with the car" can mean a navigation display, lane keeping or full self-driving. They differ in how much the person still drives. Coding assistants are similar: one answers your questions, one suggests the next line as you type, and one walks around the project and edits it itself.</p>
+</div>
+<div class="terms"><dl>
+<dt>large language model (LLM)</dt><dd>a model trained on a huge amount of text and code to keep predicting "the most plausible next piece". It is the brain of a coding assistant.</dd>
+<dt>token</dt><dd>the small piece of text an LLM reads and writes: a word, or part of a word.</dd>
+<dt>chat assistant</dt><dd>an assistant that writes answers and code when you ask in conversation. You copy the result yourself.</dd>
+<dt>inline completion</dt><dd>a feature of the editor that suggests the next line in faded text while you type.</dd>
+<dt>coding agent</dt><dd>an assistant that reads files, runs commands and edits the project itself. It is one kind of the agent you met in <a data-ch="agents"></a>.</dd>
+</dl></div>
 <table>
 <tr><th>Kind</th><th>How you use it</th><th>Good for</th></tr>
 <tr><td>Chat assistant</td><td>describe a task in a conversation; copy the answer</td><td>explanations, small functions, debugging help, learning an API</td></tr>
 <tr><td>Inline completion</td><td>the editor suggests the next lines as you type</td><td>boilerplate, repetitive code, finishing an obvious pattern</td></tr>
 <tr><td>Coding agent</td><td>the assistant reads files, runs commands and edits the project itself</td><td>multi-file changes, running tests, chores across a repository</td></tr>
 </table>
-<p>All three are built on large language models, which generate code by predicting likely next tokens (Chapters 28–30). That explains both their strength — they have seen an enormous amount of code — and their typical weakness: they produce what is <em>plausible</em>, and plausible is not the same as correct. A coding agent is also an agent in the sense of Chapter 2, with actuators that can change your files; Chapter 33 covers permissions and sandboxes.</p>
+<p>All three are built on large language models, which generate code by predicting likely next tokens (you will learn how in <a data-ch="transformers"></a> and <a data-ch="pretraining"></a>). That explains both their strength and their typical weakness. They have seen an enormous amount of code, so they write it well, but what they produce is <em>plausible</em> code, and plausible is not the same as correct.</p>
+<p>A coding agent is also an agent in the sense of <a data-ch="agents"></a>. Recall its PEAS: the sensors are file contents and command output, and the actuators are <em>edits to your files</em>. Because the actuators change the real world, permissions and safeguards matter, and <a data-ch="llm-agents"></a> covers them.</p>
 
 <h2>2. Asking well</h2>
-<p>The quality of the answer depends heavily on the request. A good request contains:</p>
+<div class="intuition">
+<p>If you tell a taxi driver "just go", the driver does not know where. If you say "Seoul Station, exit 3, fastest way, I have luggage", the driver goes exactly there. AI assistants are the same: the answer is as exact as the <em>information you give</em>.</p>
+</div>
+<div class="terms"><dl>
+<dt>prompt</dt><dd>the request text you hand to an AI.</dd>
+<dt>function signature</dt><dd>the shape of a function: its name, what it takes in and what it gives back. Example: <code>median(values)</code> takes a list and gives back one number.</dd>
+<dt>edge case</dt><dd>an awkward input outside the ordinary: an empty list, a single value, an even count, negative numbers.</dd>
+</dl></div>
+<p>A good request contains four things.</p>
 <ul>
 <li><strong>Context</strong> — language and version, libraries you use, the surrounding code or data format.</li>
 <li><strong>The exact task</strong> — inputs, outputs, and what "done" means.</li>
@@ -26,45 +54,109 @@ Better: Write a Python 3 function median(values: list[float]) -> float.
         - Do not modify the caller's list.
         Examples: [3,1,2] -> 2, [4,1,3,2] -> 2.5, [] -> ValueError.
         Also give me pytest tests for these cases.</code></pre>
-<p>Asking for tests together with the code is cheap and catches many problems. Asking the model to explain its code line by line is a good way to find out whether <em>you</em> understand it.</p>
+<p>The example requests are written in English like the code, but you may write in Korean too. The "Weak" request is one line. The "Better" one asks for even length, the empty list, keeping the original list, examples and tests. Its example <code>[4,1,3,2] -> 2.5</code> is exactly the case that exposes the bug in the next section. A good request already contains <em>a way to check the answer</em>.</p>
+<p>Asking for tests together with the code (<code>pytest</code> is Python's best-known testing tool) costs almost nothing and catches many problems. Asking the assistant to explain its code line by line is also a good habit. If some part of the explanation does not make sense, that is a sign that <em>you</em> do not yet understand the code. More techniques for writing requests come in <a data-ch="prompting"></a>.</p>
 
 <h2>3. How generated code goes wrong</h2>
+<div class="intuition">
+<p>Picture a student who hands in an answer sheet with great confidence. The easy questions are all right, and one question with a trap is missed. Code written by an AI is usually like that. It works for ordinary inputs and fails only on the tricky ones, so a quick look makes it seem right.</p>
+</div>
+<div class="terms"><dl>
+<dt>hallucination</dt><dd>an AI making up something untrue and presenting it as fact. In code it shows up as calls to functions or packages that do not exist.</dd>
+<dt>data leakage</dt><dd>information from the test data seeping into training, so that a model looks better than it really is. <a data-ch="evaluation"></a> covers it in detail.</dd>
+<dt>off-by-one error</dt><dd>a mistake that is wrong by one place. Counting a position one too far or one too few is the typical case.</dd>
+</dl></div>
 <table>
 <tr><th>Failure</th><th>What it looks like</th></tr>
 <tr><td>Missed edge cases</td><td>works for the typical input, fails on empty, even-length, negative, very large or Unicode input</td></tr>
 <tr><td>Invented APIs</td><td>calls a function, argument or package that does not exist — or a package name that someone has registered with malicious code</td></tr>
 <tr><td>Outdated APIs</td><td>uses a function that was renamed or removed in the version you have</td></tr>
-<tr><td>Silently wrong numbers</td><td>off-by-one, wrong axis, integer division, data leakage in an ML pipeline (Chapter 16) — no error, just a wrong result</td></tr>
+<tr><td>Silently wrong numbers</td><td>off-by-one, wrong axis, integer division, data leakage in an ML pipeline (<a data-ch="evaluation"></a>) — no error, just a wrong result</td></tr>
 <tr><td>Insecure code</td><td>SQL built by string concatenation, secrets hard-coded, user input passed to a shell</td></tr>
 <tr><td>Over-reach</td><td>an agent "fixes" the failing test by changing the test, or edits files you did not ask about</td></tr>
 </table>
-<p>The <a href="#ex-ai_median">median example</a> has the most common failure: it passes the one test it came with and fails on every even-length list.</p>
+<p>The commonest of these is "missed edge cases". The example <a href="#ex-ai_median">ai_median.py</a> shows it. Suppose an assistant wrote "a function that returns the median of a list of numbers". The median is the middle value when the numbers are lined up from smallest to largest. If the count is even there are two middle values, and we take their average.</p>
+<p>The function the assistant wrote is four lines. It sorts the list and returns the value at position "length divided by 2". The test that came with it is <code>median([3, 1, 2]) == 2</code>, and it passes. Is the function really correct? Let us follow it by hand.</p>
+<table>
+<tr><th>Input</th><th>After sorting</th><th>count // 2</th><th>Value returned</th><th>Right answer</th><th>Result</th></tr>
+<tr><td>[3, 1, 2]</td><td>[1, 2, 3]</td><td>3 // 2 = 1</td><td>2</td><td>2</td><td>right</td></tr>
+<tr><td>[5]</td><td>[5]</td><td>1 // 2 = 0</td><td>5</td><td>5</td><td>right</td></tr>
+<tr><td>[4, 1, 3, 2]</td><td>[1, 2, 3, 4]</td><td>4 // 2 = 2</td><td>3</td><td>(2 + 3) / 2 = 2.5</td><td><strong>wrong</strong></td></tr>
+<tr><td>[−5, −1, −3]</td><td>[−5, −3, −1]</td><td>3 // 2 = 1</td><td>−3</td><td>−3</td><td>right</td></tr>
+<tr><td>[10, 20]</td><td>[10, 20]</td><td>2 // 2 = 1</td><td>20</td><td>15</td><td><strong>wrong</strong></td></tr>
+</table>
+<p>Running the code gives the same results. Of the five cases, <code>[4, 1, 3, 2]</code> returns 3 (the right answer is 2.5) and <code>[10, 20]</code> returns 20 (the right answer is 15). <strong>Every list of even length is wrong,</strong> because the function always returns the upper one of the two middle values. The empty list <code>[]</code> is worse. There is no middle position, so the function stops with an <code>IndexError</code>, "list index out of range", and that message does not tell you the real problem (an empty list has no median).</p>
+<p>The last part of the example is a fixed version. For an empty list it raises a <code>ValueError</code> with a clear message, and for an even count it averages the two middle values. It passes all five cases.</p>
+<p>The lesson is this: <strong>one test that came with the code, and passed, proves almost nothing.</strong> That test was simply a case the assistant already got right. You have to create the edge cases yourself.</p>
 
 <h2>4. Verifying before you trust</h2>
+<div class="intuition">
+<p>When a shop hands you change, you count it. Not because you distrust the cashier, but because if it is wrong, you are the one who loses. Code is the same. Whoever wrote the code you hand in, you are the one responsible if it is wrong.</p>
+</div>
+<div class="terms"><dl>
+<dt>test</dt><dd>choosing an input and the answer you expect, running the code and checking that they match.</dd>
+<dt>property</dt><dd>a rule that must be true whatever the input. Example: "the median is at least the minimum and at most the maximum".</dd>
+<dt>counterexample</dt><dd>a concrete input that shows a claim to be false.</dd>
+<dt>reference implementation</dt><dd>an answer you already have reason to trust. Here, Python's <code>statistics.median</code>.</dd>
+<dt>shrinking</dt><dd>reducing a failing input to the simplest input that still fails.</dd>
+<dt>diff</dt><dd>a line-by-line list of the differences between before and after a change. You use it to see what an agent changed.</dd>
+</dl></div>
 <div class="key"><p><strong>You are responsible for code you submit, whoever wrote it.</strong> If you cannot explain why it is correct, it is not finished.</p></div>
 <ol>
 <li><strong>Read it.</strong> Can you explain each line? Look up any function you do not recognise in the official documentation.</li>
 <li><strong>Run it</strong> on the example in your request, then on edge cases you choose yourself.</li>
-<li><strong>Test properties, not just examples.</strong> A property is something that must hold for <em>every</em> input: a median lies between min and max; sorting twice equals sorting once; shuffling the input does not change a mean. <a href="#ex-property_check">property_check.py</a> generates a thousand random lists, finds a failing one, and shrinks it to <code>[0, -1]</code>.</li>
+<li><strong>Test properties, not just examples.</strong> A property is something that must hold for <em>every</em> input, as defined above: a median lies between min and max; sorting twice equals sorting once; shuffling the input does not change a mean.</li>
 <li><strong>Compare with a trusted reference</strong> when one exists (here, Python's <code>statistics.median</code>).</li>
 <li><strong>Review the diff</strong> of any change an agent makes, especially to tests and configuration.</li>
 </ol>
-<p>Note what the property example also shows: the buggy median passes the shuffle property. Passing one check proves little; a set of independent checks proves much more.</p>
+<p>Step 3 can be done by letting <em>the computer find the counterexample</em> instead of thinking up edge cases yourself. The example <a href="#ex-property_check">property_check.py</a> does it like this.</p>
+<ol>
+<li><strong>Make random lists.</strong> It makes up to 1000 lists of 1 to 8 whole numbers between -20 and 20. The seed is fixed at 7, so everyone gets the same lists.</li>
+<li><strong>Compare with the reference.</strong> If our <code>median</code> disagrees with <code>statistics.median</code>, the list "fails". The first failing list is <code>[-11, 5, -17, -16, 14, -14]</code>. Indeed, its length, 6, is even.</li>
+<li><strong>Shrink it.</strong> Six numbers do not make the problem easy to see. So it tries (a) removing one number, (b) removing two numbers, (c) moving one number halfway toward 0, takes the simplest list that still fails, and repeats. In the end <code>[0, -1]</code> remains.</li>
+</ol>
+<p>Let us check the shrunk counterexample by hand. Sorting <code>[0, -1]</code> gives <code>[-1, 0]</code>, and position 1 (the count 2 divided by 2) holds 0. But the average of the two middle values −1 and 0 is −0.5. The example's output says the same: <code>median([0, -1]) = 0, but statistics.median gives -0.5</code>. A list of just two numbers strips away all the clutter of the six-number list and leaves the essence of the bug. It is much easier for a person to read and understand.</p>
+<p><strong>What if there is no trusted reference?</strong> Then you can only check properties. Step 3 of the example checks "shuffling a list must not change its median". The median is found after sorting, so the order of the input should not matter. As a formula:</p>
+<p class="formula">median(shuffled v) = median(v)</p>
+<p class="read">How to read it: "the median of the shuffled list v equals the median of v before shuffling." This must be true for every v.</p>
+<p>The result is <code>shuffle property violated by: None</code>: none of the 1000 random lists broke the property. <strong>The buggy median passes the shuffle check.</strong> It is wrong, but because it always sorts first, it is wrong in the same way every time. Passing one property check proves almost nothing. A set of independent checks proves much more.</p>
+<p>You also have to be careful in choosing properties. Exercise 3 lets you find this out for yourself.</p>
 
 <h2>5. Using AI honestly in this course</h2>
+<div class="intuition">
+<p>In a paper you name the sources whose words you use. AI help is the same. Getting help is not wrong; hiding that you got help is. And even with help, you are the one who has to understand the result and answer for it.</p>
+</div>
+<div class="terms"><dl>
+<dt>AI-use log</dt><dd>a short record of which tool you asked, what you asked, what you kept, and what you changed and why.</dd>
+</dl></div>
 <ul>
 <li>You may use AI assistants for coding unless an assignment says otherwise.</li>
 <li>Keep a short <strong>AI-use log</strong> in each lab report: which tool, what you asked, what you kept, what you changed and why.</li>
 <li>You must be able to explain every line you submit. Oral checks may ask you to.</li>
 <li>Never paste exam questions, other students' work or private data into an AI tool.</li>
 </ul>
+<p>An example of one log entry: "Tool: chat assistant. Request: a palindrome checker (a text that reads the same backwards) with tests. Kept: the skeleton of the function. Changed: added one line to ignore spaces and capital letters. Reason: it failed on an input with spaces such as 'A man a plan'."</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>Coding assistants come as <strong>chat</strong>, <strong>inline completion</strong> and <strong>coding agents</strong>. All sit on LLMs that produce "plausible next tokens", so plausible but wrong code can appear.</li>
+<li>A good request contains <strong>context, the exact task, constraints and examples</strong>, and asks for tests too.</li>
+<li>The commonest failure is a <strong>missed edge case</strong>. One test that came with the code and passed proves almost nothing.</li>
+<li>Verify in this order: <strong>read, run, check properties, compare with a reference, read the diff</strong>. You can let the computer find and shrink counterexamples from random inputs.</li>
+<li>Passing one check is not evidence. Use several <strong>independent checks</strong>.</li>
+<li>Whoever submits code is responsible for it. Log your AI use honestly and be able to explain every line.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
+<li><strong>(By hand)</strong> What does the buggy <code>median</code> above return for <code>[7, 1, 5, 3]</code>? What is the right answer? Draw a table with the sorted list, count // 2 and the value returned. <em>Hint: sorted, it is [1, 3, 5, 7]. The two middle values are 3 and 5.</em></li>
+<li><strong>(By hand)</strong> Write a request asking an AI for "a function that checks whether a string is a palindrome (a text that reads the same forwards and backwards)", with all four parts: context, the exact task, constraints and examples. <em>Hint: say in the constraints how spaces, capital letters and the empty string should be treated. Use the "Better" request in section 2 as a model.</em></li>
+<li>Add two more properties to <code>property_check.py</code>: <code>min(v) &lt;= median(v) &lt;= max(v)</code>, and <code>median([x + c for x in v]) == median(v) + c</code>. Predict which one the buggy median fails, then run it. The result may surprise you: neither property catches the bug. Write down why, and find one property of your own that does catch it. <em>Hint: if you flip the sign of every number, the median must flip sign too. Does a function that picks the upper middle value keep that property?</em></li>
 <li>Ask an AI assistant for a function that checks whether a string is a palindrome. Before running it, write five test cases, including one with spaces and capital letters and one with Korean text. How many pass?</li>
-<li>Add two more properties to <code>property_check.py</code>: <code>min(v) &lt;= median(v) &lt;= max(v)</code>, and <code>median([x + c for x in v]) == median(v) + c</code>. Predict which one the buggy median fails, then run it. What does the result tell you about choosing properties?</li>
-<li>Ask an assistant to "load a CSV and train a classifier" with scikit-learn. Find one line in the answer that would cause data leakage or a version problem — or explain why there is none.</li>
-<li>Write the AI-use log entry for exercise 1.</li>
+<li>Ask an assistant to "load a CSV and train a classifier" with scikit-learn. Find one line in the answer that would cause data leakage or a version problem, or explain why there is none. <em>Hint: look for a transformation done before the data is split. <a data-ch="evaluation"></a> explains leakage.</em></li>
+<li>Write the AI-use log entry for exercise 4.</li>
 </ol>
 </div>

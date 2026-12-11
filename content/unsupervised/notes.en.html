@@ -1,49 +1,208 @@
 <h2 class="notes-title">Unsupervised Learning</h2>
-<p>Labels are expensive: someone has to read every email, examine every scan, tag every photo. Most data has none. <strong>Unsupervised learning</strong> finds structure in unlabelled data — groups of similar examples (clustering) and a few directions that capture most of the variation (dimensionality reduction). The results feed visualisation, compression, anomaly detection, and features for later supervised models.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> the mean (add the numbers, divide by how many there are) and the distance between two points (Pythagoras). That a vector is "a list of numbers" is from <a data-ch="vectors"></a>; variance and the normal (bell-shaped) distribution are from <a data-ch="statistics"></a>. Any new word is explained on the spot, so do not worry. For Python, it is enough to have used a list and a <code>for</code> loop.</p>
+<p><strong>What this chapter does:</strong> it shows how an AI can find structure in data that has "no answer key". First <em>clustering</em>, which groups similar things (k-means, Gaussian mixtures, hierarchical clustering, DBSCAN); then <em>dimensionality reduction</em>, which shrinks data that has too many numbers (PCA, t-SNE). We calculate small cases by hand first, then check with code.</p>
+</div>
 
-<h2>1. Clustering with k-means</h2>
-<p>Given a number k, k-means looks for k centres such that every point is close to its nearest centre. It alternates two steps until nothing changes:</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Imagine you have just moved house and 200 unlabelled boxes are piled in the hall. You can still open them one by one and sort: "kitchen things, books, clothes." Nobody told you the right answer, yet you found the structure yourself. That is <strong>unsupervised learning</strong>.</p>
+</div>
+<p>Most real data has no labels. To mark millions of emails "spam or not", a person would have to read them all; to mark medical scans "lesion present", a doctor must spend time. Labels are expensive, so methods that are useful without labels matter. A shop splitting customers into groups with similar tastes, a security system spotting a login that looks unlike the usual ones, and squeezing a table of hundreds of numbers into one 2-D picture you can look at all belong here.</p>
+<p><em>Supervised</em> learning, where we teach with answers, was <a data-ch="supervised-1"></a> and <a data-ch="supervised-2"></a>. This chapter is the other side: learning without answers.</p>
+<div class="terms"><dl>
+<dt>label</dt><dd>the answer attached to one piece of data, e.g. "cat" on a photo</dd>
+<dt>unsupervised learning</dt><dd>learning from the data alone, with no labels, to find structure (groups, important directions, ...)</dd>
+<dt>clustering</dt><dd>putting similar data points into groups (clusters)</dd>
+<dt>dimensionality reduction</dt><dd>cutting down how many numbers (features) describe each data point while keeping as much of the important information as possible</dd>
+</dl></div>
+
+<h2>1. k-means: sort by moving the centres</h2>
+<div class="intuition">
+<p>Picture 300 students scattered over a playground. You plant 3 flags and say "walk to the nearest flag." Once they have gathered, you move each flag to the middle of its crowd. Now some students are closer to a different flag, so they walk over, and you move the flags again. When nobody changes sides any more, you stop. That is k-means.</p>
+</div>
+<div class="terms"><dl>
+<dt>k-means</dt><dd>an algorithm that splits points into k groups, where you choose k</dd>
+<dt>centre</dt><dd>the point that represents a group: the average position of that group's points</dd>
+<dt>mean</dt><dd>add up the numbers and divide by how many there are</dd>
+</dl></div>
+<p>The algorithm repeats two steps.</p>
 <ol>
-<li><strong>Assign</strong> each point to its nearest centre.</li>
-<li><strong>Update</strong> each centre to the mean of the points assigned to it.</li>
+<li><strong>Assign</strong>: put every point in the group of its nearest centre.</li>
+<li><strong>Update</strong>: move each centre to the average position of its group's points.</li>
 </ol>
-<p>Each step lowers the <em>inertia</em> — the sum of squared distances to the nearest centre — so the algorithm always converges, but only to a <em>local</em> optimum that depends on the starting centres. Run it several times (scikit-learn's <code>n_init</code>) or use k-means++ initialisation, which spreads the first centres out.</p>
-<h3>Choosing k</h3>
-<p>Inertia always falls as k grows (with k = n it is zero), so look for an <strong>elbow</strong>: in <a href="#ex-kmeans_gmm">kmeans_gmm.py</a> inertia drops from 1055 to 213 between k = 2 and 3, then barely moves. The <em>silhouette score</em> and, above all, whether the clusters are useful for your purpose are better guides than any formula.</p>
-<h3>What k-means assumes</h3>
-<p>k-means uses distance to a centre, so it assumes clusters that are round, of similar size and similar density. On stretched clusters it cuts across them (agreement with the truth: ARI 0.58).</p>
+<p>Let us do it by hand with six numbers. The quiz scores 1, 2, 3, 10, 11, 13 are to be split into k = 2 groups, with the two centres starting at 1 and 2. The first part of <a href="#ex-kmeans_gmm">kmeans_gmm.py</a> does exactly this.</p>
+<table>
+<tr><th>Step</th><th>Assignment (scores 1, 2, 3, 10, 11, 13)</th><th>New centres</th></tr>
+<tr><td>1</td><td>[0, 1, 1, 1, 1, 1] (1 is closer to the first centre, the rest to the second)</td><td>1.0 and 7.8</td></tr>
+<tr><td>2</td><td>[0, 0, 0, 1, 1, 1] (1, 2, 3 are closer to 1.0; 10, 11, 13 are closer to 7.8)</td><td>2.0 and 11.33</td></tr>
+<tr><td>3</td><td>nothing changed, so we stop</td><td>same</td></tr>
+</table>
+<p>In step 1 the second centre moves to (2 + 3 + 10 + 11 + 13) ÷ 5 = 7.8. In step 2 the score 3 is closer to the centre 1.0 than to 7.8 (distance 2 against 4.8), so it changes to the first group. In three steps we get "three small numbers, three large numbers".</p>
+<h3>How good is the grouping? Inertia</h3>
+<div class="intuition">
+<p>If the groups are good, every point sits close to its own centre. Measuring "how spread out the points are around their centres" as one number lets us compare groupings.</p>
+</div>
+<div class="terms"><dl>
+<dt>inertia</dt><dd>for each point, square the distance to its own centre, then add all these up. Smaller means the points sit closer to their centres</dd>
+</dl></div>
+<p>For the result above, inertia = (1−2)² + (2−2)² + (3−2)² + (10−11.33)² + (11−11.33)² + (13−11.33)² ≈ 2 + 4.67 = 6.67. The example prints <code>inertia = 6.67</code>.</p>
+<p>Neither step can raise the inertia, so k-means always stops. But where it stops can depend on <strong>where the centres started</strong>. In practice we restart several times and keep the best result (scikit-learn's <code>n_init</code>), or use k-means++, which picks the starting centres far apart from one another.</p>
+<h3>Choosing k: the elbow</h3>
+<div class="intuition">
+<p>Inertia always falls as k grows; giving every point its own group makes it 0. That is not grouping at all. So we look for the bend where inertia stops falling quickly, like the elbow of an arm.</p>
+</div>
+<p>The example measures inertia for k = 1 to 6 on three round blobs (300 points).</p>
+<table>
+<tr><th>k</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+<tr><td>inertia</td><td>2635.1</td><td>1054.9</td><td>213.2</td><td>188.7</td><td>163.0</td><td>137.6</td></tr>
+</table>
+<p>From k = 2 to 3 inertia drops hard, from 1054.9 to 213.2; afterwards it creeps down. The elbow is at k = 3, and there really are three blobs. The agreement with the true grouping (see the term below) is 1.0, a perfect match. In the left panel of <code>clusters.png</code>, check that each red × (a centre) sits in the middle of a blob.</p>
+<div class="terms"><dl>
+<dt>elbow method</dt><dd>try several k, plot the inertia, and choose the k where the curve bends and the drop becomes slow</dd>
+<dt>ARI (adjusted Rand index)</dt><dd>a score for how well our groups match the true groups: 1 is a perfect match, near 0 is chance level. The true labels are used only to compute this score, never for learning</dd>
+</dl></div>
+<p>Besides inertia there is the <em>silhouette score</em>, which asks "is a point close to its own group and far from the others?". But a better test than any formula is "is this grouping useful for my purpose?".</p>
+<h3>Where k-means is weak: groups that are not round</h3>
+<p>k-means only looks at the distance to a centre, so it assumes groups that are round and of similar size. On long, slanted groups it cuts in the wrong place. The example stretches and tilts three blobs (<code>make_blobs</code>, <code>random_state=170</code>) to test this. Agreement with the truth (ARI) is a low 0.577 for k-means. In the middle panel of the picture, the long groups are cut across and the colours are mixed.</p>
 
-<h2>2. Gaussian mixture models and EM</h2>
-<p>A <strong>Gaussian mixture model</strong> (GMM) says the data was generated by k Gaussian distributions (Chapter 5), each with its own mean, covariance (shape and orientation) and weight. Fitting it uses the <strong>expectation–maximisation (EM)</strong> algorithm, a soft version of k-means:</p>
+<h2>2. Gaussian mixture models: soft clustering that also learns shapes</h2>
+<div class="intuition">
+<p>k-means knows only each group's "centre". In effect it thinks every group is a round circle. A Gaussian mixture model learns, for each group, "the centre, the spread, and the tilt" together, so it recognises long, slanted ovals. It also answers in <strong>probabilities</strong>: "this point is group A with 83% and group C with 17%".</p>
+</div>
+<div class="terms"><dl>
+<dt>Gaussian distribution</dt><dd>the normal distribution: most values in the middle, fewer and fewer towards both sides, a bell shape (<a data-ch="statistics"></a>)</dd>
+<dt>Gaussian mixture model (GMM)</dt><dd>a model that assumes the data was produced by several Gaussian distributions mixed together, and fits each one's position, shape and share</dd>
+<dt>covariance</dt><dd>how much two values rise and fall together. In 2-D it describes which way a group is stretched and how much (its shape and tilt)</dd>
+<dt>EM algorithm (expectation–maximisation)</dt><dd>a method that alternates "guess which group each point belongs to" with "refit the groups using that guess". A soft version of k-means</dd>
+</dl></div>
+<p>Like k-means, EM alternates two steps.</p>
 <ul>
-<li><strong>E-step</strong>: for every point, compute the probability that each component generated it ("responsibilities").</li>
-<li><strong>M-step</strong>: re-estimate each component's mean, covariance and weight from the points, weighted by those responsibilities.</li>
+<li><strong>E-step (guess)</strong>: for every point, work out the probability that each group produced it. Instead of 100% for one group, the point is split up: "A 83%, C 17%".</li>
+<li><strong>M-step (refit)</strong>: use those probabilities as weights to recompute each group's centre, shape and share.</li>
 </ul>
-<p>Because each component learns its own covariance, the GMM recovers the stretched clusters exactly (ARI 1.0) where k-means fails, and it reports <em>how sure</em> it is about each point. EM is a general method for models with hidden (latent) variables; the same idea underlies variational autoencoders in Chapter 26.</p>
+<p>On the stretched data in <a href="#ex-kmeans_gmm">kmeans_gmm.py</a> the GMM scores an ARI of <strong>1.0</strong>, against 0.577 for k-means. In the right panel of the picture the three long groups are separated cleanly.</p>
+<p>It also prints probabilities. The first point is <code>[1. 0. 0.]</code>: certainly the first group. The least certain point is <code>[0.832 0. 0.168]</code>: 83.2% the first group, 16.8% the third. It sits on the border between two groups. k-means cannot tell you how sure it is.</p>
+<p><strong>Going further (optional):</strong> EM is a general method for fitting models that contain a hidden variable (here, each point's true group). The variational autoencoder in <a data-ch="generative"></a> is also a model with hidden variables.</p>
 
-<h2>3. Density-based clustering: DBSCAN</h2>
-<p>DBSCAN does not take k. It grows clusters through dense regions: a point with at least <em>min_samples</em> neighbours within radius <em>eps</em> is a core point, clusters are chains of core points and their neighbours, and points in sparse regions are labelled <strong>noise</strong>. It finds clusters of any shape — on two interleaved half-moons it scores ARI 1.0 where k-means scores 0.27 — and is a natural anomaly detector. Its weakness is choosing eps when density varies across the data.</p>
+<h2>3. Hierarchical clustering: merge the closest, grow a tree</h2>
+<div class="intuition">
+<p>At a family gathering everyone first stands alone. The two people standing closest pair up, then that pair joins another pair or person, and so on, until everyone is one big crowd. Write down the order of the joins and you have a tree. That is hierarchical clustering. You do not have to choose k in advance.</p>
+</div>
+<div class="terms"><dl>
+<dt>hierarchical clustering</dt><dd>start with every point as its own group and merge the two closest groups, one merge at a time</dd>
+<dt>dendrogram</dt><dd>a tree-shaped picture of the merges and the distance at which each happened. The higher a horizontal bar, the later and farther apart the merge</dd>
+<dt>single linkage</dt><dd>the rule that the distance between two groups is the distance between their closest pair of members</dd>
+</dl></div>
+<p>Five friends' homes are on a map (units: km). Ana (0, 0), Ben (1, 0), Cho (5, 4), Dev (6, 4), Eli (6, 6). The order of merges worked out by hand in <a href="#ex-hierarchy_dbscan">hierarchy_dbscan.py</a> is:</p>
+<table>
+<tr><th>Order</th><th>Groups merged</th><th>Distance then</th></tr>
+<tr><td>1</td><td>Ana + Ben</td><td>1.00</td></tr>
+<tr><td>2</td><td>Cho + Dev</td><td>1.00</td></tr>
+<tr><td>3</td><td>Eli + (Cho, Dev)</td><td>2.00</td></tr>
+<tr><td>4</td><td>(Ana, Ben) + (Eli, Cho, Dev)</td><td>5.66</td></tr>
+</table>
+<p>In merge 3, Eli and Dev are 2 apart (same x = 6, with y = 4 and 6), which is the closest pair, so the distance is 2.00. The 5.66 in merge 4 is the distance between Ben (1, 0) and Cho (5, 4): √(4² + 4²) = √32 ≈ 5.66. The distances from SciPy's <code>linkage</code>, <code>[1.0, 1.0, 2.0, 5.66]</code>, match the hand calculation.</p>
+<p>The left panel of <code>hierarchy_dbscan.png</code> is the dendrogram. Pairs that join low are close friends; the long bar at the top says "the two neighbourhoods are far apart". Cut the tree with a horizontal line at some height and you get as many groups as branches it crosses. For example, cutting at height 2.5 gives two groups: (Ana, Ben) and (Cho, Dev, Eli).</p>
 
-<h2>4. Dimensionality reduction: PCA</h2>
-<p>Many datasets have more features than they need. The 8×8 digit images in <a href="#ex-pca_digits">pca_digits.py</a> have 64 pixels, but neighbouring pixels are strongly correlated. <strong>Principal component analysis</strong> finds new axes — the <em>principal components</em> — ordered by how much variance they capture:</p>
+<h2>4. DBSCAN: grow groups along crowded places</h2>
+<div class="intuition">
+<p>In a photo of the night sky, places crowded with stars are galaxies, and a lone star far from the rest belongs to none. DBSCAN joins up the crowded places into groups and leaves a lonely point out of every group as <strong>noise</strong>. The shape of the group does not matter.</p>
+</div>
+<div class="terms"><dl>
+<dt>DBSCAN</dt><dd>a clustering method that treats a connected crowded region as one group. You do not choose the number of groups</dd>
+<dt>eps (radius)</dt><dd>the radius of the circle drawn around each point. "Inside it means neighbour"</dd>
+<dt>min_samples</dt><dd>if a point's circle holds at least this many points (itself included), the point counts as crowded (a "core point")</dd>
+<dt>noise</dt><dd>a point that is neither a core point nor next to one, so it belongs to no group. It is labelled -1</dd>
+</dl></div>
+<p>The method: draw a circle of radius eps around every point and count its neighbours. With enough neighbours it is a core point, and core points that are neighbours of each other are chained into one group. A point that is next to a core point but has too few neighbours itself becomes the edge of that group. Every other point is noise.</p>
+<p>The example tries k-means and DBSCAN on two interlocking half-moons (400 points). The moons are not round, so k-means cuts straight through the middle. In the middle panel of the picture, each moon is split into two colours.</p>
+<table>
+<tr><th>Method</th><th>ARI</th></tr>
+<tr><td>k-means</td><td>0.274</td></tr>
+<tr><td>DBSCAN (eps = 0.2, min_samples = 5)</td><td>1.000</td></tr>
+</table>
+<p>DBSCAN follows each moon's curve and finds both moons exactly, with 0 noise points.</p>
+<p><strong>The value of eps decides the result.</strong> On the same data, changing only the radius gives:</p>
+<table>
+<tr><th>eps</th><th>groups</th><th>noise points</th></tr>
+<tr><td>0.05</td><td>28</td><td>218</td></tr>
+<tr><td>0.1</td><td>4</td><td>10</td></tr>
+<tr><td>0.2</td><td>2</td><td>0</td></tr>
+<tr><td>0.5</td><td>1</td><td>0</td></tr>
+</table>
+<p>With a circle that is too small (0.05), points find no neighbours, the groups shatter, and more than half of the points become noise. With a circle that is too big (0.5), the two moons are joined into one. A good radius has to be found by looking at the data, and when different regions are crowded to different degrees, one eps cannot suit them all; that is DBSCAN's weak point. On the other hand, because it keeps "noise" apart, it is also used to find odd points that differ from the usual.</p>
+
+<h2>5. PCA: from 64 numbers down to 2</h2>
+<div class="intuition">
+<p>Say you throw a stick into the air and take a photo of it. The stick lives in 3-D, but one flat (2-D) photo still tells you most of which way it is long. From which direction should you shoot to lose the least? From the direction in which the points are <strong>spread out the most</strong>. PCA finds such directions, one after another.</p>
+</div>
+<div class="terms"><dl>
+<dt>dimension</dt><dd>how many numbers describe one data point. An 8×8 grey image has 64 pixels, so it has 64 dimensions</dd>
+<dt>PCA (principal component analysis)</dt><dd>finds the directions in which the data is spread out the most (principal components), in order, and keeps only the first few to shrink the data</dd>
+<dt>variance</dt><dd>how far values spread from their mean (<a data-ch="statistics"></a>). In PCA: "the amount of variation in the data"</dd>
+<dt>explained variance ratio</dt><dd>what percentage of all the variation the kept directions hold</dd>
+<dt>eigenvector and eigenvalue</dt><dd>of a covariance matrix: an eigenvector is a "direction of spread", and its eigenvalue is a number saying how far the data spreads along that direction. This meaning is all you need here</dd>
+<dt>projection</dt><dd>turning each data point into numbers by taking its dot product with the chosen directions: its position along each direction</dd>
+</dl></div>
+<p><a href="#ex-pca_digits">pca_digits.py</a> uses 1797 images of handwritten digits. Each one is 8×8 = 64 pixel brightnesses (0 is white, 16 is the darkest), so one image is a vector of 64 numbers (<a data-ch="vectors"></a>). All together they form a table (a matrix) with 1797 rows and 64 columns. But neighbouring pixels have similar values, so we do not need all 64 numbers.</p>
+<p>The steps of PCA are:</p>
 <ol>
-<li>Centre the data (subtract the mean of each feature).</li>
-<li>Compute the covariance matrix.</li>
-<li>Its eigenvectors are the components; its eigenvalues are the variance along each.</li>
-<li>Project the data onto the top few components.</li>
+<li><strong>Centre</strong>: subtract each pixel's average from that pixel. The middle of the data becomes the origin.</li>
+<li><strong>Measure the spread</strong>: build the covariance matrix, a table of how every pair of pixels varies together.</li>
+<li><strong>Find the directions</strong>: the eigenvectors of this matrix are the "directions of spread", and the attached eigenvalues are the variance (size of spread) along them. Line them up from the largest eigenvalue.</li>
+<li><strong>Project</strong>: take the dot product of each image with the first few directions, so each image becomes a few numbers.</li>
 </ol>
-<p>On the digits, 10 components keep 74% of the variance and 30 keep 96%. Projected onto just two, the ten digit classes already form visible groups — without PCA ever seeing a label. PCA is linear; methods such as <strong>t-SNE</strong> and <strong>UMAP</strong> make non-linear 2-D maps that separate the groups more clearly, but they distort distances and are for looking, not measuring.</p>
-<div class="key"><p><strong>Uses of dimensionality reduction:</strong> visualising high-dimensional data, compressing it, removing noise, speeding up later models, and fighting the curse of dimensionality (Chapter 13).</p></div>
+<p>The example does steps 1 to 4 by hand and checks that the result agrees with scikit-learn's <code>PCA</code>. It prints <code>hand-made PCA matches scikit-learn (up to sign): True</code>. "Up to sign" means that an arrow flipped to point the other way is still the same axis.</p>
+<h3>How much is kept?</h3>
+<p>If we keep a few directions, how much of the variation survives?</p>
+<table>
+<tr><th>Directions kept</th><th>2</th><th>5</th><th>10</th><th>20</th><th>30</th></tr>
+<tr><td>Variation kept</td><td>29%</td><td>54%</td><td>74%</td><td>89%</td><td>96%</td></tr>
+</table>
+<p>Cutting 64 numbers down to 30 still keeps 96%. The top row of <code>pca_digits.png</code> shows one image of the digit 0 rebuilt from 2, 10 and 30 numbers. With only 2 numbers it is blurry, with a mean pixel error of 1.89 (on a 0 to 16 scale); with 10 numbers the error is 1.02, and with 30 it is 0.44, closer and closer to the original.</p>
+<h3>One picture: PCA and t-SNE</h3>
+<p>We cannot draw 64 dimensions, but we can draw 2. In the lower part of the picture, the left map uses the two PCA directions. The colours are the real digits (0 to 9), which PCA never saw while learning. Even so, the same digits sit roughly together, though the middle overlaps a lot.</p>
+<div class="terms"><dl>
+<dt>t-SNE</dt><dd>a way to draw a 2-D map that concentrates on "points that were close stay close on the map". It can unfold curved shapes (it is non-linear)</dd>
+<dt>UMAP</dt><dd>a method with the same aim as t-SNE. It is faster and keeps the overall layout a little better</dd>
+</dl></div>
+<p>The t-SNE map on the right splits the ten digits into clear islands. The numbers say the same. The share of points whose nearest neighbour is the same digit is 99% with the original 64 pixels, 59% with 2 PCA numbers, and 99% on the t-SNE map. PCA throws away so much that neighbourhoods fall apart, while t-SNE keeps them.</p>
+<p>But t-SNE is for <strong>looking</strong>. The distances between islands and the sizes of islands mean nothing, and the picture can change from run to run (with other settings). To measure distances, or to feed a later model, a method with clear rules such as PCA is safer.</p>
+<p>What dimensionality reduction is used for: looking at high-dimensional data, saving space (compression), removing noise, speeding up later models, and easing the "curse of dimensionality", where having too many numbers (features) leaves too little data for each region.</p>
 
-<h2>5. Evaluating without labels</h2>
-<p>Unsupervised results are hard to judge because there is no right answer to compare with. Options: internal scores (inertia, silhouette), stability (do the clusters survive resampling?), agreement with labels when some exist (the ARI used in this chapter's examples), and — most important — whether a domain expert finds the groups meaningful and whether they improve a downstream task.</p>
+<h2>6. How do you evaluate without answers?</h2>
+<div class="intuition">
+<p>An exam without an answer sheet cannot be marked. So with unsupervised learning we do not ask "does it match the answer?" but "are the groups stable and useful?" It is like asking, after sorting your moving boxes, "is it now easier to find things?"</p>
+</div>
+<p>There are several ways.</p>
+<ul>
+<li><strong>Internal scores</strong>: numbers such as inertia or the silhouette score, computed from the data alone.</li>
+<li><strong>Stability</strong>: if you resample the data a little, do the same groups appear?</li>
+<li><strong>When some labels exist</strong>: compare with them using ARI, as in this chapter's examples. Note that the true labels were used only for scoring, never for learning.</li>
+<li><strong>Expert eyes</strong>: does someone from the field say "these groups mean something"? Do the groups really improve the task that follows (recommendation, anomaly detection, ...)? This is the most important test.</li>
+</ul>
+
+<div class="key">
+<p><strong>Chapter summary</strong></p>
+<ul>
+<li><strong>Unsupervised learning</strong> finds structure in data without labels. The two big jobs are grouping (clustering) and shrinking (dimensionality reduction).</li>
+<li><strong>k-means</strong> repeats "assign to the nearest centre, then move each centre to the mean". You choose k, and the elbow of the inertia curve helps. It is weak on groups that are not round (ARI 0.577).</li>
+<li>A <strong>Gaussian mixture model</strong> learns each group's position and shape and answers with probabilities. It found the long groups (ARI 1.0).</li>
+<li><strong>Hierarchical clustering</strong> merges the closest first and gives a dendrogram. <strong>DBSCAN</strong> chains crowded places, finds groups of any shape and leaves noise aside; the result depends strongly on eps.</li>
+<li><strong>PCA</strong> keeps only the directions of greatest spread. It keeps 96% of the variation of the 64-pixel digit images in 30 numbers. t-SNE is a map for looking at; do not trust its distances.</li>
+<li>With no answers, evaluation is hard. Look at stability and, above all, usefulness.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Run the hand-written <code>kmeans</code> on the blobs with five different seeds and k = 3. Do you always get the same inertia? Why not?</li>
-<li>In <code>kmeans_gmm.py</code>, set <code>covariance_type="spherical"</code> for the GMM. What happens on the stretched clusters, and why?</li>
-<li>Train a k-NN classifier on the digits using all 64 pixels and using only the first 10 principal components. Compare accuracy and speed.</li>
-<li>Find eps values for which DBSCAN on the moons gives one cluster, two clusters and mostly noise. Explain each.</li>
+<li><strong>(By hand)</strong> Group the scores 2, 4, 9, 11 with k = 2, starting the centres at 2 and 4. Do the assign and update steps by hand and write down after how many steps it stops. <em>Hint: at first 2 is closest to the centre 2, and the other three to the centre 4. A new centre is the mean of its group.</em></li>
+<li><strong>(By hand)</strong> In the five-friends example, move Eli's home to (20, 20). When does Eli join in hierarchical clustering? <em>Hint: with single linkage, compute the distance from Eli to the nearest person. The largest merge distance is the last merge.</em></li>
+<li>In <code>kmeans_gmm.py</code>, run the hand-written <code>kmeans</code> with five seeds and compare the inertia. Is it always the same? Why or why not? <em>Hint: the starting centres are random. Think about what happens if they start crowded into one blob.</em></li>
+<li>In <code>kmeans_gmm.py</code>, set the GMM to <code>covariance_type="spherical"</code> (only round groups allowed) and see how the ARI on the stretched data changes. Why? <em>Hint: with this setting each group can only be a round circle. Which other method does that resemble?</em></li>
+<li>In <code>hierarchy_dbscan.py</code>, raise <code>min_samples</code> to 15 and look at the number of groups and noise points at eps = 0.2. What changes, and why? <em>Hint: to be a core point a point now needs more neighbours.</em></li>
+<li>In <code>pca_digits.py</code>, train a nearest-neighbour (k-NN) classifier on all 64 pixels and on the first 10 principal components only, and compare accuracy and speed. <em>Hint: k-NN is in <a data-ch="supervised-1"></a>. PCA transforms only the inputs <code>X</code>; it never uses the labels.</em></li>
 </ol>
 </div>

@@ -1,84 +1,217 @@
-<h2 class="notes-title">Reinforcement Learning</h2>
-<p>In supervised learning (Chapter 13) every example comes with the right answer. In <strong>reinforcement learning</strong> (RL) nobody gives the answer: an <em>agent</em> (Chapter 2) acts in an <em>environment</em>, receives a numerical <em>reward</em>, and must discover by trial and error which actions lead to the most reward over time. Rewards can be delayed — a chess move is only judged at the end of the game — and the agent's own choices decide which data it ever sees. This chapter builds RL up in the order of <em>Deep Learning from Scratch 4</em>: bandits, Markov decision processes and dynamic programming, learning from experience (Monte Carlo and temporal difference), and finally neural networks (DQN and policy gradients).</p>
+<h2 class="notes-title">Reinforcement Learning Basics</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying and averaging, and multiplying decimals such as 0.9 × 0.9. It helps to have seen what an agent is (<a data-ch="agents"></a>) and how supervised learning works from labelled data (<a data-ch="supervised-1"></a>), so you can compare. In Python you should be able to read a list and a <code>for</code> loop. Unfamiliar syntax is explained the first time it appears, in each example's "reading the code line by line" box.</p>
+<p><strong>What this chapter does:</strong> you learn how to learn by <em>trial and error</em>, with no teacher giving answers. A slot-machine problem shows the choice between trying something new and using what you know. A small grid world lets you solve the Bellman equation by hand. Then Monte Carlo and TD learning show how to learn from experience alone, without knowing the rules.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>When you learn to ride a bicycle, nobody tells you "turn the handlebars exactly 3 degrees". You wobble, you fall, and at some point your body finds the balance. Reinforcement learning is a way to let a computer learn like that.</p>
+</div>
+<p>Supervised learning, which you have already seen, hands over many "question and answer" pairs and asks the computer to find the rule. But many jobs have no answer sheet. In Go, you only learn whether a move was good when the game ends. When a robot walks, nobody knows the "correct joint angle" for every instant. In such jobs the only way is to <strong>try, look at the result, and slowly get better</strong>.</p>
+<p>Reinforcement learning is used for game-playing AI in Go and video games, for robots that walk and grasp, for controlling data-centre cooling, and even for polishing chat assistants towards what people prefer. This chapter teaches the smallest ideas behind all of that, and you will compute them yourself with a few numbers. The next chapter (<a data-ch="deep-rl"></a>) adds neural networks on top.</p>
 
 <h2>1. The agent–environment loop</h2>
-<pre><code>state s_t → agent chooses action a_t → environment returns reward r_t+1 and next state s_t+1 → …</code></pre>
-<p>The agent's behaviour is a <strong>policy</strong> π(a | s). Its goal is to maximise the <strong>return</strong>, the discounted sum of future rewards G<sub>t</sub> = r<sub>t+1</sub> + γ r<sub>t+2</sub> + γ² r<sub>t+3</sub> + …, where the discount factor 0 ≤ γ &lt; 1 makes near rewards worth more than distant ones and keeps the sum finite. Two functions summarise how good things are under a policy: the <strong>state value</strong> V<sub>π</sub>(s), the expected return from s, and the <strong>action value</strong> Q<sub>π</sub>(s, a), the expected return after taking a in s and following π afterwards.</p>
-
-<h2>2. Bandits: exploration versus exploitation</h2>
-<p>The simplest RL problem has one state. A <strong>multi-armed bandit</strong> is a row of slot machines, each paying a random reward with an unknown mean. The agent estimates each arm's mean from its own pulls (an incremental average, Q ← Q + (r − Q)/n). Always pulling the arm that currently looks best — <em>exploitation</em> — can lock onto a mediocre arm forever; trying others — <em>exploration</em> — costs reward now but improves the estimates.</p>
-<ul>
-<li><strong>ε-greedy</strong>: with probability ε pick a random arm, otherwise the best-looking one.</li>
-<li><strong>UCB</strong> (upper confidence bound): pick the arm maximising Q(a) + c √(ln t / N(a)). Arms pulled rarely get a large bonus, so exploration is directed at what is uncertain rather than random.</li>
-</ul>
-<p><a href="#ex-bandit_and_dp">bandit_and_dp.py</a> averages 500 runs of 1000 pulls on a 10-armed bandit whose best arm pays 1.536 on average:</p>
+<div class="intuition">
+<p>Think of teaching a puppy to sit. The puppy does something. If it sits, it gets a treat; otherwise it gets nothing. Slowly it works out which actions are followed by treats. This loop of "act, get a result, act again" is all of reinforcement learning.</p>
+</div>
+<div class="terms"><dl>
+<dt>agent</dt><dd>the one that chooses actions and learns; the puppy in the example</dd>
+<dt>environment</dt><dd>everything outside the agent: the world that takes the agent's action and returns a result</dd>
+<dt>state</dt><dd>the information that describes the situation now; in a grid world, "I am in row 3, column 1"</dd>
+<dt>action</dt><dd>a choice the agent can make, such as up, down, left or right</dd>
+<dt>reward</dt><dd>one number the environment hands back after an action: +1 for the treat, −1 for the bomb. It says "how good was that"</dd>
+<dt>policy</dt><dd>the agent's rule "in this state I take this action". What the agent learns is a policy</dd>
+<dt>episode</dt><dd>one play from start to finish, for example one game of the grid world that ends at the apple</dd>
+</dl></div>
+<p>The loop looks like this.</p>
+<pre><code>state → the agent picks an action → the environment returns a reward and the next state → back to the start</code></pre>
+<p>There are two differences from supervised learning. First, <strong>there is no answer.</strong> The agent is never told "this action is correct"; it only learns "after this action the reward was +1". Second, <strong>rewards can come late.</strong> An early chess move is judged only when the game is won or lost. So the agent must think about all the rewards to come, not only the one right now.</p>
+<h3>Return and discounting</h3>
+<p>The sum of all the rewards still to come is called the <strong>return</strong>. But given 10 euros today or 10 euros in a year, most people prefer today, because the far future is uncertain. So every step further away, we shrink the reward by multiplying with the same number γ (gamma, between 0 and 1). This γ is the <strong>discount rate</strong>.</p>
+<div class="terms"><dl>
+<dt>return</dt><dd>the sum of the rewards still to come (discounted). It is what the agent wants to make big</dd>
+<dt>discount rate (γ)</dt><dd>the number multiplied in for each step of delay. With γ = 0.9, a reward one step late counts 0.9 times, two steps late 0.9 × 0.9 = 0.81 times</dd>
+</dl></div>
+<p>A small example. If the rewards arrive as 0, 0, 0, 0, +1 and γ = 0.9, the final +1 had to wait four extra steps, so it is worth 0.9 × 0.9 × 0.9 × 0.9 = 0.6561.</p>
 <table>
-<tr><th>Strategy</th><th>Average reward per pull (last 100 pulls)</th></tr>
+<tr><th>step</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+<tr><td>reward received</td><td>0</td><td>0</td><td>0</td><td>0</td><td>+1</td></tr>
+<tr><td>power of γ multiplied in</td><td>1</td><td>0.9</td><td>0.81</td><td>0.729</td><td>0.6561</td></tr>
+<tr><td>discounted reward</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.6561</td></tr>
+</table>
+<p>As a formula:</p>
+<p class="formula">G = r<sub>1</sub> + γ·r<sub>2</sub> + γ²·r<sub>3</sub> + γ³·r<sub>4</sub> + …</p>
+<p class="read">How to read it: "the return G is the first reward r<sub>1</sub>, plus the second reward r<sub>2</sub> times γ, plus the third reward r<sub>3</sub> times γ twice (γ²), and so on." The small number below each r says which step's reward it is.</p>
+<p>Value comes in two kinds. Following some policy, the <strong>value of a state</strong> V(s) is "the return we expect if we start in that state", and the <strong>value of an action</strong> Q(s, a) is "the return we expect if we start in that state, take action a first, and follow the policy afterwards". Every method in this chapter is a way to find V or Q and so obtain a good policy.</p>
+<div class="terms"><dl>
+<dt>state value V(s)</dt><dd>how good state s is: the return expected when starting there</dd>
+<dt>action value Q(s, a)</dt><dd>how good it is to take action a in state s. The Q stands for "quality"</dd>
+</dl></div>
+
+<h2>2. Slot machines: explore or exploit?</h2>
+<div class="intuition">
+<p>You have a favourite restaurant. It is good. But down the side street there are ten restaurants you have never tried. Do you go to your favourite again tonight, or take a risk? If you always go to the favourite you may never meet a better one; if you always take risks you eat badly a lot. This tug-of-war is the central worry of reinforcement learning.</p>
+</div>
+<div class="terms"><dl>
+<dt>multi-armed bandit</dt><dd>a slot machine with several levers ("arms"). Each arm has a different average payout that we do not know. It is the simplest reinforcement-learning problem: only one state</dd>
+<dt>exploitation</dt><dd>pulling the arm that looks best so far</dd>
+<dt>exploration</dt><dd>deliberately pulling an arm we know little about. It may cost something now, but it may find a better arm</dd>
+<dt>greedy</dt><dd>the strategy that always exploits</dd>
+<dt>epsilon-greedy</dt><dd>with probability ε (epsilon) pull a random arm, otherwise pull the best-looking arm</dd>
+<dt>UCB (upper confidence bound)</dt><dd>give a bonus to arms we have tried little, so exploration aims at the arms we are unsure about</dd>
+</dl></div>
+<p>First, how do we estimate an arm's value? If one pull gives reward 1.82, the estimate is 1.82. If the second pull gives 1.36, the estimate becomes the average (1.82 + 1.36) / 2 = 1.59. A third pull of 0.52 gives (1.82 + 1.36 + 0.52) / 3 ≈ 1.23. There is a formula that gives the same numbers without storing all the rewards: move <strong>1/n of the way</strong> towards the new reward.</p>
+<p class="formula">Q ← Q + (r − Q) / n</p>
+<p class="read">How to read it: "the new estimate Q equals the old estimate Q plus (the reward r we just got minus the old estimate Q) divided by n, the number of pulls." The arrow ← means "calculate the right side and store it as the new value on the left". Check: old estimate 1.82, new reward 1.36, n = 2 gives 1.82 + (1.36 − 1.82) / 2 = 1.59, the same as the plain average.</p>
+<p>The first part of <a href="#ex-bandit">bandit.py</a> pulls a 3-armed machine 10 times. The hidden true averages are 1.0, 2.0 and 1.5, so arm 1 is the best, but the agent does not know. The printout begins like this.</p>
+<table>
+<tr><th>pull</th><th>how chosen</th><th>arm</th><th>reward</th><th>estimates (arm 0, 1, 2)</th></tr>
+<tr><td>1</td><td>exploit</td><td>0</td><td>1.82</td><td>1.82, 0.00, 0.00</td></tr>
+<tr><td>2</td><td>explore</td><td>2</td><td>2.41</td><td>1.82, 0.00, 2.41</td></tr>
+<tr><td>4</td><td>exploit</td><td>0</td><td>1.36</td><td>1.59, 0.00, 1.68</td></tr>
+<tr><td>10</td><td>explore</td><td>0</td><td>0.72</td><td>1.11, 0.00, 1.32</td></tr>
+</table>
+<p>The last line says the pulls per arm were [4, 0, 6]. The agent <strong>never pulled the best arm, arm 1, even once.</strong> All estimates started at 0, the first arms pulled (0 and 2) earned positive rewards and rose above 0, so arm 1's 0 always looked "worse". Only 3 of 10 pulls were exploration, and it was unlucky. That is why exploration is needed.</p>
+<p>The main experiment plays 500 ten-armed machines, 1000 pulls each, and averages them (averaging over 500 machines cancels out luck). Here is the average reward per pull over the last 100 pulls. Someone who knew every arm's true average would earn 1.536.</p>
+<table>
+<tr><th>strategy</th><th>average reward per pull (last 100 pulls)</th></tr>
 <tr><td>greedy (ε = 0)</td><td>1.030</td></tr>
 <tr><td>ε = 0.01</td><td>1.298</td></tr>
 <tr><td>ε = 0.1</td><td>1.374</td></tr>
 <tr><td>UCB, c = 2</td><td>1.483</td></tr>
 </table>
-<p>Pure greed is worst by far; a little exploration helps a lot; directed exploration (UCB) comes closest to the best arm. The same trade-off reappears in every RL method below, and in A/B testing and recommendation systems.</p>
+<p>In the picture <code>bandit.png</code> the blue line (greedy) goes flat early and is stuck near 1.0: it settles on an ordinary arm because of luck in its first few pulls. Green (ε = 0.1) and orange (ε = 0.01) climb slowly, and the red UCB line gets closest to the dashed line (the best possible, 1.536). The UCB bonus is c·√(ln t / N), larger when N (the number of pulls of that arm) is small, so exploration aims at "arms we do not know yet" instead of "any arm".</p>
+<p>The same problem is everywhere. A shop choosing which advertisement to show, or a hospital choosing which treatment to test more, is balancing exploration and exploitation.</p>
 
-<h2>3. Markov decision processes and dynamic programming</h2>
-<p>With more than one state, an action also changes <em>where you are</em>. A <strong>Markov decision process</strong> (MDP) specifies states, actions, transition probabilities P(s' | s, a), rewards and γ; "Markov" means the next state depends only on the current state and action, not on the history (compare Chapter 11). The optimal values satisfy the <strong>Bellman optimality equation</strong>:</p>
-<pre><code>V*(s) = max_a  Σ_s' P(s'|s,a) [ r(s,a,s') + γ V*(s') ]</code></pre>
-<p>When the model P and r is known, <strong>dynamic programming</strong> solves it — this is planning (Chapter 10), not yet learning.</p>
-<ul>
-<li><strong>Value iteration</strong> turns the equation into an update and sweeps all states until values stop changing; the greedy policy with respect to V* is optimal.</li>
-<li><strong>Policy iteration</strong> alternates <em>evaluation</em> (compute V<sub>π</sub> for the current policy) and <em>improvement</em> (make π greedy with respect to V<sub>π</sub>) until the policy no longer changes.</li>
-</ul>
-<p>On the 3×4 gridworld of the example (apple +1, bomb −1, one wall, γ = 0.9), value iteration converges in 4 sweeps and policy iteration in 5 improvement steps, and the two give the same policy. The values tell the story: 1.000 next to the apple, then 0.900, 0.810, 0.729, and 0.656 at the start in the bottom-left corner — each step away multiplies by γ.</p>
-
-<h2>4. Learning from experience: Monte Carlo and TD</h2>
-<p>Usually the model is unknown: the agent must learn from sampled episodes. Because it has no P to look ahead with, it learns <em>action values</em> Q(s, a) directly and acts ε-greedily on them.</p>
-<ul>
-<li><strong>Monte Carlo</strong> (MC) waits until the episode ends and moves Q(s, a) toward the actual return G. Unbiased, but it learns nothing until an episode finishes, and returns are noisy.</li>
-<li><strong>Temporal difference</strong> (TD) learning updates after every step using its own estimate of the rest — <em>bootstrapping</em>: Q(s,a) ← Q(s,a) + α [r + γ Q(s', ·) − Q(s,a)].</li>
-<li><strong>SARSA</strong> (on-policy) uses Q(s', a'), the action the ε-greedy agent will <em>actually</em> take next.</li>
-<li><strong>Q-learning</strong> (off-policy) uses max<sub>a'</sub> Q(s', a'), the value of the <em>best</em> next action, whatever the agent actually does.</li>
-</ul>
-<p><a href="#ex-td_cliff">td_cliff.py</a> runs these on the classic 4×12 cliff: −1 per step, −100 and back to the start for stepping off the cliff, ε = 0.1, 500 episodes.</p>
+<h2>3. Markov decision processes and the Bellman equation</h2>
+<div class="intuition">
+<p>Now there are several states. The same move "go right" has a completely different result depending on where you stand. It is like finding your way: the square next to the destination is good, the square next to that one is a little less good. The goodness spreads outward from the destination.</p>
+</div>
+<div class="terms"><dl>
+<dt>Markov decision process (MDP)</dt><dd>the frame of a problem: states, actions, the rules (which action leads to which next state and reward), and a discount rate</dd>
+<dt>Markov property</dt><dd>what happens next depends only on the present state and action, not on how we got here. In chess, the current arrangement of pieces is all you need to continue</dd>
+</dl></div>
+<p>Look at the world of <a href="#ex-gridworld_dp">gridworld_dp.py</a>. It is a grid of 3 rows and 4 columns. The apple (+1, game over) is at the top right (0,3), the bomb (−1, game over) just below it at (1,3), and there is a wall at (1,1). The start is the bottom left (2,0), every other step gives reward 0, and γ = 0.9. Rows and columns are counted from 0.</p>
+<pre><code>  .   .   .  +1
+  .   #   .  -1
+  S   .   .   .</code></pre>
+<h3>Solving it by hand</h3>
+<p>The value of a square is "for the best action: (reward of that step) + γ × (value of the square we arrive at)". From (0,2), just left of the apple, going right reaches the apple, gives +1 and ends. So the value of that square is 1 + 0.9 × 0 = <strong>1.0</strong>. Now take the square below it, (1,2). Check all four actions. Note that this square is just left of the bomb.</p>
 <table>
-<tr><th>Method</th><th>Reward per episode (last 100)</th><th>Greedy route learned</th></tr>
-<tr><td>SARSA (30 runs)</td><td>−26.2</td><td>17 steps, along the top, far from the edge</td></tr>
-<tr><td>Q-learning (30 runs)</td><td>−52.1</td><td>13 steps, right along the cliff edge (optimal)</td></tr>
-<tr><td>Monte Carlo (10 runs)</td><td>−511.4</td><td>50 steps, does not reach the goal</td></tr>
+<tr><th>action</th><th>arrive at</th><th>reward</th><th>reward + 0.9 × value of the arrival square</th></tr>
+<tr><td>up</td><td>(0,2), value 1.0</td><td>0</td><td>0 + 0.9 × 1.0 = <strong>0.9</strong></td></tr>
+<tr><td>right</td><td>the bomb</td><td>−1</td><td>−1 + 0.9 × 0 = −1.0</td></tr>
+<tr><td>down</td><td>(2,2), value 0.81</td><td>0</td><td>0 + 0.9 × 0.81 = 0.729</td></tr>
+<tr><td>left</td><td>wall, stay put</td><td>0</td><td>0.9 × (this square's own value)</td></tr>
 </table>
-<p>Q-learning learns the shortest route because its target assumes perfect behaviour afterwards. But the agent still explores 10% of the time, and on the edge a random step is a fall — so it earns <em>less</em> while learning. SARSA's target includes its own exploration, so it learns that the edge is dangerous <em>for an agent that sometimes stumbles</em> and keeps a safe distance. This matters for robots (Chapter 36): a robot that learns on real hardware pays for every fall. Monte Carlo fails here: early episodes wander for hundreds of steps before ending, and it learns only once they end.</p>
-<div class="key"><p><strong>On-policy methods learn the value of what the agent actually does; off-policy methods learn the value of acting optimally.</strong> Q-learning finds the optimal route but performs worse while it is still exploring; SARSA finds a safer route that is better for an agent that keeps exploring. Which you want depends on whether mistakes during learning are cheap.</p></div>
+<p>The biggest number is 0.9 for "up", so the value of (1,2) is 0.9 and the best action is up. This calculation is the <strong>Bellman equation</strong>.</p>
+<p class="formula">V*(s) = max<sub>a</sub> [ r(s, a) + γ · V*(s′) ]</p>
+<p class="read">How to read it: "the best value V*(s) of state s is the biggest, over all possible actions a (max<sub>a</sub>), of this: the reward r(s, a) of that action plus γ times the best value V*(s′) of the next state s′." The star * means "best possible". This is the form for a world like our grid where each action has a fixed result; if results are random you average over the possible results.</p>
+<p>The message is simple: <strong>my value is decided by my neighbours' values.</strong> That looks circular, since we need all the values at once, but the method in the next section breaks the circle.</p>
 
-<h2>5. Deep RL: DQN</h2>
-<p>Tables have one entry per state. Backgammon, Atari screens or a robot's joint angles have far too many states to list, so the table is replaced by a <strong>function approximator</strong>, a neural network Q(s, a; θ) trained to reduce the TD error. Naively this is unstable: consecutive samples are highly correlated, and the target moves every time the network changes. <strong>DQN</strong> (Mnih et al., 2015, playing Atari from pixels) adds two fixes:</p>
-<ul>
-<li>an <strong>experience replay buffer</strong> stores past transitions and trains on random mini-batches, breaking correlations and reusing data;</li>
-<li>a <strong>target network</strong>, a frozen copy refreshed only every so often, computes the TD target r + γ max Q<sub>target</sub>(s', a').</li>
-</ul>
-<p>In <a href="#ex-dqn_reinforce">dqn_reinforce.py</a> a 32-unit network with both fixes learns the gridworld in 300 episodes: its greedy policy reaches the apple in the optimal 5 steps, and its value for the start state is 0.656 — the same number dynamic programming gave. Later refinements include Double DQN (reduces over-estimation from the max), dueling networks and prioritised replay.</p>
-
-<h2>6. Policy gradients and actor-critic</h2>
-<p>Instead of learning values and acting greedily, one can parameterise the policy π<sub>θ</sub>(a | s) directly and climb the gradient of expected return. The <strong>policy gradient theorem</strong> gives</p>
-<pre><code>∇θ J = E[ Σ_t ∇θ log πθ(a_t | s_t) · G_t ]</code></pre>
-<p>— make actions that were followed by high return more likely. <strong>REINFORCE</strong> estimates this from whole episodes. Its gradient is very noisy, so one subtracts a <strong>baseline</strong> b(s) (usually a learned value V(s)) and uses the <em>advantage</em> G<sub>t</sub> − b(s<sub>t</sub>); this does not change the expected gradient but reduces its variance. In the example (5 seeds, 400 episodes) the baseline cut the spread of the gradient size from 1.37 to 0.85. The average return over the last 50 episodes was 0.616 without and 0.521 with the baseline, both below the maximum 0.656 because the policy still samples actions — lower variance did not translate into a higher score in this short run, a useful reminder to measure rather than assume.</p>
-<p>When the baseline is itself learned by TD, the method is <strong>actor-critic</strong>: the actor (policy) chooses, the critic (value function) judges. Well-known descendants:</p>
+<h2>4. Dynamic programming: solving by calculation when the rules are known</h2>
+<div class="intuition">
+<p>Picture a student tidying up exam notes. First a rough draft, then another pass to fix mistakes, then another, until there is nothing left to fix. Value iteration works like that. Set every square's value to 0, sweep over all squares recomputing each with the Bellman equation, and repeat until the values stop changing.</p>
+</div>
+<div class="terms"><dl>
+<dt>dynamic programming</dt><dd>solving a big problem by repeating small calculations, when we know the rules (which action leads where). This is still planning, not yet "learning"</dd>
+<dt>value iteration</dt><dd>repeatedly updating every square's value with the Bellman equation until we reach the best values</dd>
+<dt>policy iteration</dt><dd>alternating <em>evaluation</em> (how good is each square if we follow this policy?) and <em>improvement</em> (switch each square to the action that looks best) until the policy stops changing</dd>
+<dt>sweep</dt><dd>updating every square once</dd>
+</dl></div>
+<p>The example starts with all values 0 and prints the value table after each sweep. You can watch the influence of the apple spread.</p>
 <table>
-<tr><th>Method</th><th>Idea</th></tr>
-<tr><td>A2C / A3C</td><td>advantage actor-critic, many parallel environments (A3C asynchronously)</td></tr>
-<tr><td>DDPG, SAC</td><td>actor-critic for continuous actions such as motor torques</td></tr>
-<tr><td>TRPO</td><td>limit each policy update to a small trust region</td></tr>
-<tr><td>PPO</td><td>a simpler clipped version of the same idea; the workhorse of RLHF for language models (Chapter 29)</td></tr>
+<tr><th>sweep</th><th>top row (row 0)</th><th>middle row (row 1)</th><th>bottom row (row 2)</th></tr>
+<tr><td>after 1</td><td>0, 0, <strong>1.000</strong>, +1</td><td>0, wall, 0.900, −1</td><td>0, 0, 0.810, 0.729</td></tr>
+<tr><td>after 2</td><td>0, 0.900, 1.000, +1</td><td>0, wall, 0.900, −1</td><td>0, 0.729, 0.810, 0.729</td></tr>
+<tr><td>after 3</td><td>0.810, 0.900, 1.000, +1</td><td>0.729, wall, 0.900, −1</td><td>0.656, 0.729, 0.810, 0.729</td></tr>
+<tr><td>after 4</td><td colspan="3">the same as after 3 (biggest change 0.000): converged after 4 sweeps</td></tr>
 </table>
+<p>(Several squares already fill in during the first sweep because the squares are updated one after another, from the top, and each update uses the newest values straight away.)</p>
+<p>Follow the numbers and the story appears. The square next to the apple is 1.000, one step further is 0.900, then 0.810, 0.729, and finally the start square is 0.656. Each step away multiplies by 0.9. From the start (2,0) the apple is 5 moves away and the only reward comes at the end, so the value is 0.9 × 0.9 × 0.9 × 0.9 = 0.6561, i.e. 0.656, which matches the "return" calculation earlier exactly.</p>
+<p>Reading the best action in each square is easy: go towards the neighbour with the biggest "reward + 0.9 × value". The arrow grid the example prints is:</p>
+<pre><code> &gt; 0.810 | &gt; 0.900 | &gt; 1.000 |   +1
+ ^ 0.729 |  ####   | ^ 0.900 |   -1
+ ^ 0.656 | &gt; 0.729 | ^ 0.810 | &lt; 0.729</code></pre>
+<p>The bottom-right square (2,3) is just below the bomb, and its arrow is "&lt;" (left). Going up would hit the bomb and give −1, so the agent has found the detour by itself.</p>
+<p><strong>Policy iteration</strong> arrives at the same place by another road. It starts from a silly policy, "always go up", and alternates evaluation and improvement. The example prints how many squares changed their action at each improvement step: 2, 2, 2, 1, 0. At the fifth step nothing changes and it stops. The policy is exactly the one value iteration found (<code>same policy: True</code>).</p>
+<p>Dynamic programming needs to know the rules of the world completely, and in real life we often do not. From the next section on, we have no rules, only experience.</p>
 
-<h2>7. Where RL works, and where it is hard</h2>
-<p>Successes include games (TD-Gammon, Atari, AlphaGo and AlphaZero combining RL with tree search from Chapter 6), chip placement, data-centre cooling, robot locomotion trained in simulation, and the fine-tuning of language models from human or AI feedback. The difficulties are equally real: RL is sample-hungry (millions of episodes), sensitive to seeds and hyperparameters, and optimises exactly the reward it is given — a misspecified reward is exploited (<em>reward hacking</em>, Chapter 29). Simulators help, but policies trained in simulation must survive the <em>sim-to-real gap</em> (Chapter 36).</p>
+<h2>5. Monte Carlo: play to the end, then look back</h2>
+<div class="intuition">
+<p>It is like a student who only learns the mark after sitting the exam and then works out which study method was good. Play one game to the end, look at the total you actually got, and note "I did this action in this square and in the end I got this much". The name "Monte Carlo" means averaging over random samples.</p>
+</div>
+<div class="terms"><dl>
+<dt>Monte Carlo method</dt><dd>wait until the episode is over, then correct the value estimates with the return that was actually obtained</dd>
+</dl></div>
+<p>Say a game gave rewards −1, −1, −1 and γ = 1 (no discounting). Work backwards from the end. The last step's return is −1, the one before is −1 + (−1) = −2, and the first step's is −3. Monte Carlo mixes these returns, as averages, into the estimate of each (state, action). It is the formula Q ← Q + (r − Q)/n with the return G in place of the reward r. In the example, <code>reversed(trace)</code> is exactly "walk through the record from the end backwards".</p>
+<p>The advantages: the rules need not be known, and the estimates are not biased. The disadvantage: <strong>it can only learn when an episode ends.</strong> That hurts when games never end or take very long.</p>
+
+<h2>6. Temporal-difference learning: learn at every step, SARSA and Q-learning</h2>
+<div class="intuition">
+<p>You expect "5 minutes to that bridge", but you arrive in 3. At the bridge you immediately think "my guess was too long" and fix it. You do not wait for the final destination. You combine <em>new information</em> from one step with your <em>existing guess</em> about what comes after that step, and correct the current guess at once.</p>
+</div>
+<div class="terms"><dl>
+<dt>temporal-difference learning (TD)</dt><dd>after one step, combine that step's real reward with "the current guess for the next state" and correct the estimate immediately</dd>
+<dt>bootstrapping</dt><dd>using your own guess to improve your own guess. The word comes from the funny image of lifting yourself up by your bootstraps</dd>
+<dt>learning rate α (alpha)</dt><dd>how far to move towards the new information at once. With α = 0.5, halfway</dd>
+<dt>on-policy / off-policy</dt><dd>learning the value of the action the agent <em>actually takes</em> is on-policy; learning the value of <em>acting optimally</em>, whatever the agent does, is off-policy</dd>
+</dl></div>
+<p>The example <a href="#ex-td_cliff">td_cliff.py</a> first computes one update by hand. Suppose the current estimate for an action is Q = 0, this step's reward is −1, the estimate for the square we landed on is −10, α = 0.5 and γ = 1.</p>
+<ul>
+<li>target = −1 + 1 × (−10) = <strong>−11</strong> (a better guess after taking one real step)</li>
+<li>new Q = 0 + 0.5 × (−11 − 0) = <strong>−5.5</strong> (half of the way towards the target)</li>
+</ul>
+<p class="formula">Q(s, a) ← Q(s, a) + α · [ r + γ · Q(s′, a′) − Q(s, a) ]</p>
+<p class="read">How to read it: "change the estimate Q(s, a) for action a in state s by α times the difference in the brackets. The bracket is (the target r + γ·Q(s′, a′)) minus (the current estimate Q(s, a)), which says 'how different was the new information from what I expected'." s′ is the next state and a′ the action after that.</p>
+<p>How we choose the next action a′ in that formula splits it into two methods.</p>
+<ul>
+<li><strong>SARSA</strong> (on-policy) uses the value Q(s′, a′) of the action a′ the agent will <em>really</em> take next, including the mistakes it makes when exploring. The name comes from the sequence (State, Action, Reward, State, Action).</li>
+<li><strong>Q-learning</strong> (off-policy) uses the value of the <em>best</em> possible next action, max Q(s′, ·). It assumes "from now on I will play perfectly", even though in reality it still slips.</li>
+</ul>
+<h3>Cliff walking</h3>
+<p>The example's world is a grid of 4 rows and 12 columns. The bottom-left is the start (S), the bottom-right is the goal (G), and the bottom row between them is a cliff (C). Every step costs −1; falling off the cliff costs −100 and sends you back to the start. Both methods explore with ε = 0.1, meaning 10% of the time they walk in a random direction. They learn for 500 episodes, repeated 30 times (10 times for Monte Carlo) and averaged.</p>
+<table>
+<tr><th>method</th><th>reward per episode while learning (last 100)</th><th>greedy route after learning</th></tr>
+<tr><td>SARSA</td><td>−26.2</td><td>17 steps, round the top, far from the cliff</td></tr>
+<tr><td>Q-learning</td><td>−52.1</td><td>13 steps, right along the cliff edge (shortest)</td></tr>
+<tr><td>Monte Carlo</td><td>−511.4</td><td>50 steps, does not reach the goal</td></tr>
+</table>
+<p>The "greedy route" is the path followed after learning by always taking the best-looking action, with no exploring. The example prints both routes as text pictures. Q-learning's route (squares passed are <code>*</code>) is the single row just above the cliff.</p>
+<pre><code>............
+............
+************
+SCCCCCCCCCCG</code></pre>
+<p>Why does Q-learning score worse yet find the better route? Separating these two things is the point of this section.</p>
+<ul>
+<li>What Q-learning <strong>learns</strong> is "the value if I walk perfectly", so it concludes that the shortest way, right above the cliff, is best.</li>
+<li>But <strong>while it is learning</strong> it still walks randomly 10% of the time. On the edge, a random step downwards costs −100. So its average score while learning is bad (−52.1).</li>
+<li>SARSA puts its own exploring into the target, so it learns "I sometimes stumble, so the cliff edge is dangerous". It picks the long safe way round, and scores better while learning (−26.2).</li>
+<li>Monte Carlo makes almost no progress: early episodes wander for hundreds of steps, and it can learn only when each one finally ends.</li>
+</ul>
+<p>In <code>cliff.png</code>, on the left, SARSA (blue) sits above Q-learning (orange); on the right, at a wider scale, Monte Carlo (green) is far below.</p>
+<div class="key"><p><strong>Which is the "better" method?</strong> If you want the best route after exploring is finished, Q-learning. If mistakes during learning are expensive (a real robot that falls off a cliff breaks), SARSA gives the safer route. The answer depends on how much a mistake costs while learning.</p></div>
+<p>Q-learning and SARSA keep one table cell for each (state, action). When there are too many states, a table is impossible; the fix (neural networks) is the topic of <a data-ch="deep-rl"></a>. The danger of a real robot learning this way comes back in <a data-ch="robot-control"></a>.</p>
+
+<div class="key"><p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>Reinforcement learning learns without answers, only from the rewards that actions bring. The agent sees a state and acts; the environment returns a reward and the next state.</li>
+<li>The return is the discounted sum of future rewards. The values V and Q are its expected size.</li>
+<li>Exploring and exploiting must be balanced. On the slot machines, greedy was stuck at 1.030, ε = 0.1 reached 1.374 and UCB 1.483 (best possible 1.536).</li>
+<li>The Bellman equation says "my value = the best action's (reward + γ × value of the next square)". On the grid, each step away from the apple multiplies by 0.9, so the start is worth 0.656.</li>
+<li>With known rules, dynamic programming (value iteration, policy iteration) solves it; without them we learn from experience. Monte Carlo learns only when an episode ends; TD learns at every step.</li>
+<li>SARSA learns the value of what it really does (the safe route), Q-learning the value of the best action (the shortest route). The difference is a single line for the target.</li>
+</ul></div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>bandit_and_dp.py</code>, set <code>GAMMA</code> to 0.5 and to 0.99. How do the values and the number of sweeps change? Does the policy change?</li>
-<li>In <code>td_cliff.py</code>, set ε to 0.01, or decay it toward 0 over the episodes. Do SARSA and Q-learning end up on the same route? Why?</li>
-<li>In <code>dqn_reinforce.py</code>, use <code>qnet</code> instead of <code>target</code> in the TD target, and shrink the replay buffer to 64. Is learning still stable?</li>
-<li>Design a reward function for a robot vacuum. Describe one way the robot could earn high reward without actually cleaning, and how you would prevent it.</li>
+<li>(By hand) An arm was pulled three times and paid 2, 4 and 3. Use Q ← Q + (r − Q)/n to find the estimate after each pull, and check that it equals the plain average of the rewards so far. <em>Hint: start from Q = 0; the first pull gives 0 + (2 − 0)/1 = 2.</em></li>
+<li>(By hand) In this chapter's grid, the neighbours of square (2,2) (third square of the bottom row) have values up (1,2) = 0.900, right (2,3) = 0.729 and left (2,1) = 0.729. With γ = 0.9, compute "reward + γ × value of the arrival square" for each action, and decide this square's value and best action. <em>Hint: all three moves give reward 0, and going down stays in place because it is the edge of the grid, so its value is 0.9 × (this square's own value).</em></li>
+<li>(By hand) Compute a TD update. Q(s, a) = −8, reward −1, estimate Q for the square landed on = −4, α = 0.5, γ = 1. What is the new Q? <em>Hint: first find the target = −1 + (−4) = −5.</em></li>
+<li>(By hand) In exercise 3, suppose the next state has two actions with Q(s′, ·) = [−4, −20]. If the agent, while exploring, ends up choosing the second (−20), what are the targets of SARSA and of Q-learning? Which one is the "careful" method? <em>Hint: SARSA uses the value of the action actually chosen, Q-learning uses the max.</em></li>
+<li>(Code) In <code>gridworld_dp.py</code> change <code>GAMMA</code> to 0.5 and to 0.99. How do the number of sweeps and the value of the start square change? Do the arrows (the policy) change? <em>Hint: the apple is 5 moves from the start with one reward at the end, so the value is γ to the power 4.</em></li>
+<li>(Code) In <code>run()</code> of <code>td_cliff.py</code> change <code>eps</code> to 0.01. Does SARSA's route move closer to the cliff? Why? <em>Hint: SARSA felt the danger because of its own random moves.</em></li>
 </ol>
 </div>

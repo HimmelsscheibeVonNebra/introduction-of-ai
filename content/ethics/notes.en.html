@@ -1,92 +1,229 @@
-<h2 class="notes-title">AI, Ethics and Society</h2>
-<p>The first chapter of this course asked what AI is (Chapter 1). This last one asks what it does to the people around it. A model that decides who gets an interview, a dataset that might identify patients, a generator trained on millions of copyrighted works, a law that sets duties for developers: each raises questions that are partly technical and partly about values. This chapter gives you the technical part precisely — what can be measured and what the trade-offs are — and lays out the value questions and the main positions fairly, so that you can form your own view.</p>
+<h2 class="notes-title">Fairness and Privacy</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, dividing, and fractions and decimals (for example 3/4 = 0.75). The only new formulas in this chapter are multiplication and division, plus one power (e<sup>ε</sup>). You met "a model learns rules from past data" in <a data-ch="ml-intro"></a>, and accuracy and precision in <a data-ch="evaluation"></a>. If you do not remember them, this chapter explains them again. In Python you only need to have seen lists and <code>for</code> loops; if not, read <a data-ch="python-basics"></a> first.</p>
+<p><strong>What this chapter does:</strong> it covers two ways AI can harm people. One is <em>unfairness</em>: some group is rejected more often. The other is <em>loss of privacy</em>: individuals can be picked out of data. Both can be <strong>measured with numbers</strong>, not just felt. We calculate by hand on small tables of 20 people first, then let code do the same on large data. Copyright and law come in the next chapter, <a data-ch="ai-law"></a>.</p>
+</div>
 
-<h2>1. Bias and fairness</h2>
-<p>Bias enters at every stage: <em>historical</em> bias in the labels (past decisions were unfair), <em>representation</em> bias (some groups are rare in the data), <em>measurement</em> bias (a test that works less well for some groups), and <em>deployment</em> bias (a model used on a different population). In <a href="#ex-fairness_metrics">fairness_metrics.py</a>, synthetic applicants from groups A and B are labelled by past hiring decisions that favoured A: the historical hire rate is 0.35 for A and 0.14 for B, while the share truly qualified is 0.40 and 0.26.</p>
-<h3>Dropping the attribute is not enough</h3>
-<p>"Fairness through unawareness" removes the group column. But the postcode agrees with the group for 85% of applicants, so it acts as a <strong>proxy</strong>:</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Suppose a company uses AI to filter CVs first. If the AI rejects applicants from some neighbourhoods more often, those applicants never even get an interview. Or suppose a hospital releases patient data "with the names removed" for research, and someone finds a neighbour's illness in the table. Removing the names did not help at all. This chapter asks why such things happen, how to measure them, and what reduces them.</p>
+</div>
+<p>There are two main messages. First, <strong>fairness is not a single number.</strong> There are several reasonable measures, and often they cannot all be satisfied at once. So "which measure to use" is not a calculation; it is a human decision. Second, <strong>removing the obvious identifier (the name) does not hide a person.</strong> A few ordinary facts combined can single someone out. Once you have computed both yourself, you will know what to ask when the news talks about "AI bias" or "anonymised data".</p>
+<p>All data in this chapter is <strong>synthetic</strong> (made up). No real people or groups appear. The calculations are still the same as those used in real audits.</p>
+
+<h2>1. Where does bias come from?</h2>
+<div class="intuition">
+<p>Imagine a cooking robot that you show 100 recipes from the best restaurants in your town, and all 100 restaurants serve spicy food. The robot will cook only spicy food. The robot is not "bad"; <strong>the material you showed it was lopsided</strong>. Most AI bias comes from the material in the same way.</p>
+</div>
+<div class="terms"><dl>
+<dt>bias</dt><dd>a tendency for some group to get systematically worse (or better) results. Unlike an occasional error, it leans the same way every time</dd>
+<dt>fairness</dt><dd>a standard for how groups should be treated. In this chapter we look at three standards that can be measured with numbers</dd>
+<dt>sensitive attribute</dt><dd>a trait that must not be used to discriminate: gender, race, age, disability, religion and so on</dd>
+<dt>label</dt><dd>the "right answer" a model learns to copy. In a hiring model, the label is whether the person was hired in the past</dd>
+<dt>synthetic data</dt><dd>data made up by code, not collected from real people</dd>
+</dl></div>
+<p>Bias can enter in four ways.</p>
 <table>
-<tr><th>Model</th><th>Selected A / B</th><th>Qualified who are selected A / B</th><th>Selected who are qualified A / B</th><th>Accuracy</th></tr>
+<tr><th>Kind</th><th>What happens</th><th>Example</th></tr>
+<tr><td>Historical bias</td><td>the label itself is a past unfair decision</td><td>some group was hired less in the past, and the model learns those "hired" records as the right answer</td></tr>
+<tr><td>Representation bias</td><td>some group is almost missing from the data</td><td>a face recognition model trained on light-skinned photos errs more often on darker skin</td></tr>
+<tr><td>Measurement bias</td><td>the same ruler works differently for different groups</td><td>a test score in a format that one group is less used to</td></tr>
+<tr><td>Deployment bias</td><td>the people it was built for differ from the people it is used on</td><td>a diagnosis model built on patients of one country is used in a hospital in another</td></tr>
+</table>
+<p>The example <a href="#ex-fairness_metrics">fairness_metrics.py</a> builds a made-up hiring dataset with the first and third kinds: historical bias and measurement bias. There are about 10,000 applicants in each of groups A and B. B had fewer chances to build skill, the test is slightly unfair to B, and in the past B's qualified people were hired less often than A's. As a result the historical hire rate is 0.35 for A and 0.14 for B. But the share who are truly qualified is 0.40 for A and 0.26 for B, a much smaller gap. The model learns from the "hired" records, so it learns the big gap too.</p>
+
+<h2>2. Three fairness measures, worked by hand</h2>
+<div class="intuition">
+<p>A hiring AI splits applicants into "selected" and "not selected". To ask whether it is fair, you must decide which question to ask. "Are both groups selected at the same rate?" "Is a skilled person equally likely to be selected in either group?" "Among those selected, is the share who are truly qualified the same in both groups?" These three questions are the three measures. Let us do it by hand with 20 people first.</p>
+</div>
+<div class="terms"><dl>
+<dt>selection rate</dt><dd>the share of a whole group that is selected. Asking for the same selection rate in every group is called demographic parity</dd>
+<dt>opportunity</dt><dd>the share of qualified people who are selected. Asking for this to be equal is called equal opportunity (Hardt, Price and Srebro, 2016). In machine learning it is also called recall (the true positive rate)</dd>
+<dt>precision</dt><dd>the share of selected people who are truly qualified. Asking for this to be equal is called predictive parity; it means a "selected" means the same in each group</dd>
+<dt>base rate</dt><dd>the share of a whole group who are truly qualified. It is a fact about the world, not about the model</dd>
+</dl></div>
+<p>There are 10 people in group A and 10 in group B. Each applicant has a pair (selected by the model?, truly qualified?), where 1 means "yes" and 0 means "no". First we count people into a table.</p>
+<table>
+<tr><th></th><th>selected + qualified</th><th>selected + not qualified</th><th>not selected + qualified</th><th>not selected + not qualified</th><th>total</th></tr>
+<tr><td>group A</td><td>3</td><td>1</td><td>2</td><td>4</td><td>10</td></tr>
+<tr><td>group B</td><td>1</td><td>1</td><td>2</td><td>6</td><td>10</td></tr>
+</table>
+<p>Now the three measures. We need two more counts per group. In A, 3 + 1 = 4 people are selected and 3 + 2 = 5 are qualified. In B, 1 + 1 = 2 are selected and 1 + 2 = 3 are qualified.</p>
+<table>
+<tr><th>Measure</th><th>Calculation</th><th>A</th><th>B</th></tr>
+<tr><td>selection rate</td><td>selected ÷ whole group</td><td>4/10 = 0.40</td><td>2/10 = 0.20</td></tr>
+<tr><td>opportunity</td><td>selected and qualified ÷ all qualified</td><td>3/5 = 0.60</td><td>1/3 = 0.33</td></tr>
+<tr><td>precision</td><td>selected and qualified ÷ all selected</td><td>3/4 = 0.75</td><td>1/2 = 0.50</td></tr>
+</table>
+<p>The first thing the example prints is exactly this table. B is worse off on all three. But the three measures ask different questions, and it is common for one to show no gap while another shows a big one. The next section shows how the numbers are tied together.</p>
+<p>As formulas:</p>
+<p class="formula">selection rate = selected ÷ group size 　 opportunity = selected qualified ÷ qualified 　 precision = selected qualified ÷ selected</p>
+<p class="read">How to read it: "The selection rate is the number selected divided by the number of people in the group. Opportunity is the number of selected qualified people divided by the number of qualified people. Precision is the number of selected qualified people divided by the number selected." The tops of the three fractions are almost the same (selected, or selected and qualified); <strong>the bottoms differ</strong>. What you divide by is what makes the measures differ.</p>
+
+<h2>3. Why can't all three measures be equal at once?</h2>
+<div class="intuition">
+<p>If one fact can be counted in two ways, it is hard to make both ways "even". Two classes of different sizes cannot have both the same number of prize winners and the same share of prize winners. If the model is not perfect and the groups' real shares of qualified people differ, the three measures collide.</p>
+</div>
+<p>Let us check by hand. The share of everyone who is "selected and qualified" can be written in two ways. In group A, 3 of 10 are selected and qualified, so it is 0.30.</p>
+<ul>
+<li><strong>selection rate × precision</strong> = 0.40 × 0.75 = 0.30 (share selected × share of those who are qualified)</li>
+<li><strong>base rate × opportunity</strong> = 0.50 × 0.60 = 0.30 (share qualified × share of those who are selected)</li>
+</ul>
+<p>Group B works too: 0.20 × 0.50 = 0.10, and 0.30 × 0.33 ≈ 0.10. This identity holds for any model. The second line of the example's output shows it.</p>
+<p>Now force group B to have "the same opportunity and the same precision" as A: opportunity 0.60 and precision 0.75. B's base rate is 0.30, so</p>
+<ol>
+<li>share selected and qualified = base rate × opportunity = 0.30 × 0.60 = 0.18</li>
+<li>selection rate = that share ÷ precision = 0.18 ÷ 0.75 = 0.24</li>
+</ol>
+<p>A's selection rate is 0.40 and B's is 0.24: they are <strong>different</strong>. If opportunity and precision are equal, the selection rates cannot be equal. As long as the base rates differ (0.50 and 0.30) and the model is not perfect, the collision cannot be avoided. It is not a bug in the code; it is arithmetic. Researchers have proved the same result in general (Kleinberg et al.; Chouldechova, 2016–17).</p>
+<div class="key"><p><strong>Fairness is not computed; it is chosen.</strong> In hiring, equal opportunity may matter; for risk scores, that a score means the same thing (precision); where access itself is the goal, equal selection rates. Which measure to use must be decided from the setting, the law, and the views of the people affected.</p></div>
+
+<h2>4. Is dropping the sensitive attribute enough? Proxies</h2>
+<div class="intuition">
+<p>It seems that taking the name tag off exam candidates would make things fair. But if the candidate's neighbourhood, school and way of speaking remain, you can often guess who they are without the tag. A model does the same: it <strong>reconstructs</strong> the deleted column from other columns.</p>
+</div>
+<div class="terms"><dl>
+<dt>proxy</dt><dd>a column strongly linked to a sensitive attribute, so that it tells the model the attribute indirectly. Example: postcode</dd>
+<dt>accuracy</dt><dd>the share of the model's decisions that match the right answer</dd>
+</dl></div>
+<p>The idea "just delete the group column" is called <em>fairness through unawareness</em>. The example tests it. We built the data so that the postcode matches the group for 85% of applicants. Then the same model is trained under three conditions.</p>
+<table>
+<tr><th>Columns the model uses</th><th>Selection rate A / B</th><th>Opportunity A / B</th><th>Precision A / B</th><th>Accuracy</th></tr>
 <tr><td>with group attribute</td><td>0.29 / 0.05</td><td>0.56 / 0.17</td><td>0.77 / 0.85</td><td>0.767</td></tr>
 <tr><td>group attribute dropped</td><td>0.26 / 0.08</td><td>0.51 / 0.26</td><td>0.78 / 0.82</td><td>0.770</td></tr>
 <tr><td>group and postcode dropped</td><td>0.23 / 0.10</td><td>0.47 / 0.31</td><td>0.81 / 0.81</td><td>0.773</td></tr>
 </table>
-<p>Even without both, a gap remains: the labels themselves were biased, and the test score is slightly unfair to B. Real data has many weaker proxies (school, hobbies, word choice in a CV) that together can reconstruct a sensitive attribute.</p>
-<h3>Three criteria, and why they conflict</h3>
-<ul>
-<li><strong>Demographic parity</strong>: equal selection rates across groups.</li>
-<li><strong>Equal opportunity</strong>: among qualified people, equal selection rates (equal true positive rates).</li>
-<li><strong>Calibration / predictive parity</strong>: among selected people, the same share qualified — a score means the same thing in every group.</li>
-</ul>
-<p>Choosing a separate threshold per group can equalise one criterion. For equal selection: 0.17 / 0.17, but now qualified B applicants are selected more often than qualified A (0.35 / 0.48) and precision differs (0.84 / 0.74). For equal opportunity: 0.41 / 0.41 among the qualified, but selection rates (0.20 / 0.14) and precision (0.82 / 0.75) differ. Accuracy barely changes (0.767–0.771). This is not a flaw of our code: when the groups' base rates differ, a classifier that is not perfect cannot satisfy all three criteria at once (Kleinberg et al.; Chouldechova, 2016–17).</p>
-<div class="key"><p><strong>Fairness cannot be computed away; it must be chosen.</strong> Which criterion matters depends on the setting and its law — equal opportunity for hiring, calibration for risk scores, parity where access itself is the goal — and the "ground truth" labels may carry the very bias you are trying to remove. Measure several criteria by group, document the choice, and say who made it.</p></div>
+<p>Read the table from top to bottom. Dropping the group column raised B's selection rate only from 0.05 to 0.08. Only after the postcode is also dropped does it reach 0.10. And <strong>a gap is still there (0.23 against 0.10)</strong>. There are two reasons: the labels used for learning (past hiring) were already unfavourable to B, and the test score was made slightly unfair to B. Accuracy is almost the same for all three models, 0.767 to 0.773. In this case <strong>improving fairness a little cost almost no accuracy</strong>. It also means you cannot notice this problem by looking at accuracy alone.</p>
+<p>In real data there are many proxies weaker than the postcode: the school attended, hobbies, the words used in a CV. Each is weak, but together they can rebuild a sensitive attribute fairly well. So do not feel safe after deleting the group column; <strong>measure the results by group</strong>. (To measure by group, you must keep the group information for evaluation, even if the model does not use it.)</p>
 
-<h2>2. Copyright and training data</h2>
-<p>Large models are trained on text, images, music and code collected from the web, much of it under copyright (Chapter 28). Three questions are being argued in courts and parliaments: is <em>training</em> on such works lawful, are model <em>outputs</em> that resemble works infringing, and can AI-generated works be protected at all? The answers differ by country and are still developing (as of late 2026):</p>
-<ul>
-<li><strong>United States</strong> (fair use, decided case by case): in June 2025 two federal judges in California held that training on books was fair use in the cases before them (<em>Bartz v. Anthropic</em>, <em>Kadrey v. Meta</em>), but in <em>Bartz</em> keeping millions of pirated books in a library was not; that case was later settled for US$1.5 billion. In <em>Thomson Reuters v. Ross</em> (February 2025) copying legal headnotes to train a competing tool was not fair use; an appeal is pending. News publishers' cases against OpenAI continue. Copyright still requires a human author (the Supreme Court declined to hear <em>Thaler v. Perlmutter</em> in March 2026).</li>
-<li><strong>European Union</strong>: text and data mining is allowed unless the rights holder opts out in a machine-readable way (Copyright Directive 2019/790, Art. 4), and the AI Act requires general-purpose model providers to have a copyright policy and publish a summary of training content. In November 2025 a Munich court held in <em>GEMA v. OpenAI</em> that song lyrics memorised by a model and reproduced in outputs infringed copyright.</li>
-<li><strong>United Kingdom</strong>: in <em>Getty Images v. Stability AI</em> (4 November 2025) the High Court found that the model weights were not an infringing copy because they do not store the works; claims about training failed partly because training took place outside the UK.</li>
-<li><strong>Korea</strong>: the Copyright Act has a general fair-use clause but, as of this writing, no specific text-and-data-mining exception; how it applies to training is not settled.</li>
-</ul>
-<p>The positions are genuinely contested. Developers and many researchers argue that learning statistical patterns from works is like a person reading them, and that licensing everything is impossible. Many authors, artists and publishers argue that their work is being used without consent or payment to build products that compete with them. Licensing deals, opt-out registries and payment schemes are all being tried. Technically, the memorisation that courts look at is real and measurable — models can reproduce rare training text, which is also a privacy risk (Section 3).</p>
+<h2>5. Fix one measure and another breaks</h2>
+<div class="intuition">
+<p>If you set the pass mark (threshold) separately for each group, you can make one measure equal. But push down in one place and another place bulges up, like a balloon.</p>
+</div>
+<div class="terms"><dl>
+<dt>threshold</dt><dd>the cut-off score: if the score is at least this value, the decision is "select". The model gives a score between 0 and 1, and the threshold turns it into a decision</dd>
+</dl></div>
+<p>The model gives each applicant a score between 0 and 1. Normally everyone gets the same threshold, 0.50 (the plain model). Now let us give each group its own threshold and try two goals. The example tries every threshold from 0.01 to 0.99 and keeps the one closest to the target.</p>
+<table>
+<tr><th>Policy</th><th>Threshold A / B</th><th>Selection rate A / B</th><th>Opportunity A / B</th><th>Precision A / B</th><th>Accuracy</th></tr>
+<tr><td>plain model (all 0.50)</td><td>0.50 / 0.50</td><td>0.26 / 0.08</td><td>0.51 / 0.26</td><td>0.78 / 0.82</td><td>0.770</td></tr>
+<tr><td>equal selection rate</td><td>0.62 / 0.33</td><td>0.17 / 0.17</td><td>0.35 / 0.48</td><td>0.84 / 0.74</td><td>0.767</td></tr>
+<tr><td>equal opportunity</td><td>0.57 / 0.37</td><td>0.20 / 0.14</td><td>0.41 / 0.41</td><td>0.82 / 0.75</td><td>0.771</td></tr>
+</table>
+<p>In the second row the selection rate became 0.17 for both. But now qualified people in B are selected more often than qualified people in A (0.48 against 0.35), and precision has drifted apart to 0.84 against 0.74. In the third row opportunity is 0.41 for both, but the selection rates (0.20 against 0.14) and the precision (0.82 against 0.75) still differ. Accuracy hardly moves, from 0.767 to 0.771. The picture <code>fairness.png</code> shows the bars of the three policies side by side. Check that for the measure that was fixed, the two bars are the same height, and for the others they differ.</p>
+<p>To sum up, <strong>models with the same accuracy can have different fairness</strong>, and accuracy does not tell you which to choose. This is the arithmetic of Section 3 showing up in practice.</p>
+<p>One warning. This experiment measured against "qualified", assuming we know who is qualified. A real company does not know that. It only has "was hired in the past", and that record may itself be biased. So measuring fairness cannot be separated from understanding how the data was made. <strong>Going further (optional):</strong> using different thresholds per group works clearly, but some laws forbid applying different rules to different groups. Which methods are allowed differs by country and field.</p>
 
-<h2>3. Privacy</h2>
-<p>Removing names is not anonymisation. <a href="#ex-privacy_attacks">privacy_attacks.py</a> releases a synthetic dataset of 5,000 people without names but with postcode, birth year and sex; 80% of rows are unique on these three <strong>quasi-identifiers</strong>. An attacker who knows them for 300 people (from a public directory) links the two tables and re-identifies 243 (81%), learning their sensitive condition. (Sweeney famously estimated that ZIP code, birth date and sex identify most Americans.)</p>
-<h3>k-anonymity</h3>
-<p>Generalise quasi-identifiers until every combination is shared by at least k rows. Coarsening the data helps step by step: exact postcodes with 5-year bins still re-identify 101 people; 10-postcode areas with 1-year bins, 35; 10-postcode areas with 5-year bins, none (97% of rows in groups of 5 or more). But detail is lost, and k-anonymity fails if everyone in a group shares the sensitive value, or if the attacker has other background knowledge.</p>
-<h3>Differential privacy</h3>
-<p><strong>Differential privacy</strong> (DP) gives a guarantee instead of a heuristic: the output of an analysis must be almost equally likely whether or not any one person's data is included. The parameter ε (epsilon) bounds that difference — smaller is more private. For a count, one person changes the answer by at most 1 (the <em>sensitivity</em>), so adding Laplace noise with scale 1/ε is enough. Counting people with the condition in 20 regions (true counts 12–32):</p>
+<h2>6. Privacy: removing the name does not hide the person</h2>
+<div class="intuition">
+<p>Take the name off a photograph, and a few features (height, hairstyle, neighbourhood) that match together may still fit only one person in the world. Data works the same way. Even without a name, <strong>a combination of ordinary facts</strong> works like a name.</p>
+</div>
+<div class="terms"><dl>
+<dt>re-identification</dt><dd>working out whose record it is in data whose names were removed</dd>
+<dt>quasi-identifier</dt><dd>a fact that does not point to a person alone, but can when several are combined: postcode, birth year and sex, for example</dd>
+<dt>linkage attack</dt><dd>joining a nameless table to another table that has names, using the quasi-identifiers, to re-identify people</dd>
+</dl></div>
+<p>Let us do it by hand. A hospital released a table without names (5 rows), and there is a public club directory (3 people). Both have postcode, birth year and sex.</p>
+<table>
+<tr><th colspan="4">Released table (no names)</th><th colspan="4">Public directory (with names)</th></tr>
+<tr><th>postcode</th><th>birth year</th><th>sex</th><th>condition</th><th>name</th><th>postcode</th><th>birth year</th><th>sex</th></tr>
+<tr><td>10012</td><td>1990</td><td>F</td><td>yes</td><td>Kim</td><td>10012</td><td>1990</td><td>F</td></tr>
+<tr><td>10012</td><td>1990</td><td>M</td><td>no</td><td>Lee</td><td>10045</td><td>1985</td><td>F</td></tr>
+<tr><td>10045</td><td>1985</td><td>F</td><td>no</td><td>Park</td><td>10078</td><td>2001</td><td>M</td></tr>
+<tr><td>10045</td><td>1985</td><td>F</td><td>yes</td><td colspan="4"></td></tr>
+<tr><td>10078</td><td>2001</td><td>M</td><td>no</td><td colspan="4"></td></tr>
+</table>
+<p>For each person in the directory, look for rows of the released table with the same (postcode, birth year, sex). Exactly one row matches Kim, so <strong>Kim has the condition</strong>. One row matches Park too, so Park does not. Two rows match Lee (no, yes), so we cannot tell which is Lee. The example prints these three lines first. The point: <strong>a person whose combination appears only once cannot hide.</strong></p>
+<p>Now at a larger scale. The example makes 5,000 synthetic people: 200 postcode areas, birth years 1950 to 2005, and two values of sex. 8% have the sensitive condition. There are 200 × 56 × 2 = 22,400 possible combinations, far more than people, so most people sit alone in their combination. In fact <strong>80%</strong> of the released rows are unique on these three columns. If an attacker knows the three values of 300 people from a directory, the attacker finds <strong>243 of them (81%)</strong> and learns whether they have the condition.</p>
+<p>This is not just a made-up story. Sweeney's study, computed from the 1990 US census, estimated that postcode, date of birth and sex alone identify about 87% of Americans uniquely.</p>
+
+<h2>7. Defence 1: k-anonymity, blurring until you look alike</h2>
+<div class="intuition">
+<p>"A woman born in 1990 in one particular district" may be one person, but "a woman born in the 1990s in this whole city" is thousands. If you make the information <strong>coarser</strong>, you can hide inside the crowd. Making every person indistinguishable from at least k people is called k-anonymity.</p>
+</div>
+<div class="terms"><dl>
+<dt>k-anonymity</dt><dd>every row of the table has at least k − 1 other rows with identical quasi-identifiers; so every combination is shared by at least k rows</dd>
+<dt>generalisation</dt><dd>replacing information with a coarser version: postcode 10037 becomes 1003*, the year 1993 becomes "the 1990s"</dd>
+</dl></div>
+<p>The example makes the postcode and birth year coarser step by step and counts two things: the size of the smallest group (1 means someone is alone) and how many people the attacker finds.</p>
+<table>
+<tr><th>Generalisation</th><th>Smallest group</th><th>Rows in groups of 5 or more</th><th>Re-identified (of 300)</th></tr>
+<tr><td>exact postcode, exact year</td><td>1</td><td>0%</td><td>243</td></tr>
+<tr><td>exact postcode, 5-year bins</td><td>1</td><td>3%</td><td>101</td></tr>
+<tr><td>10-postcode area, exact year</td><td>1</td><td>17%</td><td>35</td></tr>
+<tr><td>10-postcode area, 5-year bins</td><td>1</td><td>97%</td><td>0</td></tr>
+<tr><td>10-postcode area, 10-year bins</td><td>6</td><td>100%</td><td>0</td></tr>
+</table>
+<p>Going down, the number of people re-identified falls: 243, 101, 35, 0. In the code, <code>postcode // 10</code> merges ten postcodes into one area. In the last row every group has at least 6 rows, so the table is 6-anonymous.</p>
+<p>There is a cost. With coarse bins you can no longer answer fine questions such as "how are cases spread across small neighbourhoods?". And k-anonymity is not complete protection. If everyone in a group has the same condition, the condition is revealed even though you do not know who is who. It is also weak against an attacker with other background knowledge. So a stronger guarantee was needed.</p>
+
+<h2>8. Defence 2: differential privacy, adding noise</h2>
+<div class="intuition">
+<p>When you publish a survey result, instead of "22 people in this town have the condition", you say "about 22" and shake the number a little. If the published number looks almost the same whether or not your data was included, nobody can say "this number came out because of you". That is the idea of differential privacy.</p>
+</div>
+<div class="terms"><dl>
+<dt>differential privacy</dt><dd>a mathematical guarantee that the result of an analysis is hardly changed by whether any one person's data was included or not</dd>
+<dt>epsilon (ε)</dt><dd>the number that sets how much "hardly". <strong>Smaller means more private</strong></dd>
+<dt>noise</dt><dd>a random number added to the result on purpose. Here it is drawn from a Laplace distribution (pointed in the middle, with gentle tails on both sides)</dd>
+<dt>sensitivity</dt><dd>the most that one person can change the result. For counting, it is 1</dd>
+<dt>privacy budget</dt><dd>asking the same data question after question lets information leak out bit by bit, so the total amount of ε you may spend is capped</dd>
+</dl></div>
+<p>When you count, one person being in the data or not changes the count by at most 1. So noise of size about 1 is enough to cover that one person's trace. Concretely, we add Laplace noise to the true count, with size 1/ε.</p>
+<p class="formula">published value = true count + noise (size of noise = 1 ÷ ε) 　 for any answer: (probability with me) ÷ (probability without me) ≤ e<sup>ε</sup></p>
+<p class="read">How to read it: "The published value is the true count plus noise, and the size of the noise is 1 divided by epsilon. And whatever the answer is, the probability of that answer when my data is in, divided by the probability when my data is out, is at most e to the power epsilon." e is about 2.718. The closer e<sup>ε</sup> is to 1, the harder it is to tell the two cases apart.</p>
+<p>The example publishes the number of people with the condition in each of 20 regions (true counts 12 to 32) this way, and measures the error. The noise has size 1/ε, so we expect the average error to be about 1/ε too. The results agree.</p>
 <table>
 <tr><th>ε</th><th>0.01</th><th>0.1</th><th>1</th><th>10</th></tr>
-<tr><td>mean absolute error</td><td>82.5</td><td>10.9</td><td>0.8</td><td>0.1</td></tr>
+<tr><td>expected error (1/ε)</td><td>100</td><td>10</td><td>1</td><td>0.1</td></tr>
+<tr><td>actual mean absolute error</td><td>82.5</td><td>10.9</td><td>0.8</td><td>0.1</td></tr>
 <tr><td>relative error</td><td>413%</td><td>59%</td><td>5%</td><td>1%</td></tr>
 </table>
-<p>One person changes a regional count by 1 (22 vs. 21), well within the noise at ε = 1. But every query spends <strong>privacy budget</strong>: averaging 100 answers to the same question (total ε = 100) gives 25.0 against a true 25. DP is used for national census releases and by technology companies for usage statistics; <em>DP-SGD</em> adds noise to gradients to train models with a privacy guarantee, at some cost in accuracy. Other tools are federated learning (data stays on devices), data minimisation, and testing models for memorised personal data. Privacy laws — the EU GDPR and Korea's Personal Information Protection Act (PIPA) — apply to personal data used in training as well as in deployment.</p>
+<p>With ε = 0.01 the true count is around 20 but the error is more than 80, so the answer is useless. With ε = 1 the error is below 1, which is usable. This is the <strong>privacy–accuracy trade-off</strong>: more privacy (smaller ε) means less accurate answers. Where to stand between protection and usefulness is for society to decide.</p>
+<p>Look at the picture <code>dp_noise.png</code>. The red curve shows how likely each published value is when the true count is 22 (you are in the data), and the dashed blue curve when it is 21 (you are not). At ε = 0.1 the two curves nearly overlap, so you cannot tell which is which. At ε = 10 they are completely apart, so your presence shows. The biggest ratios printed by the example are 1.11 for ε = 0.1, 2.72 for ε = 1 and 22,026.47 for ε = 10, equal to e<sup>ε</sup> each time.</p>
+<p>Last, the <strong>budget</strong>. One answer is safe thanks to the noise, but if you ask the same question 100 times and average, the noise cancels and the true value appears. In the example, averaging 100 answers at ε = 1 gives 25.0, and the true count is 25. Treat each question as spending ε (here a total of ε = 100), and stop answering when the agreed total is used up: that is the privacy budget.</p>
+<p><strong>Going further (optional):</strong> differential privacy is used for national census releases and for usage statistics at technology companies. For model training there is <em>DP-SGD</em>, which adds noise to the gradients and gives the model a privacy guarantee, at some cost in accuracy. Other tools include federated learning (the data stays on the devices), data minimisation (collect only what you need) and tests that check whether a model has memorised personal data. Privacy laws (the EU's GDPR and Korea's Personal Information Protection Act) apply to personal data used for training as well. The problem of a model memorising training data and repeating it continues in <a data-ch="ai-law"></a>.</p>
 
-<h2>4. Regulation: the EU AI Act and Korea's AI Basic Act</h2>
-<h3>EU AI Act</h3>
-<p>Regulation (EU) 2024/1689 entered into force on 1 August 2024 and applies in stages. It is <strong>risk-based</strong>:</p>
-<table>
-<tr><th>Tier</th><th>Examples</th><th>Duties</th></tr>
-<tr><td>Unacceptable risk (prohibited)</td><td>social scoring, manipulation exploiting vulnerabilities, untargeted scraping of facial images, emotion recognition at work or school (with exceptions)</td><td>banned since 2 February 2025</td></tr>
-<tr><td>High risk</td><td>AI in hiring, education, credit, essential services, law enforcement, migration, justice (Annex III); safety components of regulated products (Annex I)</td><td>risk management, data governance, documentation, logging, human oversight, accuracy and robustness, conformity assessment</td></tr>
-<tr><td>Transparency risk</td><td>chatbots, deepfakes, AI-generated content</td><td>tell people they are dealing with AI; mark synthetic content</td></tr>
-<tr><td>Minimal risk</td><td>spam filters, game AI</td><td>none beyond existing law</td></tr>
-</table>
-<p>General-purpose AI models have their own duties (documentation, copyright policy, training-content summary) since 2 August 2025, with extra duties for models with systemic risk (presumed above 10<sup>25</sup> training FLOPs). Fines for prohibited practices can reach €35 million or 7% of worldwide annual turnover. In 2026 the "Digital Omnibus on AI" (published in the Official Journal on 24 July 2026) postponed the high-risk obligations from 2 August 2026 to <strong>2 December 2027</strong> for Annex III systems and from 2 August 2027 to <strong>2 August 2028</strong> for Annex I products; transparency obligations generally apply from 2 August 2026. Supporters describe the Act as a global benchmark for trustworthy AI; critics on one side say it burdens European innovation, and critics on the other say the delays weaken protection.</p>
-<h3>Korea's AI Basic Act</h3>
-<p>The <em>Framework Act on the Development of Artificial Intelligence and the Establishment of a Foundation for Trust</em> (인공지능 발전과 신뢰 기반 조성 등에 관한 기본법, Act No. 20676) was passed on 26 December 2024, promulgated on 21 January 2025, and took effect on <strong>22 January 2026</strong>. It combines promotion (national AI plans every three years, support for R&D, data, AI data centres, start-ups and talent) with a lighter set of duties:</p>
+<h2>9. If you build it yourself: a checklist of questions</h2>
+<div class="intuition">
+<p>A pilot reads a checklist before take-off. Asking the same questions in order before you build an AI prevents many big mistakes.</p>
+</div>
+<ol>
+<li><strong>Who could be harmed? Who is missing from the data?</strong> (representation bias)</li>
+<li><strong>Where did the labels come from?</strong> If they are past human decisions, first doubt whether those decisions were fair. (historical bias)</li>
+<li><strong>Do you measure results by group, with more than one measure?</strong> Record the measure you chose, why, and who chose it.</li>
+<li><strong>Are you collecting only the personal data you need?</strong> Do not feel safe just because names are gone; check whether combinations of quasi-identifiers are unique.</li>
+<li>For published statistics, <strong>check that nobody's presence shows.</strong> Use generalisation or noise if needed.</li>
+<li><strong>Can the people affected object?</strong> Leave a way for a person to review the final decision (<a data-ch="xai"></a>, <a data-ch="eval-trust"></a>).</li>
+</ol>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
 <ul>
-<li><strong>High-impact AI</strong> — systems that can significantly affect life, safety or fundamental rights, in areas such as healthcare, energy, transport, hiring and biometric analysis: risk management, explanation where feasible, user protection, human oversight and documentation.</li>
-<li><strong>Generative AI</strong>: tell users in advance that AI is used, and label outputs — especially realistic images, audio or video that are hard to tell apart from real ones.</li>
-<li><strong>Very large models</strong> (training compute above 10<sup>26</sup> FLOPs): risk identification, mitigation and reporting.</li>
-<li>Foreign providers above revenue or user thresholds must appoint a <strong>domestic representative</strong>.</li>
+<li>Bias mostly comes from <strong>data</strong>. If past decisions are your labels, you learn the past unfairness too.</li>
+<li>Fairness can be measured by several measures: selection rate, opportunity and precision. They differ only in the denominator. If the groups' base rates differ, all three cannot be made equal at once.</li>
+<li>Deleting a sensitive attribute leaves <strong>proxies</strong> (such as the postcode) and the gap stays. You must measure results by group.</li>
+<li>Without names, people are still <strong>re-identified</strong> by the combination of postcode, birth year and sex (81% in the example).</li>
+<li><strong>k-anonymity</strong> hides people by making data coarser; <strong>differential privacy</strong> gives a guarantee with noise of size 1/ε. Smaller ε is safer but less accurate, and every question spends budget.</li>
 </ul>
-<p>Administrative fines are capped at 30 million won, and the Ministry of Science and ICT announced a grace period of at least a year during which fines are generally not imposed. Supporters see a balance between growth and trust; some industry groups worry about unclear definitions, while some civil-society groups find the duties and penalties too weak. Both laws will be shaped by implementing rules and guidance, so check the current text before relying on any detail.</p>
-
-<h2>5. Work, education and the future</h2>
-<p>Studies of AI assistants in customer support, writing and programming have found productivity gains, often largest for less experienced workers, while other studies find smaller effects or new kinds of errors. Economists disagree about the overall effect on jobs: one view stresses <em>augmentation</em> (AI takes over tasks, people do more valuable work, new jobs appear, as with earlier technologies); another stresses <em>automation</em> of a wide range of cognitive work and the risk that gains concentrate among a few firms. Most analyses agree that tasks, rather than whole occupations, are what change first, and that the distribution of gains depends on policy and on choices by employers.</p>
-<p>In education, AI can be a patient tutor and a tool for feedback, and it can also replace the effort through which learning happens. Many schools and universities are moving from bans towards rules on when and how AI may be used, assessments that check understanding (oral exams, in-class work, process logs), and teaching AI literacy itself — which is one purpose of this course.</p>
-<p>Further ahead, the questions of Chapter 40 — oversight of increasingly autonomous systems, concentration of power, security, and who decides how AI is built — become questions for society as a whole. People who understand how these systems work, what they can and cannot do, and how to measure their effects are needed in every part of that debate.</p>
-<p>Practical rules: before building, ask who could be harmed and who is missing from the data; measure outcomes by group with more than one criterion; collect and keep the minimum personal data, and test for memorisation; record where training data came from and under what terms; check which legal regime applies, and when; and involve the people affected.</p>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>fairness_metrics.py</code>, train on the <code>qualified</code> column instead of <code>hired</code>. How much of each gap disappears? What does this tell you about where the bias came from?</li>
-<li>In <code>privacy_attacks.py</code>, release counts per postcode (200 areas) with ε = 1. Are the answers still useful? What ε would you need for 10% relative error, and what does that mean for privacy?</li>
-<li>Choose an AI system you use. Under the EU AI Act and Korea's AI Basic Act, which category would it fall into, and which obligations (if any) would apply to its provider?</li>
-<li>Write a one-page policy for AI use in a university course. Present at least two positions on one contested point and explain your choice.</li>
+<li><strong>(By hand)</strong> In group C of 10 people, 2 have (selected, qualified) = (1,1), 1 has (1,0), 1 has (0,1) and 6 have (0,0). Find the selection rate, opportunity and precision. <em>Hint: 3 people are selected, 3 are qualified, and 2 are selected and qualified.</em></li>
+<li><strong>(By hand)</strong> Two groups have base rates 0.40 and 0.20. Both have been tuned to opportunity 0.50 and precision 0.80. What is each group's selection rate? Are they equal? <em>Hint: share selected and qualified = base rate × opportunity, and the selection rate = that share ÷ precision.</em></li>
+<li><strong>(By hand)</strong> A released table has (postcode 20, 1990, F, condition yes), (20, 1990, F, no) and (30, 1985, M, yes). A directory has Ann (20, 1990, F) and Bo (30, 1985, M). Whose condition is revealed? How could Bo be hidden? Is merging postcodes and birth years enough? <em>Hint: count the rows with the same (postcode, year, sex) as each person; one row means revealed. Look at the sex column too.</em></li>
+<li><strong>(By hand)</strong> The true count is 40 and you publish it with ε = 0.5. About how big is the average error? And with ε = 5? <em>Hint: the size of the noise is 1/ε.</em></li>
+<li>In <code>fairness_metrics.py</code>, change <code>hired[idx_tr]</code> to <code>qualified[idx_tr]</code> in the <code>fit</code> function and train again. How much of each gap disappears? What does that say about where the bias came from? <em>Hint: the model now copies "truly qualified" instead of "hired in the past".</em></li>
+<li>In <code>privacy_attacks.py</code>, publish the counts per postcode (200 areas) instead of per region (20) with ε = 1. Are the answers still useful? What ε would you need for 10% relative error, and what does that mean for privacy? <em>Hint: the smaller the counts, the bigger the same noise looks.</em></li>
 </ol>
 </div>
 
 <h2>Sources</h2>
 <ul>
-<li><a href="https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus">Future of Privacy Forum: The AI Act implementation timeline — what changes under the AI Omnibus</a></li>
-<li><a href="https://www.law.go.kr/lsInfoP.do?lsiSeq=268543">Korea Law Information Center: 인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 (Act No. 20676)</a></li>
-<li><a href="https://www.trade.gov/market-intelligence/south-korea-ai-basic-act">U.S. International Trade Administration: South Korea AI Basic Act</a></li>
-<li><a href="https://www.cooley.com/news/insight/2026/2026-01-27-south-koreas-ai-basic-act-overview-and-key-takeaways">Cooley: South Korea's AI Basic Act — overview and key takeaways (January 2026)</a></li>
-<li><a href="https://www.nortonrosefulbright.com/en/knowledge/publications/ce8eaa5f/ai-in-litigation-series-an-update-on-ai-copyright-cases-in-2026">Norton Rose Fulbright: An update on AI copyright cases in 2026</a></li>
-<li><a href="https://www.nortonrosefulbright.com/en/knowledge/publications/656613b2/germany-delivers-landmark-copyright-ruling-against-openai-what-it-means-for-ai-and-ip">Norton Rose Fulbright: Germany delivers landmark copyright ruling against OpenAI (with Getty v. Stability AI)</a></li>
+<li><a href="https://arxiv.org/abs/1609.05807">Kleinberg, Mullainathan, Raghavan: Inherent Trade-Offs in the Fair Determination of Risk Scores (2016)</a></li>
+<li><a href="https://arxiv.org/abs/1610.07524">Chouldechova: Fair prediction with disparate impact (2016)</a></li>
+<li><a href="https://arxiv.org/abs/1610.02413">Hardt, Price, Srebro: Equality of Opportunity in Supervised Learning (2016)</a></li>
+<li><a href="https://dataprivacylab.org/projects/identifiability/paper1.pdf">Sweeney: Simple Demographics Often Identify People Uniquely (2000)</a></li>
+<li><a href="https://www.microsoft.com/en-us/research/publication/algorithmic-foundations-differential-privacy/">Dwork, Roth: The Algorithmic Foundations of Differential Privacy (2014)</a></li>
 </ul>

@@ -1,16 +1,16 @@
 {
   "objectives": {
     "en": [
-      "Explain what supervised fine-tuning teaches a pretrained model and what it cannot.",
-      "Fit a Bradley–Terry reward model from pairwise preferences and recognise reward hacking.",
-      "Compare RLHF and DPO, and explain the role of the reference model and β.",
-      "Describe LoRA and why low-rank adapters make fine-tuning cheap."
+      "Explain what supervised fine-tuning teaches a pretrained model, and what it cannot teach.",
+      "Turn the difference between two rewards into a preference probability with the sigmoid, and explain how a reward model can be fooled (reward hacking).",
+      "Compute the DPO loss for one preference pair by hand, and explain the roles of the reference model and β.",
+      "Count the trainable numbers in full fine-tuning and in LoRA, and explain why a low-rank change is cheap."
     ],
     "ko": [
-      "지도 파인튜닝이 사전학습된 모델에 가르치는 것과 가르치지 못하는 것을 설명한다.",
-      "쌍별 선호로부터 브래들리–테리 보상 모델을 맞추고, 보상 해킹을 알아본다.",
-      "RLHF와 DPO를 비교하고, 참조 모델과 β의 역할을 설명한다.",
-      "LoRA를 설명하고, 저랭크 어댑터가 파인튜닝을 싸게 만드는 이유를 설명한다."
+      "지도 파인튜닝이 사전학습된 모델에게 가르치는 것과 가르치지 못하는 것을 설명할 수 있다.",
+      "두 보상의 차이를 시그모이드로 선호 확률로 바꾸고, 보상 모델이 어떻게 속을 수 있는지(보상 해킹) 설명할 수 있다.",
+      "선호 쌍 하나의 DPO 손실을 손으로 계산하고, 참조 모델과 β의 역할을 설명할 수 있다.",
+      "전체 파인튜닝과 LoRA가 학습하는 숫자의 개수를 세고, 낮은 랭크의 변화가 왜 싼지 설명할 수 있다."
     ]
   },
   "examples": [
@@ -19,8 +19,30 @@
       "file": "reward_model.py",
       "title": { "en": "A reward model from pairwise preferences", "ko": "쌍별 선호로 만드는 보상 모델" },
       "summary": {
-        "en": "Bradley–Terry fitting on 4,000 simulated comparisons, then a wrong but long answer that out-scores a short correct one.",
-        "ko": "시뮬레이션 비교 4,000개로 브래들리–테리 모델을 맞추고, 틀렸지만 긴 답이 짧고 정확한 답보다 높은 점수를 받는 것을 본다."
+        "en": "The sigmoid turns reward gaps into preference probabilities; a reward model is fitted to 4,000 simulated comparisons, and then a wrong but long answer out-scores a short correct one.",
+        "ko": "시그모이드가 보상 차이를 선호 확률로 바꾸는 것을 보고, 가상의 비교 4,000개로 보상 모델을 맞춘 뒤, 틀렸지만 긴 답이 짧고 정확한 답보다 높은 점수를 받는 것을 확인한다."
+      },
+      "walk": {
+        "en": [
+          { "code": "    return 1 / (1 + np.exp(-z))", "text": "The sigmoid. <code>np.exp(-z)</code> is the number e (about 2.718) raised to the power −z. For a big positive z the result is close to 1, for a big negative z close to 0, and for z = 0 exactly 0.5." },
+          { "code": "for gap in [-2, -1, 0, 1, 2]:", "text": "A <code>for</code> loop runs the indented lines once for each number in the list. The printed table is the one in the notes: a gap of +1 means 0.73, a gap of +2 means 0.88." },
+          { "code": "rater_w = np.array([3.0, 2.0, 0.5, 0.4])", "text": "How much the simulated raters care about each feature. It matches <code>intended_w</code> except the last number: 0.4 for length, where we wanted 0." },
+          { "code": "    p_a = sigmoid((A - B) @ rater_w)", "text": "<code>A - B</code> subtracts the features of the two answers; <code>@</code> takes the dot product with the weights. That gives the difference of the two rewards in one go, and the sigmoid turns it into the chance that A wins." },
+          { "code": "    a_wins = rng.random(n) < p_a", "text": "A weighted coin flip. <code>rng.random(n)</code> draws n random numbers between 0 and 1; each is below <code>p_a</code> with probability <code>p_a</code>. The result is True (A wins) or False (B wins)." },
+          { "code": "    w -= 0.1 * D.T @ (p - y) / len(y)", "text": "One step of gradient descent. <code>p - y</code> is the error of each prediction (predicted probability minus what really happened); the step moves the weights to shrink it. <code>w -= …</code> means \"w = w − …\"." },
+          { "code": "print(\"learned weights:\", {f: round(float(v), 2) for f, v in zip(FEATURES, w)})", "text": "A <strong>dictionary</strong> built in one line: for each feature name <code>f</code> and its weight <code>v</code>, store the weight rounded to 2 decimals under the name. The learned weights come out close to the raters' — including the length bias." },
+          { "code": "    print(f\"{name}: learned reward {x @ w:5.2f}   what we wanted {x @ intended_w:5.2f}\")", "text": "The same answer scored twice: with the learned weights and with the weights we really wanted. For the long wrong answer the two scores are far apart." }
+        ],
+        "ko": [
+          { "code": "    return 1 / (1 + np.exp(-z))", "text": "시그모이드입니다. <code>np.exp(-z)</code>는 수 e(약 2.718)의 −z 제곱입니다. z가 큰 양수면 결과는 1에 가깝고, 큰 음수면 0에 가깝고, z = 0이면 정확히 0.5입니다." },
+          { "code": "for gap in [-2, -1, 0, 1, 2]:", "text": "<code>for</code> 반복문은 리스트의 숫자마다 한 번씩 들여 쓴 줄을 실행합니다. 출력되는 표가 노트의 표입니다. 차이가 +1이면 0.73, +2면 0.88입니다." },
+          { "code": "rater_w = np.array([3.0, 2.0, 0.5, 0.4])", "text": "가상의 평가자가 각 특징을 얼마나 중요하게 여기는지입니다. 마지막 숫자만 빼고 <code>intended_w</code>와 같습니다. 우리는 길이에 0을 원했는데 평가자는 0.4를 줍니다." },
+          { "code": "    p_a = sigmoid((A - B) @ rater_w)", "text": "<code>A - B</code>는 두 답의 특징을 칸끼리 뺍니다. <code>@</code>로 가중치와 내적하면 두 보상의 차이가 한 번에 나오고, 시그모이드가 그것을 A가 이길 확률로 바꿉니다." },
+          { "code": "    a_wins = rng.random(n) < p_a", "text": "무게를 단 동전 던지기입니다. <code>rng.random(n)</code>은 0과 1 사이의 난수 n개를 뽑습니다. 각 난수가 <code>p_a</code>보다 작을 확률은 정확히 <code>p_a</code>입니다. 결과는 True(A 승) 또는 False(B 승)입니다." },
+          { "code": "    w -= 0.1 * D.T @ (p - y) / len(y)", "text": "경사하강법의 한 걸음입니다. <code>p - y</code>는 예측마다의 오차(예측한 확률 − 실제 결과)이고, 이 걸음은 그 오차를 줄이는 쪽으로 가중치를 옮깁니다. <code>w -= …</code>는 \"w = w − …\"라는 뜻입니다." },
+          { "code": "print(\"learned weights:\", {f: round(float(v), 2) for f, v in zip(FEATURES, w)})", "text": "한 줄로 만드는 <strong>딕셔너리</strong>입니다. 특징 이름 <code>f</code>와 그 가중치 <code>v</code>마다, 소수 둘째 자리로 반올림한 가중치를 이름 아래에 저장합니다. 배운 가중치는 평가자의 가중치와 거의 같습니다. 길이 편향까지요." },
+          { "code": "    print(f\"{name}: learned reward {x @ w:5.2f}   what we wanted {x @ intended_w:5.2f}\")", "text": "같은 답에 점수를 두 번 매깁니다. 배운 가중치로 한 번, 우리가 정말 원한 가중치로 한 번. 길고 틀린 답에서는 두 점수가 크게 다릅니다." }
+        ]
       }
     },
     {
@@ -28,8 +50,30 @@
       "file": "sft_dpo.py",
       "title": { "en": "From base model to assistant: SFT, then DPO", "ko": "기본 모델에서 도우미로: SFT, 그다음 DPO" },
       "summary": {
-        "en": "A toy policy small enough to print every probability: SFT copies the demonstrations, DPO learns to refuse harmful requests; β controls the drift.",
-        "ko": "모든 확률을 출력할 수 있는 장난감 정책. SFT는 시연을 그대로 따르고, DPO는 해로운 요청을 거절하는 법을 배우며, β가 움직이는 정도를 정한다."
+        "en": "A toy policy small enough to print every probability: SFT copies the demonstrations, the DPO loss is computed by hand for one pair, DPO learns to refuse harmful requests, and β controls the drift.",
+        "ko": "모든 확률을 출력할 수 있는 장난감 정책. SFT는 시연을 그대로 따르고, 선호 쌍 하나의 DPO 손실을 손으로 계산해 본 뒤, DPO가 해로운 요청을 거절하는 법을 배우며, β가 움직이는 정도를 정한다."
+      },
+      "walk": {
+        "en": [
+          { "code": "    probs = logits.softmax(-1)", "text": "The softmax turns a row of scores into probabilities that are all positive and add up to 1. <code>-1</code> means \"along the last direction\", i.e. within each row." },
+          { "code": "base = torch.randn(P, R) * 0.3", "text": "The base model: a table with one row per prompt (8) and one column per response kind (5), filled with small random scores. Small scores give probabilities that are all roughly similar — a bit of everything." },
+          { "code": "demos = [(p, 0) for p in range(6) for _ in range(6)] + [(p, 1) for p in range(6) for _ in range(4)]", "text": "A <strong>list comprehension</strong> builds a list in one line. For each of the 6 questions it adds six pairs (question, 0 = concise) and four pairs (question, 1 = rambling). <code>_</code> is a name for a counter we don't need." },
+          { "code": "    loss = F.cross_entropy(policy[x], y)", "text": "Cross-entropy: −log of the probability the model gives the demonstrated response, averaged over all demonstrations. It is small when the model puts high probability on what people demonstrated." },
+          { "code": "    opt.zero_grad()\n    loss.backward()\n    opt.step()", "text": "The three lines of every PyTorch training step: clear the old gradients, compute new ones (backpropagation), and let the optimiser (Adam) move the numbers a little downhill." },
+          { "code": "    margin = math.log(p_chosen / ref_chosen) - math.log(p_rejected / ref_rejected)", "text": "The DPO margin by hand. <code>p_chosen / ref_chosen</code> says how many times more the new model likes the chosen answer than the reference did; its log is 0 when nothing changed. The margin is that, minus the same for the rejected answer." },
+          { "code": "        margin = (logp[pp, yw] - ref_logp[pp, yw]) - (logp[pp, yl] - ref_logp[pp, yl])", "text": "The same margin for all preference pairs at once. With logarithms, a ratio becomes a difference: log(a / b) = log a − log b." },
+          { "code": "        loss = -F.logsigmoid(beta * margin).mean()", "text": "The DPO loss: −log σ(β × margin), averaged over the pairs. A large positive margin makes it small; that is what training pushes towards." }
+        ],
+        "ko": [
+          { "code": "    probs = logits.softmax(-1)", "text": "소프트맥스는 점수 한 줄을, 모두 양수이고 합이 1인 확률로 바꿉니다. <code>-1</code>은 \"마지막 방향을 따라\", 즉 각 행 안에서라는 뜻입니다." },
+          { "code": "base = torch.randn(P, R) * 0.3", "text": "기본 모델입니다. 프롬프트마다 행 하나(8개), 응답 종류마다 열 하나(5개)인 표를 작은 무작위 점수로 채웁니다. 점수가 작으면 확률이 대체로 비슷해집니다. 무엇이든 조금씩 내놓는 모델이지요." },
+          { "code": "demos = [(p, 0) for p in range(6) for _ in range(6)] + [(p, 1) for p in range(6) for _ in range(4)]", "text": "<strong>리스트 컴프리헨션</strong>은 리스트를 한 줄로 만듭니다. 질문 6개마다 (질문, 0 = 간결) 쌍 여섯 개와 (질문, 1 = 장황) 쌍 네 개를 넣습니다. <code>_</code>는 쓰지 않는 반복 횟수에 붙이는 이름입니다." },
+          { "code": "    loss = F.cross_entropy(policy[x], y)", "text": "교차 엔트로피: 모델이 시연된 응답에 주는 확률의 −log를 모든 시연에 대해 평균한 값입니다. 사람이 보여 준 응답에 높은 확률을 줄수록 작아집니다." },
+          { "code": "    opt.zero_grad()\n    loss.backward()\n    opt.step()", "text": "PyTorch 학습 단계마다 나오는 세 줄입니다. 지난 기울기를 지우고, 새 기울기를 계산하고(역전파), 옵티마이저(Adam)가 숫자들을 내리막 쪽으로 조금 옮깁니다." },
+          { "code": "    margin = math.log(p_chosen / ref_chosen) - math.log(p_rejected / ref_rejected)", "text": "손으로 계산하는 DPO 마진입니다. <code>p_chosen / ref_chosen</code>은 새 모델이 선택된 답을 참조 모델보다 몇 배 더 좋아하는지이고, 아무것도 바뀌지 않았으면 그 로그는 0입니다. 마진은 이 값에서 거절된 답의 같은 값을 뺀 것입니다." },
+          { "code": "        margin = (logp[pp, yw] - ref_logp[pp, yw]) - (logp[pp, yl] - ref_logp[pp, yl])", "text": "모든 선호 쌍의 마진을 한꺼번에 계산합니다. 로그를 쓰면 나눗셈이 뺄셈이 됩니다. log(a / b) = log a − log b." },
+          { "code": "        loss = -F.logsigmoid(beta * margin).mean()", "text": "DPO 손실: −log σ(β × 마진)을 쌍들에 대해 평균합니다. 마진이 큰 양수면 손실이 작아집니다. 학습은 그쪽으로 밀어 줍니다." }
+        ]
       }
     },
     {
@@ -37,8 +81,30 @@
       "file": "lora.py",
       "title": { "en": "LoRA: fine-tuning a fraction of the parameters", "ko": "LoRA: 매개변수의 일부만 파인튜닝하기" },
       "summary": {
-        "en": "Full fine-tuning against LoRA of rank 1–16 on a 256 × 256 layer: rank 4 matches the task with 3% of the trainable numbers.",
-        "ko": "256 × 256 층에서 전체 파인튜닝과 랭크 1–16의 LoRA를 비교한다. 랭크 4가 학습 숫자 3%로 과제에 맞는다."
+        "en": "A rank-1 change built by hand from one column and one row, then full fine-tuning against LoRA of rank 1–16 on a 256 × 256 layer: rank 4 matches the task with 3% of the trainable numbers.",
+        "ko": "열 하나와 행 하나로 랭크 1 변화를 손으로 만들어 본 뒤, 256 × 256 층에서 전체 파인튜닝과 랭크 1–16의 LoRA를 비교한다. 랭크 4가 학습 숫자 3%로 과제에 맞는다."
+      },
+      "walk": {
+        "en": [
+          { "code": "change = column @ row", "text": "A 4 × 1 column times a 1 × 4 row gives a 4 × 4 table: the entry in row i, column j is (column number i) × (row number j). Sixteen numbers, described by only eight." },
+          { "code": "W0 = torch.randn(d, d) / d ** 0.5", "text": "A stand-in for one pretrained layer: 256 × 256 random numbers. <code>**</code> means \"to the power\", so <code>d ** 0.5</code> is √256 = 16; dividing by it keeps the outputs a sensible size." },
+          { "code": "W_task = W0 + 0.3 * (U @ V) / d ** 0.5", "text": "The weights the new task really needs: W0 plus a change made from U (256 × 4) times V (4 × 256). Such a product has rank 4 — at most four independent patterns." },
+          { "code": "    return ((X @ W.T - Y) ** 2).mean().item()", "text": "The mean squared error: the layer's outputs minus the targets, squared, averaged. <code>W.T</code> is W flipped over its diagonal (the transpose); <code>.item()</code> turns a one-number tensor into an ordinary Python number." },
+          { "code": "    B = torch.zeros(d, r, requires_grad=True)", "text": "B starts as all zeros, so B @ A is zero and training starts exactly at the pretrained W0. <code>requires_grad=True</code> tells PyTorch that B will learn, so it should compute gradients for it." },
+          { "code": "        W = W0 + (alpha / r) * B @ A", "text": "The LoRA formula: the frozen W0 plus the scaled low-rank change. Only A and B are given to the optimiser, so W0 never changes." },
+          { "code": "    return (W0 + (alpha / r) * B @ A).detach(), A.numel() + B.numel()", "text": "<code>numel()</code> counts the numbers in a tensor. A has r × 256 and B has 256 × r, so LoRA trains 2 × 256 × r numbers: 2,048 for r = 4, against 65,536 for full fine-tuning." },
+          { "code": "for r in [1, 2, 4, 8, 16]:", "text": "Try several ranks. Ranks 1 and 2 are too small for a rank-4 change; from 4 on, the test error drops to almost zero." }
+        ],
+        "ko": [
+          { "code": "change = column @ row", "text": "4 × 1 열과 1 × 4 행을 곱하면 4 × 4 표가 나옵니다. i행 j열의 값은 (열의 i번째 숫자) × (행의 j번째 숫자)입니다. 숫자 16개를 8개로 나타냈습니다." },
+          { "code": "W0 = torch.randn(d, d) / d ** 0.5", "text": "사전학습된 층 하나를 대신하는 256 × 256개의 무작위 숫자입니다. <code>**</code>는 거듭제곱이므로 <code>d ** 0.5</code>는 √256 = 16입니다. 이것으로 나누면 출력의 크기가 적당해집니다." },
+          { "code": "W_task = W0 + 0.3 * (U @ V) / d ** 0.5", "text": "새 과제에 정말 필요한 가중치: W0에 U(256 × 4) 곱하기 V(4 × 256)로 만든 변화를 더한 것입니다. 이런 곱은 랭크가 4입니다. 서로 다른 패턴이 많아야 네 개라는 뜻입니다." },
+          { "code": "    return ((X @ W.T - Y) ** 2).mean().item()", "text": "평균 제곱 오차: 층의 출력에서 정답을 빼고, 제곱하고, 평균합니다. <code>W.T</code>는 W를 대각선을 따라 뒤집은 것(전치)이고, <code>.item()</code>은 숫자 하나짜리 텐서를 평범한 Python 숫자로 바꿉니다." },
+          { "code": "    B = torch.zeros(d, r, requires_grad=True)", "text": "B는 모두 0에서 시작하므로 B @ A도 0이고, 학습이 정확히 사전학습된 W0에서 출발합니다. <code>requires_grad=True</code>는 PyTorch에게 B가 배울 대상이니 기울기를 계산하라고 알려 줍니다." },
+          { "code": "        W = W0 + (alpha / r) * B @ A", "text": "LoRA 공식입니다. 얼려 둔 W0에 크기를 조절한 낮은 랭크의 변화를 더합니다. 옵티마이저에는 A와 B만 넘기므로 W0은 절대 바뀌지 않습니다." },
+          { "code": "    return (W0 + (alpha / r) * B @ A).detach(), A.numel() + B.numel()", "text": "<code>numel()</code>은 텐서 안의 숫자 개수를 셉니다. A는 r × 256개, B는 256 × r개이므로 LoRA는 2 × 256 × r개를 학습합니다. r = 4면 2,048개로, 전체 파인튜닝의 65,536개와 비교됩니다." },
+          { "code": "for r in [1, 2, 4, 8, 16]:", "text": "여러 랭크를 시험합니다. 랭크 1과 2는 랭크 4짜리 변화를 담기에 너무 작고, 4부터는 테스트 오차가 거의 0으로 떨어집니다." }
+        ]
       }
     }
   ]

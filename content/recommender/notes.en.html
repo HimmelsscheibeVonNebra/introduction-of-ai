@@ -1,59 +1,163 @@
 <h2 class="notes-title">Recommender Systems</h2>
-<p>The AI you meet most often is not a chatbot. It is the system choosing the next video, the products on a shopping page, the songs in a playlist and the posts in a feed. A <strong>recommender system</strong> predicts which items a user will value and ranks them. This chapter covers the two classic approaches, the matrix-factorisation idea behind modern systems, and the side effects that make recommenders a social issue as well as a technical one.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, averages and proportions. The dot product and cosine similarity of two vectors are in <a data-ch="vectors"></a>; gradient descent, which nudges numbers a little in the direction that reduces an error, is in <a data-ch="calculus"></a>; overfitting and regularisation are in <a data-ch="supervised-1"></a>. For Python, it is enough to have used a list and a <code>for</code> loop.</p>
+<p><strong>What this chapter does:</strong> it teaches the principles of the <em>recommender systems</em> that choose the next video, the products on a shopping page and the songs in a playlist. We work the two classic methods (content-based and collaborative filtering) and the matrix factorisation behind modern recommenders on small numbers by hand, check them with code, and look at the side effects recommendations have on society.</p>
+</div>
 
-<h2>1. The problem</h2>
-<p>Picture a <strong>ratings matrix</strong> with one row per user and one column per item. Almost all of it is empty: a typical user has rated a tiny fraction of the catalogue. The task is to fill in the blanks well enough to rank the unseen items for each user.</p>
-<p>Feedback comes in two forms. <strong>Explicit</strong> feedback is a rating or a like — clear but rare. <strong>Implicit</strong> feedback is a click, a purchase, watch time — plentiful but ambiguous: not clicking may mean "not interested" or "never saw it".</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>The AI we meet most often every day is not a chatbot but a recommender system. It does for millions of people at once what a bookshop owner does when saying, "You liked that novel last time, didn't you? You will like this one too."</p>
+</div>
+<p>Recommenders are everywhere: video, music, shopping, news, finding friends. And choosing what to show one person is also choosing what millions of people read, watch and buy. So this chapter covers the technique (how to predict) together with a social question (what the goal should be).</p>
 
-<h2>2. Content-based recommendation</h2>
-<p>Describe each item by features — genre, keywords, an embedding of its text or image — and build a profile of each user from the items they liked. Recommend items whose features are close to the profile (cosine similarity, Chapter 5).</p>
-<ul>
-<li>+ Works for brand-new items, as long as they have features.</li>
-<li>+ Explanations are natural: "because you liked other robotics courses".</li>
-<li>− Recommends more of the same; never surprises.</li>
-<li>− Needs good item features.</li>
-</ul>
-
-<h2>3. Collaborative filtering</h2>
-<p>Ignore what the items <em>are</em>; use only who liked what. "People who agreed with you in the past will agree with you in the future."</p>
-<h3>User-based</h3>
-<p>To predict user u's rating of item i, find the users most similar to u (by their ratings on items both have rated) who have rated i, and take a similarity-weighted average of their ratings. Subtract each user's mean rating first, so that a generous rater's 4 and a strict rater's 4 are not treated as equal. In <a href="#ex-collaborative_filtering">collaborative_filtering.py</a>, Mina's two most similar classmates both rated Deep Learning highly, so the predicted rating is 4.7.</p>
-<h3>Item-based</h3>
-<p>Turn it around: find items similar to i (rated alike by the same users) among those u has rated. Item similarities change slowly and there are usually fewer items than users, so they can be precomputed — the approach Amazon described in 2003.</p>
-<p>Collaborative filtering discovers non-obvious connections that no feature describes. Its weakness is the <strong>cold-start problem</strong>: a new user has no ratings to compare, and a new item has no ratings to be compared by.</p>
-
-<h2>4. Matrix factorisation</h2>
-<p>Assume each user and each item can be described by k hidden <strong>latent factors</strong> — perhaps "how technical", "how creative" — and that a rating is roughly the dot product of the two vectors plus biases:</p>
-<p><strong>r̂<sub>ui</sub> = μ + b<sub>u</sub> + b<sub>i</sub> + p<sub>u</sub> · q<sub>i</sub></strong></p>
-<p>μ is the global average, b<sub>u</sub> a user's tendency to rate high or low, b<sub>i</sub> an item's general popularity. All parameters are learned by stochastic gradient descent on the known ratings, with L2 regularisation (Chapter 13). Nobody names the factors; the model discovers them. This approach was central to the winning entries of the Netflix Prize (2006–2009).</p>
-<p><a href="#ex-matrix_factorization">matrix_factorization.py</a> simulates 300 users and 120 items with 3 true hidden factors:</p>
+<h2>1. The problem: filling in the blanks of a score table</h2>
+<div class="intuition">
+<p>Imagine a spreadsheet with users down the side and films across the top, where a user's star rating is written only for films they have watched. Most cells are empty, because one person has seen only a tiny part of tens of thousands of films. Recommending means filling in the blanks plausibly, and putting first the unseen films that are expected to score high.</p>
+</div>
+<div class="terms"><dl>
+<dt>recommender system</dt><dd>a system that predicts which items a user will like, ranks them and shows them</dd>
+<dt>ratings matrix</dt><dd>a table with users as rows, items (films, products, courses) as columns, and the scores in the cells. Most of it is empty</dd>
+<dt>explicit feedback</dt><dd>an evaluation the user states directly, such as a star rating or a "like". Clear but rare</dd>
+<dt>implicit feedback</dt><dd>a signal read from behaviour: a click, a purchase, watch time. Plentiful but ambiguous. Not clicking may mean "not interested" or "never saw it"</dd>
+</dl></div>
+<p>The example <a href="#ex-collaborative_filtering">collaborative_filtering.py</a> uses a small table in which 8 students rate 8 courses from 1 to 5 (0 means not yet taken).</p>
 <table>
-<tr><th>Model</th><th>Test RMSE</th></tr>
-<tr><td>global mean</td><td>0.986</td></tr>
-<tr><td>item average</td><td>0.920</td></tr>
-<tr><td>MF, k = 1</td><td>0.835</td></tr>
-<tr><td>MF, k = 3</td><td>0.431</td></tr>
-<tr><td>MF, k = 10</td><td>0.501</td></tr>
-<tr><td>MF, k = 30</td><td>0.527</td></tr>
+<tr><th>Student</th><th>Python</th><th>Databases</th><th>AI</th><th>Deep Learning</th><th>Robotics</th><th>Design</th><th>Marketing</th><th>Statistics</th></tr>
+<tr><td>Mina</td><td>5</td><td>4</td><td>5</td><td><strong>?</strong></td><td>4</td><td>1</td><td>?</td><td>4</td></tr>
+<tr><td>Joon</td><td>4</td><td>5</td><td>4</td><td>5</td><td>?</td><td>?</td><td>1</td><td>5</td></tr>
+<tr><td>Hana</td><td>4</td><td>4</td><td>?</td><td>4</td><td>4</td><td>2</td><td>?</td><td>4</td></tr>
+<tr><td>Leo</td><td>1</td><td>2</td><td>?</td><td>1</td><td>1</td><td>5</td><td>5</td><td>2</td></tr>
 </table>
-<p>The best k matches the true number of factors; larger k fits the training ratings better and the test ratings worse — overfitting again. Modern systems replace the dot product with neural networks and add content features and context (time, device, session), but the idea of learned user and item embeddings remains at their core — and returns in Chapter 23 as word embeddings.</p>
+<p>(Only four of the students are copied here, and ? marks a blank. The full table is in the example code.) The goal is to predict what Mina, who has not taken Deep Learning, would give it.</p>
 
-<h2>5. Evaluating and the side effects</h2>
-<p>Rating error (RMSE) is easy to compute but not what users experience. Systems are also judged on ranking metrics (precision@k, recall@k, NDCG), and ultimately by online A/B tests: do users find what they want, come back, stay satisfied?</p>
+<h2>2. Content-based recommendation: more like what you liked</h2>
+<div class="intuition">
+<p>"Recommend another detective story to a reader who likes detective stories." This method writes down the <strong>content</strong> of each item (genre, keywords, features) as numbers, and looks for items whose content is close to the items the user liked.</p>
+</div>
+<div class="terms"><dl>
+<dt>content-based recommendation</dt><dd>turn each item's features (genre, keywords, an embedding of its text or image, ...) into a vector, and recommend items whose features are close to those of items the user liked</dd>
+<dt>taste profile</dt><dd>the average of the feature vectors of the items the user liked</dd>
+</dl></div>
+<p><a href="#ex-content_based">content_based.py</a> scores every course on four features, [technical, creative, maths-heavy, business], from 0 to 1. For example Python is [0.9, 0.2, 0.4, 0.0] and Robotics is [0.8, 0.5, 0.6, 0.0]. If a student liked both, the profile is their average.</p>
+<p>(0.9 + 0.8) ÷ 2 = 0.85, (0.2 + 0.5) ÷ 2 = 0.35, (0.4 + 0.6) ÷ 2 = 0.5 and (0.0 + 0.0) ÷ 2 = 0.0, so the profile is [0.85, 0.35, 0.5, 0.0]. Now rank the courses not yet taken by their cosine similarity to the profile (<a data-ch="vectors"></a>).</p>
+<table>
+<tr><th>Course</th><th>similarity to the profile</th></tr>
+<tr><td>AI</td><td>0.965</td></tr>
+<tr><td>Databases</td><td>0.876</td></tr>
+<tr><td>Statistics</td><td>0.742</td></tr>
+<tr><td>Design</td><td>0.406</td></tr>
+<tr><td>Marketing</td><td>0.192</td></tr>
+</table>
+<p>For this technical, mathematical student, AI, Databases and Statistics rise to the top, and the creative and business courses sink. There is one more advantage: a <strong>brand-new course</strong> that nobody has rated can be scored at once, because we only need its features. The example's new course (say, Deep Learning) lands at the top with 0.978. The drawback is that you only get "more of the same". A design course this student might unexpectedly love scores low and can never rise. And you need good item features.</p>
 <ul>
-<li><strong>Popularity bias.</strong> Popular items get more ratings, so the model learns them better and recommends them more, so they become more popular. In the example, half of all top-10 recommendations come from the 20% most popular items.</li>
-<li><strong>Filter bubbles.</strong> Recommending only what matches past behaviour narrows what people see. Diversity, novelty and serendipity are deliberate design goals.</li>
-<li><strong>Optimising the wrong target.</strong> A system that maximises watch time may promote content that is engaging but harmful. The performance measure (Chapter 2) is a value judgement.</li>
-<li><strong>Privacy.</strong> Ratings and clicks reveal a great deal about a person (Chapter 41).</li>
+<li>Strengths: a new item can be recommended as soon as it has features, and reasons are easy to give: "because you liked robotics".</li>
+<li>Weaknesses: it never surprises, and you must build good features.</li>
 </ul>
-<div class="key"><p><strong>A recommender is an agent acting on its users.</strong> What it optimises shapes what millions of people read, watch and buy.</p></div>
+
+<h2>3. Collaborative filtering: use the scores of people with similar taste</h2>
+<div class="intuition">
+<p>It does not look at what an item <em>is</em> at all, only at <strong>who liked what</strong>. If a friend whose film taste matches mine gave five stars to a film, I will probably like it. The assumption is "people who agreed with me in the past will agree with me in the future".</p>
+</div>
+<div class="terms"><dl>
+<dt>collaborative filtering</dt><dd>predict using only the pattern of users' scores, never the content of the items, by finding similar users or similar items</dd>
+<dt>neighbour</dt><dd>a user whose scoring pattern is most like mine. The people we consult for a prediction</dd>
+</dl></div>
+<h3>User-based: average the scores of similar people</h3>
+<p>We predict the score Mina would give Deep Learning in three steps.</p>
+<p><strong>Step 1. Subtract the average, to turn scores into "how far from usual".</strong> Some people score generously, others strictly. So we use not the score itself but <em>how far above or below that person's own average it is</em>. Mina's rated courses got 5, 4, 5, 4, 1, 4, so her average is 23 ÷ 6 ≈ 3.83. In the same way Hana's average is about 3.67 and she gave Deep Learning a 4, so +0.33 above usual. Sara's average is about 3.67 and she gave a 5, so +1.33.</p>
+<p><strong>Step 2. Measure how similar each student is to Mina.</strong> On the courses that <em>both</em> students rated, compute the cosine similarity between the average-subtracted score vectors. Six students rated Deep Learning.</p>
+<table>
+<tr><th>Student</th><th>similarity to Mina</th><th>Deep Learning score (relative to own average)</th></tr>
+<tr><td>Joon</td><td>0.14</td><td>+1.00</td></tr>
+<tr><td>Sara</td><td>0.94</td><td>+1.33</td></tr>
+<tr><td>Leo</td><td>−0.91</td><td>−1.43</td></tr>
+<tr><td>Omar</td><td>−0.77</td><td>−1.50</td></tr>
+<tr><td>Hana</td><td>0.96</td><td>+0.33</td></tr>
+<tr><td>Tom</td><td>−0.87</td><td>+0.00</td></tr>
+</table>
+<p>Hana (0.96) and Sara (0.94) score very much like Mina. Leo (−0.91) is almost the opposite. We take the three most similar, Hana, Sara and Joon, as the neighbours.</p>
+<p><strong>Step 3. Take the similarity-weighted average of the neighbours' relative scores and add it to Mina's average.</strong></p>
+<p class="formula">prediction = Mina's average + Σ (similarity × relative score) / Σ |similarity|</p>
+<p class="read">How to read it: "the prediction is Mina's own average plus the neighbours' relative scores, each weighted by its similarity and added up, divided by the total size of the similarities." Σ (sigma) means "add up all of these", and |similarity| is the similarity with its sign removed.</p>
+<p>The top is 0.96 × 0.33 + 0.94 × 1.33 + 0.14 × 1.00 ≈ 1.71 and the bottom is 0.96 + 0.94 + 0.14 = 2.04, so 1.71 ÷ 2.04 ≈ 0.84. The prediction is 3.83 + 0.84 = <strong>4.67</strong>. The example prints <code>Predicted rating of Mina for Deep Learning: 4.67</code>.</p>
+<h3>Item-based: use the scores of similar courses</h3>
+<p>Let us turn this around. Instead of users, measure how similar <strong>courses</strong> are to each other. Find the courses whose pattern of scores across all students is closest to Deep Learning's, and use Mina's own scores for them. The most similar courses are Databases (0.91), Robotics (0.89) and Statistics (0.85), and the prediction is <strong>4.00</strong>. That differs from the user-based 4.67: the two methods need not agree. Similarities between items change slowly and there are often fewer items than users, so they can be computed in advance, an advantage; Amazon described this approach in 2003.</p>
+<h3>Making a ranking, and cold start</h3>
+<p>Predict every course not yet taken and put the highest first, and you have a recommendation list. For Mina it is Deep Learning (4.7) then Marketing (1.2); for Yuna, Python (1.4) then Deep Learning (1.3); for Tom, Marketing (4.3) then Databases (1.0). Collaborative filtering finds surprising links that no feature describes. But it has a weakness.</p>
+<div class="terms"><dl>
+<dt>cold-start problem</dt><dd>a new user has no scores, so there is nobody to compare with; a new item has no scores, so it cannot be compared with others</dd>
+</dl></div>
+<p>So real services show a new user popular items first or ask a few questions, and mix in content-based methods for new items.</p>
+
+<h2>4. Matrix factorisation: learn the hidden tastes by itself</h2>
+<div class="intuition">
+<p>Suppose each person has "hidden tastes" for films (how much do they like serious ones, how much do they like action?) and each film has "hidden properties" (how serious is it, how much action does it have?). When taste and property match well, the score is high. Nobody has named these hidden factors; the model works them out for itself, just from the table of scores.</p>
+</div>
+<div class="terms"><dl>
+<dt>latent factor</dt><dd>a hidden feature that cannot be seen and that the model learns by itself. Each user has a taste vector and each item a property vector</dd>
+<dt>bias</dt><dd>a tendency that pushes the score up or down regardless of taste: a user who scores generously, an item that everybody likes</dd>
+<dt>RMSE (root mean squared error)</dt><dd>square the differences between predictions and true scores, average them, then take the square root. "A typical error, in score points"</dd>
+<dt>SGD (stochastic gradient descent)</dt><dd>after looking at one score, nudge the numbers a little in the direction that shrinks the error (<a data-ch="calculus"></a>)</dd>
+</dl></div>
+<p class="formula">r̂<sub>ui</sub> = μ + b<sub>u</sub> + b<sub>i</sub> + p<sub>u</sub> · q<sub>i</sub></p>
+<p class="read">How to read it: "the predicted score r̂ (r-hat) that user u gives item i is the overall average μ (mu), plus user u's bias b<sub>u</sub> and item i's bias b<sub>i</sub>, plus the dot product of the user's taste vector p<sub>u</sub> and the item's property vector q<sub>i</sub>." The dot product multiplies matching entries and adds them up (<a data-ch="vectors"></a>).</p>
+<p><a href="#ex-matrix_factorization">matrix_factorization.py</a> begins by following every number by hand. Take two hidden factors ("technical" and "creative"), the user's taste p = (1.0, −0.5) and the item's property q = (0.8, 0.4). The user likes technical things and dislikes creative ones.</p>
+<ul>
+<li>dot product p · q = 1.0 × 0.8 + (−0.5) × 0.4 = 0.8 − 0.2 = 0.6</li>
+<li>with overall average μ = 3.2, user bias b<sub>u</sub> = 0.3 and item bias b<sub>i</sub> = −0.1, the prediction is 3.2 + 0.3 − 0.1 + 0.6 = <strong>4.0</strong></li>
+<li>if the user really gave 4.5, the error is 4.5 − 4.0 = 0.5</li>
+</ul>
+<p>SGD changes the numbers one step to reduce this error. With learning rate 0.1 and regularisation 0.05, p becomes (1.035, −0.478) and q becomes (0.846, 0.373). The error is positive, so p and q move towards each other and their dot product grows. As the example prints, the new prediction is <strong>4.197</strong>, closer to 4.5. Repeating this step over thousands of scores for 150 passes (epochs) is the training. This approach was a core technique of the winning teams of the Netflix Prize (2006–2009).</p>
+<h3>Testing it in a simulated world</h3>
+<p>The example builds an imaginary world with 300 users, 120 items and 3 true hidden factors, and reveals only 14.9% of the scores (5365 of them). Popular items get rated more often. It trains on 80% of these and tests on the other 20%.</p>
+<table>
+<tr><th>Model</th><th>train RMSE</th><th>test RMSE</th></tr>
+<tr><td>always guess the global mean</td><td>-</td><td>0.986</td></tr>
+<tr><td>guess each item's average</td><td>-</td><td>0.920</td></tr>
+<tr><td>matrix factorisation, k = 1</td><td>0.679</td><td>0.835</td></tr>
+<tr><td>matrix factorisation, k = 3</td><td>0.269</td><td><strong>0.431</strong></td></tr>
+<tr><td>matrix factorisation, k = 10</td><td>0.192</td><td>0.501</td></tr>
+<tr><td>matrix factorisation, k = 30</td><td>0.155</td><td>0.527</td></tr>
+</table>
+<p>Three things can be read from this. First, matrix factorisation beats both simple baselines by a wide margin. Second, <strong>the best k is 3, the true number of factors</strong>. Third, if k grows larger, the training error keeps falling (0.269 → 0.155) but the test error actually rises (0.431 → 0.527). That is memorising, that is overfitting. In <code>matrix_factorization.png</code> see how the two curves spread apart after k = 3. Modern systems use neural networks instead of the dot product and add context such as time and device, and content features, but the core, learning embeddings (vectors) of users and items, is the same. The same idea comes back for word vectors (<a data-ch="nlp"></a>).</p>
+
+<h2>5. Evaluation and side effects</h2>
+<div class="intuition">
+<p>A low RMSE does not mean users are satisfied. What a user experiences is not "an error in a score" but "do I like the ten things at the top of the screen?" So recommenders are also judged on the quality of the ranking, and finally checked against real user behaviour.</p>
+</div>
+<div class="terms"><dl>
+<dt>precision@k</dt><dd>of the top k recommendations, the share the user really liked. If 2 of the top 5 were liked, it is 2 ÷ 5 = 0.4</dd>
+<dt>recall@k</dt><dd>of everything the user liked, the share that appears in the top k</dd>
+<dt>NDCG</dt><dd>a ranking measure that gives more credit the higher up the list the liked items appear</dd>
+<dt>A/B test</dt><dd>split users at random into two groups, show them different recommendations, and compare real behaviour (do they find what they want, do they come back?) (<a data-ch="evaluation"></a>)</dd>
+</dl></div>
+<p>Recommendation is more than a technical problem. Remember four side effects.</p>
+<ul>
+<li><strong>Popularity bias.</strong> Popular items have many scores, so the model learns them better and recommends them more, and so they become still more popular: the rich get richer. In the example, the share of each user's top-10 recommendations that come from the 20% most popular items is 50%. If popularity played no role it would be about 20%.</li>
+<li><strong>Filter bubbles.</strong> If we keep showing only what fits past behaviour, the world a person sees shrinks. Diversity, novelty and pleasant surprise have to be put in as goals on purpose.</li>
+<li><strong>Optimising the wrong goal.</strong> A system that maximises watch time can push content that is gripping but harmful. What to maximise is a value judgement (the performance measure in <a data-ch="agents"></a>).</li>
+<li><strong>Privacy.</strong> Ratings and clicks reveal a great deal about a person (<a data-ch="ethics"></a>).</li>
+</ul>
+
+<div class="key">
+<p><strong>Chapter summary</strong></p>
+<ul>
+<li>Recommending means predicting the blanks of a <strong>mostly empty ratings matrix</strong> and ranking the items a user has not seen. Feedback is explicit (stars) or implicit (clicks).</li>
+<li><strong>Content-based</strong> methods measure similarity to a profile using item features. They can recommend new items, but only give more of the same.</li>
+<li><strong>Collaborative filtering</strong> uses the scores of users (or items) with a similar pattern, after subtracting averages and weighting by similarity. Mina's Deep Learning prediction was 4.67 (user-based) and 4.00 (item-based). New users and new items are the <strong>cold start</strong>.</li>
+<li><strong>Matrix factorisation</strong> models a score as "average + biases + dot product of taste and property vectors" and learns it by SGD. At k = 3 (the true number of factors) the test RMSE is lowest, 0.431; a larger k overfits.</li>
+<li>Recommenders bring <strong>popularity bias, filter bubbles, wrong goals and privacy</strong> problems. A recommender is an agent acting on its users, and what it optimises shapes what millions of people see.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Add yourself as a new row in <code>collaborative_filtering.py</code> with five ratings. Which courses are recommended for you, and who are your nearest neighbours?</li>
-<li>Remove the mean-centring from the user-based method. How do Mina's predictions change? Explain.</li>
-<li>In <code>matrix_factorization.py</code>, set the regularisation to 0 and to 0.5 for k = 10. What happens to the test RMSE?</li>
-<li>Propose one change to a video platform's performance measure that would reduce harmful recommendations, and one way it could be gamed.</li>
+<li><strong>(By hand)</strong> Two courses have the features [technical, creative] = (0.6, 0.8) and (0.3, 0.4). What is their cosine similarity? Why is it that value even though the lengths differ? <em>Hint: the lengths are √(0.36 + 0.64) = 1 and √(0.09 + 0.16) = 0.5. Work out the dot product and divide by the two lengths.</em></li>
+<li><strong>(By hand)</strong> A user's average score is 3, and two neighbours have similarities 0.8 and 0.2 and relative scores +1.0 and −1.0. What does the user-based method predict? <em>Hint: the top is 0.8 × 1.0 + 0.2 × (−1.0) and the bottom is 0.8 + 0.2. Add the result to the average 3.</em></li>
+<li><strong>(By hand)</strong> With μ = 3.0, b<sub>u</sub> = −0.2, b<sub>i</sub> = 0.5, p = (1, 2) and q = (0.5, 0.25), what is the predicted score? <em>Hint: the dot product is 1 × 0.5 + 2 × 0.25. Then add all four terms.</em></li>
+<li>Add yourself as a new row of <code>collaborative_filtering.py</code> (five ratings). Which courses are recommended, and who are your nearest neighbours? What happens if you add a row with no ratings at all, and why? <em>Hint: with no ratings there is no course that both students rated, so there is nothing to compute a similarity from.</em></li>
+<li>In <code>matrix_factorization.py</code>, set <code>reg</code> to 0 and to 0.5 with k = 10. How does the test RMSE change, and how does this connect to overfitting? <em>Hint: regularisation stops the numbers growing large, so the model cannot memorise the training scores.</em></li>
+<li>Say a video platform recommends so as to maximise "watch time". How could its performance measure be changed to reduce harmful recommendations? And name one way the new measure could be gamed. <em>Hint: if "the share who say they want to watch it again" or "the report rate" went into the measure, how would users behave?</em></li>
 </ol>
 </div>

@@ -1,0 +1,24 @@
+A and B:
+  overlap box: (2, 2) to (4, 4), area 4
+  area A 16 + area B 16 - overlap 4 = union 28
+IoU = 0.1429 (= 4 / 28)
+a box with itself: 1.0
+two boxes far apart: 0.0
+IoU of every guess with every true box:
+  guess 0 (score 0.95): {'cat': 0.86, 'dog': 0.0}
+  guess 1 (score 0.8): {'cat': 0.75, 'dog': 0.0}
+  guess 2 (score 0.6): {'cat': 0.68, 'dog': 0.0}
+  guess 3 (score 0.9): {'cat': 0.0, 'dog': 0.83}
+  guess 4 (score 0.7): {'cat': 0.0, 'dog': 0.75}
+  guess 5 (score 0.3): {'cat': 0.0, 'dog': 0.06}
+NMS with threshold 0.5:
+  keep guess 0 (score 0.95)
+  keep guess 3 (score 0.9)
+  drop guess 1 (score 0.8): IoU with a kept box is 0.68
+  drop guess 4 (score 0.7): IoU with a kept box is 0.63
+  drop guess 2 (score 0.6): IoU with a kept box is 0.74
+  keep guess 5 (score 0.3)
+kept: [0, 3, 5]
+after also dropping scores below 0.5: [0, 3]
+  guess 0 matches the cat: IoU 0.86 -> correct
+  guess 3 matches the dog: IoU 0.83 -> correct

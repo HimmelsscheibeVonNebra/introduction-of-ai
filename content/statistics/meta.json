@@ -1,0 +1,272 @@
+{
+  "objectives": {
+    "en": [
+      "Describe a random variable and its distribution, and compute an expectation and a variance by hand.",
+      "Use a simulation to check the law of large numbers and to see sums of dice turn into a bell curve.",
+      "Use the 68-95-99.7 rule for the normal distribution, and say what maximum likelihood estimation looks for.",
+      "Work out a conditional probability with Bayes' rule, by counting people and by formula, and explain why the base rate matters."
+    ],
+    "ko": [
+      "확률변수와 분포가 무엇인지 설명하고, 기댓값과 분산을 손으로 계산할 수 있다.",
+      "시뮬레이션으로 큰 수의 법칙을 확인하고, 주사위 눈의 합이 종 모양이 되는 것을 볼 수 있다.",
+      "정규분포의 68-95-99.7 규칙을 쓰고, 최대가능도 추정이 무엇을 찾는지 말할 수 있다.",
+      "사람 수를 세는 방법과 공식으로 베이즈 정리를 써서 조건부 확률을 구하고, 기저율이 왜 중요한지 설명할 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "dice_and_coins",
+      "file": "dice_and_coins.py",
+      "title": {
+        "en": "Dice and coins",
+        "ko": "주사위와 동전"
+      },
+      "summary": {
+        "en": "A die by hand (distribution, expectation, variance), then by simulation; a running average that settles down; and sums of dice that grow into a bell curve.",
+        "ko": "주사위를 손으로(분포, 기댓값, 분산), 그리고 시뮬레이션으로; 안정되어 가는 움직이는 평균; 종 모양으로 자라나는 주사위 눈의 합."
+      },
+      "images": [
+        "running_average.png",
+        "dice_sums.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "rng = np.random.default_rng(seed=7)",
+            "text": "A <strong>random-number generator</strong>. The <em>seed</em> 7 is its starting point: with the same seed you get exactly the same &quot;random&quot; numbers every time, so your output matches the notes."
+          },
+          {
+            "code": "faces = [1, 2, 3, 4, 5, 6]\nprobability = 1 / 6",
+            "text": "The six faces of a fair die go in a list. Each face has the same <strong>probability</strong>, 1/6 ≈ 0.1667. This list of values with their probabilities is the die's <em>distribution</em>."
+          },
+          {
+            "code": "expectation = 0\nfor face in faces:\n    expectation = expectation + face * probability",
+            "text": "A for loop that <em>accumulates</em> a total: each round adds <code>face * probability</code> (1/6, 2/6, … 6/6). The total, 3.5, is the <strong>expectation</strong>. A die can never show 3.5; it is the average over the long run."
+          },
+          {
+            "code": "variance = variance + (face - expectation) ** 2 * probability",
+            "text": "The same pattern for the <strong>variance</strong>: how far each face is from 3.5, squared, times its probability. The total is 35/12 ≈ 2.9167, and <code>variance ** 0.5</code> on the next line gives the standard deviation 1.7078."
+          },
+          {
+            "code": "rolls = rng.integers(1, 7, size=60_000)\ncounts = np.bincount(rolls)[1:]",
+            "text": "<code>rng.integers(1, 7, size=60_000)</code> rolls the die 60,000 times (the 7 is not included, as in slicing). <code>np.bincount</code> counts how often each value occurs; <code>[1:]</code> is a slice that drops the count for 0, which never occurs."
+          },
+          {
+            "code": "running_average = np.cumsum(rolls) / np.arange(1, len(rolls) + 1)",
+            "text": "<code>np.cumsum</code> is the running total after 1 roll, 2 rolls, 3 rolls … and <code>np.arange(1, len(rolls) + 1)</code> is 1, 2, 3 …. Dividing one by the other gives the average so far. This is the <strong>law of large numbers</strong> at work."
+          },
+          {
+            "code": "pair_counts[a + b] = pair_counts.get(a + b, 0) + 1",
+            "text": "Two loops, one inside the other, visit all 36 pairs (a, b). The dictionary <code>pair_counts</code> counts how many pairs give each total: the same counting pattern as in the word-count example of the Python chapter."
+          },
+          {
+            "code": "sums = rng.integers(1, 7, size=(trials, n_dice)).sum(axis=1)",
+            "text": "A table with 20,000 rows (trials) and <code>n_dice</code> columns of dice rolls. <code>.sum(axis=1)</code> adds along each row, giving one total per trial. A histogram of those totals is the picture <code>dice_sums.png</code>."
+          }
+        ],
+        "ko": [
+          {
+            "code": "rng = np.random.default_rng(seed=7)",
+            "text": "<strong>난수 생성기</strong>입니다. <em>시드</em> 7은 출발점입니다. 같은 시드이면 매번 똑같은 &quot;무작위&quot; 숫자가 나오므로 여러분의 출력이 노트의 숫자와 같아집니다."
+          },
+          {
+            "code": "faces = [1, 2, 3, 4, 5, 6]\nprobability = 1 / 6",
+            "text": "공정한 주사위의 여섯 눈을 리스트에 담습니다. 눈마다 <strong>확률</strong>이 같아서 1/6 ≈ 0.1667입니다. 값들과 그 확률의 목록이 주사위의 <em>분포</em>입니다."
+          },
+          {
+            "code": "expectation = 0\nfor face in faces:\n    expectation = expectation + face * probability",
+            "text": "합계를 쌓아 가는(<em>누적</em>) for 반복문입니다. 한 번 돌 때마다 <code>face * probability</code>(1/6, 2/6, … 6/6)를 더합니다. 합계 3.5가 <strong>기댓값</strong>입니다. 주사위는 3.5가 나올 수 없지만, 오래 굴렸을 때의 평균이 그렇다는 뜻입니다."
+          },
+          {
+            "code": "variance = variance + (face - expectation) ** 2 * probability",
+            "text": "<strong>분산</strong>도 같은 모양입니다. 각 눈이 3.5에서 얼마나 떨어졌는지를 제곱하고 그 확률을 곱해 더합니다. 합은 35/12 ≈ 2.9167이고, 다음 줄의 <code>variance ** 0.5</code>가 표준편차 1.7078입니다."
+          },
+          {
+            "code": "rolls = rng.integers(1, 7, size=60_000)\ncounts = np.bincount(rolls)[1:]",
+            "text": "<code>rng.integers(1, 7, size=60_000)</code>은 주사위를 60,000번 굴립니다(7은 포함되지 않습니다. 슬라이스와 같습니다). <code>np.bincount</code>는 각 값이 몇 번 나왔는지 세고, <code>[1:]</code>은 나올 수 없는 0의 칸을 잘라 내는 슬라이스입니다."
+          },
+          {
+            "code": "running_average = np.cumsum(rolls) / np.arange(1, len(rolls) + 1)",
+            "text": "<code>np.cumsum</code>은 1번째, 2번째, 3번째 … 굴림까지의 누적 합이고, <code>np.arange(1, len(rolls) + 1)</code>은 1, 2, 3 …입니다. 둘을 나누면 그때까지의 평균이 됩니다. <strong>큰 수의 법칙</strong>이 일하는 모습입니다."
+          },
+          {
+            "code": "pair_counts[a + b] = pair_counts.get(a + b, 0) + 1",
+            "text": "반복문 안의 반복문이 36개 짝 (a, b)를 모두 찾아갑니다. 딕셔너리 <code>pair_counts</code>는 합마다 몇 개의 짝이 그 합을 만드는지 셉니다. Python 첫걸음 장의 단어 세기와 같은 세기 방식입니다."
+          },
+          {
+            "code": "sums = rng.integers(1, 7, size=(trials, n_dice)).sum(axis=1)",
+            "text": "주사위 눈으로 이루어진, 20,000행(시행) × <code>n_dice</code>열의 표입니다. <code>.sum(axis=1)</code>이 행마다 더해 시행마다 합 하나를 줍니다. 그 합들의 히스토그램이 그림 <code>dice_sums.png</code>입니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "normal_and_mle",
+      "file": "normal_and_mle.py",
+      "title": {
+        "en": "The normal distribution and maximum likelihood",
+        "ko": "정규분포와 최대가능도"
+      },
+      "summary": {
+        "en": "The 68-95-99.7 rule on simulated heights, the bell-curve formula, and maximum likelihood by hand for a coin and by grid search for a bell curve.",
+        "ko": "시뮬레이션한 키로 보는 68-95-99.7 규칙, 종 모양 곡선의 식, 동전을 손으로 하는 최대가능도와 종 모양 곡선을 격자 탐색으로 하는 최대가능도."
+      },
+      "images": [
+        "normal_heights.png",
+        "coin_likelihood.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "heights = rng.normal(loc=mean, scale=sd, size=50_000)",
+            "text": "Draws 50,000 numbers from a <strong>normal distribution</strong>. <code>loc</code> is the mean (the centre of the bell) and <code>scale</code> is the standard deviation (its width)."
+          },
+          {
+            "code": "inside = np.mean(np.abs(heights - mean) < k * sd)",
+            "text": "Read from the inside: <code>heights - mean</code> is how far each height is from the mean; <code>np.abs</code> drops the minus sign; <code>&lt; k * sd</code> gives True or False for each height. The mean of True/False values is the share of Trues, so this is the share within k standard deviations."
+          },
+          {
+            "code": "return np.exp(-((x - mean) ** 2) / (2 * sd ** 2)) / (sd * math.sqrt(2 * math.pi))",
+            "text": "The formula of the bell curve as a function. <code>np.exp</code> is e to a power. It works on one number or on a whole array at once. The line after it checks the value at the mean against the hand formula 1 / (sd · √(2π))."
+          },
+          {
+            "code": "likelihood = p ** heads * (1 - p) ** tails",
+            "text": "The <strong>likelihood</strong> of seeing 7 heads and 3 tails if the chance of heads is p: p multiplied by itself 7 times, times (1 − p) three times. For p = 0.7 it is the biggest of the four values tried."
+          },
+          {
+            "code": "grid_p = np.linspace(0, 1, 101)\nlikelihoods = grid_p ** heads * (1 - grid_p) ** tails\nbest_p = grid_p[likelihoods.argmax()]",
+            "text": "The same formula for 101 values of p at once (no loop). <code>argmax()</code> gives the position of the largest likelihood and <code>grid_p[...]</code> looks up the p at that position. It is 0.70 = 7/10, the share of heads we saw."
+          },
+          {
+            "code": "return np.sum(np.log(normal_density(data, mu, sigma)))",
+            "text": "The <strong>log-likelihood</strong> of all the data for a given mean <code>mu</code> and sd <code>sigma</code>: take the density of each measurement, take its logarithm, and add them up. Adding logs replaces multiplying 200 tiny numbers."
+          },
+          {
+            "code": "for mu in np.arange(160, 180.01, 0.25):\n    for sigma in np.arange(4, 12.01, 0.25):",
+            "text": "A <em>grid search</em>: two loops, one inside the other, try every combination of mean (160 to 180) and sd (4 to 12) in steps of 0.25. <code>np.arange</code> works like <code>range</code> but also allows steps that are not whole numbers."
+          },
+          {
+            "code": "if score > best_score:\n            best_score = score\n            best_mu = mu",
+            "text": "Keep a record of the best so far: if this combination scores higher than the previous best, store it. <code>-np.inf</code> (minus infinity) at the start makes sure that the first combination always wins. At the end the grid search and the closed-form answer (data mean and sd) agree closely."
+          }
+        ],
+        "ko": [
+          {
+            "code": "heights = rng.normal(loc=mean, scale=sd, size=50_000)",
+            "text": "<strong>정규분포</strong>에서 숫자 50,000개를 뽑습니다. <code>loc</code>은 평균(종의 중심), <code>scale</code>은 표준편차(종의 너비)입니다."
+          },
+          {
+            "code": "inside = np.mean(np.abs(heights - mean) < k * sd)",
+            "text": "안쪽부터 읽습니다. <code>heights - mean</code>은 각 키가 평균에서 떨어진 정도, <code>np.abs</code>는 음수 부호를 없애고, <code>&lt; k * sd</code>는 키마다 True 또는 False를 줍니다. True/False의 평균은 True의 비율이므로, 평균에서 표준편차 k배 안에 있는 비율이 됩니다."
+          },
+          {
+            "code": "return np.exp(-((x - mean) ** 2) / (2 * sd ** 2)) / (sd * math.sqrt(2 * math.pi))",
+            "text": "종 모양 곡선의 식을 함수로 쓴 것입니다. <code>np.exp</code>는 e의 거듭제곱이고, 숫자 하나에도 배열 전체에도 한꺼번에 작동합니다. 바로 다음 줄은 평균에서의 값을 손으로 구한 식 1 / (sd · √(2π))와 비교합니다."
+          },
+          {
+            "code": "likelihood = p ** heads * (1 - p) ** tails",
+            "text": "앞면이 나올 확률이 p일 때 앞면 7번, 뒷면 3번이 나올 <strong>가능도</strong>입니다. p를 7번 곱하고 (1 − p)를 3번 곱합니다. 시험해 본 네 값 중 p = 0.7에서 가장 큽니다."
+          },
+          {
+            "code": "grid_p = np.linspace(0, 1, 101)\nlikelihoods = grid_p ** heads * (1 - grid_p) ** tails\nbest_p = grid_p[likelihoods.argmax()]",
+            "text": "같은 식을 p 101개에 대해 한꺼번에 계산합니다(반복문 없이). <code>argmax()</code>가 가능도가 가장 큰 자리를 주고, <code>grid_p[...]</code>가 그 자리의 p를 찾아 줍니다. 0.70 = 7/10, 우리가 본 앞면의 비율입니다."
+          },
+          {
+            "code": "return np.sum(np.log(normal_density(data, mu, sigma)))",
+            "text": "평균 <code>mu</code>와 표준편차 <code>sigma</code>가 주어졌을 때 데이터 전체의 <strong>로그가능도</strong>입니다. 측정값마다 밀도를 구해 로그를 씌우고 모두 더합니다. 로그를 더하면 작은 수 200개를 곱하는 일을 대신할 수 있습니다."
+          },
+          {
+            "code": "for mu in np.arange(160, 180.01, 0.25):\n    for sigma in np.arange(4, 12.01, 0.25):",
+            "text": "<em>격자 탐색</em>입니다. 반복문 안의 반복문이 평균(160~180)과 표준편차(4~12)의 모든 조합을 0.25 간격으로 시험합니다. <code>np.arange</code>는 <code>range</code>와 비슷하지만 정수가 아닌 간격도 쓸 수 있습니다."
+          },
+          {
+            "code": "if score > best_score:\n            best_score = score\n            best_mu = mu",
+            "text": "지금까지의 최고를 기억해 둡니다. 이번 조합이 이전 최고보다 점수가 높으면 저장합니다. 처음에 <code>-np.inf</code>(음의 무한대)를 두면 첫 조합이 반드시 이깁니다. 마지막에 격자 탐색의 답과 공식의 답(데이터의 평균과 표준편차)이 거의 같습니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "bayes_rule",
+      "file": "bayes_rule.py",
+      "title": {
+        "en": "Bayes' rule: how worrying is a positive test?",
+        "ko": "베이즈 정리: 양성 판정은 얼마나 걱정해야 할까?"
+      },
+      "summary": {
+        "en": "A medical test for a rare disease: count 10,000 people, apply Bayes' rule, check with a million simulated people, and see how the base rate changes the answer.",
+        "ko": "드문 병의 검사: 10,000명을 세어 보고, 베이즈 정리를 적용하고, 100만 명을 시뮬레이션해 확인하고, 기저율이 답을 어떻게 바꾸는지 봅니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "p_sick = 0.01\np_pos_given_sick = 0.95\np_pos_given_healthy = 0.05",
+            "text": "The three facts, as variables. The name <code>p_pos_given_sick</code> reads &quot;probability of a positive result, given that the person is sick&quot;: a <strong>conditional probability</strong>."
+          },
+          {
+            "code": "true_positives = sick * p_pos_given_sick\nfalse_positives = healthy * p_pos_given_healthy",
+            "text": "Counting people instead of using probabilities: of 100 sick people, 95 test positive (true positives); of 9,900 healthy people, 5% = 495 test positive by mistake (false positives)."
+          },
+          {
+            "code": "print(f\"share of positives who are really sick: {true_positives / (true_positives + false_positives):.3f}\")",
+            "text": "The answer by counting: 95 of the 590 people with a positive test are really sick, 0.161. The calculation inside the f-string is written in <code>{ }</code> and <code>:.3f</code> keeps three decimals."
+          },
+          {
+            "code": "p_pos = p_pos_given_sick * p_sick + p_pos_given_healthy * (1 - p_sick)\nposterior = p_pos_given_sick * p_sick / p_pos",
+            "text": "<strong>Bayes' rule</strong> in two lines. The first line is the chance of a positive result for a random person (sick and positive, plus healthy and positive). The second divides &quot;sick and positive&quot; by it. It gives the same 0.161."
+          },
+          {
+            "code": "is_sick = rng.random(n) < p_sick",
+            "text": "<code>rng.random(n)</code> gives n random numbers between 0 and 1. Comparing them with 0.01 gives True for about 1 in 100: an array saying which of the million people are sick."
+          },
+          {
+            "code": "chance_of_positive = np.where(is_sick, p_pos_given_sick, p_pos_given_healthy)\npositive = rng.random(n) < chance_of_positive",
+            "text": "<code>np.where(condition, a, b)</code> picks a for the sick people and b for the healthy ones, person by person. A second round of random numbers then decides who really tests positive."
+          },
+          {
+            "code": "print(f\"of those, share who are sick: {is_sick[positive].mean():.3f}\")",
+            "text": "<code>is_sick[positive]</code> keeps only the people who tested positive (a mask), and the mean of True/False values is the share of sick people among them. It agrees with the 0.161 from counting and from the formula."
+          },
+          {
+            "code": "for base_rate in [0.001, 0.01, 0.10, 0.50]:",
+            "text": "The same test with four different base rates. The less common the disease, the more of the positive results are false alarms."
+          }
+        ],
+        "ko": [
+          {
+            "code": "p_sick = 0.01\np_pos_given_sick = 0.95\np_pos_given_healthy = 0.05",
+            "text": "세 가지 사실을 변수로 둡니다. <code>p_pos_given_sick</code>은 &quot;아픈 사람일 때 양성이 나올 확률&quot;이라고 읽습니다. 이것이 <strong>조건부 확률</strong>입니다."
+          },
+          {
+            "code": "true_positives = sick * p_pos_given_sick\nfalse_positives = healthy * p_pos_given_healthy",
+            "text": "확률 대신 사람 수로 셉니다. 아픈 100명 중 95명이 양성(진짜 양성)이고, 건강한 9,900명 중 5%인 495명이 잘못 양성(가짜 양성)입니다."
+          },
+          {
+            "code": "print(f\"share of positives who are really sick: {true_positives / (true_positives + false_positives):.3f}\")",
+            "text": "세어서 얻은 답입니다. 양성 590명 중 진짜 아픈 사람은 95명, 0.161입니다. f-문자열의 <code>{ }</code> 안에 계산식을 쓰고 <code>:.3f</code>로 소수점 3자리까지 보여 줍니다."
+          },
+          {
+            "code": "p_pos = p_pos_given_sick * p_sick + p_pos_given_healthy * (1 - p_sick)\nposterior = p_pos_given_sick * p_sick / p_pos",
+            "text": "<strong>베이즈 정리</strong>를 두 줄로 씁니다. 첫 줄은 아무나 검사받았을 때 양성이 나올 확률(아프고 양성, 더하기 건강하고 양성)이고, 둘째 줄은 &quot;아프고 양성&quot;을 그 값으로 나눕니다. 같은 0.161이 나옵니다."
+          },
+          {
+            "code": "is_sick = rng.random(n) < p_sick",
+            "text": "<code>rng.random(n)</code>은 0과 1 사이의 난수 n개를 줍니다. 0.01과 비교하면 약 100개 중 1개가 True가 되어, 100만 명 중 누가 아픈지를 나타내는 배열이 됩니다."
+          },
+          {
+            "code": "chance_of_positive = np.where(is_sick, p_pos_given_sick, p_pos_given_healthy)\npositive = rng.random(n) < chance_of_positive",
+            "text": "<code>np.where(조건, a, b)</code>는 사람마다 아픈 사람에게는 a를, 건강한 사람에게는 b를 고릅니다. 그다음 난수를 한 번 더 뽑아 누가 실제로 양성이 나오는지 정합니다."
+          },
+          {
+            "code": "print(f\"of those, share who are sick: {is_sick[positive].mean():.3f}\")",
+            "text": "<code>is_sick[positive]</code>는 양성이 나온 사람만 남기고(마스크), True/False의 평균은 그중 아픈 사람의 비율입니다. 손으로 센 값, 공식으로 구한 값과 같은 0.161입니다."
+          },
+          {
+            "code": "for base_rate in [0.001, 0.01, 0.10, 0.50]:",
+            "text": "같은 검사를 네 가지 기저율로 해 봅니다. 병이 드물수록 양성 결과 중 오경보의 비중이 커집니다."
+          }
+        ]
+      }
+    }
+  ]
+}

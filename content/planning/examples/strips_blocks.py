@@ -8,9 +8,15 @@
 from collections import deque
 from itertools import permutations
 
+# deque is a queue: add at one end, take from the other. permutations(list, 2)
+# gives every ordered pair of different items, e.g. (A, B), (A, C), (B, A), ...
 BLOCKS = ["A", "B", "C"]
 
 
+# %%
+# Write down every action that can be done with these blocks. Each action is
+# (name, preconditions, add list, delete list), as in the by-hand example.
+# The f-strings (text starting with f) fill the block names into the facts.
 def make_actions(blocks):
     actions = []
     for x, y in permutations(blocks, 2):
@@ -36,22 +42,26 @@ def make_actions(blocks):
 ACTIONS = make_actions(BLOCKS)
 
 
+# %%
+# Breadth-first search over states. The frontier is the queue of states still
+# to explore. "parent" remembers, for every state reached, which state and
+# which action led to it; we use it at the end to read the plan backwards.
 def plan(start, goal):
-    start = frozenset(start)
+    start = frozenset(start)               # a set that can be used as a dictionary key
     frontier = deque([start])
     parent = {start: None}
     while frontier:
-        state = frontier.popleft()
-        if goal <= state:                              # every goal fact holds
+        state = frontier.popleft()         # take the oldest waiting state
+        if goal <= state:                  # every goal fact holds: done
             steps = []
             while parent[state] is not None:
                 state, name = parent[state]
                 steps.append(name)
-            return steps[::-1], len(parent)
+            return steps[::-1], len(parent)    # [::-1] reverses the list
         for name, pre, add, delete in ACTIONS:
-            if pre <= state:                           # applicable?
+            if pre <= state:               # is the action applicable here?
                 nxt = frozenset((state - delete) | add)
-                if nxt not in parent:
+                if nxt not in parent:      # skip states we have seen before
                     parent[nxt] = (state, name)
                     frontier.append(nxt)
     return None, len(parent)
@@ -68,12 +78,24 @@ for i, step in enumerate(steps, 1):
     print(f"  {i}. {step}")
 
 # %%
+# Check the planner's answer by replaying it: apply each action to the state
+# and print the facts that hold afterwards.
+by_name = {name: (add, delete) for name, pre, add, delete in ACTIONS}
+state = set(start)
+for step in steps:
+    add, delete = by_name[step]
+    state = (state - delete) | add
+    print(f"after {step}: {sorted(state)}")
+print("goal reached:", goal <= state)
+
+# %%
 # Why "anomaly"? Try to reach the goals one at a time:
 # achieving on(A,B) first (clear A, put A on B) must later be undone to put
 # B on C; achieving on(B,C) first buries A under B and C. Neither sub-goal can
 # simply be finished first -- the plan has to interleave them, which a search
 # over whole states does naturally.
 #
-# Try: add a fourth block D and the goal on(D,A). How many states are
-# reached now? Planning problems grow exponentially in the number of objects,
-# which is why real planners use heuristics (Chapter 7) to guide this search.
+# Try: add a fourth block D (BLOCKS = ["A", "B", "C", "D"], with D on the table
+# and clear) and the goal on(D,A). How many states are reached now? Planning
+# problems grow exponentially in the number of objects, which is why real
+# planners use heuristics (see the heuristic search chapter) to guide this search.

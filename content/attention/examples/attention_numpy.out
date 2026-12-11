@@ -1,0 +1,25 @@
+shapes: X (7, 16)  Q/K/V (7, 8)
+output (7, 8)
+
+causal attention weights (row = token attending, columns = tokens attended to):
+            the  robot picked     up    the    red   ball
+     the   1.00   0.00   0.00   0.00   0.00   0.00   0.00
+   robot   0.63   0.37   0.00   0.00   0.00   0.00   0.00
+  picked   0.64   0.31   0.05   0.00   0.00   0.00   0.00
+      up   0.06   0.07   0.65   0.23   0.00   0.00   0.00
+     the   0.25   0.43   0.02   0.09   0.21   0.00   0.00
+     red   0.14   0.04   0.12   0.05   0.02   0.62   0.00
+    ball   0.05   0.08   0.38   0.08   0.04   0.24   0.12
+each row sums to 1: True ; upper triangle is 0: True
+softmax of 1 x [1, 2, 3] = [0.09  0.245 0.665]
+softmax of 10 x [1, 2, 3] = [0. 0. 1.]
+d_k=    4: std of q.k =    2.0, after /sqrt(d_k) = 1.00
+d_k=   64: std of q.k =    8.3, after /sqrt(d_k) = 1.03
+d_k= 1024: std of q.k =   30.8, after /sqrt(d_k) = 0.96
+
+multi-head: per-head outputs (4, 7, 4) -> merged (7, 16)
+what 'ball' attends to, head by head:
+  head 0: picked(0.45), the(0.37)
+  head 1: up(0.22), the(0.20)
+  head 2: red(0.70), picked(0.14)
+  head 3: red(0.44), picked(0.24)

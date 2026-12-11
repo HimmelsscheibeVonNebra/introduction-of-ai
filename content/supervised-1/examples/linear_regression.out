@@ -1,8 +1,25 @@
-442 patients, BMI 18.0-42.2, target 25-346
-closed form:      y =  -117.77 + 10.233 * BMI
+442 patients, BMI 18.0-42.2, progression 25-346
+step   0: MSE   29074.5
+step  10: MSE    4180.8
+step  50: MSE    3890.5
+step 100: MSE    3890.5
+step 500: MSE    3890.5
+exact formula:    y =  -117.77 + 10.233 * BMI
 gradient descent: y =  -117.77 + 10.233 * BMI
 scikit-learn:     y =  -117.77 + 10.233 * BMI
-BMI only         test MSE    4181   R^2 vs. predicting the mean: 0.16
-all 10 features  test MSE    3180   R^2 vs. predicting the mean: 0.36
-all 10 + ridge   test MSE    3188   R^2 vs. predicting the mean: 0.36
-saved linreg.png
+baseline (always the average): test MSE 4965
+BMI only         test MSE  4181   R^2 = 0.16
+all 10 features  test MSE  3180   R^2 = 0.36
+feature              plain  ridge (alpha=10)   lasso (alpha=5)
+age                   -2.1              -1.7              -0.0
+sex                   -9.9              -9.5              -1.4
+bmi                   28.9              28.4              28.0
+bp                    14.3              13.9               8.4
+s1                   -26.5              -7.4              -0.0
+s2                    12.4              -2.5              -0.0
+s3                    -0.4              -8.8              -7.3
+s4                     6.6               4.5               0.0
+s5                    34.5              26.1              22.4
+s6                     1.4               1.9               0.0
+weights that are exactly 0 in lasso: 5
+correlation of s1 and s2: 0.90

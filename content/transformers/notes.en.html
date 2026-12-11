@@ -1,53 +1,162 @@
-<h2 class="notes-title">Attention and Transformers</h2>
-<p>The transformer (Vaswani et al., "Attention Is All You Need", 2017) is the architecture behind GPT, Claude, Gemini, modern translation, image generators and protein-structure prediction. Its key operation, <strong>attention</strong>, lets every position in a sequence look directly at every other position, instead of passing information step by step as an RNN does (Chapter 22). This chapter builds attention from its origin to multi-head self-attention, assembles the transformer block, and ends with a lab: training a small GPT that learns addition.</p>
+<h2 class="notes-title">Transformers and a Tiny GPT</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> the content of <a data-ch="attention"></a>, that is, queries, keys, values, softmax and the weighted average. The average and the standard deviation (how spread out numbers are) appeared in <a data-ch="statistics"></a>, an MLP and the ReLU activation in <a data-ch="neural-nets"></a>, and backpropagation and the loss in <a data-ch="backprop"></a>. If you forgot something, we explain what is needed again here. The lab uses PyTorch; Python <em>classes</em> appear for the first time and are explained as we go.</p>
+<p><strong>What this chapter does:</strong> on top of the attention of the previous chapter it adds (1) word-order information, (2) the way to assemble blocks and (3) the mask that hides the future, completing the transformer. At the end you train a small GPT yourself and teach it to add.</p>
+</div>
 
-<h2>1. Where attention came from</h2>
-<p>Early neural machine translation used a <strong>sequence-to-sequence</strong> model: an encoder RNN read the whole source sentence into one fixed-size vector, and a decoder RNN produced the translation from it. Long sentences did not fit in one vector. Bahdanau, Cho and Bengio (2014) let the decoder, at every output step, look back at <em>all</em> encoder states and take a weighted average, with weights computed from how relevant each source word is right now. Translation quality on long sentences jumped, and the weights themselves showed which source words were being used — an alignment learned without being taught. The transformer kept the attention and dropped the recurrence.</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>The transformer (Vaswani et al., "Attention Is All You Need", 2017) is the architecture behind GPT, Claude, Gemini, modern translation, image generators and protein-structure prediction. The name may sound unfamiliar, but inside is only one kind of block stacked layer on layer. Understand one kind of toy brick and you can understand a huge model made of dozens of them.</p>
+</div>
+<p>In this chapter we follow one block by hand and watch how the numbers change. Then we train a small GPT with 150,000 parameters, so that when it receives the characters "37+48=" it continues with "085". This is the same principle by which a chatbot continues text, only much smaller.</p>
 
-<h2>2. Attention as soft lookup</h2>
-<p>Think of a dictionary lookup: a <em>query</em> is compared with every <em>key</em>, and the <em>value</em> of the matching key is returned. Attention makes this soft and differentiable: compare the query with every key, turn the similarities into weights with a softmax, and return the weighted average of all values.</p>
-<p><strong>Attention(Q, K, V) = softmax(Q Kᵀ / √d<sub>k</sub>) V</strong></p>
-<ul>
-<li>In <strong>self-attention</strong>, Q, K and V are all computed from the same sequence: each token's embedding x is multiplied by three learned matrices, giving q = xW<sub>Q</sub> ("what am I looking for?"), k = xW<sub>K</sub> ("what do I contain?") and v = xW<sub>V</sub> ("what do I pass on?").</li>
-<li><strong>Scaling by √d<sub>k</sub>.</strong> The dot product of two random d<sub>k</sub>-dimensional vectors has a standard deviation of about √d<sub>k</sub>. In <a href="#ex-attention_numpy">attention_numpy.py</a> it is 2.0 for d<sub>k</sub> = 4 and 30.8 for d<sub>k</sub> = 1024; dividing by √d<sub>k</sub> brings both back to about 1. Without it, the softmax saturates into a near one-hot vector and gradients vanish.</li>
-<li><strong>Causal mask.</strong> A model that generates text left to right must not look at future tokens. Setting the scores above the diagonal to −∞ before the softmax gives them weight exactly 0; in the example every row of the weight matrix sums to 1 and its upper triangle is 0.</li>
-</ul>
-<p>The cost: the T × T score matrix grows with the square of the sequence length. Doubling a context window quadruples attention's work — a central theme of LLM serving (Chapter 30).</p>
+<h2>1. Attention does not know order, so we add position information</h2>
+<div class="intuition">
+<p>Put three cards, "dog", "bites" and "man", into a bag and shake it. The cards lose their order. "The dog bites the man" and "the man bites the dog" use the same three cards but mean opposite things. Attention is like the bag: it looks at all the words at once and does not know who stood first.</p>
+</div>
+<div class="terms"><dl>
+<dt>position vector</dt><dd>a list of numbers meaning "I am the n-th place". It is added to the word vector</dd>
+<dt>sine and cosine (sin, cos)</dt><dd>functions whose value rises and falls between −1 and 1 like a wave. Think of the height and the sideways position of a clock hand as it turns</dd>
+</dl></div>
+<p>The second cell of <a href="#ex-positions_and_block">positions_and_block.py</a> checks this directly. Three words, dog, bites and man, get one random vector each; we put "dog bites man" and "man bites dog" through attention and compare the result for "dog". The first four numbers are <code>[-0.014, 0.047, -0.13, -0.182]</code> in both, and <code>identical? True</code> is printed. Attention could not tell the two "dog"s apart: if the set of words is the same, the result is the same whatever the order.</p>
+<p>The fix is simple. <strong>Give every place its own list of numbers (a position vector) and add it to the word vector.</strong> Then "dog" at place 0 and "dog" at place 2 are different vectors. The original way to make position vectors is with sine and cosine waves of different speeds.</p>
+<p class="formula">PE(pos, 2i) = sin( pos / 10000<sup>2i/d</sup> ),&nbsp; PE(pos, 2i+1) = cos( pos / 10000<sup>2i/d</sup> )</p>
+<p class="read">How to read it: "in the position vector of place pos, the even entry 2i holds a sine value and the odd entry 2i+1 next to it holds a cosine value. The angle is the place number pos divided by 10000 to the power 2i/d." d is the length of the vector (8 here). The bigger i is, the bigger the divisor and the slower the angle changes, so the first entries behave like the fast minute hand of a clock and the last ones like a very slow hour hand.</p>
+<p>The first four entries of the position vectors (places 0, 1, 2) printed by the example are:</p>
+<table>
+<tr><th>Place</th><th>Entry 0 (sin, fast)</th><th>Entry 1 (cos)</th><th>Entry 2 (sin)</th><th>Entry 3 (cos)</th></tr>
+<tr><td>0</td><td>0.00</td><td>1.00</td><td>0.00</td><td>1.00</td></tr>
+<tr><td>1</td><td>0.84</td><td>0.54</td><td>0.10</td><td>1.00</td></tr>
+<tr><td>2</td><td>0.91</td><td>−0.42</td><td>0.20</td><td>0.98</td></tr>
+</table>
+<p>The numbers change with the place, and no two places have the same pattern. Add these vectors, run attention again, and the first four numbers for "dog" become <code>[-0.461, -1.783, 0.189, -0.094]</code> in <code>dog bites man</code> but <code>[-0.124, -1.417, 0.055, -0.227]</code> in <code>man bites dog</code>, and <code>identical? False</code> is printed. Now attention knows the order.</p>
+<p>There are several ways to inject position. The original paper used the fixed sine functions above; GPT-2 and this chapter's lab use learned position embeddings (a vector per place found by training); and most LLMs today use rotary position embeddings (RoPE), which rotate the queries and keys by an angle set by the position.</p>
 
-<h2>3. Multi-head attention and position</h2>
-<p>One attention pattern cannot capture everything — which noun an adjective modifies, which verb a subject belongs to, where the previous comma was. <strong>Multi-head attention</strong> runs h smaller attentions in parallel, each with its own W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> of size d<sub>model</sub>/h, then concatenates their outputs and mixes them with one more matrix W<sub>O</sub>. The cost is about the same as one full-size head.</p>
-<p>Attention by itself ignores order: the example confirms that permuting the input tokens just permutes the outputs ("permutation-equivariant"). "Dog bites man" and "man bites dog" would look the same. Transformers therefore add <strong>positional information</strong> to the token embeddings: fixed sinusoids in the original paper, learned position embeddings in GPT-2 and in this chapter's lab, and rotary position embeddings (RoPE), which rotate q and k by an angle that depends on position, in most current LLMs.</p>
-
-<h2>4. The transformer block</h2>
+<h2>2. The transformer block</h2>
+<div class="intuition">
+<p>Picture an assembly line. At one workbench (attention) the workers talk to each other and exchange information. At the next workbench (the MLP) each worker alone processes what they received. One pair of benches is a block, and chaining blocks makes the line. Before each bench there is an inspection desk that adjusts the size of the material (layer normalization), and the original is sent along on the side so it survives even if a step goes wrong (the residual connection).</p>
+</div>
+<div class="terms"><dl>
+<dt>transformer block</dt><dd>a part that bundles attention and an MLP as a pair. A model is a stack of them</dd>
+<dt>MLP (feed-forward network)</dt><dd>a small neural network applied to each token separately. It widens the numbers and narrows them again (<a data-ch="neural-nets"></a>)</dd>
+<dt>ReLU</dt><dd>a function that turns negative numbers into 0 and keeps positive ones</dd>
+<dt>residual connection</dt><dd>a connection that <em>adds</em> the result of a part to its input. The input flows on along a shortcut</dd>
+<dt>layer normalization</dt><dd>a calculation that rescales the numbers of one token to mean 0 and spread 1</dd>
+</dl></div>
+<p>The flow of one block can be written in two lines.</p>
 <pre><code>x = x + MultiHeadAttention(LayerNorm(x))   # tokens exchange information
 x = x + MLP(LayerNorm(x))                  # each token is processed on its own</code></pre>
+<p>Let us do them one at a time by hand.</p>
+<h3>Layer normalization</h3>
+<p>Say the token's numbers are (2, 4, 6). The average is 4. The differences from it are (−2, 0, 2); the average of their squares is (4 + 0 + 4) ÷ 3 = 8/3, so the spread (standard deviation) is √(8/3) ≈ 1.63. Subtract the average and divide by the spread and you get (−1.22, 0, 1.22): average 0, spread 1.</p>
+<p class="formula">LayerNorm(x) = (x − average) / (standard deviation + ε)</p>
+<p class="read">How to read it: "from every number of the token subtract that token's average, then divide by that token's standard deviation (plus a tiny number ε)." ε (epsilon) is a tiny number added to avoid dividing by zero (0.00001 in the example). Real layer normalization also has a learned scale and shift, but this is the core.</p>
+<p>In the example, token 0 had average 0.70 and spread 0.82 before normalization, and average −0.00 (in effect 0) and spread 1.00 after. However deep the stack of layers, the numbers do not blow up or vanish.</p>
+<h3>Residual connection</h3>
+<p>The result that attention gives for the token "dog" is <em>added to</em> its input. The first four numbers in the example are:</p>
 <table>
-<tr><th>Part</th><th>Role</th></tr>
-<tr><td>Self-attention</td><td>mixes information <em>between</em> positions</td></tr>
-<tr><td>MLP (feed-forward, usually 4× wider, GELU)</td><td>transforms each position independently; holds much of the model's stored knowledge</td></tr>
-<tr><td>Residual connections (x + …)</td><td>give gradients a direct path through dozens of layers (the vanishing-gradient fix of Chapter 20)</td></tr>
-<tr><td>Layer normalisation</td><td>keeps activations at a stable scale; normalises over features, not over the batch</td></tr>
+<tr><th></th><th>four numbers</th></tr>
+<tr><td>input (dog)</td><td>0.35, 1.82, 0.33, −0.3</td></tr>
+<tr><td>attention result</td><td>−0.78, −1.1, 0.61, −0.72</td></tr>
+<tr><td>sum (residual connection)</td><td>−0.43, 0.72, 0.94, −1.02</td></tr>
 </table>
-<p>A model is a stack of identical blocks between an embedding layer at the bottom (Chapter 23) and a linear layer at the top that outputs a score for every token in the vocabulary. Three families use the same block: <strong>encoder-only</strong> (BERT; no mask, used for understanding and embeddings, Chapter 32), <strong>encoder–decoder</strong> (the original transformer, T5; translation) and <strong>decoder-only</strong> (GPT and almost all chat models; causal mask, trained to predict the next token).</p>
-<div class="key"><p><strong>Why transformers won:</strong> every position connects to every other in one step, and all positions are processed in parallel during training — a perfect fit for GPUs. RNNs must process tokens one after another.</p></div>
+<p>It is added entry by entry: 0.35 + (−0.78) = −0.43. The input is not erased and rewritten; what attention brought is "added on top" of what the token already knew. Thanks to this, the original information and the gradients (<a data-ch="backprop"></a>) flow along a shortcut through dozens of layers.</p>
+<h3>MLP</h3>
+<p>The MLP works on each token separately. It widens 8 numbers to 32 (a matrix multiplication), turns negatives to 0 (ReLU) and narrows back to 8. For instance ReLU turns (−3, 2, −0.5, 4) into (0, 2, 0, 4). This part is believed to hold a large share of the knowledge a model has stored. Adding its result back to the input (the second residual) finishes the block.</p>
+<p>These are the shapes the example prints.</p>
+<table>
+<tr><th>Step</th><th>Shape (tokens × numbers per token)</th></tr>
+<tr><td>block input</td><td>(3, 8)</td></tr>
+<tr><td>after attention + residual</td><td>(3, 8)</td></tr>
+<tr><td>inside the MLP (widened)</td><td>(3, 32)</td></tr>
+<tr><td>block output</td><td>(3, 8)</td></tr>
+</table>
+<p>The output has the same shape as the input, so any number of blocks can be stacked. This little block has 704 weights in all (three 8 × 8 matrices for query, key and value make 192; the two MLP matrices 8 × 32 and 32 × 8 make 512).</p>
+<table>
+<tr><th>Part</th><th>Job</th></tr>
+<tr><td>self-attention</td><td>mixes information <em>between</em> positions</td></tr>
+<tr><td>MLP (feed-forward, usually 4× wider with GELU)</td><td>transforms each position independently; holds much of the knowledge the model stores</td></tr>
+<tr><td>residual connection (x + …)</td><td>gives gradients a direct path through dozens of layers (the fix for vanishing gradients in <a data-ch="training"></a>)</td></tr>
+<tr><td>layer normalization</td><td>keeps activations (the numbers a layer outputs) at a stable size; it normalizes across features, not across the batch</td></tr>
+</table>
+<p>The whole model is the same block stacked between an embedding layer at the bottom (<a data-ch="nlp"></a>) and a linear layer at the top that scores every token of the vocabulary.</p>
 
-<h2>5. Lab: a tiny GPT that learns addition</h2>
-<p><a href="#ex-tiny_gpt">tiny_gpt.py</a> builds a decoder-only transformer in PyTorch — token and position embeddings, three blocks with four heads, a final layer norm and output layer, 152,204 parameters in all — and trains it on strings like <code>37+48=085</code>. Of the 10,000 possible problems, 1,000 are held out and never shown during training. The loss counts only the three answer digits; to answer, the model generates them one at a time, exactly as a chat model generates words.</p>
+<h2>3. The causal mask: not letting a token see the future</h2>
+<div class="intuition">
+<p>You practise guessing the next letter in a dictation test, but the answer sheet is already in view. Then there is nothing to practise. A model that continues text must predict the next piece from "what has been written so far" only, so every position must be blocked from seeing positions after it. This screen is the <strong>causal mask</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>mask</dt><dd>a table that blocks out certain cells so that they cannot be used</dd>
+<dt>causal mask</dt><dd>a mask that stops each token from seeing the tokens after it</dd>
+</dl></div>
+<p>The method is simple. In the score table (queries × keys), the cells above the diagonal (the future) are replaced by minus infinity (−∞) <em>before</em> softmax. Since e to the power −∞ is 0, the weight of those cells is exactly 0. The last cell of the example shows this for "dog bites man".</p>
+<table>
+<tr><th>Asking token</th><th>No mask (dog, bites, man)</th><th>With mask (dog, bites, man)</th></tr>
+<tr><td>dog</td><td>0.46, 0.34, 0.20</td><td>1.00, 0, 0</td></tr>
+<tr><td>bites</td><td>0.30, 0.30, 0.40</td><td>0.50, 0.50, 0</td></tr>
+<tr><td>man</td><td>0.67, 0.12, 0.21</td><td>0.67, 0.12, 0.21</td></tr>
+</table>
+<p>With the mask, the first token "dog" can only see itself, so its weights are (1, 0, 0). "bites" can only see dog and itself, so the weights are redistributed over the two remaining cells so that they add up to 1 (0.50, 0.50). The last token "man" can see everything before it, so the mask changes nothing. Every row still adds up to 1. The picture <code>causal_weights.png</code> of the previous chapter, with its empty upper-right triangle, shows exactly this shape.</p>
+<p>Thanks to the causal mask, when training we can compute <em>all positions</em> of a sentence in parallel without cheating. Each position solves the problem "see up to here and guess the next letter" at the same time.</p>
+<p>Depending on how the mask is used, the same block makes three families of models.</p>
+<table>
+<tr><th>Family</th><th>Mask</th><th>Used for</th></tr>
+<tr><td><strong>encoder-only</strong> (BERT)</td><td>none (every position sees every other)</td><td>understanding and embeddings</td></tr>
+<tr><td><strong>encoder–decoder</strong> (the original transformer, T5)</td><td>only in the decoder</td><td>translation</td></tr>
+<tr><td><strong>decoder-only</strong> (GPT and nearly every chat model)</td><td>causal mask</td><td>trained by next-token prediction, generates text</td></tr>
+</table>
+<div class="key"><p><strong>Why transformers won:</strong> every position is connected to every other in one step, and training processes all positions in parallel, a perfect fit for GPUs. An RNN (<a data-ch="sequences"></a>) must process tokens one after another.</p></div>
+
+<h2>4. Lab: a tiny GPT that learns to add</h2>
+<div class="intuition">
+<p>Suppose we do not teach a pupil the "carrying" rule of addition, but only show thousands of problems with answers and let the pupil guess the answer one character at a time. Given enough examples the pupil may work out the rule, or may simply memorise the problems seen. To find out which, give a test with <em>problems never seen before</em>. This lab does exactly that.</p>
+</div>
+<div class="terms"><dl>
+<dt>parameter</dt><dd>a number inside the model that training changes</dd>
+<dt>token ID</dt><dd>the whole number given to a character or piece (<a data-ch="nlp"></a>)</dd>
+<dt>accuracy</dt><dd>the share of problems answered exactly right</dd>
+<dt>held-out data</dt><dd>data never used for training, kept only for testing</dd>
+</dl></div>
+<p>This is the setup of <a href="#ex-tiny_gpt">tiny_gpt.py</a>.</p>
+<ul>
+<li><strong>Vocabulary:</strong> just 12 characters (<code>0123456789+=</code>), with IDs 0 to 11. For example <code>25+99=124</code> becomes the ID list <code>[2, 5, 10, 9, 9, 11, 1, 2, 4]</code>.</li>
+<li><strong>Data:</strong> of the 10,000 possible two-digit sums, 9,000 are used for training and 1,000 are set aside and never shown during training. Every problem is written in 9 characters like <code>37+48=085</code> (the answer always has three digits).</li>
+<li><strong>Model:</strong> token embeddings and position embeddings, 3 blocks with 4 heads each, a final layer normalization and an output layer. In total there are 152,204 parameters. The blocks have the structure seen above, with learned position embeddings and a causal mask.</li>
+<li><strong>Training:</strong> 1,500 steps, each on 256 random problems. The loss is computed only on the three answer digits.</li>
+<li><strong>Answering:</strong> like a chat model writing text, feed <code>ab+cd=</code>, pick the most likely next character, append it, and repeat three times (greedy decoding).</li>
+</ul>
+<p>This is how training goes (accuracy measured on the 1,000 held-out problems).</p>
 <table>
 <tr><th>Training step</th><th>Loss</th><th>Accuracy on unseen sums</th></tr>
 <tr><td>1</td><td>2.460</td><td>0.010</td></tr>
 <tr><td>250</td><td>0.829</td><td>0.126</td></tr>
-<tr><td>500</td><td>0.089</td><td>0.962</td></tr>
+<tr><td>500</td><td>0.149</td><td>0.899</td></tr>
 <tr><td>1,000</td><td>0.001</td><td>1.000</td></tr>
+<tr><td>1,500</td><td>0.000</td><td>1.000</td></tr>
 </table>
-<p>The model was never told how carrying works, yet it adds pairs it has never seen: it has learned a procedure, not a lookup table. This is the same recipe — tokens, embeddings, masked attention, next-token loss — that, with more data, more layers and about a million times more parameters, produces a modern LLM (Chapters 28–29).</p>
+<p>The shape of the curves in <code>tiny_gpt.png</code> is interesting. On the left the loss falls slowly for the first 300 steps or so and then drops steeply; on the right the accuracy is near 0.1 around step 250 and shoots up to almost 1.0 by about step 550. It looks as if the model wandered for a while without much gain and then, at some moment, found something like "the carrying rule". (The exact steps and numbers can differ a little on your computer.)</p>
+<p>After training, we ask eight sums it never saw, and all are right. For example <code>97 + 70 = 167</code>, <code>98 + 78 = 176</code> and <code> 4 + 21 = 025</code>. Nobody told it how carrying works, yet it adds pairs it has not seen. Accuracy on all 1,000 held-out problems is 1.000. It looks as if it learned a procedure rather than a lookup table. But this is a test <em>inside the same range</em>, two-digit sums. Whether it would also work for three-digit sums cannot be told from this experiment.</p>
+<p>The recipe of this small model is the same as that of modern LLMs: tokens, embeddings, masked attention and a next-token loss. Add more data and layers and make the parameters about a million times more numerous, and you have a modern LLM (<a data-ch="pretraining"></a>, <a data-ch="alignment"></a>).</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>Attention alone does not know word order. Position vectors (sine and cosine, learned embeddings, or rotation) are added to the word vectors to tell it.</li>
+<li>A <strong>transformer block</strong> is (layer norm → attention → add the residual) followed by (layer norm → MLP → add the residual). Its output has the shape of its input, so blocks can be stacked.</li>
+<li>The <strong>residual connection</strong> adds the result to the input so that information and gradients flow along a shortcut; <strong>layer normalization</strong> keeps the size of the numbers stable.</li>
+<li>The <strong>causal mask</strong> hides the cells above the diagonal of the score table with −∞, so no token sees later tokens. That is what lets a text-writing decoder-only model (GPT) be trained on all positions in parallel.</li>
+<li>The small GPT learned from addition examples alone and got all 1,000 unseen two-digit sums right. Scaled up, the same recipe is an LLM.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>For a sequence of length 4 with d<sub>k</sub> = 2, choose your own Q, K and V and compute causal attention by hand. Check your result with <code>attention_numpy.py</code>.</li>
-<li>Remove the division by √d<sub>k</sub> in <code>attention_numpy.py</code> and use d<sub>k</sub> = 256. What happens to the attention weights?</li>
-<li>In <code>tiny_gpt.py</code>, train on only 500 problems, or set <code>n_layer=1</code> and <code>d=16</code>. When does held-out accuracy fall, and which sums does the model get wrong first?</li>
-<li>Remove the position embedding (<code>self.pos</code>) from the tiny GPT. Predict what happens to accuracy, then test it. Why does "12+34" become ambiguous?</li>
+<li><strong>(By hand)</strong> Apply layer normalization to a token with numbers (1, 3, 5). Compute the average, the spread (standard deviation) and the result in turn. <em>Hint: the average is 3, the differences are (−2, 0, 2) and the standard deviation is √(8/3) ≈ 1.63.</em></li>
+<li><strong>(By hand)</strong> Attention returns (0.5, −1) and the input is (1, 2). What is the vector after the residual connection? What would be different without a residual connection? <em>Hint: add entry by entry.</em></li>
+<li><strong>(By hand)</strong> One row of scores for three tokens is (1, 1, 1). If the third token is blocked by the causal mask (the last cell is −∞), what are the weights? <em>Hint: the blocked cell gets weight 0 and the other two share the total of 1.</em></li>
+<li>Edit <code>positions_and_block.py</code> to build a fourth sentence "bites dog man" and check that, with positions, "dog" gets yet another vector. Then make the position vectors 10 times smaller (<code>P / 10</code>) and see whether the two "dog" vectors become closer. <em>Hint: instead of <code>np.allclose</code>, print the difference of the two vectors.</em></li>
+<li>In <code>tiny_gpt.py</code>, train on only 500 problems (<code>train_pairs[:500]</code>), or use <code>n_layer=1</code> and <code>d=16</code>. When does the accuracy on unseen sums fall, and which sums does the model get wrong first?</li>
+<li>Remove the position embedding (<code>self.pos</code>) from the small GPT. Predict what happens to accuracy before you test it. Why does "12+34" become ambiguous? <em>Hint: remember "dog bites man" from section 1.</em></li>
 </ol>
 </div>

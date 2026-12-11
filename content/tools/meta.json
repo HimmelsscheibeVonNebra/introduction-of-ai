@@ -1,46 +1,262 @@
 {
   "objectives": {
     "en": [
-      "Run, restart and share a notebook in Google Colab without hidden-state bugs.",
-      "Use NumPy shapes, indexing, axes and broadcasting instead of Python loops.",
-      "Explain why vectorised code is faster and measure the difference.",
-      "Make a labelled plot and a reproducible experiment, and report it in the course's four-part format."
+      "Create NumPy arrays from lists and read their shape, dtype and number of dimensions.",
+      "Pick out rows, columns and cells with indexing, slicing and True/False masks.",
+      "Summarise a table along an axis, and use broadcasting instead of a loop.",
+      "Explain why vectorised code is faster, and measure the difference.",
+      "Make a labelled plot with matplotlib and a repeatable, seeded experiment."
     ],
     "ko": [
-      "Google Colab에서 숨은 상태 버그 없이 노트북을 실행하고, 다시 시작하고, 공유한다.",
-      "Python 반복문 대신 NumPy의 shape, 인덱싱, 축, 브로드캐스팅을 쓴다.",
-      "벡터화된 코드가 빠른 이유를 설명하고 그 차이를 측정한다.",
-      "이름이 붙은 그래프와 재현 가능한 실험을 만들고, 이 과목의 네 부분 형식으로 보고한다."
+      "리스트로 NumPy 배열을 만들고 shape, dtype, 차원 수를 읽을 수 있다.",
+      "인덱싱, 슬라이싱, 참/거짓 마스크로 행, 열, 칸을 골라낼 수 있다.",
+      "표를 축 방향으로 요약하고, 반복문 대신 브로드캐스팅을 쓸 수 있다.",
+      "벡터화된 코드가 빠른 이유를 설명하고 그 차이를 측정할 수 있다.",
+      "matplotlib로 이름 붙은 그래프를 그리고, 시드를 준 되풀이 가능한 실험을 만들 수 있다."
     ]
   },
   "examples": [
     {
       "name": "numpy_basics",
       "file": "numpy_basics.py",
-      "title": { "en": "NumPy in ten minutes", "ko": "10분 NumPy" },
+      "title": {
+        "en": "NumPy in ten minutes",
+        "ko": "10분 NumPy"
+      },
       "summary": {
-        "en": "A table of student scores: shapes, slicing, masks, reductions along an axis, broadcasting and seeded randomness.",
-        "ko": "학생 점수 표로 익히는 shape, 슬라이싱, 마스크, 축 방향 축약, 브로드캐스팅, 시드를 준 난수."
+        "en": "A table of student scores: lists versus arrays, shape, indexing and slicing, True/False masks, means along an axis, broadcasting to standardise scores, and seeded random numbers.",
+        "ko": "학생 점수 표로: 리스트와 배열의 차이, shape, 인덱싱과 슬라이싱, 참/거짓 마스크, 축 방향 평균, 브로드캐스팅으로 점수 표준화, 시드를 준 난수."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "marks = np.array(marks_list)",
+            "text": "<code>np.array</code> turns a Python list into a NumPy <strong>array</strong>. The two print the same way but behave differently: <code>marks_list * 2</code> repeats the list (six items), while <code>marks * 2</code> doubles every number. Arrays do maths on every element at once."
+          },
+          {
+            "code": "print(\"shape:\", scores.shape, \" dtype:\", scores.dtype, \" ndim:\", scores.ndim)",
+            "text": "A list of lists becomes a table. <code>shape</code> is <code>(5, 3)</code>: 5 rows, 3 columns (always rows first). <code>dtype</code> is the kind of number stored (<code>int64</code>: whole numbers) and <code>ndim</code> the number of directions (2 for a table)."
+          },
+          {
+            "code": "print(\"student 3, assignment 1:   \", scores[3, 1])",
+            "text": "For a table, the brackets take two numbers: <code>[row, column]</code>. Row 3 is the fourth student (counting from 0) and column 1 the second assignment, so the answer is <code>80</code>."
+          },
+          {
+            "code": "print(\"assignment 2, all students:\", scores[:, 2])",
+            "text": "A colon alone means \"everything along this direction\". <code>scores[:, 2]</code> is every row of column 2: each student's third assignment, <code>[92 58 88 72 91]</code>."
+          },
+          {
+            "code": "above = scores > 85",
+            "text": "Comparing an array with a number gives a <strong>mask</strong>: a table of the same shape filled with <code>True</code>/<code>False</code>. Put the mask in brackets, <code>scores[above]</code>, and you get only the cells marked <code>True</code>; <code>above.sum()</code> counts them (True counts as 1)."
+          },
+          {
+            "code": "print(\"mean per assignment:\", scores.mean(axis=0).round(1))",
+            "text": "<code>axis=0</code> means \"squash the rows\": go down each column and give one mean per assignment, <code>[74. 81.4 80.2]</code>. The line above checks the first one by hand: (78 + 64 + 90 + 55 + 83) / 5 = 74. <code>.round(1)</code> keeps one decimal place."
+          },
+          {
+            "code": "z = (scores - mean) / std",
+            "text": "<strong>Broadcasting</strong>: <code>scores</code> has shape (5, 3) but <code>mean</code> and <code>std</code> have shape (3,). NumPy reuses the three numbers for every row, so each score has its own assignment's mean subtracted and is divided by that assignment's spread. No loop is written."
+          },
+          {
+            "code": "rng = np.random.default_rng(seed=42)",
+            "text": "A random-number generator started from a <strong>seed</strong> produces the same \"random\" numbers every time. Creating it again with seed 42 repeats <code>[ 8 77 65 43 43]</code> exactly, which is what makes an experiment repeatable."
+          }
+        ],
+        "ko": [
+          {
+            "code": "marks = np.array(marks_list)",
+            "text": "<code>np.array</code>는 Python 리스트를 NumPy <strong>배열</strong>로 바꿉니다. 둘은 비슷하게 출력되지만 다르게 행동합니다. <code>marks_list * 2</code>는 리스트를 반복하고(항목 6개), <code>marks * 2</code>는 모든 숫자를 두 배로 합니다. 배열은 모든 원소에 한꺼번에 계산을 합니다."
+          },
+          {
+            "code": "print(\"shape:\", scores.shape, \" dtype:\", scores.dtype, \" ndim:\", scores.ndim)",
+            "text": "리스트의 리스트가 표가 됩니다. <code>shape</code>는 <code>(5, 3)</code>, 즉 5행 3열입니다(항상 행이 먼저). <code>dtype</code>은 저장된 숫자의 종류(<code>int64</code>: 정수)이고, <code>ndim</code>은 방향의 개수(표는 2)입니다."
+          },
+          {
+            "code": "print(\"student 3, assignment 1:   \", scores[3, 1])",
+            "text": "표에서는 대괄호에 숫자 두 개를 씁니다. <code>[행, 열]</code>입니다. 3번 행은 네 번째 학생이고(0부터 세므로), 1번 열은 두 번째 과제이므로 답은 <code>80</code>입니다."
+          },
+          {
+            "code": "print(\"assignment 2, all students:\", scores[:, 2])",
+            "text": "콜론 하나만 쓰면 \"이 방향으로 전부\"라는 뜻입니다. <code>scores[:, 2]</code>는 2번 열의 모든 행, 즉 학생마다 세 번째 과제 점수 <code>[92 58 88 72 91]</code>입니다."
+          },
+          {
+            "code": "above = scores > 85",
+            "text": "배열을 숫자와 비교하면 <strong>마스크</strong>가 나옵니다. 같은 shape에 <code>True</code>/<code>False</code>가 채워진 표입니다. 마스크를 대괄호에 넣어 <code>scores[above]</code>라고 쓰면 <code>True</code>인 칸만 나오고, <code>above.sum()</code>은 그 개수를 셉니다(True는 1로 셉니다)."
+          },
+          {
+            "code": "print(\"mean per assignment:\", scores.mean(axis=0).round(1))",
+            "text": "<code>axis=0</code>은 \"행을 눌러 접어라\"라는 뜻입니다. 열마다 아래로 내려가며 과제마다 평균 하나, <code>[74. 81.4 80.2]</code>를 냅니다. 바로 위 줄이 첫 번째 값을 손으로 확인합니다. (78 + 64 + 90 + 55 + 83) / 5 = 74. <code>.round(1)</code>은 소수점 아래 한 자리만 남깁니다."
+          },
+          {
+            "code": "z = (scores - mean) / std",
+            "text": "<strong>브로드캐스팅</strong>입니다. <code>scores</code>의 shape는 (5, 3)이지만 <code>mean</code>과 <code>std</code>는 (3,)입니다. NumPy는 그 세 숫자를 모든 행에 다시 써서, 점수마다 자기 과제의 평균을 빼고 그 과제의 퍼짐으로 나눕니다. 반복문은 하나도 쓰지 않았습니다."
+          },
+          {
+            "code": "rng = np.random.default_rng(seed=42)",
+            "text": "<strong>시드</strong>에서 시작한 난수 생성기는 매번 같은 \"난수\"를 만듭니다. 시드 42로 다시 만들면 <code>[ 8 77 65 43 43]</code>이 똑같이 반복됩니다. 실험을 되풀이할 수 있게 해 주는 것이 바로 이것입니다."
+          }
+        ]
       }
     },
     {
       "name": "vectorization",
       "file": "vectorization.py",
-      "title": { "en": "Why vectorised code is faster", "ko": "벡터화된 코드가 빠른 이유" },
+      "title": {
+        "en": "Why vectorised code is faster",
+        "ko": "벡터화된 코드가 빠른 이유"
+      },
       "summary": {
-        "en": "200,000 distances with a Python loop and with one NumPy expression. Your timings will differ; the gap will not.",
-        "ko": "거리 200,000개를 Python 반복문과 NumPy 식 하나로 계산한다. 시간은 다르게 나오겠지만 차이는 그대로다."
+        "en": "200,000 distances: first one by hand, then all of them with a Python loop and with one NumPy expression. Your timings will differ; the gap will not.",
+        "ko": "거리 200,000개: 먼저 하나는 손으로, 그다음 전부를 Python 반복문과 NumPy 식 하나로 계산한다. 측정 시간은 다르게 나오겠지만 큰 차이는 그대로다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "points = rng.random((200_000, 2))",
+            "text": "<code>rng.random((200_000, 2))</code> makes a table of random numbers between 0 and 1 with 200,000 rows and 2 columns: one (x, y) point per row. The underscore in <code>200_000</code> is only there to make the number easier to read."
+          },
+          {
+            "code": "x, y = points[0]",
+            "text": "<code>points[0]</code> is the first row, a pair of numbers. Writing two names on the left <em>unpacks</em> it: <code>x</code> gets the first number and <code>y</code> the second. The next line is Pythagoras for this one point."
+          },
+          {
+            "code": "start = time.perf_counter()",
+            "text": "<code>time.perf_counter()</code> reads a precise stopwatch. Reading it before and after a piece of work and subtracting gives how many seconds the work took; we multiply by 1000 to print milliseconds."
+          },
+          {
+            "code": "for x, y in points.tolist():\n    loop_result.append(math.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2))",
+            "text": "The loop version: turn the array into an ordinary Python list, then for every one of the 200,000 points compute Pythagoras and <code>append</code> the distance. Python handles one number at a time here."
+          },
+          {
+            "code": "vec_result = np.sqrt(((points - centre) ** 2).sum(axis=1))",
+            "text": "The NumPy version, read from the inside out: subtract the centre from every point (broadcasting), square every number, add the two columns of each row (<code>axis=1</code>), take the square root. Same maths, no Python loop."
+          },
+          {
+            "code": "print(\"same answers:\", np.allclose(loop_result, vec_result))",
+            "text": "Always check that the fast version gives the same answer as the slow one. <code>np.allclose</code> is <code>True</code> when all numbers agree up to tiny rounding differences."
+          },
+          {
+            "code": "i = vec_result.argmin()",
+            "text": "<code>argmin</code> returns the <em>position</em> of the smallest value, not the value itself. With that position we can fetch the nearest point, <code>points[i]</code>, which lies almost exactly at the centre."
+          }
+        ],
+        "ko": [
+          {
+            "code": "points = rng.random((200_000, 2))",
+            "text": "<code>rng.random((200_000, 2))</code>는 0과 1 사이의 난수로 200,000행 2열짜리 표를 만듭니다. 한 행이 점 (x, y) 하나입니다. <code>200_000</code>의 밑줄은 숫자를 읽기 쉽게 하려는 것일 뿐입니다."
+          },
+          {
+            "code": "x, y = points[0]",
+            "text": "<code>points[0]</code>은 첫 번째 행, 즉 숫자 두 개입니다. 왼쪽에 이름을 두 개 쓰면 이것을 <em>풀어 담습니다</em>. <code>x</code>에는 첫 번째 숫자가, <code>y</code>에는 두 번째 숫자가 들어갑니다. 다음 줄은 이 점 하나에 대한 피타고라스 정리입니다."
+          },
+          {
+            "code": "start = time.perf_counter()",
+            "text": "<code>time.perf_counter()</code>는 정밀한 스톱워치를 읽습니다. 작업 전후에 읽어서 빼면 작업에 걸린 초가 나오고, 1000을 곱해 밀리초로 출력합니다."
+          },
+          {
+            "code": "for x, y in points.tolist():\n    loop_result.append(math.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2))",
+            "text": "반복문 버전입니다. 배열을 보통의 Python 리스트로 바꾼 다음, 점 200,000개 하나하나에 대해 피타고라스 정리를 계산하고 거리를 <code>append</code>합니다. 여기서는 Python이 숫자를 하나씩 처리합니다."
+          },
+          {
+            "code": "vec_result = np.sqrt(((points - centre) ** 2).sum(axis=1))",
+            "text": "NumPy 버전입니다. 안쪽부터 읽으세요. 모든 점에서 중심을 빼고(브로드캐스팅), 모든 숫자를 제곱하고, 행마다 두 열을 더하고(<code>axis=1</code>), 제곱근을 구합니다. 수학은 같고, Python 반복문은 없습니다."
+          },
+          {
+            "code": "print(\"same answers:\", np.allclose(loop_result, vec_result))",
+            "text": "빠른 버전이 느린 버전과 같은 답을 내는지 항상 확인하세요. <code>np.allclose</code>는 아주 작은 반올림 차이를 빼고 모든 숫자가 같으면 <code>True</code>입니다."
+          },
+          {
+            "code": "i = vec_result.argmin()",
+            "text": "<code>argmin</code>은 가장 작은 값 자체가 아니라 그 값의 <em>자리</em>를 돌려줍니다. 그 자리로 가장 가까운 점 <code>points[i]</code>를 꺼낼 수 있고, 그 점은 거의 정확히 중심에 있습니다."
+          }
+        ]
       }
     },
     {
       "name": "plotting",
       "file": "plotting.py",
-      "title": { "en": "Plotting activation functions", "ko": "활성화 함수 그리기" },
-      "summary": {
-        "en": "sigmoid, tanh and ReLU on one labelled matplotlib figure — the functions you will meet again in Chapter 19.",
-        "ko": "sigmoid, tanh, ReLU를 이름 붙은 matplotlib 그림 하나에 그린다. 19장에서 다시 만날 함수들이다."
+      "title": {
+        "en": "Plotting with matplotlib",
+        "ko": "matplotlib로 그래프 그리기"
       },
-      "images": ["activations.png"]
+      "summary": {
+        "en": "A labelled line chart of a study week, then sigmoid, tanh and ReLU on one figure — functions you will meet again in the neural-network chapters.",
+        "ko": "한 주의 공부 시간을 이름 붙은 꺾은선 그래프로 그리고, sigmoid, tanh, ReLU를 그림 하나에 그린다. 신경망 장에서 다시 만날 함수들이다."
+      },
+      "images": [
+        "study_week.png",
+        "activations.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "fig, ax = plt.subplots(figsize=(6, 3.2))",
+            "text": "<code>plt.subplots</code> creates a <strong>figure</strong> (the whole picture, <code>fig</code>) and one set of <strong>axes</strong> (the plotting area, <code>ax</code>). <code>figsize</code> is width and height in inches."
+          },
+          {
+            "code": "ax.plot(days, hours, marker=\"o\")",
+            "text": "<code>ax.plot(x values, y values)</code> joins the points with lines: the days along the bottom, the hours up the side. <code>marker=\"o\"</code> also draws a dot at each data point."
+          },
+          {
+            "code": "ax.set_xlabel(\"day\")\nax.set_ylabel(\"hours studied\")\nax.set_title(\"My study week\")",
+            "text": "Label both axes and give a title. A plot without labels cannot be checked by anyone else — including you next week."
+          },
+          {
+            "code": "fig.savefig(\"study_week.png\", dpi=110)",
+            "text": "<code>savefig</code> writes the picture to a file for a report; <code>dpi</code> sets its sharpness (dots per inch). In Colab the file appears in the Files panel on the left."
+          },
+          {
+            "code": "plt.show()",
+            "text": "In the .py file this line starts with <code># notebook-only:</code>. In the notebook it becomes the real line <code>plt.show()</code>, which displays the figure under the cell."
+          },
+          {
+            "code": "x = np.linspace(-5, 5, 201)",
+            "text": "<code>np.linspace(start, stop, count)</code> makes evenly spaced numbers: 201 values from −5 to 5, 0.05 apart. Joined by short lines, that many points look like a smooth curve."
+          },
+          {
+            "code": "\"sigmoid\": 1 / (1 + np.exp(-x)),",
+            "text": "A formula applied to the whole array at once: <code>np.exp</code> is e to the power of each number. This dictionary maps each function's name to its 201 output values, ready to plot."
+          },
+          {
+            "code": "for name, y in functions.items():\n    ax.plot(x, y, label=name, linewidth=2)",
+            "text": "One <code>ax.plot</code> per function draws three curves on the same axes. <code>label=name</code> is what <code>ax.legend()</code> shows in the box that tells the curves apart."
+          }
+        ],
+        "ko": [
+          {
+            "code": "fig, ax = plt.subplots(figsize=(6, 3.2))",
+            "text": "<code>plt.subplots</code>는 <strong>그림</strong>(전체 그림, <code>fig</code>)과 <strong>축</strong> 한 벌(그래프를 그리는 영역, <code>ax</code>)을 만듭니다. <code>figsize</code>는 가로와 세로 크기(인치)입니다."
+          },
+          {
+            "code": "ax.plot(days, hours, marker=\"o\")",
+            "text": "<code>ax.plot(x 값, y 값)</code>은 점들을 선으로 잇습니다. 요일이 가로축, 시간이 세로축입니다. <code>marker=\"o\"</code>는 데이터 점마다 동그라미도 그립니다."
+          },
+          {
+            "code": "ax.set_xlabel(\"day\")\nax.set_ylabel(\"hours studied\")\nax.set_title(\"My study week\")",
+            "text": "두 축에 이름을 붙이고 제목을 답니다. 이름 없는 그래프는 다른 사람이, 그리고 다음 주의 나도 검증할 수 없습니다."
+          },
+          {
+            "code": "fig.savefig(\"study_week.png\", dpi=110)",
+            "text": "<code>savefig</code>는 보고서에 쓸 수 있게 그림을 파일로 저장합니다. <code>dpi</code>는 선명도(인치당 점 수)입니다. Colab에서는 왼쪽 파일 패널에 파일이 나타납니다."
+          },
+          {
+            "code": "plt.show()",
+            "text": ".py 파일에서는 이 줄이 <code># notebook-only:</code>로 시작합니다. 노트북에서는 진짜 코드 <code>plt.show()</code>가 되어 셀 아래에 그림을 보여 줍니다."
+          },
+          {
+            "code": "x = np.linspace(-5, 5, 201)",
+            "text": "<code>np.linspace(시작, 끝, 개수)</code>는 고르게 떨어진 숫자를 만듭니다. −5부터 5까지 0.05 간격으로 201개입니다. 이만큼 많은 점을 짧은 선으로 이으면 매끄러운 곡선처럼 보입니다."
+          },
+          {
+            "code": "\"sigmoid\": 1 / (1 + np.exp(-x)),",
+            "text": "배열 전체에 한꺼번에 적용한 공식입니다. <code>np.exp</code>는 각 숫자에 대한 e의 거듭제곱입니다. 이 딕셔너리는 함수 이름마다 출력값 201개를 짝지어 두어, 바로 그릴 수 있게 합니다."
+          },
+          {
+            "code": "for name, y in functions.items():\n    ax.plot(x, y, label=name, linewidth=2)",
+            "text": "함수마다 <code>ax.plot</code>을 한 번씩 불러 같은 축에 곡선 세 개를 그립니다. <code>label=name</code>은 <code>ax.legend()</code>가 곡선을 구별해 주는 상자(범례)에 보여 줄 이름입니다."
+          }
+        ]
+      }
     }
   ]
 }

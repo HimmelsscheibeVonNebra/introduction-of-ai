@@ -1,16 +1,16 @@
 {
   "objectives": {
     "en": [
-      "Explain what a benchmark score does and does not measure, and why a single number can mislead.",
-      "Detect benchmark contamination with n-gram overlap and show how leaked items inflate a score.",
-      "Report scores with bootstrap confidence intervals and compare two models with a paired bootstrap.",
-      "Measure position, verbosity and self-preference bias in an LLM judge, and reduce position bias by judging both orders."
+      "Explain what a benchmark score measures, and name the assumptions that must hold before you trust it.",
+      "Compute the n-gram overlap of a test item by hand, use it to find leaked items, and show how leaked items inflate a score.",
+      "Attach a confidence interval to a score with the bootstrap or the standard-error formula, and compare two models with a paired comparison.",
+      "Measure an LLM judge's agreement and Cohen's kappa, detect its position, length and family biases, and reduce position bias by judging in both orders."
     ],
     "ko": [
-      "벤치마크 점수가 무엇을 측정하고 무엇을 측정하지 않는지, 그리고 숫자 하나가 왜 오해를 부를 수 있는지 설명한다.",
-      "n-gram 중복으로 벤치마크 오염을 찾아내고, 유출된 문항이 점수를 어떻게 부풀리는지 보인다.",
-      "부트스트랩 신뢰구간과 함께 점수를 보고하고, 대응 부트스트랩으로 두 모델을 비교한다.",
-      "LLM 심판의 위치 편향, 장황함 편향, 자기 선호 편향을 측정하고, 두 순서로 모두 판정해 위치 편향을 줄인다."
+      "벤치마크 점수가 무엇을 재는지 설명하고, 그 점수를 믿기 전에 성립해야 할 가정들을 말할 수 있다.",
+      "시험 문항의 n-gram 중복도를 손으로 계산해 유출된 문항을 찾고, 유출이 점수를 어떻게 부풀리는지 보일 수 있다.",
+      "부트스트랩이나 표준오차 공식으로 점수에 신뢰구간을 붙이고, 대응 비교로 두 모델을 비교할 수 있다.",
+      "LLM 심판의 일치율과 코헨의 카파를 재고, 위치·길이·계열 편향을 찾아내며, 두 순서로 판정해 위치 편향을 줄일 수 있다."
     ]
   },
   "examples": [
@@ -19,17 +19,61 @@
       "file": "contamination_ci.py",
       "title": { "en": "Contamination and confidence intervals", "ko": "오염과 신뢰구간" },
       "summary": {
-        "en": "A quarter of a 400-item benchmark leaked into training data: 8-gram overlap finds it, and on clean items the ranking of two models flips -- inside a confidence interval that includes zero.",
-        "ko": "400문항 벤치마크의 4분의 1이 학습 데이터로 유출되었다. 8-gram 중복으로 이를 찾아내면, 깨끗한 문항에서는 두 모델의 순위가 뒤집힌다 — 다만 그 차이의 신뢰구간은 0을 포함한다."
+        "en": "A quarter of a 400-item benchmark leaks into the training data. 8-gram overlap finds the leaked items; on the clean items the ranking of two models flips, and a bootstrap shows the difference is within the noise.",
+        "ko": "400문항 벤치마크의 4분의 1이 학습 데이터로 새어 나간다. 8-gram 중복으로 유출 문항을 찾고, 깨끗한 문항에서는 두 모델의 순위가 뒤집히며, 부트스트랩으로 그 차이가 잡음 안에 있음을 확인한다."
+      },
+      "walk": {
+        "en": [
+          { "code": "leaked = [train[i] for i in rng.choice(len(train), 100, replace=False)]", "text": "<code>rng.choice(3000, 100, replace=False)</code> picks 100 <em>different</em> positions out of 3,000, and the list comprehension copies those training questions. These are the questions that \"leaked\" into the benchmark." },
+          { "code": "    return {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}", "text": "<code>words[i:i + n]</code> is a <strong>slice</strong>: the n words starting at position i. Turned into a <code>tuple</code> it can be stored in a <strong>set</strong> (<code>{...}</code>), a collection that keeps each n-gram only once." },
+          { "code": "overlap = np.array([len(ngrams(q) & train_grams) / max(1, len(ngrams(q))) for q, _ in benchmark])", "text": "For each question, <code>&amp;</code> keeps only the n-grams found in both sets; dividing by the question's own number of n-grams gives the overlap. <code>max(1, ...)</code> avoids dividing by zero, and <code>for q, _</code> ignores the answer that comes with each question." },
+          { "code": "flagged = overlap >= 0.8", "text": "Comparing a whole array with a number gives an array of <code>True</code>/<code>False</code>, one per question. This line is our detection rule: 80% or more shared means \"contaminated\"." },
+          { "code": "    if q in train_answers and rng.random() < 0.95:", "text": "<code>q in train_answers</code> asks whether the question is a key of the dictionary, i.e. whether model A saw it in training. <code>rng.random()</code> gives a number between 0 and 1, so <code>&lt; 0.95</code> is true 95% of the time: A recalls the answer." },
+          { "code": "    idx = rng.integers(0, len(correct), size=(reps, len(correct)))", "text": "One bootstrap draw for every row: 5,000 rows of random positions, each row as long as the test, with repeats allowed. Each row is one \"pretend test\"." },
+          { "code": "    se = np.sqrt(p * (1 - p) / n)", "text": "The standard-error formula written as code: <code>p</code> is the share answered correctly, <code>n</code> the number of questions. Multiplying it by 1.96 gives the half-width of the 95% interval." },
+          { "code": "diffs = cb[idx].mean(axis=1) - ca[idx].mean(axis=1)", "text": "The <em>same</em> random rows <code>idx</code> are used for both models, so each difference compares them on identical questions. That is what makes the bootstrap <strong>paired</strong>." }
+        ],
+        "ko": [
+          { "code": "leaked = [train[i] for i in rng.choice(len(train), 100, replace=False)]", "text": "<code>rng.choice(3000, 100, replace=False)</code>는 3,000개 위치 중 <em>서로 다른</em> 100개를 고르고, 리스트 컴프리헨션이 그 학습 문제들을 복사합니다. 이것이 벤치마크로 \"새어 나간\" 문제들입니다." },
+          { "code": "    return {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}", "text": "<code>words[i:i + n]</code>은 <strong>슬라이스</strong>로, i번 위치부터 단어 n개를 잘라 냅니다. 이것을 <code>tuple</code>로 바꾸면 <strong>집합</strong>(<code>{...}</code>)에 넣을 수 있습니다. 집합은 같은 n-gram을 한 번만 보관합니다." },
+          { "code": "overlap = np.array([len(ngrams(q) & train_grams) / max(1, len(ngrams(q))) for q, _ in benchmark])", "text": "문제마다 <code>&amp;</code>로 두 집합에 모두 있는 n-gram만 남기고, 그 문제의 n-gram 수로 나누면 중복도가 됩니다. <code>max(1, ...)</code>는 0으로 나누는 일을 막고, <code>for q, _</code>는 문제와 함께 오는 정답을 무시합니다." },
+          { "code": "flagged = overlap >= 0.8", "text": "배열 전체를 숫자와 비교하면 문제마다 <code>True</code>/<code>False</code>가 하나씩 든 배열이 나옵니다. 이 줄이 우리의 탐지 규칙입니다. 80% 이상 겹치면 \"오염\"입니다." },
+          { "code": "    if q in train_answers and rng.random() < 0.95:", "text": "<code>q in train_answers</code>는 그 문제가 딕셔너리의 키인지, 즉 모델 A가 학습 때 본 문제인지 묻습니다. <code>rng.random()</code>은 0과 1 사이의 수를 주므로 <code>&lt; 0.95</code>는 95%의 경우 참입니다. A가 답을 기억해 내는 경우입니다." },
+          { "code": "    idx = rng.integers(0, len(correct), size=(reps, len(correct)))", "text": "한 행에 부트스트랩 한 번씩: 무작위 위치로 된 행 5,000개를 만듭니다. 각 행의 길이는 시험 문항 수와 같고, 같은 위치가 여러 번 나와도 됩니다. 행 하나가 \"가짜 시험지\" 한 장입니다." },
+          { "code": "    se = np.sqrt(p * (1 - p) / n)", "text": "표준오차 공식을 그대로 코드로 쓴 줄입니다. <code>p</code>는 맞힌 비율, <code>n</code>은 문항 수입니다. 여기에 1.96을 곱하면 95% 구간의 반폭이 됩니다." },
+          { "code": "diffs = cb[idx].mean(axis=1) - ca[idx].mean(axis=1)", "text": "두 모델에 <em>같은</em> 무작위 행 <code>idx</code>를 쓰므로, 차이 하나하나가 똑같은 문제에서 두 모델을 비교합니다. 이것이 부트스트랩을 <strong>대응</strong> 비교로 만듭니다." }
+        ]
       }
     },
     {
       "name": "llm_judge",
       "file": "llm_judge.py",
-      "title": { "en": "How biased is an LLM judge?", "ko": "LLM 심판은 얼마나 편향되어 있는가?" },
+      "title": { "en": "How biased is an LLM judge?", "ko": "LLM 심판은 얼마나 편향되어 있을까?" },
       "summary": {
-        "en": "A simulated judge with built-in biases is checked against known truth: agreement, Cohen's kappa, verdicts that flip when the order is swapped, and what averaging both orders fixes and does not fix.",
-        "ko": "편향을 심어 둔 가상의 심판을 정답과 비교한다: 일치율, 코헨의 카파, 순서를 바꾸면 뒤집히는 판정, 그리고 두 순서를 평균하면 고쳐지는 것과 고쳐지지 않는 것."
+        "en": "A simulated judge with built-in biases is checked against known truth: agreement and Cohen's kappa (first by hand), verdicts that flip when the order is swapped, and what judging in both orders fixes and does not fix.",
+        "ko": "버릇을 심어 둔 가상의 심판을 정답과 맞춰 본다: 일치율과 코헨의 카파(먼저 손으로), 순서를 바꾸면 뒤집히는 판정, 그리고 두 순서로 판정하면 고쳐지는 것과 고쳐지지 않는 것."
+      },
+      "walk": {
+        "en": [
+          { "code": "quality = rng.normal(0, 1, size=(N, 2))", "text": "A table of 1,000 rows and 2 columns: the true quality of answer 0 and answer 1 in each pair, drawn from a bell curve centred on 0. Only the simulation knows these numbers; the judge never sees them directly." },
+          { "code": "truth = (quality[:, 1] > quality[:, 0]).astype(int)", "text": "<code>quality[:, 1]</code> is the whole second column. Comparing the two columns gives <code>True</code>/<code>False</code> per pair, and <code>.astype(int)</code> turns them into 1/0: the correct verdict for every pair." },
+          { "code": "    s_first = quality[i, first] + position_bias + verbosity * length[i, first] + self_pref * same_family[i, first]", "text": "The judge's score for the answer shown first: quality plus the three habits. <code>same_family</code> is <code>True</code>/<code>False</code>, and in arithmetic <code>True</code> counts as 1 and <code>False</code> as 0, so the 0.5 bonus is added only for the judge's own family." },
+          { "code": "    pe = np.mean(a) * np.mean(b) + (1 - np.mean(a)) * (1 - np.mean(b))", "text": "Agreement expected by luck: the chance that both say 1 plus the chance that both say 0. The mean of a 0/1 array is the share of 1s." },
+          { "code": "d01 = np.array([simulated_judge(0, 1, i) for i in range(N)])", "text": "Judge all 1,000 pairs, always with answer 0 first. The result is one score difference per pair; a positive value means the judge preferred answer 1." },
+          { "code": "pick_ba = (d10 <= 0).astype(int)", "text": "In <code>d10</code> answer 1 was shown first, so a positive value means the judge preferred answer 0. Writing <code>&lt;= 0</code> turns it back into \"1 means answer 1 won\", so the two orders can be compared directly." },
+          { "code": "avg = (d01 - d10) / 2", "text": "Averaging the two orders. The first-place bonus pushed <code>d01</code> toward answer 0 and <code>d10</code> toward answer 1 by the same amount, so subtracting cancels it." },
+          { "code": "chosen_longer = np.where(both == 1, length[:, 1] > length[:, 0], length[:, 0] > length[:, 1])", "text": "<code>np.where(condition, A, B)</code> takes A where the condition is true and B elsewhere. Here it answers, for every pair, \"was the chosen answer the longer one?\"" }
+        ],
+        "ko": [
+          { "code": "quality = rng.normal(0, 1, size=(N, 2))", "text": "1,000행 2열짜리 표입니다. 각 쌍에서 답 0과 답 1의 실제 품질을, 0을 중심으로 한 종 모양 분포에서 뽑습니다. 이 숫자는 시뮬레이션만 알고, 심판은 직접 보지 못합니다." },
+          { "code": "truth = (quality[:, 1] > quality[:, 0]).astype(int)", "text": "<code>quality[:, 1]</code>은 둘째 열 전체입니다. 두 열을 비교하면 쌍마다 <code>True</code>/<code>False</code>가 나오고, <code>.astype(int)</code>가 이를 1/0으로 바꿉니다. 모든 쌍의 올바른 판정입니다." },
+          { "code": "    s_first = quality[i, first] + position_bias + verbosity * length[i, first] + self_pref * same_family[i, first]", "text": "먼저 보여 준 답에 대한 심판의 점수: 품질에 세 가지 버릇을 더합니다. <code>same_family</code>는 <code>True</code>/<code>False</code>인데, 계산할 때 <code>True</code>는 1, <code>False</code>는 0으로 셉니다. 그래서 0.5 보너스는 같은 계열의 답에만 붙습니다." },
+          { "code": "    pe = np.mean(a) * np.mean(b) + (1 - np.mean(a)) * (1 - np.mean(b))", "text": "운으로 기대되는 일치율: 둘 다 1이라고 할 확률과 둘 다 0이라고 할 확률의 합입니다. 0/1 배열의 평균은 1의 비율입니다." },
+          { "code": "d01 = np.array([simulated_judge(0, 1, i) for i in range(N)])", "text": "1,000쌍을 모두 판정합니다. 언제나 답 0을 먼저 보여 줍니다. 결과는 쌍마다 점수 차이 하나이고, 양수면 심판이 답 1을 더 좋아했다는 뜻입니다." },
+          { "code": "pick_ba = (d10 <= 0).astype(int)", "text": "<code>d10</code>에서는 답 1을 먼저 보여 줬으므로, 양수는 답 0을 더 좋아했다는 뜻입니다. <code>&lt;= 0</code>으로 쓰면 다시 \"1은 답 1이 이겼다\"는 뜻이 되어 두 순서를 바로 비교할 수 있습니다." },
+          { "code": "avg = (d01 - d10) / 2", "text": "두 순서를 평균합니다. 첫 자리 보너스는 <code>d01</code>을 답 0 쪽으로, <code>d10</code>을 답 1 쪽으로 똑같은 크기만큼 밀었으므로, 빼면 지워집니다." },
+          { "code": "chosen_longer = np.where(both == 1, length[:, 1] > length[:, 0], length[:, 0] > length[:, 1])", "text": "<code>np.where(조건, A, B)</code>는 조건이 참인 곳에서는 A를, 아닌 곳에서는 B를 가져옵니다. 여기서는 쌍마다 \"고른 답이 더 긴 답이었나?\"에 답합니다." }
+        ]
       }
     }
   ]

@@ -1,0 +1,172 @@
+<h2 class="notes-title">Transfer Learning and Vision Tasks</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> the convolutions, filters, pooling and CNNs of <a data-ch="vision"></a>, and the gradients and backpropagation of neural networks (<a data-ch="backprop"></a>). The maths is multiplication, addition and area (width × height). In Python you only need to read lists and <code>for</code> loops.</p>
+<p><strong>What this chapter does:</strong> it shows how CNNs are used in practice. First you understand four famous CNN designs as "ideas" (VGG's stack of small filters and ResNet's skip connections are checked with numbers). Then you run your own experiment with <em>transfer learning</em>, reusing what one network has learned for a new task. Finally you go beyond "what is in the picture" to "where is it": object detection and segmentation, and you do the core calculations of detection, IoU and non-maximum suppression, by hand.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Suppose you want to build an AI that spots skin cancer in photos. Labelling the patients' photos (benign or malignant) must be done by a specialist, so it is expensive and you can gather only a few hundred. But a CNN normally needs millions of pictures to learn well. The usual remedy is to "take a network that has already learned to see from some other large dataset and adjust it a little". A person who can ride a bicycle learns to ride a motorbike much faster, too.</p>
+</div>
+<p>Also, in real applications a single answer such as "this picture is a cat" is often not enough. A self-driving car must know <em>where</em> the pedestrian is, and a doctor wants to see <em>which pixels</em> are the tumour. This chapter introduces the tools for such jobs.</p>
+
+<h2>1. Four famous CNN designs as ideas</h2>
+<div class="intuition">
+<p>The history of CNNs is the history of "what problem had to be solved to stack more layers". You do not need to memorise each design; just remember <em>which problem each one solved and with which idea</em>.</p>
+</div>
+<table>
+<tr><th>Network</th><th>Year</th><th>Key idea</th></tr>
+<tr><td>LeNet-5</td><td>1998</td><td>the basic pattern convolution → pooling → fully connected layers; read handwritten digits on bank cheques</td></tr>
+<tr><td>AlexNet</td><td>2012</td><td>a deep CNN trained on GPUs, with ReLU and dropout; it won the ImageNet contest by a wide margin and started the deep-learning boom (<a data-ch="what-is-ai"></a>)</td></tr>
+<tr><td>VGG</td><td>2014</td><td>depth from many small 3×3 filters stacked in a simple, regular design</td></tr>
+<tr><td>ResNet</td><td>2015</td><td><strong>residual (skip) connections</strong>, output = x + F(x); gradients stay alive and 100+ layers can be trained</td></tr>
+</table>
+<p>Since 2020, <em>vision transformers</em>, which cut a picture into patches and apply attention, compete with CNNs, especially when trained on very large datasets (<a data-ch="transformers"></a>). In this section we check two of the ideas (VGG and ResNet) with numbers. The example is <a href="#ex-architecture_ideas">architecture_ideas.py</a>.</p>
+
+<h2>2. VGG's idea: stacking small filters</h2>
+<div class="intuition">
+<p>Instead of one big filter that looks at a wide area, you can use a small filter twice in a row and see the same area, with fewer weights. It is like saying two small magnifying glasses stacked are cheaper than one big one.</p>
+</div>
+<div class="terms"><dl>
+<dt>receptive field</dt><dd>the range of input pixels that one output pixel can "see"; pixels outside it cannot influence that output</dd>
+</dl></div>
+<p>Consider a convolution layer with C channels in and C channels out. One filter has (width × height × C) weights and there are C filters. Ignoring biases and taking C = 32 we get:</p>
+<table>
+<tr><th>setup</th><th>calculation</th><th>weights</th></tr>
+<tr><td>one 5×5 layer</td><td>5 × 5 × 32 × 32</td><td>25,600</td></tr>
+<tr><td>two 3×3 layers</td><td>2 × (3 × 3 × 32 × 32)</td><td>18,432 (72% of the 5×5 layer)</td></tr>
+</table>
+<p>PyTorch counts 25,600 and 18,432 too. But do two 3×3 layers see as wide an area as one 5×5 layer? Let us check. Start backpropagation from one output pixel; the input pixels with a non-zero gradient are exactly those that output "saw". In the example both versions give 25 pixels (a 5×5 square). A 3×3 filter used once sees 3×3; used twice, one output of the first layer sees 3×3 and the second layer looks at 3×3 neighbouring outputs, so together they see 5×5. And since there are two layers, an extra ReLU sits in between, so more complicated patterns can be expressed. That is why VGG used only 3×3 filters, stacked deeply.</p>
+
+<h2>3. ResNet's idea: skip connections</h2>
+<div class="intuition">
+<p>If you stack layers very deep, training actually gets harder, because the vanishing gradient from <a data-ch="sequences"></a> appears here too. ResNet gave each layer a "side road". If the layer's input is <em>added</em> to its output, the gradient can go straight back along the side road without passing through the layer.</p>
+</div>
+<div class="terms"><dl>
+<dt>skip connection (residual connection)</dt><dd>a structure that adds the layer's input x to the layer's result F(x) and outputs x + F(x)</dd>
+</dl></div>
+<p>The example stacks layers that handle 16 numbers and compares how much the output changes when the input is changed a tiny bit (the size of the gradient), averaged over 20 random networks. The plain version is x → tanh(Wx) at every layer and the skip version is x → x + tanh(Wx).</p>
+<table>
+<tr><th>layers</th><th>plain</th><th>with skip</th></tr>
+<tr><td>2</td><td>2.2e-01</td><td>1.0e+00</td></tr>
+<tr><td>10</td><td>1.8e-03</td><td>1.9e+00</td></tr>
+<tr><td>30</td><td>1.1e-08</td><td>3.5e+00</td></tr>
+<tr><td>60</td><td>2.8e-16</td><td>8.5e+00</td></tr>
+</table>
+<p>(<code>e-16</code> means "times 10<sup>−16</sup>".) The plain network's gradient vanishes as layers pile up and is practically 0 at 60 layers. The skip version has a direct "plus 1" path to the input, so the gradient does not vanish; it even grows a little. Real ResNets add normalisation layers to tame that growth. The same "add and let it flow" idea was in the LSTM's cell state, and it returns in transformers.</p>
+
+<h2>4. Transfer learning: reusing what was learned for a new task</h2>
+<div class="intuition">
+<p>Much of how to look at pictures is the same whatever the task. The ability to recognise lines, corners, textures and shapes is used both for finding cats and for looking at skin photos. So take the front part (the filters) of a network that has already learned this from large data, and train only a new last layer that fits the new task: then you can learn with few labels.</p>
+</div>
+<div class="terms"><dl>
+<dt>transfer learning</dt><dd>reusing part of a network trained on one task for another task</dd>
+<dt>pretraining</dt><dd>training in advance on large data, or the network that results</dd>
+<dt>feature extraction</dt><dd>keeping the pretrained filters <strong>frozen</strong> and training only a new last layer</dd>
+<dt>fine-tuning</dt><dd>also changing the pretrained filters a little at a time with a small learning rate</dd>
+<dt>freeze</dt><dd>making sure the weights do not change during training</dd>
+</dl></div>
+<p>In practice you do this: (1) take a network pretrained on large data; (2) replace its last layer with a new one that has as many outputs as your classes; (3) train only the new layer (feature extraction), or also the later layers with a small learning rate (fine-tuning). With a few hundred labelled pictures per class this is often better than training from scratch.</p>
+<p>This course does not download pretrained weights from the internet; everything runs inside your computer. So <a href="#ex-transfer_digits">transfer_digits.py</a> imitates the same thing on a tiny scale.</p>
+<ul>
+<li><strong>The old task:</strong> learn the handwritten digits 0 to 4 from 630 pictures (some randomly moved by up to one pixel). Accuracy 0.996.</li>
+<li><strong>The new task:</strong> recognise the digits 5 to 9. There are only 1, 2, 5 or 10 labelled pictures per digit, and they are all neatly centred.</li>
+<li><strong>Four plans:</strong> (a) new filters trained from scratch, (b) random filters kept frozen and only the last layer trained (a <em>control</em>: how bad are filters that were never trained?), (c) old filters frozen and only the last layer trained, (d) old filters fine-tuned.</li>
+</ul>
+<p>The number of trained numbers differs. (a) and (d) train all 5,445; (b) and (c) train only the 645 of the new last layer (128 × 5 + 5). We test in two ways: pictures that are centred, and the same pictures moved at random by one pixel ("off-centre"). The choice of the labelled pictures is repeated 6 times and averaged.</p>
+<table>
+<tr><th>labelled pictures per digit</th><th>from scratch</th><th>random filters, frozen</th><th>pretrained, frozen</th><th>pretrained, fine-tuned</th></tr>
+<tr><td colspan="5"><strong>centred test pictures</strong></td></tr>
+<tr><td>1</td><td>0.764</td><td>0.600</td><td>0.714</td><td>0.714</td></tr>
+<tr><td>2</td><td>0.822</td><td>0.699</td><td>0.788</td><td>0.791</td></tr>
+<tr><td>5</td><td>0.919</td><td>0.817</td><td>0.894</td><td>0.903</td></tr>
+<tr><td>10</td><td>0.952</td><td>0.880</td><td>0.939</td><td>0.948</td></tr>
+<tr><td colspan="5"><strong>off-centre test pictures</strong></td></tr>
+<tr><td>1</td><td>0.512</td><td>0.402</td><td>0.555</td><td>0.530</td></tr>
+<tr><td>2</td><td>0.557</td><td>0.478</td><td>0.615</td><td>0.592</td></tr>
+<tr><td>5</td><td>0.604</td><td>0.526</td><td>0.695</td><td>0.655</td></tr>
+<tr><td>10</td><td>0.651</td><td>0.605</td><td>0.724</td><td>0.708</td></tr>
+</table>
+<p>The picture <code>transfer.png</code> draws the same table as lines. Let us read the result honestly.</p>
+<ul>
+<li><strong>On centred pictures transfer learning brings no advantage.</strong> The network trained from scratch is even slightly better (0.764 vs 0.714 and so on). 8×8 digits are an easy task: a few pictures are enough for a small CNN to learn well by itself. The first version of this example (tested on centred pictures only) gave the same result, so we do not hide it but show it here.</li>
+<li><strong>On off-centre pictures the advantage of pretraining shows.</strong> With 5 labelled pictures per digit it is 0.604 (from scratch) against 0.695 (pretrained, frozen). The few labelled pictures are all neat, so they cannot teach that "a picture moved a little is still the same digit". Filters that learned on the old task, where they saw many moved pictures, already know this trick. What the new task inherited is not "the shape of digits" itself but <em>a way of looking that is not upset by changes</em>.</li>
+<li><strong>The control with frozen random filters is the worst everywhere.</strong> So the advantage of (c) is not "because the filters were frozen" but "because the filters had learned something good".</li>
+<li>As the labelled pictures grow (to 10), training from scratch catches up. The advantage is largest when labels are scarcest.</li>
+<li>Fine-tuning was no better than feature extraction in this small experiment. With few pictures, changing the filters too can scramble what they had learned.</li>
+</ul>
+<p>In summary, <strong>transfer learning is not magic.</strong> If the new task is easy and labels are enough, there is no advantage; it helps when (1) labels are very scarce and (2) the old task taught something useful for the new one (here, a way of looking that is robust to moving). In a real service you also have to check "how similar are the old and the new data?". The same pattern, "pretrain on large general data, adapt to a small special task", is exactly how large language models are used (<a data-ch="pretraining"></a>).</p>
+
+<h2>5. Object detection: finding "what is where"</h2>
+<div class="intuition">
+<p>Classification puts one label on a whole picture. Detection draws a <strong>box</strong> around every object in the picture and labels it. It is like circling every person in a newspaper photo and writing a name next to each.</p>
+</div>
+<table>
+<tr><th>Task</th><th>Output</th><th>Example use</th></tr>
+<tr><td>Classification</td><td>one label per picture</td><td>"this X-ray shows pneumonia"</td></tr>
+<tr><td>Object detection</td><td>a box and a label for every object</td><td>pedestrians and cars for a self-driving car (YOLO, Faster R-CNN)</td></tr>
+<tr><td>Semantic segmentation</td><td>a label for every pixel</td><td>road vs. sidewalk vs. building (U-Net)</td></tr>
+<tr><td>Instance segmentation</td><td>a separate mask for each object</td><td>counting individual cells in a microscope image</td></tr>
+</table>
+<div class="terms"><dl>
+<dt>bounding box</dt><dd>a rectangle around an object, written as four coordinates (left, top, right, bottom)</dd>
+<dt>confidence score</dt><dd>how strongly the detector believes "there really is an object in this box"; 0 to 1</dd>
+<dt>IoU (intersection over union)</dt><dd>the area where two boxes overlap divided by the total area they cover; 0 means no overlap and 1 means identical</dd>
+<dt>NMS (non-maximum suppression)</dt><dd>keeping only the most confident of several boxes drawn around the same object and deleting the rest</dd>
+</dl></div>
+<p><a href="#ex-boxes_iou">boxes_iou.py</a> does two calculations by hand. First, IoU. Take the boxes A = (0, 0, 4, 4) and B = (2, 2, 6, 6). The overlap is the 2×2 square from (2, 2) to (4, 4), with area 4. Each box has area 16. Adding the two areas counts the overlap twice, so we subtract it once to get the union.</p>
+<p class="formula">IoU = overlap area / (area of A + area of B − overlap area)</p>
+<p class="read">How to read it: "IoU is the area where the two boxes overlap, divided by the area covered by at least one of the two boxes." The denominator (A + B − overlap) is that "covered area"; the overlap was added twice, so we subtract it once.</p>
+<p>In this example it is 4 / (16 + 16 − 4) = 4 / 28 = 0.1429. A box with itself has IoU 1.0, and with a box far away 0.0. A detector is often said to be "right" if the IoU with the true box is 0.5 or more.</p>
+<p>Now suppose there are true boxes for two objects (a cat and a dog) and the detector has drawn six boxes. The IoUs the example computes are:</p>
+<table>
+<tr><th>guess</th><th>score</th><th>IoU with the cat</th><th>IoU with the dog</th></tr>
+<tr><td>0</td><td>0.95</td><td>0.86</td><td>0.0</td></tr>
+<tr><td>1</td><td>0.80</td><td>0.75</td><td>0.0</td></tr>
+<tr><td>2</td><td>0.60</td><td>0.68</td><td>0.0</td></tr>
+<tr><td>3</td><td>0.90</td><td>0.0</td><td>0.83</td></tr>
+<tr><td>4</td><td>0.70</td><td>0.0</td><td>0.75</td></tr>
+<tr><td>5</td><td>0.30</td><td>0.0</td><td>0.06</td></tr>
+</table>
+<p>Guesses 0, 1 and 2 all point at the same cat, and 3 and 4 at the same dog. If one object gets several boxes we could miscount "three cats", so we tidy up with <strong>NMS</strong>. The rule is simple: go through the boxes from the highest score down; if one overlaps an already kept box by more than the threshold (0.5) in IoU, drop it, otherwise keep it.</p>
+<table>
+<tr><th>order</th><th>guess (score)</th><th>verdict</th><th>reason</th></tr>
+<tr><td>1</td><td>0 (0.95)</td><td>keep</td><td>the first box</td></tr>
+<tr><td>2</td><td>3 (0.90)</td><td>keep</td><td>does not overlap 0</td></tr>
+<tr><td>3</td><td>1 (0.80)</td><td>drop</td><td>IoU 0.68 with a kept box</td></tr>
+<tr><td>4</td><td>4 (0.70)</td><td>drop</td><td>IoU 0.63 with a kept box</td></tr>
+<tr><td>5</td><td>2 (0.60)</td><td>drop</td><td>IoU 0.74 with a kept box</td></tr>
+<tr><td>6</td><td>5 (0.30)</td><td>keep</td><td>overlaps nothing</td></tr>
+</table>
+<p>The last guess, 5, overlaps no box, so it passed NMS. Its score of 0.30 is low, so a score threshold ("drop scores below 0.5") removes it. Real detectors also drop low scores first and then run NMS. The final result is guesses 0 and 3, with IoUs of 0.86 with the cat and 0.83 with the dog, so both are "correct". In the picture <code>boxes.png</code> the left panel shows all guesses (red) and the true boxes (green dashed), and the right panel the cleaned result.</p>
+<p>To evaluate a detector, IoU decides which boxes are "correct", and the <strong>mean average precision (mAP)</strong>, which summarises precision and recall in order of score, is used (<a data-ch="evaluation"></a>).</p>
+
+<h2>6. Segmentation and the eyes of vision</h2>
+<div class="intuition">
+<p>Segmentation asks for a finer answer than a box. A box is a rough rectangle, but segmentation labels every pixel <em>following the outline</em> of the object. It is like colouring in a drawing without going outside the lines.</p>
+</div>
+<p><strong>Semantic segmentation</strong> gives every pixel a label such as "road, sidewalk, building, sky"; objects of the same kind are painted as one. <strong>Instance segmentation</strong> paints each object separately even when they are of the same kind, so that you can count "12 cells". Segmentation networks (U-Net and others) often use a CNN to shrink the picture while extracting features, and then grow it again to give an answer for every pixel. Detection and segmentation are also the eyes of robots (<a data-ch="robotics"></a>).</p>
+<p>The most important message of this chapter is that all three tasks sit on the same frame. The front part of a pretrained CNN takes care of "how to look at pictures", and only the back part is swapped for the purpose: classification, detection or segmentation. The transfer learning of section 4 is the way to make that swap cheap.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>LeNet brought the basic frame convolution-pooling-fully connected, AlexNet the deep-learning boom with GPUs and ReLU, VGG stacking small 3×3 filters, and ResNet the skip connection x + F(x).</li>
+<li>Two 3×3 layers see the same area (5×5) as one 5×5 layer with only 72% of the weights (18,432 vs 25,600). With skip connections the gradient does not vanish even at 60 layers.</li>
+<li><strong>Transfer learning</strong> reuses pretrained filters (feature extraction freezes them, fine-tuning trains them too). The advantage is large when labels are very scarce and the old task taught something useful; on an easy new task there may be no advantage at all.</li>
+<li><strong>IoU</strong> is the overlap of two boxes (overlap area / union area); <strong>NMS</strong> goes through boxes by score and drops duplicates that overlap a kept box too much. Low scores are dropped first with a score threshold.</li>
+<li>Classification gives one label per picture, detection a box per object, semantic segmentation a label per pixel and instance segmentation a mask per object.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> Compute the IoU of the boxes A = (0, 0, 2, 2) and B = (1, 1, 3, 3). <em>Hint: the overlap runs from (1, 1) to (2, 2); its area is 1 and each box has area 4.</em></li>
+<li><strong>(By hand)</strong> With 64 channels in and out, how many weights do one 5×5 layer and two 3×3 layers have (ignoring biases)? <em>Hint: calculate as in the table of section 2 but with 64 instead of 32.</em></li>
+<li><strong>(By hand)</strong> Three guesses have scores 0.9, 0.8 and 0.4. The IoU of the 0.9 and 0.8 boxes is 0.7, that of the 0.8 and 0.4 boxes is 0.1, and that of the 0.9 and 0.4 boxes is 0.05. What does NMS (threshold 0.5) keep? <em>Hint: go in score order and only check the IoU with boxes you have already kept.</em></li>
+<li>In <code>boxes_iou.py</code>, set the NMS threshold to 0.3 and to 0.9. What happens to the duplicate boxes in each case, and why? <em>Hint: the lower the threshold, the sooner a box is dropped for overlapping. With a very high threshold almost nothing is dropped.</em></li>
+<li>In the Step 1 training line of <code>transfer_digits.py</code>, change <code>moved=True</code> to <code>moved=False</code>. What happens to the advantage of pretraining on off-centre pictures, and why? <em>Hint: think about what the old task taught.</em></li>
+<li>A hospital has 300 labelled skin images. Explain why transfer learning is better than training a CNN from scratch, and name one thing that could still go wrong. <em>Hint: think about how similar the pretraining pictures (everyday photos) are to skin photos, and whether the test data resembles real patients (<a data-ch="evaluation"></a>, <a data-ch="eval-trust"></a>).</em></li>
+</ol>
+</div>

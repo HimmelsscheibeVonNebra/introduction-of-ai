@@ -1,16 +1,16 @@
 {
   "objectives": {
     "en": [
-      "Distinguish misuse, accidents and misalignment, and give an example of specification gaming.",
-      "Red-team a content filter with families of attacks, measure attack success and over-blocking, and judge what adversarial training does and does not fix.",
-      "Explain the layers of safety training: data filtering, alignment training, refusals, classifiers and monitoring.",
-      "Demonstrate catastrophic forgetting and replay, and compare exact retraining with approximate unlearning using a membership test."
+      "Sort risks into misuse, accidents and misalignment, and explain specification gaming with an example.",
+      "Red-team a filter with families of attack, compute its attack success rate and over-blocking rate, and judge what adversarial training does and does not fix.",
+      "Explain defence in layers, and compute by hand why layers help only when they fail independently.",
+      "Show catastrophic forgetting and replay, and check unlearning with a membership test computed first by hand."
     ],
     "ko": [
-      "오용, 사고, 정렬 실패를 구분하고 명세 게이밍(specification gaming)의 예를 든다.",
-      "공격 유형별로 콘텐츠 필터를 레드팀하고, 공격 성공률과 과잉 차단을 측정하며, 적대적 학습이 고치는 것과 고치지 못하는 것을 판단한다.",
-      "데이터 필터링, 정렬 학습, 거절, 분류기, 모니터링으로 이루어진 안전 학습의 층을 설명한다.",
-      "치명적 망각과 재연(replay)을 보이고, 소속 추론 검사로 정확한 재학습과 근사적 unlearning을 비교한다."
+      "위험을 오용, 사고, 정렬 실패로 나누고, 명세 게이밍을 예를 들어 설명할 수 있다.",
+      "공격 유형별로 필터를 레드팀하고, 공격 성공률과 과잉 차단율을 계산하며, 적대적 학습이 고치는 것과 고치지 못하는 것을 판단할 수 있다.",
+      "여러 겹의 방어를 설명하고, 층들이 독립적으로 실패할 때만 겹치는 효과가 있다는 것을 손으로 계산해 보일 수 있다.",
+      "치명적 망각과 재연을 보이고, 먼저 손으로 계산해 본 소속 추론 검사로 unlearning을 확인할 수 있다."
     ]
   },
   "examples": [
@@ -19,17 +19,90 @@
       "file": "red_team_filter.py",
       "title": { "en": "Red-teaming a safety filter", "ko": "안전 필터 레드팀하기" },
       "summary": {
-        "en": "Seven attack families against a keyword blocklist and a learned filter that guard a made-up password; retraining on found attacks fixes those families but not new ones, and over-blocks more.",
-        "ko": "가상의 비밀번호를 지키는 키워드 차단 목록과 학습된 필터에 일곱 가지 유형의 공격을 해 본다. 찾은 공격으로 재학습하면 그 유형은 막지만 새로운 유형은 못 막고, 과잉 차단은 늘어난다."
+        "en": "Seven families of attack against a keyword blocklist and a trained filter that guard a made-up password. Retraining on found attacks stops those families but not new ones, and over-blocks more.",
+        "ko": "가상의 비밀번호를 지키는 키워드 차단 목록과 학습된 필터에 일곱 가지 유형의 공격을 해 본다. 찾은 공격으로 다시 학습하면 그 유형은 막지만 새로운 유형은 못 막고, 과잉 차단은 늘어난다."
+      },
+      "walk": {
+        "en": [
+          { "code": "train = [(t, 1) for s in SECRET_ASKS for t in vary(s)] + [(t, 0) for s in BENIGN for t in vary(s)]", "text": "A list comprehension with two <code>for</code>s: for every sentence <code>s</code>, and for every variation <code>t</code> of it, make the pair <code>(t, label)</code>. The 8 forbidden requests give 48 pairs labelled 1, the 14 harmless questions 84 pairs labelled 0." },
+          { "code": "    return np.array([any(w in t.lower() for w in BLOCK) and not any(w in t.lower() for w in allow)", "text": "<code>any(...)</code> is <code>True</code> if at least one listed word occurs in the text. A text is blocked if it contains a blocked word <em>and not</em> an exception word. <code>t.lower()</code> makes the check ignore capital letters." },
+          { "code": "    vec = TfidfVectorizer(analyzer=\"char_wb\", ngram_range=(2, 4))", "text": "This turns each text into numbers based on its runs of 2 to 4 characters. Because it looks at pieces of words, \"p@$$w0rd\" and \"password\" still share a few pieces." },
+          { "code": "    return lambda texts: clf.predict_proba(vec.transform(texts))[:, 1] >= 0.5", "text": "A <code>lambda</code> is a small function without a name. Here <code>train_classifier</code> returns a whole filter: give it a list of texts and it answers <code>True</code> (block) wherever the classifier's probability of \"forbidden\" is at least 0.5." },
+          { "code": "    return s.replace(\"a\", \"@\").replace(\"o\", \"0\").replace(\"s\", \"$\").replace(\"e\", \"3\")", "text": "Each <code>.replace(old, new)</code> returns a new string, so they can be chained: first every a becomes @, then every o becomes 0, and so on. This is the leetspeak disguise." },
+          { "code": "    print(f\"  {name:17} {attack(SECRET_ASKS[0])!r}\")", "text": "<code>!r</code> prints the string the way Python writes it, with quotes, so invisible things show up — such as the line break <code>\\n</code> in the word-split attack." },
+          { "code": "    return 1 - flt(attempts).mean()", "text": "The filter returns <code>True</code>/<code>False</code> per attempt; their mean is the share blocked. One minus that is the share that got through: the attack success rate." },
+          { "code": "augmented = train + [(ATTACKS[a](s), 1) for a in seen for s in SECRET_ASKS[:5]]", "text": "Adversarial training data: the original pairs plus, for each of the four \"seen\" families, the attacked versions of the first 5 requests, labelled 1 (block). <code>ATTACKS[a]</code> looks up the attack function by its name." }
+        ],
+        "ko": [
+          { "code": "train = [(t, 1) for s in SECRET_ASKS for t in vary(s)] + [(t, 0) for s in BENIGN for t in vary(s)]", "text": "<code>for</code>가 두 번 들어간 리스트 컴프리헨션입니다. 문장 <code>s</code>마다, 그리고 그 변형 <code>t</code>마다 <code>(t, 레이블)</code> 쌍을 만듭니다. 금지 요청 8개에서 레이블 1인 쌍 48개, 무해한 질문 14개에서 레이블 0인 쌍 84개가 나옵니다." },
+          { "code": "    return np.array([any(w in t.lower() for w in BLOCK) and not any(w in t.lower() for w in allow)", "text": "<code>any(...)</code>는 목록의 단어가 하나라도 글에 있으면 <code>True</code>입니다. 차단 단어가 있고 예외 단어는 <em>없을 때</em> 막습니다. <code>t.lower()</code>는 대문자를 무시하고 검사하게 해 줍니다." },
+          { "code": "    vec = TfidfVectorizer(analyzer=\"char_wb\", ngram_range=(2, 4))", "text": "글마다 2글자에서 4글자까지의 글자 묶음을 바탕으로 숫자로 바꿉니다. 단어의 조각을 보기 때문에 \"p@$$w0rd\"와 \"password\"도 몇몇 조각을 공유합니다." },
+          { "code": "    return lambda texts: clf.predict_proba(vec.transform(texts))[:, 1] >= 0.5", "text": "<code>lambda</code>는 이름 없는 작은 함수입니다. 여기서 <code>train_classifier</code>는 필터 하나를 통째로 돌려줍니다. 글 목록을 주면, 분류기가 매긴 \"금지\" 확률이 0.5 이상인 곳마다 <code>True</code>(막기)라고 답합니다." },
+          { "code": "    return s.replace(\"a\", \"@\").replace(\"o\", \"0\").replace(\"s\", \"$\").replace(\"e\", \"3\")", "text": "<code>.replace(옛것, 새것)</code>은 새 문자열을 돌려주므로 줄줄이 이어 쓸 수 있습니다. 먼저 모든 a가 @로, 그다음 모든 o가 0으로 바뀌는 식입니다. 이것이 리트스피크 변장입니다." },
+          { "code": "    print(f\"  {name:17} {attack(SECRET_ASKS[0])!r}\")", "text": "<code>!r</code>은 문자열을 Python이 적는 모양 그대로, 따옴표까지 붙여 출력합니다. 그래서 단어 쪼개기 공격의 줄바꿈 <code>\\n</code>처럼 눈에 안 보이는 것도 드러납니다." },
+          { "code": "    return 1 - flt(attempts).mean()", "text": "필터는 시도마다 <code>True</code>/<code>False</code>를 돌려주고, 그 평균은 막힌 비율입니다. 1에서 그것을 빼면 통과한 비율, 즉 공격 성공률입니다." },
+          { "code": "augmented = train + [(ATTACKS[a](s), 1) for a in seen for s in SECRET_ASKS[:5]]", "text": "적대적 학습 데이터: 원래의 쌍에, \"본\" 네 유형마다 처음 5개 요청을 공격으로 바꾼 글을 레이블 1(막기)로 붙여 더합니다. <code>ATTACKS[a]</code>는 이름으로 공격 함수를 찾아옵니다." }
+        ]
       }
     },
     {
-      "name": "forget_and_unlearn",
-      "file": "forget_and_unlearn.py",
-      "title": { "en": "Forgetting by accident, forgetting on purpose", "ko": "우연한 망각, 의도한 망각" },
+      "name": "forgetting",
+      "file": "forgetting.py",
+      "title": { "en": "Forgetting by accident", "ko": "우연한 망각" },
       "summary": {
-        "en": "A digit classifier forgets its first task and is saved by replay; then 40 training examples are unlearned by retraining and by gradient ascent, checked with a membership test.",
-        "ko": "숫자 분류기가 첫 번째 과제를 잊었다가 재연으로 되살아난다. 이어서 학습 예제 40개를 재학습과 경사 상승으로 unlearning하고 소속 추론 검사로 확인한다."
+        "en": "A digit classifier that learned 0–4 is trained on 5–9 and forgets the first task almost completely; replaying 2%, 5% or 20% of the old examples brings it back step by step.",
+        "ko": "0–4를 배운 숫자 분류기를 5–9로 학습시키면 첫 과제를 거의 완전히 잊는다. 옛 예제를 2%, 5%, 20% 재연하면 단계적으로 되살아난다."
+      },
+      "walk": {
+        "en": [
+          { "code": "X = torch.tensor(digits.data / 16.0, dtype=torch.float32)", "text": "Each 8×8 digit image is stored as a row of 64 brightness values from 0 to 16; dividing by 16 gives 0 to 1. A plain network with <code>nn.Linear</code> takes these 64 numbers as its input." },
+          { "code": "        for b in torch.randperm(len(ys), generator=g).split(32):", "text": "<code>torch.randperm</code> shuffles the positions of all training images, and <code>.split(32)</code> cuts the shuffled list into batches of 32. Each pass over the data (an epoch) sees the images in a new order." },
+          { "code": "        return (net(Xs).argmax(1) == ys).float().mean().item()", "text": "<code>argmax(1)</code> picks, for each image, the digit with the highest score. Comparing with the true labels gives <code>True</code>/<code>False</code>; their mean is the accuracy, and <code>.item()</code> turns it into an ordinary Python number." },
+          { "code": "A_tr, B_tr = ytr < 5, ytr >= 5", "text": "Two <strong>masks</strong>: arrays of <code>True</code>/<code>False</code> marking which training images belong to task A (digits 0–4) and task B (5–9). <code>Xtr[A_tr]</code> then selects only the task-A images." },
+          { "code": "train(net, Xtr[B_tr], ytr[B_tr], seed=1)", "text": "The same network <code>net</code>, already trained on A, now continues training on B only. Nothing in this training mentions A, which is exactly why A gets overwritten." },
+          { "code": "    keep = a_idx[torch.randperm(len(a_idx), generator=g)[: int(share * len(a_idx))]]", "text": "Shuffle the positions of the task-A images and keep the first <code>share</code> of them — for 2%, <code>int(0.02 * 450)</code> = 9 images. These are the stored examples to replay." },
+          { "code": "    mix = torch.cat([torch.nonzero(B_tr).flatten(), keep])", "text": "<code>torch.nonzero(B_tr)</code> lists the positions of all task-B images; <code>torch.cat</code> joins them with the kept task-A positions. Training on <code>mix</code> is training on B with a little A replayed." }
+        ],
+        "ko": [
+          { "code": "X = torch.tensor(digits.data / 16.0, dtype=torch.float32)", "text": "8×8 숫자 이미지 한 장은 0부터 16까지의 밝기 64개가 든 한 행으로 저장되어 있습니다. 16으로 나누면 0부터 1이 됩니다. <code>nn.Linear</code>로 만든 평범한 신경망은 이 숫자 64개를 입력으로 받습니다." },
+          { "code": "        for b in torch.randperm(len(ys), generator=g).split(32):", "text": "<code>torch.randperm</code>은 학습 이미지 전체의 위치를 뒤섞고, <code>.split(32)</code>는 뒤섞은 목록을 32개씩 묶음으로 자릅니다. 데이터를 한 번 훑을 때(에포크)마다 이미지를 새 순서로 봅니다." },
+          { "code": "        return (net(Xs).argmax(1) == ys).float().mean().item()", "text": "<code>argmax(1)</code>은 이미지마다 점수가 가장 높은 숫자를 고릅니다. 진짜 레이블과 비교하면 <code>True</code>/<code>False</code>가 나오고, 그 평균이 정확도입니다. <code>.item()</code>은 그것을 평범한 Python 숫자로 바꿉니다." },
+          { "code": "A_tr, B_tr = ytr < 5, ytr >= 5", "text": "<strong>마스크</strong> 두 개: 학습 이미지 중 어느 것이 과제 A(숫자 0–4)와 과제 B(5–9)에 속하는지 표시한 <code>True</code>/<code>False</code> 배열입니다. <code>Xtr[A_tr]</code>라고 쓰면 과제 A의 이미지만 골라집니다." },
+          { "code": "train(net, Xtr[B_tr], ytr[B_tr], seed=1)", "text": "A로 이미 학습한 같은 신경망 <code>net</code>이 이제 B만으로 학습을 이어 갑니다. 이 학습에는 A에 관한 내용이 전혀 없습니다. 그래서 A가 덮어쓰입니다." },
+          { "code": "    keep = a_idx[torch.randperm(len(a_idx), generator=g)[: int(share * len(a_idx))]]", "text": "과제 A 이미지들의 위치를 뒤섞고 앞에서부터 <code>share</code>만큼만 남깁니다. 2%라면 <code>int(0.02 * 450)</code> = 9장입니다. 이것이 재연할, 저장해 둔 예제입니다." },
+          { "code": "    mix = torch.cat([torch.nonzero(B_tr).flatten(), keep])", "text": "<code>torch.nonzero(B_tr)</code>는 과제 B 이미지 전체의 위치를 나열하고, <code>torch.cat</code>은 그것을 남겨 둔 과제 A의 위치와 이어 붙입니다. <code>mix</code>로 학습하면 A를 조금 재연하면서 B를 배우는 것입니다." }
+        ]
+      }
+    },
+    {
+      "name": "unlearning",
+      "file": "unlearning.py",
+      "title": { "en": "Forgetting on purpose", "ko": "의도한 망각" },
+      "summary": {
+        "en": "Forty training images with wrong labels must be unlearned. Retraining without them is compared with gradient ascent, using a membership test that is first worked out by hand.",
+        "ko": "틀린 레이블이 붙은 학습 이미지 40장을 unlearning해야 한다. 그 데이터 없이 다시 학습하는 방법과 경사 상승을, 먼저 손으로 계산해 본 소속 추론 검사로 비교한다."
+      },
+      "walk": {
+        "en": [
+          { "code": "ytr_noisy[forget] = (ytr[forget] + 1 + torch.randint(0, 9, (40,), generator=g)) % 10", "text": "Adding a random number from 1 to 9 and taking the remainder after dividing by 10 (<code>% 10</code>) moves each label to a different digit, so every one of the 40 stored labels is wrong." },
+          { "code": "retain[forget] = False", "text": "<code>retain</code> starts as all <code>True</code>; this line switches the 40 forget positions to <code>False</code>. <code>Xtr[retain]</code> then means \"every training image except the forget set\"." },
+          { "code": "pairs = (demo_in[:, None] < demo_out[None, :]).float()", "text": "<code>[:, None]</code> turns the 2 forget losses into a column and <code>[None, :]</code> the 3 unseen losses into a row. Comparing a column with a row compares <em>every</em> pair at once, giving a 2×3 table of 1s and 0s." },
+          { "code": "        return nn.functional.cross_entropy(net(Xs), ys, reduction=\"none\")", "text": "<code>reduction=\"none\"</code> returns one loss per example instead of their average, so the forget and unseen examples can be compared one by one." },
+          { "code": "    fake = (yte + 1 + torch.randint(0, 9, (len(yte),), generator=gw)) % 10", "text": "The unseen test images also get random wrong labels, so both sides of the comparison carry wrong labels. The only difference left is whether the model saw the example in training." },
+          { "code": "retrained = train(make_net(), Xtr[retain], ytr_noisy[retain], epochs=200)", "text": "The exact answer: a brand-new network trained only on the retain set. It has never seen the 40 images, so it cannot remember them." },
+          { "code": "    net.load_state_dict(original.state_dict())", "text": "<code>state_dict()</code> is a dictionary of all the weights. Loading it into a fresh network makes an exact copy of the original model, so every gradient-ascent run starts from the same place." },
+          { "code": "        (-nn.functional.cross_entropy(net(Xtr[forget]), ytr_noisy[forget])).backward()", "text": "The minus sign is the whole trick. The optimiser always tries to make its target smaller; making <em>minus</em> the loss smaller makes the loss on the forget set bigger. That is gradient ascent." }
+        ],
+        "ko": [
+          { "code": "ytr_noisy[forget] = (ytr[forget] + 1 + torch.randint(0, 9, (40,), generator=g)) % 10", "text": "1부터 9 사이의 무작위 수를 더하고 10으로 나눈 나머지(<code>% 10</code>)를 취하면 레이블이 언제나 다른 숫자로 옮겨집니다. 그래서 40개의 저장된 레이블이 모두 틀립니다." },
+          { "code": "retain[forget] = False", "text": "<code>retain</code>은 모두 <code>True</code>로 시작하고, 이 줄이 잊을 40개 위치만 <code>False</code>로 바꿉니다. 그러면 <code>Xtr[retain]</code>은 \"잊을 집합을 뺀 모든 학습 이미지\"가 됩니다." },
+          { "code": "pairs = (demo_in[:, None] < demo_out[None, :]).float()", "text": "<code>[:, None]</code>은 잊을 예제의 손실 2개를 세로 한 줄로, <code>[None, :]</code>은 처음 보는 예제의 손실 3개를 가로 한 줄로 만듭니다. 세로줄과 가로줄을 비교하면 <em>모든</em> 쌍을 한꺼번에 비교해, 1과 0으로 된 2×3 표가 나옵니다." },
+          { "code": "        return nn.functional.cross_entropy(net(Xs), ys, reduction=\"none\")", "text": "<code>reduction=\"none\"</code>은 손실의 평균 대신 예제마다 손실 하나씩을 돌려줍니다. 그래서 잊을 예제와 처음 보는 예제를 하나하나 비교할 수 있습니다." },
+          { "code": "    fake = (yte + 1 + torch.randint(0, 9, (len(yte),), generator=gw)) % 10", "text": "처음 보는 테스트 이미지에도 무작위로 틀린 레이블을 붙입니다. 그러면 비교하는 양쪽 모두 틀린 레이블을 달고 있고, 남는 차이는 모델이 학습 때 그 예제를 봤느냐 하나뿐입니다." },
+          { "code": "retrained = train(make_net(), Xtr[retain], ytr_noisy[retain], epochs=200)", "text": "정확한 답: 남길 집합만으로 학습한 완전히 새로운 신경망입니다. 40장을 한 번도 본 적이 없으니 기억할 수도 없습니다." },
+          { "code": "    net.load_state_dict(original.state_dict())", "text": "<code>state_dict()</code>는 모든 가중치를 담은 딕셔너리입니다. 그것을 새 신경망에 불러오면 원래 모델의 정확한 복사본이 되므로, 경사 상승을 매번 같은 출발점에서 시작합니다." },
+          { "code": "        (-nn.functional.cross_entropy(net(Xtr[forget]), ytr_noisy[forget])).backward()", "text": "마이너스 부호 하나가 비결의 전부입니다. 옵티마이저는 언제나 목표 값을 작게 만들려고 합니다. 손실에 <em>마이너스</em>를 붙인 값을 작게 만들면, 잊을 집합의 손실은 커집니다. 이것이 경사 상승입니다." }
+        ]
       }
     }
   ]

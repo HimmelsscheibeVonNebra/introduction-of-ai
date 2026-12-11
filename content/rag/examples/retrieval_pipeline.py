@@ -1,10 +1,9 @@
 # A retrieval pipeline from scratch: keyword, dense, hybrid, rerank
-# Retrieval-augmented generation (RAG) first FINDS passages, then lets a
-# language model answer from them. Answers can only be as good as what was
-# found, so this example builds and measures the finding part: chunk a small
-# collection, search it with BM25 (keywords) and with dense LSA vectors
-# (meaning), fuse the two rankings, rerank the top hits, and score every
-# variant with recall@k and MRR on hand-written questions.
+# Retrieval-augmented generation (RAG) first FINDS passages, then lets a language model
+# answer from them. Answers can only be as good as what was found, so this example builds
+# and measures the finding part: chunk a small collection, search it with BM25 (keywords)
+# and with dense LSA vectors (meaning), fuse the two rankings, rerank the top hits, and
+# score every variant with recall@k and MRR on hand-written questions.
 
 # %%
 import math
@@ -15,7 +14,8 @@ import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-# A small "course handbook": original passages about topics from this course.
+# A small "course handbook": original passages about topics from this course. It is a
+# dictionary: each key (like "turing") is the name of a document, each value its text.
 DOCS = {
     "turing": "Alan Turing proposed the imitation game in 1950. A judge chats with a hidden human and a hidden machine; if the judge cannot tell them apart, the machine passes. Today this is called the Turing test.",
     "dartmouth": "The Dartmouth workshop of 1956 gave the field its name. John McCarthy coined the term artificial intelligence when he and his colleagues proposed a summer study of thinking machines.",
@@ -43,9 +43,8 @@ DOCS = {
     "embedding": "An embedding maps text to a vector so that similar meanings get nearby vectors. Cosine similarity between embeddings is the basis of dense retrieval.",
     "drift": "After deployment, data drift changes the input distribution and concept drift changes the link between inputs and labels. Monitor inputs, outputs and, when labels arrive, accuracy.",
 }
-
-# Questions with the passage that answers them (the "gold" label). Some share
-# words with their passage; others are paraphrased, as real users write.
+# Questions with the passage that answers them (the "gold" label). Some share words with
+# their passage; others are paraphrased, as real users write.
 QUESTIONS = [
     ("Who named the field?", "dartmouth"),
     ("Which simple neuron model cannot compute exclusive or?", "perceptron"),
@@ -62,14 +61,19 @@ QUESTIONS = [
 ]
 
 # %%
-# 1. Chunking. Real documents are long; we split them into overlapping
-#    windows of words so that each chunk is small enough to embed and to quote.
+# 1. Chunking. Real documents are long; we split them into overlapping windows of words so
+# that each chunk is small enough to embed and to quote. First a tiny case by hand: 10 words,
+# window of 5, overlap of 2. The window slides by 5 - 2 = 3 words each time.
 def chunk(text, size=24, overlap=8):
     words = text.split()
     step = size - overlap
     return [" ".join(words[i:i + size]) for i in range(0, max(len(words) - overlap, 1), step)]
 
 
+for piece in chunk("w1 w2 w3 w4 w5 w6 w7 w8 w9 w10", size=5, overlap=2):
+    print("  tiny chunk:", piece)
+
+# Now chunk every document. chunk_doc remembers which document each chunk came from.
 chunks, chunk_doc = [], []
 for doc_id, text in DOCS.items():
     for c in chunk(text):
@@ -82,7 +86,9 @@ for c, d in zip(chunks, chunk_doc):
         print("  -", c)
 
 # %%
-# 2. Keyword search: BM25, the standard ranking function of search engines.
+# 2. Keyword search: BM25, the standard ranking function of search engines. A chunk scores
+# higher for each query word it contains, and rare words count more. First clean the text:
+# lowercase it, keep only letters and digits, and drop little "stop words" like "the".
 STOP = set("a an the of and or to in is it its on for with by as at be are was were that this from when what which who how why do does can not".split())
 
 
@@ -90,12 +96,17 @@ def tokens(text):
     return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
 
 
+# Prepare numbers BM25 needs: each chunk's words, the number of chunks N, the average chunk
+# length, and df, the number of chunks that contain each word (document frequency).
 chunk_tokens = [tokens(c) for c in chunks]
 N = len(chunks)
 avg_len = sum(len(t) for t in chunk_tokens) / N
 df = Counter(w for t in chunk_tokens for w in set(t))
 
 
+# The BM25 score of every chunk for a query. For each query word found in a chunk: idf (how
+# rare the word is) times a term-frequency part that saturates, so a word repeated ten times
+# does not count ten times, and is reduced for long chunks (b controls this).
 def bm25_scores(query, k1=1.5, b=0.75):
     q = tokens(query)
     scores = np.zeros(N)
@@ -108,10 +119,16 @@ def bm25_scores(query, k1=1.5, b=0.75):
     return scores
 
 
+# By hand for one word. A word in only 1 of the chunks is rarer than one in 10, so it gets
+# a bigger idf. Here idf = ln(1 + (N - df + 0.5) / (df + 0.5)).
+for word in ["xor", "attention", "model"]:
+    d = df.get(word, 0)
+    print(f"  '{word}' appears in {d} chunk(s): idf = {math.log(1 + (N - d + 0.5) / (d + 0.5)):.2f}")
+
 # %%
-# 3. Dense search: TF-IDF vectors compressed by SVD (latent semantic analysis,
-#    the counting cousin of Chapter 23's word vectors). Similar wording ->
-#    nearby vectors, even without exact word matches.
+# 3. Dense search: TF-IDF vectors compressed by SVD (latent semantic analysis, the
+# counting cousin of the word vectors in the NLP chapter). Chunks with similar wording get
+# nearby vectors, even without exact word matches. Each chunk becomes a vector of 40 numbers.
 tfidf = TfidfVectorizer(stop_words="english", sublinear_tf=True)
 X = tfidf.fit_transform(chunks)
 svd = TruncatedSVD(n_components=40, random_state=0)
@@ -119,15 +136,17 @@ dense = svd.fit_transform(X)
 dense /= np.linalg.norm(dense, axis=1, keepdims=True) + 1e-12
 
 
+# Score every chunk for a query: turn the query into a vector in the same way, then take the
+# dot product with each chunk vector. All vectors have length 1, so this is cosine similarity.
 def dense_scores(query):
     q = svd.transform(tfidf.transform([query]))[0]
     q /= np.linalg.norm(q) + 1e-12
-    return dense @ q                                   # cosine similarity
-
+    return dense @ q
 
 # %%
-# 4. Hybrid: reciprocal rank fusion (RRF) combines RANKS, not raw scores,
-#    so the two very different score scales do not need calibrating.
+# 4. Hybrid: reciprocal rank fusion (RRF) combines RANKS, not raw scores, so the two very
+# different score scales do not need calibrating. A chunk gets 1 / (60 + position) from each
+# ranking it appears in, and those are added up.
 def ranking(scores):
     return list(np.argsort(-scores))
 
@@ -140,9 +159,14 @@ def rrf(*rankings, k=60):
     return [i for i, _ in fused.most_common()]
 
 
-# Query expansion with a small hand-made thesaurus (Chapter 23). Production
-# systems often let an LLM rewrite the question instead; the idea is the same:
-# add the words the PASSAGE is likely to use.
+# By hand with two tiny rankings of chunks a, b, c. Chunk "b" is 2nd in one list and 1st in
+# the other: 1/62 + 1/61 = 0.0325, which beats "a" (1st and 3rd: 1/61 + 1/63 = 0.0323).
+print("fusion of ['a','b','c'] and ['b','c','a']:", rrf(["a", "b", "c"], ["b", "c", "a"]))
+
+
+# Query expansion with a small hand-made thesaurus (see the NLP chapter). Production systems
+# often let an LLM rewrite the question instead; the idea is the same: add the words the
+# PASSAGE is likely to use.
 THESAURUS = {
     "rnns": "recurrent", "exclusive": "xor", "neuron": "perceptron",
     "backward": "backpropagation", "verify": "check", "deployed": "deployment drift",
@@ -156,9 +180,9 @@ def expand(query):
     return query + " " + " ".join(extra)
 
 
-# 5. Rerank the top 10 with a more careful (and slower) scorer. Here: the
-#    fraction of query terms covered, plus a bonus for query word pairs that
-#    appear next to each other. Real systems use a cross-encoder model.
+# 5. Rerank the top 10 with a more careful (and slower) scorer. Here: the fraction of query
+# terms covered, plus a bonus for query word pairs that appear next to each other. Real
+# systems use a cross-encoder model that reads the question and the passage together.
 def rerank(query, candidates):
     q = tokens(query)
     pairs = set(zip(q, q[1:]))
@@ -172,8 +196,9 @@ def rerank(query, candidates):
     return sorted(candidates, key=score, reverse=True)
 
 
+# Several chunks can come from one document. For evaluation we want a ranking of documents,
+# so keep each document only the first time it appears.
 def doc_ranking(chunk_ranking):
-    """Several chunks can come from one document; keep each document once."""
     seen, out = set(), []
     for i in chunk_ranking:
         if chunk_doc[i] not in seen:
@@ -182,9 +207,27 @@ def doc_ranking(chunk_ranking):
     return out
 
 
+# The searches we compare, each written as a small function from a question to a ranking.
+def hybrid(q):
+    return rrf(ranking(bm25_scores(q)), ranking(dense_scores(q)))
+
+
+def hybrid_rerank(q):
+    fused = hybrid(q)
+    return rerank(q, fused[:10]) + fused[10:]
+
+
+def expanded_hybrid(q):
+    return rrf(ranking(bm25_scores(expand(q))), ranking(dense_scores(expand(q))))
+
+
 # %%
-# 6. Evaluate: recall@k = did the gold passage appear in the top k?
-#    MRR = mean of 1/rank of the gold passage (1.0 = always first).
+# 6. Evaluate. recall@k = did the gold passage appear in the top k? MRR (mean reciprocal
+# rank) = the average of 1 / rank of the gold passage (1.0 means it is always first).
+# By hand: ranks 1, 2 and 4 give MRR = (1 + 1/2 + 1/4) / 3 = 0.58.
+print("MRR for ranks 1, 2, 4:", round((1 + 1 / 2 + 1 / 4) / 3, 2))
+
+
 def evaluate(search):
     hits1 = hits3 = 0
     rr = 0.0
@@ -204,10 +247,9 @@ def evaluate(search):
 systems = {
     "BM25 (keywords)": lambda q: ranking(bm25_scores(q)),
     "dense (LSA)": lambda q: ranking(dense_scores(q)),
-    "hybrid (RRF)": lambda q: rrf(ranking(bm25_scores(q)), ranking(dense_scores(q))),
-    "hybrid + rerank": lambda q: (lambda r: rerank(q, r[:10]) + r[10:])(
-        rrf(ranking(bm25_scores(q)), ranking(dense_scores(q)))),
-    "expanded + hybrid": lambda q: rrf(ranking(bm25_scores(expand(q))), ranking(dense_scores(expand(q)))),
+    "hybrid (RRF)": hybrid,
+    "hybrid + rerank": hybrid_rerank,
+    "expanded + hybrid": expanded_hybrid,
 }
 print(f"\n{'system':18} recall@1  recall@3   MRR")
 results = {}
@@ -217,6 +259,7 @@ for name, search in systems.items():
     print(f"{name:18} {r1:8.2f}  {r3:8.2f}  {mrr:5.2f}")
 
 # %%
+# Show, for every question, at which rank each system put the right passage.
 print("\nrank of the right passage for each question (1 = first):")
 short = ["BM25", "dense", "RRF", "RRF+rr", "expanded"]
 print(f"{'':46}" + "".join(f"{n:>10}" for n in short))
@@ -225,15 +268,14 @@ for q, gold in QUESTIONS:
     print(f"{q[:44]:46}" + "".join(f"{r:>10}" for r in ranks))
 
 # %%
-# The hard questions share almost no words with their passage ("backward
-# pass" vs "backpropagation"). BM25 cannot match words that are not there,
-# and LSA trained on 43 chunks has too little data to learn that they mean
-# the same thing -- neural embedding models trained on billions of sentences
-# can. Rewriting the query with the passage's vocabulary helps every
-# retriever. Fusion and reranking help on some questions and hurt on others:
+# The hard questions share almost no words with their passage ("backward pass" vs
+# "backpropagation"). BM25 cannot match words that are not there, and LSA trained on 43
+# chunks has too little data to learn that they mean the same thing; neural embedding models
+# trained on billions of sentences can. Rewriting the query with the passage's vocabulary
+# helps every retriever. Fusion and reranking help on some questions and hurt on others:
 # measure on YOUR questions before deciding.
-# A warning about the last row: the thesaurus was written while looking at
-# these twelve questions, so its near-perfect score is optimistic -- the
-# same leakage as Chapter 16. A fair test needs NEW questions.
-# Try: write three more paraphrased questions, add them to QUESTIONS, and
-# see which system finds them. Then remove one thesaurus entry at a time.
+# A warning about the last row: the thesaurus was written while looking at these twelve
+# questions, so its near-perfect score is optimistic -- the same leakage as in the
+# evaluation chapter. A fair test needs NEW questions.
+# Try: write three more paraphrased questions, add them to QUESTIONS, and see which system
+# finds them. Then remove one thesaurus entry at a time.

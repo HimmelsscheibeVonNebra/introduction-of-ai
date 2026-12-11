@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="07. Derivatives and Gradient Descent · Introduction to AI" data-title-ko="07. 미분과 경사하강법 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07. Derivatives and Gradient Descent · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course for beginners in 53 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span lang="en">Derivatives and Gradient Descent</span><span lang="ko">미분과 경사하강법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../python-basics/"><span class="toc-num">03</span><span lang="en">First Steps in Python</span><span lang="ko">Python 첫걸음</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">04</span><span lang="en">NumPy and Plots</span><span lang="ko">NumPy와 그래프</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">05</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../vectors/"><span class="toc-num">06</span><span lang="en">Vectors and Matrices</span><span lang="ko">벡터와 행렬</span></a></li>
+          <li><a href="../calculus/" aria-current="page"><span class="toc-num">07</span><span lang="en">Derivatives and Gradient Descent</span><span lang="ko">미분과 경사하강법</span></a></li>
+          <li><a href="../statistics/"><span class="toc-num">08</span><span lang="en">Probability and Statistics Basics</span><span lang="ko">확률과 통계 기초</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">09</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">10</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">11</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">12</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">13</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">14</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">15</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">16</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">17</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">18</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">19</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">20</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">21</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">22</span><span lang="en">Perceptrons and Activation Functions</span><span lang="ko">퍼셉트론과 활성화 함수</span></a></li>
+          <li><a href="../backprop/"><span class="toc-num">23</span><span lang="en">Loss and Backpropagation</span><span lang="ko">손실과 역전파</span></a></li>
+          <li><a href="../training/"><span class="toc-num">24</span><span lang="en">Optimizers and Initialization</span><span lang="ko">옵티마이저와 초기화</span></a></li>
+          <li><a href="../regularization/"><span class="toc-num">25</span><span lang="en">Preventing Overfitting</span><span lang="ko">과적합 막기</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">26</span><span lang="en">Convolution and CNNs</span><span lang="ko">합성곱과 CNN</span></a></li>
+          <li><a href="../vision-apps/"><span class="toc-num">27</span><span lang="en">Transfer Learning and Vision Tasks</span><span lang="ko">전이 학습과 비전 응용</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">28</span><span lang="en">RNNs and LSTMs</span><span lang="ko">RNN과 LSTM</span></a></li>
+          <li><a href="../time-series/"><span class="toc-num">29</span><span lang="en">Time-Series Forecasting and Speech</span><span lang="ko">시계열 예측과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">30</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../attention/"><span class="toc-num">31</span><span lang="en">Attention</span><span lang="ko">어텐션</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">32</span><span lang="en">Transformers and a Tiny GPT</span><span lang="ko">트랜스포머와 작은 GPT</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">33</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">34</span><span lang="en">VAEs and GANs</span><span lang="ko">VAE와 GAN</span></a></li>
+          <li><a href="../diffusion/"><span class="toc-num">35</span><span lang="en">Diffusion Models</span><span lang="ko">확산 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">36</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">37</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">38</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">39</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">40</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">41</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">42</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">43</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">44</span><span lang="en">Reinforcement Learning Basics</span><span lang="ko">강화학습 기초</span></a></li>
+          <li><a href="../deep-rl/"><span class="toc-num">45</span><span lang="en">Deep Reinforcement Learning</span><span lang="ko">심층 강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">46</span><span lang="en">Robots: Localization and Mapping</span><span lang="ko">로봇: 위치 추정과 지도</span></a></li>
+          <li><a href="../robot-control/"><span class="toc-num">47</span><span lang="en">Planning, Control and ROS 2</span><span lang="ko">계획·제어와 ROS 2</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">48</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">49</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">50</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">51</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">52</span><span lang="en">Fairness and Privacy</span><span lang="ko">공정성과 프라이버시</span></a></li>
+          <li><a href="../ai-law/"><span class="toc-num">53</span><span lang="en">Copyright, Regulation and the Future</span><span lang="ko">저작권, 규제, 그리고 미래</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../what-is-ai/" title="What Is Artificial Intelligence? / AI란 무엇인가"><span lang="en">What is AI</span><span lang="ko">AI란</span></a>
+        <a href="../agents/" title="Intelligent Agents / 지능형 에이전트"><span lang="en">Agents</span><span lang="ko">에이전트</span></a>
+        <a href="../python-basics/" title="First Steps in Python / Python 첫걸음"><span lang="en">Python</span><span lang="ko">Python 첫걸음</span></a>
+        <a href="../tools/" title="NumPy and Plots / NumPy와 그래프"><span lang="en">NumPy</span><span lang="ko">NumPy와 그래프</span></a>
+        <a href="../coding-with-ai/" title="Coding with AI / AI와 함께 코딩하기"><span lang="en">Coding with AI</span><span lang="ko">AI와 코딩</span></a>
+        <a href="../vectors/" title="Vectors and Matrices / 벡터와 행렬"><span lang="en">Vectors</span><span lang="ko">벡터와 행렬</span></a>
+        <a href="../calculus/" aria-current="page" title="Derivatives and Gradient Descent / 미분과 경사하강법"><span lang="en">Derivatives</span><span lang="ko">미분</span></a>
+        <a href="../statistics/" title="Probability and Statistics Basics / 확률과 통계 기초"><span lang="en">Probability</span><span lang="ko">확률과 통계</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 1 · Getting Started — Chapter 7</span><span lang="ko">1부 · 시작하기 — 7장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../vectors/" title="Vectors and Matrices">← <span lang="en">Ch. 6</span><span lang="ko">6장</span></a><a href="../statistics/" title="Probability and Statistics Basics"><span lang="en">Ch. 8</span><span lang="ko">8장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">Derivatives and Gradient Descent</span><span lang="ko">미분과 경사하강법</span></h1>
+    <p><span lang="en">Slopes, derivatives and gradients from scratch, and the one idea that trains almost every model: take a small step downhill.</span><span lang="ko">기울기, 미분, 그래디언트를 처음부터, 그리고 거의 모든 모델을 학습시키는 하나의 아이디어: 내리막으로 조금씩 걷기.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Measure the slope between two points of a curve and explain how shrinking the gap gives the derivative at one point.</span><span lang="ko">곡선 위 두 점 사이의 기울기를 재고, 두 점 사이를 좁히면 한 점에서의 미분이 된다는 것을 설명할 수 있다.</span></li>
+        <li><span lang="en">Estimate a derivative with tiny steps, and use it to check a derivative worked out with the power rule or the chain rule.</span><span lang="ko">작은 걸음으로 미분을 근사하고, 그것으로 거듭제곱 공식이나 연쇄 법칙으로 구한 미분을 확인할 수 있다.</span></li>
+        <li><span lang="en">Explain a gradient as the slopes in several directions packed into one vector.</span><span lang="ko">그래디언트를 여러 방향의 기울기를 벡터 하나에 모은 것으로 설명할 수 있다.</span></li>
+        <li><span lang="en">Carry out gradient descent by hand for a few steps, and predict whether a learning rate is too small, about right or too large.</span><span lang="ko">경사하강법을 손으로 몇 걸음 계산하고, 학습률이 너무 작은지, 알맞은지, 너무 큰지 예측할 수 있다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">Derivatives and Gradient Descent</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> arithmetic, squares (3² = 9), and how to plot a point (x, y) on a coordinate plane. Section 6 on gradients uses the vectors of <a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>. For Python, you should be able to read a function (<code>def</code>) and a <code>for</code> loop, as taught in <a class="xref" href="../python-basics/" title="First Steps in Python">Chapter 3</a>.</p>
+<p><strong>What this chapter does:</strong> it teaches the <em>derivative</em>, a way of measuring "how steep is this curve" as a number, and then runs <em>gradient descent</em> yourself: following that number down into the lowest point of a valley. This is not a chapter for memorising formulas. You measure slopes by hand, then check the same values on a computer.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Imagine you are lost on a mountain in thick fog. You cannot see, so you do not know where the village is. All you can feel is which way the ground tilts under your feet. Even so, you can get down: step in the downhill direction, feel the ground again, step again. That is <strong>gradient descent</strong>, and the tool that measures the tilt under your feet is the <strong>derivative</strong>.</p>
+</div>
+<p>An AI model starts out giving poor answers. So we measure how wrong it is as a single number (the <em>loss</em>) and nudge the numbers inside the model a little in the direction that makes the loss smaller. The derivative answers "which way should I nudge to make the loss smaller?", and repeating the small nudge is gradient descent.</p>
+<p>Most models in this course learn this way: linear regression (<a class="xref" href="../supervised-1/" title="Supervised Learning I: Regression and Classification">Chapter 16</a>), neural networks (<a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>), and even giant language models such as ChatGPT (<a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a>). So this chapter is the foundation of almost every "learning" you will meet.</p>
+
+<h2>1. Functions and graphs: a machine that turns a number into a number</h2>
+<div class="intuition">
+<p>Think of a vending machine. You press a button (the input) and a fixed drink comes out (the output). The same button always gives the same drink. A <strong>function</strong> is like that: put in a number and it hands back one number, calculated by a fixed rule.</p>
+</div>
+<div class="terms"><dl>
+<dt>function</dt><dd>something that takes an input and returns one output by a fixed rule. We usually name it f, and write f(x) for the output when x goes in</dd>
+<dt>graph</dt><dd>a picture made by plotting the input x along the horizontal axis and the output f(x) along the vertical axis, and joining the points</dd>
+<dt>minimum</dt><dd>the smallest output the function can give; the lowest point of its graph</dd>
+</dl></div>
+<p>The function we use throughout this chapter is:</p>
+<p class="formula">f(x) = (x − 3)² + 1</p>
+<p class="read">How to read it: "take x, subtract 3, square the result, then add 1." For example, if x = 0 then (0 − 3)² + 1 = 9 + 1 = 10.</p>
+<p>The first part of <a href="#ex-slope_and_derivative">slope_and_derivative.py</a> computes the values from x = 0 to 6 and shows them as a table.</p>
+<table>
+<tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+<tr><th>f(x)</th><td>10</td><td>5</td><td>2</td><td>1</td><td>2</td><td>5</td><td>10</td></tr>
+</table>
+<p>The values fall from 10 to 1 and then climb back to 10. Drawn as a graph, that is a <strong>valley</strong>, and its lowest point is at x = 3, height 1. The black curve in the example picture <code>secants.png</code> is this valley.</p>
+<p>In code we write <code>(x - 3) ** 2 + 1</code>; <code>**</code> means "to the power of". From now on, think of this valley as the "loss". Setting the model's number x to 3 makes the loss smallest, but the model does not know that and has to find it.</p>
+
+<h2>2. Slope: how steep is it between two points?</h2>
+<div class="intuition">
+<p>How hard a hill is to cycle up depends on how high you climb compared with how far you travel forward. A road sign saying "10% grade" means that 100 m of road rises 10 m. That ratio is the <strong>slope</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>slope</dt><dd>height gained ÷ distance travelled. Positive means uphill as you go right, negative means downhill, and 0 means flat</dd>
+<dt>rate of change</dt><dd>how much the output changes on average when the input changes by 1. It means the same as slope</dd>
+<dt>secant line</dt><dd>the straight line through two points of a curve. Its slope is the average slope between those two points</dd>
+</dl></div>
+<p>Let's measure by hand the slope between two points of the valley, x = 3 and x = 5.</p>
+<table>
+<tr><th></th><th>x</th><th>f(x)</th></tr>
+<tr><td>first point</td><td>3</td><td>1</td></tr>
+<tr><td>second point</td><td>5</td><td>5</td></tr>
+<tr><td>difference</td><td>distance travelled 2</td><td>height gained 4</td></tr>
+</table>
+<p>The slope is 4 ÷ 2 = 2. The example prints <code>slope from x=3 to x=5: 2.0</code> too.</p>
+<p class="formula">slope = (f(x<sub>2</sub>) − f(x<sub>1</sub>)) / (x<sub>2</sub> − x<sub>1</sub>)</p>
+<p class="read">How to read it: "the height of the second point minus the height of the first point, divided by the second x minus the first x." The small subscripts <sub>1</sub> and <sub>2</sub> mean "first point" and "second point".</p>
+<p>But a curve is not equally steep everywhere. Near x = 3 it is almost flat, and near x = 5 it is quite steep. The slope 2 from 3 to 5 is only an <em>average</em> over that stretch. What we really want is the steepness "right here, where I am standing".</p>
+
+<h2>3. The derivative: the slope at a single point</h2>
+<div class="intuition">
+<p>The Earth is round, yet a sports field looks flat. A small enough piece of anything round looks almost flat. Curves are the same: over a very short stretch a curve is almost a straight line, and the slope of that short stretch is "the slope at that point".</p>
+</div>
+<p>So we keep the first point fixed at x = 5 and move the second point closer and closer to 5, measuring the slope each time. Call the distance between the two points h. Here is the example's output.</p>
+<table>
+<tr><th>h (distance between the points)</th><th>second point</th><th>slope</th></tr>
+<tr><td>2</td><td>x = 7</td><td>6.0000</td></tr>
+<tr><td>1</td><td>x = 6</td><td>5.0000</td></tr>
+<tr><td>0.1</td><td>x = 5.1</td><td>4.1000</td></tr>
+<tr><td>0.01</td><td>x = 5.01</td><td>4.0100</td></tr>
+<tr><td>0.001</td><td>x = 5.001</td><td>4.0010</td></tr>
+</table>
+<p>As h shrinks, the slope closes in on 4. That number 4 is <strong>the derivative at x = 5</strong>, written f′(5) = 4. In the picture <code>secants.png</code> you can see the blue lines (h = 2, 1, 0.5) turning towards the dashed red line as h gets smaller. The red dashed line is the <strong>tangent</strong>, which just touches the curve at x = 5, and its slope is 4.</p>
+<div class="terms"><dl>
+<dt>derivative</dt><dd>the slope at one point: the value the slope approaches as the distance h between two points is shrunk towards 0. Written f′(x) and read "f prime of x"</dd>
+<dt>tangent line</dt><dd>the straight line that just touches a curve at one point. Its slope equals the derivative at that point</dd>
+<dt>numerical derivative</dt><dd>an approximate derivative found without any formula, by computing the slope over a small h</dd>
+</dl></div>
+<p class="formula">f′(x) ≈ (f(x + h) − f(x)) / h</p>
+<p class="read">How to read it: "the derivative at x is roughly the height h further along minus the height at x, divided by h. The smaller h is, the more accurate it is." The symbol ≈ means "approximately equal".</p>
+<p>A computer usually does not step to one side only. It takes a tiny step (h = 0.0001) to <strong>both sides</strong>. This is called the <em>central difference</em>, and it is much more accurate for the same h.</p>
+<p class="formula">f′(x) ≈ (f(x + h) − f(x − h)) / (2h)</p>
+<p class="read">How to read it: "the height h to the right minus the height h to the left, divided by the distance between those two points, 2h."</p>
+<p>The <code>numerical_derivative</code> function in the example is exactly this formula. The big advantage of a numerical derivative is that you can compute it without knowing any formula. That is why it is used to <strong>check</strong> a derivative worked out by hand, or one that a deep-learning program computed automatically (the "gradient check" in <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>).</p>
+<p><strong>Going further (optional):</strong> would an endlessly small h be even more accurate? A computer stores numbers with only about 16 digits. If h is too small, we subtract two almost identical numbers and rounding errors become large. Try it yourself in exercise 4.</p>
+
+<h2>4. Derivative rules: so we need not measure tiny steps every time</h2>
+<div class="intuition">
+<p>When you multiply, you use the times table instead of repeating additions. In the same way, for functions of common shapes we use <strong>rules</strong> that list the derivative in advance. If a rule ever looks suspicious, you can always check it with the tiny steps of section 3.</p>
+</div>
+<table>
+<tr><th>function</th><th>derivative</th><th>meaning</th></tr>
+<tr><td>c (a constant, e.g. 7)</td><td>0</td><td>a flat line has slope 0</td></tr>
+<tr><td>x</td><td>1</td><td>y = x rises 1 for every 1 you go right</td></tr>
+<tr><td>x²</td><td>2x</td><td>the larger x is, the steeper it gets</td></tr>
+<tr><td>x³</td><td>3x²</td><td></td></tr>
+<tr><td>x<sup>n</sup></td><td>n·x<sup>n−1</sup></td><td>the three rows above in one: the <strong>power rule</strong></td></tr>
+<tr><td>c·g(x)</td><td>c·g′(x)</td><td>make the function c times as big and its slope is c times as big</td></tr>
+<tr><td>g(x) + k(x)</td><td>g′(x) + k′(x)</td><td>the slope of a sum is the sum of the slopes</td></tr>
+<tr><td>e<sup>x</sup></td><td>e<sup>x</sup></td><td>a special function that is its own derivative (e ≈ 2.718)</td></tr>
+</table>
+<p class="formula">(x<sup>n</sup>)′ = n · x<sup>n−1</sup></p>
+<p class="read">How to read it: "to differentiate x to the power n, bring the n down in front and lower the power by 1." Example: x³ → 3x².</p>
+<div class="terms"><dl>
+<dt>derivative function</dt><dd>the function f′ that gives the derivative at each x. "Differentiating" means getting f′ from f</dd>
+<dt>e (Euler's number)</dt><dd>a special number, about 2.718. e<sup>x</sup> appears often in growth and probability calculations</dd>
+</dl></div>
+<p>Now let's differentiate our valley with the rules. First expand the bracket: (x − 3)² + 1 = x² − 6x + 9 + 1 = x² − 6x + 10. Differentiate term by term: x² → 2x, −6x → −6, 10 → 0, so</p>
+<p class="formula">f′(x) = 2x − 6 = 2(x − 3)</p>
+<p class="read">How to read it: "the derivative function of f is twice (x minus 3)." Putting in x = 5 gives 2 × 2 = 4, the same as the value we measured with tiny steps in section 3.</p>
+<p>The example compares the formula and the tiny-step estimate at three places.</p>
+<table>
+<tr><th>x</th><th>formula 2(x − 3)</th><th>tiny step</th><th>meaning</th></tr>
+<tr><td>0</td><td>−6.0000</td><td>−6.0000</td><td>going right, it falls steeply</td></tr>
+<tr><td>3</td><td>0.0000</td><td>0.0000</td><td>the bottom of the valley: flat</td></tr>
+<tr><td>5</td><td>4.0000</td><td>4.0000</td><td>going right, it rises</td></tr>
+</table>
+<p>Remember that the derivative is 0 at x = 3. <strong>At the lowest point (or the highest point) the ground is flat, so the slope is 0.</strong> Finding where the slope is 0 is the key to finding a minimum.</p>
+<p>Look at the last checks in the example too. The derivative of x³ at x = 2 is 3 × 2² = 12 by the rule, and 12.0000 by tiny steps. The derivative of e<sup>x</sup> at x = 1 is 2.7183 both ways.</p>
+
+<h2>5. The chain rule: join machines and the slopes multiply</h2>
+<div class="intuition">
+<p>Suppose three gears mesh together. When the first gear turns once, the second turns 2 times; when the second turns once, the third turns 3 times. So when the first turns once, the third turns 2 × 3 = 6 times. In a chain of machines, <strong>multiplying the ratio of each stage</strong> gives the ratio of the whole. Slopes work the same way.</p>
+</div>
+<div class="terms"><dl>
+<dt>composite function</dt><dd>a function made by feeding the output of one function into another. It has an "inner machine" and an "outer machine"</dd>
+<dt>chain rule</dt><dd>the rule that the derivative of a composite function is the product of the derivatives of its machines</dd>
+</dl></div>
+<p>Example: k(x) = (2x + 1)². This is two machines joined together.</p>
+<table>
+<tr><th>stage</th><th>machine</th><th>slope</th><th>at x = 1</th></tr>
+<tr><td>inner</td><td>u = 2x + 1</td><td>2</td><td>u = 3, slope 2</td></tr>
+<tr><td>outer</td><td>u²</td><td>2u</td><td>2 × 3 = 6</td></tr>
+<tr><td colspan="3"><strong>whole = product</strong></td><td><strong>6 × 2 = 12</strong></td></tr>
+</table>
+<p>The example measures 12.0000 with tiny steps as well.</p>
+<p class="formula">(f(g(x)))′ = f′(g(x)) · g′(x)</p>
+<p class="read">How to read it: "the derivative of the outer function f with the inner function g put inside it is the outer function's derivative (measured at the inner value g(x)) times the inner function's derivative."</p>
+<p>A neural network is a huge composite function, dozens or hundreds of machines joined in a row. Its learning method, <strong>backpropagation</strong>, is nothing more than applying this chain rule one stage at a time from the end (<a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>).</p>
+
+<h2>6. Gradients: slopes in many directions</h2>
+<div class="intuition">
+<p>Standing on a mountainside, the slope going east can differ from the slope going north. Measure the slope in each direction separately and bundle them into one arrow: that is the <strong>gradient</strong>. The arrow points in the direction of the steepest <em>climb</em>.</p>
+</div>
+<p>So far there was a single input x. A real model has millions of numbers to adjust. Let's practise on a bowl-shaped function with two inputs.</p>
+<p class="formula">f(x, y) = x² + 10y²</p>
+<p class="read">How to read it: "x squared plus ten times y squared." The lowest point is (0, 0), at height 0.</p>
+<p>With several inputs, we measure the slope by moving <strong>just one at a time</strong> a little. If we keep y fixed and move only x, then 10y² does not change, so the slope is the derivative of x², which is 2x. If we keep x fixed and move only y, the slope is the derivative of 10y², which is 20y.</p>
+<div class="terms"><dl>
+<dt>partial derivative</dt><dd>the slope when you change just one input a little and hold all the others fixed</dd>
+<dt>gradient</dt><dd>the vector that collects the partial derivatives. Written ∇f and read "nabla f" or "del f"</dd>
+</dl></div>
+<p class="formula">∇f(x, y) = (∂f/∂x, ∂f/∂y) = (2x, 20y)</p>
+<p class="read">How to read it: "the gradient of f is the vector made of the partial derivative in the x direction and the partial derivative in the y direction." The symbol ∂ ("curly d" or "partial") marks a partial derivative: "hold the others fixed, change only this one".</p>
+<p>In <a href="#ex-gradient_descent">gradient_descent.py</a>, take the point (4, 1.5). Its height is 4² + 10 × 1.5² = 16 + 22.5 = 38.5, and its gradient is (2 × 4, 20 × 1.5) = (8, 30). That matches the example output <code>gradient at (4, 1.5): [ 8. 30.]</code>. The slope in the y direction (30) is much bigger than in the x direction (8). This bowl is much steeper in the y direction, which will matter in section 8.</p>
+
+<h2>7. Gradient descent: one step at a time against the slope</h2>
+<div class="intuition">
+<p>Back on the foggy mountain. Feel the slope under your feet, take one step in the <strong>opposite direction to uphill</strong>, feel again, step again. We choose the size of the step. That size is called the <strong>learning rate</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>gradient descent</dt><dd>finding a minimum by repeatedly moving a little in the direction opposite to the slope (the gradient)</dd>
+<dt>learning rate</dt><dd>the number that sets the size of one step. Written with the Greek letter η ("eta")</dd>
+<dt>loss</dt><dd>a number saying how wrong the model is. It is what gradient descent tries to make smaller</dd>
+</dl></div>
+<p class="formula">x ← x − η · f′(x)</p>
+<p class="read">How to read it: "replace x by the current x minus the learning rate times the slope." The arrow ← means "put this new value in".</p>
+<p>Why subtract? If the slope is negative (downhill to the right), subtracting a negative number is adding, so we move right. If the slope is positive (uphill to the right), we move left. Either way we <strong>always go downhill</strong>.</p>
+<p>In the valley f(x) = (x − 3)² + 1, let's take two steps by hand from x = 0 with learning rate 0.1.</p>
+<table>
+<tr><th>step</th><th>current x</th><th>slope 2(x − 3)</th><th>new x = x − 0.1 × slope</th></tr>
+<tr><td>1</td><td>0</td><td>−6</td><td>0 − 0.1 × (−6) = 0.6</td></tr>
+<tr><td>2</td><td>0.6</td><td>−4.8</td><td>0.6 − 0.1 × (−4.8) = 1.08</td></tr>
+</table>
+<p>The example prints <code>slope at x=0: -6.0 -&gt; new x: 0.6</code> and <code>slope at x=0.6: -4.8 -&gt; new x: 1.08</code> as well. Notice something nice: the closer we get to the bottom (x = 3), the smaller the slope, so the steps shrink by themselves.</p>
+<p>With several inputs the rule is the same, with the gradient in place of the slope.</p>
+<p class="formula">w ← w − η · ∇L(w)</p>
+<p class="read">How to read it: "replace the model's numbers w by the current w minus the learning rate times the gradient of the loss L." This single line is the heart of almost all the learning in this course.</p>
+<p>On the bowl x² + 10y², one step from (4, 1.5) with learning rate 0.09 goes to (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2), and the height falls from 38.5 to 25.1584.</p>
+
+<h2>8. The learning rate: too small, just right, too big</h2>
+<div class="intuition">
+<p>If your steps are too small, you will not get down the mountain before sunset. If they are too big, you jump over the valley and land on the opposite slope. If they are even bigger, each jump lands you higher than before, and you are eventually thrown off the mountain.</p>
+</div>
+<p>The example starts from x = 0 in the same valley and takes 8 steps with each of four learning rates.</p>
+<table>
+<tr><th>learning rate η</th><th>change of x (output)</th><th>what happens</th></tr>
+<tr><td>0.1</td><td>0.60, 1.08, 1.46, …, 2.50</td><td>slow but steady approach</td></tr>
+<tr><td>0.5</td><td>3.00, 3.00, 3.00, …</td><td>the bottom in one step (luck that only this valley gives)</td></tr>
+<tr><td>0.9</td><td>5.40, 1.08, 4.54, 1.77, …, 2.50</td><td>jumps back and forth across the bottom but gets closer in the end</td></tr>
+<tr><td>1.1</td><td>6.60, −1.32, 8.18, −3.22, …, −9.90</td><td>farther away with every jump: <strong>divergence</strong></td></tr>
+</table>
+<p>In the picture <code>learning_rates.png</code> you can see the four runs drawn on the curve. The numbers 0, 1, 2, 3 show the order of the steps.</p>
+<p>A simple calculation explains why. Let d = x − 3 be the distance to the bottom. After one step the distance is d − η × 2d = (1 − 2η) × d. So every step multiplies the distance by (1 − 2η).</p>
+<table>
+<tr><th>η</th><th>the multiplier 1 − 2η</th><th>result</th></tr>
+<tr><td>0.1</td><td>0.8</td><td>the distance becomes 80% each time: it shrinks slowly</td></tr>
+<tr><td>0.5</td><td>0</td><td>the distance is 0 at once</td></tr>
+<tr><td>0.9</td><td>−0.8</td><td>the sign flips (we jump to the other side) and the distance shrinks to 80%</td></tr>
+<tr><td>1.1</td><td>−1.2</td><td>the sign flips and the distance grows to 120%: divergence</td></tr>
+</table>
+<div class="terms"><dl>
+<dt>convergence</dt><dd>getting closer and closer to one value (here, the bottom) as the steps go on</dd>
+<dt>divergence</dt><dd>getting farther and farther away as the steps go on</dd>
+</dl></div>
+<h3>The problem of a long, narrow valley</h3>
+<p>With several inputs it gets trickier. The bowl x² + 10y² is 10 times steeper in the y direction than in the x direction. Here is what 30 steps with learning rate 0.09 look like.</p>
+<table>
+<tr><th>step</th><th>x</th><th>y</th><th>height</th></tr>
+<tr><td>0</td><td>4.0000</td><td>1.5000</td><td>38.5000</td></tr>
+<tr><td>1</td><td>3.2800</td><td>−1.2000</td><td>25.1584</td></tr>
+<tr><td>2</td><td>2.6896</td><td>0.9600</td><td>16.4499</td></tr>
+<tr><td>3</td><td>2.2055</td><td>−0.7680</td><td>10.7623</td></tr>
+<tr><td>10</td><td>0.5498</td><td>0.1611</td><td>0.5617</td></tr>
+<tr><td>30</td><td>0.0104</td><td>0.0019</td><td>0.0001</td></tr>
+</table>
+<p>y keeps jumping across the bottom as +, −, +, − (the direction is steep, so the step is too big), while x creeps along slowly (the direction is gentle, so the step is too small). The zigzag path in the picture <code>gd_path.png</code> is exactly this. If you raise the learning rate to make x go faster, y diverges (exercise 5), and if you lower it, x gets even slower. One learning rate cannot please both directions. <em>Optimizers</em> such as momentum and Adam were invented to solve exactly this problem (<a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>).</p>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li><strong>Slope</strong> is height gained ÷ distance travelled. The slope between two points, squeezed ever closer together, is the <strong>derivative</strong> at one point.</li>
+<li>A derivative can always be approximated with tiny steps (the <strong>numerical derivative</strong>), and that is how we check a formula's result. At the lowest point the derivative is 0.</li>
+<li>The derivative of joined functions is the <strong>product</strong> of the derivatives of each stage (the chain rule). It is the basis of backpropagation.</li>
+<li>The <strong>gradient</strong> is the vector collecting the slopes in several directions, and it points along the steepest climb.</li>
+<li><strong>Gradient descent</strong> repeats w ← w − η∇L(w). If the learning rate η is too small it is slow; if it is too big the steps jump back and forth and diverge.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> For f(x) = x², compute the slope between x = 3 and x = 4, and the slope between x = 3 and x = 3.1. How do they compare with the derivative from the rule, f′(3) = 2 × 3? <em>Hint: f(4) = 16 and f(3.1) = 9.61.</em></li>
+<li><strong>(By hand)</strong> In the valley f(x) = (x − 3)² + 1, take two steps from x = 0 with learning rate 0.25. What does each step multiply the distance to the bottom by? <em>Hint: the first slope is −6, and you can use the (1 − 2η) of section 8.</em></li>
+<li><strong>(By hand, then code)</strong> Use the chain rule to find the derivative of (3x − 2)² at x = 1. Then add this function to <code>slope_and_derivative.py</code> and check it with <code>numerical_derivative</code>. <em>Hint: the inner 3x − 2 has slope 3, and the outer u² has slope 2u.</em></li>
+<li>Change h in <code>numerical_derivative</code> to 1e-12 (0.000000000001) and compute the derivative at x = 5 again. How far from 4 does it land? And with h = 1e-15? <em>Hint: re-read the "Going further" paragraph in section 3.</em></li>
+<li>What happens to y if you change the two-input learning rate in <code>gradient_descent.py</code> from 0.09 to 0.11? What is the largest learning rate for which y does not diverge? <em>Hint: the slope in the y direction is 20y, so each step multiplies y by (1 − 20η).</em></li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">미분과 경사하강법</h2>
+<div class="prereq">
+<p><strong>필요한 것:</strong> 사칙연산과 제곱(3² = 9), 그리고 좌표평면에 점 (x, y)를 찍는 법이면 됩니다. 6절의 그래디언트는 <a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>의 벡터를 씁니다. Python은 <a class="xref" href="../python-basics/" title="Python 첫걸음">3장</a>에서 배운 함수(<code>def</code>)와 <code>for</code> 반복문을 읽을 수 있으면 됩니다.</p>
+<p><strong>이 장에서 하는 일:</strong> "곡선이 얼마나 가파른가"를 숫자로 재는 <em>미분</em>을 배우고, 그 숫자를 따라 골짜기의 가장 낮은 곳을 찾아가는 <em>경사하강법</em>을 직접 돌려 봅니다. 공식을 외우는 장이 아닙니다. 기울기를 손으로 재고, 컴퓨터로 같은 값을 확인하는 장입니다.</p>
+</div>
+
+<h2>0. 왜 이걸 배우나요?</h2>
+<div class="intuition">
+<p>안개가 짙게 낀 산에서 길을 잃었다고 상상해 보세요. 앞이 보이지 않아 마을이 어디 있는지 모릅니다. 느낄 수 있는 것은 발밑이 어느 쪽으로 기울어 있는지뿐입니다. 그래도 내려갈 수는 있습니다. 발밑이 내려가는 쪽으로 한 걸음 옮기고, 다시 발밑을 느끼고, 또 한 걸음. 이것이 <strong>경사하강법</strong>이고, 발밑의 기울기를 재는 도구가 <strong>미분</strong>입니다.</p>
+</div>
+<p>AI 모델은 처음에는 엉터리 답을 냅니다. 그래서 모델이 얼마나 틀렸는지를 숫자 하나(<em>손실</em>)로 재고, 그 숫자가 줄어드는 쪽으로 모델 안의 숫자들을 조금씩 고칩니다. "어느 쪽으로 고치면 손실이 줄어드나?"에 답하는 것이 미분이고, "조금씩 고치기"를 되풀이하는 것이 경사하강법입니다.</p>
+<p>이 과목에서 만날 모델 대부분이 이렇게 배웁니다. 선형 회귀(<a class="xref" href="../supervised-1/" title="지도학습 I: 회귀와 분류">16장</a>), 신경망(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>), 그리고 ChatGPT 같은 거대 언어 모델(<a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a>)까지 모두 그렇습니다. 그러니 이 장은 앞으로 나올 거의 모든 "학습"의 바탕입니다.</p>
+
+<h2>1. 함수와 그래프: 숫자를 넣으면 숫자가 나오는 기계</h2>
+<div class="intuition">
+<p>자판기를 떠올려 보세요. 버튼을 누르면(입력) 정해진 음료가 나옵니다(출력). 같은 버튼을 누르면 언제나 같은 음료가 나오죠. <strong>함수</strong>도 그렇습니다. 숫자를 하나 넣으면, 정해진 규칙대로 계산한 숫자 하나를 돌려줍니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>함수 (function)</dt><dd>입력을 받아 규칙대로 출력을 하나 돌려주는 것. 보통 f라고 이름 붙이고, x를 넣었을 때의 출력을 f(x)라고 씁니다</dd>
+<dt>그래프 (graph)</dt><dd>입력 x를 가로축, 출력 f(x)를 세로축으로 해서 점을 찍어 이은 그림</dd>
+<dt>최솟값 (minimum)</dt><dd>함수가 낼 수 있는 가장 작은 출력. 그래프에서 가장 낮은 점</dd>
+</dl></div>
+<p>이 장 내내 쓸 함수는 이것입니다.</p>
+<p class="formula">f(x) = (x − 3)² + 1</p>
+<p class="read">읽는 법: "x에서 3을 빼고, 그것을 제곱하고, 1을 더한다." 예를 들어 x = 0이면 (0 − 3)² + 1 = 9 + 1 = 10입니다.</p>
+<p><a href="#ex-slope_and_derivative">slope_and_derivative.py</a>의 첫 부분이 x = 0부터 6까지 값을 계산해 표로 보여 줍니다.</p>
+<table>
+<tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+<tr><th>f(x)</th><td>10</td><td>5</td><td>2</td><td>1</td><td>2</td><td>5</td><td>10</td></tr>
+</table>
+<p>값이 10에서 1까지 내려갔다가 다시 10으로 올라갑니다. 그래프로 그리면 <strong>골짜기</strong> 모양이고, 가장 낮은 점은 x = 3, 높이 1입니다. 예제 그림 <code>secants.png</code>의 검은 곡선이 이 골짜기입니다.</p>
+<p>코드에서는 <code>(x - 3) ** 2 + 1</code>이라고 씁니다. <code>**</code>가 거듭제곱입니다. 앞으로 이 골짜기를 "손실"이라고 생각하세요. 모델의 숫자 x를 3으로 맞추면 손실이 가장 작아지는데, 모델은 그 사실을 모르고 찾아가야 합니다.</p>
+
+<h2>2. 기울기: 두 점 사이에서 얼마나 가파른가</h2>
+<div class="intuition">
+<p>자전거로 언덕을 오를 때 힘든 정도는 "앞으로 간 거리에 비해 얼마나 높이 올라갔나"로 정해집니다. 도로 표지판의 "경사 10%"는 100 m 갈 때 10 m 올라간다는 뜻입니다. 이 비율이 <strong>기울기</strong>입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>기울기 (slope)</dt><dd>올라간 높이 ÷ 간 거리. 양수면 오른쪽으로 갈수록 오르막, 음수면 내리막, 0이면 평평합니다</dd>
+<dt>변화율 (rate of change)</dt><dd>입력이 1만큼 바뀔 때 출력이 평균적으로 얼마나 바뀌는가. 기울기와 같은 말입니다</dd>
+<dt>할선 (secant line)</dt><dd>곡선 위의 두 점을 잇는 직선. 그 기울기가 두 점 사이의 평균 기울기입니다</dd>
+</dl></div>
+<p>골짜기 위의 두 점, x = 3과 x = 5 사이의 기울기를 손으로 재 봅시다.</p>
+<table>
+<tr><th></th><th>x</th><th>f(x)</th></tr>
+<tr><td>첫 번째 점</td><td>3</td><td>1</td></tr>
+<tr><td>두 번째 점</td><td>5</td><td>5</td></tr>
+<tr><td>차이</td><td>간 거리 2</td><td>올라간 높이 4</td></tr>
+</table>
+<p>기울기 = 4 ÷ 2 = 2입니다. 예제도 <code>slope from x=3 to x=5: 2.0</code>을 출력합니다.</p>
+<p class="formula">기울기 = (f(x<sub>2</sub>) − f(x<sub>1</sub>)) / (x<sub>2</sub> − x<sub>1</sub>)</p>
+<p class="read">읽는 법: "두 번째 점의 높이에서 첫 번째 점의 높이를 뺀 것을, 두 번째 x에서 첫 번째 x를 뺀 것으로 나눈다." 아래 첨자 <sub>1</sub>, <sub>2</sub>는 첫 번째 점, 두 번째 점이라는 표시입니다.</p>
+<p>그런데 곡선은 곳곳마다 가파름이 다릅니다. x = 3 근처는 거의 평평하고, x = 5 근처는 꽤 가파릅니다. 3에서 5까지의 기울기 2는 그 사이를 뭉뚱그린 <em>평균</em>일 뿐입니다. 우리가 정말 알고 싶은 것은 "지금 서 있는 바로 이 점"의 가파름입니다.</p>
+
+<h2>3. 미분: 한 점에서의 기울기</h2>
+<div class="intuition">
+<p>지구는 둥글지만 운동장은 평평해 보입니다. 아주 좁은 부분만 보면 둥근 것도 거의 평평하기 때문입니다. 곡선도 그렇습니다. 아주 짧은 구간만 보면 거의 직선이라서, 그 짧은 구간의 기울기가 곧 "그 점에서의 기울기"가 됩니다.</p>
+</div>
+<p>그래서 첫 번째 점은 x = 5에 고정하고, 두 번째 점을 5에 점점 가깝게 옮기면서 기울기를 재 봅니다. 두 점 사이의 거리를 h라고 부릅시다. 예제의 출력입니다.</p>
+<table>
+<tr><th>h (두 점 사이 거리)</th><th>두 번째 점</th><th>기울기</th></tr>
+<tr><td>2</td><td>x = 7</td><td>6.0000</td></tr>
+<tr><td>1</td><td>x = 6</td><td>5.0000</td></tr>
+<tr><td>0.1</td><td>x = 5.1</td><td>4.1000</td></tr>
+<tr><td>0.01</td><td>x = 5.01</td><td>4.0100</td></tr>
+<tr><td>0.001</td><td>x = 5.001</td><td>4.0010</td></tr>
+</table>
+<p>h를 줄일수록 기울기가 4에 바짝 다가갑니다. 이 숫자 4가 <strong>x = 5에서의 미분</strong>이고, f′(5) = 4라고 씁니다. 그림 <code>secants.png</code>에서 파란 직선들(h = 2, 1, 0.5)이 h가 줄수록 빨간 점선 쪽으로 돌아가는 것이 보입니다. 빨간 점선이 x = 5에서 곡선에 살짝 닿기만 하는 <strong>접선</strong>이고, 그 기울기가 4입니다.</p>
+<div class="terms"><dl>
+<dt>미분 (derivative)</dt><dd>한 점에서의 기울기. 두 점 사이 거리 h를 0에 한없이 가깝게 줄였을 때 기울기가 다가가는 값. f′(x)라고 쓰고 "에프 프라임 엑스"라고 읽습니다</dd>
+<dt>접선 (tangent line)</dt><dd>곡선의 한 점에 살짝 닿기만 하는 직선. 기울기가 그 점의 미분과 같습니다</dd>
+<dt>수치 미분 (numerical derivative)</dt><dd>공식 없이, 작은 h로 기울기를 직접 계산해 얻은 미분의 근삿값</dd>
+</dl></div>
+<p class="formula">f′(x) ≈ (f(x + h) − f(x)) / h</p>
+<p class="read">읽는 법: "x에서의 미분은 대략, x에서 h만큼 더 간 곳의 높이와 x의 높이의 차이를 h로 나눈 것이다. h가 작을수록 더 정확하다." 기호 ≈는 "대략 같다"는 뜻입니다.</p>
+<p>컴퓨터는 보통 한쪽으로만 가지 않고, <strong>양쪽으로</strong> 아주 작게(h = 0.0001) 한 걸음씩 가 봅니다. 이것을 <em>중앙 차분</em>이라고 하며, 같은 h로도 훨씬 정확합니다.</p>
+<p class="formula">f′(x) ≈ (f(x + h) − f(x − h)) / (2h)</p>
+<p class="read">읽는 법: "오른쪽으로 h 간 곳과 왼쪽으로 h 간 곳의 높이 차이를, 두 점 사이 거리 2h로 나눈다."</p>
+<p>예제의 <code>numerical_derivative</code> 함수가 바로 이 식입니다. 수치 미분은 공식을 하나도 몰라도 계산할 수 있다는 것이 큰 장점입니다. 그래서 손으로 구한 미분이나, 딥러닝 프로그램이 자동으로 계산한 미분이 맞는지 <strong>검사</strong>하는 데 씁니다(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>의 "기울기 확인").</p>
+<p><strong>더 알아보기 (선택):</strong> h를 끝없이 작게 하면 더 정확해질까요? 컴퓨터는 숫자를 약 16자리까지만 기억하기 때문에, h가 너무 작으면 거의 같은 두 숫자를 빼다가 반올림 오차가 커집니다. 연습 문제 4에서 직접 확인해 보세요.</p>
+
+<h2>4. 미분 공식: 매번 작은 걸음을 재지 않아도 되도록</h2>
+<div class="intuition">
+<p>곱셈을 할 때마다 덧셈을 되풀이하지 않고 구구단을 쓰듯이, 자주 나오는 모양의 함수는 미분 결과를 미리 정리해 둔 <strong>공식</strong>을 씁니다. 공식이 맞는지 의심스러우면 언제든 3절의 작은 걸음으로 확인하면 됩니다.</p>
+</div>
+<table>
+<tr><th>함수</th><th>미분</th><th>뜻</th></tr>
+<tr><td>c (상수, 예: 7)</td><td>0</td><td>평평한 직선은 기울기가 0</td></tr>
+<tr><td>x</td><td>1</td><td>y = x는 1 갈 때 1 오른다</td></tr>
+<tr><td>x²</td><td>2x</td><td>x가 클수록 더 가파르다</td></tr>
+<tr><td>x³</td><td>3x²</td><td></td></tr>
+<tr><td>x<sup>n</sup></td><td>n·x<sup>n−1</sup></td><td>위의 세 줄을 한 번에 쓴 <strong>거듭제곱 공식</strong></td></tr>
+<tr><td>c·g(x)</td><td>c·g′(x)</td><td>함수를 c배 하면 기울기도 c배</td></tr>
+<tr><td>g(x) + k(x)</td><td>g′(x) + k′(x)</td><td>더한 함수의 기울기는 기울기의 합</td></tr>
+<tr><td>e<sup>x</sup></td><td>e<sup>x</sup></td><td>미분해도 자기 자신인 특별한 함수 (e ≈ 2.718)</td></tr>
+</table>
+<p class="formula">(x<sup>n</sup>)′ = n · x<sup>n−1</sup></p>
+<p class="read">읽는 법: "x의 n제곱을 미분하면, n을 앞으로 내리고 지수는 1을 뺀다." 예: x³ → 3x².</p>
+<div class="terms"><dl>
+<dt>도함수 (derivative function)</dt><dd>각 x마다 그 점의 미분값을 돌려주는 함수 f′. "미분한다"는 것은 f에서 f′를 구하는 일입니다</dd>
+<dt>e (오일러 수)</dt><dd>약 2.718인 특별한 수. e<sup>x</sup>는 성장과 확률 계산에 자주 나옵니다</dd>
+</dl></div>
+<p>이제 우리 골짜기를 공식으로 미분해 봅시다. 먼저 괄호를 풉니다. (x − 3)² + 1 = x² − 6x + 9 + 1 = x² − 6x + 10. 한 항씩 미분하면 x² → 2x, −6x → −6, 10 → 0이므로</p>
+<p class="formula">f′(x) = 2x − 6 = 2(x − 3)</p>
+<p class="read">읽는 법: "f의 도함수는 x에서 3을 뺀 것의 2배." x = 5를 넣으면 2 × 2 = 4로, 3절에서 작은 걸음으로 잰 값과 같습니다.</p>
+<p>예제는 공식과 작은 걸음 추정을 세 곳에서 비교합니다.</p>
+<table>
+<tr><th>x</th><th>공식 2(x − 3)</th><th>작은 걸음</th><th>뜻</th></tr>
+<tr><td>0</td><td>−6.0000</td><td>−6.0000</td><td>오른쪽으로 가면 가파르게 내려간다</td></tr>
+<tr><td>3</td><td>0.0000</td><td>0.0000</td><td>골짜기 바닥: 평평하다</td></tr>
+<tr><td>5</td><td>4.0000</td><td>4.0000</td><td>오른쪽으로 가면 올라간다</td></tr>
+</table>
+<p>x = 3에서 미분이 0이라는 점을 기억하세요. <strong>가장 낮은 점(또는 가장 높은 점)에서는 바닥이 평평해서 기울기가 0</strong>입니다. 기울기가 0인 곳을 찾는 것이 최솟값을 찾는 열쇠입니다.</p>
+<p>예제의 마지막 확인도 보세요. x³의 x = 2에서의 미분은 공식으로 3 × 2² = 12이고, 작은 걸음으로도 12.0000입니다. e<sup>x</sup>의 x = 1에서의 미분은 둘 다 2.7183입니다.</p>
+
+<h2>5. 연쇄 법칙: 기계를 이어 붙이면 기울기는 곱해진다</h2>
+<div class="intuition">
+<p>톱니바퀴 세 개가 맞물려 있다고 합시다. 첫째 바퀴가 한 바퀴 돌 때 둘째는 2바퀴, 둘째가 한 바퀴 돌 때 셋째는 3바퀴 돕니다. 그러면 첫째가 한 바퀴 돌 때 셋째는 2 × 3 = 6바퀴 돕니다. 이어 붙인 기계에서는 <strong>각 단계의 비율을 곱하면</strong> 전체 비율이 나옵니다. 기울기도 똑같습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>합성 함수 (composite function)</dt><dd>한 함수의 출력을 다른 함수의 입력으로 넣어 이어 붙인 함수. "안쪽 기계"와 "바깥쪽 기계"로 이루어집니다</dd>
+<dt>연쇄 법칙 (chain rule)</dt><dd>이어 붙인 함수의 미분은 각 기계의 미분을 곱한 것이라는 규칙</dd>
+</dl></div>
+<p>예: k(x) = (2x + 1)². 이 함수는 두 기계를 이은 것입니다.</p>
+<table>
+<tr><th>단계</th><th>기계</th><th>기울기</th><th>x = 1일 때</th></tr>
+<tr><td>안쪽</td><td>u = 2x + 1</td><td>2</td><td>u = 3, 기울기 2</td></tr>
+<tr><td>바깥쪽</td><td>u²</td><td>2u</td><td>2 × 3 = 6</td></tr>
+<tr><td colspan="3"><strong>전체 = 곱</strong></td><td><strong>6 × 2 = 12</strong></td></tr>
+</table>
+<p>예제가 작은 걸음으로 재도 12.0000이 나옵니다.</p>
+<p class="formula">(f(g(x)))′ = f′(g(x)) · g′(x)</p>
+<p class="read">읽는 법: "바깥 함수 f 안에 안쪽 함수 g를 넣은 것의 미분은, 바깥 함수의 미분(안쪽 값 g(x)에서 잰 것) 곱하기 안쪽 함수의 미분."</p>
+<p>신경망은 수십, 수백 개의 기계를 줄줄이 이어 붙인 거대한 합성 함수입니다. 신경망의 학습 방법인 <strong>역전파</strong>는 이 연쇄 법칙을 끝에서부터 차례로 적용하는 것일 뿐입니다(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>).</p>
+
+<h2>6. 그래디언트: 여러 방향의 기울기</h2>
+<div class="intuition">
+<p>산비탈에 서 있으면 동쪽으로 갈 때의 경사와 북쪽으로 갈 때의 경사가 다를 수 있습니다. 두 방향의 경사를 따로 재서 화살표 하나로 묶은 것이 <strong>그래디언트</strong>입니다. 이 화살표는 가장 가파르게 <em>올라가는</em> 방향을 가리킵니다.</p>
+</div>
+<p>지금까지는 입력이 x 하나였습니다. 실제 모델은 고칠 숫자가 수백만 개입니다. 입력이 두 개인 그릇 모양 함수로 연습해 봅시다.</p>
+<p class="formula">f(x, y) = x² + 10y²</p>
+<p class="read">읽는 법: "x의 제곱 더하기 y의 제곱의 10배." 가장 낮은 점은 (0, 0)이고 높이는 0입니다.</p>
+<p>입력이 여러 개일 때는 <strong>한 번에 하나만</strong> 조금 움직여 기울기를 잽니다. y를 그대로 두고 x만 움직이면 10y²는 변하지 않으므로 기울기는 x²의 미분인 2x입니다. x를 그대로 두고 y만 움직이면 10y²의 미분인 20y입니다.</p>
+<div class="terms"><dl>
+<dt>편미분 (partial derivative)</dt><dd>다른 입력은 모두 고정하고 하나만 조금 바꿀 때의 기울기</dd>
+<dt>그래디언트 (gradient)</dt><dd>편미분들을 모아 놓은 벡터. ∇f라고 쓰고 "나블라 에프"라고 읽습니다</dd>
+</dl></div>
+<p class="formula">∇f(x, y) = (∂f/∂x, ∂f/∂y) = (2x, 20y)</p>
+<p class="read">읽는 법: "f의 그래디언트는 x 방향 편미분과 y 방향 편미분을 묶은 벡터다." 기호 ∂("라운드 디")는 "다른 것은 고정하고 이것만"이라는 편미분 표시입니다.</p>
+<p><a href="#ex-gradient_descent">gradient_descent.py</a>에서 점 (4, 1.5)를 계산해 보면, 높이는 4² + 10 × 1.5² = 16 + 22.5 = 38.5이고 그래디언트는 (2 × 4, 20 × 1.5) = (8, 30)입니다. 예제 출력 <code>gradient at (4, 1.5): [ 8. 30.]</code>과 같습니다. y 방향 기울기(30)가 x 방향(8)보다 훨씬 큽니다. 이 그릇은 y 방향으로 훨씬 가파르다는 뜻이고, 8절에서 중요해집니다.</p>
+
+<h2>7. 경사하강법: 기울기의 반대쪽으로 한 걸음씩</h2>
+<div class="intuition">
+<p>다시 안개 낀 산입니다. 발밑의 기울기를 느끼고, <strong>오르막의 반대쪽</strong>으로 한 걸음, 다시 느끼고 한 걸음. 걸음의 크기는 우리가 정합니다. 이 크기를 <strong>학습률</strong>이라고 부릅니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>경사하강법 (gradient descent)</dt><dd>기울기(그래디언트)의 반대 방향으로 조금씩 움직이기를 되풀이해 최솟값을 찾는 방법</dd>
+<dt>학습률 (learning rate)</dt><dd>한 걸음의 크기를 정하는 숫자. 그리스 문자 η("에타")로 씁니다</dd>
+<dt>손실 (loss)</dt><dd>모델이 얼마나 틀렸는지를 나타내는 숫자. 경사하강법이 줄이려는 대상입니다</dd>
+</dl></div>
+<p class="formula">x ← x − η · f′(x)</p>
+<p class="read">읽는 법: "x를, 지금 x에서 학습률 곱하기 기울기를 뺀 값으로 바꾼다." 화살표 ←는 "이 값으로 바꿔 넣는다"는 뜻입니다.</p>
+<p>왜 빼기일까요? 기울기가 음수(오른쪽으로 내리막)이면 빼기 음수는 더하기라서 오른쪽으로 갑니다. 기울기가 양수(오른쪽으로 오르막)이면 왼쪽으로 갑니다. 어느 쪽이든 <strong>언제나 내리막으로</strong> 갑니다.</p>
+<p>골짜기 f(x) = (x − 3)² + 1에서, x = 0, 학습률 0.1로 두 걸음을 손으로 가 봅시다.</p>
+<table>
+<tr><th>걸음</th><th>지금 x</th><th>기울기 2(x − 3)</th><th>새 x = x − 0.1 × 기울기</th></tr>
+<tr><td>1</td><td>0</td><td>−6</td><td>0 − 0.1 × (−6) = 0.6</td></tr>
+<tr><td>2</td><td>0.6</td><td>−4.8</td><td>0.6 − 0.1 × (−4.8) = 1.08</td></tr>
+</table>
+<p>예제도 <code>slope at x=0: -6.0 -&gt; new x: 0.6</code>, <code>slope at x=0.6: -4.8 -&gt; new x: 1.08</code>을 출력합니다. 바닥(x = 3)에 가까워질수록 기울기가 작아져서 걸음도 저절로 작아진다는 점이 재미있습니다.</p>
+<p>입력이 여러 개여도 규칙은 같습니다. 기울기 대신 그래디언트를 씁니다.</p>
+<p class="formula">w ← w − η · ∇L(w)</p>
+<p class="read">읽는 법: "모델의 숫자들 w를, 지금 w에서 학습률 곱하기 손실 L의 그래디언트를 뺀 값으로 바꾼다." 이 한 줄이 이 과목에 나오는 거의 모든 학습의 핵심입니다.</p>
+<p>그릇 x² + 10y²의 점 (4, 1.5)에서 학습률 0.09로 한 걸음 가면 (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2)이고, 높이는 38.5에서 25.1584로 내려갑니다.</p>
+
+<h2>8. 학습률: 너무 작게, 알맞게, 너무 크게</h2>
+<div class="intuition">
+<p>걸음이 너무 작으면 해가 질 때까지 산을 못 내려갑니다. 너무 크면 골짜기를 건너뛰어 반대편 비탈에 떨어집니다. 그보다 더 크면 건너뛸 때마다 더 높이 올라가 결국 산 밖으로 튕겨 나갑니다.</p>
+</div>
+<p>예제는 같은 골짜기에서 x = 0에서 출발해 학습률 네 가지로 8걸음씩 갑니다.</p>
+<table>
+<tr><th>학습률 η</th><th>x의 변화 (출력)</th><th>모습</th></tr>
+<tr><td>0.1</td><td>0.60, 1.08, 1.46, …, 2.50</td><td>느리지만 꾸준히 다가간다</td></tr>
+<tr><td>0.5</td><td>3.00, 3.00, 3.00, …</td><td>한 걸음에 바닥 (이 골짜기에서만 생기는 행운)</td></tr>
+<tr><td>0.9</td><td>5.40, 1.08, 4.54, 1.77, …, 2.50</td><td>바닥을 넘나들지만 결국 다가간다</td></tr>
+<tr><td>1.1</td><td>6.60, −1.32, 8.18, −3.22, …, −9.90</td><td>넘나들 때마다 더 멀어진다: <strong>발산</strong></td></tr>
+</table>
+<p>그림 <code>learning_rates.png</code>에서 네 경우를 곡선 위에 그린 모습을 보세요. 숫자 0, 1, 2, 3은 걸음 순서입니다.</p>
+<p>이유는 간단한 계산으로 알 수 있습니다. 바닥까지의 거리를 d = x − 3이라고 하면, 한 걸음 뒤의 거리는 d − η × 2d = (1 − 2η) × d입니다. 즉 걸음마다 거리에 (1 − 2η)가 곱해집니다.</p>
+<table>
+<tr><th>η</th><th>곱해지는 수 1 − 2η</th><th>결과</th></tr>
+<tr><td>0.1</td><td>0.8</td><td>거리가 매번 80%로: 천천히 줄어든다</td></tr>
+<tr><td>0.5</td><td>0</td><td>거리가 바로 0</td></tr>
+<tr><td>0.9</td><td>−0.8</td><td>부호가 바뀌며(반대편으로 건너뜀) 80%로 줄어든다</td></tr>
+<tr><td>1.1</td><td>−1.2</td><td>부호가 바뀌며 120%로 커진다: 발산</td></tr>
+</table>
+<div class="terms"><dl>
+<dt>수렴 (convergence)</dt><dd>걸음을 거듭할수록 한 값(여기서는 바닥)에 점점 가까워지는 것</dd>
+<dt>발산 (divergence)</dt><dd>걸음을 거듭할수록 점점 멀어지는 것</dd>
+</dl></div>
+<h3>좁고 긴 골짜기의 문제</h3>
+<p>입력이 여러 개이면 더 까다롭습니다. 그릇 x² + 10y²는 y 방향이 x 방향보다 10배 가파릅니다. 학습률 0.09로 30걸음 가면 이렇게 됩니다.</p>
+<table>
+<tr><th>걸음</th><th>x</th><th>y</th><th>높이</th></tr>
+<tr><td>0</td><td>4.0000</td><td>1.5000</td><td>38.5000</td></tr>
+<tr><td>1</td><td>3.2800</td><td>−1.2000</td><td>25.1584</td></tr>
+<tr><td>2</td><td>2.6896</td><td>0.9600</td><td>16.4499</td></tr>
+<tr><td>3</td><td>2.2055</td><td>−0.7680</td><td>10.7623</td></tr>
+<tr><td>10</td><td>0.5498</td><td>0.1611</td><td>0.5617</td></tr>
+<tr><td>30</td><td>0.0104</td><td>0.0019</td><td>0.0001</td></tr>
+</table>
+<p>y는 +, −, +, −로 바닥을 넘나들며(가파른 방향이라 걸음이 너무 큽니다) x는 천천히 기어갑니다(완만한 방향이라 걸음이 너무 작습니다). 그림 <code>gd_path.png</code>의 지그재그 경로가 바로 이것입니다. 학습률을 키워 x를 빨리 가게 하면 y가 발산하고(연습 문제 5), 줄이면 x가 더 느려집니다. 하나의 학습률로는 두 방향을 모두 만족시킬 수 없습니다. 모멘텀과 Adam 같은 <em>옵티마이저</em>는 바로 이 문제를 풀려고 만들어졌습니다(<a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>).</p>
+
+<div class="key">
+<p><strong>이 장의 요약</strong></p>
+<ul>
+<li><strong>기울기</strong>는 올라간 높이 ÷ 간 거리입니다. 두 점 사이를 한없이 좁힌 기울기가 한 점에서의 <strong>미분</strong>입니다.</li>
+<li>미분은 작은 걸음(<strong>수치 미분</strong>)으로 언제든 근사할 수 있고, 그것으로 공식의 결과를 검사합니다. 가장 낮은 점에서는 미분이 0입니다.</li>
+<li>이어 붙인 함수의 미분은 각 단계의 미분을 <strong>곱한 것</strong>입니다(연쇄 법칙). 역전파의 바탕입니다.</li>
+<li><strong>그래디언트</strong>는 여러 방향의 기울기를 모은 벡터이고, 가장 가파른 오르막을 가리킵니다.</li>
+<li><strong>경사하강법</strong>은 w ← w − η∇L(w)를 되풀이합니다. 학습률 η가 너무 작으면 느리고, 너무 크면 넘나들다 발산합니다.</li>
+</ul>
+</div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><strong>(손으로)</strong> f(x) = x²에서 x = 3과 x = 4 사이의 기울기, x = 3과 x = 3.1 사이의 기울기를 계산하세요. 공식으로 구한 미분 f′(3) = 2 × 3과 비교하면 어떤가요? <em>힌트: f(4) = 16, f(3.1) = 9.61입니다.</em></li>
+<li><strong>(손으로)</strong> 골짜기 f(x) = (x − 3)² + 1에서 x = 0, 학습률 0.25로 두 걸음을 가 보세요. 걸음마다 바닥까지의 거리에 몇이 곱해지나요? <em>힌트: 첫 걸음의 기울기는 −6이고, 8절의 (1 − 2η)를 쓰면 됩니다.</em></li>
+<li><strong>(손으로, 그다음 코드로)</strong> 연쇄 법칙으로 (3x − 2)²의 x = 1에서의 미분을 구하세요. 그다음 <code>slope_and_derivative.py</code>에 이 함수를 추가하고 <code>numerical_derivative</code>로 확인하세요. <em>힌트: 안쪽 3x − 2의 기울기는 3, 바깥쪽 u²의 기울기는 2u입니다.</em></li>
+<li><code>numerical_derivative</code>의 h를 1e-12(0.000000000001)로 바꿔 x = 5에서의 미분을 다시 계산해 보세요. 4에서 얼마나 벗어나나요? h를 1e-15로 하면요? <em>힌트: 3절의 "더 알아보기"를 다시 읽어 보세요.</em></li>
+<li><code>gradient_descent.py</code>의 2차원 학습률을 0.09에서 0.11로 바꾸면 y는 어떻게 되나요? y가 발산하지 않는 가장 큰 학습률은 얼마일까요? <em>힌트: y 방향 기울기는 20y이므로 걸음마다 y에는 (1 − 20η)가 곱해집니다.</em></li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-slope_and_derivative">
+        <div class="example-head">
+          <h3><span lang="en">Slopes and derivatives</span><span lang="ko">기울기와 미분</span><code lang="en">slope_and_derivative.py</code><code lang="ko">slope_and_derivative.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/calculus/examples/slope_and_derivative.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/calculus/examples/slope_and_derivative.ko.py">소스</a></span>
+          <p><span lang="en">A valley-shaped curve: slopes between two points that settle on the slope at one point, tiny-step derivatives checked against formulas, and three rules (power, eˣ, chain) checked the same way.</span><span lang="ko">골짜기 모양 곡선: 두 점 사이의 기울기가 한 점에서의 기울기로 자리 잡는 모습, 공식과 비교하는 작은 걸음 미분, 그리고 같은 방법으로 확인하는 공식 세 가지(거듭제곱, eˣ, 연쇄 법칙).</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · slope_and_derivative.py</summary>
+          <pre class="code"><code><span class="ln"># Slopes and derivatives</span>
+<span class="ln"># How steep is a curve at one point? We measure the slope between two points</span>
+<span class="ln"># on the curve and slide the second point closer and closer to the first.</span>
+<span class="ln"># The number the slopes settle on is the derivative.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import math</span>
+<span class="ln"></span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Our curve: a valley whose lowest point is at x = 3.</span>
+<span class="ln">def f(x):</span>
+<span class="ln">    return (x - 3) ** 2 + 1</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># A table of values: put x in, get f(x) out.</span>
+<span class="ln">for x in range(7):</span>
+<span class="ln">    print(f&quot;x = {x}   f(x) = {f(x)}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The slope between two points of the curve: how far f goes up,</span>
+<span class="ln"># divided by how far we moved to the right (&quot;rise over run&quot;).</span>
+<span class="ln">def slope_between(x1, x2):</span>
+<span class="ln">    return (f(x2) - f(x1)) / (x2 - x1)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(&quot;slope from x=3 to x=5:&quot;, slope_between(3, 5))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Keep the first point at x = 5 and move the second point closer each time.</span>
+<span class="ln"># h is the distance between the two points.</span>
+<span class="ln">x = 5</span>
+<span class="ln">for h in [2, 1, 0.1, 0.01, 0.001]:</span>
+<span class="ln">    print(f&quot;h = {h:&lt;6} slope from x=5 to x={x + h:&lt;6} = {slope_between(x, x + h):.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The slopes settle on 4: the steepness of the curve exactly AT x = 5.</span>
+<span class="ln"># That number is the derivative, written f'(5).</span>
+<span class="ln"># A computer gets very close by taking one tiny step to each side of x</span>
+<span class="ln"># (the &quot;central difference&quot;):</span>
+<span class="ln">def numerical_derivative(func, x, h=0.0001):</span>
+<span class="ln">    return (func(x + h) - func(x - h)) / (2 * h)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Algebra gives the derivative of f as a formula: f'(x) = 2(x - 3).</span>
+<span class="ln">def df(x):</span>
+<span class="ln">    return 2 * (x - 3)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># The formula and the tiny-step estimate agree everywhere.</span>
+<span class="ln">for x in [0, 3, 5]:</span>
+<span class="ln">    print(f&quot;x = {x}: formula {df(x):7.4f}   tiny step {numerical_derivative(f, x):7.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Three derivative rules, each checked with tiny steps.</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cube(x):</span>
+<span class="ln">    return x ** 3</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def square_of_line(x):</span>
+<span class="ln">    return (2 * x + 1) ** 2</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Power rule: x^3 has derivative 3x^2. At x = 2 that is 3 * 4 = 12.</span>
+<span class="ln">print(f&quot;x^3 at x=2:      rule {3 * 2 ** 2:.4f}   tiny step {numerical_derivative(cube, 2):.4f}&quot;)</span>
+<span class="ln"># The number e: e^x is its own derivative. At x = 1 both are e = 2.718...</span>
+<span class="ln">print(f&quot;e^x at x=1:      rule {math.exp(1):.4f}   tiny step {numerical_derivative(math.exp, 1):.4f}&quot;)</span>
+<span class="ln"># Chain rule: (2x + 1)^2 has derivative 2(2x + 1) * 2. At x = 1 that is 2 * 3 * 2 = 12.</span>
+<span class="ln">print(f&quot;(2x+1)^2 at x=1: rule {2 * (2 * 1 + 1) * 2:.4f}   tiny step {numerical_derivative(square_of_line, 1):.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A picture: lines through the point (5, f(5)) and a second point h further</span>
+<span class="ln"># right. As h shrinks they turn towards the tangent, the line that just</span>
+<span class="ln"># touches the curve at x = 5 and has slope f'(5) = 4.</span>
+<span class="ln">xs = np.linspace(0, 7.5, 200)</span>
+<span class="ln">fig, ax = plt.subplots(figsize=(6, 4.2))</span>
+<span class="ln">ax.plot(xs, f(xs), color=&quot;black&quot;, lw=2, label=&quot;f(x) = (x - 3)² + 1&quot;)</span>
+<span class="ln">for h, color in [(2, &quot;#c5d8f0&quot;), (1, &quot;#7fa7dc&quot;), (0.5, &quot;#3b74c4&quot;)]:</span>
+<span class="ln">    s = slope_between(5, 5 + h)</span>
+<span class="ln">    ax.plot(xs, f(5) + s * (xs - 5), color=color, lw=1.5, label=f&quot;h = {h}: slope {s:.1f}&quot;)</span>
+<span class="ln">    ax.plot(5 + h, f(5 + h), &quot;o&quot;, color=color)</span>
+<span class="ln">ax.plot(xs, f(5) + df(5) * (xs - 5), &quot;--&quot;, color=&quot;tab:red&quot;, lw=2, label=&quot;tangent: slope 4&quot;)</span>
+<span class="ln">ax.plot(5, f(5), &quot;o&quot;, color=&quot;tab:red&quot;, markersize=8)</span>
+<span class="ln">ax.set_xlim(0, 7.5)</span>
+<span class="ln">ax.set_ylim(-2, 20)</span>
+<span class="ln">ax.set_xlabel(&quot;x&quot;)</span>
+<span class="ln">ax.set_ylabel(&quot;f(x)&quot;)</span>
+<span class="ln">ax.grid(alpha=0.3)</span>
+<span class="ln">ax.legend(loc=&quot;upper left&quot;, fontsize=8)</span>
+<span class="ln">ax.set_title(&quot;Slopes between two points approach the slope at x = 5&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;secants.png&quot;, dpi=110)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: change the curve to f(x) = x ** 2 and predict the slope at x = 5 before</span>
+<span class="ln"># you run it. Then try a tiny step h that is far too small, like 1e-12. What</span>
+<span class="ln"># goes wrong, and why might a computer struggle with very tiny numbers?</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>def f(x):
+    return (x - 3) ** 2 + 1</code></pre><p><code>def</code> makes a <strong>function</strong>: a small machine with a name. You give it <code>x</code>, and <code>return</code> hands back the answer. <code>**</code> means "to the power of", so <code>(x - 3) ** 2</code> is (x − 3)².</p></li><li><pre class="walk-code"><code>for x in range(7):</code></pre><p><code>range(7)</code> counts 0, 1, 2, … 6 (seven numbers, starting at 0). The <code>for</code> loop runs the indented line once for each of them, so we get one row of the table per x.</p></li><li><pre class="walk-code"><code>    return (f(x2) - f(x1)) / (x2 - x1)</code></pre><p>Rise over run: how much the height changed, divided by how far we moved. From x = 3 to x = 5 the height goes from 1 to 5, so the slope is 4 / 2 = 2.0.</p></li><li><pre class="walk-code"><code>for h in [2, 1, 0.1, 0.01, 0.001]:</code></pre><p>A <strong>list</strong> of step sizes, each ten times smaller than the last (after the first two). Watch the printed slopes: 6, 5, 4.1, 4.01, 4.001 — they creep towards 4.</p></li><li><pre class="walk-code"><code>    return (func(x + h) - func(x - h)) / (2 * h)</code></pre><p>The central difference: one tiny step to the right, one to the left, and the slope between those two points. <code>func</code> is itself a function handed in as an input — in Python a function can be passed around like a number. <code>h=0.0001</code> in the first line is a <em>default</em>: used when we don't give h.</p></li><li><pre class="walk-code"><code>    print(f&quot;x = {x}: formula {df(x):7.4f}   tiny step {numerical_derivative(f, x):7.4f}&quot;)</code></pre><p>An <strong>f-string</strong> (the <code>f</code> before the quotes) fills values into text inside <code>{ }</code>. <code>:7.4f</code> means "7 characters wide, 4 digits after the decimal point", which lines the columns up.</p></li><li><pre class="walk-code"><code>print(f&quot;e^x at x=1:      rule {math.exp(1):.4f}   tiny step {numerical_derivative(math.exp, 1):.4f}&quot;)</code></pre><p><code>math.exp(1)</code> calls the function and gives e¹ = 2.7183. <code>math.exp</code> without brackets is the function itself, handed to <code>numerical_derivative</code> to be measured. Both print 2.7183.</p></li><li><pre class="walk-code"><code>    ax.plot(xs, f(5) + s * (xs - 5), color=color, lw=1.5, label=f&quot;h = {h}: slope {s:.1f}&quot;)</code></pre><p>A straight line through the point (5, f(5)) with slope <code>s</code>: start at height f(5) and rise <code>s</code> for every 1 you move right. <code>xs</code> holds 200 x values, and NumPy computes all 200 heights at once.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · slope_and_derivative.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 기울기와 미분</span>
+<span class="ln"># 곡선의 한 점은 얼마나 가파를까? 곡선 위 두 점 사이의 기울기를 재고, 두 번째 점을</span>
+<span class="ln"># 첫 번째 점 쪽으로 점점 더 가까이 옮겨 봅니다. 기울기들이 다가가는 숫자가</span>
+<span class="ln"># 바로 미분입니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import math</span>
+<span class="ln"></span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: 노트북 밖에서 실행하면 그림을 파일로 저장</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 우리의 곡선: 가장 낮은 점이 x = 3에 있는 골짜기.</span>
+<span class="ln">def f(x):</span>
+<span class="ln">    return (x - 3) ** 2 + 1</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 값의 표: x를 넣으면 f(x)가 나옵니다.</span>
+<span class="ln">for x in range(7):</span>
+<span class="ln">    print(f&quot;x = {x}   f(x) = {f(x)}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 곡선 위 두 점 사이의 기울기: f가 올라간 만큼을</span>
+<span class="ln"># 오른쪽으로 움직인 만큼으로 나눕니다(&quot;올라간 높이 ÷ 간 거리&quot;).</span>
+<span class="ln">def slope_between(x1, x2):</span>
+<span class="ln">    return (f(x2) - f(x1)) / (x2 - x1)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(&quot;slope from x=3 to x=5:&quot;, slope_between(3, 5))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 첫 번째 점은 x = 5에 두고, 두 번째 점을 매번 더 가까이 옮깁니다.</span>
+<span class="ln"># h는 두 점 사이의 거리입니다.</span>
+<span class="ln">x = 5</span>
+<span class="ln">for h in [2, 1, 0.1, 0.01, 0.001]:</span>
+<span class="ln">    print(f&quot;h = {h:&lt;6} slope from x=5 to x={x + h:&lt;6} = {slope_between(x, x + h):.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 기울기들이 4에 자리 잡습니다. 이것이 정확히 x = 5 &quot;에서의&quot; 곡선의 가파름입니다.</span>
+<span class="ln"># 이 숫자가 미분이고, f'(5)라고 씁니다.</span>
+<span class="ln"># 컴퓨터는 x의 양쪽으로 아주 작은 한 걸음씩 가 보면 매우 가까운 값을 얻습니다</span>
+<span class="ln"># (&quot;중앙 차분&quot;):</span>
+<span class="ln">def numerical_derivative(func, x, h=0.0001):</span>
+<span class="ln">    return (func(x + h) - func(x - h)) / (2 * h)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 대수로 구하면 f의 도함수는 공식 f'(x) = 2(x - 3)입니다.</span>
+<span class="ln">def df(x):</span>
+<span class="ln">    return 2 * (x - 3)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 공식과 작은 걸음 추정값은 어디서나 일치합니다.</span>
+<span class="ln">for x in [0, 3, 5]:</span>
+<span class="ln">    print(f&quot;x = {x}: formula {df(x):7.4f}   tiny step {numerical_derivative(f, x):7.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 미분 공식 세 가지를, 각각 작은 걸음으로 확인합니다.</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cube(x):</span>
+<span class="ln">    return x ** 3</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def square_of_line(x):</span>
+<span class="ln">    return (2 * x + 1) ** 2</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 거듭제곱 공식: x^3의 도함수는 3x^2. x = 2에서는 3 * 4 = 12.</span>
+<span class="ln">print(f&quot;x^3 at x=2:      rule {3 * 2 ** 2:.4f}   tiny step {numerical_derivative(cube, 2):.4f}&quot;)</span>
+<span class="ln"># 숫자 e: e^x는 미분해도 자기 자신. x = 1에서는 둘 다 e = 2.718...</span>
+<span class="ln">print(f&quot;e^x at x=1:      rule {math.exp(1):.4f}   tiny step {numerical_derivative(math.exp, 1):.4f}&quot;)</span>
+<span class="ln"># 연쇄 법칙: (2x + 1)^2의 도함수는 2(2x + 1) * 2. x = 1에서는 2 * 3 * 2 = 12.</span>
+<span class="ln">print(f&quot;(2x+1)^2 at x=1: rule {2 * (2 * 1 + 1) * 2:.4f}   tiny step {numerical_derivative(square_of_line, 1):.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 그림: 점 (5, f(5))와 h만큼 오른쪽에 있는 두 번째 점을 지나는 직선들.</span>
+<span class="ln"># h가 줄어들수록 직선이 접선 쪽으로 돌아갑니다. 접선은 x = 5에서 곡선에</span>
+<span class="ln"># 살짝 닿기만 하는 직선이고, 기울기는 f'(5) = 4입니다.</span>
+<span class="ln">xs = np.linspace(0, 7.5, 200)</span>
+<span class="ln">fig, ax = plt.subplots(figsize=(6, 4.2))</span>
+<span class="ln">ax.plot(xs, f(xs), color=&quot;black&quot;, lw=2, label=&quot;f(x) = (x - 3)² + 1&quot;)</span>
+<span class="ln">for h, color in [(2, &quot;#c5d8f0&quot;), (1, &quot;#7fa7dc&quot;), (0.5, &quot;#3b74c4&quot;)]:</span>
+<span class="ln">    s = slope_between(5, 5 + h)</span>
+<span class="ln">    ax.plot(xs, f(5) + s * (xs - 5), color=color, lw=1.5, label=f&quot;h = {h}: slope {s:.1f}&quot;)</span>
+<span class="ln">    ax.plot(5 + h, f(5 + h), &quot;o&quot;, color=color)</span>
+<span class="ln">ax.plot(xs, f(5) + df(5) * (xs - 5), &quot;--&quot;, color=&quot;tab:red&quot;, lw=2, label=&quot;tangent: slope 4&quot;)</span>
+<span class="ln">ax.plot(5, f(5), &quot;o&quot;, color=&quot;tab:red&quot;, markersize=8)</span>
+<span class="ln">ax.set_xlim(0, 7.5)</span>
+<span class="ln">ax.set_ylim(-2, 20)</span>
+<span class="ln">ax.set_xlabel(&quot;x&quot;)</span>
+<span class="ln">ax.set_ylabel(&quot;f(x)&quot;)</span>
+<span class="ln">ax.grid(alpha=0.3)</span>
+<span class="ln">ax.legend(loc=&quot;upper left&quot;, fontsize=8)</span>
+<span class="ln">ax.set_title(&quot;Slopes between two points approach the slope at x = 5&quot;)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;secants.png&quot;, dpi=110)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 곡선을 f(x) = x ** 2로 바꾸고, 실행하기 전에 x = 5에서의 기울기를</span>
+<span class="ln"># 예측해 보세요. 그다음 h를 1e-12처럼 지나치게 작게 해 보세요. 무엇이 잘못되나요?</span>
+<span class="ln"># 컴퓨터가 아주 작은 숫자를 다룰 때 왜 어려움을 겪을까요?</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>def f(x):
+    return (x - 3) ** 2 + 1</code></pre><p><code>def</code>는 <strong>함수</strong>를 만듭니다. 이름이 붙은 작은 기계입니다. <code>x</code>를 넣으면 <code>return</code>이 답을 돌려줍니다. <code>**</code>는 "거듭제곱"이라서 <code>(x - 3) ** 2</code>는 (x − 3)²입니다.</p></li><li><pre class="walk-code"><code>for x in range(7):</code></pre><p><code>range(7)</code>은 0, 1, 2, … 6을 셉니다(0부터 시작해 숫자 일곱 개). <code>for</code> 반복문은 들여쓴 줄을 그 숫자마다 한 번씩 실행하므로, x마다 표의 한 줄이 나옵니다.</p></li><li><pre class="walk-code"><code>    return (f(x2) - f(x1)) / (x2 - x1)</code></pre><p>올라간 높이 ÷ 간 거리입니다. 높이가 얼마나 바뀌었는지를 얼마나 움직였는지로 나눕니다. x = 3에서 x = 5로 가면 높이가 1에서 5로 바뀌므로 기울기는 4 / 2 = 2.0입니다.</p></li><li><pre class="walk-code"><code>for h in [2, 1, 0.1, 0.01, 0.001]:</code></pre><p>간격 h를 담은 <strong>리스트</strong>입니다. 처음 두 개 다음부터는 앞의 것보다 10배씩 작습니다. 출력된 기울기 6, 5, 4.1, 4.01, 4.001이 4로 다가가는 것을 보세요.</p></li><li><pre class="walk-code"><code>    return (func(x + h) - func(x - h)) / (2 * h)</code></pre><p>중앙 차분입니다. 오른쪽으로 아주 작게 한 걸음, 왼쪽으로 한 걸음 간 두 점 사이의 기울기를 잽니다. <code>func</code>는 입력으로 건네받은 함수입니다. Python에서는 함수도 숫자처럼 주고받을 수 있습니다. 첫 줄의 <code>h=0.0001</code>은 <em>기본값</em>으로, h를 따로 주지 않으면 이 값을 씁니다.</p></li><li><pre class="walk-code"><code>    print(f&quot;x = {x}: formula {df(x):7.4f}   tiny step {numerical_derivative(f, x):7.4f}&quot;)</code></pre><p><strong>f-문자열</strong>(따옴표 앞의 <code>f</code>)은 <code>{ }</code> 안의 값을 글자 사이에 끼워 넣습니다. <code>:7.4f</code>는 "7칸 너비, 소수점 아래 4자리"라는 뜻이고, 덕분에 열이 가지런히 맞습니다.</p></li><li><pre class="walk-code"><code>print(f&quot;e^x at x=1:      rule {math.exp(1):.4f}   tiny step {numerical_derivative(math.exp, 1):.4f}&quot;)</code></pre><p><code>math.exp(1)</code>은 함수를 불러 e¹ = 2.7183을 얻습니다. 괄호 없는 <code>math.exp</code>는 함수 그 자체이고, 기울기를 재도록 <code>numerical_derivative</code>에 건네집니다. 둘 다 2.7183이 나옵니다.</p></li><li><pre class="walk-code"><code>    ax.plot(xs, f(5) + s * (xs - 5), color=color, lw=1.5, label=f&quot;h = {h}: slope {s:.1f}&quot;)</code></pre><p>점 (5, f(5))를 지나고 기울기가 <code>s</code>인 직선입니다. 높이 f(5)에서 출발해 오른쪽으로 1 갈 때마다 <code>s</code>만큼 올라갑니다. <code>xs</code>에는 x 값 200개가 들어 있고, NumPy가 높이 200개를 한꺼번에 계산합니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">x = 0   f(x) = 10
+x = 1   f(x) = 5
+x = 2   f(x) = 2
+x = 3   f(x) = 1
+x = 4   f(x) = 2
+x = 5   f(x) = 5
+x = 6   f(x) = 10
+slope from x=3 to x=5: 2.0
+h = 2      slope from x=5 to x=7      = 6.0000
+h = 1      slope from x=5 to x=6      = 5.0000
+h = 0.1    slope from x=5 to x=5.1    = 4.1000
+h = 0.01   slope from x=5 to x=5.01   = 4.0100
+h = 0.001  slope from x=5 to x=5.001  = 4.0010
+x = 0: formula -6.0000   tiny step -6.0000
+x = 3: formula  0.0000   tiny step  0.0000
+x = 5: formula  4.0000   tiny step  4.0000
+x^3 at x=2:      rule 12.0000   tiny step 12.0000
+e^x at x=1:      rule 2.7183   tiny step 2.7183
+(2x+1)^2 at x=1: rule 12.0000   tiny step 12.0000</pre>
+        </details><figure><img src="../content/calculus/examples/secants.png" alt="Slopes and derivatives" loading="lazy"></figure>
+      </article>
+      <article class="example" id="ex-gradient_descent">
+        <div class="example-head">
+          <h3><span lang="en">Gradient descent: walking downhill</span><span lang="ko">경사하강법: 내리막으로 걷기</span><code lang="en">gradient_descent.py</code><code lang="ko">gradient_descent.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/calculus/examples/gradient_descent.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/calculus/examples/gradient_descent.ko.py">소스</a></span>
+          <p><span lang="en">Two steps by hand, four learning rates from slow to runaway, and a zig-zag path down a long, narrow bowl in two dimensions.</span><span lang="ko">손으로 두 걸음, 느린 것부터 폭주하는 것까지 학습률 네 가지, 그리고 길고 좁은 2차원 그릇을 지그재그로 내려가는 경로.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · gradient_descent.py</summary>
+          <pre class="code"><code><span class="ln"># Gradient descent: walking downhill</span>
+<span class="ln"># Almost every model in this course learns the same way: measure the slope of</span>
+<span class="ln"># its error, then take a small step downhill, and repeat. Here it is with</span>
+<span class="ln"># nothing but NumPy.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: draw to a file when run outside a notebook</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># The valley from slope_and_derivative.py. Its lowest point is at x = 3.</span>
+<span class="ln">def f(x):</span>
+<span class="ln">    return (x - 3) ** 2 + 1</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Its derivative, the slope at x.</span>
+<span class="ln">def df(x):</span>
+<span class="ln">    return 2 * (x - 3)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># One step by hand. Start at x = 0 with a learning rate of 0.1.</span>
+<span class="ln">x = 0.0</span>
+<span class="ln">learning_rate = 0.1</span>
+<span class="ln">slope = df(x)</span>
+<span class="ln">x = x - learning_rate * slope</span>
+<span class="ln">print(&quot;slope at x=0:&quot;, slope, &quot;-&gt; new x:&quot;, round(x, 4))</span>
+<span class="ln"></span>
+<span class="ln"># A second step from the new place.</span>
+<span class="ln">slope = df(x)</span>
+<span class="ln">x = x - learning_rate * slope</span>
+<span class="ln">print(&quot;slope at x=0.6:&quot;, round(slope, 4), &quot;-&gt; new x:&quot;, round(x, 4))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Repeat the same rule many times, for four different learning rates.</span>
+<span class="ln">def descend(learning_rate, x=0.0, steps=8):</span>
+<span class="ln">    path = [x]</span>
+<span class="ln">    for _ in range(steps):</span>
+<span class="ln">        x = x - learning_rate * df(x)</span>
+<span class="ln">        path.append(x)</span>
+<span class="ln">    return path</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for lr in [0.1, 0.5, 0.9, 1.1]:</span>
+<span class="ln">    path = descend(lr)</span>
+<span class="ln">    print(f&quot;lr={lr:&lt;4} x: &quot; + &quot; &quot;.join(f&quot;{p:6.2f}&quot; for p in path))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Draw each run on the curve. The numbers show the order of the steps.</span>
+<span class="ln">fig, axes = plt.subplots(1, 4, figsize=(13, 3.4))</span>
+<span class="ln">for ax, lr in zip(axes, [0.1, 0.5, 0.9, 1.1]):</span>
+<span class="ln">    path = np.array(descend(lr))</span>
+<span class="ln">    left, right = min(path.min(), 0) - 1, max(path.max(), 6) + 1</span>
+<span class="ln">    xs = np.linspace(left, right, 300)</span>
+<span class="ln">    ax.plot(xs, f(xs), color=&quot;lightgray&quot;, lw=2)</span>
+<span class="ln">    ax.plot(path, f(path), &quot;o-&quot;, color=&quot;tab:red&quot;, markersize=4, lw=1)</span>
+<span class="ln">    for i in range(4):</span>
+<span class="ln">        if i == 0 or path[i] != path[i - 1]:</span>
+<span class="ln">            ax.annotate(str(i), (path[i], f(path[i])), textcoords=&quot;offset points&quot;, xytext=(4, 4), fontsize=8)</span>
+<span class="ln">    ax.set_title(f&quot;learning rate {lr}&quot;)</span>
+<span class="ln">    ax.set_xlabel(&quot;x&quot;)</span>
+<span class="ln">    ax.grid(alpha=0.3)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;learning_rates.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Two inputs: a long, narrow bowl f(x, y) = x^2 + 10y^2.</span>
+<span class="ln"># The gradient collects the two slopes into a vector: (2x, 20y).</span>
+<span class="ln">def bowl(p):</span>
+<span class="ln">    x, y = p</span>
+<span class="ln">    return x ** 2 + 10 * y ** 2</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def gradient(p):</span>
+<span class="ln">    x, y = p</span>
+<span class="ln">    return np.array([2 * x, 20 * y])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">p = np.array([4.0, 1.5])</span>
+<span class="ln">print(&quot;height at (4, 1.5):&quot;, bowl(p))</span>
+<span class="ln">print(&quot;gradient at (4, 1.5):&quot;, gradient(p))</span>
+<span class="ln">step = p - 0.09 * gradient(p)</span>
+<span class="ln">print(&quot;one step against the gradient:&quot;, step.round(4), &quot;height&quot;, round(float(bowl(step)), 4))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Thirty steps with learning rate 0.09.</span>
+<span class="ln">trail = [p]</span>
+<span class="ln">for _ in range(30):</span>
+<span class="ln">    p = p - 0.09 * gradient(p)</span>
+<span class="ln">    trail.append(p)</span>
+<span class="ln">trail = np.array(trail)</span>
+<span class="ln">for i in [0, 1, 2, 3, 10, 30]:</span>
+<span class="ln">    print(f&quot;step {i:2}: x = {trail[i][0]:7.4f}   y = {trail[i][1]:7.4f}   height {bowl(trail[i]):8.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># The path on a contour map (each ring is one height, like a hiking map).</span>
+<span class="ln">xs, ys = np.meshgrid(np.linspace(-5, 5, 200), np.linspace(-2, 2, 200))</span>
+<span class="ln">fig, ax = plt.subplots(figsize=(7, 3.4))</span>
+<span class="ln">ax.contour(xs, ys, xs ** 2 + 10 * ys ** 2, levels=15, cmap=&quot;viridis&quot;, linewidths=0.8)</span>
+<span class="ln">ax.plot(trail[:, 0], trail[:, 1], &quot;o-&quot;, color=&quot;#d9480f&quot;, markersize=3, label=&quot;gradient descent, learning rate 0.09&quot;)</span>
+<span class="ln">ax.plot(0, 0, &quot;*&quot;, color=&quot;black&quot;, markersize=10, label=&quot;lowest point&quot;)</span>
+<span class="ln">ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">ax.set_title(&quot;Gradient descent on f(x, y) = x² + 10y²&quot;)</span>
+<span class="ln">ax.legend(loc=&quot;upper left&quot;, fontsize=8)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;gd_path.png&quot;, dpi=120)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: change the 2-D learning rate from 0.09 to 0.11 and run it again.</span>
+<span class="ln"># Watch y. Can you explain what you see using the slope 20y?</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>x = x - learning_rate * slope</code></pre><p>The whole method in one line. The right side is computed first with the <em>old</em> x, then the result is stored back into <code>x</code> (<code>=</code> means "store", not "is equal"). Slope −6 at x = 0 gives 0 − 0.1 × (−6) = 0.6: a negative slope moves us right, downhill.</p></li><li><pre class="walk-code"><code>def descend(learning_rate, x=0.0, steps=8):</code></pre><p>A function with three inputs. <code>x=0.0</code> and <code>steps=8</code> are defaults, so <code>descend(0.1)</code> starts at 0 and takes 8 steps.</p></li><li><pre class="walk-code"><code>        x = x - learning_rate * df(x)
+        path.append(x)</code></pre><p>The same rule inside a loop. <code>path.append(x)</code> adds each new position to the end of the list <code>path</code>, so we can print and draw the whole walk afterwards.</p></li><li><pre class="walk-code"><code>    print(f&quot;lr={lr:&lt;4} x: &quot; + &quot; &quot;.join(f&quot;{p:6.2f}&quot; for p in path))</code></pre><p><code>f"{p:6.2f}" for p in path</code> turns every position into text with 2 decimals, and <code>" ".join(...)</code> glues them together with spaces. <code>:&lt;4</code> pads the learning rate to 4 characters, left-aligned.</p></li><li><pre class="walk-code"><code>    return np.array([2 * x, 20 * y])</code></pre><p>The gradient: the slope in the x direction (2x, with y held still) and in the y direction (20y, with x held still), packed into one vector. At (4, 1.5) it is (8, 30): much steeper in y.</p></li><li><pre class="walk-code"><code>step = p - 0.09 * gradient(p)</code></pre><p>The same rule with vectors: both coordinates move at once. (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2). The height drops from 38.5 to 25.1584, but y jumped past 0 to the other side.</p></li><li><pre class="walk-code"><code>trail = np.array(trail)</code></pre><p>Turns the list of points into a table with one row per step and two columns (x and y). <code>trail[i][0]</code> is the x of step i, and <code>trail[:, 0]</code> is the whole x column, ready to plot.</p></li><li><pre class="walk-code"><code>ax.contour(xs, ys, xs ** 2 + 10 * ys ** 2, levels=15, cmap=&quot;viridis&quot;, linewidths=0.8)</code></pre><p>Draws 15 contour lines: each ring joins points of equal height, like a hiking map. Rings packed close together mean steep ground — here in the y direction.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · gradient_descent.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 경사하강법: 내리막으로 걷기</span>
+<span class="ln"># 이 과목의 거의 모든 모델은 같은 방식으로 배웁니다. 자기 오차의 기울기를 재고,</span>
+<span class="ln"># 내리막 쪽으로 작게 한 걸음 옮기고, 이것을 되풀이합니다. NumPy만으로 해 봅니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">import matplotlib</span>
+<span class="ln"></span>
+<span class="ln">matplotlib.use(&quot;Agg&quot;)  # script-only: 노트북 밖에서 실행하면 그림을 파일로 저장</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># slope_and_derivative.py의 골짜기. 가장 낮은 점은 x = 3입니다.</span>
+<span class="ln">def f(x):</span>
+<span class="ln">    return (x - 3) ** 2 + 1</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># f의 도함수: x에서의 기울기.</span>
+<span class="ln">def df(x):</span>
+<span class="ln">    return 2 * (x - 3)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 손으로 한 걸음. x = 0에서 학습률 0.1로 출발합니다.</span>
+<span class="ln">x = 0.0</span>
+<span class="ln">learning_rate = 0.1</span>
+<span class="ln">slope = df(x)</span>
+<span class="ln">x = x - learning_rate * slope</span>
+<span class="ln">print(&quot;slope at x=0:&quot;, slope, &quot;-&gt; new x:&quot;, round(x, 4))</span>
+<span class="ln"></span>
+<span class="ln"># 새 자리에서 두 번째 걸음.</span>
+<span class="ln">slope = df(x)</span>
+<span class="ln">x = x - learning_rate * slope</span>
+<span class="ln">print(&quot;slope at x=0.6:&quot;, round(slope, 4), &quot;-&gt; new x:&quot;, round(x, 4))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 같은 규칙을 여러 번 되풀이합니다. 학습률 네 가지로.</span>
+<span class="ln">def descend(learning_rate, x=0.0, steps=8):</span>
+<span class="ln">    path = [x]</span>
+<span class="ln">    for _ in range(steps):</span>
+<span class="ln">        x = x - learning_rate * df(x)</span>
+<span class="ln">        path.append(x)</span>
+<span class="ln">    return path</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for lr in [0.1, 0.5, 0.9, 1.1]:</span>
+<span class="ln">    path = descend(lr)</span>
+<span class="ln">    print(f&quot;lr={lr:&lt;4} x: &quot; + &quot; &quot;.join(f&quot;{p:6.2f}&quot; for p in path))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 각 실행을 곡선 위에 그립니다. 숫자는 걸음의 순서입니다.</span>
+<span class="ln">fig, axes = plt.subplots(1, 4, figsize=(13, 3.4))</span>
+<span class="ln">for ax, lr in zip(axes, [0.1, 0.5, 0.9, 1.1]):</span>
+<span class="ln">    path = np.array(descend(lr))</span>
+<span class="ln">    left, right = min(path.min(), 0) - 1, max(path.max(), 6) + 1</span>
+<span class="ln">    xs = np.linspace(left, right, 300)</span>
+<span class="ln">    ax.plot(xs, f(xs), color=&quot;lightgray&quot;, lw=2)</span>
+<span class="ln">    ax.plot(path, f(path), &quot;o-&quot;, color=&quot;tab:red&quot;, markersize=4, lw=1)</span>
+<span class="ln">    for i in range(4):</span>
+<span class="ln">        if i == 0 or path[i] != path[i - 1]:</span>
+<span class="ln">            ax.annotate(str(i), (path[i], f(path[i])), textcoords=&quot;offset points&quot;, xytext=(4, 4), fontsize=8)</span>
+<span class="ln">    ax.set_title(f&quot;learning rate {lr}&quot;)</span>
+<span class="ln">    ax.set_xlabel(&quot;x&quot;)</span>
+<span class="ln">    ax.grid(alpha=0.3)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;learning_rates.png&quot;, dpi=100)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 입력이 두 개: 길고 좁은 그릇 f(x, y) = x^2 + 10y^2.</span>
+<span class="ln"># 그래디언트는 두 기울기를 벡터 하나로 모은 것입니다: (2x, 20y).</span>
+<span class="ln">def bowl(p):</span>
+<span class="ln">    x, y = p</span>
+<span class="ln">    return x ** 2 + 10 * y ** 2</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def gradient(p):</span>
+<span class="ln">    x, y = p</span>
+<span class="ln">    return np.array([2 * x, 20 * y])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">p = np.array([4.0, 1.5])</span>
+<span class="ln">print(&quot;height at (4, 1.5):&quot;, bowl(p))</span>
+<span class="ln">print(&quot;gradient at (4, 1.5):&quot;, gradient(p))</span>
+<span class="ln">step = p - 0.09 * gradient(p)</span>
+<span class="ln">print(&quot;one step against the gradient:&quot;, step.round(4), &quot;height&quot;, round(float(bowl(step)), 4))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 학습률 0.09로 서른 걸음.</span>
+<span class="ln">trail = [p]</span>
+<span class="ln">for _ in range(30):</span>
+<span class="ln">    p = p - 0.09 * gradient(p)</span>
+<span class="ln">    trail.append(p)</span>
+<span class="ln">trail = np.array(trail)</span>
+<span class="ln">for i in [0, 1, 2, 3, 10, 30]:</span>
+<span class="ln">    print(f&quot;step {i:2}: x = {trail[i][0]:7.4f}   y = {trail[i][1]:7.4f}   height {bowl(trail[i]):8.4f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 등고선 지도 위의 경로 (고리 하나가 높이 하나, 등산 지도처럼).</span>
+<span class="ln">xs, ys = np.meshgrid(np.linspace(-5, 5, 200), np.linspace(-2, 2, 200))</span>
+<span class="ln">fig, ax = plt.subplots(figsize=(7, 3.4))</span>
+<span class="ln">ax.contour(xs, ys, xs ** 2 + 10 * ys ** 2, levels=15, cmap=&quot;viridis&quot;, linewidths=0.8)</span>
+<span class="ln">ax.plot(trail[:, 0], trail[:, 1], &quot;o-&quot;, color=&quot;#d9480f&quot;, markersize=3, label=&quot;gradient descent, learning rate 0.09&quot;)</span>
+<span class="ln">ax.plot(0, 0, &quot;*&quot;, color=&quot;black&quot;, markersize=10, label=&quot;lowest point&quot;)</span>
+<span class="ln">ax.set_aspect(&quot;equal&quot;)</span>
+<span class="ln">ax.set_title(&quot;Gradient descent on f(x, y) = x² + 10y²&quot;)</span>
+<span class="ln">ax.legend(loc=&quot;upper left&quot;, fontsize=8)</span>
+<span class="ln">fig.tight_layout()</span>
+<span class="ln">fig.savefig(&quot;gd_path.png&quot;, dpi=120)  # script-only</span>
+<span class="ln"># notebook-only: plt.show()</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 2차원 학습률을 0.09에서 0.11로 바꿔 다시 실행해 보세요.</span>
+<span class="ln"># y를 지켜보세요. 기울기 20y를 써서 보이는 현상을 설명할 수 있나요?</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>x = x - learning_rate * slope</code></pre><p>방법 전체가 이 한 줄입니다. 오른쪽을 <em>옛</em> x로 먼저 계산하고, 그 결과를 다시 <code>x</code>에 넣습니다(<code>=</code>는 "같다"가 아니라 "저장하라"는 뜻). x = 0에서 기울기 −6이면 0 − 0.1 × (−6) = 0.6. 기울기가 음수이면 오른쪽, 즉 내리막으로 갑니다.</p></li><li><pre class="walk-code"><code>def descend(learning_rate, x=0.0, steps=8):</code></pre><p>입력이 세 개인 함수입니다. <code>x=0.0</code>과 <code>steps=8</code>은 기본값이므로 <code>descend(0.1)</code>은 0에서 출발해 8걸음을 갑니다.</p></li><li><pre class="walk-code"><code>        x = x - learning_rate * df(x)
+        path.append(x)</code></pre><p>같은 규칙을 반복문 안에서 되풀이합니다. <code>path.append(x)</code>는 새 위치를 리스트 <code>path</code>의 끝에 붙여서, 나중에 걸어온 길 전체를 출력하고 그릴 수 있게 합니다.</p></li><li><pre class="walk-code"><code>    print(f&quot;lr={lr:&lt;4} x: &quot; + &quot; &quot;.join(f&quot;{p:6.2f}&quot; for p in path))</code></pre><p><code>f"{p:6.2f}" for p in path</code>는 위치마다 소수점 둘째 자리까지의 글자로 바꾸고, <code>" ".join(...)</code>은 그것들을 빈칸으로 이어 붙입니다. <code>:&lt;4</code>는 학습률을 4칸에 왼쪽 정렬로 맞춥니다.</p></li><li><pre class="walk-code"><code>    return np.array([2 * x, 20 * y])</code></pre><p>그래디언트입니다. x 방향 기울기(y는 그대로 두고 2x)와 y 방향 기울기(x는 그대로 두고 20y)를 벡터 하나에 담습니다. (4, 1.5)에서는 (8, 30)으로, y 방향이 훨씬 가파릅니다.</p></li><li><pre class="walk-code"><code>step = p - 0.09 * gradient(p)</code></pre><p>벡터로 쓴 같은 규칙입니다. 두 좌표가 한꺼번에 움직입니다. (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2). 높이는 38.5에서 25.1584로 내려가지만, y는 0을 지나 반대편으로 넘어갔습니다.</p></li><li><pre class="walk-code"><code>trail = np.array(trail)</code></pre><p>점들의 리스트를 걸음마다 한 행, 열 두 개(x와 y)인 표로 바꿉니다. <code>trail[i][0]</code>은 i번째 걸음의 x이고, <code>trail[:, 0]</code>은 그림에 쓸 x 열 전체입니다.</p></li><li><pre class="walk-code"><code>ax.contour(xs, ys, xs ** 2 + 10 * ys ** 2, levels=15, cmap=&quot;viridis&quot;, linewidths=0.8)</code></pre><p>등고선 15개를 그립니다. 고리 하나는 높이가 같은 점들을 이은 것으로, 등산 지도와 같습니다. 고리가 촘촘한 곳이 가파른 곳이고, 여기서는 y 방향입니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">slope at x=0: -6.0 -&gt; new x: 0.6
+slope at x=0.6: -4.8 -&gt; new x: 1.08
+lr=0.1  x:   0.00   0.60   1.08   1.46   1.77   2.02   2.21   2.37   2.50
+lr=0.5  x:   0.00   3.00   3.00   3.00   3.00   3.00   3.00   3.00   3.00
+lr=0.9  x:   0.00   5.40   1.08   4.54   1.77   3.98   2.21   3.63   2.50
+lr=1.1  x:   0.00   6.60  -1.32   8.18  -3.22  10.46  -5.96  13.75  -9.90
+height at (4, 1.5): 38.5
+gradient at (4, 1.5): [ 8. 30.]
+one step against the gradient: [ 3.28 -1.2 ] height 25.1584
+step  0: x =  4.0000   y =  1.5000   height  38.5000
+step  1: x =  3.2800   y = -1.2000   height  25.1584
+step  2: x =  2.6896   y =  0.9600   height  16.4499
+step  3: x =  2.2055   y = -0.7680   height  10.7623
+step 10: x =  0.5498   y =  0.1611   height   0.5617
+step 30: x =  0.0104   y =  0.0019   height   0.0001</pre>
+        </details><figure><img src="../content/calculus/examples/learning_rates.png" alt="Gradient descent: walking downhill" loading="lazy"></figure><figure><img src="../content/calculus/examples/gd_path.png" alt="Gradient descent: walking downhill" loading="lazy"></figure>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" lang="en" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/07-calculus.ipynb">Open in Colab</a><a class="btn primary" lang="ko" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/07-calculus.ipynb">Colab에서 열기</a>
+        <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/07-calculus.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/07-calculus.ipynb">노트북 보기</a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-slope_and_derivative"><span lang="en">Slopes and derivatives</span><span lang="ko">기울기와 미분</span></a></li><li><a href="#ex-gradient_descent"><span lang="en">Gradient descent: walking downhill</span><span lang="ko">경사하강법: 내리막으로 걷기</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Slope and rate of change</span><span lang="ko">기울기와 변화율</span></li><li><span lang="en">Derivatives by a tiny step (numerical) and by rules</span><span lang="ko">작은 한 걸음으로 구하는 미분(수치 미분)과 공식으로 구하는 미분</span></li><li><span lang="en">The chain rule</span><span lang="ko">연쇄 법칙</span></li><li><span lang="en">Gradients: slopes in many directions</span><span lang="ko">그래디언트: 여러 방향의 기울기</span></li><li><span lang="en">Gradient descent and the learning rate</span><span lang="ko">경사하강법과 학습률</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><span lang="en">Deep Learning from Scratch 1 (Saito Koki)</span><span lang="ko">밑바닥부터 시작하는 딥러닝 1 (사이토 고키)</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../vectors/" title="Vectors and Matrices">← <span lang="en">Ch. 6</span><span lang="ko">6장</span></a><a href="../statistics/" title="Probability and Statistics Basics"><span lang="en">Ch. 8</span><span lang="ko">8장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

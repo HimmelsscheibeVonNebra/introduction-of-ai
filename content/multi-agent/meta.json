@@ -1,35 +1,183 @@
 {
   "objectives": {
     "en": [
-      "Compare multi-agent patterns and explain why delegating a task does not delegate responsibility for it.",
-      "Coordinate agents through shared state with ownership, versions and provenance.",
-      "Make long agent runs recoverable with journals, checkpoints and idempotent external actions.",
-      "Trace agent runs and evaluate them on success, cost, time, safety and stability."
+      "Compare multi-agent patterns (orchestrator-workers, pipeline, debate, fan-out) and explain why delegating a task does not delegate responsibility for it.",
+      "Share results on a blackboard with versions, and explain how a version number catches a write conflict.",
+      "Make a long run recoverable with a journal, and explain why an external action needs an idempotency key.",
+      "Read a trace of a run and use it to find the time, token cost and rework of each agent.",
+      "Name the questions to ask when evaluating an agent run: success, cost, time, safety and stability."
     ],
     "ko": [
-      "멀티 에이전트 패턴을 비교하고, 과제를 맡겨도 책임은 맡겨지지 않는 이유를 설명한다.",
-      "소유권, 버전, 출처를 갖춘 공유 상태로 에이전트들을 조정한다.",
-      "저널, 체크포인트, 멱등한 외부 행동으로 긴 에이전트 실행을 복구 가능하게 만든다.",
-      "에이전트 실행을 추적하고, 성공, 비용, 시간, 안전, 안정성으로 평가한다."
+      "멀티 에이전트 패턴(오케스트레이터–작업자, 파이프라인, 토론, 병렬 분산)을 비교하고, 과제를 맡겨도 책임은 맡겨지지 않는 이유를 설명할 수 있다.",
+      "버전이 있는 블랙보드로 결과를 공유하고, 버전 번호가 쓰기 충돌을 어떻게 잡아내는지 설명할 수 있다.",
+      "저널로 긴 실행을 복구 가능하게 만들고, 바깥에 대한 행동에 멱등성 키가 필요한 이유를 설명할 수 있다.",
+      "실행의 추적을 읽고, 에이전트별 시간, 토큰 비용, 다시 한 일을 찾아낼 수 있다.",
+      "에이전트 실행을 평가할 때 던질 질문(성공, 비용, 시간, 안전, 안정성)을 말할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "orchestrator",
       "file": "orchestrator.py",
-      "title": { "en": "An orchestrator, three workers and a blackboard", "ko": "오케스트레이터, 작업자 셋, 블랙보드" },
+      "title": {
+        "en": "An orchestrator, three workers and a blackboard",
+        "ko": "오케스트레이터, 작업자 셋, 블랙보드"
+      },
       "summary": {
-        "en": "Delegation with a review step that rejects a careless draft, a versioned blackboard that catches a write conflict, and a trace of the whole run.",
-        "ko": "부주의한 초안을 반려하는 검토 단계가 있는 위임, 쓰기 충돌을 잡아내는 버전 관리 블랙보드, 그리고 실행 전체의 추적."
+        "en": "A blackboard with versions that refuses a stale write, three scripted workers, a reviewer that rejects a careless draft, and a trace that shows time and tokens and how much parallel research would save.",
+        "ko": "낡은 쓰기를 거부하는 버전 관리 블랙보드, 대본으로 짠 작업자 셋, 부주의한 초안을 반려하는 검토자, 그리고 시간과 토큰과 병렬 조사로 아낄 수 있는 시간을 보여 주는 추적."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "SOURCES = {\n    \"search\": [\"BFS expands the shallowest node first.\",",
+            "text": "A <em>dictionary</em> pairs a name with a value; here each topic name is paired with a <em>list</em> of sentences written in square brackets. The researcher will look facts up by topic: <code>SOURCES[\"search\"]</code> is the list of three sentences."
+          },
+          {
+            "code": "def board_write(key, value, author, expected_version):\n    if board_version.get(key, 0) != expected_version:",
+            "text": "<code>board_version.get(key, 0)</code> looks up how many times an entry has been written, and gives 0 if it has never been written. A writer must pass the version it saw; if the real version is different, someone else has written since, and the write is refused."
+          },
+          {
+            "code": "try:\n    board_write(\"demo\", \"edited by writer B\", \"writer B\", v)\nexcept RuntimeError as err:\n    print(\"blackboard:\", err)",
+            "text": "<code>try</code> / <code>except</code> means \"try this, and if it raises that kind of error, do the <code>except</code> part instead of crashing\". Writer B still holds the old version <code>v</code>, so <code>board_write</code> raises a conflict, and we print the message."
+          },
+          {
+            "code": "start = spans[-1][\"end\"] if spans else 0",
+            "text": "<code>spans[-1]</code> is the last item of the list. A new span starts when the previous one ended; if the list is still empty, it starts at 0. The pattern <code>A if condition else B</code> chooses between two values."
+          },
+          {
+            "code": "missing = [f for f in facts if f not in draft]",
+            "text": "The reviewer's whole job in one line: a <em>list comprehension</em> that collects every fact <code>f</code> that does not appear in the draft text. An empty list means nothing is missing, so the draft is accepted."
+          },
+          {
+            "code": "for attempt in (1, 2, 3):\n        writer(topic, attempt)\n        missing = reviewer(topic)\n        if not missing:\n            break",
+            "text": "The orchestrator lets the writer try up to three times. After each try the reviewer lists what is missing; if nothing is missing (<code>not missing</code> is True for an empty list), <code>break</code> leaves the loop. The orchestrator uses only drafts that passed this check."
+          },
+          {
+            "code": "totals = by_agent.setdefault(s[\"agent\"], [0, 0])",
+            "text": "<code>setdefault</code> returns the entry for this agent, and first creates it as <code>[0, 0]</code> (time and tokens so far) if it is not there. The next two lines add this span's time and tokens to it."
+          },
+          {
+            "code": "parallel_clock = clock - sum(research_times) + max(research_times)",
+            "text": "If the three research steps ran at the same time, only the longest would count. So take the total time (33), remove all research time (9) and add back the longest single step (3): 27. Time drops; the tokens do not."
+          }
+        ],
+        "ko": [
+          {
+            "code": "SOURCES = {\n    \"search\": [\"BFS expands the shallowest node first.\",",
+            "text": "<em>딕셔너리</em>는 이름과 값을 짝지어 둡니다. 여기서는 주제 이름마다 대괄호로 쓴 문장 <em>목록</em>이 짝지어져 있습니다. 조사자는 주제로 사실을 찾아봅니다. <code>SOURCES[\"search\"]</code>는 문장 세 개의 목록입니다."
+          },
+          {
+            "code": "def board_write(key, value, author, expected_version):\n    if board_version.get(key, 0) != expected_version:",
+            "text": "<code>board_version.get(key, 0)</code>은 항목이 몇 번 쓰였는지 찾아보고, 한 번도 안 쓰였으면 0을 줍니다. 쓰는 쪽은 자기가 본 버전을 넘겨야 합니다. 실제 버전이 다르면 그 사이에 다른 누군가가 쓴 것이므로 쓰기가 거부됩니다."
+          },
+          {
+            "code": "try:\n    board_write(\"demo\", \"edited by writer B\", \"writer B\", v)\nexcept RuntimeError as err:\n    print(\"blackboard:\", err)",
+            "text": "<code>try</code> / <code>except</code>는 \"이것을 해 보고, 그런 오류가 나면 멈추는 대신 <code>except</code> 부분을 하라\"는 뜻입니다. 작성자 B는 아직 옛 버전 <code>v</code>를 갖고 있으므로 <code>board_write</code>가 충돌 오류를 일으키고, 그 메시지를 출력합니다."
+          },
+          {
+            "code": "start = spans[-1][\"end\"] if spans else 0",
+            "text": "<code>spans[-1]</code>은 리스트의 마지막 항목입니다. 새 스팬은 앞 스팬이 끝난 때 시작하고, 리스트가 아직 비어 있으면 0에서 시작합니다. <code>A if 조건 else B</code> 꼴은 두 값 중 하나를 고릅니다."
+          },
+          {
+            "code": "missing = [f for f in facts if f not in draft]",
+            "text": "검토자의 일이 한 줄에 들어 있습니다. 초안 글에 없는 사실 <code>f</code>를 모두 모으는 <em>리스트 컴프리헨션</em>입니다. 목록이 비어 있으면 빠진 것이 없으니 초안이 받아들여집니다."
+          },
+          {
+            "code": "for attempt in (1, 2, 3):\n        writer(topic, attempt)\n        missing = reviewer(topic)\n        if not missing:\n            break",
+            "text": "오케스트레이터는 작성자가 최대 세 번 시도하게 합니다. 시도마다 검토자가 빠진 것을 알려 주고, 빠진 것이 없으면(<code>not missing</code>은 빈 목록에서 True) <code>break</code>로 반복을 벗어납니다. 오케스트레이터는 이 검사를 통과한 초안만 씁니다."
+          },
+          {
+            "code": "totals = by_agent.setdefault(s[\"agent\"], [0, 0])",
+            "text": "<code>setdefault</code>는 이 에이전트의 항목을 돌려주되, 없으면 먼저 <code>[0, 0]</code>(지금까지의 시간과 토큰)으로 만들어 둡니다. 다음 두 줄이 이 스팬의 시간과 토큰을 거기에 더합니다."
+          },
+          {
+            "code": "parallel_clock = clock - sum(research_times) + max(research_times)",
+            "text": "조사 단계 셋을 동시에 실행한다면 가장 긴 하나만 계산됩니다. 그래서 전체 시간(33)에서 조사 시간 전부(9)를 빼고 가장 긴 단계 하나(3)를 다시 더하면 27이 됩니다. 시간은 줄고 토큰은 그대로입니다."
+          }
+        ]
       }
     },
     {
       "name": "checkpoint_recovery",
       "file": "checkpoint_recovery.py",
-      "title": { "en": "Crash, resume, and do not send the email twice", "ko": "멈추고, 재개하고, 메일은 두 번 보내지 않기" },
+      "title": {
+        "en": "Crash, resume, and do not send the email twice",
+        "ko": "멈췄다가 다시 시작하기, 메일은 두 번 보내지 않기"
+      },
       "summary": {
-        "en": "A journal lets a crashed run resume without redoing finished steps; idempotency keys stop the in-flight email from being delivered twice.",
-        "ko": "저널 덕분에 멈춘 실행이 끝난 단계를 다시 하지 않고 재개되고, 멱등성 키가 발송 중이던 메일의 중복 배달을 막는다."
+        "en": "A ten-step job crashes right after an email. A journal lets it resume without redoing finished steps, and an idempotency key stops the one email in flight from being sent twice.",
+        "ko": "열 단계짜리 일이 메일을 보낸 직후 멈춘다. 저널 덕분에 끝난 단계를 다시 하지 않고 이어서 하고, 멱등성 키가 보내던 중이던 메일이 두 번 가는 것을 막는다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "STUDENTS = [\"kim\", \"lee\", \"park\", \"choi\", \"jung\"]",
+            "text": "A <em>list</em> of five names. The job has two steps for each student, named like <code>grade:kim</code> and <code>email:kim</code>, so the whole job is ten steps in a fixed order."
+          },
+          {
+            "code": "return {\"delivered\": [], \"seen_keys\": set(), \"honour_keys\": honour_keys}",
+            "text": "The mail system's whole memory in one dictionary: a list of who got an email, and a <em>set</em> of keys seen so far. A set is like a list that holds each item only once and answers \"is this in here?\" quickly."
+          },
+          {
+            "code": "    if mailer[\"honour_keys\"] and key in mailer[\"seen_keys\"]:\n        return \"duplicate ignored\"",
+            "text": "The idempotency check. If this mail system honours keys and the key was already seen, the request is a repeat, and nothing is sent. Otherwise the key is remembered and the email is delivered. The first request in the demo is sent; the second is ignored."
+          },
+          {
+            "code": "done = {json.loads(line)[\"step\"] for line in journal_path.read_text().splitlines()}",
+            "text": "Reads the journal file, line by line. Each line is a small JSON record such as <code>{\"step\": \"grade:kim\"}</code>; <code>json.loads</code> turns it into a dictionary, and <code>[\"step\"]</code> picks out the step name. The curly braces build a set of all finished steps."
+          },
+          {
+            "code": "with journal_path.open(\"a\") as journal:",
+            "text": "Opens the journal file for <em>appending</em> (<code>\"a\"</code>): new lines are added at the end and old ones are never erased. <code>with</code> closes the file automatically when the block ends, even when the program crashes inside it."
+          },
+          {
+            "code": "for step in (f\"grade:{s}\", f\"email:{s}\"):",
+            "text": "An f-string builds each step name by putting the student's name <code>s</code> into the text, so <code>f\"grade:{s}\"</code> becomes <code>grade:kim</code> for kim. The loop therefore visits grade then email for each student. Steps already in <code>done</code> are skipped."
+          },
+          {
+            "code": "journal.write(json.dumps({\"step\": step}) + \"\\n\")\n                journal.flush()",
+            "text": "After a step succeeds, write one line to the journal (<code>json.dumps</code> turns the dictionary into text, <code>\\n</code> ends the line). <code>flush()</code> forces it onto the disk right now, so it survives a crash. A crash right after sending, but before this line, is exactly the gap that causes a duplicate."
+          },
+          {
+            "code": "try:\n        run(journal, mailer, crash_after_send_of=\"park\", use_keys=use_keys)\n    except RuntimeError as err:",
+            "text": "The first run is made to fail: after emailing park, <code>run</code> raises a <code>RuntimeError</code> (a deliberate stand-in for a real crash). <code>except</code> catches it so the script can go on, look at the journal and resume with a second call of <code>run</code>."
+          }
+        ],
+        "ko": [
+          {
+            "code": "STUDENTS = [\"kim\", \"lee\", \"park\", \"choi\", \"jung\"]",
+            "text": "이름 다섯 개의 <em>리스트</em>입니다. 할 일은 학생마다 <code>grade:kim</code>, <code>email:kim</code>처럼 이름 붙인 두 단계이므로, 전체는 정해진 순서의 열 단계입니다."
+          },
+          {
+            "code": "return {\"delivered\": [], \"seen_keys\": set(), \"honour_keys\": honour_keys}",
+            "text": "메일 시스템의 기억 전부를 딕셔너리 하나에 담습니다. 메일을 받은 사람의 목록과, 지금까지 본 키의 <em>집합</em>입니다. 집합은 같은 항목을 한 번만 담고 \"이게 들어 있나?\"에 빠르게 답하는 리스트 같은 것입니다."
+          },
+          {
+            "code": "    if mailer[\"honour_keys\"] and key in mailer[\"seen_keys\"]:\n        return \"duplicate ignored\"",
+            "text": "멱등성 검사입니다. 이 메일 시스템이 키를 존중하고 그 키를 이미 본 적이 있으면 반복 요청이므로 아무것도 보내지 않습니다. 아니면 키를 기억하고 메일을 배달합니다. 시연에서 첫 요청은 발송되고 두 번째는 무시됩니다."
+          },
+          {
+            "code": "done = {json.loads(line)[\"step\"] for line in journal_path.read_text().splitlines()}",
+            "text": "저널 파일을 한 줄씩 읽습니다. 각 줄은 <code>{\"step\": \"grade:kim\"}</code> 같은 작은 JSON 기록이고, <code>json.loads</code>가 그것을 딕셔너리로 바꾸고 <code>[\"step\"]</code>이 단계 이름을 꺼냅니다. 중괄호가 끝난 단계 전부의 집합을 만듭니다."
+          },
+          {
+            "code": "with journal_path.open(\"a\") as journal:",
+            "text": "저널 파일을 <em>덧붙이기</em>(<code>\"a\"</code>)로 엽니다. 새 줄은 끝에 추가되고 옛 줄은 지워지지 않습니다. <code>with</code>는 블록이 끝나면, 안에서 프로그램이 멈춰도 파일을 자동으로 닫아 줍니다."
+          },
+          {
+            "code": "for step in (f\"grade:{s}\", f\"email:{s}\"):",
+            "text": "f-문자열이 학생 이름 <code>s</code>를 글 속에 넣어 단계 이름을 만듭니다. kim이면 <code>f\"grade:{s}\"</code>가 <code>grade:kim</code>이 됩니다. 그래서 반복문은 학생마다 채점, 메일 순서로 지나갑니다. <code>done</code>에 이미 있는 단계는 건너뜁니다."
+          },
+          {
+            "code": "journal.write(json.dumps({\"step\": step}) + \"\\n\")\n                journal.flush()",
+            "text": "단계가 성공하면 저널에 한 줄을 씁니다(<code>json.dumps</code>가 딕셔너리를 글로 바꾸고 <code>\\n</code>이 줄을 끝냅니다). <code>flush()</code>는 그 줄을 지금 바로 디스크에 내려보내 멈춤에도 살아남게 합니다. 메일을 보낸 직후, 이 줄을 쓰기 전에 멈추는 것이 바로 중복을 낳는 틈입니다."
+          },
+          {
+            "code": "try:\n        run(journal, mailer, crash_after_send_of=\"park\", use_keys=use_keys)\n    except RuntimeError as err:",
+            "text": "첫 실행은 일부러 실패하게 만듭니다. park에게 메일을 보낸 뒤 <code>run</code>이 <code>RuntimeError</code>를 일으킵니다(진짜 멈춤의 의도적인 대역입니다). <code>except</code>가 그것을 잡아서 스크립트가 계속되고, 저널을 살펴본 뒤 <code>run</code>을 한 번 더 불러 이어서 실행합니다."
+          }
+        ]
       }
     }
   ]

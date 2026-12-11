@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="03. First Steps in Python · Introduction to AI" data-title-ko="03. Python 첫걸음 · 인공지능 개론">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03. First Steps in Python · Introduction to AI</title>
+  <meta name="description" content="Introduction to Artificial Intelligence — a bilingual (English/Korean) online course for beginners in 53 chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAI%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AI</span><span>Introduction to AI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span lang="en">First Steps in Python</span><span lang="ko">Python 첫걸음</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li class="toc-part"><span lang="en">Part 1 · Getting Started</span><span lang="ko">1부 · 시작하기</span></li>
+          <li><a href="../what-is-ai/"><span class="toc-num">01</span><span lang="en">What Is Artificial Intelligence?</span><span lang="ko">AI란 무엇인가</span></a></li>
+          <li><a href="../agents/"><span class="toc-num">02</span><span lang="en">Intelligent Agents</span><span lang="ko">지능형 에이전트</span></a></li>
+          <li><a href="../python-basics/" aria-current="page"><span class="toc-num">03</span><span lang="en">First Steps in Python</span><span lang="ko">Python 첫걸음</span></a></li>
+          <li><a href="../tools/"><span class="toc-num">04</span><span lang="en">NumPy and Plots</span><span lang="ko">NumPy와 그래프</span></a></li>
+          <li><a href="../coding-with-ai/"><span class="toc-num">05</span><span lang="en">Coding with AI</span><span lang="ko">AI와 함께 코딩하기</span></a></li>
+          <li><a href="../vectors/"><span class="toc-num">06</span><span lang="en">Vectors and Matrices</span><span lang="ko">벡터와 행렬</span></a></li>
+          <li><a href="../calculus/"><span class="toc-num">07</span><span lang="en">Derivatives and Gradient Descent</span><span lang="ko">미분과 경사하강법</span></a></li>
+          <li><a href="../statistics/"><span class="toc-num">08</span><span lang="en">Probability and Statistics Basics</span><span lang="ko">확률과 통계 기초</span></a></li>
+          <li class="toc-part"><span lang="en">Part 2 · Classical AI</span><span lang="ko">2부 · 고전 AI</span></li>
+          <li><a href="../search/"><span class="toc-num">09</span><span lang="en">Search I: Problem Solving by Search</span><span lang="ko">탐색 I: 탐색을 통한 문제 해결</span></a></li>
+          <li><a href="../heuristic-search/"><span class="toc-num">10</span><span lang="en">Search II: Heuristics and Games</span><span lang="ko">탐색 II: 휴리스틱과 게임</span></a></li>
+          <li><a href="../optimization/"><span class="toc-num">11</span><span lang="en">Optimization and Constraint Satisfaction</span><span lang="ko">최적화와 제약 만족</span></a></li>
+          <li><a href="../logic/"><span class="toc-num">12</span><span lang="en">Knowledge Representation and Logical Reasoning</span><span lang="ko">지식 표현과 논리적 추론</span></a></li>
+          <li><a href="../planning/"><span class="toc-num">13</span><span lang="en">Automated Planning</span><span lang="ko">자동 계획</span></a></li>
+          <li><a href="../probability/"><span class="toc-num">14</span><span lang="en">Uncertainty and Probabilistic Reasoning</span><span lang="ko">불확실성과 확률적 추론</span></a></li>
+          <li class="toc-part"><span lang="en">Part 3 · Machine Learning</span><span lang="ko">3부 · 머신러닝</span></li>
+          <li><a href="../ml-intro/"><span class="toc-num">15</span><span lang="en">Machine Learning and Data</span><span lang="ko">머신러닝 개요와 데이터</span></a></li>
+          <li><a href="../supervised-1/"><span class="toc-num">16</span><span lang="en">Supervised Learning I: Regression and Classification</span><span lang="ko">지도학습 I: 회귀와 분류</span></a></li>
+          <li><a href="../supervised-2/"><span class="toc-num">17</span><span lang="en">Supervised Learning II: Trees, Ensembles and SVMs</span><span lang="ko">지도학습 II: 트리, 앙상블, SVM</span></a></li>
+          <li><a href="../unsupervised/"><span class="toc-num">18</span><span lang="en">Unsupervised Learning</span><span lang="ko">비지도학습</span></a></li>
+          <li><a href="../evaluation/"><span class="toc-num">19</span><span lang="en">Model Evaluation and Experiment Design</span><span lang="ko">모델 평가와 실험 설계</span></a></li>
+          <li><a href="../recommender/"><span class="toc-num">20</span><span lang="en">Recommender Systems</span><span lang="ko">추천 시스템</span></a></li>
+          <li><a href="../mlops/"><span class="toc-num">21</span><span lang="en">Deploying and Operating ML Models (MLOps)</span><span lang="ko">ML 모델의 배포와 운영 (MLOps)</span></a></li>
+          <li class="toc-part"><span lang="en">Part 4 · Deep Learning</span><span lang="ko">4부 · 딥러닝</span></li>
+          <li><a href="../neural-nets/"><span class="toc-num">22</span><span lang="en">Perceptrons and Activation Functions</span><span lang="ko">퍼셉트론과 활성화 함수</span></a></li>
+          <li><a href="../backprop/"><span class="toc-num">23</span><span lang="en">Loss and Backpropagation</span><span lang="ko">손실과 역전파</span></a></li>
+          <li><a href="../training/"><span class="toc-num">24</span><span lang="en">Optimizers and Initialization</span><span lang="ko">옵티마이저와 초기화</span></a></li>
+          <li><a href="../regularization/"><span class="toc-num">25</span><span lang="en">Preventing Overfitting</span><span lang="ko">과적합 막기</span></a></li>
+          <li><a href="../vision/"><span class="toc-num">26</span><span lang="en">Convolution and CNNs</span><span lang="ko">합성곱과 CNN</span></a></li>
+          <li><a href="../vision-apps/"><span class="toc-num">27</span><span lang="en">Transfer Learning and Vision Tasks</span><span lang="ko">전이 학습과 비전 응용</span></a></li>
+          <li><a href="../sequences/"><span class="toc-num">28</span><span lang="en">RNNs and LSTMs</span><span lang="ko">RNN과 LSTM</span></a></li>
+          <li><a href="../time-series/"><span class="toc-num">29</span><span lang="en">Time-Series Forecasting and Speech</span><span lang="ko">시계열 예측과 음성</span></a></li>
+          <li><a href="../nlp/"><span class="toc-num">30</span><span lang="en">Natural Language Processing Basics</span><span lang="ko">자연어처리 기초</span></a></li>
+          <li><a href="../attention/"><span class="toc-num">31</span><span lang="en">Attention</span><span lang="ko">어텐션</span></a></li>
+          <li><a href="../transformers/"><span class="toc-num">32</span><span lang="en">Transformers and a Tiny GPT</span><span lang="ko">트랜스포머와 작은 GPT</span></a></li>
+          <li><a href="../graphs/"><span class="toc-num">33</span><span lang="en">Graphs and Graph Neural Networks</span><span lang="ko">그래프와 그래프 신경망</span></a></li>
+          <li class="toc-part"><span lang="en">Part 5 · Generative AI and LLMs</span><span lang="ko">5부 · 생성형 AI와 LLM</span></li>
+          <li><a href="../generative/"><span class="toc-num">34</span><span lang="en">VAEs and GANs</span><span lang="ko">VAE와 GAN</span></a></li>
+          <li><a href="../diffusion/"><span class="toc-num">35</span><span lang="en">Diffusion Models</span><span lang="ko">확산 모델</span></a></li>
+          <li><a href="../multimodal/"><span class="toc-num">36</span><span lang="en">Multimodal AI</span><span lang="ko">멀티모달 AI</span></a></li>
+          <li><a href="../pretraining/"><span class="toc-num">37</span><span lang="en">Building LLMs I: Data and Pretraining</span><span lang="ko">LLM 만들기 I: 데이터와 사전학습</span></a></li>
+          <li><a href="../alignment/"><span class="toc-num">38</span><span lang="en">Building LLMs II: Fine-tuning and Alignment</span><span lang="ko">LLM 만들기 II: 파인튜닝과 정렬</span></a></li>
+          <li><a href="../serving/"><span class="toc-num">39</span><span lang="en">LLM Inference and Serving</span><span lang="ko">LLM 추론과 서빙</span></a></li>
+          <li><a href="../prompting/"><span class="toc-num">40</span><span lang="en">Prompts and Context Design</span><span lang="ko">프롬프트와 문맥 설계</span></a></li>
+          <li><a href="../rag/"><span class="toc-num">41</span><span lang="en">Retrieval-Augmented Generation</span><span lang="ko">RAG와 검색</span></a></li>
+          <li><a href="../llm-agents/"><span class="toc-num">42</span><span lang="en">LLM Agents</span><span lang="ko">LLM 에이전트</span></a></li>
+          <li><a href="../multi-agent/"><span class="toc-num">43</span><span lang="en">Multi-Agent Systems and Agent Operations</span><span lang="ko">멀티 에이전트와 에이전트 운영</span></a></li>
+          <li class="toc-part"><span lang="en">Part 6 · AI in the Real World</span><span lang="ko">6부 · 실세계 AI</span></li>
+          <li><a href="../rl/"><span class="toc-num">44</span><span lang="en">Reinforcement Learning Basics</span><span lang="ko">강화학습 기초</span></a></li>
+          <li><a href="../deep-rl/"><span class="toc-num">45</span><span lang="en">Deep Reinforcement Learning</span><span lang="ko">심층 강화학습</span></a></li>
+          <li><a href="../robotics/"><span class="toc-num">46</span><span lang="en">Robots: Localization and Mapping</span><span lang="ko">로봇: 위치 추정과 지도</span></a></li>
+          <li><a href="../robot-control/"><span class="toc-num">47</span><span lang="en">Planning, Control and ROS 2</span><span lang="ko">계획·제어와 ROS 2</span></a></li>
+          <li><a href="../ai-systems/"><span class="toc-num">48</span><span lang="en">AI Systems and Hardware</span><span lang="ko">AI 시스템과 하드웨어</span></a></li>
+          <li class="toc-part"><span lang="en">Part 7 · Responsible AI</span><span lang="ko">7부 · 책임 있는 AI</span></li>
+          <li><a href="../eval-trust/"><span class="toc-num">49</span><span lang="en">Trustworthy Evaluation</span><span lang="ko">평가의 신뢰성</span></a></li>
+          <li><a href="../xai/"><span class="toc-num">50</span><span lang="en">Explainable AI</span><span lang="ko">설명 가능한 AI</span></a></li>
+          <li><a href="../safety/"><span class="toc-num">51</span><span lang="en">AI Safety</span><span lang="ko">AI 안전</span></a></li>
+          <li><a href="../ethics/"><span class="toc-num">52</span><span lang="en">Fairness and Privacy</span><span lang="ko">공정성과 프라이버시</span></a></li>
+          <li><a href="../ai-law/"><span class="toc-num">53</span><span lang="en">Copyright, Regulation and the Future</span><span lang="ko">저작권, 규제, 그리고 미래</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="Chapters / 장">
+        <a href="../what-is-ai/" title="What Is Artificial Intelligence? / AI란 무엇인가"><span lang="en">What is AI</span><span lang="ko">AI란</span></a>
+        <a href="../agents/" title="Intelligent Agents / 지능형 에이전트"><span lang="en">Agents</span><span lang="ko">에이전트</span></a>
+        <a href="../python-basics/" aria-current="page" title="First Steps in Python / Python 첫걸음"><span lang="en">Python</span><span lang="ko">Python 첫걸음</span></a>
+        <a href="../tools/" title="NumPy and Plots / NumPy와 그래프"><span lang="en">NumPy</span><span lang="ko">NumPy와 그래프</span></a>
+        <a href="../coding-with-ai/" title="Coding with AI / AI와 함께 코딩하기"><span lang="en">Coding with AI</span><span lang="ko">AI와 코딩</span></a>
+        <a href="../vectors/" title="Vectors and Matrices / 벡터와 행렬"><span lang="en">Vectors</span><span lang="ko">벡터와 행렬</span></a>
+        <a href="../calculus/" title="Derivatives and Gradient Descent / 미분과 경사하강법"><span lang="en">Derivatives</span><span lang="ko">미분</span></a>
+        <a href="../statistics/" title="Probability and Statistics Basics / 확률과 통계 기초"><span lang="en">Probability</span><span lang="ko">확률과 통계</span></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow"><span lang="en">Part 1 · Getting Started — Chapter 3</span><span lang="ko">1부 · 시작하기 — 3장</span></p>
+      <nav class="pager" aria-label="Previous / next chapter"><a href="../agents/" title="Intelligent Agents">← <span lang="en">Ch. 2</span><span lang="ko">2장</span></a><a href="../tools/" title="NumPy and Plots"><span lang="en">Ch. 4</span><span lang="ko">4장</span> →</a></nav>
+    </div>
+    <h1><span lang="en">First Steps in Python</span><span lang="ko">Python 첫걸음</span></h1>
+    <p><span lang="en">Just enough Python to read and change every example in this course: values, lists, loops, decisions and functions, run in Google Colab with nothing to install.</span><span lang="ko">이 과목의 모든 예제를 읽고 고칠 수 있을 만큼의 Python: 값, 리스트, 반복, 조건, 함수. 설치 없이 Google Colab에서 실행한다.</span></p>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="Learning objectives">
+      <h2 class="section-title"><span lang="en">By the end of this chapter you can</span><span lang="ko">이 장을 마치면 할 수 있는 것</span></h2>
+      <ol>
+        <li><span lang="en">Open a course notebook in Google Colab, run its cells in order, and restart it cleanly.</span><span lang="ko">Google Colab에서 이 과목의 노트북을 열고, 셀을 차례로 실행하고, 깨끗하게 다시 시작할 수 있다.</span></li>
+        <li><span lang="en">Store values in variables, calculate with them, and print results with f-strings.</span><span lang="ko">값을 변수에 저장하고, 계산하고, f-문자열로 결과를 출력할 수 있다.</span></li>
+        <li><span lang="en">Keep values in a list, pick items by position, and repeat work with a for loop.</span><span lang="ko">값을 리스트에 담고, 자리 번호로 꺼내고, for 반복문으로 같은 일을 되풀이할 수 있다.</span></li>
+        <li><span lang="en">Choose between cases with if/elif/else and package a calculation as a function.</span><span lang="ko">if/elif/else로 경우를 나누고, 계산을 함수로 묶을 수 있다.</span></li>
+        <li><span lang="en">Read an error message from its last line and find what to fix.</span><span lang="ko">오류 메시지를 마지막 줄부터 읽고 고칠 곳을 찾을 수 있다.</span></li>
+      </ol>
+    </section>
+
+    <article class="notes" lang="en"><h2 class="notes-title">First Steps in Python</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> no programming experience at all. You should be able to add, subtract, multiply and divide, and you need a web browser (such as Chrome) and a Google account. There is nothing to install.</p>
+<p><strong>What this chapter does:</strong> it teaches just enough Python to read and change every example in this course. First you learn to open a notebook in Google Colab and run code. Then, step by step, values and variables, printing, lists, loops, decisions, functions, dictionaries and <code>import</code>. Finally you practise reading an error message calmly. Python that is not in this chapter hardly appears in the course either.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>When you first learn to cook, you must be able to read a recipe: "boil 500 mL of water, add the noodles, wait 4 minutes." A recipe that tells a computer what to do is a <strong>program</strong>, and the language most widely used to write such recipes in AI is <strong>Python</strong>. This chapter teaches you to read a recipe and to change it a little.</p>
+</div>
+<p>In this course we do not only explain ideas in words. In every chapter you run small examples yourself and check the ideas with numbers and pictures. Those examples are all written in Python. It will feel strange at first, but there is less to learn than you might fear: a few kinds of values, lists, loops, decisions and functions. That is all. Most AI code is these few pieces joined together.</p>
+<p>And one promise: <strong>it is fine to make mistakes.</strong> If you write something wrong, the computer shows a message saying what went wrong. Nothing breaks, and you simply run it again. Section 10 is a whole section on reading those messages.</p>
+
+<h2>1. Opening and running a notebook in Google Colab</h2>
+<div class="intuition">
+<p>A notebook is a lab notebook and a calculator in one. Like a notebook it has explanations and code written one after another, and every code box has a "run" button that puts the result right underneath. And because Google's computers do the calculating, you install nothing on your own.</p>
+</div>
+<div class="terms"><dl>
+<dt>Python</dt><dd>a programming language, a way of telling a computer what to do. It is the one most used in AI</dd>
+<dt>code</dt><dd>instructions written in a programming language. In this chapter, Python statements</dd>
+<dt>notebook</dt><dd>one document that holds explanations, code and results together. The file name ends in .ipynb</dd>
+<dt>cell</dt><dd>one box of a notebook. There are text cells and code cells, and each code cell can be run on its own</dd>
+<dt>Google Colab</dt><dd>Google's free service that runs notebooks in your browser. AI tools such as NumPy and matplotlib are already installed</dd>
+<dt>runtime</dt><dd>the computer (or part of one), on Google's side, that actually runs your notebook's code. Python lives inside it, and it remembers what you have just done</dd>
+</dl></div>
+<h3>Opening a notebook</h3>
+<ol>
+<li>On a chapter page of this site, press the <strong>Open in Colab</strong> button. The Korean page opens the Korean notebook and the English page opens the English one.</li>
+<li>Sign in with your Google account. If you do not have one, you need to create one; it is free.</li>
+<li>You may see a warning that the notebook was not authored by Google. The notebooks of this course sit in a public repository that you can inspect yourself, so you can press <strong>Run anyway</strong>.</li>
+<li>Once the notebook is open, press <strong>Copy to Drive</strong> near the top to make your own copy in your Drive. The button and menu names in this chapter can differ slightly between Colab versions and languages. Changes made on the original are not saved, but your copy can be changed and saved freely.</li>
+</ol>
+<h3>Running one cell</h3>
+<p>To the left of a code cell is a round <strong>run button (▶)</strong>. Press it, or click the cell and press <kbd>Shift</kbd>+<kbd>Enter</kbd> on the keyboard, and the cell's code runs and the result appears just below the cell. The first run can take a few seconds while Colab connects to one of Google's computers.</p>
+<p>Let's run the simplest code. Type this in a new code cell and run it.</p>
+<pre><code>print("Hello, AI!")</code></pre>
+<p>If <code>Hello, AI!</code> appears below the cell, it worked. What you did was ask a tool called <code>print</code> to "show what is inside the brackets on the screen". The letters between the quotation marks come out as they are.</p>
+<h3>One trap: hidden state</h3>
+<div class="terms"><dl>
+<dt>hidden state</dt><dd>something the runtime remembers from a cell you ran earlier but that you cannot see on the screen. It is why a notebook can work "only on my computer"</dd>
+</dl></div>
+<p>All the cells of a notebook share one runtime. So what a cell above made can be used by a cell below. That is handy and also dangerous: you can run cells <strong>out of order</strong>, or end up with a notebook that works only because of a cell you later deleted.</p>
+<ul>
+<li>The basic rule: run the cells <strong>from top to bottom, in order</strong>. The notebooks in this course are written for that order.</li>
+<li>If you get a strange error or a result that does not match the explanation, choose <em>Runtime → Restart session and run all</em> from the menu (older versions say <em>Restart and run all</em>). It wipes the runtime's memory and runs everything again from the start. It is the most reliable fix.</li>
+<li>If you leave for a long time, Google may disconnect the runtime and the earlier results are gone. That is not a fault. Run the cells again from the top.</li>
+<li>In the later chapters that train neural networks, choosing a GPU under <em>Runtime → Change runtime type</em> sometimes makes things faster. You do not need it in this chapter.</li>
+</ul>
+<p>This chapter has three examples: <a href="#ex-first_steps">first_steps.py</a>, <a href="#ex-functions_and_errors">functions_and_errors.py</a> and <a href="#ex-word_count">word_count.py</a>. Read these notes while running the notebook's cells one by one. Running the code, changing a number and running it again teaches far faster than reading alone.</p>
+
+<h2>2. Values and variables: boxes with name tags</h2>
+<div class="intuition">
+<p>You put a label such as "kitchenware" on a moving box. In Python you give a value a <strong>name</strong> and later fetch it by that name. The box's name is the <strong>variable</strong>, and what is inside is the <strong>value</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>value</dt><dd>one piece of data that a program works with, such as a number or some text</dd>
+<dt>integer (int)</dt><dd>a number without a decimal point, e.g. 20 or −3</dd>
+<dt>float</dt><dd>a number with a decimal point, e.g. 1.62. The computer stores these numbers approximately</dd>
+<dt>string (str)</dt><dd>letters inside quotation marks, e.g. "Mina". Both double and single quotes work</dd>
+<dt>variable</dt><dd>a name given to a value. You make one in the form <code>name = value</code></dd>
+</dl></div>
+<p>The first cell of <a href="#ex-first_steps">first_steps.py</a> puts one student's information into variables.</p>
+<pre><code>name = "Mina"
+age = 20
+height = 1.62
+print(name, age, height)</code></pre>
+<p>The result is <code>Mina 20 1.62</code>. If you give <code>print</code> several values separated by commas, it shows them on one line with spaces between. You can ask what kind of value something is with <code>type()</code>; the example prints <code>&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt;</code>, meaning string, integer, float.</p>
+<h3>Calculating like a calculator</h3>
+<table>
+<tr><th>Written</th><th>Meaning</th><th>Result for 7 and 3</th></tr>
+<tr><td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td><td>add, subtract, multiply, divide</td><td>10, 4, 21, 2.3333333333333335</td></tr>
+<tr><td><code>//</code></td><td>divide and drop the remainder</td><td>7 // 3 = 2</td></tr>
+<tr><td><code>%</code></td><td>the remainder after dividing</td><td>7 % 3 = 1</td></tr>
+<tr><td><code>**</code></td><td>"to the power of"</td><td>7 ** 2 = 49</td></tr>
+</table>
+<p>Note that multiplication is <code>*</code>, not ×, because keyboards have no × key. The odd 5 at the end of 2.3333333333333335 appears because the computer stores floats approximately; it is not a mistake.</p>
+<h3>= does not mean "equals", it means "store"</h3>
+<div class="intuition">
+<p>In maths, <code>=</code> says "both sides are the same". In Python it is the command <strong>"work out the right side and store it under the name on the left"</strong>. Think of an arrow with a direction.</p>
+</div>
+<p>Let's follow the next part of the example one line at a time.</p>
+<pre><code>count = 0
+count = count + 1
+count = count + 1
+print("count:", count)</code></pre>
+<table>
+<tr><th>Line run</th><th>What Python does</th><th>count afterwards</th></tr>
+<tr><td><code>count = 0</code></td><td>store 0 in count</td><td>0</td></tr>
+<tr><td><code>count = count + 1</code></td><td>work out the right side first: 0 + 1 = 1. Store it in count</td><td>1</td></tr>
+<tr><td><code>count = count + 1</code></td><td>right side: 1 + 1 = 2. Store it</td><td>2</td></tr>
+</table>
+<p>In maths <code>count = count + 1</code> would be an impossible equation, but in Python it is a very common sentence meaning "increase count by 1". The example prints <code>count: 2</code>. This "build up one step at a time" comes back again and again in the loops of section 5.</p>
+
+<h2>3. print and f-strings: putting values inside text</h2>
+<div class="intuition">
+<p>It is like a form letter with a blank in "Dear ___, hello": you only fill in the name. An f-string is a way to put <strong>blanks { }</strong> in some text and have a variable's value fill them in.</p>
+</div>
+<div class="terms"><dl>
+<dt>call</dt><dd>running a tool by writing its name followed by brackets, as in <code>print(...)</code>. What you put in the brackets is the material you give the tool</dd>
+<dt>f-string</dt><dd>a string with <code>f</code> written before the opening quote. Any variable or calculation written inside <code>{ }</code> is replaced by its value</dd>
+</dl></div>
+<pre><code>print(f"{name} is {age} years old and {height} m tall.")</code></pre>
+<p>Result: <code>Mina is 20 years old and 1.62 m tall.</code> Inside the braces you can also put a calculation, and after a colon (:) you can add a <strong>format</strong>.</p>
+<table>
+<tr><th>Written</th><th>Meaning</th><th>Example result</th></tr>
+<tr><td><code>{7 / 3:.2f}</code></td><td>two digits after the decimal point (<code>.2f</code>)</td><td>2.33</td></tr>
+<tr><td><code>{s:3d}</code></td><td>a whole number, padded to a width of 3 (<code>3d</code>)</td><td>&nbsp;72, &nbsp;95, 100</td></tr>
+<tr><td><code>{name:5}</code></td><td>text padded to a width of 5 (<code>5</code>)</td><td>Ana&nbsp;&nbsp;, Chae&nbsp;</td></tr>
+</table>
+<p>We pad to a width so that, when printing many lines, the numbers line up in columns and are easy to read. The examples in this course use these three formats all the time. You need not memorise them; come back to this table whenever one appears.</p>
+
+<h2>4. Lists: values in a row</h2>
+<div class="intuition">
+<p>Think of an attendance sheet, with the names written one per line in number order. A <strong>list</strong> is a row of values kept in order, and each value can be found by "which one is it, counting from the start".</p>
+</div>
+<div class="terms"><dl>
+<dt>list</dt><dd>values written between square brackets [ ] and separated by commas. It has an order and can be grown or changed later</dd>
+<dt>index</dt><dd>the position number of an item in a list. It counts <strong>from 0</strong>: the first item has index 0, the second has index 1</dd>
+<dt>slice</dt><dd>a connected part of a list cut out with <code>[start:stop]</code>. It includes the start position and <strong>does not include</strong> the stop position</dd>
+</dl></div>
+<pre><code>scores = [72, 95, 58, 84, 66]</code></pre>
+<table>
+<tr><th>Position (from the front)</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>Value</th><td>72</td><td>95</td><td>58</td><td>84</td><td>66</td></tr>
+<tr><th>Position (from the back)</th><td>−5</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td></tr>
+</table>
+<ul>
+<li><code>len(scores)</code> is the length (the number of items), 5.</li>
+<li><code>scores[0]</code> is 72 and <code>scores[1]</code> is 95. Counting from 0 is the most confusing part at first, but you soon get used to it. Think "the first item is 0 steps from the start".</li>
+<li><code>scores[-1]</code> is the <strong>last</strong> item, 66. Negative numbers count from the back.</li>
+<li><code>scores[0:3]</code> cuts out positions 0, 1 and 2: <code>[72, 95, 58]</code>. The stop number 3 is not included, so the number of items cut is exactly 3 − 0 = 3.</li>
+<li><code>scores.append(90)</code> adds 90 at the very end of the list. Now it is <code>[72, 95, 58, 84, 66, 90]</code>, six items.</li>
+</ul>
+<p>The example prints <code>first: 72  second: 95  last: 66</code> and <code>first three: [72, 95, 58]</code>. Predict <code>scores[2:5]</code> yourself, then run it to check. (Answer: <code>[58, 84, 66]</code>.)</p>
+<p>Lists appear everywhere in AI: a student's feature numbers, the words of a sentence, the record of a model's error going down are all lists. A vector (<a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>) is just a list of numbers.</p>
+
+<h2>5. for loops: doing the same thing again and again</h2>
+<div class="intuition">
+<p>Suppose you mark 30 exam papers. "Pick up one paper, add its score to the total, go on to the next" is an action repeated 30 times. Computers are best at exactly this kind of repeating. A <strong>for loop</strong> means "do this for every item of the list".</p>
+</div>
+<div class="terms"><dl>
+<dt>loop</dt><dd>a structure that makes the same code run several times</dd>
+<dt>indentation</dt><dd>the spaces (usually 4) at the start of a line. Python uses indentation to tell which lines are the repeated ones (those under <code>for</code>)</dd>
+<dt>accumulate</dt><dd>the pattern of adding to a total again and again while looping, so that it builds up</dd>
+</dl></div>
+<pre><code>total = 0
+for s in scores:
+    total = total + s
+    print(f"  added {s:3d} -> running total {total}")</code></pre>
+<p>The first line <code>for s in scores:</code> means "take the values of scores one at a time, calling each one s", and do not forget the colon at the end. The <strong>indented lines</strong> under it run once for each value. The table below follows by hand what Python does, and matches the example's output.</p>
+<table>
+<tr><th>Round</th><th>s (value taken)</th><th>total = total + s</th><th>total afterwards</th></tr>
+<tr><td>1</td><td>72</td><td>0 + 72</td><td>72</td></tr>
+<tr><td>2</td><td>95</td><td>72 + 95</td><td>167</td></tr>
+<tr><td>3</td><td>58</td><td>167 + 58</td><td>225</td></tr>
+<tr><td>4</td><td>84</td><td>225 + 84</td><td>309</td></tr>
+<tr><td>5</td><td>66</td><td>309 + 66</td><td>375</td></tr>
+<tr><td>6</td><td>90</td><td>375 + 90</td><td>465</td></tr>
+</table>
+<p>Dividing the total 465 by the number of values, 6, gives the average 465 ÷ 6 = 77.5. The example prints <code>average: 77.5</code>. Python already has tools for such common calculations: <code>sum(scores)</code> is 465, <code>max(scores)</code> is 95 and <code>min(scores)</code> is 58.</p>
+<h3>range: a tool for counting</h3>
+<p><code>range(n)</code> hands out 0, 1, 2, …, n−1 in turn. It counts n numbers, but <strong>starts at 0 and ends at n−1</strong>. The important thing is that this is exactly how list positions are counted. The example uses it to pair a list of names with a list of scores by the same position.</p>
+<pre><code>for i in range(len(names)):</code></pre>
+<p>Since <code>len(names)</code> is 6, <code>range(6)</code> is 0, 1, 2, 3, 4, 5, which are all the positions of the names list. So we can use the i-th name <code>names[i]</code> together with the i-th score <code>scores[i]</code>.</p>
+<h3>Two shortcuts you will meet later</h3>
+<p><strong>Going further (optional):</strong> two short ways of writing things appear often in later chapters. It is fine if you do not understand them fully now; come back here when they show up.</p>
+<ul>
+<li><code>zip(names, scores)</code> walks through two lists <strong>side by side</strong>, handing out one pair at a time. Writing <code>for n, s in zip(names, scores):</code> gives you one name (n) and one score (s) together on each round.</li>
+<li>A <strong>list comprehension</strong> is a for loop written on one line inside square brackets. <code>[s + 5 for s in scores]</code> reads "the new list made of s + 5 for each s in scores". The example's result is <code>curved scores: [77, 100, 63, 89, 71, 95]</code>.</li>
+</ul>
+
+<h2>6. if / elif / else: doing different things in different cases</h2>
+<div class="intuition">
+<p>It is like a signpost at a fork in the road: "if you scored 90 or more, go to A. Otherwise, if 70 or more, go to B. Otherwise go to C." You check the conditions from the top, and you take <strong>only the first road whose condition is true</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>condition</dt><dd>a question whose answer is true (True) or false (False). Example: <code>s &gt;= 90</code></dd>
+<dt>comparison operators</dt><dd><code>&gt;=</code> greater than or equal, <code>&lt;=</code> less than or equal, <code>&gt;</code> greater, <code>&lt;</code> less, <code>==</code> equal, <code>!=</code> not equal. To ask whether two things are equal you use two equals signs (<code>==</code>), because a single = already means "store"</dd>
+</dl></div>
+<pre><code>if s &gt;= 90:
+    grade = "A"
+elif s &gt;= 70:
+    grade = "B"
+else:
+    grade = "C"</code></pre>
+<p><code>elif</code> is short for "else if", that is "if not, and if …". <code>else</code> means "if none of the above". As with loops, you need the colon and the indentation. Let's check by hand what happens with the example's scores.</p>
+<table>
+<tr><th>Score s</th><th>s ≥ 90?</th><th>s ≥ 70?</th><th>Grade</th></tr>
+<tr><td>72</td><td>false</td><td>true</td><td>B</td></tr>
+<tr><td>95</td><td>true</td><td>(not checked)</td><td>A</td></tr>
+<tr><td>58</td><td>false</td><td>false</td><td>C</td></tr>
+<tr><td>84</td><td>false</td><td>true</td><td>B</td></tr>
+<tr><td>66</td><td>false</td><td>false</td><td>C</td></tr>
+<tr><td>90</td><td>true</td><td>(not checked)</td><td>A</td></tr>
+</table>
+<p>For 95 the first condition is true, so it stops there and does not even look at <code>elif</code>. That is what "only the first true one" means. A score of 90 is also an A, thanks to <code>&gt;=</code>. Had we written <code>&gt;</code>, 90 would have been a B. One character changes the result.</p>
+<p>The later part of the example combines for and if to decide who passed. A score of 60 or more counts as a pass, and only Chae, with 58, fails, so it prints <code>5 of 6 students passed</code>. This pattern, "loop, test a condition, and count", is the one you will meet most often in the whole course. For example, it is how we count how many answers a classifier got right (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>).</p>
+
+<h2>7. Functions: a recipe with a name</h2>
+<div class="intuition">
+<p>If you write down "how to cook instant noodles" once as a recipe, then each time you can just say "cook noodles" instead of explaining how to boil water first. A <strong>function</strong> is a recipe that bundles calculation steps under a name. You give it ingredients (the input) and it gives back a dish (the result).</p>
+</div>
+<div class="terms"><dl>
+<dt>function</dt><dd>a named block of code defined with <code>def</code>. It takes inputs, calculates, and gives back a result</dd>
+<dt>parameter</dt><dd>the name of an input that a function receives: <code>numbers</code> in <code>def average(numbers):</code></dd>
+<dt>return</dt><dd>to hand the result back to whoever called the function. The <code>return</code> statement does it, and the function ends right there</dd>
+<dt>default value</dt><dd>a value fixed in advance for a parameter. If the caller leaves it out, this value is used</dd>
+</dl></div>
+<p>The first function in <a href="#ex-functions_and_errors">functions_and_errors.py</a> wraps the total calculation of section 5 into a recipe.</p>
+<pre><code>def average(numbers):
+    total = 0
+    for x in numbers:
+        total = total + x
+    return total / len(numbers)</code></pre>
+<p>Writing <code>def</code> by itself does nothing; it only writes the recipe down. It runs when you call it. When you call <code>average([72, 95, 58])</code>, the list [72, 95, 58] goes into <code>numbers</code>, and what comes back is the total 225 divided by the count 3, which is 75.0. The example's first output is <code>75.0</code> too. From now on, whenever you need an average you need not write the loop again.</p>
+<p>In the same way, the grade calculation of section 6 is wrapped into a function <code>grade(score)</code>, and the output <code>A B C</code> is the grades of 95, 72 and 58.</p>
+<h3>Functions with several inputs, and default values</h3>
+<pre><code>def describe(name, score, pass_mark=60):</code></pre>
+<p>There are three inputs, and the last one, <code>pass_mark=60</code>, has a default value. If you leave it out, as in <code>describe("Ana", 72)</code>, the pass mark 60 is used; if you write <code>describe("Ben", 72, pass_mark=80)</code>, then 80 is used. For the same score of 72, Ana gets <code>(B, pass)</code> and Ben gets <code>(B, fail)</code>. A function can also call another function (<code>grade</code>) inside itself.</p>
+<p>The examples of this course contain a great many functions. From now on, when you see <code>def</code>, read it as "ah, a recipe is being written down: the inputs are inside the brackets, and the result comes after return".</p>
+
+<h2>8. Dictionaries: finding values by name tag</h2>
+<div class="intuition">
+<p>You look up a word in a dictionary by the word itself, not by the page number. A <strong>dictionary</strong> in Python is also a collection in which you find a value by its <strong>name tag (key)</strong>. Remember: a list is found by number, a dictionary by name.</p>
+</div>
+<div class="terms"><dl>
+<dt>dictionary</dt><dd>data written as <code>key: value</code> pairs separated by commas inside curly braces { }. You find a value by its key</dd>
+<dt>key</dt><dd>the name tag by which a value is found in a dictionary. Usually a string</dd>
+</dl></div>
+<pre><code>student = {"name": "Chae", "year": 2, "scores": [84, 91, 77]}</code></pre>
+<p>The keys are "name", "year" and "scores", and the values are "Chae", 2 and a list. So a dictionary can hold different kinds of values together.</p>
+<ul>
+<li><code>student["name"]</code> is "Chae". You write the key inside square brackets.</li>
+<li><code>student["major"] = "AI"</code> adds a new pair, and <code>student["year"] = 3</code> changes an existing value.</li>
+<li><code>for key, value in student.items():</code> takes the pairs one at a time and gives you the key and the value separately.</li>
+</ul>
+<p>The example prints name → Chae, year → 3, scores → [84, 91, 77], major → AI. Notice that year has changed from 2 to 3. And using the function from before on the list of scores inside the dictionary, <code>average(student["scores"])</code> is 84.0 (84 + 91 + 77 = 252, and 252 ÷ 3 = 84).</p>
+<p>Dictionaries are especially useful for counting "how many times did each thing appear". Use the word as the key and the count as the value; the word counting of section 11 is an example. Bundles of a model's settings and the information of one data record are also often written as dictionaries.</p>
+
+<h2>9. import: borrowing tools others have built</h2>
+<div class="intuition">
+<p>When you cook, you do not need to make every tool yourself. You borrow a knife and a pot from the kitchen. Python also has many toolboxes that do jobs such as maths or graphs for you, and <code>import</code> takes out the toolbox you need.</p>
+</div>
+<div class="terms"><dl>
+<dt>module / library</dt><dd>a collection of code that other people have built in advance. You bring it in with <code>import name</code></dd>
+<dt>as</dt><dd>the word that gives an imported module a short nickname. <code>import numpy as np</code> lets you call numpy by np</dd>
+</dl></div>
+<pre><code>import math
+import numpy as np
+
+print(math.sqrt(16), round(math.pi, 4))
+print(np.mean([84, 91, 77]))</code></pre>
+<p><code>math.sqrt(16)</code> hands 16 to the sqrt (square root) tool in the math box, giving 4.0, and <code>math.pi</code> is the number pi rounded to 4 places, 3.1416. <code>np.mean</code> is the average tool in the NumPy box, and its result is 84.0. The dot (.) means "inside this box".</p>
+<p>NumPy is a toolbox for handling tables of numbers quickly, and we study it in the next chapter, <a class="xref" href="../tools/" title="NumPy and Plots">Chapter 4</a>. Most code in this course has a few <code>import</code> lines at the top and the main part below. So reading <code>import</code> as "get the toolboxes this code needs ready" is enough.</p>
+
+<h2>10. Reading error messages calmly</h2>
+<div class="intuition">
+<p>When a satnav says "you have left the route", nobody gets angry. It is a helpful message about where you left it. Error messages are the same. The computer is telling you "I could not understand this line, and here is why". Do not be startled by the red letters; read <strong>from the bottom line up</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>error / exception</dt><dd>what Python raises when it can go no further while running code: it stops and tells you</dd>
+<dt>error message (traceback)</dt><dd>the report Python shows when it stops. It tells you which line it stopped at, and the <strong>last line</strong> has the kind of error and the reason</dd>
+<dt>try / except</dt><dd>a statement that says "try this code, and if there is an error, do not stop but handle it like this". In this chapter's example it is used only to show an error message in one line</dd>
+</dl></div>
+<p>When an error appears, read in this order.</p>
+<ol>
+<li>Read the kind of error (for example <code>NameError</code>) and its explanation on the <strong>bottom line</strong>.</li>
+<li>Look at the line number and the line of code shown above it, and inspect the code near that line.</li>
+<li>Fix it and run just that cell again. If that does not work, copy the error message as it is and search for it, or ask an AI helper (<a class="xref" href="../coding-with-ai/" title="Coding with AI">Chapter 5</a>).</li>
+</ol>
+<p>The example <a href="#ex-functions_and_errors">functions_and_errors.py</a> deliberately makes five common mistakes and prints the last line of each error. These are the errors you will meet most often.</p>
+<table>
+<tr><th>Kind of error</th><th>Output in the example</th><th>What happened</th><th>How to fix it</th></tr>
+<tr><td>NameError</td><td>name 'stduent' is not defined</td><td>a name that does not exist was used: a misspelling (student is right)</td><td>check the spelling. Also check that you ran the cell that makes the variable</td></tr>
+<tr><td>ZeroDivisionError</td><td>division by zero</td><td>the average of an empty list divided by 0</td><td>check whether the list is empty before dividing</td></tr>
+<tr><td>IndexError</td><td>list index out of range</td><td>position 3 was asked for in a list of 3 items; the positions are only 0, 1, 2</td><td>use positions from 0 up to (length − 1)</td></tr>
+<tr><td>KeyError</td><td>'email'</td><td>a key that the dictionary does not have was looked up</td><td>use a key it has, or add that key first</td></tr>
+<tr><td>TypeError</td><td>can only concatenate str (not "int") to str</td><td>a number was joined to text with +</td><td>turn it into text with <code>str(95)</code>, or use an f-string</td></tr>
+</table>
+<p>The fixed versions of the last TypeError are <code>"score: " + str(95)</code> and <code>f"score: {95}"</code>, and both print <code>score: 95</code>.</p>
+<p>IndexError is the most common because of section 4's "count from 0". The last item of a 3-item list is <code>marks[2]</code>, not <code>marks[3]</code>.</p>
+<p>One more thing. There are also the <code>IndentationError</code> you get when the indentation is wrong, and the <code>SyntaxError</code> you get when a bracket is not closed. For these, too, the last line tells you the reason. In the example's "Try" cell, deliberately delete a closing bracket and read the error. An error you have made on purpose never frightens you again.</p>
+
+<h2>11. Putting it all together: counting words</h2>
+<div class="intuition">
+<p>Picture counting votes. You take out one ballot at a time, check the candidate's name, and make one tally mark in that candidate's box. If the name appears for the first time, you make a new box; if it is already there, you only add a mark. Counting words is the same, and the boxes are a dictionary.</p>
+</div>
+<p>The first step in which a computer "reads" text is to split it into words and count how many times each word appears. This uses everything in this chapter at once. Here is the flow of <a href="#ex-word_count">word_count.py</a>.</p>
+<ol>
+<li><code>text.split()</code> cuts the sentence at the spaces and makes a list of words. The example sentence has 13 words (the output <code>13 words</code>).</li>
+<li>A loop looks at the words one at a time. If the word is already in the dictionary, add 1 to its count (<code>in</code> asks "is it in there?"); if not, create it with 1.</li>
+<li>The result: <code>{'the': 4, 'cat': 1, 'sat': 2, 'on': 2, 'mat': 1, 'and': 1, 'dog': 1, 'log': 1}</code>. "the" is the most frequent, 4 times. Count it in the sentence yourself to check.</li>
+<li>The words are sorted from the largest count and a text bar chart is drawn. <code>'#' * n</code> is the character # repeated n times. The first output line is <code>the  #### 4</code>.</li>
+<li>Finally everything is wrapped in a function, <code>count_words</code>, so it works for any text. <code>count_words("To be or not to be")</code> gives back <code>{'to': 2, 'be': 2, 'or': 1, 'not': 1}</code>. It uses <code>lower()</code> to make everything lowercase so that To and to count as the same word, and <code>counts.get(w, 0) + 1</code> is a one-line way to say "add 1 to the count if the word is there, or to 0 if it is not".</li>
+</ol>
+<p><strong>Going further (optional):</strong> the sorting line <code>sorted(pairs, key=lambda pair: pair[1], reverse=True)</code> is hard at first sight. Each item of <code>pairs</code> is a <strong>tuple</strong> such as <code>('the', 4)</code> (a pair written in round brackets that cannot be changed), and <code>lambda pair: pair[1]</code> is a very short nameless function that "takes a pair and gives back its position 1 (the count)". So the line says "sort by the count, largest first (<code>reverse=True</code>)". When you meet this shape later, read it this way.</p>
+<p>The link to AI: the first step in how a language model handles text is also to cut the text into pieces and give each piece a number (<a class="xref" href="../nlp/" title="Natural Language Processing Basics">Chapter 30</a>). Counting word frequencies is also one of the oldest methods of text analysis.</p>
+
+<div class="key">
+<p><strong>Summary</strong></p>
+<ul>
+<li>Run a notebook <strong>from top to bottom, in order</strong>. If something looks strange, <em>Restart session and run all</em> is the most reliable fix.</li>
+<li><code>=</code> means "work out the right side and store it under the name on the left"; asking whether two things are equal is <code>==</code>. The f-string <code>f"{x}"</code> puts values inside text.</li>
+<li>List positions start <strong>at 0</strong>, and a slice <code>[a:b]</code> does not include b. A <code>for</code> loop runs its indented lines once per item.</li>
+<li><code>if / elif / else</code> checks from the top and runs <strong>only the first true branch</strong>. <code>def</code> and <code>return</code> give a calculation a name, and a dictionary finds values by name tag (key).</li>
+<li>Read an error message <strong>from the bottom line up</strong>. Its kind (NameError, IndexError …) tells you what went wrong.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> If <code>nums = [10, 20, 30, 40]</code>, what are <code>nums[1]</code>, <code>nums[-1]</code> and <code>nums[1:3]</code>? <em>Hint: positions count from 0, and the stop number of a slice is not included. The answers are 20, 40 and [20, 30].</em></li>
+<li><strong>(By hand)</strong> What is total after this code finishes? Draw a table as in section 5 and follow it.
+<pre><code>total = 0
+for n in [3, 1, 4]:
+    total = total + n * 2</code></pre>
+<em>Hint: each time you add twice n. After round 1 it is 6, after round 2 it is 8.</em></li>
+<li><strong>(By hand)</strong> What grade does the <code>grade</code> function of section 7 give for the scores 70, 89.9 and 90? <em>Hint: follow only the first true branch from the top, and <code>&gt;=</code> includes the equal value.</em></li>
+<li>With the 3-item list <code>marks = [72, 95, 58]</code>, what error does <code>marks[3]</code> give? And <code>"age: " + 20</code>? Predict before you run, run to check, then fix each of the two lines. <em>Hint: see the table in section 10. The last position is one less than the length.</em></li>
+<li>Add a seventh student (name and score) to the two lists in <code>first_steps.py</code> and run the cells again. Change the pass mark from 60 to 70 and predict who fails, then check. <em>Hint: the two lists must have the same length for <code>range(len(names))</code> to work properly.</em></li>
+<li>In <code>word_count.py</code>, give <code>count_words</code> a sentence you like. Are "cat," with a comma and "cat" counted as the same word? How could you fix it? <em>Hint: <code>text.replace(",", "")</code> removes commas.</em></li>
+</ol>
+</div>
+</article>
+    <article class="notes" lang="ko"><h2 class="notes-title">Python 첫걸음</h2>
+<div class="prereq">
+<p><strong>필요한 것:</strong> 프로그래밍 경험은 전혀 필요 없습니다. 더하기·빼기·곱하기·나누기를 할 수 있고, 인터넷 브라우저(Chrome 같은)와 Google 계정이 있으면 됩니다. 설치할 프로그램은 없습니다.</p>
+<p><strong>이 장에서 하는 일:</strong> 이 과목의 모든 예제를 읽고 고칠 수 있을 만큼의 Python을 배웁니다. 먼저 Google Colab에서 노트북을 열고 코드를 실행하는 법을 익히고, 그다음 값과 변수, 출력, 리스트, 반복, 조건, 함수, 딕셔너리, <code>import</code>를 한 걸음씩 배웁니다. 마지막으로 오류 메시지를 차분히 읽는 법을 연습합니다. 이 장에 나오지 않는 문법은 이 과목에서도 거의 나오지 않습니다.</p>
+</div>
+
+<h2>0. 왜 이걸 배우나요?</h2>
+<div class="intuition">
+<p>요리를 처음 배울 때는 레시피를 읽을 줄 알아야 합니다. "물 500 mL를 끓인다, 면을 넣는다, 4분 기다린다." 컴퓨터에게 일을 시키는 레시피가 <strong>프로그램</strong>이고, 그 레시피를 쓰는 언어 가운데 AI 분야에서 가장 널리 쓰이는 것이 <strong>Python</strong>입니다. 이 장은 레시피를 읽고 조금 고쳐 쓰는 법을 가르칩니다.</p>
+</div>
+<p>이 과목에서는 개념을 말로만 설명하지 않고, 장마다 작은 예제를 직접 실행해 숫자와 그림으로 확인합니다. 그 예제가 모두 Python으로 쓰여 있습니다. 처음에는 낯설겠지만, 이 장에서 배울 내용은 생각보다 적습니다. 값 몇 종류, 리스트, 반복, 조건, 함수. 그것이 전부입니다. 대부분의 AI 코드는 이 몇 가지 조각을 이어 붙인 것입니다.</p>
+<p>그리고 한 가지 약속을 드립니다. <strong>실수해도 괜찮습니다.</strong> 코드를 잘못 쓰면 컴퓨터가 어디가 잘못됐는지 알려 주는 메시지를 보여 줍니다. 컴퓨터가 고장 나지도 않고, 다시 실행하면 그만입니다. 10절에서 그 메시지를 읽는 법을 따로 연습합니다.</p>
+
+<h2>1. Google Colab에서 노트북 열고 실행하기</h2>
+<div class="intuition">
+<p>노트북은 공책과 계산기를 합친 것입니다. 공책처럼 설명 글과 코드가 번갈아 적혀 있고, 코드 칸마다 "실행" 버튼이 있어서 누르면 바로 아래에 결과가 나옵니다. 그리고 이 공책은 구글의 컴퓨터가 대신 계산해 주기 때문에 내 컴퓨터에는 아무것도 설치할 필요가 없습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>Python</dt><dd>컴퓨터에게 일을 시키는 데 쓰는 프로그래밍 언어. AI 분야에서 가장 많이 씁니다</dd>
+<dt>코드 (code)</dt><dd>프로그래밍 언어로 쓴 지시문. 이 장에서는 Python 문장들</dd>
+<dt>노트북 (notebook)</dt><dd>설명 글, 코드, 실행 결과를 한 문서에 모아 놓은 것. 파일 이름은 .ipynb로 끝납니다</dd>
+<dt>셀 (cell)</dt><dd>노트북을 이루는 한 칸. 글을 적는 셀과 코드를 적는 셀이 있고, 코드 셀은 따로따로 실행할 수 있습니다</dd>
+<dt>Google Colab</dt><dd>브라우저에서 노트북을 실행하게 해 주는 구글의 무료 서비스. NumPy, matplotlib 같은 AI용 도구가 이미 설치되어 있습니다</dd>
+<dt>런타임 (runtime)</dt><dd>내 노트북의 코드를 실제로 계산해 주는, 구글 쪽의 컴퓨터(의 한 부분). Python이 그 안에서 돌아가고, 방금 한 일을 기억합니다</dd>
+</dl></div>
+<h3>노트북 열기</h3>
+<ol>
+<li>이 사이트의 장 페이지에서 <strong>Open in Colab</strong> 버튼을 누릅니다. 한국어 페이지에서는 한국어 노트북이, 영어 페이지에서는 영어 노트북이 열립니다.</li>
+<li>Google 계정으로 로그인합니다. 처음이라면 계정이 없을 경우 만들어야 합니다. 무료입니다.</li>
+<li>"이 노트북은 Google이 작성한 것이 아닙니다"라는 경고가 뜰 수 있습니다. 이 과목의 노트북은 직접 확인할 수 있는 공개 저장소에 있으므로 <strong>그래도 실행</strong>(Run anyway)을 눌러도 됩니다.</li>
+<li>노트북이 열렸으면 화면 위쪽의 <strong>Drive로 복사</strong>(Copy to Drive)를 눌러 내 Drive에 복사본을 만드세요. 이 장에 나오는 버튼과 메뉴 이름은 Colab 버전과 언어 설정에 따라 조금 다를 수 있습니다. 원본 위에서는 고친 내용이 저장되지 않지만, 복사본은 마음껏 고치고 저장할 수 있습니다.</li>
+</ol>
+<h3>셀 하나 실행하기</h3>
+<p>코드 셀의 왼쪽에는 동그란 <strong>실행 버튼(▶)</strong>이 있습니다. 이 버튼을 누르거나, 셀을 클릭한 뒤 키보드의 <kbd>Shift</kbd>+<kbd>Enter</kbd>를 누르면 그 셀의 코드가 실행되고 결과가 셀 바로 아래에 나옵니다. 처음 실행할 때는 구글의 컴퓨터에 연결하느라 몇 초 걸릴 수 있습니다.</p>
+<p>가장 간단한 코드부터 실행해 봅시다. 새 코드 셀에 다음을 쓰고 실행해 보세요.</p>
+<pre><code>print("Hello, AI!")</code></pre>
+<p>셀 아래에 <code>Hello, AI!</code>가 나오면 성공입니다. 방금 한 일은 <code>print</code>라는 도구에게 "괄호 안의 것을 화면에 보여 줘"라고 시킨 것입니다. 따옴표 안의 글자가 그대로 나옵니다.</p>
+<h3>함정 하나: 숨은 상태</h3>
+<div class="terms"><dl>
+<dt>숨은 상태 (hidden state)</dt><dd>지금 화면에는 보이지 않지만, 런타임이 이전에 실행한 셀 때문에 기억하고 있는 것. 노트북이 "내 컴퓨터에서만 되는" 이유가 됩니다</dd>
+</dl></div>
+<p>한 노트북의 모든 셀은 같은 런타임을 씁니다. 그래서 위의 셀에서 만든 것을 아래 셀이 이어서 쓸 수 있습니다. 편리하지만 위험하기도 합니다. 셀을 <strong>순서 없이</strong> 실행하거나, 지워 버린 셀 덕분에만 돌아가는 노트북이 생길 수 있기 때문입니다.</p>
+<ul>
+<li>기본 규칙: <strong>위에서 아래로 순서대로</strong> 실행합니다. 이 과목의 노트북은 그 순서를 기준으로 쓰여 있습니다.</li>
+<li>이상한 오류가 나거나 결과가 설명과 다르면, 메뉴에서 <em>런타임 → 세션 다시 시작 후 모두 실행</em>(영어 화면에서는 <em>Runtime → Restart session and run all</em>)을 선택하세요. 런타임의 기억을 지우고 처음부터 끝까지 다시 실행합니다. 이것이 가장 확실한 해결책입니다.</li>
+<li>한참 쉬었다가 돌아오면 구글이 런타임을 끊어 두어서 이전 결과가 사라져 있을 수 있습니다. 고장이 아닙니다. 맨 위 셀부터 다시 실행하면 됩니다.</li>
+<li>신경망을 학습시키는 뒷부분의 장에서는 <em>런타임 → 런타임 유형 변경</em>에서 GPU를 고르면 빨라지는 경우가 있습니다. 이 장에서는 필요 없습니다.</li>
+</ul>
+<p>이 장의 예제는 <a href="#ex-first_steps">first_steps.py</a>, <a href="#ex-functions_and_errors">functions_and_errors.py</a>, <a href="#ex-word_count">word_count.py</a> 세 개입니다. 노트북의 셀을 하나씩 실행하면서 이 노트를 읽으세요. 읽기만 하는 것보다 직접 실행하고, 숫자를 바꿔서 다시 실행해 보는 쪽이 훨씬 빨리 익습니다.</p>
+
+<h2>2. 값과 변수: 이름표를 붙인 상자</h2>
+<div class="intuition">
+<p>이삿짐 상자에 "주방용품"이라고 이름표를 붙이듯이, Python에서는 값에 <strong>이름</strong>을 붙여 두고 나중에 그 이름으로 꺼내 씁니다. 상자의 이름이 <strong>변수</strong>이고, 안에 든 것이 <strong>값</strong>입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>값 (value)</dt><dd>프로그램이 다루는 데이터 하나. 숫자나 글자 같은 것</dd>
+<dt>정수 (int)</dt><dd>소수점이 없는 수. 예: 20, −3</dd>
+<dt>실수 (float)</dt><dd>소수점이 있는 수. 예: 1.62. 컴퓨터는 이런 수를 근삿값으로 저장합니다</dd>
+<dt>문자열 (str, string)</dt><dd>따옴표로 감싼 글자들. 예: "Mina". 큰따옴표와 작은따옴표 모두 쓸 수 있습니다</dd>
+<dt>변수 (variable)</dt><dd>값에 붙인 이름. <code>이름 = 값</code> 모양으로 만듭니다</dd>
+</dl></div>
+<p>예제 <a href="#ex-first_steps">first_steps.py</a>의 첫 셀은 학생 한 명의 정보를 변수에 담습니다.</p>
+<pre><code>name = "Mina"
+age = 20
+height = 1.62
+print(name, age, height)</code></pre>
+<p>결과는 <code>Mina 20 1.62</code>입니다. <code>print</code>에 값을 쉼표로 여러 개 주면 한 줄에 공백으로 띄워 보여 줍니다. 값이 어떤 종류인지는 <code>type()</code>으로 알 수 있고, 예제의 출력은 <code>&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt;</code>입니다. 문자열, 정수, 실수라는 뜻입니다.</p>
+<h3>계산기처럼 계산하기</h3>
+<table>
+<tr><th>쓰는 법</th><th>뜻</th><th>7과 3으로 계산한 결과</th></tr>
+<tr><td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td><td>더하기, 빼기, 곱하기, 나누기</td><td>10, 4, 21, 2.3333333333333335</td></tr>
+<tr><td><code>//</code></td><td>나누고 나머지는 버린 몫</td><td>7 // 3 = 2</td></tr>
+<tr><td><code>%</code></td><td>나눈 나머지</td><td>7 % 3 = 1</td></tr>
+<tr><td><code>**</code></td><td>거듭제곱 ("~의 몇 제곱")</td><td>7 ** 2 = 49</td></tr>
+</table>
+<p>곱하기가 ×가 아니라 <code>*</code>인 것에 유의하세요. 키보드에 × 키가 없기 때문입니다. 나눗셈 결과 2.3333333333333335의 끝에 이상한 5가 붙은 것은 컴퓨터가 실수를 근삿값으로 저장하기 때문이며, 틀린 것이 아닙니다.</p>
+<h3>= 는 "같다"가 아니라 "저장한다"</h3>
+<div class="intuition">
+<p>수학에서 <code>=</code>는 "양쪽이 같다"는 뜻입니다. Python에서는 <strong>"오른쪽을 계산해서 왼쪽 이름에 저장하라"</strong>는 명령입니다. 방향이 있는 화살표라고 생각하세요.</p>
+</div>
+<p>예제의 다음 부분을 한 줄씩 따라가 봅시다.</p>
+<pre><code>count = 0
+count = count + 1
+count = count + 1
+print("count:", count)</code></pre>
+<table>
+<tr><th>실행한 줄</th><th>Python이 하는 일</th><th>그 뒤 count</th></tr>
+<tr><td><code>count = 0</code></td><td>0을 count에 저장</td><td>0</td></tr>
+<tr><td><code>count = count + 1</code></td><td>오른쪽을 먼저 계산: 0 + 1 = 1. 그 값을 count에 저장</td><td>1</td></tr>
+<tr><td><code>count = count + 1</code></td><td>오른쪽 계산: 1 + 1 = 2. 저장</td><td>2</td></tr>
+</table>
+<p>수학에서 <code>count = count + 1</code>은 불가능한 식이지만, Python에서는 "count를 1 늘려라"라는 아주 흔한 문장입니다. 예제는 <code>count: 2</code>를 출력합니다. 이 "하나씩 늘려 가며 쌓기"가 5절의 반복문에서 계속 나옵니다.</p>
+
+<h2>3. print와 f-문자열: 값을 글 속에 넣기</h2>
+<div class="intuition">
+<p>편지 양식에 "___님, 안녕하세요" 빈칸이 있고 이름만 바꿔 끼우는 것과 같습니다. f-문자열은 글 속에 <strong>빈칸 { }</strong>을 만들어 두고, 거기에 변수의 값이 들어가게 하는 방법입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>함수 호출 (call)</dt><dd><code>print(...)</code>처럼 이름 뒤에 괄호를 붙여 그 이름의 도구를 실행하는 것. 괄호 안에 넣는 것이 도구에게 주는 재료입니다</dd>
+<dt>f-문자열 (f-string)</dt><dd>여는 따옴표 앞에 <code>f</code>를 붙인 문자열. 안의 <code>{ }</code>에 적은 변수나 계산식이 그 값으로 바뀝니다</dd>
+</dl></div>
+<pre><code>print(f"{name} is {age} years old and {height} m tall.")</code></pre>
+<p>결과: <code>Mina is 20 years old and 1.62 m tall.</code> 중괄호 안에는 계산식도 쓸 수 있고, 콜론(:) 뒤에 <strong>모양 지정</strong>을 붙일 수 있습니다.</p>
+<table>
+<tr><th>쓴 것</th><th>뜻</th><th>결과 예</th></tr>
+<tr><td><code>{7 / 3:.2f}</code></td><td>소수점 아래 2자리까지 (<code>.2f</code>)</td><td>2.33</td></tr>
+<tr><td><code>{s:3d}</code></td><td>정수를 폭 3칸에 맞춰서 (<code>3d</code>)</td><td>&nbsp;72, &nbsp;95, 100</td></tr>
+<tr><td><code>{name:5}</code></td><td>글자를 폭 5칸에 맞춰서 (<code>5</code>)</td><td>Ana&nbsp;&nbsp;, Chae&nbsp;</td></tr>
+</table>
+<p>폭을 맞추는 이유는 여러 줄을 출력할 때 숫자가 세로로 줄 맞춰 읽히게 하기 위해서입니다. 이 과목의 예제는 이 세 가지 모양 지정을 계속 씁니다. 외울 필요는 없고, 나올 때마다 이 표로 돌아오면 됩니다.</p>
+
+<h2>4. 리스트: 순서가 있는 값의 목록</h2>
+<div class="intuition">
+<p>출석부를 떠올려 보세요. 학생 이름이 번호 순서대로 한 줄씩 적혀 있습니다. <strong>리스트</strong>는 값 여러 개를 순서대로 담는 목록이고, 각 값은 "몇 번째인가"로 찾을 수 있습니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>리스트 (list)</dt><dd>대괄호 [ ] 안에 값을 쉼표로 늘어놓은 목록. 순서가 있고 나중에 늘리거나 고칠 수 있습니다</dd>
+<dt>인덱스 (index)</dt><dd>리스트 안의 자리 번호. <strong>0부터</strong> 셉니다. 첫 번째 값의 번호가 0, 두 번째가 1입니다</dd>
+<dt>슬라이스 (slice)</dt><dd><code>[시작:끝]</code>으로 리스트의 연속된 일부를 잘라 낸 것. 시작 자리는 포함하고 끝 자리는 <strong>포함하지 않습니다</strong></dd>
+</dl></div>
+<pre><code>scores = [72, 95, 58, 84, 66]</code></pre>
+<table>
+<tr><th>자리 번호 (앞에서부터)</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>값</th><td>72</td><td>95</td><td>58</td><td>84</td><td>66</td></tr>
+<tr><th>자리 번호 (뒤에서부터)</th><td>−5</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td></tr>
+</table>
+<ul>
+<li><code>len(scores)</code>는 길이(값의 개수)로 5입니다.</li>
+<li><code>scores[0]</code>은 72, <code>scores[1]</code>은 95입니다. 0부터 세는 것은 처음에 가장 헷갈리는 부분이지만 곧 익숙해집니다. "첫 번째 값은 처음에서 0칸 떨어진 곳"이라고 생각하면 됩니다.</li>
+<li><code>scores[-1]</code>은 <strong>맨 뒤</strong> 값인 66입니다. 음수 번호는 뒤에서부터 셉니다.</li>
+<li><code>scores[0:3]</code>은 0번, 1번, 2번을 잘라 낸 <code>[72, 95, 58]</code>입니다. 끝 번호 3은 포함하지 않습니다. 그래서 자른 개수가 3 − 0 = 3개로 딱 맞습니다.</li>
+<li><code>scores.append(90)</code>은 리스트 맨 끝에 90을 덧붙입니다. 이제 <code>[72, 95, 58, 84, 66, 90]</code>, 6개입니다.</li>
+</ul>
+<p>예제의 출력은 <code>first: 72  second: 95  last: 66</code>과 <code>first three: [72, 95, 58]</code>입니다. 직접 <code>scores[2:5]</code>를 예상해 보고 실행해서 맞는지 확인해 보세요. (답: <code>[58, 84, 66]</code>)</p>
+<p>AI에서는 이 리스트가 곳곳에 나옵니다. 학생 한 명의 특징 숫자들, 한 문장의 단어들, 모델의 오차가 줄어드는 기록이 모두 리스트입니다. 벡터(<a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>)도 숫자 리스트일 뿐입니다.</p>
+
+<h2>5. for 반복문: 같은 일을 되풀이하기</h2>
+<div class="intuition">
+<p>시험지 서른 장을 채점한다고 합시다. "한 장 집어서, 점수를 합계에 더하고, 다음 장으로" 이 동작을 30번 되풀이하죠. 컴퓨터는 이런 되풀이를 가장 잘합니다. <strong>for 반복문</strong>은 "목록의 항목마다 이 일을 해라"라는 뜻입니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>반복문 (loop)</dt><dd>같은 코드를 여러 번 실행하게 하는 구조</dd>
+<dt>들여쓰기 (indentation)</dt><dd>줄 맨 앞의 공백(보통 4칸). Python은 어느 줄이 반복되는 내용(<code>for</code> 아래)인지를 들여쓰기로 알아봅니다</dd>
+<dt>누적 (accumulate)</dt><dd>반복하면서 합계 같은 값에 계속 더해 쌓아 가는 패턴</dd>
+</dl></div>
+<pre><code>total = 0
+for s in scores:
+    total = total + s
+    print(f"  added {s:3d} -> running total {total}")</code></pre>
+<p>첫 줄 <code>for s in scores:</code>는 "scores의 값을 하나씩 꺼내 s라고 부르면서"라는 뜻이고, 끝의 콜론(:)을 잊지 마세요. 그 아래 <strong>들여쓴 줄들</strong>이 값 하나마다 한 번씩 실행됩니다. 아래 표는 Python이 하는 일을 손으로 따라간 것입니다. 예제의 출력과 같습니다.</p>
+<table>
+<tr><th>회차</th><th>s (꺼낸 값)</th><th>total = total + s</th><th>그 뒤 total</th></tr>
+<tr><td>1</td><td>72</td><td>0 + 72</td><td>72</td></tr>
+<tr><td>2</td><td>95</td><td>72 + 95</td><td>167</td></tr>
+<tr><td>3</td><td>58</td><td>167 + 58</td><td>225</td></tr>
+<tr><td>4</td><td>84</td><td>225 + 84</td><td>309</td></tr>
+<tr><td>5</td><td>66</td><td>309 + 66</td><td>375</td></tr>
+<tr><td>6</td><td>90</td><td>375 + 90</td><td>465</td></tr>
+</table>
+<p>합계 465를 값의 개수 6으로 나누면 평균 465 ÷ 6 = 77.5입니다. 예제는 <code>average: 77.5</code>를 출력합니다. 이런 흔한 계산은 Python이 이미 도구로 갖고 있어서 <code>sum(scores)</code>는 465, <code>max(scores)</code>는 95, <code>min(scores)</code>는 58입니다.</p>
+<h3>range: 번호를 세는 도구</h3>
+<p><code>range(n)</code>은 0, 1, 2, …, n−1을 차례로 내놓습니다. n개를 세지만 <strong>0부터 시작해서 n−1에서 끝납니다</strong>. 리스트의 자리 번호와 똑같이 센다는 점이 중요합니다. 예제는 이름 리스트와 점수 리스트를 같은 자리 번호로 짝지을 때 씁니다.</p>
+<pre><code>for i in range(len(names)):</code></pre>
+<p><code>len(names)</code>가 6이므로 <code>range(6)</code>은 0, 1, 2, 3, 4, 5이고, 이것은 이름 리스트의 모든 자리 번호입니다. 그러면 i번째 이름 <code>names[i]</code>와 i번째 점수 <code>scores[i]</code>를 함께 쓸 수 있습니다.</p>
+<h3>나중에 만날 지름길 두 가지</h3>
+<p><strong>더 알아보기 (선택):</strong> 뒤의 장들에서 자주 나오는 두 가지 축약 표현이 있습니다. 지금 완전히 이해하지 못해도 괜찮습니다. 나오면 이 부분으로 돌아오세요.</p>
+<ul>
+<li><code>zip(names, scores)</code>는 두 리스트를 <strong>나란히</strong> 걸으며 짝을 하나씩 내놓습니다. <code>for n, s in zip(names, scores):</code>라고 쓰면 반복마다 이름 하나(n)와 점수 하나(s)를 한꺼번에 받습니다.</li>
+<li><strong>리스트 컴프리헨션</strong>은 for 반복문을 대괄호 안에 한 줄로 쓴 것입니다. <code>[s + 5 for s in scores]</code>는 "scores의 각 s에 대해 s + 5를 모은 새 리스트"라고 읽습니다. 예제의 결과는 <code>curved scores: [77, 100, 63, 89, 71, 95]</code>입니다.</li>
+</ul>
+
+<h2>6. if / elif / else: 경우에 따라 다르게 하기</h2>
+<div class="intuition">
+<p>갈림길에 표지판이 서 있는 것과 같습니다. "90점 이상이면 A로 가시오. 아니면 70점 이상이면 B로 가시오. 그 외에는 C로 가시오." 위에서부터 차례로 조건을 확인하다가, <strong>처음으로 참인 길 하나</strong>로만 갑니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>조건 (condition)</dt><dd>참(True) 또는 거짓(False)이 나오는 질문. 예: <code>s &gt;= 90</code></dd>
+<dt>비교 연산자</dt><dd><code>&gt;=</code> 크거나 같다, <code>&lt;=</code> 작거나 같다, <code>&gt;</code> 크다, <code>&lt;</code> 작다, <code>==</code> 같다, <code>!=</code> 다르다. 같은지 물을 때는 = 두 개(<code>==</code>)를 씁니다. = 하나는 저장하라는 뜻이었으니까요</dd>
+</dl></div>
+<pre><code>if s &gt;= 90:
+    grade = "A"
+elif s &gt;= 70:
+    grade = "B"
+else:
+    grade = "C"</code></pre>
+<p><code>elif</code>는 "else if", 즉 "그렇지 않고 만약 …라면"의 줄임말입니다. <code>else</code>는 "위의 어느 것도 아니라면"입니다. 반복문처럼 콜론과 들여쓰기가 필요합니다. 예제의 점수에 적용한 결과를 손으로 확인해 봅시다.</p>
+<table>
+<tr><th>점수 s</th><th>s ≥ 90?</th><th>s ≥ 70?</th><th>등급</th></tr>
+<tr><td>72</td><td>거짓</td><td>참</td><td>B</td></tr>
+<tr><td>95</td><td>참</td><td>(확인 안 함)</td><td>A</td></tr>
+<tr><td>58</td><td>거짓</td><td>거짓</td><td>C</td></tr>
+<tr><td>84</td><td>거짓</td><td>참</td><td>B</td></tr>
+<tr><td>66</td><td>거짓</td><td>거짓</td><td>C</td></tr>
+<tr><td>90</td><td>참</td><td>(확인 안 함)</td><td>A</td></tr>
+</table>
+<p>95는 첫 조건이 참이라 거기서 끝나고 <code>elif</code>는 확인하지도 않습니다. 이것이 "처음 참인 하나만"의 뜻입니다. 90점도 <code>&gt;=</code> 덕분에 A입니다. 만약 <code>&gt;</code>를 썼다면 90점은 B가 되었을 겁니다. 한 글자 차이가 결과를 바꿉니다.</p>
+<p>예제 뒷부분은 for와 if를 합쳐서 합격 여부를 가립니다. 60점 이상이면 합격으로 세는데, 점수가 58인 Chae만 불합격이라 <code>5 of 6 students passed</code>가 출력됩니다. 이 패턴, 즉 "반복하면서 조건을 검사하고 개수를 센다"는 과목 전체에서 가장 자주 만나는 모양입니다. 예를 들어 분류 모델이 몇 개나 맞혔는지 셀 때가 그렇습니다(<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>).</p>
+
+<h2>7. 함수: 이름을 붙인 레시피</h2>
+<div class="intuition">
+<p>"라면 끓이기"를 한 번 레시피로 적어 두면, 매번 물 끓이는 법부터 설명하지 않고 "라면 끓여 줘"라고만 하면 됩니다. <strong>함수</strong>는 계산 단계를 묶어 이름을 붙인 레시피입니다. 재료(입력)를 주면 요리(결과)를 돌려줍니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>함수 (function)</dt><dd><code>def</code>로 정의한, 이름 붙은 코드 묶음. 입력을 받아 계산한 뒤 결과를 돌려줍니다</dd>
+<dt>매개변수 (parameter)</dt><dd>함수가 받는 입력의 이름. <code>def average(numbers):</code>에서 numbers</dd>
+<dt>반환 (return)</dt><dd>함수가 계산 결과를 부른 쪽에 돌려주는 것. <code>return</code> 문장이 합니다. 실행되면 함수는 거기서 끝납니다</dd>
+<dt>기본값 (default value)</dt><dd>매개변수에 미리 정해 둔 값. 부르는 쪽이 생략하면 이 값을 씁니다</dd>
+</dl></div>
+<p><a href="#ex-functions_and_errors">functions_and_errors.py</a>의 첫 함수는 5절의 합계 계산을 레시피로 묶은 것입니다.</p>
+<pre><code>def average(numbers):
+    total = 0
+    for x in numbers:
+        total = total + x
+    return total / len(numbers)</code></pre>
+<p><code>def</code>로 정의하는 것만으로는 아무 일도 일어나지 않고, 레시피를 적어 둔 것뿐입니다. 부를 때 비로소 실행됩니다. <code>average([72, 95, 58])</code>을 부르면 [72, 95, 58]이 numbers에 들어가고, 합계 225를 개수 3으로 나눈 75.0이 돌아옵니다. 예제의 첫 출력도 <code>75.0</code>입니다. 이제 평균이 필요할 때마다 반복문을 다시 쓸 필요가 없습니다.</p>
+<p>같은 방식으로 6절의 등급 계산도 <code>grade(score)</code>라는 함수로 묶여 있고, 출력은 <code>A B C</code>입니다(95, 72, 58의 등급).</p>
+<h3>입력이 여럿인 함수와 기본값</h3>
+<pre><code>def describe(name, score, pass_mark=60):</code></pre>
+<p>입력이 세 개이고, 마지막 <code>pass_mark=60</code>에는 기본값이 있습니다. <code>describe("Ana", 72)</code>처럼 생략하면 합격선 60을 쓰고, <code>describe("Ben", 72, pass_mark=80)</code>처럼 쓰면 80을 씁니다. 같은 72점이어도 Ana는 <code>(B, pass)</code>, Ben은 <code>(B, fail)</code>이 나옵니다. 또 함수 안에서 다른 함수(<code>grade</code>)를 부를 수도 있습니다.</p>
+<p>이 과목의 예제에는 함수가 아주 많이 나옵니다. 이제 <code>def</code>를 보면 "아, 레시피를 적어 놓는구나. 입력은 괄호 안, 결과는 return 뒤"라고 읽으면 됩니다.</p>
+
+<h2>8. 딕셔너리: 이름표로 찾는 값</h2>
+<div class="intuition">
+<p>국어사전은 단어(찾는 말)로 뜻을 찾습니다. 몇 번째 쪽인지로 찾지 않죠. <strong>딕셔너리</strong>도 값을 <strong>이름표(키)</strong>로 찾는 자료입니다. 리스트는 번호로, 딕셔너리는 이름으로 찾는다고 기억하세요.</p>
+</div>
+<div class="terms"><dl>
+<dt>딕셔너리 (dictionary)</dt><dd>중괄호 { } 안에 <code>키: 값</code> 짝을 쉼표로 늘어놓은 자료. 키로 값을 찾습니다</dd>
+<dt>키 (key)</dt><dd>딕셔너리에서 값을 찾는 이름표. 보통 문자열</dd>
+</dl></div>
+<pre><code>student = {"name": "Chae", "year": 2, "scores": [84, 91, 77]}</code></pre>
+<p>키는 "name", "year", "scores"이고 값은 "Chae", 2, 리스트입니다. 이렇게 다른 종류의 값을 한꺼번에 담을 수 있습니다.</p>
+<ul>
+<li><code>student["name"]</code>은 "Chae"입니다. 대괄호 안에 키를 씁니다.</li>
+<li><code>student["major"] = "AI"</code>는 새 짝을 추가하고, <code>student["year"] = 3</code>은 기존 값을 바꿉니다.</li>
+<li><code>for key, value in student.items():</code>는 짝을 하나씩 꺼내 키와 값을 각각 받습니다.</li>
+</ul>
+<p>예제의 출력은 name → Chae, year → 3, scores → [84, 91, 77], major → AI입니다. year가 2에서 3으로 바뀌어 있습니다. 그리고 딕셔너리 속의 점수 리스트로 앞에서 만든 함수를 쓰면 <code>average(student["scores"])</code>가 84.0입니다. (84 + 91 + 77 = 252, 252 ÷ 3 = 84)</p>
+<p>딕셔너리는 "무엇이 몇 번 나왔는지"를 셀 때 특히 유용합니다. 단어를 키로, 횟수를 값으로 쓰면 되는데, 11절의 단어 세기가 그 예입니다. 또 모델의 설정값 묶음, 데이터 한 건의 정보가 딕셔너리로 자주 표현됩니다.</p>
+
+<h2>9. import: 남이 만든 도구 빌려 쓰기</h2>
+<div class="intuition">
+<p>요리할 때 모든 도구를 직접 만들 필요가 없습니다. 칼과 냄비는 주방에서 빌려 쓰죠. Python에도 수학이나 그래프 같은 일을 대신해 주는 도구 상자가 많이 있고, <code>import</code>로 필요한 상자를 꺼내 옵니다.</p>
+</div>
+<div class="terms"><dl>
+<dt>모듈 (module) / 라이브러리 (library)</dt><dd>다른 사람이 미리 만들어 둔 코드 모음. <code>import 이름</code>으로 불러 옵니다</dd>
+<dt>as</dt><dd>불러온 모듈에 짧은 별명을 주는 말. <code>import numpy as np</code>는 numpy를 np라고 부르게 합니다</dd>
+</dl></div>
+<pre><code>import math
+import numpy as np
+
+print(math.sqrt(16), round(math.pi, 4))
+print(np.mean([84, 91, 77]))</code></pre>
+<p><code>math.sqrt(16)</code>은 math 상자 안의 sqrt(제곱근) 도구에 16을 주는 것이라 4.0이고, <code>math.pi</code>는 원주율을 4자리로 반올림한 3.1416입니다. <code>np.mean</code>은 NumPy 상자의 평균 도구이고 결과는 84.0입니다. 점 (.)은 "이 상자 안의"라는 뜻입니다.</p>
+<p>NumPy는 숫자 표를 빠르게 다루는 도구 상자이고 다음 장 <a class="xref" href="../tools/" title="NumPy와 그래프">4장</a>에서 자세히 배웁니다. 이 과목의 코드는 맨 위에 <code>import</code>가 몇 줄 있고, 그 아래에 본론이 나오는 모양이 대부분입니다. 그러니 <code>import</code>는 "이 코드에 필요한 도구 상자를 준비한다"로만 읽으면 충분합니다.</p>
+
+<h2>10. 오류 메시지 차분하게 읽기</h2>
+<div class="intuition">
+<p>내비게이션이 "경로를 벗어났습니다"라고 말할 때 화를 내는 사람은 없습니다. 어디서 벗어났는지 알려 주는 고마운 안내니까요. 오류 메시지도 같습니다. 컴퓨터가 "이 줄을 이해하지 못했습니다, 이유는 이렇습니다"라고 알려 주는 것입니다. 빨간 글씨에 놀라지 말고 <strong>맨 아래 줄부터</strong> 읽으세요.</p>
+</div>
+<div class="terms"><dl>
+<dt>오류 (error) / 예외 (exception)</dt><dd>코드를 실행하다가 더 진행할 수 없을 때 Python이 멈추고 알리는 것</dd>
+<dt>오류 메시지 (traceback)</dt><dd>Python이 멈추면서 보여 주는 보고서. 어느 줄에서 멈췄는지 알려 주고, <strong>마지막 줄</strong>에 오류의 종류와 이유가 있습니다</dd>
+<dt>try / except</dt><dd>"이 코드를 시도하고, 오류가 나면 멈추지 말고 이렇게 처리하라"는 문장. 이 장의 예제에서는 오류 메시지를 한 줄로 보여 주기 위해서만 씁니다</dd>
+</dl></div>
+<p>오류가 나면 다음 순서로 읽으세요.</p>
+<ol>
+<li><strong>맨 아래 줄</strong>의 오류 종류(예: <code>NameError</code>)와 설명을 읽습니다.</li>
+<li>그 위에 나온 줄 번호와 코드 한 줄을 보고, 그 줄 근처를 살펴봅니다.</li>
+<li>고쳐서 그 셀만 다시 실행합니다. 안 되면 오류 메시지를 그대로 복사해 검색하거나 AI 도우미에게 물어봅니다(<a class="xref" href="../coding-with-ai/" title="AI와 함께 코딩하기">5장</a>).</li>
+</ol>
+<p>예제 <a href="#ex-functions_and_errors">functions_and_errors.py</a>는 일부러 다섯 가지 흔한 실수를 하고, 각 오류의 마지막 줄을 출력합니다. 지금 보는 것들이 앞으로 가장 자주 만날 오류입니다.</p>
+<table>
+<tr><th>오류 종류</th><th>예제의 출력</th><th>무슨 일이 일어났나</th><th>고치는 법</th></tr>
+<tr><td>NameError</td><td>name 'stduent' is not defined</td><td>없는 이름을 썼다. 철자를 틀렸다(student가 맞다)</td><td>철자를 확인한다. 변수를 만든 셀을 먼저 실행했는지도 확인한다</td></tr>
+<tr><td>ZeroDivisionError</td><td>division by zero</td><td>빈 리스트의 평균을 구하려고 0으로 나눴다</td><td>나누기 전에 리스트가 비었는지 확인한다</td></tr>
+<tr><td>IndexError</td><td>list index out of range</td><td>값이 3개인 리스트에서 3번 자리를 찾았다. 자리는 0, 1, 2뿐이다</td><td>번호를 0부터 (길이 − 1)까지로 한다</td></tr>
+<tr><td>KeyError</td><td>'email'</td><td>딕셔너리에 없는 키로 찾았다</td><td>있는 키를 쓰거나, 먼저 그 키를 추가한다</td></tr>
+<tr><td>TypeError</td><td>can only concatenate str (not "int") to str</td><td>글자에 숫자를 + 로 이으려 했다</td><td><code>str(95)</code>로 글자로 바꾸거나 f-문자열을 쓴다</td></tr>
+</table>
+<p>마지막 TypeError의 고친 모습은 <code>"score: " + str(95)</code>와 <code>f"score: {95}"</code>이고, 둘 다 <code>score: 95</code>를 출력합니다.</p>
+<p>IndexError가 가장 자주 나오는 이유는 4절의 "0부터 센다" 때문입니다. 값이 3개인 리스트의 마지막 값은 <code>marks[2]</code>입니다. <code>marks[3]</code>이 아닙니다.</p>
+<p>그리고 하나만 더 말씀드립니다. 들여쓰기를 맞추지 않았을 때 나오는 <code>IndentationError</code>나 괄호를 닫지 않았을 때 나오는 <code>SyntaxError</code>도 있습니다. 이런 것도 마지막 줄이 이유를 말해 줍니다. 예제의 "해 보기"에서 일부러 닫는 괄호를 지워 보세요. 그리고 오류를 읽어 보세요. 일부러 내 본 오류는 다시는 무섭지 않습니다.</p>
+
+<h2>11. 모두 합치기: 단어 세기</h2>
+<div class="intuition">
+<p>투표 용지를 개표하는 모습을 상상해 보세요. 한 장씩 꺼내 후보 이름을 확인하고 그 후보 칸에 작대기를 하나 긋습니다. 이름이 처음 나오면 새 칸을 만들고, 이미 있으면 작대기만 더합니다. 단어 세기도 똑같고, 칸이 딕셔너리입니다.</p>
+</div>
+<p>컴퓨터가 글을 "읽는" 첫걸음은 글을 단어로 쪼개고 단어마다 몇 번 나왔는지 세는 것입니다. 이것은 이 장의 모든 것을 한꺼번에 씁니다. <a href="#ex-word_count">word_count.py</a>의 흐름입니다.</p>
+<ol>
+<li><code>text.split()</code>이 문장을 공백에서 잘라 단어 리스트로 만듭니다. 예제 문장은 단어가 13개입니다 (출력 <code>13 words</code>).</li>
+<li>반복문으로 단어를 하나씩 보면서, 딕셔너리에 이미 있으면 횟수에 1을 더하고(<code>in</code>은 "들어 있나?"를 묻습니다), 없으면 1로 새로 만듭니다.</li>
+<li>결과: <code>{'the': 4, 'cat': 1, 'sat': 2, 'on': 2, 'mat': 1, 'and': 1, 'dog': 1, 'log': 1}</code>. "the"가 4번으로 가장 많습니다. 문장에서 직접 세어 확인해 보세요.</li>
+<li>횟수가 큰 순서로 정렬해서 글자 막대그래프를 그립니다. <code>'#' * n</code>은 #을 n번 반복한 글자입니다. 출력의 첫 줄은 <code>the  #### 4</code>입니다.</li>
+<li>마지막에 전체를 함수 <code>count_words</code>로 묶어 어떤 글에도 쓸 수 있게 합니다. <code>count_words("To be or not to be")</code>는 <code>{'to': 2, 'be': 2, 'or': 1, 'not': 1}</code>을 돌려줍니다. 대문자 To와 소문자 to를 같은 단어로 세도록 <code>lower()</code>로 소문자로 바꿨고, <code>counts.get(w, 0) + 1</code>은 "있으면 그 횟수에, 없으면 0에 1을 더한다"를 한 줄로 쓴 것입니다.</li>
+</ol>
+<p><strong>더 알아보기 (선택):</strong> 정렬 줄 <code>sorted(pairs, key=lambda pair: pair[1], reverse=True)</code>는 처음 보면 어렵습니다. <code>pairs</code>의 각 항목은 <code>('the', 4)</code> 같은 <strong>튜플</strong>(소괄호로 묶은, 바꿀 수 없는 짝)이고, <code>lambda pair: pair[1]</code>은 "짝을 받으면 1번 자리(횟수)를 돌려주는" 이름 없는 아주 짧은 함수입니다. 즉 "횟수를 기준으로, 큰 것부터(<code>reverse=True</code>) 정렬하라"는 뜻입니다. 나중에 이 모양이 나오면 이렇게 읽으면 됩니다.</p>
+<p>AI와의 연결: 언어 모델이 글을 다루는 첫 단계가 이렇게 글을 조각으로 나누고 조각마다 번호를 매기는 것입니다(<a class="xref" href="../nlp/" title="자연어처리 기초">30장</a>). 단어 횟수 세기는 가장 오래된 텍스트 분석 방법이기도 합니다.</p>
+
+<div class="key">
+<p><strong>이 장의 요약</strong></p>
+<ul>
+<li>노트북은 <strong>위에서 아래로 순서대로</strong> 실행합니다. 이상하면 <em>세션 다시 시작 후 모두 실행</em>이 가장 확실한 해결책입니다.</li>
+<li><code>=</code>는 "오른쪽을 계산해 왼쪽 이름에 저장"이고, 같은지 묻는 것은 <code>==</code>입니다. f-문자열 <code>f"{x}"</code>로 값을 글 속에 넣습니다.</li>
+<li>리스트의 자리 번호는 <strong>0부터</strong> 시작하고, 슬라이스 <code>[a:b]</code>는 b를 포함하지 않습니다. <code>for</code> 반복문은 항목마다 들여쓴 줄들을 실행합니다.</li>
+<li><code>if / elif / else</code>는 위에서부터 확인해 <strong>처음 참인 하나</strong>만 실행합니다. <code>def</code>와 <code>return</code>으로 계산에 이름을 붙이고, 딕셔너리는 이름표(키)로 값을 찾습니다.</li>
+<li>오류 메시지는 <strong>맨 아래 줄</strong>부터 읽습니다. 종류(NameError, IndexError …)가 무엇이 잘못됐는지 말해 줍니다.</li>
+</ul>
+</div>
+
+<h2>연습 문제</h2>
+<div class="exercise">
+<ol>
+<li><strong>(손으로)</strong> <code>nums = [10, 20, 30, 40]</code>일 때 <code>nums[1]</code>, <code>nums[-1]</code>, <code>nums[1:3]</code>은 각각 무엇인가요? <em>힌트: 자리 번호는 0부터 세고, 슬라이스의 끝 번호는 포함하지 않습니다. 답은 20, 40, [20, 30]입니다.</em></li>
+<li><strong>(손으로)</strong> 다음 코드가 끝난 뒤 total은 얼마인가요? 5절처럼 표를 그려서 따라가 보세요.
+<pre><code>total = 0
+for n in [3, 1, 4]:
+    total = total + n * 2</code></pre>
+<em>힌트: 매번 n의 2배를 더합니다. 1회차 후 6, 2회차 후 8입니다.</em></li>
+<li><strong>(손으로)</strong> 7절의 <code>grade</code> 함수는 점수 70, 89.9, 90에 각각 무슨 등급을 돌려주나요? <em>힌트: 위에서부터 처음 참인 것 하나만 따르고, <code>&gt;=</code>는 같은 값도 포함합니다.</em></li>
+<li>3개짜리 리스트 <code>marks = [72, 95, 58]</code>에 <code>marks[3]</code>이라고 쓰면 어떤 오류가 나나요? 그리고 <code>"age: " + 20</code>은요? 코드를 실행하기 전에 먼저 예상하고, 실행해서 맞는지 확인한 다음 두 줄을 각각 고쳐 보세요. <em>힌트: 10절의 표를 보세요. 마지막 자리 번호는 길이보다 1 작습니다.</em></li>
+<li><code>first_steps.py</code>의 두 리스트에 일곱 번째 학생(이름과 점수)을 추가하고 셀들을 다시 실행해 보세요. 합격선을 60에서 70으로 바꾸면 누가 불합격이 되는지 먼저 예상하고 확인하세요. <em>힌트: 두 리스트의 길이가 같아야 <code>range(len(names))</code>가 맞게 돌아갑니다.</em></li>
+<li><code>word_count.py</code>에서 좋아하는 문장 하나를 <code>count_words</code>에 넣어 보세요. 쉼표가 붙은 "cat,"과 "cat"이 같은 단어로 세어지나요? 어떻게 고칠 수 있을까요? <em>힌트: <code>text.replace(",", "")</code>으로 쉼표를 지울 수 있습니다.</em></li>
+</ol>
+</div>
+</article>
+    <h2 class="section-title" id="examples"><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+      <article class="example" id="ex-first_steps">
+        <div class="example-head">
+          <h3><span lang="en">First steps: a tiny grade book</span><span lang="ko">첫걸음: 작은 성적표</span><code lang="en">first_steps.py</code><code lang="ko">first_steps.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/python-basics/examples/first_steps.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/python-basics/examples/first_steps.ko.py">소스</a></span>
+          <p><span lang="en">Values and variables, arithmetic, f-strings, a list of scores, a for loop that adds them up, grades with if/elif/else, range, and two shortcuts: zip and list comprehensions.</span><span lang="ko">값과 변수, 산수, f-문자열, 점수 리스트, 점수를 더하는 for 반복문, if/elif/else로 매기는 학점, range, 그리고 지름길 두 가지(zip과 리스트 컴프리헨션).</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · first_steps.py</summary>
+          <pre class="code"><code><span class="ln"># First steps: a tiny grade book</span>
+<span class="ln"># The Python that every example in this course is built from: values,</span>
+<span class="ln"># variables, print, lists, for loops and if. Run one cell at a time and read</span>
+<span class="ln"># its output before you go on.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A value can be a whole number (int), a number with a decimal point (float)</span>
+<span class="ln"># or a piece of text in quotes (str). A variable is a name for a value.</span>
+<span class="ln">name = &quot;Mina&quot;</span>
+<span class="ln">age = 20</span>
+<span class="ln">height = 1.62</span>
+<span class="ln">print(name, age, height)</span>
+<span class="ln">print(type(name), type(age), type(height))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Arithmetic works like a calculator.</span>
+<span class="ln">print(7 + 3, 7 - 3, 7 * 3, 7 / 3)</span>
+<span class="ln"># // drops the remainder, % keeps only the remainder, ** means &quot;to the power of&quot;.</span>
+<span class="ln">print(7 // 3, 7 % 3, 7 ** 2)</span>
+<span class="ln"></span>
+<span class="ln"># &quot;=&quot; means &quot;store&quot;, not &quot;is equal to&quot;: Python works out the right-hand side</span>
+<span class="ln"># first, then stores the result under the name on the left.</span>
+<span class="ln">count = 0</span>
+<span class="ln">count = count + 1</span>
+<span class="ln">count = count + 1</span>
+<span class="ln">print(&quot;count:&quot;, count)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># An f-string puts values inside text: write f before the quotes and each value in {}.</span>
+<span class="ln">print(f&quot;{name} is {age} years old and {height} m tall.&quot;)</span>
+<span class="ln">print(f&quot;7 / 3 = {7 / 3:.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A list keeps several values in order, inside square brackets.</span>
+<span class="ln">scores = [72, 95, 58, 84, 66]</span>
+<span class="ln">print(&quot;scores:&quot;, scores)</span>
+<span class="ln">print(&quot;how many:&quot;, len(scores))</span>
+<span class="ln"></span>
+<span class="ln"># Positions (indexes) start at 0. Negative positions count from the end.</span>
+<span class="ln">print(&quot;first:&quot;, scores[0], &quot; second:&quot;, scores[1], &quot; last:&quot;, scores[-1])</span>
+<span class="ln"></span>
+<span class="ln"># A slice [start:stop] takes the items from start up to, but not including, stop.</span>
+<span class="ln">print(&quot;first three:&quot;, scores[0:3])</span>
+<span class="ln"></span>
+<span class="ln"># A list can grow.</span>
+<span class="ln">scores.append(90)</span>
+<span class="ln">print(&quot;after append:&quot;, scores)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A for loop repeats the indented lines once for each item of the list.</span>
+<span class="ln">total = 0</span>
+<span class="ln">for s in scores:</span>
+<span class="ln">    total = total + s</span>
+<span class="ln">    print(f&quot;  added {s:3d} -&gt; running total {total}&quot;)</span>
+<span class="ln">average = total / len(scores)</span>
+<span class="ln">print(f&quot;average: {average:.1f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># Python has built-in helpers for the common cases.</span>
+<span class="ln">print(&quot;sum:&quot;, sum(scores), &quot; max:&quot;, max(scores), &quot; min:&quot;, min(scores))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># if / elif / else chooses ONE branch: the first condition that is True wins.</span>
+<span class="ln">for s in scores:</span>
+<span class="ln">    if s &gt;= 90:</span>
+<span class="ln">        grade = &quot;A&quot;</span>
+<span class="ln">    elif s &gt;= 70:</span>
+<span class="ln">        grade = &quot;B&quot;</span>
+<span class="ln">    else:</span>
+<span class="ln">        grade = &quot;C&quot;</span>
+<span class="ln">    print(f&quot;{s:3d} -&gt; {grade}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># range(n) counts 0, 1, ..., n-1. Use it to number things, or to visit two</span>
+<span class="ln"># lists at the same position.</span>
+<span class="ln">names = [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Chae&quot;, &quot;Dev&quot;, &quot;Eun&quot;, &quot;Fay&quot;]</span>
+<span class="ln">passed = 0</span>
+<span class="ln">for i in range(len(names)):</span>
+<span class="ln">    if scores[i] &gt;= 60:</span>
+<span class="ln">        result = &quot;pass&quot;</span>
+<span class="ln">        passed = passed + 1</span>
+<span class="ln">    else:</span>
+<span class="ln">        result = &quot;fail&quot;</span>
+<span class="ln">    print(f&quot;{i}  {names[i]:5} {scores[i]:3d}  {result}&quot;)</span>
+<span class="ln">print(f&quot;{passed} of {len(names)} students passed&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Two shortcuts you will meet in later chapters.</span>
+<span class="ln"># zip walks through two lists side by side, one pair at a time:</span>
+<span class="ln">for n, s in zip(names, scores):</span>
+<span class="ln">    if s == max(scores):</span>
+<span class="ln">        print(&quot;top student:&quot;, n, s)</span>
+<span class="ln"></span>
+<span class="ln"># A list comprehension builds a new list in one line:</span>
+<span class="ln">curved = [s + 5 for s in scores]</span>
+<span class="ln">print(&quot;curved scores:&quot;, curved)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: add a seventh student to both lists and run the cells again.</span>
+<span class="ln"># Change the pass mark from 60 to 70 — who fails now? Predict first, then run.</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>name = &quot;Mina&quot;</code></pre><p>A <strong>variable</strong> is a name for a value: the name goes on the left of <code>=</code>, the value on the right. Text needs quotes (<code>"Mina"</code> is a <em>string</em>, <code>str</code>); <code>20</code> is a whole number (<code>int</code>) and <code>1.62</code> a number with a decimal point (<code>float</code>). <code>type()</code> on the next lines tells you which kind each one is.</p></li><li><pre class="walk-code"><code>count = count + 1</code></pre><p>This is not an equation (it would be impossible in maths). <code>=</code> means "store": Python first works out the right-hand side with the old value (0 + 1 = 1), then stores the result back under <code>count</code>. After two such lines <code>count</code> is 2.</p></li><li><pre class="walk-code"><code>print(f&quot;7 / 3 = {7 / 3:.2f}&quot;)</code></pre><p>An <strong>f-string</strong> (an <code>f</code> before the quotes) fills in whatever is inside <code>{}</code>. After the colon, <code>.2f</code> means "show 2 digits after the decimal point", so the long <code>2.3333333333333335</code> printed earlier becomes <code>2.33</code>.</p></li><li><pre class="walk-code"><code>print(&quot;first:&quot;, scores[0], &quot; second:&quot;, scores[1], &quot; last:&quot;, scores[-1])</code></pre><p>Square brackets after a list pick one item by its position (<strong>index</strong>). Python counts from 0, so <code>scores[0]</code> is the first score (72) and <code>scores[1]</code> the second (95). <code>scores[-1]</code> counts from the end: the last score (66). The next line's <code>scores[0:3]</code> is a <em>slice</em>: positions 0, 1, 2 — the stop number is left out.</p></li><li><pre class="walk-code"><code>for s in scores:
+    total = total + s</code></pre><p>A <strong>for loop</strong>: <code>s</code> takes each score in turn, and the indented lines under the colon run once per score. The indentation (4 spaces) is how Python knows which lines belong to the loop. <code>total</code> starts at 0 and collects the sum — 72, 167, 225, … up to 465.</p></li><li><pre class="walk-code"><code>    if s &gt;= 90:
+        grade = &quot;A&quot;
+    elif s &gt;= 70:</code></pre><p><code>if</code> tests a condition; <code>&gt;=</code> means "greater than or equal to". If it is <code>True</code>, its indented block runs and the rest is skipped. Otherwise <code>elif</code> ("else if") tests the next condition, and <code>else</code> catches everything left. So 95 gets A, 72 gets B and 58 gets C.</p></li><li><pre class="walk-code"><code>for i in range(len(names)):</code></pre><p><code>len(names)</code> is 6, and <code>range(6)</code> counts 0, 1, 2, 3, 4, 5 — exactly the positions of the list. With the number <code>i</code> we can look at <code>names[i]</code> and <code>scores[i]</code>, the same student in two lists.</p></li><li><pre class="walk-code"><code>curved = [s + 5 for s in scores]</code></pre><p>A <strong>list comprehension</strong>: a for loop written inside square brackets. Read it as "the list of <code>s + 5</code> for every <code>s</code> in scores". It does the same as an empty list plus a loop with <code>append</code>, in one line.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · first_steps.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 첫걸음: 작은 성적표</span>
+<span class="ln"># 이 과목의 모든 예제를 이루는 Python입니다: 값, 변수, print, 리스트,</span>
+<span class="ln"># for 반복문, if. 셀을 하나씩 실행하고, 다음으로 넘어가기 전에 결과를 읽어 보세요.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 값은 정수(int), 소수점이 있는 수(float), 따옴표 안의 글자(str)가 될 수 있습니다.</span>
+<span class="ln"># 변수는 값에 붙인 이름입니다.</span>
+<span class="ln">name = &quot;Mina&quot;</span>
+<span class="ln">age = 20</span>
+<span class="ln">height = 1.62</span>
+<span class="ln">print(name, age, height)</span>
+<span class="ln">print(type(name), type(age), type(height))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 산수는 계산기처럼 합니다.</span>
+<span class="ln">print(7 + 3, 7 - 3, 7 * 3, 7 / 3)</span>
+<span class="ln"># //는 나머지를 버린 몫, %는 나머지만, **는 거듭제곱(&quot;몇 제곱&quot;)입니다.</span>
+<span class="ln">print(7 // 3, 7 % 3, 7 ** 2)</span>
+<span class="ln"></span>
+<span class="ln"># &quot;=&quot;는 &quot;같다&quot;가 아니라 &quot;저장하라&quot;는 뜻입니다. Python은 오른쪽을 먼저 계산한 뒤,</span>
+<span class="ln"># 그 결과를 왼쪽 이름에 저장합니다.</span>
+<span class="ln">count = 0</span>
+<span class="ln">count = count + 1</span>
+<span class="ln">count = count + 1</span>
+<span class="ln">print(&quot;count:&quot;, count)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># f-문자열은 글 안에 값을 끼워 넣습니다. 따옴표 앞에 f를 쓰고, 값은 {} 안에 씁니다.</span>
+<span class="ln">print(f&quot;{name} is {age} years old and {height} m tall.&quot;)</span>
+<span class="ln">print(f&quot;7 / 3 = {7 / 3:.2f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 리스트는 여러 값을 순서대로 대괄호 안에 담습니다.</span>
+<span class="ln">scores = [72, 95, 58, 84, 66]</span>
+<span class="ln">print(&quot;scores:&quot;, scores)</span>
+<span class="ln">print(&quot;how many:&quot;, len(scores))</span>
+<span class="ln"></span>
+<span class="ln"># 자리 번호(인덱스)는 0부터 시작합니다. 음수 번호는 끝에서부터 셉니다.</span>
+<span class="ln">print(&quot;first:&quot;, scores[0], &quot; second:&quot;, scores[1], &quot; last:&quot;, scores[-1])</span>
+<span class="ln"></span>
+<span class="ln"># 슬라이스 [start:stop]은 start부터 stop 바로 앞까지(stop은 빼고) 가져옵니다.</span>
+<span class="ln">print(&quot;first three:&quot;, scores[0:3])</span>
+<span class="ln"></span>
+<span class="ln"># 리스트는 늘어날 수 있습니다.</span>
+<span class="ln">scores.append(90)</span>
+<span class="ln">print(&quot;after append:&quot;, scores)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># for 반복문은 리스트의 항목마다 한 번씩, 들여쓴 줄들을 되풀이합니다.</span>
+<span class="ln">total = 0</span>
+<span class="ln">for s in scores:</span>
+<span class="ln">    total = total + s</span>
+<span class="ln">    print(f&quot;  added {s:3d} -&gt; running total {total}&quot;)</span>
+<span class="ln">average = total / len(scores)</span>
+<span class="ln">print(f&quot;average: {average:.1f}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># 자주 하는 계산에는 Python에 미리 만들어진 도우미 함수가 있습니다.</span>
+<span class="ln">print(&quot;sum:&quot;, sum(scores), &quot; max:&quot;, max(scores), &quot; min:&quot;, min(scores))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># if / elif / else는 갈래 하나만 고릅니다. 처음으로 참(True)이 되는 조건이 이깁니다.</span>
+<span class="ln">for s in scores:</span>
+<span class="ln">    if s &gt;= 90:</span>
+<span class="ln">        grade = &quot;A&quot;</span>
+<span class="ln">    elif s &gt;= 70:</span>
+<span class="ln">        grade = &quot;B&quot;</span>
+<span class="ln">    else:</span>
+<span class="ln">        grade = &quot;C&quot;</span>
+<span class="ln">    print(f&quot;{s:3d} -&gt; {grade}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># range(n)은 0, 1, ..., n-1을 셉니다. 번호를 매기거나, 두 리스트의 같은 자리를</span>
+<span class="ln"># 함께 볼 때 씁니다.</span>
+<span class="ln">names = [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Chae&quot;, &quot;Dev&quot;, &quot;Eun&quot;, &quot;Fay&quot;]</span>
+<span class="ln">passed = 0</span>
+<span class="ln">for i in range(len(names)):</span>
+<span class="ln">    if scores[i] &gt;= 60:</span>
+<span class="ln">        result = &quot;pass&quot;</span>
+<span class="ln">        passed = passed + 1</span>
+<span class="ln">    else:</span>
+<span class="ln">        result = &quot;fail&quot;</span>
+<span class="ln">    print(f&quot;{i}  {names[i]:5} {scores[i]:3d}  {result}&quot;)</span>
+<span class="ln">print(f&quot;{passed} of {len(names)} students passed&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 뒷장에서 만날 지름길 두 가지.</span>
+<span class="ln"># zip은 두 리스트를 나란히 훑으며 짝을 하나씩 건네줍니다:</span>
+<span class="ln">for n, s in zip(names, scores):</span>
+<span class="ln">    if s == max(scores):</span>
+<span class="ln">        print(&quot;top student:&quot;, n, s)</span>
+<span class="ln"></span>
+<span class="ln"># 리스트 컴프리헨션은 새 리스트를 한 줄로 만듭니다:</span>
+<span class="ln">curved = [s + 5 for s in scores]</span>
+<span class="ln">print(&quot;curved scores:&quot;, curved)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 두 리스트에 일곱 번째 학생을 추가하고 셀들을 다시 실행해 보세요.</span>
+<span class="ln"># 합격 기준을 60에서 70으로 바꾸면 누가 불합격할까요? 먼저 예측하고, 그다음 실행하세요.</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>name = &quot;Mina&quot;</code></pre><p><strong>변수</strong>는 값에 붙인 이름입니다. <code>=</code> 왼쪽에 이름, 오른쪽에 값을 씁니다. 글자에는 따옴표가 필요합니다(<code>"Mina"</code>는 <em>문자열</em>, <code>str</code>). <code>20</code>은 정수(<code>int</code>), <code>1.62</code>는 소수점이 있는 수(<code>float</code>)입니다. 다음 줄들의 <code>type()</code>이 각각 어떤 종류인지 알려 줍니다.</p></li><li><pre class="walk-code"><code>count = count + 1</code></pre><p>이것은 방정식이 아닙니다(수학이라면 말이 안 되죠). <code>=</code>는 "저장하라"는 뜻입니다. Python은 먼저 예전 값으로 오른쪽을 계산하고(0 + 1 = 1), 그 결과를 다시 <code>count</code>에 저장합니다. 이런 줄이 두 번 있으니 <code>count</code>는 2가 됩니다.</p></li><li><pre class="walk-code"><code>print(f&quot;7 / 3 = {7 / 3:.2f}&quot;)</code></pre><p><strong>f-문자열</strong>(따옴표 앞에 <code>f</code>)은 <code>{}</code> 안의 값을 채워 넣습니다. 콜론 뒤의 <code>.2f</code>는 "소수점 아래 2자리까지 보여라"라는 뜻이어서, 앞에서 길게 나온 <code>2.3333333333333335</code>가 <code>2.33</code>이 됩니다.</p></li><li><pre class="walk-code"><code>print(&quot;first:&quot;, scores[0], &quot; second:&quot;, scores[1], &quot; last:&quot;, scores[-1])</code></pre><p>리스트 뒤의 대괄호는 자리 번호(<strong>인덱스</strong>)로 항목 하나를 꺼냅니다. Python은 0부터 세므로 <code>scores[0]</code>은 첫 번째 점수(72), <code>scores[1]</code>은 두 번째 점수(95)입니다. <code>scores[-1]</code>은 끝에서부터 셉니다. 마지막 점수(66)입니다. 다음 줄의 <code>scores[0:3]</code>은 <em>슬라이스</em>입니다. 0, 1, 2번 자리를 가져오고, 끝 번호 3은 빠집니다.</p></li><li><pre class="walk-code"><code>for s in scores:
+    total = total + s</code></pre><p><strong>for 반복문</strong>입니다. <code>s</code>가 점수를 하나씩 차례로 받고, 콜론 아래 들여쓴 줄들이 점수마다 한 번씩 실행됩니다. 어떤 줄이 반복에 속하는지는 들여쓰기(공백 4칸)로 정해집니다. <code>total</code>은 0에서 시작해 합계를 모아 갑니다. 72, 167, 225, … 마지막에 465가 됩니다.</p></li><li><pre class="walk-code"><code>    if s &gt;= 90:
+        grade = &quot;A&quot;
+    elif s &gt;= 70:</code></pre><p><code>if</code>는 조건을 검사합니다. <code>&gt;=</code>는 "크거나 같다"입니다. 조건이 참(<code>True</code>)이면 들여쓴 블록이 실행되고 나머지는 건너뜁니다. 아니면 <code>elif</code>("그게 아니고 만약")가 다음 조건을 검사하고, <code>else</code>가 남은 경우를 모두 받습니다. 그래서 95는 A, 72는 B, 58은 C가 됩니다.</p></li><li><pre class="walk-code"><code>for i in range(len(names)):</code></pre><p><code>len(names)</code>는 6이고, <code>range(6)</code>은 0, 1, 2, 3, 4, 5를 셉니다. 리스트의 자리 번호와 정확히 같습니다. 번호 <code>i</code>가 있으면 두 리스트에서 같은 학생인 <code>names[i]</code>와 <code>scores[i]</code>를 함께 볼 수 있습니다.</p></li><li><pre class="walk-code"><code>curved = [s + 5 for s in scores]</code></pre><p><strong>리스트 컴프리헨션</strong>은 대괄호 안에 쓴 for 반복문입니다. "scores의 모든 <code>s</code>에 대해 <code>s + 5</code>를 모은 리스트"라고 읽으세요. 빈 리스트를 만들고 반복문에서 <code>append</code>하는 것과 같은 일을 한 줄로 합니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">Mina 20 1.62
+&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt;
+10 4 21 2.3333333333333335
+2 1 49
+count: 2
+Mina is 20 years old and 1.62 m tall.
+7 / 3 = 2.33
+scores: [72, 95, 58, 84, 66]
+how many: 5
+first: 72  second: 95  last: 66
+first three: [72, 95, 58]
+after append: [72, 95, 58, 84, 66, 90]
+  added  72 -&gt; running total 72
+  added  95 -&gt; running total 167
+  added  58 -&gt; running total 225
+  added  84 -&gt; running total 309
+  added  66 -&gt; running total 375
+  added  90 -&gt; running total 465
+average: 77.5
+sum: 465  max: 95  min: 58
+ 72 -&gt; B
+ 95 -&gt; A
+ 58 -&gt; C
+ 84 -&gt; B
+ 66 -&gt; C
+ 90 -&gt; A
+0  Ana    72  pass
+1  Ben    95  pass
+2  Chae   58  fail
+3  Dev    84  pass
+4  Eun    66  pass
+5  Fay    90  pass
+5 of 6 students passed
+top student: Ben 95
+curved scores: [77, 100, 63, 89, 71, 95]</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-functions_and_errors">
+        <div class="example-head">
+          <h3><span lang="en">Functions, dictionaries and error messages</span><span lang="ko">함수, 딕셔너리, 오류 메시지</span><code lang="en">functions_and_errors.py</code><code lang="ko">functions_and_errors.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/python-basics/examples/functions_and_errors.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/python-basics/examples/functions_and_errors.ko.py">소스</a></span>
+          <p><span lang="en">Write functions with def and return, give a parameter a default value, keep a student in a dictionary, import math and numpy, and read five common error messages.</span><span lang="ko">def와 return으로 함수를 만들고, 매개변수에 기본값을 주고, 학생 한 명을 딕셔너리에 담고, math와 numpy를 import하고, 흔한 오류 메시지 다섯 개를 읽어 본다.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · functions_and_errors.py</summary>
+          <pre class="code"><code><span class="ln"># Functions, dictionaries and error messages</span>
+<span class="ln"># Give a calculation a name with def, keep labelled values in a dictionary,</span>
+<span class="ln"># borrow other people's code with import, and practise reading error messages.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># def makes a function: a named recipe. The name in brackets is its input (a</span>
+<span class="ln"># parameter); return hands the result back to the line that called it.</span>
+<span class="ln">def average(numbers):</span>
+<span class="ln">    total = 0</span>
+<span class="ln">    for x in numbers:</span>
+<span class="ln">        total = total + x</span>
+<span class="ln">    return total / len(numbers)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def grade(score):</span>
+<span class="ln">    if score &gt;= 90:</span>
+<span class="ln">        return &quot;A&quot;</span>
+<span class="ln">    elif score &gt;= 70:</span>
+<span class="ln">        return &quot;B&quot;</span>
+<span class="ln">    else:</span>
+<span class="ln">        return &quot;C&quot;</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(average([72, 95, 58]))</span>
+<span class="ln">print(grade(95), grade(72), grade(58))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A function can take several inputs. A parameter with a default value</span>
+<span class="ln"># (pass_mark=60) may be left out by the caller.</span>
+<span class="ln">def describe(name, score, pass_mark=60):</span>
+<span class="ln">    if score &gt;= pass_mark:</span>
+<span class="ln">        return f&quot;{name}: {score} ({grade(score)}, pass)&quot;</span>
+<span class="ln">    return f&quot;{name}: {score} ({grade(score)}, fail)&quot;</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(describe(&quot;Ana&quot;, 72))</span>
+<span class="ln">print(describe(&quot;Ben&quot;, 72, pass_mark=80))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># A dictionary stores values under names (keys) instead of positions.</span>
+<span class="ln">student = {&quot;name&quot;: &quot;Chae&quot;, &quot;year&quot;: 2, &quot;scores&quot;: [84, 91, 77]}</span>
+<span class="ln">print(student[&quot;name&quot;], student[&quot;scores&quot;])</span>
+<span class="ln"></span>
+<span class="ln"># Add a new key, change an existing value.</span>
+<span class="ln">student[&quot;major&quot;] = &quot;AI&quot;</span>
+<span class="ln">student[&quot;year&quot;] = 3</span>
+<span class="ln">for key, value in student.items():</span>
+<span class="ln">    print(f&quot;  {key:7} -&gt; {value}&quot;)</span>
+<span class="ln">print(&quot;average:&quot;, average(student[&quot;scores&quot;]))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># import borrows code that other people wrote. &quot;as np&quot; gives numpy a short name.</span>
+<span class="ln">import math</span>
+<span class="ln"></span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">print(math.sqrt(16), round(math.pi, 4))</span>
+<span class="ln">print(np.mean([84, 91, 77]))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Error messages. When a line fails, Python stops and prints a report whose</span>
+<span class="ln"># LAST line names the kind of error and what went wrong. Here each mistake sits</span>
+<span class="ln"># inside try/except, which catches the error and prints that last line, so the</span>
+<span class="ln"># cell runs to the end. In your own code you will not need try: just read the message.</span>
+<span class="ln">try:</span>
+<span class="ln">    print(stduent)</span>
+<span class="ln">except NameError as error:</span>
+<span class="ln">    print(&quot;NameError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">try:</span>
+<span class="ln">    print(average([]))</span>
+<span class="ln">except ZeroDivisionError as error:</span>
+<span class="ln">    print(&quot;ZeroDivisionError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">marks = [72, 95, 58]</span>
+<span class="ln">try:</span>
+<span class="ln">    print(marks[3])</span>
+<span class="ln">except IndexError as error:</span>
+<span class="ln">    print(&quot;IndexError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">try:</span>
+<span class="ln">    print(student[&quot;email&quot;])</span>
+<span class="ln">except KeyError as error:</span>
+<span class="ln">    print(&quot;KeyError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">try:</span>
+<span class="ln">    print(&quot;score: &quot; + 95)</span>
+<span class="ln">except TypeError as error:</span>
+<span class="ln">    print(&quot;TypeError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Each message points to its fix:</span>
+<span class="ln"># NameError  -&gt; check the spelling (we meant student);</span>
+<span class="ln"># ZeroDivisionError -&gt; an empty list has no average, so check for that first;</span>
+<span class="ln"># IndexError -&gt; a list of 3 has positions 0, 1, 2 only;</span>
+<span class="ln"># KeyError   -&gt; use a key the dictionary has, or add it first;</span>
+<span class="ln"># TypeError  -&gt; turn the number into text with str(), or use an f-string.</span>
+<span class="ln">print(&quot;score: &quot; + str(95), &quot;|&quot;, f&quot;score: {95}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: call describe() with your own name and score. Then make a mistake on</span>
+<span class="ln"># purpose (for example, delete a closing bracket) and read the message.</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>def average(numbers):
+    total = 0
+    for x in numbers:
+        total = total + x
+    return total / len(numbers)</code></pre><p><code>def</code> defines a <strong>function</strong> called <code>average</code> with one input, <code>numbers</code>. Defining it runs nothing yet; it only remembers the recipe. When the function is used, its indented lines add up the numbers and <code>return</code> sends the answer back.</p></li><li><pre class="walk-code"><code>print(average([72, 95, 58]))</code></pre><p>Here the function is <em>called</em>: the list goes into <code>numbers</code>, the recipe runs, and the returned value (225 / 3 = <code>75.0</code>) takes the place of <code>average(...)</code>, so <code>print</code> shows it.</p></li><li><pre class="walk-code"><code>def describe(name, score, pass_mark=60):</code></pre><p>Three inputs, and the last has a <strong>default value</strong>. <code>describe("Ana", 72)</code> uses pass mark 60; <code>describe("Ben", 72, pass_mark=80)</code> gives it by name, so the same 72 now fails.</p></li><li><pre class="walk-code"><code>    return f&quot;{name}: {score} ({grade(score)}, fail)&quot;</code></pre><p>A function can call another function: <code>grade(score)</code> runs inside the f-string. Notice there is no <code>else</code>: <code>return</code> ends the function at once, so this line is reached only when the <code>if</code> above was false.</p></li><li><pre class="walk-code"><code>student = {&quot;name&quot;: &quot;Chae&quot;, &quot;year&quot;: 2, &quot;scores&quot;: [84, 91, 77]}</code></pre><p>A <strong>dictionary</strong> (curly braces) stores <em>key: value</em> pairs. You look a value up by its key — <code>student["name"]</code> is <code>"Chae"</code> — instead of by a position number. A value can even be a list.</p></li><li><pre class="walk-code"><code>for key, value in student.items():</code></pre><p><code>.items()</code> hands out the dictionary's pairs one at a time, and the loop unpacks each pair into two names, <code>key</code> and <code>value</code>. The new key <code>"major"</code> comes last because it was added last.</p></li><li><pre class="walk-code"><code>import numpy as np</code></pre><p><code>import</code> loads a <strong>module</strong>, code that someone else wrote. NumPy is the number-crunching library used in almost every chapter; <code>as np</code> lets us write the short name <code>np.mean(...)</code> instead of <code>numpy.mean(...)</code>.</p></li><li><pre class="walk-code"><code>try:
+    print(stduent)
+except NameError as error:</code></pre><p><code>try</code> runs the indented line; if it raises the named error, Python jumps to <code>except</code> instead of stopping, and <code>error</code> holds the message. Here the typo <code>stduent</code> gives <code>name 'stduent' is not defined</code> — the fix is the spelling <code>student</code>.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · functions_and_errors.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 함수, 딕셔너리, 오류 메시지</span>
+<span class="ln"># def로 계산에 이름을 붙이고, 이름표가 붙은 값을 딕셔너리에 담고,</span>
+<span class="ln"># import로 다른 사람이 만든 코드를 빌려 쓰고, 오류 메시지 읽는 연습을 합니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># def는 함수를 만듭니다. 함수는 이름이 붙은 요리법입니다. 괄호 안의 이름이 입력</span>
+<span class="ln"># (매개변수)이고, return은 결과를 함수를 부른 줄로 돌려줍니다.</span>
+<span class="ln">def average(numbers):</span>
+<span class="ln">    total = 0</span>
+<span class="ln">    for x in numbers:</span>
+<span class="ln">        total = total + x</span>
+<span class="ln">    return total / len(numbers)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def grade(score):</span>
+<span class="ln">    if score &gt;= 90:</span>
+<span class="ln">        return &quot;A&quot;</span>
+<span class="ln">    elif score &gt;= 70:</span>
+<span class="ln">        return &quot;B&quot;</span>
+<span class="ln">    else:</span>
+<span class="ln">        return &quot;C&quot;</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(average([72, 95, 58]))</span>
+<span class="ln">print(grade(95), grade(72), grade(58))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 함수는 입력을 여러 개 받을 수 있습니다. 기본값이 있는 매개변수(pass_mark=60)는</span>
+<span class="ln"># 부르는 쪽에서 생략해도 됩니다.</span>
+<span class="ln">def describe(name, score, pass_mark=60):</span>
+<span class="ln">    if score &gt;= pass_mark:</span>
+<span class="ln">        return f&quot;{name}: {score} ({grade(score)}, pass)&quot;</span>
+<span class="ln">    return f&quot;{name}: {score} ({grade(score)}, fail)&quot;</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(describe(&quot;Ana&quot;, 72))</span>
+<span class="ln">print(describe(&quot;Ben&quot;, 72, pass_mark=80))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 딕셔너리는 값을 자리 번호 대신 이름(키) 아래에 저장합니다.</span>
+<span class="ln">student = {&quot;name&quot;: &quot;Chae&quot;, &quot;year&quot;: 2, &quot;scores&quot;: [84, 91, 77]}</span>
+<span class="ln">print(student[&quot;name&quot;], student[&quot;scores&quot;])</span>
+<span class="ln"></span>
+<span class="ln"># 새 키를 추가하고, 있던 값을 바꿉니다.</span>
+<span class="ln">student[&quot;major&quot;] = &quot;AI&quot;</span>
+<span class="ln">student[&quot;year&quot;] = 3</span>
+<span class="ln">for key, value in student.items():</span>
+<span class="ln">    print(f&quot;  {key:7} -&gt; {value}&quot;)</span>
+<span class="ln">print(&quot;average:&quot;, average(student[&quot;scores&quot;]))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># import는 다른 사람이 만든 코드를 빌려 옵니다. &quot;as np&quot;는 numpy에 짧은 별명을 붙입니다.</span>
+<span class="ln">import math</span>
+<span class="ln"></span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">print(math.sqrt(16), round(math.pi, 4))</span>
+<span class="ln">print(np.mean([84, 91, 77]))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 오류 메시지. 어떤 줄이 실패하면 Python은 멈추고 보고서를 출력합니다. 그 보고서의</span>
+<span class="ln"># 마지막 줄이 오류의 종류와 무엇이 잘못됐는지를 말해 줍니다. 여기서는 실수마다</span>
+<span class="ln"># try/except 안에 넣었습니다. except가 오류를 붙잡아 그 마지막 줄만 출력하므로 셀이</span>
+<span class="ln"># 끝까지 실행됩니다. 여러분의 코드에서는 try가 필요 없습니다. 메시지를 읽으면 됩니다.</span>
+<span class="ln">try:</span>
+<span class="ln">    print(stduent)</span>
+<span class="ln">except NameError as error:</span>
+<span class="ln">    print(&quot;NameError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">try:</span>
+<span class="ln">    print(average([]))</span>
+<span class="ln">except ZeroDivisionError as error:</span>
+<span class="ln">    print(&quot;ZeroDivisionError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">marks = [72, 95, 58]</span>
+<span class="ln">try:</span>
+<span class="ln">    print(marks[3])</span>
+<span class="ln">except IndexError as error:</span>
+<span class="ln">    print(&quot;IndexError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">try:</span>
+<span class="ln">    print(student[&quot;email&quot;])</span>
+<span class="ln">except KeyError as error:</span>
+<span class="ln">    print(&quot;KeyError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln">try:</span>
+<span class="ln">    print(&quot;score: &quot; + 95)</span>
+<span class="ln">except TypeError as error:</span>
+<span class="ln">    print(&quot;TypeError:&quot;, error)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 메시지마다 고치는 방법을 가리킵니다:</span>
+<span class="ln"># NameError  -&gt; 철자를 확인합니다 (student를 쓰려던 것이었습니다);</span>
+<span class="ln"># ZeroDivisionError -&gt; 빈 리스트에는 평균이 없으니, 그 경우를 먼저 확인합니다;</span>
+<span class="ln"># IndexError -&gt; 항목이 3개인 리스트에는 0, 1, 2번 자리만 있습니다;</span>
+<span class="ln"># KeyError   -&gt; 딕셔너리에 있는 키를 쓰거나, 먼저 키를 추가합니다;</span>
+<span class="ln"># TypeError  -&gt; str()로 숫자를 글자로 바꾸거나, f-문자열을 씁니다.</span>
+<span class="ln">print(&quot;score: &quot; + str(95), &quot;|&quot;, f&quot;score: {95}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 자기 이름과 점수로 describe()를 불러 보세요. 그다음 일부러 실수를 하고</span>
+<span class="ln"># (예: 닫는 괄호 하나를 지우기) 메시지를 읽어 보세요.</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>def average(numbers):
+    total = 0
+    for x in numbers:
+        total = total + x
+    return total / len(numbers)</code></pre><p><code>def</code>는 입력 하나(<code>numbers</code>)를 받는 <strong>함수</strong> <code>average</code>를 정의합니다. 정의만 해서는 아무것도 실행되지 않고, 요리법을 기억해 둘 뿐입니다. 함수를 쓰면 들여쓴 줄들이 숫자를 더하고, <code>return</code>이 답을 돌려보냅니다.</p></li><li><pre class="walk-code"><code>print(average([72, 95, 58]))</code></pre><p>여기서 함수를 <em>부릅니다</em>. 리스트가 <code>numbers</code>로 들어가고, 요리법이 실행되고, 돌려받은 값(225 / 3 = <code>75.0</code>)이 <code>average(...)</code> 자리를 차지하므로 <code>print</code>가 그 값을 보여 줍니다.</p></li><li><pre class="walk-code"><code>def describe(name, score, pass_mark=60):</code></pre><p>입력이 세 개이고, 마지막 입력에는 <strong>기본값</strong>이 있습니다. <code>describe("Ana", 72)</code>는 합격 기준 60을 쓰고, <code>describe("Ben", 72, pass_mark=80)</code>은 이름을 붙여 값을 주므로 같은 72점이 이번에는 불합격입니다.</p></li><li><pre class="walk-code"><code>    return f&quot;{name}: {score} ({grade(score)}, fail)&quot;</code></pre><p>함수 안에서 다른 함수를 부를 수 있습니다. f-문자열 안에서 <code>grade(score)</code>가 실행됩니다. <code>else</code>가 없다는 점도 보세요. <code>return</code>은 함수를 바로 끝내므로, 위의 <code>if</code>가 거짓일 때만 이 줄에 도착합니다.</p></li><li><pre class="walk-code"><code>student = {&quot;name&quot;: &quot;Chae&quot;, &quot;year&quot;: 2, &quot;scores&quot;: [84, 91, 77]}</code></pre><p><strong>딕셔너리</strong>(중괄호)는 <em>키: 값</em> 짝을 저장합니다. 자리 번호 대신 키로 값을 찾습니다. <code>student["name"]</code>은 <code>"Chae"</code>입니다. 값으로 리스트를 넣을 수도 있습니다.</p></li><li><pre class="walk-code"><code>for key, value in student.items():</code></pre><p><code>.items()</code>는 딕셔너리의 짝을 하나씩 건네주고, 반복문은 짝마다 두 이름 <code>key</code>와 <code>value</code>로 풀어 담습니다. 새 키 <code>"major"</code>는 마지막에 추가했으므로 맨 끝에 나옵니다.</p></li><li><pre class="walk-code"><code>import numpy as np</code></pre><p><code>import</code>는 다른 사람이 작성한 코드인 <strong>모듈</strong>을 불러옵니다. NumPy는 거의 모든 장에서 쓰는 숫자 계산 라이브러리이고, <code>as np</code> 덕분에 <code>numpy.mean(...)</code> 대신 짧게 <code>np.mean(...)</code>이라고 쓸 수 있습니다.</p></li><li><pre class="walk-code"><code>try:
+    print(stduent)
+except NameError as error:</code></pre><p><code>try</code>는 들여쓴 줄을 실행합니다. 거기서 지정한 오류가 나면 Python은 멈추는 대신 <code>except</code>로 건너뛰고, <code>error</code>에 메시지가 담깁니다. 여기서는 오타 <code>stduent</code> 때문에 <code>name 'stduent' is not defined</code>가 나옵니다. 철자를 <code>student</code>로 고치면 됩니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">75.0
+A B C
+Ana: 72 (B, pass)
+Ben: 72 (B, fail)
+Chae [84, 91, 77]
+  name    -&gt; Chae
+  year    -&gt; 3
+  scores  -&gt; [84, 91, 77]
+  major   -&gt; AI
+average: 84.0
+4.0 3.1416
+84.0
+NameError: name 'stduent' is not defined
+ZeroDivisionError: division by zero
+IndexError: list index out of range
+KeyError: 'email'
+TypeError: can only concatenate str (not &quot;int&quot;) to str
+score: 95 | score: 95</pre>
+        </details>
+      </article>
+      <article class="example" id="ex-word_count">
+        <div class="example-head">
+          <h3><span lang="en">Putting it together: counting words</span><span lang="ko">모두 합치기: 단어 세기</span><code lang="en">word_count.py</code><code lang="ko">word_count.ko.py</code></h3>
+          <span class="example-links"><a lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/python-basics/examples/word_count.py">Source</a><a lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/content/python-basics/examples/word_count.ko.py">소스</a></span>
+          <p><span lang="en">Split a sentence into words, count them with a dictionary, sort by count and wrap it all in a function — a first taste of how computers read text.</span><span lang="ko">문장을 단어로 쪼개고, 딕셔너리로 세고, 횟수로 정렬하고, 전부 함수로 감싼다. 컴퓨터가 글을 읽는 방법의 첫맛이다.</span></p>
+        </div>
+
+        <details lang="en" open>
+          <summary>Code · word_count.py</summary>
+          <pre class="code"><code><span class="ln"># Putting it together: counting words</span>
+<span class="ln"># A first taste of how a computer &quot;reads&quot; text: split it into words and count</span>
+<span class="ln"># them with a dictionary. This uses everything from the chapter.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">text = &quot;the cat sat on the mat and the dog sat on the log&quot;</span>
+<span class="ln">words = text.split()</span>
+<span class="ln">print(words)</span>
+<span class="ln">print(len(words), &quot;words&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Count each word with a dictionary: word -&gt; how many times we have seen it.</span>
+<span class="ln">counts = {}</span>
+<span class="ln">for w in words:</span>
+<span class="ln">    if w in counts:</span>
+<span class="ln">        counts[w] = counts[w] + 1</span>
+<span class="ln">    else:</span>
+<span class="ln">        counts[w] = 1</span>
+<span class="ln">print(counts)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Sort the (word, count) pairs by count, largest first, and draw a text bar chart.</span>
+<span class="ln">pairs = list(counts.items())</span>
+<span class="ln">print(&quot;first pairs:&quot;, pairs[:3])</span>
+<span class="ln">pairs = sorted(pairs, key=lambda pair: pair[1], reverse=True)</span>
+<span class="ln">for word, n in pairs[:4]:</span>
+<span class="ln">    print(f&quot;{word:4} {'#' * n} {n}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Wrap it in a function so it works for any text.</span>
+<span class="ln">def count_words(text):</span>
+<span class="ln">    counts = {}</span>
+<span class="ln">    for w in text.lower().split():</span>
+<span class="ln">        counts[w] = counts.get(w, 0) + 1</span>
+<span class="ln">    return counts</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(count_words(&quot;To be or not to be&quot;))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># Try: count the words of a sentence you like. What happens to &quot;cat,&quot; and</span>
+<span class="ln"># &quot;cat&quot; — are they the same word? (Hint: text.replace(&quot;,&quot;, &quot;&quot;) removes commas.)</span></code></pre>
+        </details>
+        <details class="walk" open lang="en">
+          <summary>Reading the code, line by line</summary>
+          <ol><li><pre class="walk-code"><code>words = text.split()</code></pre><p><code>.split()</code> cuts the text wherever there is a space and returns a list of words — 13 of them here. Strings have their own built-in functions (<em>methods</em>), called with a dot, like <code>scores.append</code> for lists.</p></li><li><pre class="walk-code"><code>    if w in counts:</code></pre><p><code>in</code> asks "is this word already a key of the dictionary?". The first time we see a word the answer is <code>False</code>, so the <code>else</code> branch creates it with count 1.</p></li><li><pre class="walk-code"><code>        counts[w] = counts[w] + 1</code></pre><p>For a word we have seen before, read its count, add 1 and store it back — the same "update" pattern as <code>count = count + 1</code>, now inside a dictionary. "the" ends at 4.</p></li><li><pre class="walk-code"><code>pairs = list(counts.items())</code></pre><p>Each pair such as <code>('the', 4)</code> is a <strong>tuple</strong>: values in round brackets that belong together and are not meant to change. <code>list(...)</code> collects all the pairs into a list we can sort.</p></li><li><pre class="walk-code"><code>pairs = sorted(pairs, key=lambda pair: pair[1], reverse=True)</code></pre><p><code>sorted</code> returns a sorted copy. <code>key</code> says what to sort by: <code>lambda pair: pair[1]</code> is a tiny one-line function meaning "given a pair, use its second item, the count". <code>reverse=True</code> puts the largest first.</p></li><li><pre class="walk-code"><code>    print(f&quot;{word:4} {'#' * n} {n}&quot;)</code></pre><p>Multiplying a string by a number repeats it: <code>'#' * 4</code> is <code>####</code>, a text bar as long as the count. Inside an f-string that uses double quotes, the <code>'#'</code> uses single quotes so Python can tell them apart.</p></li><li><pre class="walk-code"><code>        counts[w] = counts.get(w, 0) + 1</code></pre><p>A shorter way to count: <code>counts.get(w, 0)</code> returns the count if the word is there and 0 if not, so no <code>if</code> is needed. <code>text.lower()</code> above turns "To" into "to" so both spellings are counted together.</p></li></ol>
+        </details>
+        <details lang="ko" open>
+          <summary>코드 · word_count.ko.py</summary>
+          <pre class="code"><code><span class="ln"># 모두 합치기: 단어 세기</span>
+<span class="ln"># 컴퓨터가 글을 &quot;읽는&quot; 방법을 처음 맛봅니다. 글을 단어로 쪼개고, 딕셔너리로</span>
+<span class="ln"># 단어를 셉니다. 이 장에서 배운 것을 모두 씁니다.</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln">text = &quot;the cat sat on the mat and the dog sat on the log&quot;</span>
+<span class="ln">words = text.split()</span>
+<span class="ln">print(words)</span>
+<span class="ln">print(len(words), &quot;words&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 딕셔너리로 단어마다 셉니다: 단어 -&gt; 지금까지 본 횟수.</span>
+<span class="ln">counts = {}</span>
+<span class="ln">for w in words:</span>
+<span class="ln">    if w in counts:</span>
+<span class="ln">        counts[w] = counts[w] + 1</span>
+<span class="ln">    else:</span>
+<span class="ln">        counts[w] = 1</span>
+<span class="ln">print(counts)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># (단어, 횟수) 짝을 횟수가 큰 순서로 정렬하고, 글자로 막대그래프를 그립니다.</span>
+<span class="ln">pairs = list(counts.items())</span>
+<span class="ln">print(&quot;first pairs:&quot;, pairs[:3])</span>
+<span class="ln">pairs = sorted(pairs, key=lambda pair: pair[1], reverse=True)</span>
+<span class="ln">for word, n in pairs[:4]:</span>
+<span class="ln">    print(f&quot;{word:4} {'#' * n} {n}&quot;)</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 함수로 감싸면 어떤 글에도 쓸 수 있습니다.</span>
+<span class="ln">def count_words(text):</span>
+<span class="ln">    counts = {}</span>
+<span class="ln">    for w in text.lower().split():</span>
+<span class="ln">        counts[w] = counts.get(w, 0) + 1</span>
+<span class="ln">    return counts</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(count_words(&quot;To be or not to be&quot;))</span>
+<span class="ln"></span>
+<span class="ln"># %%</span>
+<span class="ln"># 해 보기: 좋아하는 문장의 단어를 세어 보세요. &quot;cat,&quot;과 &quot;cat&quot;은 같은 단어로</span>
+<span class="ln"># 세어질까요? (힌트: text.replace(&quot;,&quot;, &quot;&quot;)는 쉼표를 지웁니다.)</span></code></pre>
+        </details>
+        <details class="walk" open lang="ko">
+          <summary>코드 한 줄씩 읽기</summary>
+          <ol><li><pre class="walk-code"><code>words = text.split()</code></pre><p><code>.split()</code>은 글을 띄어쓰기마다 잘라 단어 리스트를 돌려줍니다. 여기서는 13개입니다. 문자열에도 점(.)으로 부르는 자기만의 함수(<em>메서드</em>)가 있습니다. 리스트의 <code>scores.append</code>처럼요.</p></li><li><pre class="walk-code"><code>    if w in counts:</code></pre><p><code>in</code>은 "이 단어가 이미 딕셔너리의 키인가?"를 묻습니다. 어떤 단어를 처음 보면 답이 <code>False</code>이므로 <code>else</code> 갈래가 횟수 1로 새로 만듭니다.</p></li><li><pre class="walk-code"><code>        counts[w] = counts[w] + 1</code></pre><p>전에 본 단어라면 횟수를 읽어 1을 더한 뒤 다시 저장합니다. <code>count = count + 1</code>과 같은 "갱신" 패턴을 딕셔너리 안에서 쓰는 것입니다. "the"는 4가 됩니다.</p></li><li><pre class="walk-code"><code>pairs = list(counts.items())</code></pre><p><code>('the', 4)</code> 같은 짝 하나하나는 <strong>튜플</strong>입니다. 함께 다니며 바꾸지 않을 값들을 둥근 괄호로 묶은 것입니다. <code>list(...)</code>는 모든 짝을 정렬할 수 있는 리스트로 모읍니다.</p></li><li><pre class="walk-code"><code>pairs = sorted(pairs, key=lambda pair: pair[1], reverse=True)</code></pre><p><code>sorted</code>는 정렬된 사본을 돌려줍니다. <code>key</code>는 무엇을 기준으로 정렬할지 정합니다. <code>lambda pair: pair[1]</code>은 "짝이 주어지면 두 번째 항목, 즉 횟수를 써라"라는 한 줄짜리 작은 함수입니다. <code>reverse=True</code>는 큰 것을 앞에 둡니다.</p></li><li><pre class="walk-code"><code>    print(f&quot;{word:4} {'#' * n} {n}&quot;)</code></pre><p>문자열에 숫자를 곱하면 그만큼 반복됩니다. <code>'#' * 4</code>는 <code>####</code>로, 횟수만큼 긴 글자 막대가 됩니다. 큰따옴표로 쓴 f-문자열 안에서는 <code>'#'</code>에 작은따옴표를 써야 Python이 둘을 구분할 수 있습니다.</p></li><li><pre class="walk-code"><code>        counts[w] = counts.get(w, 0) + 1</code></pre><p>더 짧게 세는 방법입니다. <code>counts.get(w, 0)</code>은 단어가 있으면 그 횟수를, 없으면 0을 돌려주므로 <code>if</code>가 필요 없습니다. 위의 <code>text.lower()</code>는 "To"를 "to"로 바꿔 두 표기를 함께 셉니다.</p></li></ol>
+        </details>
+        <details open>
+          <summary><span lang="en">Output</span><span lang="ko">실행 결과</span></summary>
+          <pre class="output">['the', 'cat', 'sat', 'on', 'the', 'mat', 'and', 'the', 'dog', 'sat', 'on', 'the', 'log']
+13 words
+{'the': 4, 'cat': 1, 'sat': 2, 'on': 2, 'mat': 1, 'and': 1, 'dog': 1, 'log': 1}
+first pairs: [('the', 4), ('cat', 1), ('sat', 2)]
+the  #### 4
+sat  ## 2
+on   ## 2
+cat  # 1
+{'to': 2, 'be': 2, 'or': 1, 'not': 1}</pre>
+        </details>
+      </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2><span lang="en">Practice</span><span lang="ko">실습</span></h2>
+        <a class="btn primary" lang="en" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/03-python-basics.ipynb">Open in Colab</a><a class="btn primary" lang="ko" href="https://colab.research.google.com/github/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/03-python-basics.ipynb">Colab에서 열기</a>
+        <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/03-python-basics.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/03-python-basics.ipynb">노트북 보기</a>
+        <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
+      </section>
+      <section class="card side-toc">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
+        <ol><li><a href="#ex-first_steps"><span lang="en">First steps: a tiny grade book</span><span lang="ko">첫걸음: 작은 성적표</span></a></li><li><a href="#ex-functions_and_errors"><span lang="en">Functions, dictionaries and error messages</span><span lang="ko">함수, 딕셔너리, 오류 메시지</span></a></li><li><a href="#ex-word_count"><span lang="en">Putting it together: counting words</span><span lang="ko">모두 합치기: 단어 세기</span></a></li></ol>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
+        <ul><li><span lang="en">Jupyter and Google Colab</span><span lang="ko">Jupyter와 Google Colab</span></li><li><span lang="en">Values, variables and print</span><span lang="ko">값, 변수, print</span></li><li><span lang="en">Lists, indexing and for loops</span><span lang="ko">리스트, 인덱스, for 반복문</span></li><li><span lang="en">if: making decisions</span><span lang="ko">if: 조건에 따라 다르게 하기</span></li><li><span lang="en">Writing your own functions</span><span lang="ko">함수 만들기</span></li><li><span lang="en">Reading error messages without panic</span><span lang="ko">오류 메시지 차분하게 읽기</span></li></ul>
+      </section>
+      <section class="card">
+        <h2><span lang="en">Further reading</span><span lang="ko">참고 도서</span></h2>
+        <ul><li><span lang="en">Deep Learning from Scratch 1 (Saito Koki)</span><span lang="ko">밑바닥부터 시작하는 딥러닝 1 (사이토 고키)</span></li></ul>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><nav class="pager" aria-label="Previous / next chapter"><a href="../agents/" title="Intelligent Agents">← <span lang="en">Ch. 2</span><span lang="ko">2장</span></a><a href="../tools/" title="NumPy and Plots"><span lang="en">Ch. 4</span><span lang="ko">4장</span> →</a></nav></div>
+  <footer class="site-foot">
+    <span lang="en">Introduction to Artificial Intelligence · Department of Computer Software, International College, Konkuk University</span><span lang="ko">인공지능 개론 · 건국대학교 국제대학 컴퓨터소프트웨어학과</span>
+    · <a href="https://github.com/himmelsscheibevonnebra/introduction-of-ai">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

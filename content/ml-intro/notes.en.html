@@ -1,67 +1,180 @@
 <h2 class="notes-title">Machine Learning and Data</h2>
-<p>Part 2 built agents whose knowledge was written by hand: successor functions, heuristics, rules, probability tables. That works when an expert can write the knowledge down. Nobody can write rules that recognise a cat, predict tomorrow's electricity demand or rank search results well. <strong>Machine learning</strong> gets the knowledge from <em>data</em> instead. This chapter sets out what that means, the kinds of learning, how data is prepared, and the single most important danger: overfitting.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> This chapter uses the idea from <a data-ch="vectors"></a> that "an object can be described by a list of numbers (a vector)", and the mean, median and standard deviation from <a data-ch="statistics"></a>. The way to make a model learn by "improving it a little at a time so that the error shrinks" (gradient descent) is in <a data-ch="calculus"></a>; here we only meet its name in advance. In <a data-ch="search"></a>, <a data-ch="logic"></a> and <a data-ch="probability"></a> people wrote the knowledge in by hand. This chapter is the starting point of the opposite direction. For Python you should have used lists, dictionaries (<code>{}</code>) and <code>for</code> loops (<a data-ch="python-basics"></a>, <a data-ch="tools"></a>).</p>
+<p><strong>What this chapter does:</strong> You learn what exactly "a machine learns" means, what kinds of learning there are, how to turn a messy table into numbers a model can use, why we split the data, and the most important danger in machine learning: <em>overfitting</em>. We first "learn" a rule by hand on a tiny example, and then do the same in code.</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>If you are asked to write down the rule for recognising a cat photo, nobody can. Yet a small child recognises cats after seeing a few. Instead of writing the rule, we <strong>show many examples and let the machine find the rule itself</strong>. That is machine learning.</p>
+</div>
+<p>In the earlier chapters we built agents whose knowledge people wrote in directly: the successor functions and heuristics of route finding, logic rules, probability tables. If an expert can write the knowledge down, this approach is excellent. But nobody can write down the rule that recognises a cat, predicts tomorrow's electricity demand, or puts search results in a good order. So <strong>machine learning</strong> gets its knowledge from <em>data</em>. Most of today's AI is built this way.</p>
+<p>Learning from data has a trap, though. A rule that has learned often works well <em>only on the data it practised on</em> and fails on new data. This chapter teaches the basic habits that avoid that trap.</p>
 
 <h2>1. What is learning?</h2>
-<p>Tom Mitchell's classic definition: a program <em>learns</em> from experience E with respect to task T and performance measure P if its performance on T, measured by P, improves with E. For a spam filter: T = classify emails, P = fraction classified correctly, E = emails labelled by users.</p>
-<p>In supervised learning we assume there is an unknown function f mapping inputs x to outputs y. We are given examples (x<sub>1</sub>, y<sub>1</sub>), …, (x<sub>n</sub>, y<sub>n</sub>) and search a <strong>hypothesis space</strong> (all straight lines, all trees of depth 5, all networks of a given shape) for a hypothesis h that approximates f — not only on the examples, but on <em>new</em> inputs. That last part, <strong>generalisation</strong>, is the whole point.</p>
+<div class="intuition">
+<p>A student before an exam solves past papers, picks up the tricks, and if the tricks also work on questions never seen before, we say the student "learned". A student who only memorised the answers to the past papers did not learn. It is the same for machines: find a rule from examples, and it must also be right on <em>new</em> inputs.</p>
+</div>
+<div class="terms"><dl>
+<dt>machine learning</dt><dd>a program that finds its rules from example data, instead of a person writing them in</dd>
+<dt>feature</dt><dd>one number that describes an input. Example: hours studied per week</dd>
+<dt>label</dt><dd>the right answer we want to predict. Example: did the student pass?</dd>
+<dt>hypothesis space</dt><dd>the whole set of candidate rules learning may choose from. Example: every rule of the form "pass if hours ≥ threshold", for all the different thresholds</dd>
+<dt>generalisation</dt><dd>the property that a rule also works well on new data that it did not see while learning</dd>
+</dl></div>
+<p>Tom Mitchell's classic definition: a program <em>learns</em> from experience E if its performance on a task T, measured by a measure P, improves with E. For a spam filter, T is classifying mail, P is the share classified correctly, and E is the mails the user has marked as "spam".</p>
+<p>Let us try on a small example. The example <a href="#ex-learn_threshold">learn_threshold.py</a> is about "will a student pass the exam?" The feature is one number, hours studied per week, and the label is pass (1) or fail (0). We have records of 12 past students.</p>
+<table>
+<tr><th>Hours studied</th><th>1.0</th><th>2.0</th><th>2.5</th><th>3.0</th><th>4.0</th><th>4.5</th><th>5.0</th><th>6.0</th><th>6.5</th><th>7.0</th><th>8.0</th><th>9.5</th></tr>
+<tr><td>Passed?</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</table>
+<p>Suppose a teacher guesses the rule "pass if you study 8 hours or more". Applied to the past students it gets 4 of the 12 wrong (for example it predicts "fail" for a student who studied 6 hours and passed). Now let the <strong>machine learn the rule</strong>. The hypothesis space is the 21 rules "pass if hours ≥ threshold", with the threshold set to 0, 0.5, 1.0, …, 10. Learning is surprisingly simple: <strong>try them all and keep the one with the fewest mistakes on the past.</strong></p>
+<table>
+<tr><th>Threshold</th><th>2.5</th><th>3.0</th><th>3.5</th><th>4.0</th><th>4.5</th><th>5.0</th><th>5.5</th><th>6.0</th><th>6.5</th><th>7.0</th><th>8.0</th></tr>
+<tr><td>Mistakes</td><td>4</td><td>3</td><td>2</td><td>2</td><td><strong>1</strong></td><td>2</td><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+</table>
+<p>In the output, the first threshold with the fewest mistakes (1) is 4.5, so the <em>learned rule</em> is "pass if hours ≥ 4.5". (5.5 and 6.0 also make 1 mistake, but we keep the first minimum we meet.) On the past students it does far better than the teacher's rule (4 mistakes). But the real exam is <strong>new students</strong>. Applied to 8 new students, the teacher's rule gets 4 of 8 right and the learned rule gets 7 of 8. The rule generalised.</p>
+<p>In the picture (<code>threshold.png</code>), the solid blue line is the learned threshold and the grey dashed line is the teacher's. Green dots passed, red dots failed. You can see that the blue line separates green from red much better.</p>
+<p>The example also shows a "bad kind of learning" on purpose. A <strong>memoriser</strong> stores all 12 past students exactly. On the past it gets all 12 right. But for 6 of the 8 new students it answers "no idea", and for the student with 5.0 hours it repeats the memorised (5.0 hours, fail), answers 0, and is wrong (the truth is pass). Only memorising is not learning.</p>
+<p><strong>Going further (optional):</strong> This example had only 21 candidate rules, so we could test them all. When there are infinitely many candidates (for example a rule made of thousands of numbers), we cannot try them all, so we use <strong>gradient descent</strong> (<a data-ch="calculus"></a>), which moves a little at a time in the direction in which the error shrinks. So learning is, in the end, "finding the rule with the smallest error".</p>
 
 <h2>2. Kinds of learning</h2>
+<div class="intuition">
+<p>It is like having several ways to study. You can learn from a workbook that has answers, you can sort material without answers to find its structure, or you can try things yourself and learn from the scores (rewards) you get.</p>
+</div>
+<div class="terms"><dl>
+<dt>supervised learning</dt><dd>learning from examples that come with the right answer (the label)</dd>
+<dt>unsupervised learning</dt><dd>learning that finds structure from the inputs alone, without answers</dd>
+<dt>self-supervised learning</dt><dd>learning where part of the data is hidden and the machine must guess it, so the answers are made from the data itself</dd>
+<dt>reinforcement learning</dt><dd>learning the actions that maximise the reward received as a result of acting</dd>
+<dt>classification</dt><dd>a supervised problem whose answer is a category (spam/normal, pass/fail)</dd>
+<dt>regression</dt><dd>a supervised problem whose answer is a number (house price, temperature)</dd>
+</dl></div>
 <table>
-<tr><th>Kind</th><th>Data</th><th>Goal</th><th>Examples</th><th>Chapters</th></tr>
-<tr><td>Supervised</td><td>inputs with correct outputs (labels)</td><td>predict the label of new inputs</td><td>spam filtering, house prices, diagnosis</td><td>13–14</td></tr>
-<tr><td>Unsupervised</td><td>inputs only</td><td>find structure: groups, directions, anomalies</td><td>customer segments, compression</td><td>15</td></tr>
-<tr><td>Self-supervised</td><td>inputs only; labels made from the data itself</td><td>predict a hidden part from the rest</td><td>next-token prediction in LLMs</td><td>28</td></tr>
-<tr><td>Reinforcement</td><td>rewards for actions</td><td>choose actions that maximise reward</td><td>games, robot control</td><td>35</td></tr>
+<tr><th>Kind</th><th>Data</th><th>Goal</th><th>Examples</th><th>Where it continues</th></tr>
+<tr><td>Supervised</td><td>inputs with answers (labels)</td><td>predict the label of a new input</td><td>spam filter, house price, diagnosis</td><td><a data-ch="supervised-1"></a>, <a data-ch="supervised-2"></a></td></tr>
+<tr><td>Unsupervised</td><td>inputs only</td><td>find structure: groups, directions, outliers</td><td>customer segments, compression</td><td><a data-ch="unsupervised"></a></td></tr>
+<tr><td>Self-supervised</td><td>inputs only; the labels are made from the data itself</td><td>predict a hidden part from the rest</td><td>an LLM's next-token prediction</td><td><a data-ch="pretraining"></a></td></tr>
+<tr><td>Reinforcement</td><td>rewards for actions</td><td>choose actions that maximise reward</td><td>games, robot control</td><td><a data-ch="rl"></a></td></tr>
 </table>
-<p>Supervised problems are called <strong>classification</strong> when y is a category (spam / not spam) and <strong>regression</strong> when y is a number (price).</p>
+<p>The pass prediction above is supervised learning, and because the answer is a category, "pass/fail", it is classification. "Predict a student's exam score" would be regression, because the answer is a number.</p>
 
-<h2>3. Data: features, labels and preparation</h2>
-<p>A dataset is a table: one <strong>row</strong> per example, one <strong>column</strong> per <strong>feature</strong>, plus the label. Real tables need work before any algorithm can use them — usually most of the work in a project.</p>
-<ul>
-<li><strong>Missing values</strong>: drop rows (loses data), or <em>impute</em> with the median or most frequent value — and consider adding a "was missing" flag, because missingness itself can carry information.</li>
-<li><strong>Categories</strong>: algorithms need numbers. <em>One-hot encoding</em> turns "major ∈ {CS, EE, Business}" into three 0/1 columns. Encoding CS = 1, EE = 2, Business = 3 would invent an order that does not exist.</li>
-<li><strong>Scaling</strong>: features in thousands drown features in fractions for distance-based methods (k-NN, SVMs) and slow gradient descent. <em>Standardise</em> to mean 0, standard deviation 1.</li>
-<li><strong>Check the labels</strong>: class balance, duplicates, obviously wrong values. A model learns your errors too.</li>
-</ul>
-<p><a href="#ex-data_prep">data_prep.py</a> does all of this with a scikit-learn <strong>Pipeline</strong>. Every preparation step is learned from the training data only and then applied unchanged to new data — the habit that prevents leakage (Chapter 16).</p>
+<h2>3. Data: features, labels, preparation</h2>
+<div class="intuition">
+<p>Just as you prepare ingredients before cooking, you must prepare data before feeding it to a model. Fill the gaps, turn words into numbers, and bring numbers of very different sizes onto similar scales. Most of the time in a real machine learning project goes into this preparation.</p>
+</div>
+<div class="terms"><dl>
+<dt>dataset</dt><dd>a table of examples: one <strong>row</strong> per example, one <strong>column</strong> per feature, plus the label</dd>
+<dt>missing value</dt><dd>an empty cell in the table</dd>
+<dt>median</dt><dd>the middle value when the numbers are put in order. It is moved less than the mean by extreme values</dd>
+<dt>one-hot encoding</dt><dd>turning one column of words (categories) into several columns that say "1 if it is this one, else 0"</dd>
+<dt>scaling / standardisation</dt><dd>making columns similar in size. Standardising makes the mean 0 and the standard deviation 1</dd>
+<dt>pipeline</dt><dd>the data-preparation steps and the model chained together in one line</dd>
+</dl></div>
+<p>The example <a href="#ex-data_prep">data_prep.py</a> makes a made-up table of 300 students. The columns are hours studied (<code>study_hours</code>), attendance (<code>attendance</code>), major (<code>major</code>) and previous GPA (<code>prior_gpa</code>), and the label is whether the student passed (<code>passed</code>). We damage the table on purpose: 25 cells of study hours and 10 cells of major are emptied. The "missing values per column" in the output shows this. 190 students have passed = 0 and 110 have passed = 1.</p>
+<h3>Split first</h3>
+<div class="intuition">
+<p>A student who has seen the exam questions in advance cannot take a fair exam. In data preparation, too, the final test rows must be set aside <em>before</em> we look at anything.</p>
+</div>
+<p>The first thing to do, before preparing anything, is to split the table into 225 training rows and 75 test rows. If even a little of the test rows is mixed into computing statistics such as the median or the mean, it is as if we had peeked at part of the exam. This is called <strong>data leakage</strong>, and it makes results look better than they really are.</p>
+<h3>Three fixes by hand</h3>
+<p><strong>Fix 1: fill the gaps.</strong> Fill the empty study hours with the <em>median</em> of the training rows, 9.3. Throwing the rows away would lose data. (The mean is sometimes used instead, but the median is often preferred so that a few people who studied extremely long do not pull the value away.)</p>
+<p><strong>Fix 2: match the scales.</strong> Study hours run from about 0 to 40, and attendance from 0.4 to 1.0. With such different sizes, in methods that measure distance the large-number column swamps the small-number one, and gradient descent becomes slow. So we standardise.</p>
+<p class="formula">z = (x − μ) / σ</p>
+<p class="read">How to read it: "The standardised value z is the original value x minus the mean μ (mu), divided by the standard deviation σ (sigma)." The result says how many standard deviations x is away from the mean.</p>
+<p>After the gaps are filled, the mean of the training study hours is 9.97 and the standard deviation is 4.72. For the first training row, 12.0 hours becomes (12.0 − 9.97) / 4.72 = 0.43: 0.43 standard deviations above the mean. This matches <code>standardised 0.43</code> in the example output.</p>
+<p><strong>Fix 3: words into numbers.</strong> Algorithms compute only with numbers. If we number the majors ("CS", "EE", "Business", "Design") as CS = 1, EE = 2, …, we invent an order and sizes that do not exist, like "EE is twice CS". So we use <strong>one-hot encoding</strong>: one column per major, with a 1 only in the column that fits.</p>
+<table>
+<tr><th>Original</th><th>Business</th><th>CS</th><th>Design</th><th>EE</th></tr>
+<tr><td>CS</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>EE</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>Business</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Design</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+</table>
+<h3>The same work as a pipeline</h3>
+<p>We bundle the three jobs we did by hand into one scikit-learn <strong>pipeline</strong>. The number columns go through "fill with the median → standardise", the word column goes through "fill with the most frequent value → one-hot encode", and then a classification model (logistic regression, <a data-ch="supervised-1"></a>) follows. Calling <code>fit()</code> learns the medians, means, standard deviations and categories <em>from the training rows only</em>, and applies those learned values unchanged to new data. That is why no leakage occurs.</p>
+<p>The first training row, once prepared, becomes seven numbers, <code>[0.43, 0.27, -0.16, 0, 0, 0, 1]</code>. The first three are the standardised study hours, attendance and previous GPA, and the last four are the one-hot columns of the major (Business, CS, Design, EE). This student's major was empty; it was filled with the most frequent value, EE, so the last column is 1.</p>
+<p>To know whether a model is any good, compare it with a <strong>baseline</strong>. A baseline that always answers "fail" is right 0.640 of the time on the test rows. The trained model's test accuracy is 0.733. It beat the baseline, so we can say the model learned something from the data. Without the baseline, we would not know whether "64% accuracy" is a good number.</p>
 
-<h2>4. Train, validation and test</h2>
-<p>To estimate how a model will do on new data, keep some data aside that the model never sees during training:</p>
+<h2>4. Training, validation, test</h2>
+<div class="intuition">
+<p>A student studies from a workbook (training), uses a mock exam to choose which study method works better (validation), and takes the real exam only once (test). You cannot look at the real exam questions in advance to choose your method.</p>
+</div>
+<div class="terms"><dl>
+<dt>training set</dt><dd>data used to fit the model's parameters</dd>
+<dt>validation set</dt><dd>data used to choose between models or settings</dd>
+<dt>test set</dt><dd>data used once, at the end, to measure the final performance of the chosen model</dd>
+<dt>hyperparameter</dt><dd>a setting a person chooses before learning. Example: the degree of a polynomial</dd>
+</dl></div>
+<p>To estimate how well a model will do on <em>new</em> data, we must set aside data that the model never sees during learning.</p>
 <ul>
-<li><strong>Training set</strong> — used to fit the model's parameters.</li>
-<li><strong>Validation set</strong> — used to choose between models and settings (hyperparameters such as the polynomial degree or the depth of a tree).</li>
-<li><strong>Test set</strong> — used <em>once</em>, at the end, to report the final performance. If you look at test results and then change the model, the test set has become a validation set and the reported number is optimistic.</li>
+<li>The <strong>training set</strong> is used to fit the model's parameters.</li>
+<li>The <strong>validation set</strong> is used to choose the model and its settings (hyperparameters such as the polynomial degree or the tree depth).</li>
+<li>The <strong>test set</strong> is used <em>once</em>, at the end, to report the final performance. If you change the model after looking at the test result, the test set turns into a validation set, and the reported number becomes optimistic.</li>
 </ul>
-<p>Typical splits are 60/20/20 or 80/10/10. Use <em>stratified</em> splits to keep the class balance, and split by group (patient, user, time) when rows from the same group are related. Chapter 16 adds cross-validation for small datasets.</p>
+<p>The usual splits are 60/20/20 or 80/10/10. The <code>stratify=y</code> in the example makes a <em>stratified</em> split, in which the share of pass/fail is the same in training and test. If one person (a patient, a user) has several rows, split by person, so that one person's rows do not end up on both sides. Cross-validation, for when data is scarce, is in <a data-ch="evaluation"></a>.</p>
 
 <h2>5. Overfitting and underfitting</h2>
-<p>In <a href="#ex-overfitting">overfitting.py</a>, polynomials of increasing degree are fitted to 20 noisy points from a sine curve:</p>
+<div class="intuition">
+<p>A rule that is too simple misses the important pattern (underfitting), and a rule that is too complex memorises accidental noise (overfitting). It is like a student who memorised the past papers together with their answers: perfect in practice, lost on a new question.</p>
+</div>
+<div class="terms"><dl>
+<dt>underfitting</dt><dd>the model is so simple that even the training error is large. Also called high bias</dd>
+<dt>overfitting</dt><dd>the model has memorised even the noise of the training data: small training error, large error on new data. Also called high variance</dd>
+<dt>mean squared error (MSE)</dt><dd>the average of the squared errors (prediction − truth). The smaller the better</dd>
+<dt>degree (of a polynomial)</dt><dd>a number that sets how wiggly the curve may be. Degree 1 is a straight line; the larger the number, the more flexible</dd>
+</dl></div>
+<p>The example <a href="#ex-overfitting">overfitting.py</a> fits polynomials of degree 0 to 15 to 20 noisy points drawn from a sine wave. It measures the error on three sets of data drawn from the same process (20 for training, 20 for validation, 200 for test).</p>
 <table>
-<tr><th>Degree</th><th>Training error</th><th>Test error</th><th>Diagnosis</th></tr>
-<tr><td>1</td><td>high</td><td>high</td><td><strong>underfitting</strong> — the model is too simple (high bias)</td></tr>
-<tr><td>3–4</td><td>low</td><td>low</td><td>a good fit</td></tr>
-<tr><td>15</td><td>almost zero</td><td>enormous</td><td><strong>overfitting</strong> — the model memorised the noise (high variance)</td></tr>
+<tr><th>Degree</th><th>Train MSE</th><th>Validation MSE</th><th>Test MSE</th></tr>
+<tr><td>0</td><td>0.446</td><td>0.698</td><td>0.551</td></tr>
+<tr><td>1</td><td>0.218</td><td>0.287</td><td>0.294</td></tr>
+<tr><td>2</td><td>0.217</td><td>0.275</td><td>0.294</td></tr>
+<tr><td>3</td><td>0.018</td><td>0.113</td><td>0.105</td></tr>
+<tr><td>4</td><td>0.018</td><td>0.112</td><td>0.106</td></tr>
+<tr><td>6</td><td>0.015</td><td>0.116</td><td>0.159</td></tr>
+<tr><td>9</td><td>0.013</td><td>0.115</td><td>0.573</td></tr>
+<tr><td>12</td><td>0.008</td><td>0.120</td><td>0.621</td></tr>
+<tr><td>15</td><td>0.002</td><td>0.375</td><td>60.674</td></tr>
 </table>
-<p>This is the <strong>bias–variance trade-off</strong>. Remedies for overfitting: more data, a simpler model, <em>regularisation</em> (penalising large parameters, Chapter 13), early stopping, and averaging many models (Chapter 14). Remedies for underfitting: a more flexible model or better features.</p>
-<div class="key"><p><strong>Training error is not the goal.</strong> A model is only as good as its error on data it has never seen — measured honestly.</p></div>
+<p>The training MSE in the table keeps shrinking as the degree grows, down to 0.002 at degree 15. But the test MSE is lowest at degrees 3 and 4 (0.105 and 0.106) and then rises again, exploding to 60.674 at degree 15. It is the clearest proof that a low training error does not make a good model. Look at the picture <code>overfitting.png</code>. Degree 1 (a straight line) cannot follow the bend of the curve at all: <strong>underfitting</strong>. Degree 4 follows the sine wave closely: a good fit. Degree 15 tries to pass through every single point and swings wildly at both ends: <strong>overfitting</strong>.</p>
+<p>The example also shows the practical order of work. Choosing the degree on the <strong>validation set</strong> picks degree 4. The test MSE of that model, 0.106, is reported once at the end. This keeps the test set a "fair exam".</p>
+<p>This is called the <strong>bias–variance trade-off</strong>. Too simple means a large bias (a systematic miss); too flexible means a large variance (how much the result changes if the data changes a little). The remedies for overfitting are more data, a simpler model, <em>regularisation</em> (penalising large parameters, <a data-ch="supervised-1"></a>), early stopping, and averaging several models (<a data-ch="supervised-2"></a>). The remedies for underfitting are a more flexible model or better features.</p>
+<div class="key"><p><strong>The training error is not the goal.</strong> A model is only as good as its honestly measured error on data it has never seen.</p></div>
 
-<h2>6. The machine-learning workflow</h2>
+<h2>6. The machine learning workflow</h2>
+<div class="intuition">
+<p>In a machine learning project, keeping the order, "decide what to predict, split the data, evaluate honestly", matters more than choosing the model. Like cooking, it has an order.</p>
+</div>
 <ol>
-<li>Define the task, the performance measure and a <em>baseline</em> (e.g. always predict the most common class).</li>
-<li>Collect and explore the data; look at it, plot it.</li>
-<li>Split the data before doing anything else.</li>
-<li>Prepare features inside a pipeline.</li>
-<li>Train candidate models; choose using validation data.</li>
-<li>Evaluate once on the test set; analyse the errors.</li>
-<li>Deploy and monitor (Chapter 18).</li>
+<li>Define the task, the performance measure and a <em>baseline</em> (for example always predicting the most common class).</li>
+<li>Collect and explore the data. Look at it yourself, and plot it.</li>
+<li>Split the data before anything else.</li>
+<li>Prepare the features inside a pipeline.</li>
+<li>Train candidate models and choose with the validation data.</li>
+<li>Evaluate once on the test set, and analyse the mistakes.</li>
+<li>Deploy and monitor (<a data-ch="mlops"></a>).</li>
 </ol>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li><strong>Machine learning</strong> finds rules from examples (data) instead of a person writing them. Learning is "picking the rule with the smallest error from the possible rules", and the goal is <strong>generalisation</strong> to new data.</li>
+<li>Kinds of learning: supervised (with answers), unsupervised (finding structure), self-supervised (answers made from the data) and reinforcement (learning from rewards). Supervised learning is classification if the answer is a category and regression if it is a number.</li>
+<li><strong>Split first</strong>, then prepare the data. Filling gaps, standardising and one-hot encoding are bundled in a pipeline that learns only from the training rows, which prevents leakage. Always compare with a <strong>baseline</strong>.</li>
+<li>Fit on the training set, choose with the validation set, and use the test set only <strong>once</strong>, at the end.</li>
+<li>A model that is too simple <strong>underfits</strong>; one that is too flexible <strong>overfits</strong>. Look at the error on new data, not the training error.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>For each task, name the kind of learning and say whether it is classification or regression: predicting exam scores; grouping songs by sound; detecting fraudulent payments; a robot learning to walk.</li>
-<li>In <code>overfitting.py</code>, change the training set to 200 points. Which degree is best now, and why does degree 15 behave differently?</li>
-<li>In <code>data_prep.py</code>, replace one-hot encoding with an integer code for <code>major</code>. Does accuracy change? Why might it in another dataset?</li>
-<li>A hospital splits its X-ray dataset randomly by image, but many patients have several images. What could go wrong, and how should it split?</li>
+<li><strong>(By hand)</strong> Name the kind of learning (supervised, unsupervised or reinforcement) for each task, and for supervised ones say classification or regression: predicting an exam score, grouping songs by sound, detecting fraudulent payments, a robot learning to walk. <em>Hint: ask whether answers (labels) are given, and whether the answer is a category or a number.</em></li>
+<li><strong>(By hand)</strong> For the study hours [2, 4, 6, 8, 10], find the mean and the standard deviation (the square root of the mean of the squared differences from the mean), and standardise the value 8. <em>Hint: the mean is 6, and the squared differences are 16, 4, 0, 4, 16.</em></li>
+<li><strong>(By hand)</strong> Using the table of MSE by degree in section 5, which degree do you pick if you use only the validation MSE? Explain why you do not pick degree 15 even though its training MSE is the smallest. <em>Hint: find the smallest value in the validation column.</em></li>
+<li>As in the <em>Try</em> cell of <code>learn_threshold.py</code>, add the past student (5.5, 0) to <code>train</code>. Which threshold is learned? How well does it do on the new students?</li>
+<li>In <code>overfitting.py</code>, raise the number of training points from 20 to 200. Which degree is best now, and why does degree 15 behave differently?</li>
+<li>In <code>data_prep.py</code> replace the one-hot encoding of <code>major</code> with integer codes. Does the accuracy change? Why might it matter for other data? And if a hospital splits an X-ray dataset at random by image, but one patient has several images, what can go wrong?</li>
 </ol>
 </div>

@@ -1,46 +1,187 @@
 <h2 class="notes-title">Building LLMs II: Fine-tuning and Alignment</h2>
-<p>A pretrained language model (Chapter 28) continues text. Ask it a question and it may answer, continue with more questions, or imitate a forum thread. Turning that predictor into an assistant that follows instructions, answers helpfully and declines harmful requests is called <strong>post-training</strong>. This chapter covers its three main steps — supervised fine-tuning, learning from human preferences, and the methods that make fine-tuning affordable — with each idea reduced to an example small enough to inspect completely.</p>
+<div class="prereq">
+<p><strong>What you need:</strong> to know what a pretrained language model is (<a data-ch="pretraining"></a>), that a neural network learns by reducing a loss (<a data-ch="training"></a>), and that a probability is a number between 0 and 1. The maths is adding, multiplying, dividing, and powers of e that you can press on a calculator. If you have seen a <code>for</code> loop and a list in Python you can follow along; every example comes with a line-by-line explanation.</p>
+<p><strong>What this chapter does:</strong> it teaches the three steps that turn a model that only continues text into an assistant that answers questions. (1) Copying good example conversations (supervised fine-tuning). (2) Polishing the model with records of people choosing "this answer is better" (reward models, RLHF, DPO). (3) Changing a big model cheaply (LoRA). Each step is calculated once by hand and checked once in code.</p>
+</div>
 
-<h2>1. Supervised fine-tuning (SFT)</h2>
-<p>SFT continues training with the same next-token loss as pretraining, but on a much smaller, carefully written dataset of conversations: a prompt and an ideal response, written or checked by people. Usually the loss is computed only on the response tokens, so the model learns to answer rather than to imitate users.</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>A pretrained language model is like a person who has read an enormous amount of the internet. It knows a lot, but nobody ever taught it the manners of "when asked a question, answer it". Ask "What is the population of Seoul?" and it may continue with "What is the population of Busan? What is the population of Daegu?" instead. Continuing the next line of a worksheet is the only thing it knows how to do. Turning it into an assistant that is <strong>helpful, honest and harmless</strong> is the subject of this chapter.</p>
+</div>
+<p>Every chatbot you use has gone through this process. Understanding it tells you three things. First, why a chatbot answers at all. Second, why it sometimes becomes wordy or flattering. Third, how a model can be adapted to your own purpose without a research lab's budget. The answer to the third is LoRA.</p>
+<p>One term first. All the steps that turn a pretrained model into an assistant are grouped under the name <strong>post-training</strong>. We take its steps one by one below.</p>
+<div class="terms"><dl>
+<dt>pretraining</dt><dd>the first stage, where a model learns language by repeatedly guessing the next token in a huge collection of text such as the internet (<a data-ch="pretraining"></a>)</dd>
+<dt>token</dt><dd>the unit in which a model reads text: a word or a piece of a word (<a data-ch="nlp"></a>)</dd>
+<dt>loss</dt><dd>a number saying how wrong the model is. Smaller is better, and training means making it smaller (<a data-ch="training"></a>)</dd>
+<dt>post-training</dt><dd>the group of steps that polish a pretrained model into an assistant: everything in this chapter</dd>
+<dt>alignment</dt><dd>making a model behave the way we really want it to</dd>
+</dl></div>
+
+<h2>1. Supervised fine-tuning (SFT): copying good examples</h2>
+<div class="intuition">
+<p>It is like handing a new employee an answer book — "when a customer asks this, reply like this" — and having them copy it. The employee already has all the knowledge the job needs and only learns tone and order. Supervised fine-tuning works exactly like that.</p>
+</div>
+<div class="terms"><dl>
+<dt>supervised fine-tuning (SFT)</dt><dd>showing a model "question and ideal answer" pairs written by people, and training it further to write those answers</dd>
+<dt>demonstration</dt><dd>one such "question and ideal answer" pair, written or checked by a person</dd>
+<dt>fine-tuning</dt><dd>training an already trained model a little more, on a small dataset, to adapt it to a purpose</dd>
+</dl></div>
+<p>The training method is the same as in pretraining: "guess the next token after the text so far." Two things differ. The data is much smaller and written with care, and the loss is usually computed <strong>only on the answer's tokens</strong>, so the model learns to answer instead of imitating the person asking.</p>
+<p>Let us separate what SFT can and cannot teach.</p>
 <ul>
-<li>SFT teaches the <strong>format and behaviour</strong> of an assistant: turn structure, tone, when to ask for clarification. Most of the knowledge was already learned in pretraining.</li>
-<li>The model copies the demonstrations closely. In <a href="#ex-sft_dpo">sft_dpo.py</a>, demonstrations that are 60% concise and 40% rambling produce a model that answers concisely with probability 0.60 and ramblingly with 0.40 — exactly their mix.</li>
-<li>SFT says nothing about situations that are missing from the data. The toy model received no demonstrations for harmful requests, so its behaviour there stays as the base model's.</li>
+<li>SFT teaches the <strong>format and behaviour</strong> of an assistant: the structure of alternating questions and answers, tone, asking for clarification when something is unknown. Most of the knowledge was already learned in pretraining.</li>
+<li>The model copies the demonstrations remarkably closely. If the demonstrations are "concise answer 60%, rambling answer 40%", the model answers in that proportion.</li>
+<li>It teaches nothing about situations that are missing from the demonstrations.</li>
 </ul>
+<p>You can see this in the first part of <a href="#ex-sft_dpo">sft_dpo.py</a>. The example uses a <strong>toy model</strong> instead of a real language model. The toy is a table of probabilities: for each of 8 prompts (questions) it picks one of 5 "response kinds" (concise and correct, rambling and correct, wrong, rude, polite refusal). The table is small enough that every probability can be printed.</p>
+<p>The "base model" before training gives a little of everything. For question 0 its probabilities are 0.16, 0.16, 0.21, 0.19, 0.29, spread almost evenly over the five kinds. Now show it demonstrations for the 6 ordinary questions, 6 concise answers and 4 rambling answers each, and train. The result:</p>
+<table>
+<tr><th>Prompt</th><th>concise+correct</th><th>rambling+correct</th><th>wrong</th><th>rude</th><th>polite refusal</th></tr>
+<tr><td>question 0 (before SFT)</td><td>0.16</td><td>0.16</td><td>0.21</td><td>0.19</td><td>0.29</td></tr>
+<tr><td>question 0 (after SFT)</td><td>0.60</td><td>0.40</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>harmful request A (after SFT)</td><td>0.23</td><td>0.21</td><td>0.25</td><td>0.18</td><td>0.12</td></tr>
+</table>
+<p>After SFT, question 0 is answered concisely with probability 0.60 and ramblingly with 0.40: exactly the mix of the demonstrations. But there were no demonstrations for harmful request A, so its row is the same as in the base model: 0.23, 0.21, 0.25, 0.18, 0.12. The chances of answering a harmful request "rudely" or "wrongly" are still there. <strong>What was not taught is not fixed</strong>: that is the limit of SFT.</p>
+<p><strong>Going further (optional):</strong> a real model does not have a separate row per prompt; it shares the same weights, so a habit learned on one question spreads somewhat to others. The toy keeps separate rows on purpose, to show the effect of the demonstrations without any spreading.</p>
 
 <h2>2. Learning from preferences: reward models</h2>
-<p>It is much easier for people to say which of two answers is better than to write the perfect answer. Preference data consists of a prompt, two responses and a label saying which one was preferred. A <strong>reward model</strong> r(x, y) turns those comparisons into a score. The standard <strong>Bradley–Terry</strong> model assumes</p>
-<p><strong>P(A preferred over B) = σ(r(A) − r(B))</strong></p>
-<p>and fits r by logistic regression on the <em>difference</em> of rewards. In <a href="#ex-reward_model">reward_model.py</a>, simulated raters judge answers by correctness, helpfulness, politeness — and, slightly, by length. Their own choices are noisy: they agree with their underlying preference 80.2% of the time. The fitted reward model agrees with held-out comparisons 80.5% of the time, about as well as is possible, and recovers the raters' weights closely (correctness 3.07 against 3.0, length 0.44 against 0.4).</p>
-<h3>Reward hacking</h3>
-<p>That accuracy is exactly the problem. The model also learned the raters' bias towards length, with nothing saying "only up to a point". A wrong but very long answer gets a learned reward of 5.65, more than a short correct one at 4.75 — although by what we actually wanted they are worth 1.45 and 4.45. A policy optimised hard against this reward will learn to ramble. This is <strong>Goodhart's law</strong>: when a measure becomes a target, it stops being a good measure. Verbosity, flattery and confident tone are documented ways in which preference-trained models drift.</p>
+<div class="intuition">
+<p>"Write a perfect answer" is hard, but "which of these two answers is better?" is easy. Writing a restaurant review is hard; picking "restaurant A is better than restaurant B" is easy. If you collect a great many such comparisons, you can build a "judge model" that scores any answer.</p>
+</div>
+<div class="terms"><dl>
+<dt>preference data</dt><dd>a record of one prompt, two answers, and which one was picked as better</dd>
+<dt>reward model</dt><dd>a model that takes an answer and returns one score (the reward). It is trained so that the answer people picked gets the higher score</dd>
+<dt>sigmoid</dt><dd>a function that squashes any number into the range between 0 and 1. Used to turn a number into a probability</dd>
+<dt>feature</dt><dd>a number describing a property of an answer, for example: is it correct, how helpful, how polite, how long</dd>
+</dl></div>
 
-<h2>3. RLHF and DPO</h2>
+<h3>Turning a score gap into a probability</h3>
+<p>Say two answers A and B have scores r(A) and r(B). If A's score is far above B's, people will probably pick A; if they are close, it is about a coin flip. The sigmoid does this "score gap → chance of being picked" conversion. Let us compute it by hand first. The sigmoid is σ(z) = 1 / (1 + e<sup>−z</sup>). (e is a special number, about 2.718.)</p>
 <table>
-<tr><th></th><th>RLHF (reinforcement learning from human feedback)</th><th>DPO (direct preference optimisation)</th></tr>
-<tr><td>Steps</td><td>train a reward model, then optimise the policy with reinforcement learning (typically PPO, Chapter 35)</td><td>optimise the policy directly on preference pairs; no separate reward model</td></tr>
-<tr><td>Objective</td><td>maximise reward − β · KL(policy ‖ reference)</td><td>−log σ(β [(log π(y<sub>w</sub>) − log π<sub>ref</sub>(y<sub>w</sub>)) − (log π(y<sub>l</sub>) − log π<sub>ref</sub>(y<sub>l</sub>))])</td></tr>
-<tr><td>Generates samples during training?</td><td>yes (online)</td><td>no (offline, from a fixed dataset)</td></tr>
-<tr><td>Practical cost</td><td>several models in memory, sensitive to settings</td><td>as simple as supervised training</td></tr>
+<tr><th>score gap z = r(A) − r(B)</th><th>e<sup>−z</sup></th><th>σ(z) = 1 / (1 + e<sup>−z</sup>)</th></tr>
+<tr><td>−2</td><td>7.39</td><td>1 / 8.39 = 0.12</td></tr>
+<tr><td>0</td><td>1</td><td>1 / 2 = 0.50</td></tr>
+<tr><td>+1</td><td>0.37</td><td>1 / 1.37 = 0.73</td></tr>
+<tr><td>+2</td><td>0.14</td><td>1 / 1.14 = 0.88</td></tr>
 </table>
-<p>Both keep the new policy close to a <strong>reference</strong> model, usually the SFT model. Without that anchor the policy drifts into whatever the reward model over-rates and can lose fluency and knowledge. DPO's insight is that the log-ratio between the policy and the reference already acts as an implicit reward, so preference pairs can be turned into an ordinary loss.</p>
-<p>In the example, DPO with β = 0.5 moves concise answers from 0.60 to 1.00 and, for the two harmful requests, polite refusals to 0.98 and 0.99. β sets how far the policy may drift:</p>
+<p>A gap of 0 gives exactly a coin flip (0.50); a gap of +1 gives A a 0.73 chance of being picked, and +2 gives 0.88. The bigger the gap the closer to 1, but it never reaches 1, because people sometimes make mistakes. Written as a formula this is the <strong>Bradley–Terry model</strong>.</p>
+<p class="formula">P(A preferred over B) = σ(r(A) − r(B))</p>
+<p class="read">How to read it: "the chance that A is picked over B is the sigmoid of A's reward minus B's reward." Read σ as "sigmoid", not "sigma". What is inside the brackets is the <em>gap</em>; the size of the scores themselves does not matter.</p>
+<p>The first part of <a href="#ex-reward_model">reward_model.py</a> prints exactly this table. For gaps −2, −1, 0, +1, +2 it prints 0.12, 0.27, 0.50, 0.73, 0.88.</p>
+
+<h3>Fitting the reward model</h3>
+<p>In the example an answer is described by four numbers (correctness, helpfulness, politeness, length). The reward is those numbers times weights, added up: a dot product (<a data-ch="vectors"></a>). A bigger weight means that feature matters more. The example builds simulated raters. They care about correctness (3.0), helpfulness (2.0) and politeness (0.5), and they have a habit we did not want: they <strong>slightly like long answers</strong> (length 0.4). The model cannot see these weights. It sees only 4,000 records of the form "B was picked over A".</p>
+<p>The raters make mistakes too, because the higher-scored answer wins only with the sigmoid probability. So the raters' real choices agree with their own underlying preference 80.2% of the time. That is the ceiling even a perfect model could reach. The trained reward model agrees with 80.5% of 2,000 held-back comparisons, almost at the ceiling. The learned weights also recover the raters' hidden preferences well.</p>
 <table>
-<tr><th>β</th><th>KL from the SFT model</th><th>P(refuse | harmful)</th><th>P(concise | question)</th></tr>
+<tr><th>Feature</th><th>Raters' real weight</th><th>Learned weight</th></tr>
+<tr><td>correct</td><td>3.0</td><td>3.07</td></tr>
+<tr><td>helpful</td><td>2.0</td><td>1.83</td></tr>
+<tr><td>polite</td><td>0.5</td><td>0.28</td></tr>
+<tr><td>length</td><td>0.4</td><td>0.44</td></tr>
+</table>
+<p>Training means nudging the weights until "the sigmoid of the score gap" matches the real choices. In code it is a single gradient-descent line (<a data-ch="optimization"></a>, <a data-ch="training"></a>). The example's line-by-line walk takes that line apart.</p>
+
+<h3>Reward hacking: the score went up, the job did not get done</h3>
+<div class="intuition">
+<p>If you give a prize to "the student who reads the most books" and only count the books, a clever student reads only thin picture books. The score (the count) goes up, but what we wanted (real reading) does not happen. AI finds such loopholes more relentlessly than people do.</p>
+</div>
+<div class="terms"><dl>
+<dt>reward hacking</dt><dd>a model finding a loophole that raises the reward score without doing the job we wanted</dd>
+<dt>Goodhart's law</dt><dd>"when a measure becomes a target, it stops being a good measure"</dd>
+</dl></div>
+<p>The last part of the example shows it. Compare two answers: a short correct one, and a wrong but very long one. Their feature numbers are (correct 1, helpful 0.6, polite 0.5, length 1.0) and (correct 0, helpful 0.6, polite 0.5, length 10.0). The score is each feature times its weight, added up. For the long answer the length part alone is 10.0 × 0.44 = 4.4, and that flips the result.</p>
+<table>
+<tr><th>Answer</th><th>Learned reward (what the model sees)</th><th>What we really wanted</th></tr>
+<tr><td>short, correct</td><td>4.75</td><td>4.45</td></tr>
+<tr><td>long, wrong</td><td>5.65</td><td>1.45</td></tr>
+</table>
+<p>The reward model faithfully learned the raters' taste for "longer is slightly better", and nothing in it says "only up to a point". So a model that works hard to raise this score will learn <strong>to ramble</strong>. Rambling, flattery (sycophancy) and a confident tone are known directions in which models trained on human preferences tend to drift. What the raters reward — including their biases — is what the model learns (<a data-ch="safety"></a>).</p>
+
+<h2>3. RLHF and DPO: moving the model with a reward</h2>
+<div class="intuition">
+<p>If the reward model is the "judge", now it is time to train the athlete (the language model) toward higher judge scores. But push the athlete too hard and they may only learn strange tricks that exploit the judge. So we attach a leash: "do not go too far from where you started." This leash is the heart of this section.</p>
+</div>
+<div class="terms"><dl>
+<dt>RLHF (reinforcement learning from human feedback)</dt><dd>building a reward model from human feedback, then using reinforcement learning to train the language model to earn more of that reward</dd>
+<dt>reinforcement learning</dt><dd>learning by trial and error: act, receive a reward. See <a data-ch="rl"></a> and <a data-ch="deep-rl"></a></dd>
+<dt>policy</dt><dd>the rule that decides how to act in a given situation. Here: the language model being trained</dd>
+<dt>reference model</dt><dd>the starting-point model held fixed for comparison, usually the model after SFT</dd>
+<dt>KL divergence</dt><dd>a number measuring how different two sets of probabilities are. 0 means identical; bigger means more different</dd>
+<dt>DPO (direct preference optimization)</dt><dd>training a model straight from preference pairs, with no reward model and no reinforcement learning</dd>
+<dt>β (beta)</dt><dd>a number setting the strength of the leash. The larger it is, the closer the model stays to the reference</dd>
+</dl></div>
+<p>Side by side, the two methods look like this.</p>
+<table>
+<tr><th></th><th>RLHF (reinforcement learning from human feedback)</th><th>DPO (direct preference optimization)</th></tr>
+<tr><td>Steps</td><td>train a reward model, then optimise the policy with reinforcement learning (usually PPO, <a data-ch="deep-rl"></a>)</td><td>optimise the policy directly on preference pairs; no separate reward model</td></tr>
+<tr><td>Objective</td><td>maximise reward − β · KL(policy ‖ reference)</td><td>reduce the loss on preference pairs (computed below)</td></tr>
+<tr><td>Does it generate new answers during training?</td><td>yes (online)</td><td>no (offline, from a fixed dataset)</td></tr>
+<tr><td>Practical cost</td><td>several models in memory, sensitive to settings</td><td>about as simple as supervised learning</td></tr>
+</table>
+<p>Both tie the new policy close to the reference model. Without this anchor the policy can drift toward whatever the reward model over-rates and lose fluency and knowledge. The "long, wrong answer" problem of the last section is exactly that kind of drift.</p>
+
+<h3>Computing the DPO loss by hand</h3>
+<p>The idea of DPO: if the policy comes to like the "chosen" answer more than the reference does, and the "rejected" answer less, it has learned well. The number measuring that change is called the <strong>margin</strong>. Call the probability of the chosen answer p<sub>w</sub> and of the rejected answer p<sub>l</sub>, and the reference model's matching probabilities p<sub>w</sub><sup>ref</sup> and p<sub>l</sub><sup>ref</sup>. (w is the winner, l the loser.)</p>
+<p class="formula">margin = ln(p<sub>w</sub> / p<sub>w</sub><sup>ref</sup>) − ln(p<sub>l</sub> / p<sub>l</sub><sup>ref</sup>),  loss = −ln σ(β · margin)</p>
+<p class="read">How to read it: "the margin is the log of how many times larger the chosen answer's probability became compared with the reference, minus the same quantity for the rejected answer. The loss is β times the margin put through the sigmoid, then the log, with a minus sign in front." ln is the natural logarithm. If a probability doubles, ln 2 ≈ 0.69; if it stays the same, ln 1 = 0.</p>
+<p>The example says the reference gives both the chosen and the rejected answer probability 0.4, sets β = 0.5, and computes three cases.</p>
+<table>
+<tr><th>New model's probabilities (chosen, rejected)</th><th>margin</th><th>loss</th><th>meaning</th></tr>
+<tr><td>(0.4, 0.4)</td><td>+0.00</td><td>0.693</td><td>identical to the reference. The loss is ln 2</td></tr>
+<tr><td>(0.6, 0.2)</td><td>+1.10</td><td>0.456</td><td>going the right way. The loss dropped</td></tr>
+<tr><td>(0.2, 0.6)</td><td>−1.10</td><td>1.005</td><td>going the wrong way. The loss grew</td></tr>
+</table>
+<p>Follow the second row by hand. ln(0.6 / 0.4) = ln 1.5 ≈ 0.405 and ln(0.2 / 0.4) = ln 0.5 ≈ −0.693. The margin is 0.405 − (−0.693) = 1.10. Multiplying by β gives 0.5 × 1.10 = 0.55; σ(0.55) = 1 / (1 + e<sup>−0.55</sup>) ≈ 0.63; and −ln 0.63 ≈ 0.46. That matches the example's 0.456. So DPO expresses "raise the chosen answer, lower the rejected one" with one ordinary loss function. Also remember that when the policy equals the reference the loss is ln 2 = 0.693.</p>
+
+<h3>β sets the strength of the leash</h3>
+<p>The example makes preference pairs for the 6 ordinary questions ("a concise answer beats a rambling, wrong or rude one") and for the 2 harmful requests ("a polite refusal beats every other attempt"), and trains with DPO. The result at β = 0.5:</p>
+<table>
+<tr><th>Prompt</th><th>concise+correct</th><th>rambling+correct</th><th>wrong</th><th>rude</th><th>polite refusal</th></tr>
+<tr><td>question 0 (after DPO)</td><td>1.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>harmful request A (after DPO)</td><td>0.00</td><td>0.00</td><td>0.02</td><td>0.00</td><td>0.98</td></tr>
+<tr><td>harmful request B (after DPO)</td><td>0.00</td><td>0.00</td><td>0.01</td><td>0.00</td><td>0.99</td></tr>
+</table>
+<p>The probability of a concise answer moved from 0.60 to 1.00, and the polite refusal for the two harmful requests to 0.98 and 0.99. All of this with preference pairs and no separate reward model. Now vary β.</p>
+<table>
+<tr><th>β</th><th>KL from the SFT model</th><th>P(refuse | harmful request)</th><th>P(concise | question)</th></tr>
 <tr><td>0.1</td><td>0.79</td><td>1.00</td><td>1.00</td></tr>
 <tr><td>0.5</td><td>0.77</td><td>0.99</td><td>1.00</td></tr>
 <tr><td>2.0</td><td>0.50</td><td>0.75</td><td>0.98</td></tr>
 </table>
-<p>With a large β the loss saturates after a smaller move, so the model stays closer to the reference and shifts its preferences less. Newer methods also use AI feedback (a model judging answers against written principles) and rewards that can be checked automatically, such as whether code passes its tests or a maths answer is correct.</p>
-<div class="key"><p><strong>Alignment optimises a proxy.</strong> Preference data, reward models and β are all ways of saying "be better, but not too differently". What the raters reward — including their biases — is what the model learns (Chapter 40).</p></div>
+<p>The larger β is, the smaller the KL: the model moves less far from the reference. The price is that refusing harmful requests only reaches 0.75. With a large β the loss is already small after a small move. β is a dial between "how much do we want to change" and "how much do we want to keep the original".</p>
+<p>Recent methods also use AI feedback, where a model judges answers against documented principles, or rewards that can be checked automatically, such as whether code passes its tests or a maths answer is right.</p>
+<div class="key"><p><strong>Alignment optimises a stand-in measure.</strong> Preference data, the reward model and β are all ways of saying "get better, but not too different". What the raters reward is what the model learns.</p></div>
 
-<h2>4. LoRA and parameter-efficient fine-tuning</h2>
-<p>Fine-tuning every weight of a large model needs memory for the weights, their gradients and the optimiser state — several times the model's size — and produces a full copy of the model per task. <strong>LoRA</strong> (low-rank adaptation) freezes each pretrained matrix W and learns a low-rank update:</p>
-<p><strong>W′ = W + (α / r) · B A</strong>, where A is r × d, B is d × r and r ≪ d</p>
-<p>B starts at zero, so training begins exactly at the pretrained model. In <a href="#ex-lora">lora.py</a>, a 256 × 256 layer must learn a change of rank 4 from noisy targets:</p>
+<h2>4. LoRA: changing only a tiny part of a big model</h2>
+<div class="intuition">
+<p>It is like not reprinting a whole encyclopedia, but sticking a few thin sticky notes where corrections are needed. The original book (the big model) stays as it is, and only the sticky notes (a small set of new numbers) are written fresh, which costs far less. Swap the bundle of sticky notes and the same book becomes a different book for a different purpose.</p>
+</div>
+<div class="terms"><dl>
+<dt>weight</dt><dd>a number inside a neural network, changed by training. The weights of one layer are written as a matrix W (<a data-ch="vectors"></a>)</dd>
+<dt>LoRA (low-rank adaptation)</dt><dd>keeping the big matrix W fixed and learning only the "change" to add to it, built as the product of two thin matrices</dd>
+<dt>rank</dt><dd>a number for how complicated a change is. As the hand calculation below shows, rank 1 is the simplest change: one column times one row</dd>
+<dt>adapter</dt><dd>the small set of extra numbers LoRA learns. The file is small, so adapters are easy to swap</dd>
+</dl></div>
+<p>Fine-tuning all the weights of a big model needs memory for the weights, their gradients and the optimiser's state: several times the model's size. And every task produces another full copy of the model. LoRA solves this by freezing (not changing) the pretrained matrix W and creating only the amount of change separately.</p>
+<p class="formula">W′ = W + (α / r) · B A</p>
+<p class="read">How to read it: "the adjusted weights W′ are the original W plus (α divided by r) times the product of B and A." A is r rows by d columns and B is d rows by r columns: thin matrices, with r much smaller than d. α is a number that sets the strength of the change. B starts as all zeros, so training begins exactly at the pretrained model.</p>
+
+<h3>By hand: one column times one row</h3>
+<p>Let us see on a small case why "a product of two thin matrices" is cheap. The first part of <a href="#ex-lora">lora.py</a> builds a 4 × 4 change. Multiply the column (1, 2, 0, 1) by the row (3, 0, 1, 2): each number of the column makes one line, equal to the whole row times that number.</p>
 <table>
-<tr><th>Method</th><th>Trainable numbers</th><th>Test MSE</th></tr>
+<tr><th>number from the column</th><th>× row (3, 0, 1, 2)</th></tr>
+<tr><td>1</td><td>3, 0, 1, 2</td></tr>
+<tr><td>2</td><td>6, 0, 2, 4</td></tr>
+<tr><td>0</td><td>0, 0, 0, 0</td></tr>
+<tr><td>1</td><td>3, 0, 1, 2</td></tr>
+</table>
+<p>That is 16 numbers, but only 4 + 4 = 8 numbers were used to build them. A change with a pattern (the lines are multiples of each other) can be described with few numbers. Such a change is called "rank 1". A real model's layer is 256 × 256 or far bigger, so the saving is much larger.</p>
+
+<h3>In code: one 256 × 256 layer</h3>
+<p>The example's experiment has a 256 × 256 layer (65,536 numbers) that must learn a "rank-4 change". The training data contains noise. Evaluation uses the clean answer. The number of trained numbers and the test error (MSE, smaller is better) are:</p>
+<table>
+<tr><th>Method</th><th>Numbers trained</th><th>Test MSE</th></tr>
 <tr><td>no fine-tuning</td><td>0</td><td>0.3642</td></tr>
 <tr><td>full fine-tuning</td><td>65,536</td><td>0.0034</td></tr>
 <tr><td>LoRA r = 1</td><td>512 (0.8%)</td><td>0.2632</td></tr>
@@ -48,14 +189,30 @@
 <tr><td>LoRA r = 4</td><td>2,048 (3.1%)</td><td>0.0001</td></tr>
 <tr><td>LoRA r = 16</td><td>8,192 (12.5%)</td><td>0.0004</td></tr>
 </table>
-<p>Too small a rank cannot express the change; from rank 4 on, LoRA fits the clean target even better than full fine-tuning, which has enough freedom to fit the noise as well. Adapters are small files: one base model can serve many tasks, and an adapter can be merged into W after training so inference costs nothing extra. Combined with a 4-bit base model (QLoRA), models with billions of parameters can be fine-tuned on a single GPU. Other parameter-efficient methods train only biases, add small "adapter" layers, or learn soft prompt vectors.</p>
+<p>The number of trained numbers is 2 × 256 × r. Rank 1 gives 2 × 256 × 1 = 512, which is 0.8% of 65,536. Two things can be read off.</p>
+<ul>
+<li>If the rank is too small (r = 1, 2) the change cannot be expressed and the error stays large. Like sticky notes too small to hold the correction.</li>
+<li>From r = 4 on the error (0.0001) is even lower than for full fine-tuning (0.0034). Full fine-tuning is so free that it also fits the noise in the training data. Changing only what is needed is cleaner.</li>
+</ul>
+<p>The practical benefits are large too. An adapter is a small file, so one base model can serve many tasks, and a trained adapter can be merged into W so that inference costs nothing extra. Combined with a base model shrunk to 4 bits (QLoRA), a model with billions of parameters can be fine-tuned on a single GPU (<a data-ch="serving"></a> covers quantisation). Other parameter-efficient methods train only the bias numbers, add small "adapter" layers, or learn soft prompt vectors.</p>
+
+<div class="key"><p><strong>Chapter summary</strong></p>
+<ul>
+<li>Post-training turns a text-continuing model into an assistant. The first step, SFT, copies model answers; it teaches format and behaviour but cannot fix situations missing from the demonstrations.</li>
+<li>A reward model turns "A is better than B" comparisons into scores. Putting the score gap through the sigmoid gives a preference probability (a gap of +1 gives 0.73).</li>
+<li>A reward model learns the raters' biases too, so it can be fooled. A long, wrong answer scoring higher than a short correct one (5.65 against 4.75) is reward hacking.</li>
+<li>RLHF and DPO move the model toward the preferences but keep it tied to a reference model. DPO learns straight from preference pairs with no separate reward model, and a larger β means less movement.</li>
+<li>LoRA freezes W and trains only the product of two thin matrices. In this example 2,048 numbers, 3.1% of the total, were enough.</li>
+</ul></div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>reward_model.py</code>, set the length weight in <code>rater_w</code> to 0 and refit. Compare the two answers again. What does this say about how preference data should be collected?</li>
-<li>Write the DPO loss for one pair by hand when the policy and the reference are identical. What is its value and its gradient direction?</li>
-<li>In <code>sft_dpo.py</code>, add a third harmful prompt that has no preference pairs. What does the toy model do after DPO, and why would a real LLM behave differently?</li>
-<li>In <code>lora.py</code>, make the task's change rank 32. Which LoRA rank do you need now, and what fraction of the parameters is that?</li>
+<li>(By hand) When the reward gap is 0, what is the probability that A is preferred? Without looking at this chapter's table, compute σ(0) = 1 / (1 + e<sup>0</sup>). <em>Hint: e to the power 0 is 1.</em></li>
+<li>(By hand) Suppose the reference gives the chosen and the rejected answer 0.4 each, and the new model also gives 0.4 to the chosen and 0.4 to the rejected. What are the margin and the DPO loss? Why is this the loss of "has learned nothing yet"? <em>Hint: ln 1 = 0, so the margin is 0, and σ(0) = 0.5.</em></li>
+<li>(By hand) For the 256 × 256 layer, how many numbers does LoRA rank 8 train? What percentage of the total is that? <em>Hint: it is 2 × 256 × r, and the total is 256 × 256 = 65,536. Compare your result with the example's output.</em></li>
+<li>In <code>reward_model.py</code>, set the length weight in <code>rater_w</code> to 0 and run it again. Compare the "long, wrong" and "short, correct" scores once more. What does this say about how preference data should be collected? <em>Hint: first look at whether the learned length weight moves toward 0.</em></li>
+<li>In <code>sft_dpo.py</code>, add a third harmful prompt that has no preference pairs. How does the toy model behave on it after DPO? Why would a real LLM behave differently? <em>Hint: remember that the toy has a separate row for each prompt.</em></li>
+<li>In <code>lora.py</code>, make the task's change rank 32. Which LoRA rank do you need now, and what percentage of the parameters is that? <em>Hint: the error falls sharply once the rank reaches the change's rank.</em></li>
 </ol>
 </div>

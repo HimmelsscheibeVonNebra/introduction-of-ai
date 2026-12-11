@@ -1,35 +1,181 @@
 {
   "objectives": {
     "en": [
-      "Choose between chat assistants, inline completion and coding agents for a task.",
-      "Write a request with context, constraints and examples that produces testable code.",
-      "Recognise the typical failure modes of generated code.",
-      "Verify code with edge cases, property checks and a reference implementation, and log AI use honestly."
+      "Tell a chat assistant, inline completion and a coding agent apart, and say which fits a task.",
+      "Write a request that gives context, constraints and examples, and asks for tests.",
+      "Name the usual ways generated code goes wrong, and find one by testing edge cases by hand.",
+      "Check code with edge cases, a trusted reference and property checks, and keep an honest AI-use log."
     ],
     "ko": [
-      "과제에 맞게 채팅 도우미, 자동 완성, 코딩 에이전트 중에서 고른다.",
-      "맥락, 제약, 예시를 담아 검증 가능한 코드를 받아 내는 요청을 쓴다.",
-      "생성된 코드가 흔히 틀리는 방식을 알아본다.",
-      "경계 사례, 성질 검사, 기준 구현으로 코드를 검증하고, AI 사용을 정직하게 기록한다."
+      "채팅 도우미, 자동 완성, 코딩 에이전트를 구별하고, 과제에 맞는 것을 고를 수 있다.",
+      "맥락, 제약, 예시를 담고 테스트도 함께 요청하는 글을 쓸 수 있다.",
+      "생성된 코드가 흔히 틀리는 방식을 말하고, 경계 사례를 손으로 시험해 그 하나를 찾아낼 수 있다.",
+      "경계 사례, 믿을 수 있는 기준, 성질 검사로 코드를 확인하고, AI 사용 기록을 정직하게 남길 수 있다."
     ]
   },
   "examples": [
     {
       "name": "ai_median",
       "file": "ai_median.py",
-      "title": { "en": "Code that looks right", "ko": "그럴듯해 보이는 코드" },
+      "title": {
+        "en": "Code that looks right",
+        "ko": "그럴듯해 보이는 코드"
+      },
       "summary": {
-        "en": "A short, readable median function that passes its own test and fails every even-length list — then a fixed version.",
-        "ko": "짧고 읽기 쉬우며 자기 테스트는 통과하지만 짝수 길이 리스트에서는 모두 틀리는 median 함수, 그리고 고친 버전."
+        "en": "A short, readable median function that passes its own test and fails every even-length list. Then you write your own edge-case tests and a fixed version.",
+        "ko": "짧고 읽기 쉬우며 자기 테스트는 통과하지만 짝수 길이 리스트에서는 모두 틀리는 median 함수. 직접 경계 사례 테스트를 쓰고 고친 버전을 본다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "    values = sorted(values)",
+            "text": "<code>sorted(values)</code> builds a <em>new</em> list with the same numbers in order, smallest first, and leaves the caller's list alone. Putting the result back into the name <code>values</code> means the rest of the function works with the sorted copy. The median is defined on sorted numbers, so this step must come first."
+          },
+          {
+            "code": "middle = len(values) // 2",
+            "text": "<code>len(values)</code> is how many numbers there are. <code>//</code> divides and throws away the remainder, so 7 // 2 is 3 and 4 // 2 is 2. The result is a position in the list. Python counts positions from 0, so <code>values[middle]</code> (on the next line) is the number at that position."
+          },
+          {
+            "code": "assert median([3, 1, 2]) == 2",
+            "text": "<code>assert</code> means \"I claim this is true\". If it is false the program stops with an error; if it is true nothing happens. It is the simplest kind of <strong>test</strong>: one input and the answer you expect. This one passes, which is why the function looks fine."
+          },
+          {
+            "code": "cases = [\n    ([3, 1, 2], 2),\n    ([5], 5),",
+            "text": "<code>cases</code> is a list of pairs. Each pair, in parentheses, holds an input list and the answer we expect. A list can hold lists, so writing many tests means writing many such lines. Good test cases include the awkward ones: a single value, an even count, negative numbers."
+          },
+          {
+            "code": "for values, expected in cases:\n    got = median(values)\n    if got == expected:",
+            "text": "The <code>for</code> loop takes the pairs one at a time and <em>unpacks</em> each into two names, <code>values</code> and <code>expected</code>. It calls the function, stores what came back in <code>got</code>, and compares with <code>==</code>. Two of the five cases will print FAIL."
+          },
+          {
+            "code": "try:\n    median([])\nexcept Exception as error:\n    print(\"median([]) raised\", type(error).__name__, \"-\", error)",
+            "text": "<code>try</code> says \"attempt this\"; if it crashes, <code>except</code> catches the error instead of stopping the whole notebook, and the name <code>error</code> holds it. We print its type and message to see what a user would face: an <code>IndexError</code>, which says nothing about the real problem (an empty list has no middle)."
+          },
+          {
+            "code": "    if len(values) == 0:\n        raise ValueError(\"median() of an empty list is undefined\")",
+            "text": "<code>raise</code> stops the function on purpose with an error <em>we</em> choose. A <code>ValueError</code> with a clear message tells the caller exactly what is wrong. A crash with a clear reason is far better than a mysterious one, or worse, a silently wrong answer."
+          },
+          {
+            "code": "    if len(ordered) % 2 == 1:\n        return ordered[middle]\n    return (ordered[middle - 1] + ordered[middle]) / 2",
+            "text": "<code>%</code> gives the remainder after division, so <code>len(ordered) % 2 == 1</code> means \"the count is odd\". Odd: the single middle number is the median. Even: there are two middle numbers, at positions <code>middle - 1</code> and <code>middle</code>, so we average them. For [4, 1, 3, 2] that is (2 + 3) / 2 = 2.5."
+          }
+        ],
+        "ko": [
+          {
+            "code": "    values = sorted(values)",
+            "text": "<code>sorted(values)</code>는 같은 숫자를 작은 것부터 늘어놓은 <em>새</em> 리스트를 만들고, 부른 쪽의 리스트는 건드리지 않습니다. 결과를 다시 <code>values</code>라는 이름에 담으므로 함수의 나머지는 정렬된 사본으로 일합니다. 중앙값은 정렬된 숫자에서 정의되므로 이 단계가 먼저 와야 합니다."
+          },
+          {
+            "code": "middle = len(values) // 2",
+            "text": "<code>len(values)</code>는 숫자의 개수입니다. <code>//</code>는 나눈 뒤 나머지를 버리므로 7 // 2는 3, 4 // 2는 2입니다. 결과는 리스트 안의 자리 번호입니다. Python은 자리를 0부터 세므로 다음 줄의 <code>values[middle]</code>은 그 자리의 숫자입니다. 개수가 짝수일 때 \"가운데 두 개\"를 다루지 않는다는 점이 이 함수의 약점입니다."
+          },
+          {
+            "code": "assert median([3, 1, 2]) == 2",
+            "text": "<code>assert</code>는 \"이것이 참이라고 주장한다\"는 뜻입니다. 거짓이면 프로그램이 오류로 멈추고, 참이면 아무 일도 일어나지 않습니다. 입력 하나와 기대하는 답으로 이루어진 가장 단순한 <strong>테스트</strong>입니다. 이 테스트는 통과하므로 함수가 멀쩡해 보입니다."
+          },
+          {
+            "code": "cases = [\n    ([3, 1, 2], 2),\n    ([5], 5),",
+            "text": "<code>cases</code>는 짝의 리스트입니다. 괄호로 묶은 짝마다 입력 리스트와 기대하는 답이 들어 있습니다. 리스트 안에 리스트를 넣을 수 있어서, 테스트를 많이 쓴다는 것은 이런 줄을 많이 적는다는 뜻입니다. 좋은 테스트 사례에는 까다로운 것들이 들어갑니다. 값이 하나뿐인 경우, 개수가 짝수인 경우, 음수가 있는 경우입니다."
+          },
+          {
+            "code": "for values, expected in cases:\n    got = median(values)\n    if got == expected:",
+            "text": "<code>for</code> 반복문은 짝을 하나씩 꺼내 <code>values</code>와 <code>expected</code> 두 이름으로 <em>풀어</em> 담습니다. 함수를 부르고, 돌려받은 값을 <code>got</code>에 저장한 다음 <code>==</code>로 비교합니다. 다섯 사례 중 두 개가 FAIL로 출력됩니다."
+          },
+          {
+            "code": "try:\n    median([])\nexcept Exception as error:\n    print(\"median([]) raised\", type(error).__name__, \"-\", error)",
+            "text": "<code>try</code>는 \"이것을 시도해 보라\"는 뜻입니다. 오류로 멈추면 노트북 전체가 멈추는 대신 <code>except</code>가 오류를 붙잡아 <code>error</code>라는 이름에 담습니다. 오류의 종류와 메시지를 출력해 사용자가 무엇을 마주칠지 봅니다. 진짜 문제(빈 리스트에는 가운데가 없다)와 상관없어 보이는 <code>IndexError</code>입니다."
+          },
+          {
+            "code": "    if len(values) == 0:\n        raise ValueError(\"median() of an empty list is undefined\")",
+            "text": "<code>raise</code>는 <em>우리가</em> 고른 오류로 함수를 일부러 멈춥니다. 분명한 메시지가 달린 <code>ValueError</code>는 부른 쪽에 무엇이 문제인지 정확히 알려 줍니다. 이유가 분명한 오류는 영문 모를 오류보다, 그리고 아무 소리 없이 틀린 답보다 훨씬 낫습니다."
+          },
+          {
+            "code": "    if len(ordered) % 2 == 1:\n        return ordered[middle]\n    return (ordered[middle - 1] + ordered[middle]) / 2",
+            "text": "<code>%</code>는 나눈 나머지이므로 <code>len(ordered) % 2 == 1</code>은 \"개수가 홀수\"라는 뜻입니다. 홀수이면 가운데 숫자 하나가 중앙값입니다. 짝수이면 가운데 숫자가 두 개(자리 <code>middle - 1</code>과 <code>middle</code>)이므로 평균을 냅니다. [4, 1, 3, 2]라면 (2 + 3) / 2 = 2.5입니다."
+          }
+        ]
       }
     },
     {
       "name": "property_check",
       "file": "property_check.py",
-      "title": { "en": "Let the computer find the bug", "ko": "버그는 컴퓨터가 찾게 하기" },
+      "title": {
+        "en": "Let the computer find the bug",
+        "ko": "버그는 컴퓨터가 찾게 하기"
+      },
       "summary": {
         "en": "Random inputs compared with a trusted reference find a counterexample and shrink it to the smallest failing case.",
         "ko": "무작위 입력을 믿을 수 있는 기준 구현과 비교해 반례를 찾고, 가장 작은 실패 사례로 줄인다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "import random\nimport statistics",
+            "text": "<code>import</code> brings in a toolbox that someone else wrote (you met it in the Python basics chapter). <code>random</code> makes random numbers. <code>statistics</code> is a module that ships with Python and has a trusted <code>median</code>, our <strong>reference</strong> to compare against."
+          },
+          {
+            "code": "    return len(values) > 0 and median(values) != statistics.median(values)",
+            "text": "One line that answers yes or no: is the list non-empty <em>and</em> does our <code>median</code> disagree (<code>!=</code> means \"not equal\") with the trusted one? <code>and</code> is true only when both sides are. A list for which this is true is a <strong>failing</strong> list."
+          },
+          {
+            "code": "    for _ in range(length):\n        values.append(random.randint(-20, 20))",
+            "text": "Repeat <code>length</code> times, each time adding a random whole number from -20 to 20 to the list. The name <code>_</code> is a habit for \"I need to repeat, but I do not use the counter\". The test lists are therefore short (1 to 8 numbers) and made by the computer, not by us."
+          },
+          {
+            "code": "random.seed(7)\ncounterexample = None\nfor attempt in range(1000):\n    values = random_list()\n    if fails(values):\n        counterexample = values\n        break",
+            "text": "<code>random.seed(7)</code> fixes the random numbers, so everyone gets the same lists (the NumPy and Plots chapter explains why we fix seeds). <code>None</code> means \"nothing yet\". The loop tries up to 1000 lists; at the first failing one it saves the list and <code>break</code> leaves the loop early. That list is a <strong>counterexample</strong>: a concrete input that proves the function wrong."
+          },
+          {
+            "code": "    changed = True\n    while changed:\n        changed = False",
+            "text": "A <code>while</code> loop repeats as long as its condition is true. <code>changed</code> is a flag: set to <code>False</code> at the start of every pass, and set back to <code>True</code> only when a simpler failing list is found. When a whole pass finds nothing simpler, the loop ends. That list cannot be made smaller, so it is the <strong>shrunk</strong> counterexample."
+          },
+          {
+            "code": "            candidates.append(values[:i] + values[i + 1:])",
+            "text": "A <em>slice</em> takes part of a list: <code>values[:i]</code> is everything before position <code>i</code>, and <code>values[i + 1:]</code> is everything after it. Joining the two with <code>+</code> gives the list <em>without</em> the number at position <code>i</code>. Doing this for every <code>i</code> produces every list that is one number shorter."
+          },
+          {
+            "code": "            if values[i] not in (0, -1):\n                candidates.append(values[:i] + [values[i] // 2] + values[i + 1:])",
+            "text": "A third way to simplify: replace one number by half of itself, so it moves toward 0. <code>not in (0, -1)</code> skips numbers that cannot get closer, because <code>//</code> rounds <em>down</em> (-1 // 2 is still -1). Smaller numbers are easier to read when you are debugging."
+          },
+          {
+            "code": "shuffled = values[:]",
+            "text": "<code>values[:]</code> is a slice with nothing on either side: a full <em>copy</em> of the list. We copy before <code>random.shuffle</code> (the next lines) so the original is unchanged. The property under test: shuffling the input must not change the median."
+          }
+        ],
+        "ko": [
+          {
+            "code": "import random\nimport statistics",
+            "text": "<code>import</code>는 다른 사람이 만든 도구 상자를 가져옵니다(Python 첫걸음 장에서 만났습니다). <code>random</code>은 무작위 수를 만들고, <code>statistics</code>는 Python에 기본으로 들어 있는 모듈로 믿을 수 있는 <code>median</code>이 있습니다. 우리가 비교할 <strong>기준</strong>입니다."
+          },
+          {
+            "code": "    return len(values) > 0 and median(values) != statistics.median(values)",
+            "text": "예 또는 아니오로 답하는 한 줄입니다. 리스트가 비어 있지 <em>않고</em>, 우리 <code>median</code>이 믿을 수 있는 답과 다른가(<code>!=</code>는 \"같지 않다\")? <code>and</code>는 양쪽이 모두 참일 때만 참입니다. 이것이 참이 되는 리스트가 <strong>실패하는</strong> 리스트입니다."
+          },
+          {
+            "code": "    for _ in range(length):\n        values.append(random.randint(-20, 20))",
+            "text": "<code>length</code>번 반복하면서 매번 -20에서 20 사이의 무작위 정수를 리스트에 더합니다. <code>_</code>는 \"반복은 해야 하지만 번호는 쓰지 않는다\"는 뜻으로 관습처럼 쓰는 이름입니다. 그래서 시험용 리스트는 짧고(숫자 1~8개) 우리가 아니라 컴퓨터가 만듭니다."
+          },
+          {
+            "code": "random.seed(7)\ncounterexample = None\nfor attempt in range(1000):\n    values = random_list()\n    if fails(values):\n        counterexample = values\n        break",
+            "text": "<code>random.seed(7)</code>은 무작위 수를 고정하므로 누가 실행해도 같은 리스트가 나옵니다(왜 시드를 고정하는지는 NumPy와 그래프 장에서 설명했습니다). <code>None</code>은 \"아직 없음\"이라는 뜻입니다. 반복문은 리스트를 최대 1000개 시도하고, 처음 실패하는 리스트에서 그것을 저장한 뒤 <code>break</code>로 반복을 일찍 끝냅니다. 이 리스트가 <strong>반례</strong>, 즉 함수가 틀렸음을 보여 주는 구체적인 입력입니다."
+          },
+          {
+            "code": "    changed = True\n    while changed:\n        changed = False",
+            "text": "<code>while</code> 반복문은 조건이 참인 동안 되풀이합니다. <code>changed</code>는 깃발입니다. 매 라운드를 시작할 때 <code>False</code>로 내렸다가, 더 단순한데도 실패하는 리스트를 찾았을 때만 <code>True</code>로 올립니다. 한 라운드 내내 더 단순한 것을 못 찾으면 반복이 끝납니다. 그 리스트는 더는 줄일 수 없으므로 <strong>줄여진</strong> 반례입니다."
+          },
+          {
+            "code": "            candidates.append(values[:i] + values[i + 1:])",
+            "text": "<em>슬라이스</em>는 리스트의 일부를 떼어 냅니다. <code>values[:i]</code>는 <code>i</code>번 자리 앞의 전부이고, <code>values[i + 1:]</code>는 그 뒤의 전부입니다. 둘을 <code>+</code>로 이으면 <code>i</code>번 자리의 숫자만 <em>뺀</em> 리스트가 됩니다. 모든 <code>i</code>에 대해 하면 숫자가 하나 줄어든 리스트가 전부 나옵니다."
+          },
+          {
+            "code": "            if values[i] not in (0, -1):\n                candidates.append(values[:i] + [values[i] // 2] + values[i + 1:])",
+            "text": "단순하게 만드는 셋째 방법은 숫자 하나를 절반으로 바꿔 0에 가깝게 하는 것입니다. <code>not in (0, -1)</code>은 더 가까워질 수 없는 숫자를 건너뜁니다. <code>//</code>는 <em>내림</em>을 하므로 -1 // 2는 그대로 -1이기 때문입니다. 디버깅할 때는 작은 숫자가 읽기 쉽습니다."
+          },
+          {
+            "code": "shuffled = values[:]",
+            "text": "<code>values[:]</code>는 양쪽을 비워 둔 슬라이스로, 리스트 전체의 <em>사본</em>입니다. 다음 줄의 <code>random.shuffle</code>로 섞기 전에 사본을 만들어 원본을 지킵니다. 검사하려는 성질은 \"입력을 섞어도 중앙값은 바뀌지 않아야 한다\"입니다."
+          }
+        ]
       }
     }
   ]

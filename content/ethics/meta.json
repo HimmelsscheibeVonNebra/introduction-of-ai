@@ -1,35 +1,195 @@
 {
   "objectives": {
     "en": [
-      "Measure demographic parity, equal opportunity and precision by group, show that dropping a sensitive attribute does not remove a proxy, and explain why the criteria conflict.",
-      "Demonstrate re-identification by linking quasi-identifiers, and compare k-anonymity with differential privacy and its privacy–accuracy trade-off.",
-      "Summarise the current state of copyright and training data, and the risk-based structure and timelines of the EU AI Act and Korea's AI Basic Act.",
-      "Discuss the effects of AI on work and education, presenting different positions fairly."
+      "Compute selection rate, opportunity and precision for two groups by hand, and say in one sentence what each one measures.",
+      "Explain why dropping the sensitive column does not remove bias (proxies), and why the three measures cannot all be made equal at once.",
+      "Show by linking two tables how a dataset without names can still identify people, using postcode, birth year and sex.",
+      "Compare k-anonymity (making rows look alike) with differential privacy (adding noise), and read the privacy–accuracy trade-off from the value of epsilon."
     ],
     "ko": [
-      "집단별 인구 통계적 동등성, 기회 균등, 정밀도를 측정하고, 민감 속성을 빼도 대리 변수가 남는다는 것을 보이며, 기준들이 왜 충돌하는지 설명한다.",
-      "준식별자 연결로 재식별이 일어남을 보이고, k-익명성과 차등 프라이버시 및 그 프라이버시–정확도 절충을 비교한다.",
-      "저작권과 학습 데이터의 현재 상황, 그리고 EU AI Act와 한국 AI 기본법의 위험 기반 구조와 일정을 요약한다.",
-      "AI가 일과 교육에 미치는 영향을 여러 입장을 공정하게 소개하며 논의한다."
+      "두 집단의 선발 비율, 기회, 정밀도를 손으로 계산하고, 각각이 무엇을 재는지 한 문장으로 말할 수 있다.",
+      "민감한 열을 지워도 편향이 사라지지 않는 이유(대리 변수)와, 세 잣대를 한꺼번에 같게 맞출 수 없는 이유를 설명할 수 있다.",
+      "이름 없는 데이터도 우편번호, 출생 연도, 성별로 두 표를 이으면 사람을 알아낼 수 있음을 보일 수 있다.",
+      "k-익명성(행을 비슷하게 만들기)과 차등 프라이버시(잡음 더하기)를 비교하고, 엡실론 값에서 프라이버시와 정확도의 맞바꿈을 읽을 수 있다."
     ]
   },
   "examples": [
     {
       "name": "fairness_metrics",
       "file": "fairness_metrics.py",
-      "title": { "en": "Measuring fairness in a hiring model", "ko": "채용 모델의 공정성 측정" },
+      "title": {
+        "en": "Measuring fairness in a hiring model",
+        "ko": "채용 모델의 공정성 측정"
+      },
       "summary": {
-        "en": "A screening model trained on biased past decisions, with and without the group attribute and its postcode proxy, then per-group thresholds that equalise one criterion and break another.",
-        "ko": "편향된 과거 결정으로 학습한 서류 심사 모델을 집단 속성과 그 대리 변수인 우편번호가 있을 때와 없을 때 비교하고, 집단별 임곗값으로 한 기준을 맞추면 다른 기준이 깨지는 것을 본다."
+        "en": "Three fairness measures worked by hand on 20 applicants, then a screening model trained on biased past decisions, with and without the group column and its postcode proxy, then per-group thresholds that equalise one measure and break another.",
+        "ko": "지원자 20명으로 공정성 잣대 세 가지를 손으로 계산하고, 편향된 과거 결정으로 서류 심사 모델을 학습시켜 집단 열과 그 대리 변수인 우편번호가 있을 때와 없을 때를 비교한 다음, 집단별 임곗값으로 한 잣대를 맞추면 다른 잣대가 깨지는 것을 봅니다."
+      },
+      "images": [
+        "fairness.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "group_a = [(1, 1), (1, 1), (1, 1), (1, 0), (0, 1), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0)]",
+            "text": "One applicant is a <strong>tuple</strong>, a pair in round brackets: <code>(1, 0)</code> means \"selected by the model, but not truly qualified\". The group is a list of ten such pairs. Writing the data out like this lets you count it with your finger before any code runs."
+          },
+          {
+            "code": "n_selected = sum(s for s, q in people)",
+            "text": "<code>for s, q in people</code> takes the applicants one by one and splits each pair into <code>s</code> (selected) and <code>q</code> (qualified). <code>sum(...)</code> adds up all the <code>s</code> values, so it counts the people who were selected."
+          },
+          {
+            "code": "f\"group {name}: selection {n_selected}/{n_people} = {n_selected / n_people:.2f}, \"",
+            "text": "An <strong>f-string</strong> (text starting with <code>f</code>) fills the values in curly brackets into the sentence. <code>:.2f</code> means \"show two decimal places\". The output is exactly the fractions you computed by hand: 4/10 = 0.40 and so on."
+          },
+          {
+            "code": "skill = rng.normal(-0.4 * group, 1, n)",
+            "text": "<code>rng.normal</code> draws random numbers that cluster around an average. Here the average is 0 for group A (<code>group</code> = 0) and −0.4 for group B (<code>group</code> = 1): B had fewer chances to build skill. The seed makes the \"random\" numbers the same on every run."
+          },
+          {
+            "code": "sel_k, q_k = sel[g == k], q[g == k]",
+            "text": "<code>g == k</code> is a list of yes/no answers, one per applicant: is this person in group <code>k</code>? Putting it in square brackets keeps only the \"yes\" people. Now <code>sel_k</code> and <code>q_k</code> describe one group only."
+          },
+          {
+            "code": "opportunity = sel_k[q_k == 1].mean()",
+            "text": "Same trick again: keep only the qualified people of this group, then take the <code>.mean()</code> of their 0/1 selection values. The mean of 0s and 1s is the share of 1s, which is exactly \"qualified people who were selected\"."
+          },
+          {
+            "code": "p_blind = fit(X_full[:, :3])",
+            "text": "<strong>Slicing</strong>: <code>[:, :3]</code> means \"all rows, but only the first three columns\". The columns are experience, test score, postcode, group, so this drops the group column. The model never sees the group, yet we still measure its results by group."
+          },
+          {
+            "code": "gaps = [abs(gap(scores >= t)) for t in thresholds]",
+            "text": "A <strong>list comprehension</strong> builds a list in one line: for every candidate cut-off <code>t</code>, decide who is selected (<code>scores >= t</code>), measure how far the group is from the target, and keep the size of that gap. The best threshold is the one with the smallest gap."
+          },
+          {
+            "code": "lambda s: s.mean() - target_selection",
+            "text": "A <strong>lambda</strong> is a tiny function without a name. This one takes the yes/no decisions <code>s</code> and returns the group's selection rate minus the target rate. It is zero when the group is selected exactly as often as the target."
+          }
+        ],
+        "ko": [
+          {
+            "code": "group_a = [(1, 1), (1, 1), (1, 1), (1, 0), (0, 1), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0)]",
+            "text": "지원자 한 명은 괄호로 묶은 짝, 즉 <strong>튜플</strong>입니다. <code>(1, 0)</code>은 \"모델이 뽑았지만 실제로는 적임자가 아님\"이라는 뜻입니다. 한 집단은 이런 짝 열 개의 리스트입니다. 이렇게 데이터를 적어 두면 코드를 돌리기 전에 손가락으로 세어 볼 수 있습니다."
+          },
+          {
+            "code": "n_selected = sum(s for s, q in people)",
+            "text": "<code>for s, q in people</code>은 지원자를 한 명씩 꺼내 짝을 <code>s</code>(뽑힘)와 <code>q</code>(적임자)로 나눕니다. <code>sum(...)</code>은 모든 <code>s</code> 값을 더하므로, 뽑힌 사람 수가 됩니다."
+          },
+          {
+            "code": "f\"group {name}: selection {n_selected}/{n_people} = {n_selected / n_people:.2f}, \"",
+            "text": "<strong>f-문자열</strong>(앞에 <code>f</code>가 붙은 글)은 중괄호 안의 값을 문장에 채워 넣습니다. <code>:.2f</code>는 \"소수점 아래 두 자리까지\"라는 뜻입니다. 출력은 손으로 계산한 분수 그대로입니다. 4/10 = 0.40 같은 식으로요."
+          },
+          {
+            "code": "skill = rng.normal(-0.4 * group, 1, n)",
+            "text": "<code>rng.normal</code>은 평균 근처에 모이는 난수를 뽑습니다. 평균은 A 집단(<code>group</code> = 0)이 0, B 집단(<code>group</code> = 1)이 −0.4입니다. B는 실력을 쌓을 기회가 적었다고 가정한 것입니다. 시드를 정해 두었으므로 \"무작위\" 숫자가 실행할 때마다 같습니다."
+          },
+          {
+            "code": "sel_k, q_k = sel[g == k], q[g == k]",
+            "text": "<code>g == k</code>는 지원자마다 \"이 사람이 <code>k</code> 집단인가?\"에 대한 예/아니오 목록입니다. 이것을 대괄호에 넣으면 \"예\"인 사람만 남습니다. 이제 <code>sel_k</code>와 <code>q_k</code>는 한 집단만 나타냅니다."
+          },
+          {
+            "code": "opportunity = sel_k[q_k == 1].mean()",
+            "text": "같은 요령을 또 씁니다. 이 집단의 적임자만 남기고, 그 사람들의 0/1 뽑힘 값의 <code>.mean()</code>(평균)을 구합니다. 0과 1의 평균은 1의 비율이므로, 바로 \"적임자 중 뽑힌 사람의 비율\"입니다."
+          },
+          {
+            "code": "p_blind = fit(X_full[:, :3])",
+            "text": "<strong>슬라이싱</strong>: <code>[:, :3]</code>은 \"모든 행, 그러나 앞의 세 열만\"이라는 뜻입니다. 열 순서가 경력, 시험 점수, 우편번호, 집단이므로 집단 열이 빠집니다. 모델은 집단을 보지 못하지만, 결과는 여전히 집단별로 잽니다."
+          },
+          {
+            "code": "gaps = [abs(gap(scores >= t)) for t in thresholds]",
+            "text": "<strong>리스트 컴프리헨션</strong>은 한 줄로 리스트를 만듭니다. 후보 기준점 <code>t</code>마다 누가 뽑히는지 정하고(<code>scores >= t</code>), 목표와 얼마나 떨어졌는지 재서 그 차이의 크기를 모읍니다. 차이가 가장 작은 기준점이 가장 좋은 임곗값입니다."
+          },
+          {
+            "code": "lambda s: s.mean() - target_selection",
+            "text": "<strong>lambda</strong>는 이름 없는 작은 함수입니다. 이 함수는 예/아니오 결정 <code>s</code>를 받아 그 집단의 선발 비율에서 목표 비율을 뺀 값을 돌려줍니다. 집단이 목표와 정확히 같은 비율로 뽑히면 0이 됩니다."
+          }
+        ]
       }
     },
     {
       "name": "privacy_attacks",
       "file": "privacy_attacks.py",
-      "title": { "en": "Anonymised is not anonymous", "ko": "비식별은 익명이 아니다" },
+      "title": {
+        "en": "Anonymised is not anonymous",
+        "ko": "비식별은 익명이 아니다"
+      },
       "summary": {
-        "en": "Postcode, birth year and sex re-identify 81% of known people in a nameless dataset; generalisation to k-anonymity and Laplace-noise differential privacy at four values of epsilon.",
-        "ko": "이름 없는 데이터에서 우편번호, 출생 연도, 성별만으로 알려진 사람의 81%가 재식별된다. k-익명성을 위한 일반화와, 엡실론 네 값에서의 라플라스 잡음 차등 프라이버시를 비교한다."
+        "en": "Three people re-identified by hand, then postcode, birth year and sex re-identify 81% of known people in a nameless dataset of 5,000; generalisation towards k-anonymity; and Laplace-noise differential privacy at four values of epsilon.",
+        "ko": "세 사람을 손으로 재식별해 본 뒤, 이름 없는 5,000명 데이터에서 우편번호, 출생 연도, 성별만으로 알려진 사람의 81%가 재식별되는 것을 봅니다. k-익명성을 향한 일반화와, 엡실론 네 값에서의 라플라스 잡음 차등 프라이버시도 다룹니다."
+      },
+      "images": [
+        "dp_noise.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "matches = [row[3] for row in released if row[:3] == (pc, year, sx)]",
+            "text": "A list comprehension with a filter: go through every released row, keep only those whose first three values (<code>row[:3]</code>) equal the person's postcode, birth year and sex, and collect the fourth value (<code>row[3]</code>), the condition. Counting the matches tells us whether the person stands out."
+          },
+          {
+            "code": "postcode = rng.integers(10000, 10200, n)",
+            "text": "Draw 5,000 whole numbers from 10000 up to (not including) 10200. That makes 200 different postcode areas, and everyone gets one at random."
+          },
+          {
+            "code": "counts[key] = counts.get(key, 0) + 1",
+            "text": "<code>counts</code> is a <strong>dictionary</strong>: a lookup table from a key (here the combination postcode, year, sex) to a number. <code>counts.get(key, 0)</code> returns the number so far, or 0 if the key is new, and we add 1. At the end it knows how many rows share every combination."
+          },
+          {
+            "code": "hits = sum(counts[keys[i]] == 1 for i in known)",
+            "text": "For each person the attacker knows (<code>i in known</code>), check whether their combination appears exactly once. <code>== 1</code> gives True or False, and <code>sum</code> counts the Trues. That is the number of people re-identified: 243 of 300."
+          },
+          {
+            "code": "pc = postcode // 10 ** pc_digits",
+            "text": "<code>//</code> is division that throws the remainder away: 10037 // 10 = 1003. So postcodes 10030 to 10039 all become 1003, one coarser \"area\". <code>10 ** pc_digits</code> means 10 to the power <code>pc_digits</code> (1 or 10). This is <em>generalisation</em>."
+          },
+          {
+            "code": "return mask.sum() + rng.laplace(0, 1 / epsilon)",
+            "text": "The whole differential-privacy recipe in one line: the true count (<code>mask.sum()</code>, the number of True values) plus a random number from a Laplace distribution whose size is <code>1 / epsilon</code>. A small epsilon means big noise."
+          },
+          {
+            "code": "noisy = np.array([dp_count(condition & (region == r), eps, rng_dp) for r in np.unique(region)])",
+            "text": "For each of the 20 regions <code>r</code>, count the people there who have the condition (<code>&amp;</code> means \"and\" between two yes/no lists) and add noise. <code>np.unique(region)</code> lists each region once."
+          },
+          {
+            "code": "biggest_ratio = np.max(with_you / without_you)",
+            "text": "Divide the curve \"with you\" by the curve \"without you\" at every answer and take the biggest ratio. It comes out as <em>e<sup>ε</sup></em>: 1.11 for ε = 0.1 and 2.72 for ε = 1. That is the privacy guarantee as a number."
+          }
+        ],
+        "ko": [
+          {
+            "code": "matches = [row[3] for row in released if row[:3] == (pc, year, sx)]",
+            "text": "조건이 붙은 리스트 컴프리헨션입니다. 공개된 행을 하나씩 보면서, 앞의 세 값(<code>row[:3]</code>)이 그 사람의 우편번호, 출생 연도, 성별과 같은 행만 남기고 네 번째 값(<code>row[3]</code>), 즉 질환 여부를 모읍니다. 맞는 행이 몇 개인지 세면 그 사람이 눈에 띄는지 알 수 있습니다."
+          },
+          {
+            "code": "postcode = rng.integers(10000, 10200, n)",
+            "text": "10000 이상 10200 미만의 정수를 5,000개 뽑습니다. 우편번호 지역이 200개가 되고, 모든 사람이 그중 하나를 무작위로 받습니다."
+          },
+          {
+            "code": "counts[key] = counts.get(key, 0) + 1",
+            "text": "<code>counts</code>는 <strong>딕셔너리</strong>, 즉 키(여기서는 우편번호, 연도, 성별의 조합)로 숫자를 찾아보는 표입니다. <code>counts.get(key, 0)</code>은 지금까지 센 수를 돌려주고, 새 키면 0을 돌려줍니다. 거기에 1을 더합니다. 끝나면 조합마다 행이 몇 개인지 알 수 있습니다."
+          },
+          {
+            "code": "hits = sum(counts[keys[i]] == 1 for i in known)",
+            "text": "공격자가 아는 사람(<code>i in known</code>)마다, 그 사람의 조합이 정확히 한 번 나오는지 확인합니다. <code>== 1</code>은 True 또는 False를 주고, <code>sum</code>은 True의 수를 셉니다. 이것이 재식별된 사람 수입니다. 300명 중 243명입니다."
+          },
+          {
+            "code": "pc = postcode // 10 ** pc_digits",
+            "text": "<code>//</code>는 나머지를 버리는 나눗셈입니다. 10037 // 10 = 1003. 그래서 10030부터 10039까지의 우편번호가 모두 1003, 즉 더 거친 하나의 \"지역\"이 됩니다. <code>10 ** pc_digits</code>는 10의 <code>pc_digits</code>제곱(1 또는 10)입니다. 이것이 <em>일반화</em>입니다."
+          },
+          {
+            "code": "return mask.sum() + rng.laplace(0, 1 / epsilon)",
+            "text": "차등 프라이버시의 요리법이 한 줄에 다 들어 있습니다. 진짜 개수(<code>mask.sum()</code>, True의 수)에 라플라스 분포에서 뽑은 난수를 더합니다. 그 난수의 크기는 <code>1 / epsilon</code>입니다. 엡실론이 작을수록 잡음이 큽니다."
+          },
+          {
+            "code": "noisy = np.array([dp_count(condition & (region == r), eps, rng_dp) for r in np.unique(region)])",
+            "text": "20개 지역 <code>r</code> 각각에 대해, 그 지역에서 질환이 있는 사람 수를 세고(<code>&amp;</code>는 예/아니오 목록 둘의 \"그리고\") 잡음을 더합니다. <code>np.unique(region)</code>은 지역을 한 번씩만 나열합니다."
+          },
+          {
+            "code": "biggest_ratio = np.max(with_you / without_you)",
+            "text": "\"내가 있을 때\" 곡선을 \"내가 없을 때\" 곡선으로 모든 답에서 나누고 그중 가장 큰 비율을 구합니다. 결과는 <em>e<sup>ε</sup></em>입니다. ε = 0.1이면 1.11, ε = 1이면 2.72입니다. 프라이버시 보장을 숫자로 본 것입니다."
+          }
+        ]
       }
     }
   ]

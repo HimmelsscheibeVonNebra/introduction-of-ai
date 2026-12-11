@@ -1,35 +1,258 @@
 {
   "objectives": {
     "en": [
-      "Describe the ratings matrix, explicit and implicit feedback, and the cold-start problem.",
-      "Compare content-based recommendation with user- and item-based collaborative filtering.",
-      "Explain matrix factorisation with biases and latent factors and train it with SGD.",
-      "Evaluate recommenders and discuss popularity bias, filter bubbles and the choice of objective."
+      "Describe a ratings matrix, explicit and implicit feedback, and why most of the matrix is empty.",
+      "Recommend items with content-based similarity, and predict a missing rating from similar users or similar items step by step.",
+      "Explain matrix factorisation (hidden factors plus biases), follow one SGD step by hand, and see why too many factors overfit.",
+      "Explain the cold-start problem, popularity bias and filter bubbles, and why the thing a recommender optimises matters."
     ],
     "ko": [
-      "평점 행렬, 명시적·암묵적 피드백, 콜드 스타트 문제를 설명한다.",
-      "콘텐츠 기반 추천과 사용자 기반·항목 기반 협업 필터링을 비교한다.",
-      "편향과 잠재 요인을 가진 행렬 분해를 설명하고 SGD로 학습한다.",
-      "추천 시스템을 평가하고, 인기 편향, 필터 버블, 목표 선택의 문제를 논의한다."
+      "평점 행렬, 명시적·암묵적 피드백, 그리고 행렬의 대부분이 비어 있는 이유를 설명할 수 있다.",
+      "콘텐츠 기반 유사도로 항목을 추천하고, 비슷한 사용자나 비슷한 항목으로 빈 점수를 단계별로 예측할 수 있다.",
+      "행렬 분해(숨은 요인과 편향)를 설명하고, SGD 한 걸음을 손으로 따라가며, 요인이 너무 많으면 과적합되는 이유를 말할 수 있다.",
+      "콜드 스타트 문제, 인기 편향, 필터 버블을 설명하고, 추천 시스템이 무엇을 최적화하는지가 왜 중요한지 말할 수 있다."
     ]
   },
   "examples": [
     {
+      "name": "content_based",
+      "file": "content_based.py",
+      "title": {
+        "en": "Content-based recommendation",
+        "ko": "콘텐츠 기반 추천"
+      },
+      "summary": {
+        "en": "Describe courses by feature vectors, average the liked ones into a taste profile, rank unseen courses by cosine similarity, and see that a brand-new course can be recommended at once.",
+        "ko": "강의를 특징 벡터로 나타내고, 좋아한 강의들을 평균해 취향 프로필을 만든 뒤, 안 들은 강의를 코사인 유사도로 줄 세우고, 새 강의도 곧바로 추천할 수 있음을 본다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "courses = {\n    \"Python\":",
+            "text": "A Python <strong>dictionary</strong>: a set of <em>name: value</em> pairs inside curly braces. Each course name is paired with a list of four numbers, its features: technical, creative, maths-heavy, business."
+          },
+          {
+            "code": "features = np.array([courses[n] for n in names])",
+            "text": "A <strong>list comprehension</strong>: a short loop inside square brackets that builds a list. For every course name it looks up the feature list, and <code>np.array</code> stacks them into a table with one row per course."
+          },
+          {
+            "code": "    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))",
+            "text": "Cosine similarity: the dot product <code>a @ b</code> divided by the two lengths (<code>np.linalg.norm</code>). Dividing removes the effect of length, so only the direction counts: 1 means the same direction."
+          },
+          {
+            "code": "profile = np.mean([courses[n] for n in liked], axis=0)",
+            "text": "The taste profile is the average of the liked courses' vectors. <code>axis=0</code> means \"average down the rows, one result per column\", so we get one average for each of the four features: [0.85, 0.35, 0.5, 0.0]."
+          },
+          {
+            "code": "scores = {n: cosine(profile, np.array(courses[n])) for n in names if n not in liked}",
+            "text": "A <strong>dictionary comprehension</strong>: it builds a <em>course: score</em> table, one entry for every course that is not in the liked list. Each score is the cosine similarity to the profile."
+          },
+          {
+            "code": "for n, s in sorted(scores.items(), key=lambda pair: pair[1], reverse=True):",
+            "text": "<code>sorted</code> puts the entries in order. <code>lambda pair: pair[1]</code> is a tiny nameless function that says \"sort by the second item of each pair\", that is, by the score. <code>reverse=True</code> puts the highest first."
+          },
+          {
+            "code": "new_course = np.array([0.85, 0.4, 0.8, 0.0])",
+            "text": "A course nobody has taken or rated yet. Because we know its features, it can be scored at once (0.978, the top of the list). That is the strength of content-based methods for new items."
+          }
+        ],
+        "ko": [
+          {
+            "code": "courses = {\n    \"Python\":",
+            "text": "Python <strong>딕셔너리</strong>는 중괄호 안에 <em>이름: 값</em> 짝을 모아 둔 것입니다. 강의 이름마다 숫자 네 개의 목록(기술적, 창의적, 수학 비중, 경영 특징)이 짝지어 있습니다."
+          },
+          {
+            "code": "features = np.array([courses[n] for n in names])",
+            "text": "<strong>리스트 컴프리헨션</strong>은 대괄호 안의 짧은 반복문으로 리스트를 만듭니다. 강의 이름마다 특징 목록을 찾아 오고, <code>np.array</code>가 그것을 강의마다 한 행인 표로 쌓습니다."
+          },
+          {
+            "code": "    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))",
+            "text": "코사인 유사도입니다. 내적 <code>a @ b</code>를 두 길이(<code>np.linalg.norm</code>)로 나눕니다. 나누면 길이의 영향이 사라지고 방향만 남습니다. 1이면 같은 방향입니다."
+          },
+          {
+            "code": "profile = np.mean([courses[n] for n in liked], axis=0)",
+            "text": "취향 프로필은 좋아한 강의 벡터들의 평균입니다. <code>axis=0</code>은 \"행 방향으로 내려가며 평균, 열마다 결과 하나\"라는 뜻이라서, 특징 네 개 각각의 평균인 [0.85, 0.35, 0.5, 0.0]이 나옵니다."
+          },
+          {
+            "code": "scores = {n: cosine(profile, np.array(courses[n])) for n in names if n not in liked}",
+            "text": "<strong>딕셔너리 컴프리헨션</strong>은 <em>강의: 점수</em> 표를 만듭니다. 좋아한 목록에 없는 강의마다 항목이 하나씩 생기고, 점수는 프로필과의 코사인 유사도입니다."
+          },
+          {
+            "code": "for n, s in sorted(scores.items(), key=lambda pair: pair[1], reverse=True):",
+            "text": "<code>sorted</code>는 항목을 순서대로 놓습니다. <code>lambda pair: pair[1]</code>은 \"짝의 두 번째 값, 곧 점수를 기준으로 정렬하라\"는 이름 없는 작은 함수입니다. <code>reverse=True</code>는 가장 높은 것을 먼저 놓습니다."
+          },
+          {
+            "code": "new_course = np.array([0.85, 0.4, 0.8, 0.0])",
+            "text": "아직 아무도 듣거나 평가하지 않은 강의입니다. 특징을 알기 때문에 곧바로 점수를 매길 수 있습니다(0.978로 목록 맨 위). 새 항목에 대한 콘텐츠 기반 방법의 강점입니다."
+          }
+        ]
+      }
+    },
+    {
       "name": "collaborative_filtering",
       "file": "collaborative_filtering.py",
-      "title": { "en": "Collaborative filtering", "ko": "협업 필터링" },
+      "title": {
+        "en": "Collaborative filtering",
+        "ko": "협업 필터링"
+      },
       "summary": {
-        "en": "Eight students, eight courses: user-based and item-based predictions with mean-centred cosine similarity, and a ranked list per student.",
-        "ko": "학생 여덟 명, 강좌 여덟 개. 평균을 뺀 코사인 유사도로 사용자 기반, 항목 기반 예측을 하고 학생마다 추천 순위를 낸다."
+        "en": "Eight students and eight courses: Mina's missing Deep Learning rating predicted step by step from similar students, then from similar courses, and a ranked list for three students.",
+        "ko": "학생 여덟 명과 강의 여덟 개: Mina의 빈 Deep Learning 점수를 비슷한 학생으로, 또 비슷한 강의로 단계별로 예측하고, 학생 세 명의 추천 순위를 본다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "rated = R > 0",
+            "text": "<code>R &gt; 0</code> compares every number in the table to 0 and gives True where a rating exists and False where the student has not taken the course. We use this mask to ignore the empty cells."
+          },
+          {
+            "code": "    a, b = a[mask], b[mask]",
+            "text": "Keep only the positions where the mask is True, here the courses <em>both</em> students rated. Putting a True/False list in square brackets keeps just the True positions."
+          },
+          {
+            "code": "    means = np.array([R[u, rated[u]].mean() for u in range(len(R))])",
+            "text": "Each student's average over only the courses they rated. <code>R[u, rated[u]]</code> picks row <code>u</code> and just its rated cells, and the list comprehension does it for every student."
+          },
+          {
+            "code": "    return np.where(rated, R - means[:, None], 0.0), means",
+            "text": "Subtract each student's own average from their ratings, and put 0 in the empty cells (<code>np.where</code> chooses between two options cell by cell). After this, +1 means \"liked it more than usual\" and −1 \"less than usual\", for strict and generous raters alike."
+          },
+          {
+            "code": "        s = cosine(C[mina], C[v], rated[mina] & rated[v])",
+            "text": "The similarity of Mina to student <code>v</code>, computed on the courses both rated (<code>&amp;</code> means \"and\"). Sara (0.94) and Hana (0.96) rate like Mina; Leo (−0.91) rates in the opposite way."
+          },
+          {
+            "code": "    top = sorted(sims, reverse=True)[:k]",
+            "text": "<code>sorted(..., reverse=True)</code> puts the most similar first, and <code>[:k]</code> is a <em>slice</em> that keeps just the first <code>k</code> of them."
+          },
+          {
+            "code": "    return means[u] + (num / den if den else 0.0), top",
+            "text": "The prediction: the student's own average plus the similarity-weighted average of the neighbours' relative ratings. <code>x if den else 0.0</code> means \"use x, but if there are no neighbours use 0\", which avoids dividing by zero."
+          },
+          {
+            "code": "pred, similar = predict_item_based(u, i)",
+            "text": "The item-based version flips rows and columns: it finds the courses whose rating pattern across students is most like Deep Learning's, and uses Mina's own ratings of those courses. It gives 4.00 where the user-based method gave 4.67, so the two methods need not agree."
+          }
+        ],
+        "ko": [
+          {
+            "code": "rated = R > 0",
+            "text": "<code>R &gt; 0</code>은 표의 모든 숫자를 0과 비교해서 점수가 있는 곳은 True, 듣지 않은 곳은 False로 만듭니다. 이 마스크로 빈 칸을 무시합니다."
+          },
+          {
+            "code": "    a, b = a[mask], b[mask]",
+            "text": "마스크가 True인 자리만, 곧 두 학생이 <em>모두</em> 점수를 준 강의만 남깁니다. True/False 목록을 대괄호에 넣으면 True인 자리만 남습니다."
+          },
+          {
+            "code": "    means = np.array([R[u, rated[u]].mean() for u in range(len(R))])",
+            "text": "학생마다 자기가 점수를 준 강의만의 평균입니다. <code>R[u, rated[u]]</code>는 <code>u</code>번 행에서 점수가 있는 칸만 고르고, 리스트 컴프리헨션이 모든 학생에게 이것을 합니다."
+          },
+          {
+            "code": "    return np.where(rated, R - means[:, None], 0.0), means",
+            "text": "학생마다 자기 평균을 점수에서 빼고 빈 칸에는 0을 넣습니다(<code>np.where</code>는 칸마다 두 가지 중 하나를 고릅니다). 이제 +1은 \"평소보다 좋아함\", −1은 \"평소보다 덜 좋아함\"을 뜻하고, 짜게 주는 사람이든 후하게 주는 사람이든 같은 기준이 됩니다."
+          },
+          {
+            "code": "        s = cosine(C[mina], C[v], rated[mina] & rated[v])",
+            "text": "Mina와 학생 <code>v</code>의 유사도를 둘 다 점수를 준 강의에서 계산합니다(<code>&amp;</code>는 \"그리고\"). Sara(0.94)와 Hana(0.96)는 Mina와 비슷하게 평가하고, Leo(−0.91)는 반대로 평가합니다."
+          },
+          {
+            "code": "    top = sorted(sims, reverse=True)[:k]",
+            "text": "<code>sorted(..., reverse=True)</code>는 가장 비슷한 것을 앞에 놓고, <code>[:k]</code>는 앞의 <code>k</code>개만 남기는 <em>슬라이스</em>입니다."
+          },
+          {
+            "code": "    return means[u] + (num / den if den else 0.0), top",
+            "text": "예측값은 학생 자신의 평균에 이웃들의 상대 점수를 유사도로 가중 평균한 값을 더한 것입니다. <code>x if den else 0.0</code>은 \"x를 쓰되 이웃이 없으면 0\"이라는 뜻이라서 0으로 나누는 일을 피합니다."
+          },
+          {
+            "code": "pred, similar = predict_item_based(u, i)",
+            "text": "항목 기반 방법은 행과 열을 뒤집습니다. 학생들에 걸친 점수 패턴이 Deep Learning과 가장 비슷한 강의를 찾고, 그 강의들에 대한 Mina 본인의 점수를 씁니다. 사용자 기반이 4.67을 낸 곳에서 이 방법은 4.00을 내므로, 두 방법이 꼭 같지는 않습니다."
+          }
+        ]
       }
     },
     {
       "name": "matrix_factorization",
       "file": "matrix_factorization.py",
-      "title": { "en": "Matrix factorisation: learning hidden tastes", "ko": "행렬 분해: 숨은 취향 학습하기" },
+      "title": {
+        "en": "Matrix factorisation: learning hidden tastes",
+        "ko": "행렬 분해: 숨은 취향 배우기"
+      },
       "summary": {
-        "en": "SGD matrix factorisation beats two baselines on simulated ratings; the true number of factors wins; popular items crowd the top-10.",
-        "ko": "시뮬레이션 평점에서 SGD 행렬 분해가 두 기준선을 이긴다. 실제 요인 수가 가장 좋고, 인기 항목이 상위 10개를 차지한다."
+        "en": "One prediction and one SGD step by hand with two hidden factors, then 300 simulated users and 120 items: baselines, factorisation with k = 1, 3, 10 and 30, and the share of recommendations that come from popular items.",
+        "ko": "숨은 요인 두 개로 예측 하나와 SGD 한 걸음을 손으로 해 본 뒤, 모의 사용자 300명과 항목 120개에서 기준선, k = 1, 3, 10, 30인 행렬 분해, 인기 항목에서 나오는 추천의 비율을 본다."
+      },
+      "images": [
+        "matrix_factorization.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "guess = mu + b_u + b_i + p @ q",
+            "text": "The model's guess for one user and one item: the overall average, plus this user's tendency, plus this item's tendency, plus the dot product of the two hidden-factor vectors. Here 3.2 + 0.3 − 0.1 + 0.6 = 4.0."
+          },
+          {
+            "code": "p, q = p + lr * (err * q - reg * p), q + lr * (err * p - reg * q)",
+            "text": "One SGD step. The error was +0.5 (the user rated higher than guessed), so <code>p</code> moves a little towards <code>q</code> and <code>q</code> towards <code>p</code>, which raises their dot product. <code>reg</code> pulls the numbers slightly back to 0. Both new values are computed from the old ones before either changes."
+          },
+          {
+            "code": "observed = rng.random((n_users, n_items)) < p_seen",
+            "text": "Decide at random which cells of the 300 × 120 matrix get a rating. Popular items have a larger <code>p_seen</code>, so they are rated more often, just as in real life. About 15% of the cells end up observed."
+          },
+          {
+            "code": "users, items = np.nonzero(observed)",
+            "text": "<code>np.nonzero</code> lists the row and column of every True cell. After this, <code>users[t]</code>, <code>items[t]</code> and <code>ratings[t]</code> describe the t-th known rating: who gave it, to what, and how many points."
+          },
+          {
+            "code": "    return float(np.sqrt(np.mean((pred - ratings[idx]) ** 2)))",
+            "text": "RMSE: subtract the true ratings, square the differences, average them, and take the square root. It reads as \"a typical error, in rating points\" and is 0.986 for always guessing the global mean."
+          },
+          {
+            "code": "        for t in rng.permutation(train):",
+            "text": "Go through the training ratings in a fresh random order each epoch. For each one we compute the error and nudge the user's and the item's numbers: that is <em>stochastic</em> gradient descent, learning from one example at a time."
+          },
+          {
+            "code": "    predict = lambda idx: mu + bu[users[idx]]",
+            "text": "A <code>lambda</code> is a tiny nameless function written on one line. This one takes a list of rating numbers <code>idx</code> and returns the model's predictions for them. We return it so that we can predict after training."
+          },
+          {
+            "code": "top10 = np.argsort(np.where(observed, -np.inf, scores), axis=1)[:, -10:]",
+            "text": "For each user: give already-rated items the score −∞ so they cannot be chosen, sort the items by score (<code>argsort</code> returns the item numbers in order), and keep the last 10, the highest scores. Counting how many of them are popular items gives 50%, against about 20% if popularity played no role."
+          }
+        ],
+        "ko": [
+          {
+            "code": "guess = mu + b_u + b_i + p @ q",
+            "text": "한 사용자와 한 항목에 대한 모델의 예측입니다. 전체 평균에 이 사용자의 경향, 이 항목의 경향, 그리고 두 숨은 요인 벡터의 내적을 더합니다. 여기서는 3.2 + 0.3 − 0.1 + 0.6 = 4.0입니다."
+          },
+          {
+            "code": "p, q = p + lr * (err * q - reg * p), q + lr * (err * p - reg * q)",
+            "text": "SGD 한 걸음입니다. 오차가 +0.5였으므로(사용자가 예측보다 높게 줬음) <code>p</code>는 <code>q</code> 쪽으로, <code>q</code>는 <code>p</code> 쪽으로 조금 움직여 내적이 커집니다. <code>reg</code>는 숫자를 0 쪽으로 살짝 당깁니다. 두 새 값은 둘 다 옛 값으로 계산한 뒤에 바뀝니다."
+          },
+          {
+            "code": "observed = rng.random((n_users, n_items)) < p_seen",
+            "text": "300 × 120 행렬의 어느 칸에 점수가 있을지 무작위로 정합니다. 인기 있는 항목은 <code>p_seen</code>이 커서 더 자주 평가받는데, 현실과 같습니다. 칸의 약 15%에 점수가 생깁니다."
+          },
+          {
+            "code": "users, items = np.nonzero(observed)",
+            "text": "<code>np.nonzero</code>는 True인 칸의 행과 열을 모두 나열합니다. 이제 <code>users[t]</code>, <code>items[t]</code>, <code>ratings[t]</code>가 t번째 알려진 점수, 곧 누가 무엇에 몇 점을 줬는지를 나타냅니다."
+          },
+          {
+            "code": "    return float(np.sqrt(np.mean((pred - ratings[idx]) ** 2)))",
+            "text": "RMSE는 진짜 점수를 빼고, 차이를 제곱하고, 평균을 내고, 제곱근을 취합니다. \"점수 단위로 본 전형적인 오차\"로 읽으며, 늘 전체 평균을 찍으면 0.986입니다."
+          },
+          {
+            "code": "        for t in rng.permutation(train):",
+            "text": "에포크마다 학습용 점수를 새로 섞은 순서로 훑습니다. 점수마다 오차를 구하고 그 사용자와 항목의 숫자를 조금 움직입니다. 예제 하나씩으로 배우는 것이 <em>확률적</em> 경사 하강법입니다."
+          },
+          {
+            "code": "    predict = lambda idx: mu + bu[users[idx]]",
+            "text": "<code>lambda</code>는 한 줄로 쓰는 이름 없는 작은 함수입니다. 이 함수는 점수 번호 목록 <code>idx</code>를 받아 그것에 대한 모델의 예측을 돌려줍니다. 학습이 끝난 뒤 예측할 수 있도록 돌려줍니다."
+          },
+          {
+            "code": "top10 = np.argsort(np.where(observed, -np.inf, scores), axis=1)[:, -10:]",
+            "text": "사용자마다 이미 평가한 항목에는 −∞ 점수를 줘서 뽑히지 못하게 하고, 점수 순으로 정렬해(<code>argsort</code>가 항목 번호를 순서대로 돌려줍니다) 마지막 10개, 곧 점수가 가장 높은 것들을 남깁니다. 그중 인기 항목이 몇 개인지 세면 50%이고, 인기가 아무 역할도 안 한다면 20% 정도일 것입니다."
+          }
+        ]
       }
     }
   ]

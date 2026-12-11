@@ -1,35 +1,181 @@
 {
   "objectives": {
     "en": [
-      "Describe the RAG pipeline and the failure points at each stage, from chunking to checking.",
-      "Implement BM25 keyword search, dense vector search, reciprocal rank fusion and reranking.",
-      "Evaluate retrieval with recall@k and MRR, and recognise leakage in a retrieval benchmark.",
-      "Decide when a retrieved passage counts as evidence, and build a citation check that abstains when nothing supports an answer."
+      "Describe the steps of a RAG pipeline and the way each can fail, from chunking to checking the answer.",
+      "Explain how BM25 scores a chunk, what an embedding search does, and how reciprocal rank fusion combines two rankings.",
+      "Measure retrieval with recall@k and MRR by hand, and spot leakage in a retrieval test.",
+      "Explain why a retrieved passage is not automatically evidence, and read a citation check that rejects bad answers or abstains."
     ],
     "ko": [
-      "RAG 파이프라인과, 청킹부터 검증까지 각 단계의 실패 지점을 설명한다.",
-      "BM25 키워드 검색, 밀집 벡터 검색, 상호 순위 융합, 재순위화를 구현한다.",
-      "recall@k와 MRR로 검색을 평가하고, 검색 벤치마크의 누수를 알아본다.",
-      "검색된 구절이 언제 근거가 되는지 판단하고, 뒷받침이 없으면 답을 보류하는 인용 검사를 만든다."
+      "RAG 파이프라인의 단계와, 청킹부터 답 검증까지 각 단계가 어떻게 실패하는지 설명할 수 있다.",
+      "BM25가 청크를 어떻게 채점하는지, 임베딩 검색이 무엇을 하는지, 상호 순위 융합이 두 순위를 어떻게 합치는지 설명할 수 있다.",
+      "recall@k와 MRR로 검색을 손으로 재고, 검색 시험의 누수를 알아챌 수 있다.",
+      "검색된 구절이 저절로 근거가 되지 않는 이유를 설명하고, 나쁜 답을 거르거나 답을 보류하는 인용 검사를 읽을 수 있다."
     ]
   },
   "examples": [
     {
       "name": "retrieval_pipeline",
       "file": "retrieval_pipeline.py",
-      "title": { "en": "A retrieval pipeline from scratch", "ko": "처음부터 만드는 검색 파이프라인" },
+      "title": {
+        "en": "A retrieval pipeline from scratch",
+        "ko": "처음부터 만드는 검색 파이프라인"
+      },
       "summary": {
-        "en": "Chunking, BM25, LSA vectors, reciprocal rank fusion, reranking and query expansion, each scored with recall@k and MRR on twelve questions.",
-        "ko": "청킹, BM25, LSA 벡터, 상호 순위 융합, 재순위화, 질의 확장을 질문 열두 개에 대해 recall@k와 MRR로 각각 평가한다."
+        "en": "Chunking, BM25, LSA vectors, reciprocal rank fusion, reranking and query expansion, each scored with recall@k and MRR on twelve questions, with the small calculations done by hand first.",
+        "ko": "청킹, BM25, LSA 벡터, 상호 순위 융합, 재순위화, 질의 확장을 질문 열두 개에 대해 recall@k와 MRR로 각각 평가한다. 작은 계산은 먼저 손으로 해 본다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "    return [\" \".join(words[i:i + size]) for i in range(0, max(len(words) - overlap, 1), step)]",
+            "text": "A <strong>list comprehension</strong> builds the chunks. <code>range(0, …, step)</code> gives the starting positions 0, 16, 32, … and <code>words[i:i + size]</code> is a <em>slice</em>: the 24 words from position <code>i</code>. <code>\" \".join</code> glues them back into text. Because <code>step</code> is smaller than <code>size</code>, neighbouring chunks overlap."
+          },
+          {
+            "code": "    return [w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in STOP]",
+            "text": "<code>text.lower()</code> makes everything lowercase; <code>re.findall</code> with the pattern <code>[a-z0-9]+</code> pulls out every run of letters and digits (so punctuation vanishes); the <code>if</code> drops the stop words."
+          },
+          {
+            "code": "df = Counter(w for t in chunk_tokens for w in set(t))",
+            "text": "<code>Counter</code> counts how many times each item occurs. <code>set(t)</code> removes repeats inside one chunk, so each word is counted once per chunk: <code>df</code> is the number of chunks that contain the word."
+          },
+          {
+            "code": "                idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))\n                scores[i] += idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * len(t) / avg_len))",
+            "text": "The BM25 score. <code>idf</code> is large for a word found in few chunks (a rare word says more). The second line multiplies it by a term-frequency part that levels off for repeated words and shrinks for long chunks, and adds the result to this chunk's score."
+          },
+          {
+            "code": "svd = TruncatedSVD(n_components=40, random_state=0)",
+            "text": "SVD squeezes each long TF-IDF vector (one number per word in the vocabulary) into just 40 numbers that capture which words tend to appear together. These 40-number vectors are our \"dense\" embeddings. <code>random_state=0</code> makes it repeatable."
+          },
+          {
+            "code": "    return dense @ q",
+            "text": "<code>@</code> is the dot product. Multiplying the matrix of all chunk vectors by the query vector gives one similarity number per chunk in a single step. Since every vector has length 1, the result is the cosine similarity."
+          },
+          {
+            "code": "            fused[i] += 1 / (k + pos + 1)",
+            "text": "Reciprocal rank fusion in one line. <code>pos</code> counts from 0, so the first place adds 1/61, the second 1/62, and so on. A chunk near the top of either list collects a larger total. Only ranks are used, never the raw scores."
+          },
+          {
+            "code": "        rank = docs.index(gold) + 1\n        hits1 += rank <= 1\n        hits3 += rank <= 3\n        rr += 1 / rank",
+            "text": "<code>docs.index(gold) + 1</code> is the position (1 = first) of the right document. <code>rank &lt;= 1</code> is True or False and counts as 1 or 0, which builds recall@1 and recall@3. <code>1 / rank</code> adds to the mean reciprocal rank (MRR)."
+          }
+        ],
+        "ko": [
+          {
+            "code": "    return [\" \".join(words[i:i + size]) for i in range(0, max(len(words) - overlap, 1), step)]",
+            "text": "<strong>리스트 컴프리헨션</strong>으로 청크를 만듭니다. <code>range(0, …, step)</code>은 시작 위치 0, 16, 32, …를 주고, <code>words[i:i + size]</code>는 <code>i</code>번째부터 24단어를 잘라 내는 <em>슬라이스</em>입니다. <code>\" \".join</code>이 다시 글로 이어 붙입니다. <code>step</code>이 <code>size</code>보다 작아서 이웃한 청크가 겹칩니다."
+          },
+          {
+            "code": "    return [w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in STOP]",
+            "text": "<code>text.lower()</code>가 모두 소문자로 바꾸고, 패턴 <code>[a-z0-9]+</code>을 쓴 <code>re.findall</code>이 글자와 숫자가 이어진 덩어리를 모두 뽑아 냅니다(문장부호는 사라집니다). <code>if</code>가 불용어를 버립니다."
+          },
+          {
+            "code": "df = Counter(w for t in chunk_tokens for w in set(t))",
+            "text": "<code>Counter</code>는 항목이 몇 번 나오는지 셉니다. <code>set(t)</code>가 한 청크 안의 반복을 없애므로 단어는 청크마다 한 번씩만 세어집니다. <code>df</code>는 그 단어가 들어 있는 청크의 수입니다."
+          },
+          {
+            "code": "                idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))\n                scores[i] += idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * len(t) / avg_len))",
+            "text": "BM25 점수입니다. <code>idf</code>는 적은 청크에만 있는 단어일수록 큽니다(드문 단어가 더 많은 것을 알려 줍니다). 둘째 줄은 거기에 빈도 항(반복된 단어에는 한계가 있고 긴 청크에서는 작아짐)을 곱해서 이 청크의 점수에 더합니다."
+          },
+          {
+            "code": "svd = TruncatedSVD(n_components=40, random_state=0)",
+            "text": "SVD는 길쭉한 TF-IDF 벡터(어휘의 단어마다 숫자 하나)를, 어떤 단어들이 함께 나오는 경향이 있는지를 담은 숫자 40개로 압축합니다. 이 40개짜리 벡터가 \"밀집\" 임베딩입니다. <code>random_state=0</code>은 결과가 반복되게 합니다."
+          },
+          {
+            "code": "    return dense @ q",
+            "text": "<code>@</code>는 내적입니다. 모든 청크 벡터의 행렬에 질문 벡터를 곱하면 청크마다 유사도 숫자가 한 번에 나옵니다. 모든 벡터의 길이가 1이라서 결과는 코사인 유사도입니다."
+          },
+          {
+            "code": "            fused[i] += 1 / (k + pos + 1)",
+            "text": "상호 순위 융합을 한 줄로. <code>pos</code>는 0부터 세므로 1등은 1/61, 2등은 1/62, …를 더합니다. 어느 목록이든 위쪽에 있는 청크가 더 큰 합계를 모읍니다. 점수 자체는 쓰지 않고 순위만 씁니다."
+          },
+          {
+            "code": "        rank = docs.index(gold) + 1\n        hits1 += rank <= 1\n        hits3 += rank <= 3\n        rr += 1 / rank",
+            "text": "<code>docs.index(gold) + 1</code>은 정답 문서의 순위(1 = 1등)입니다. <code>rank &lt;= 1</code>은 True나 False이고 1이나 0으로 계산되어 recall@1과 recall@3을 만듭니다. <code>1 / rank</code>는 평균 역순위(MRR)에 더해집니다."
+          }
+        ]
       }
     },
     {
       "name": "grounded_answers",
       "file": "grounded_answers.py",
-      "title": { "en": "When does a passage count as evidence?", "ko": "구절은 언제 근거가 되는가?" },
+      "title": {
+        "en": "When does a passage count as evidence?",
+        "ko": "구절은 언제 근거가 되는가?"
+      },
       "summary": {
-        "en": "A citation checker rejects a wrong year, a fabricated quote and a wrong citation, abstains when nothing is found -- and still accepts one false answer.",
-        "ko": "인용 검사기가 틀린 연도, 지어낸 인용문, 엉뚱한 인용을 거르고 근거가 없으면 답을 보류한다 — 그래도 거짓 답 하나는 통과시킨다."
+        "en": "A citation checker rejects a wrong year, a fabricated quote and a wrong citation, abstains when nothing is found, and still accepts one false answer.",
+        "ko": "인용 검사기가 틀린 연도, 지어낸 인용문, 엉뚱한 인용을 거르고 근거가 없으면 답을 보류한다. 그래도 거짓 답 하나는 통과시킨다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "\"P1\": \"The Dartmouth workshop was held in the summer of 1956.",
+            "text": "The collection is a <strong>dictionary</strong>: each passage has a label (<code>\"P1\"</code>) and its text. Labels let an answer say exactly which passage it cites."
+          },
+          {
+            "code": "    return sorted(scores.items(), key=lambda kv: -kv[1])",
+            "text": "Sort the (passage, score) pairs from highest to lowest. <code>lambda kv: -kv[1]</code> is a tiny function that picks out the score and flips its sign, so the biggest score comes first."
+          },
+          {
+            "code": "    return [(pid, s) for pid, s in bm25(query)[:k] if s >= min_score]",
+            "text": "Take only the top <code>k</code> results (<code>[:k]</code> is a slice) and keep those whose score reaches <code>min_score</code>. When nothing passes, the list is empty, and that is how the system knows it found nothing."
+          },
+          {
+            "code": "    return \" \".join(re.findall(r\"[a-z0-9]+\", text.lower()))",
+            "text": "Normalising: lowercase, keep only the runs of letters and digits, and join them with single spaces. Two texts that differ only in capitals or punctuation now look identical."
+          },
+          {
+            "code": "    if normalise(quote) not in normalise(PASSAGES[pid]):",
+            "text": "Test 2: is the quote really in the cited passage, word for word? <code>in</code> asks whether one text occurs inside another. A fabricated quote fails here."
+          },
+          {
+            "code": "    claims = set(re.findall(r\"\\b\\d{3,4}\\b|\\b[A-Z][a-z]+\\b\", text)) - {\"The\", \"It\", \"A\"}",
+            "text": "Test 3: find the answer's \"claims\": numbers of 3 or 4 digits (<code>\\d{3,4}</code>, such as years) and capitalised names (<code>[A-Z][a-z]+</code>), minus a few ordinary words. Each claim must then appear in the quote. A wrong year like 2014 is caught here."
+          },
+          {
+            "code": "    print(f\"   retrieved: {', '.join(f'{p} ({s:.1f})' for p, s in hits) or 'nothing above threshold'}\")",
+            "text": "An f-string with a generator inside: it joins \"P1 (3.1)\"-style labels for every hit, and the word <code>or</code> falls back to the text \"nothing above threshold\" when the joined text is empty."
+          },
+          {
+            "code": "    accepted += ok",
+            "text": "<code>ok</code> is True or False, and Python counts True as 1, so this line tallies how many answers passed. The final line of the output reports 4 of 8."
+          }
+        ],
+        "ko": [
+          {
+            "code": "\"P1\": \"The Dartmouth workshop was held in the summer of 1956.",
+            "text": "문서 모음은 <strong>딕셔너리</strong>입니다. 구절마다 이름표(<code>\"P1\"</code>)와 글이 있습니다. 이름표 덕분에 답이 어느 구절을 인용했는지 정확히 말할 수 있습니다."
+          },
+          {
+            "code": "    return sorted(scores.items(), key=lambda kv: -kv[1])",
+            "text": "(구절, 점수) 쌍을 점수가 높은 순서로 정렬합니다. <code>lambda kv: -kv[1]</code>은 점수를 골라서 부호를 뒤집는 작은 함수로, 가장 큰 점수가 맨 앞에 오게 합니다."
+          },
+          {
+            "code": "    return [(pid, s) for pid, s in bm25(query)[:k] if s >= min_score]",
+            "text": "상위 <code>k</code>개(<code>[:k]</code>는 슬라이스)만 취하고, 그중 점수가 <code>min_score</code> 이상인 것만 남깁니다. 하나도 통과하지 못하면 리스트가 비는데, 시스템은 그것으로 \"찾지 못했다\"는 것을 압니다."
+          },
+          {
+            "code": "    return \" \".join(re.findall(r\"[a-z0-9]+\", text.lower()))",
+            "text": "정규화입니다. 소문자로 바꾸고, 글자와 숫자 덩어리만 남기고, 한 칸 공백으로 이어 붙입니다. 대문자나 문장부호만 다른 두 글이 이제 똑같아 보입니다."
+          },
+          {
+            "code": "    if normalise(quote) not in normalise(PASSAGES[pid]):",
+            "text": "시험 2: 인용문이 인용한 구절에 글자 그대로 들어 있나요? <code>in</code>은 한 글이 다른 글 안에 있는지 묻습니다. 지어낸 인용문은 여기서 떨어집니다."
+          },
+          {
+            "code": "    claims = set(re.findall(r\"\\b\\d{3,4}\\b|\\b[A-Z][a-z]+\\b\", text)) - {\"The\", \"It\", \"A\"}",
+            "text": "시험 3: 답의 \"주장\"을 찾습니다. 3~4자리 숫자(<code>\\d{3,4}</code>, 연도 등)와 대문자로 시작하는 이름(<code>[A-Z][a-z]+</code>)에서 평범한 단어 몇 개를 뺀 것입니다. 그 주장이 모두 인용문에 있어야 합니다. 2014 같은 틀린 연도는 여기서 걸립니다."
+          },
+          {
+            "code": "    print(f\"   retrieved: {', '.join(f'{p} ({s:.1f})' for p, s in hits) or 'nothing above threshold'}\")",
+            "text": "안에 생성식이 들어 있는 f-문자열입니다. 검색된 구절마다 \"P1 (3.1)\" 같은 표시를 만들어 이어 붙이고, 이어 붙인 글이 비어 있으면 <code>or</code> 뒤의 \"nothing above threshold\"로 대신합니다."
+          },
+          {
+            "code": "    accepted += ok",
+            "text": "<code>ok</code>는 True나 False이고 Python은 True를 1로 세므로, 이 줄이 통과한 답의 수를 셉니다. 출력의 마지막 줄은 8개 중 4개라고 알려 줍니다."
+          }
+        ]
       }
     }
   ]

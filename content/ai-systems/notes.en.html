@@ -1,66 +1,205 @@
-<h2 class="notes-title">AI Systems: Hardware, Scale and Cost</h2>
-<p>Every model in this course is, in the end, a long list of multiplications and additions running on real hardware. Whether a model can be trained at all, how long it takes, how many machines it needs and what it costs are questions about <em>systems</em>, not about learning theory. This chapter gives you the few mental models that answer most of those questions: the roofline, the main ways to split work across devices, and back-of-the-envelope estimates for memory, compute, energy and cost. Chapter 30 covered serving; here we look underneath it.</p>
+<h2 class="notes-title">AI Systems and Hardware</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, dividing, powers (2<sup>3</sup> = 8) and averages. You met matrix multiplication in <a data-ch="vectors"></a>, gradients and backpropagation in <a data-ch="backprop"></a>, and batches and Adam in <a data-ch="training"></a>. If these are hazy, this chapter explains again what it needs. In Python you only need to have seen lists and <code>for</code> loops; if not, read <a data-ch="python-basics"></a> first.</p>
+<p><strong>What this chapter does:</strong> every model in this course is, in the end, a long list of multiplications and additions running on real hardware. Whether a model can be trained at all, how long it takes, how many machines it needs and what it costs are questions about <em>systems</em>, not about learning theory. This chapter gives you the few mental models that answer most of those questions: the roofline, the main ways to split work across devices, and back-of-the-envelope estimates for memory, compute, energy and cost. We do every calculation by hand first and check it with code. <a data-ch="serving"></a> covered serving; here we look underneath it.</p>
+</div>
 
-<h2>1. Why GPUs? Parallelism and bandwidth</h2>
-<p>A CPU has a few powerful cores built for branching, general-purpose code. A GPU has thousands of simpler arithmetic units that run the same instruction on many numbers at once, which is exactly what a matrix multiplication needs. Modern accelerators (GPUs, TPUs and the matrix units in recent CPUs) also have special hardware for low-precision matrix maths — 16-bit and 8-bit formats — which is much faster than 32-bit or 64-bit arithmetic.</p>
-<p>But arithmetic is only half the story. Numbers have to be <em>moved</em> from memory to the arithmetic units, and memory bandwidth grows far more slowly than arithmetic speed. The <strong>roofline model</strong> combines both. For each operation compute its <strong>arithmetic intensity</strong>:</p>
-<pre><code>intensity = FLOPs performed / bytes moved from memory
-attainable FLOP/s = min(peak FLOP/s, intensity × memory bandwidth)</code></pre>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>The same dish takes little time in a big kitchen with the ingredients close by, and a long time if every ingredient must be fetched from a far-away warehouse. AI is the same. With an identical model, which machine you use and how you run it can turn one minute into one day, or make the model not fit in memory at all, so it cannot run.</p>
+</div>
+<p>After this chapter, when you hear "it was trained for months on tens of thousands of GPUs" or "this model also runs on a phone", you can estimate how big that is and why. You do not need hard mathematics, only the habit of multiplying and dividing a few numbers. Such a calculation is called a <strong>back-of-the-envelope estimate</strong>: simple enough to write on the back of an envelope.</p>
+
+<h2>1. Why GPUs? Parallelism and memory bandwidth</h2>
+<div class="intuition">
+<p>A CPU is a kitchen with a few very skilled cooks who work through a complicated recipe one step at a time. A GPU is a kitchen with thousands of ordinary cooks who all do the same movement at the same moment. For AI, which must do the same multiplication millions of times, the second kitchen fits much better. But however many cooks there are, if fetching ingredients from the warehouse is slow, they stand around and wait.</p>
+</div>
+<div class="terms"><dl>
+<dt>CPU</dt><dd>the general-purpose brain of a computer. It has few cores, but each core handles complicated and varied code well</dd>
+<dt>GPU</dt><dd>a device with thousands of simple arithmetic units that apply the same instruction to many numbers at once. Built for graphics at first, it suits matrix multiplication very well</dd>
+<dt>FLOP</dt><dd>one floating-point operation: one addition or one multiplication of decimal numbers. FLOP/s is how many per second, and GFLOP/s counts in billions</dd>
+<dt>byte</dt><dd>a unit of memory. One float32 number takes 4 bytes</dd>
+<dt>memory bandwidth</dt><dd>how many bytes per second can move from memory to the arithmetic units. GB/s counts in billions of bytes</dd>
+<dt>accelerator</dt><dd>a device such as a GPU or TPU built to speed up AI computation</dd>
+</dl></div>
+<p>Modern accelerators also have special circuits for matrix multiplication in low precision (16-bit and 8-bit), much faster than 32-bit or 64-bit arithmetic. But arithmetic is only half the story. Numbers have to be <em>moved</em> from memory to the arithmetic units, and memory bandwidth has grown far more slowly than arithmetic speed. So we must look at two limits together.</p>
+
+<h2>2. Compute-bound or memory-bound? The roofline</h2>
+<div class="intuition">
+<p>If a cook fetches one ingredient, chops it once and throws it away, the speed is set by the fetching. If a cook fetches one ingredient and uses it a hundred times, the speed is set by the cook's hands. Computing is the same: <strong>how many operations you do with each byte you fetch</strong> decides which side is the bottleneck.</p>
+</div>
+<div class="terms"><dl>
+<dt>arithmetic intensity</dt><dd>operations ÷ bytes moved from memory: how many FLOPs you do per byte</dd>
+<dt>memory-bound</dt><dd>the intensity is low, so the arithmetic units sit idle waiting for data</dd>
+<dt>compute-bound</dt><dd>the intensity is high, so data is plentiful and arithmetic speed is the limit</dd>
+<dt>roofline</dt><dd>a model that combines the two limits to tell the maximum speed an operation can reach</dd>
+</dl></div>
+<p>Let us do it by hand. First adding two vectors of length 3, <code>c = a + b</code>. The arithmetic is 3 additions (3 FLOPs); memory reads 3 + 3 numbers and writes 3, so 9 numbers × 4 bytes = 36 bytes. Next, multiplying two 2 × 2 matrices. Each of the 4 results is a sum of 2 products, so 2 multiplications + 2 additions = 4 FLOPs per result and 16 FLOPs in all. Memory reads 4 + 4 numbers and writes 4, so 12 numbers × 4 bytes = 48 bytes.</p>
 <table>
 <tr><th>Operation</th><th>FLOPs</th><th>Bytes (float32)</th><th>Intensity</th></tr>
-<tr><td>vector add, <code>c = a + b</code>, length n</td><td>n</td><td>12n (read two, write one)</td><td>0.083 — fixed</td></tr>
-<tr><td>matrix multiply, n×n</td><td>2n³</td><td>12n² (three matrices)</td><td>n/6 — grows with n</td></tr>
+<tr><td>vector add, length n</td><td>n</td><td>12n</td><td>1/12 = 0.083 (the same for any length)</td></tr>
+<tr><td>2 × 2 matrix multiply</td><td>16</td><td>48</td><td>16/48 = 0.333</td></tr>
+<tr><td>n × n matrix multiply</td><td>2n<sup>3</sup></td><td>12n<sup>2</sup></td><td>n/6 (grows with n)</td></tr>
 </table>
-<p>Low intensity means the arithmetic units sit idle waiting for data: the operation is <strong>memory-bound</strong>. High intensity means it is <strong>compute-bound</strong>. <a href="#ex-roofline">roofline.py</a> measures both on whatever machine runs it. On the shared CPU used to write these notes (results vary from run to run), vector addition of 10 million numbers reached only a few GFLOP/s, while large matrix multiplications reached roughly 100–300 GFLOP/s — about fifty times more, on the same chip. Small vectors that fit in the cache ran faster than large ones, because cache bandwidth is higher than main-memory bandwidth.</p>
-<p>The same script compares number formats at n = 1024. float64 ran at roughly half the speed of float32, and bfloat16 ran several times faster than float32 — but only because this particular CPU has matrix units for bf16. On a CPU without them, bf16 can even be slower. Always measure on your own hardware.</p>
-<div class="key"><p><strong>Speed is limited by whichever runs out first: arithmetic or memory bandwidth.</strong> Large matrix multiplications are compute-bound and benefit from accelerators and low precision; element-wise operations, normalisation and token-by-token decoding are memory-bound, and are sped up by moving fewer bytes (fusing operations, smaller number formats, batching), not by more FLOP/s.</p></div>
-<p>This explains several things you met earlier. Training uses large batches partly to raise intensity. Generating one token at a time (Chapter 30) is memory-bound: every step reads all the weights to produce one token, which is why batching many users together and quantising weights both help so much.</p>
+<p>The first part of <a href="#ex-roofline">roofline.py</a> prints exactly this hand calculation (0.083 and 0.333). Now the formula.</p>
+<p class="formula">intensity = FLOPs ÷ bytes moved 　 attainable FLOP/s = min(peak FLOP/s, intensity × memory bandwidth)</p>
+<p class="read">How to read it: "Intensity is the number of operations divided by the number of bytes moved. The speed an operation can reach is the <strong>smaller</strong> of the machine's peak arithmetic speed and 'intensity times memory bandwidth'." <em>min</em> means "pick the smaller of the two".</p>
+<p>Let us try an imaginary machine with a peak of 100 GFLOP/s and a memory bandwidth of 10 GB/s. For vector addition, 0.083 × 10 = 0.83, so min(100, 0.83) = <strong>0.83 GFLOP/s</strong>. That is under 1% of what the machine can do: memory-bound. For a matrix multiply with n = 1024, 170.7 × 10 = 1,707, so min(100, 1,707) = <strong>100 GFLOP/s</strong>: compute-bound. Memory is fast enough.</p>
+<p>Now measure on a real machine. Below are the values from the shared CPU used to write these notes (<strong>your values will differ</strong>, and even differ from run to run; what matters is that the shape is the same).</p>
+<table>
+<tr><th>Operation</th><th>Size</th><th>GFLOP/s</th><th>Intensity</th></tr>
+<tr><td>vector add</td><td>100,000 elements</td><td>8.65</td><td>0.083</td></tr>
+<tr><td>vector add</td><td>1,000,000 elements</td><td>2.00</td><td>0.083</td></tr>
+<tr><td>vector add</td><td>10,000,000 elements</td><td>0.22</td><td>0.083</td></tr>
+<tr><td>matrix multiply</td><td>n = 64</td><td>75.1</td><td>10.7</td></tr>
+<tr><td>matrix multiply</td><td>n = 256</td><td>135.6</td><td>42.7</td></tr>
+<tr><td>matrix multiply</td><td>n = 1,024</td><td>61.1</td><td>170.7</td></tr>
+<tr><td>matrix multiply</td><td>n = 2,048</td><td>60.8</td><td>341.3</td></tr>
+</table>
+<p>Three things to notice. First, on the same chip a large matrix multiply (60.8) is a few hundred times faster than a large vector add (0.22), though both are the same kinds of addition and multiplication. Second, small vectors (100,000) run much faster than big ones (10,000,000): small data fits in the cache (a small, fast memory close to the CPU), which has a higher bandwidth than main memory. Third, a very small matrix like n = 64 reaches only about half the speed of n = 256 (75.1 against 135.6), although its intensity is already high: one call has too little work to fill the hardware. The picture <code>roofline.png</code> draws the two measurements with intensity on the horizontal axis and speed on the vertical axis. Both axes are logarithmic, so one gridline is ten times the one before.</p>
+<div class="key"><p><strong>Speed is limited by whichever runs out first: arithmetic or memory bandwidth.</strong> Large matrix multiplications are compute-bound and benefit from accelerators and low precision. Element-wise operations, normalisation and token-by-token decoding are memory-bound, and they are sped up by moving fewer bytes (fusing operations, smaller number formats, batching), not by more FLOP/s.</p></div>
+<p>This explains several things you met earlier. Training uses large batches partly to raise intensity. Generating one token at a time (<a data-ch="serving"></a>) is memory-bound: every step reads all the weights to produce one token, which is why batching many users together and quantising the weights both help so much.</p>
 
-<h2>2. Distributed training</h2>
-<p>When a model or its data no longer fits one device, the work is split. There are four basic ways, usually combined:</p>
+<h2>3. How many bytes per number? Number formats</h2>
+<div class="intuition">
+<p>Writing "3.14" takes less paper and time than writing "3.14159265", at the price of precision. Numbers in a computer are the same. Fewer digits mean less memory and less to move, and with special circuits the arithmetic may be faster too.</p>
+</div>
+<div class="terms"><dl>
+<dt>float64, float32</dt><dd>formats that store a decimal number in 64 bits (8 bytes) or 32 bits (4 bytes). float32 is the default</dd>
+<dt>bfloat16 (bf16)</dt><dd>a 16-bit (2-byte) format that has the same range of numbers as float32 but fewer digits; widely used in AI training and inference</dd>
+<dt>precision</dt><dd>how finely a number is stored. More digits mean higher precision</dd>
+</dl></div>
+<p>The example times the same matrix multiplication, n = 1024, in three number formats.</p>
+<table>
+<tr><th>Number format</th><th>Bytes per number</th><th>GFLOP/s</th></tr>
+<tr><td>float64</td><td>8</td><td>32.0</td></tr>
+<tr><td>float32</td><td>4</td><td>64.8</td></tr>
+<tr><td>bfloat16</td><td>2</td><td>1133.3</td></tr>
+</table>
+<p>float64 ran at roughly half the speed of float32 (32.0 against 64.8), and bfloat16 ran more than ten times faster than float32. But bfloat16 is this fast <strong>only because this CPU has matrix circuits for bf16</strong>. On a CPU without them it can even be slower. Always measure on your own hardware.</p>
+
+<h2>4. Distributed training: splitting the work</h2>
+<div class="intuition">
+<p>Grading a 1,000-page exam alone takes long. Four friends grading 250 pages each and adding up the scores finish sooner. But they have to talk to each other to combine results, and if that talk is slow, some of the benefit is lost. Training a model is the same: when the model or the data no longer fits one device, we split the work and pay with communication.</p>
+</div>
+<div class="terms"><dl>
+<dt>worker</dt><dd>one device (a GPU) that has taken a share of the work</dd>
+<dt>all-reduce</dt><dd>the communication in which every worker's values (here, gradients) are gathered, averaged and the result given back to everyone</dd>
+</dl></div>
+<p>There are four basic ways to split, usually combined:</p>
 <table>
 <tr><th>Strategy</th><th>What is split</th><th>What must be communicated</th></tr>
 <tr><td><strong>Data parallel</strong></td><td>the batch: each device holds a full copy of the model and processes a slice</td><td>gradients, averaged across devices after every step (all-reduce)</td></tr>
-<tr><td><strong>Tensor parallel</strong></td><td>individual weight matrices, by rows or columns</td><td>partial results inside every layer — needs very fast links</td></tr>
+<tr><td><strong>Tensor parallel</strong></td><td>individual weight matrices, by rows or columns</td><td>partial results inside every layer; needs very fast links</td></tr>
 <tr><td><strong>Pipeline parallel</strong></td><td>the layers: device 1 runs layers 1–8, device 2 runs 9–16, …</td><td>activations between stages; micro-batches keep all stages busy</td></tr>
 <tr><td><strong>Sharded (ZeRO / FSDP)</strong></td><td>weights, gradients and optimiser state of a data-parallel run</td><td>shards are gathered just before use and released afterwards</td></tr>
 </table>
-<p>Data parallelism works because the gradient of an average loss is the average of the gradients. In <a href="#ex-data_parallel_memory">data_parallel_memory.py</a>, a batch of 256 is split across four simulated workers of 64 examples each. Averaging their four gradients gives the full-batch gradient up to a largest difference of about 2×10⁻⁸ — floating-point rounding. Each step, every worker must exchange 2,762 numbers (10.8 KiB): one per parameter. For a model with billions of parameters this exchange — an <strong>all-reduce</strong> — is gigabytes per step, which is why the network between accelerators matters as much as the accelerators themselves.</p>
+<p>Data parallelism works for a simple reason: <strong>the gradient of an average loss is the average of the gradients</strong>. Check it by hand. Suppose four examples give gradients 2, 4, 6 and 8 for one weight. One worker averaging all of them gets (2 + 4 + 6 + 8) ÷ 4 = 5. Two workers with two examples each get (2 + 4) ÷ 2 = 3 and (6 + 8) ÷ 2 = 7, and averaging those gives (3 + 7) ÷ 2 = 5. The same.</p>
+<p><a href="#ex-data_parallel_memory">data_parallel_memory.py</a> first prints this 5.0 and 5.0, then does the same check with a real neural network. A batch of 256 is split across four simulated workers of 64 examples each. Averaging their four gradients gives the full-batch gradient up to a largest difference of 1.9 × 10<sup>-8</sup>: decimal rounding, not a real difference. Each step, every worker must exchange 2,762 numbers (10.8 KiB in float32): one per parameter. For a model with billions of parameters this exchange (the all-reduce) is gigabytes per step, which is why <strong>the network between accelerators matters as much as the accelerators themselves</strong>.</p>
 
-<h2>3. Memory: what has to fit</h2>
-<p>A quick rule for training with the Adam optimiser in mixed precision: about <strong>16 bytes per parameter</strong> before activations — 2 for bf16 weights, 2 for bf16 gradients, 4 for an fp32 master copy of the weights, and 8 for Adam's two fp32 moment estimates. Inference only needs the weights: 2 bytes per parameter in bf16, about half a byte with 4-bit quantisation.</p>
+<h2>5. Memory: what has to fit</h2>
+<div class="intuition">
+<p>When you move house, everything must fit in the lorry. When you run a model, "the model and its accessories" must fit in the accelerator's memory. If not, you cannot run it at all, whatever the speed. Training has many accessories, so it needs a much bigger lorry than inference.</p>
+</div>
+<div class="terms"><dl>
+<dt>parameter</dt><dd>a number the model gets from training (weights and biases)</dd>
+<dt>optimiser state</dt><dd>values that a training method such as Adam remembers separately for every parameter (two running averages)</dd>
+<dt>activation</dt><dd>an intermediate result of a layer in the forward pass, kept because the backward pass needs it</dd>
+<dt>KV cache</dt><dd>memory in which a language model keeps the keys and values of the tokens it has already processed, so it does not recompute them; you will see it in detail in <a data-ch="serving"></a></dd>
+</dl></div>
+<p>A rule of thumb for training with the Adam optimiser in mixed precision, before activations: about <strong>16 bytes per parameter</strong>. That is 2 bytes for the bf16 weight + 2 for the bf16 gradient + 4 for an fp32 master copy of the weight + 8 for Adam's two fp32 running averages. Inference needs only the weights: 2 bytes per parameter in bf16, about half a byte with 4-bit quantisation.</p>
+<p class="formula">memory = number of parameters × bytes per parameter 　 KV cache = 2 × layers × d_model × tokens × batch × bytes per number</p>
+<p class="read">How to read it: "The memory needed is the number of parameters times the bytes each one takes. The KV cache stores two things (keys and values, hence the 2) for each layer, each token and each request, d_model numbers apiece, so multiply them all, and then multiply by the bytes per number." d_model is the length of the vector that stands for one token inside the model (<a data-ch="transformers"></a>).</p>
+<p>By hand: training a model with one billion parameters (1B) takes 1 × 10<sup>9</sup> × 16 = 16 × 10<sup>9</sup> bytes = <strong>16 GB</strong>. The table the example computes is:</p>
 <table>
 <tr><th>Model</th><th>Training (no activations)</th><th>Inference, bf16</th><th>Inference, int4</th></tr>
 <tr><td>125M</td><td>2.0 GB</td><td>0.2 GB</td><td>0.1 GB</td></tr>
 <tr><td>1.3B</td><td>20.8 GB</td><td>2.6 GB</td><td>0.7 GB</td></tr>
-<tr><td>7B</td><td>112 GB</td><td>14 GB</td><td>3.5 GB</td></tr>
-<tr><td>70B</td><td>1,120 GB</td><td>140 GB</td><td>35 GB</td></tr>
+<tr><td>7B</td><td>112.0 GB</td><td>14.0 GB</td><td>3.5 GB</td></tr>
+<tr><td>70B</td><td>1120.0 GB</td><td>140.0 GB</td><td>35.0 GB</td></tr>
 </table>
-<p>Training even a 7B model in this way does not fit on a single accelerator, which is why sharding (section 2) is standard. Activations add more on top, depending on batch size and sequence length; <em>activation checkpointing</em> recomputes them during the backward pass instead of storing them, trading compute for memory.</p>
-<p>Serving has its own memory cost: the <strong>KV cache</strong> (Chapter 30) stores keys and values for every layer and every token in every running request:</p>
-<pre><code>KV cache bytes = 2 × layers × d_model × tokens × batch × bytes per number</code></pre>
-<p>For 32 layers, d_model 4,096, 4,096 tokens and a batch of 8 in bf16, the script gives 17.2 GB — more than the 14 GB of the 7B model's weights. Long contexts and many concurrent users are limited by the cache, not by the model.</p>
+<p>Training even a 7B model in this way does not fit on a single accelerator, which is why sharding is standard. Activations add more on top, depending on batch size and sequence length; <em>activation checkpointing</em> recomputes them during the backward pass instead of storing them, trading compute for memory.</p>
+<p>Serving has its own memory cost. For 32 layers, d_model 4,096, 4,096 tokens, a batch of 8 and bf16, the KV cache is 2 × 32 × 4,096 × 4,096 × 8 × 2 bytes = <strong>17.2 GB</strong>, more than the 14 GB of the 7B model's weights. Long contexts and many concurrent users are limited by this cache, not by the model.</p>
 
-<h2>4. Edge devices and on-device inference</h2>
-<p>Phones, laptops, cars and robots (Chapter 36) run models locally to avoid network delay, to keep data private, to work offline and to save server cost. The constraints are tight: a few gigabytes of memory shared with everything else, limited battery, and heat. The table in section 3 shows why <strong>quantisation</strong> (Chapter 30) matters most here: at 4 bits a 7B model's weights shrink from 14 GB to 3.5 GB. Other tools are <strong>pruning</strong> (removing weights or whole channels that contribute little), <strong>distillation</strong> (training a small model to imitate a large one), and choosing architectures designed for mobile chips. Many devices now include a neural processing unit (NPU) — a small matrix accelerator — and because decoding is memory-bound (section 1), fewer bytes per weight translate almost directly into more tokens per second.</p>
-
-<h2>5. Compute, energy and cost</h2>
-<p>A widely used estimate for training a transformer: about <strong>6 FLOPs per parameter per training token</strong> — 2 for the forward pass and 4 for the backward pass:</p>
-<pre><code>training FLOPs ≈ 6 × N (parameters) × D (tokens)</code></pre>
-<p>To turn FLOPs into time, divide by what the hardware actually achieves: peak speed times <em>utilisation</em>, which is often well under half once communication and memory-bound steps are counted. The script uses clearly labelled <strong>assumptions</strong>, not real prices: an accelerator with 400 TFLOP/s peak, 40% utilisation, 700 W, and $2 per accelerator-hour.</p>
+<h2>6. Edge devices and on-device inference: quantisation</h2>
+<div class="intuition">
+<p>To fit a big model into a phone's memory you must cut the load. The easiest way is to write each number in fewer boxes. Think of a ruler: with a mark every millimetre it is precise, but with a mark only every centimetre you read lengths rounded roughly. In return the ruler is far smaller.</p>
+</div>
+<div class="terms"><dl>
+<dt>edge device</dt><dd>a device that runs close to the user, not in a data centre: a phone, laptop, car or robot</dd>
+<dt>on-device inference</dt><dd>the device itself runs the model, not a server</dd>
+<dt>quantisation</dt><dd>storing weights rounded to integers with fewer bits</dd>
+<dt>scale</dt><dd>a number that says how much one step of the whole-number ruler is in the original units. One is remembered for each group of weights</dd>
+</dl></div>
+<p>Phones, laptops, cars and robots (<a data-ch="robotics"></a>) run models locally to avoid network delay, to keep data private, to work offline and to save server cost. The constraints are tight: a few gigabytes of memory shared with everything else, limited battery, and heat.</p>
+<p>Let us quantise by hand. The weights are 0.31, −0.74, 0.05 and 0.90. With 8 bits we may use whole numbers from −127 to 127. We choose the scale so that the largest absolute value, 0.90, becomes 127.</p>
+<p class="formula">scale = largest |weight| ÷ 127 　 stored integer = round(weight ÷ scale) 　 restored weight = integer × scale</p>
+<p class="read">How to read it: "The scale is the largest absolute weight divided by 127. The stored value is the weight divided by the scale, rounded to the nearest whole number (round). When we use it, we multiply that integer by the scale to get back close to the original number."</p>
+<p>The scale is 0.90 ÷ 127 = 0.007087.</p>
 <table>
-<tr><th>Run</th><th>FLOPs</th><th>Accelerator-hours</th><th>Energy</th><th>Cost (under the assumptions)</th></tr>
-<tr><td>125M params, 2.5B tokens</td><td>1.9×10¹⁸</td><td>3</td><td>2 kWh</td><td>about $7</td></tr>
-<tr><td>7B params, 2T tokens</td><td>8.4×10²²</td><td>about 146,000</td><td>about 102,000 kWh</td><td>about $292,000</td></tr>
+<tr><th>Weight</th><th>÷ scale</th><th>Stored integer</th><th>Restored</th><th>Error</th></tr>
+<tr><td>0.31</td><td>43.7</td><td>44</td><td>0.3118</td><td>+0.0018</td></tr>
+<tr><td>−0.74</td><td>−104.4</td><td>−104</td><td>−0.7370</td><td>+0.0030</td></tr>
+<tr><td>0.05</td><td>7.1</td><td>7</td><td>0.0496</td><td>−0.0004</td></tr>
+<tr><td>0.90</td><td>127.0</td><td>127</td><td>0.9000</td><td>0.0000</td></tr>
 </table>
-<p>The energy figure counts only the accelerators; cooling, CPUs, networking and storage add more, and failed or repeated runs and hyperparameter searches multiply the total. Real prices and power draws vary widely and change quickly. The point of the estimate is the scaling: cost grows with parameters × tokens, so doubling both multiplies it by four. And training is paid once, while inference is paid for every request — for a widely used model, serving can cost more over its lifetime than training did. Recording compute and energy alongside results (Chapter 18) is becoming part of responsible reporting.</p>
+<p>Each integer needs 1 byte (float32 needs 4), and the restored values are very close to the originals. With 4 bits only the integers from −7 to 7 are available, so the scale grows to 0.90 ÷ 7 = 0.1286, and the restored values are 0.2571, −0.7714, 0.0 and 0.9. The errors, −0.0529, −0.0314 and −0.05, are now clearly visible. <a href="#ex-edge_quantization">edge_quantization.py</a> prints this hand calculation.</p>
+<p>Now take a random 256 × 256 weight matrix as a stand-in for a layer, and measure, for each number of bits, the average error of the weights and the <strong>error of the layer's output</strong>.</p>
+<table>
+<tr><th>Bits</th><th>Bytes per weight</th><th>Mean weight error</th><th>Relative output error</th></tr>
+<tr><td>32</td><td>4</td><td>0.0000</td><td>0.0%</td></tr>
+<tr><td>8</td><td>1.0</td><td>0.0009</td><td>1.1%</td></tr>
+<tr><td>4</td><td>0.5</td><td>0.0169</td><td>21.6%</td></tr>
+<tr><td>2</td><td>0.25</td><td>0.0785</td><td>97.0%</td></tr>
+</table>
+<p>8 bits cut the size to a quarter at a cost of about 1% output error: almost no loss. At 4 bits the error grows to 21.6%, and at 2 bits the output is nearly ruined. This example uses the simplest method, one scale for the whole matrix. <strong>Going further (optional):</strong> the 4-bit methods used in practice usually keep a separate scale for each small group of weights, which cuts the error a lot. One very large weight forcing the scale to fit it, and so increasing the error of all the others (exercise 6), is the reason.</p>
+<p>In memory terms, the weights of a 7-billion-parameter (7B) model take 28.0 GB in float32, 14.0 GB in bf16, 7.0 GB in int8 and 3.5 GB in int4. At 4 bits that is a size a phone or laptop can hold. Other tools are <strong>pruning</strong> (removing weights or whole channels that contribute little), <strong>distillation</strong> (training a small model to imitate a large one), and architectures designed for mobile chips. Many devices include a neural processing unit (NPU), a small matrix accelerator. And because decoding is memory-bound (Section 2), fewer bytes per weight translate almost directly into more tokens per second.</p>
+
+<h2>7. Compute, energy and cost</h2>
+<div class="intuition">
+<p>Think of a taxi fare: fare = distance × price per kilometre. The distance is how far you go, and the price depends on how efficient the car is. For training a model, the "distance" is the total computation (FLOPs), and the "efficiency" is the accelerator's speed, power and hourly price.</p>
+</div>
+<div class="terms"><dl>
+<dt>utilisation</dt><dd>the share of an accelerator's peak speed that you actually get. Often well under half, because of communication and memory-bound steps</dd>
+<dt>kWh (kilowatt-hour)</dt><dd>a unit of energy: using 1 kW for 1 hour is 1 kWh</dd>
+</dl></div>
+<p>A widely used estimate for training a transformer is about <strong>6 FLOPs per parameter per training token</strong>: 2 for the forward pass and 4 for the backward pass.</p>
+<p class="formula">training FLOPs ≈ 6 × N × D 　 GPU-hours = training FLOPs ÷ (peak FLOP/s × utilisation) ÷ 3600 　 energy (kWh) = GPU-hours × power (kW)</p>
+<p class="read">How to read it: "The number of operations in training is 6 times the number of parameters N times the number of tokens D. GPU-hours: divide that count by the operations per second you really get (peak speed times utilisation) to get seconds, then by 3600 to get hours. Energy is GPU-hours times the power in kilowatts."</p>
+<p>The example uses <strong>assumptions</strong> for illustration, not real prices: an accelerator with 400 TFLOP/s peak (4 × 10<sup>14</sup>), 40% utilisation, 700 W, and $2 per accelerator-hour. Let us do the run with 125 million parameters (125M) and 2.5 billion tokens by hand.</p>
+<ol>
+<li>computation = 6 × 125 × 10<sup>6</sup> × 2.5 × 10<sup>9</sup> = 1.875 × 10<sup>18</sup> FLOPs</li>
+<li>real speed = 400 × 10<sup>12</sup> × 0.40 = 1.6 × 10<sup>14</sup> FLOP/s</li>
+<li>time = 1.875 × 10<sup>18</sup> ÷ 1.6 × 10<sup>14</sup> = 11,719 seconds = <strong>3.26 GPU-hours</strong></li>
+<li>energy = 3.26 × 0.7 kW = <strong>2.3 kWh</strong>, cost = 3.26 × $2 = about <strong>$6.5</strong></li>
+</ol>
+<table>
+<tr><th>Run</th><th>FLOPs</th><th>GPU-hours</th><th>Energy</th><th>Cost (under the assumptions)</th></tr>
+<tr><td>125M params, 2.5B tokens</td><td>1.9 × 10<sup>18</sup></td><td>3.26</td><td>2.3 kWh</td><td>about $6.51</td></tr>
+<tr><td>7B params, 2T tokens</td><td>8.4 × 10<sup>22</sup></td><td>145,833.33</td><td>102,083.3 kWh</td><td>about $291,666.67</td></tr>
+</table>
+<p>The energy figure counts only the accelerators; cooling, CPUs, networking and storage add more, and failed or repeated runs and hyperparameter searches multiply the total. Real prices and power draws vary widely and change quickly. What to learn from the estimate is <strong>how the numbers scale</strong>: cost grows with parameters × tokens, so doubling both multiplies it by four. And training is paid once, while inference is paid for every request: for a widely used model, serving can cost more over its lifetime than training did. Recording compute and energy alongside results (<a data-ch="evaluation"></a>) is becoming part of responsible reporting.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>A GPU suits matrix multiplication because thousands of units do the same operation at once, but the <strong>memory bandwidth</strong> for moving data is a limit too.</li>
+<li>Low <strong>arithmetic intensity</strong> (FLOPs ÷ bytes) means memory-bound, and high means compute-bound. Vector addition is 0.083; a big matrix multiply is n/6.</li>
+<li>Data parallelism works because the <strong>average of the gradients is the gradient of the whole batch</strong>. The price is the communication (all-reduce) at every step.</li>
+<li>Training needs about 16 bytes per parameter and bf16 inference 2. Serving needs a separate <strong>KV cache</strong>.</li>
+<li><strong>Quantisation</strong> cuts the bytes per number to fit a device; 8 bits loses almost nothing, but with too few bits accuracy is lost.</li>
+<li>Training compute is about <strong>6 × N × D</strong>, and with stated assumptions it can be turned into GPU-hours, energy and cost.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Run <code>roofline.py</code> on your own computer or on a Colab GPU. Where does the line between memory-bound and compute-bound fall? How does bf16 compare with float32 there?</li>
-<li>In <code>data_parallel_memory.py</code>, split the batch across 8 workers instead of 4, with one worker getting fewer examples than the others. Does the simple average still equal the full-batch gradient? How do you fix it?</li>
-<li>A model has 13B parameters. Estimate the memory to train it with Adam in mixed precision, and to serve it in bf16 and in 4 bits. How many 80 GB accelerators does each need at minimum?</li>
-<li>Halve <code>ASSUMED_UTILISATION</code> and rerun. Then estimate the training cost of a 70B model on 15T tokens under the script's assumptions. Which assumption would you most want to check before believing the number?</li>
+<li><strong>(By hand)</strong> Explain why adding two vectors of length n has an arithmetic intensity of 1/12 whatever n is. <em>Hint: count the FLOPs and bytes for one element: 1 addition, 2 reads and 1 write, 4 bytes per number.</em></li>
+<li><strong>(By hand)</strong> A machine has a peak of 200 GFLOP/s and a memory bandwidth of 20 GB/s. What speed can an operation of intensity 0.083 reach, and one of intensity 50? Which is compute-bound? <em>Hint: compute min(peak, intensity × bandwidth).</em></li>
+<li><strong>(By hand)</strong> A model has 13 billion (13B) parameters. Estimate the memory to train it (16 bytes per parameter) and to serve it in bf16 (2 bytes per parameter), and how many 80 GB accelerators each needs at minimum. <em>Hint: 13 × 10<sup>9</sup> × bytes = number of bytes. Divide by 80 × 10<sup>9</sup> and round up.</em></li>
+<li><strong>(By hand)</strong> The gradients are 3, 5 and 7. One of two workers takes 2 examples (3, 5) and the other takes 1 (7). If each averages its own and you take the plain average of the two averages, is it the same as the overall average? If not, how do you fix it? <em>Hint: the overall average is (3 + 5 + 7) ÷ 3 = 5. What if you weight each worker by how many examples it handled?</em></li>
+<li><strong>(By hand)</strong> A 70B-parameter model is trained on 15 trillion tokens. With the assumptions of Section 7 (a real speed of 1.6 × 10<sup>14</sup> FLOP/s, $2 per hour), estimate the computation, the GPU-hours and the cost. Which assumption would you most want to check first? <em>Hint: computation = 6 × 70 × 10<sup>9</sup> × 15 × 10<sup>12</sup>. Divide by 1.6 × 10<sup>14</sup> for seconds and by 3600 for hours.</em></li>
+<li>In <code>edge_quantization.py</code>, add <code>W[0, 0] = 5.0</code> on the line after <code>W</code> is made, and see how the 4-bit output error changes. Why does it? <em>Hint: the scale is set by the largest weight. Think how many steps of the whole-number ruler the other weights now take up.</em></li>
 </ol>
 </div>

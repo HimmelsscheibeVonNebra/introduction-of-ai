@@ -1,0 +1,163 @@
+<h2 class="notes-title">Time-Series Forecasting and Speech</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying, averages, and the feeling that "one straight line can fit a set of points best". The least-squares line is in <a data-ch="supervised-1"></a> and recurrent networks in <a data-ch="sequences"></a>; if you do not remember them, the calculations of this chapter can still be followed by hand. In Python you only need to read lists and <code>for</code> loops.</p>
+<p><strong>What this chapter does:</strong> it teaches how to predict the next values of a stream of numbers (electricity demand, sales, temperature). The key is <em>honest baselines</em>: before using a complicated model, try very simple forecasts and check whether the model really beats them. Then you build, by hand, the way a sound is turned into numbers a model can read (waveform → spectrogram → features).</p>
+</div>
+
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>If you know tomorrow's electricity demand, next month's sales or next week's bed demand in advance, you can prepare power plants, stock and hospital staff. Such forecasting is one of the oldest and most common uses of AI. But there is a trap: surprisingly often a complicated model built with great effort is worse than simply saying "the same as yesterday".</p>
+</div>
+<p>So this chapter starts not with models but with <strong>the habit of comparing</strong>. First set up simple baselines, and only call a model useful if it beats them. Sound is a stream of numbers in time order, too; speech recognition and music analysis start from treating sound as such a stream.</p>
+
+<h2>1. Time series and honest baselines</h2>
+<div class="intuition">
+<p>To the question "what will the weather be tomorrow?", the easiest answer is "the same as today". Surprisingly, this answer is right quite often. A complicated forecaster has a reason to exist only if it does better than this easy answer.</p>
+</div>
+<div class="terms"><dl>
+<dt>time series</dt><dd>a list of numbers in time order: daily temperatures, hourly electricity demand</dd>
+<dt>baseline</dt><dd>a very simple forecasting method used as the standard of comparison; the opponent a complicated model must beat</dd>
+<dt>seasonality</dt><dd>a pattern that repeats at a regular interval (a day, a week, a year); the interval is the period</dd>
+<dt>mean absolute error (MAE)</dt><dd>the difference between forecast and truth, taken without its sign and averaged</dd>
+</dl></div>
+<p><a href="#ex-baselines_by_hand">baselines_by_hand.py</a> starts with 12 numbers: a shop's sales for each season (spring, summer, autumn, winter) over 3 years.</p>
+<table>
+<tr><th>year</th><th>spring</th><th>summer</th><th>autumn</th><th>winter</th></tr>
+<tr><td>year 1</td><td>10</td><td>14</td><td>8</td><td>20</td></tr>
+<tr><td>year 2</td><td>12</td><td>15</td><td>10</td><td>22</td></tr>
+<tr><td>year 3</td><td>14</td><td>18</td><td>11</td><td>24</td></tr>
+</table>
+<p>Years 1 and 2 (8 numbers) are the <strong>past</strong> we know, and year 3 (4 numbers) is the <strong>future</strong> to predict. The truth is 14, 18, 11, 24. Let us forecast year 3 with three baselines.</p>
+<ul>
+<li><strong>Naive:</strong> keep repeating the last known value (22). The forecast is 22, 22, 22, 22.</li>
+<li><strong>Seasonal naive:</strong> use the value of the same season last year. The period is 4, so we copy year 2. The forecast is 12, 15, 10, 22.</li>
+<li><strong>Moving average:</strong> repeat the average of the last 4 values: (12 + 15 + 10 + 22) ÷ 4 = 14.75. The forecast is 14.75 four times.</li>
+</ul>
+<p>Now measure the errors. First the formula for MAE.</p>
+<p class="formula">MAE = (|forecast<sub>1</sub> − truth<sub>1</sub>| + … + |forecast<sub>n</sub> − truth<sub>n</sub>|) ÷ n</p>
+<p class="read">How to read it: "For every item take the size of (forecast minus truth), where the bars | | drop the sign, add them all up and divide by the number of items n." It says how far off we were on average, in the same unit as the data.</p>
+<table>
+<tr><th>method</th><th>size of the four mistakes</th><th>MAE</th></tr>
+<tr><td>naive (22, 22, 22, 22)</td><td>|22−14| = 8, |22−18| = 4, |22−11| = 11, |22−24| = 2</td><td>25 ÷ 4 = 6.25</td></tr>
+<tr><td>moving average (14.75 repeated)</td><td>0.75, 3.25, 3.75, 9.25</td><td>17 ÷ 4 = 4.25</td></tr>
+<tr><td>seasonal naive (12, 15, 10, 22)</td><td>2, 3, 1, 2</td><td>8 ÷ 4 = 2.0</td></tr>
+</table>
+<p>This data has a clear seasonal pattern (winter is biggest), so a baseline that knows the season is much better. For data without a pattern, naive or the moving average would be better. Which baseline is strongest depends on the data. <strong>Finding out which baseline is strongest</strong> is the first step of forecasting.</p>
+
+<h2>2. Splitting by time: do not peek at the future</h2>
+<div class="intuition">
+<p>If you see tomorrow's exam questions beforehand and study them, you score well, but the score is not your ability. The same in time series: if the model peeks at the future while learning, it gets falsely good results.</p>
+</div>
+<div class="terms"><dl>
+<dt>time-based split</dt><dd>cutting the data in time order: learn from the earlier part (the past) and test on the later part (the future)</dd>
+<dt>data leakage</dt><dd>information that must not be known at test time slipping into training</dd>
+</dl></div>
+<p>If you shuffle the data and split it at random, the values just before and after a test point have already been seen in training. Predicting today when you know yesterday and tomorrow is far too easy. What we really need is the ability to "predict the future knowing only the past", so the test set must always come <strong>after</strong> the training set (<a data-ch="evaluation"></a>). The example above also learned from the first 8 numbers and was tested on the last 4.</p>
+
+<h2>3. A learned model: linear autoregression</h2>
+<div class="intuition">
+<p>This is the simplest learned model: predict the next value as a weighted sum of past values, such as "the value is proportional to the value 4 steps earlier, plus a little". It is the same as fitting one straight line through points.</p>
+</div>
+<div class="terms"><dl>
+<dt>autoregression</dt><dd>a model that predicts the next value from the series' own past values ("auto" = self, plus "regression")</dd>
+<dt>linear</dt><dd>a formula that only multiplies values by weights and adds them; no curves or if-then branches</dd>
+<dt>least squares</dt><dd>a way to find the weights for which the sum of the squared differences between forecast and truth is smallest</dd>
+</dl></div>
+<p>The training pairs in the example are (value 4 steps earlier, current value). Pairing year 1 with year 2 gives (10, 12), (14, 15), (8, 10), (20, 22). Least squares finds the line that fits these four points best.</p>
+<p class="formula">current value = a × (value 4 steps earlier) + b</p>
+<p class="read">How to read it: "The current value is the value 4 steps earlier times a number a, plus a number b." a and b are numbers fixed by learning.</p>
+<p>The example finds a = 0.988 and b = 1.905: roughly "last year's value plus 2". The model has learned the trend of a slow yearly increase. Applying the line to the year-2 values (12, 15, 10, 22) to forecast year 3 gives 13.76, 16.73, 11.79 and 23.64; the mistakes are 0.24, 1.27, 0.79 and 0.36, so the MAE is 0.664.</p>
+<table>
+<tr><th>model</th><th>MAE</th></tr>
+<tr><td>naive</td><td>6.250</td></tr>
+<tr><td>moving average</td><td>4.250</td></tr>
+<tr><td>seasonal naive</td><td>2.000</td></tr>
+<tr><td>linear autoregression</td><td>0.664</td></tr>
+</table>
+<p>This time the learned model beats the strongest baseline (seasonal naive). Still, with only 12 numbers and 4 training pairs we cannot trust this result much. Now let us check with more data.</p>
+
+<h2>4. A bigger series: how much does a learned model win?</h2>
+<div class="intuition">
+<p>Hourly electricity demand rises and falls through day and night (a daily cycle), differs between weekdays and weekends (a weekly cycle), and has unpredictable noise on top. A good forecaster gets the regular part right and gives up in front of the noise. So how far can we get?</p>
+</div>
+<div class="terms"><dl>
+<dt>noise floor</dt><dd>the smallest error that no forecaster can avoid because of random noise; it can be calculated if you know the noise's standard deviation</dd>
+<dt>GRU</dt><dd>a kind of recurrent network that is a simplified LSTM (<a data-ch="sequences"></a>)</dd>
+</dl></div>
+<p><a href="#ex-forecasting">forecasting.py</a> makes a synthetic series 12 weeks (2,016 hours) long: a level of 10, plus a wave with a 24-hour period (size 3), plus a weaker wave with a 168-hour (one week) period (size 1.5), plus random noise with standard deviation 0.5. A model looks at the last 48 hours and predicts the next hour. We train on the first 80% (1,574 windows) and test on the last 20% (394 windows).</p>
+<table>
+<tr><th>model</th><th>MAE</th></tr>
+<tr><td>moving average (last 24 hours)</td><td>1.986</td></tr>
+<tr><td>seasonal average (same hour, last 2 days)</td><td>1.159</td></tr>
+<tr><td>seasonal naive (same hour yesterday)</td><td>0.932</td></tr>
+<tr><td>naive (last hour)</td><td>0.745</td></tr>
+<tr><td>GRU (last 48 hours)</td><td>0.531</td></tr>
+<tr><td>linear autoregression (49 weights)</td><td>0.435</td></tr>
+<tr><td>best possible (noise floor)</td><td>0.399</td></tr>
+</table>
+<p>The noise floor is found like this. If the noise has standard deviation 0.5, the average size of a noise value is 0.5 × √(2 ÷ π) = 0.399. Even a forecaster that knew the signal exactly would miss by 0.399 on average. So 0.399 is the lowest score possible in this test.</p>
+<p>Let us read the result.</p>
+<ul>
+<li>On this series <strong>the naive forecast that reuses the last hour (0.745) beats the same hour yesterday (0.932).</strong> The wave is smooth, so it hardly changes within one hour. The same hour yesterday suffers both the change of the weekly wave and noise twice. We must not conclude that "the seasonal baseline is always strong"; as the name says, you have to <em>try both</em>.</li>
+<li>The two-day average (1.159) was meant to reduce noise, but it got worse: the change of the weekly wave drifts more and more as we go back two days.</li>
+<li><strong>The linear autoregression (0.435) is the best and is very close to the noise floor of 0.399.</strong> This series is a sum of a few sine waves, which a plain weighted sum can represent almost perfectly.</li>
+<li><strong>The small GRU (0.531) did not beat the linear model.</strong> A complicated model is not always better. The rule of this problem is linear, and the linear model assumes exactly that rule; the GRU has to discover the same rule from data.</li>
+</ul>
+<p>The picture <code>forecast.png</code> shows the last 3 days of the test set. The blue line (linear autoregression) and the green dotted line (GRU) follow the black line (truth) well, while the orange dashed line (seasonal naive) is off in several places because of noise and the weekly change.</p>
+<p>In practice, classical statistical models such as ARIMA and exponential smoothing, and gradient-boosted trees (<a data-ch="supervised-2"></a>) that use past values as features, are strong competitors. Deep models shine when there are very many related series or when other information (weather, holidays) is used together. The order is always the same: <strong>baseline → simple learned model → a complicated model if needed</strong>.</p>
+
+<h2>5. Turning sound into numbers a model can read</h2>
+<div class="intuition">
+<p>Sound is a change of air pressure. A microphone measures it thousands of times per second and produces a list of numbers (the waveform). Rather than feeding this list directly to a model, it is much easier to learn from if we first turn it into a picture of "which pitches are present, and how strongly". Like sheet music.</p>
+</div>
+<div class="terms"><dl>
+<dt>waveform</dt><dd>the list of air-pressure numbers over time; one sample is one number</dd>
+<dt>sampling rate</dt><dd>how many measurements per second; speech usually uses 16,000 per second, the example of this chapter 8,000</dd>
+<dt>frequency</dt><dd>how many times per second something repeats, in Hz; a higher frequency is a higher sound</dd>
+<dt>Fourier transform</dt><dd>a calculation that tells how much of each frequency a piece of sound contains</dd>
+<dt>spectrogram</dt><dd>a picture made by taking the Fourier transform of short stretches and stacking them in time order: time across, frequency up, brightness for strength</dd>
+<dt>mel scale</dt><dd>a frequency scale fitted to the pitch the human ear perceives: low frequencies are divided finely, high frequencies coarsely</dd>
+<dt>MFCC</dt><dd>a feature that sums up the overall shape of the mel energies in a few numbers; long used in speech recognition</dd>
+</dl></div>
+<p>The basic idea of the spectrogram and an example that classifies sounds are in <code>audio_spectrogram.py</code> of <a data-ch="multimodal"></a> (telling rising and falling sounds apart). <a href="#ex-speech_features">speech_features.py</a> of this chapter takes up a different problem: <strong>telling vowels apart, regardless of the pitch of the speaker's voice</strong>.</p>
+<p>A vowel sound has two ingredients. (1) The buzz of the vocal cords, the voice's pitch, and its multiples (<strong>harmonics</strong>). (2) The resonance that the shape of the mouth creates, the <strong>formants</strong>. The same mouth shape is the same vowel, and every vowel has its own formants. The example defines five vowels (a, e, i, o, u) by two formants each (for example /a/ has 730 Hz and 1090 Hz, /i/ has 270 Hz and 2290 Hz) and makes sounds for speakers of different pitch. With a pitch of 120 Hz there are harmonics at 120, 240, 360 … Hz, and the harmonics near a formant sound loud. The strong peaks the example finds in one sound are 600, 720, 840, 960 … Hz, multiples of 120 Hz.</p>
+<p>Now follow the steps.</p>
+<ol>
+<li><strong>Waveform:</strong> 0.3 seconds at 8,000 samples per second = 2,400 numbers.</li>
+<li><strong>Frames and spectrogram:</strong> cut pieces of 25 ms (200 samples) and start a new one every 10 ms. That gives 28 frames. A Fourier transform of each frame gives 101 frequency bins (40 Hz per bin). The 28 × 101 table is the spectrogram.</li>
+<li><strong>Mel filterbank:</strong> 20 triangles placed evenly on the mel scale group the 101 bins into 20 bands. The edges of the first bands are 100, 170, 247, 330 Hz: fine at low frequencies and wider higher up. The logarithm of each band's energy is the log-mel energy.</li>
+<li><strong>MFCC:</strong> a cosine transform of the log-mel energies, keeping only the first 8 coefficients. The fine comb pattern made by the pitch is thrown away and the large shape made by the formants stays.</li>
+</ol>
+<p>The left panel of the picture <code>vowel_features.png</code> shows the spectra of /a/ (blue) and /i/ (red) at pitches of 120 Hz (solid) and 230 Hz (dashed). Even for the same vowel, the positions of the comb (the harmonics) differ with pitch, so the curves look quite different. The right panel shows the mel features of the same sounds. Whatever the pitch, the curves of the same vowel are similar, and /a/ and /i/ are clearly different.</p>
+<p>Does this really help? We test it. We train on speakers with pitch 100 to 140 Hz (low voices) and test on speakers with 200 to 260 Hz (high voices): pitches never seen in training. The way speakers are drawn is changed 5 times and averaged. The classifier is a simple logistic regression (<a data-ch="supervised-1"></a>).</p>
+<table>
+<tr><th>features given as input</th><th>numbers</th><th>average accuracy</th><th>worst round</th><th>best round</th></tr>
+<tr><td>raw spectrum</td><td>101</td><td>0.965</td><td>0.947</td><td>1.000</td></tr>
+<tr><td>log-mel energies</td><td>20</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>MFCC</td><td>8</td><td>0.983</td><td>0.973</td><td>0.987</td></tr>
+</table>
+<p>The mel features are the most stable, and the raw spectrum wobbles a little when the pitch changes. But the differences are not large, because these synthetic sounds have almost no noise and clear vowels, so every feature set mostly works. The lesson is not "mel always wins" but that <strong>the same model performs differently depending on which numbers you give it</strong>, and that good features are insensitive to changes that do not matter for the problem (here, pitch). The MFCCs need only 8 numbers and still reach 0.983, so they are very compact.</p>
+<p>A real speech recognition system works in stages. (1) It cuts the sound into frames of about 25 ms and makes a log-mel spectrogram. (2) An acoustic model (once HMMs with Gaussian mixtures, then RNNs and LSTMs, now mostly transformers) maps the frames to characters or word pieces. (3) Because the sound and the text have different lengths and we do not know which sound belongs to which character, training uses a loss called <strong>CTC</strong> (connectionist temporal classification) or an encoder–decoder with attention. (4) A language model helps to choose the fitting sentence among sound-alike candidates ("recognise speech" vs. "wreck a nice beach"). Modern systems such as Whisper (2022) are encoder–decoder transformers trained on hundreds of thousands of hours of speech (<a data-ch="multimodal"></a>, <a data-ch="transformers"></a>).</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>Time-series forecasting starts with <strong>baselines</strong>. Measure naive, seasonal naive and the moving average first; a model is useful only if it beats the strongest baseline.</li>
+<li>Always test in <strong>time order</strong>, after the training period. A random shuffle lets the future leak into training.</li>
+<li>Measure errors with the MAE (the average size of the mistakes); no error lower than the <strong>noise floor</strong> made by random noise (0.399 here) is possible.</li>
+<li>In this chapter's example the linear autoregression (0.435) is better than the small GRU (0.531) and close to the noise floor. A complicated model is not always better.</li>
+<li>Sound becomes features a model can read through waveform → frames → Fourier transform (spectrogram) → mel bands → MFCC. Good features are insensitive to irrelevant changes such as pitch.</li>
+</ul>
+</div>
+
+<h2>Exercises</h2>
+<div class="exercise">
+<ol>
+<li><strong>(By hand)</strong> The truth is (5, 7, 6) and the forecast (4, 9, 6). Compute the MAE. <em>Hint: the sizes of the mistakes are 1, 2, 0, and the average is 3 ÷ 3.</em></li>
+<li><strong>(By hand)</strong> In the series (3, 5, 4, 6, 8, 7) we train on the first 4 numbers and test on the last 2. What is the MAE of the naive forecast that repeats the last known value? <em>Hint: the last known value is 6 and the truth is 8, 7.</em></li>
+<li><strong>(By hand)</strong> If the noise has standard deviation 2.0, what is the noise floor? <em>Hint: follow the calculation of section 4 for standard deviation 0.5. With 4 times the noise, the noise floor is 4 times as large.</em></li>
+<li>In <code>baselines_by_hand.py</code>, change the winter sales of the last year from 24 to 34. Which forecast is wrong by the most? Can the learned linear model predict the new value? <em>Hint: the model has only seen the training data (years 1 and 2).</em></li>
+<li>In <code>forecasting.py</code>, raise the noise from 0.5 to 2.0 and also change the 0.5 in <code>floor</code> to 2.0. Does the ranking of the models change? How close is the linear model to the noise floor?</li>
+<li>Change <code>speech_features.py</code> to train on pitches 100 to 140 and 200 to 260 and test on 150 to 190. Which features improve most? How is showing the model many different voices in training different from using good features?</li>
+</ol>
+</div>

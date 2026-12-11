@@ -1,0 +1,14 @@
+start: ['clear(B)', 'clear(C)', 'on(C,A)', 'ontable(A)', 'ontable(B)']
+goal:  ['on(A,B)', 'on(B,C)']
+precondition clear(C): True
+precondition on(C,A): True
+after unstack(C,A): ['clear(A)', 'clear(B)', 'clear(C)', 'ontable(A)', 'ontable(B)', 'ontable(C)']
+unstack(C,A): preconditions hold = True
+   facts now: ['clear(A)', 'clear(B)', 'clear(C)', 'ontable(A)', 'ontable(B)', 'ontable(C)']
+stack(B,C): preconditions hold = True
+   facts now: ['clear(A)', 'clear(B)', 'on(B,C)', 'ontable(A)', 'ontable(C)']
+stack(A,B): preconditions hold = True
+   facts now: ['clear(A)', 'on(A,B)', 'on(B,C)', 'ontable(C)']
+goal reached: True
+stack(A,B) at the start: applicable = False
+   missing preconditions: ['clear(A)']

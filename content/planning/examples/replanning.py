@@ -7,44 +7,61 @@
 # %%
 import heapq
 
-FLOOR = """
-#############
-#R....#.....#
-#.###.#.###.#
-#.#...D...#.#
-#.#.#####.#.#
-#.........#G#
-#############
-""".strip().splitlines()
+# The floor plan as a picture made of text: # wall, . free floor, D door,
+# R the robot's start, G the goal.
+FLOOR = [
+    "#############",
+    "#R....#.....#",
+    "#.###.#.###.#",
+    "#.#...D...#.#",
+    "#.#.#####.#.#",
+    "#.........#G#",
+    "#############",
+]
 
+# Turn the picture into coordinates (row, column). WALLS is a set of all wall
+# cells; for the door, the start and the goal, next(...) returns the first
+# cell where the picture shows that letter.
 WALLS = {(r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == "#"}
 DOOR = next((r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == "D")
 START = next((r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == "R")
 GOAL = next((r, c) for r, row in enumerate(FLOOR) for c, ch in enumerate(row) if ch == "G")
 
 
+# %%
+# A*: always expand the cell with the smallest (steps so far + guessed steps
+# left). The guess is the Manhattan distance: rows apart plus columns apart.
+# "blocked" is the set of cells the robot believes it cannot enter.
 def astar(start, goal, blocked):
-    h = lambda p: abs(p[0] - goal[0]) + abs(p[1] - goal[1])
-    frontier = [(h(start), 0, start)]
-    parent, g_best = {start: None}, {start: 0}
+    def guess(p):
+        return abs(p[0] - goal[0]) + abs(p[1] - goal[1])
+
+    # heapq keeps the list ordered so that heappop returns the smallest item.
+    frontier = [(guess(start), 0, start)]
+    parent = {start: None}          # which cell we came from (to rebuild the path)
+    g_best = {start: 0}             # fewest steps found so far to reach each cell
     while frontier:
         _, g, cur = heapq.heappop(frontier)
         if cur == goal:
             path = [cur]
             while parent[path[-1]]:
                 path.append(parent[path[-1]])
-            return path[::-1]
-        for dr, dc in [(0, 1), (1, 0), (0, -1), (-1, 0)]:
+            return path[::-1]       # we followed parents backwards: reverse the list
+        for dr, dc in [(0, 1), (1, 0), (0, -1), (-1, 0)]:     # right, down, left, up
             nxt = (cur[0] + dr, cur[1] + dc)
+            # skip blocked cells, and cells we already reached in as few steps
+            # (1e9 is a huge number meaning "not reached yet")
             if nxt in blocked or g + 1 >= g_best.get(nxt, 1e9):
                 continue
             g_best[nxt], parent[nxt] = g + 1, cur
-            heapq.heappush(frontier, (g + 1 + h(nxt), g + 1, nxt))
-    return None
+            heapq.heappush(frontier, (g + 1 + guess(nxt), g + 1, nxt))
+    return None                     # no route exists
 
 
+# Draw the floor with the plan as * marks, the robot as R, and the door as
+# D (open) or X (closed).
 def draw(path, robot, closed):
-    grid = [list(row.replace("R", ".").replace("G", "G")) for row in FLOOR]
+    grid = [list(row.replace("R", ".")) for row in FLOOR]
     for r, c in path:
         if grid[r][c] == ".":
             grid[r][c] = "*"
@@ -54,7 +71,8 @@ def draw(path, robot, closed):
 
 
 # %%
-# The robot's model: the door is open. Reality: the door closes at time step 3.
+# The robot's model of the world says the door is open (only walls block).
+# Reality: the door closes at time step 3, and the robot does not know.
 believed_blocked = set(WALLS)
 door_closes_at = 3
 
@@ -62,6 +80,10 @@ robot, t = START, 0
 plan = astar(robot, GOAL, believed_blocked)
 print(f"t={t}: initial plan, {len(plan) - 1} steps\n{draw(plan, robot, False)}\n")
 
+# %%
+# The plan-act-monitor-replan loop. Before every step, compare the next cell
+# with what is really blocked. If it is blocked, fix the model and plan again;
+# otherwise take the step.
 while robot != GOAL:
     actually_blocked = WALLS | ({DOOR} if t >= door_closes_at else set())
     nxt = plan[plan.index(robot) + 1]

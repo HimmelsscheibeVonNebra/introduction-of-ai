@@ -1,76 +1,174 @@
-<h2 class="notes-title">Time Series and Speech</h2>
-<p>Sentences, sensor readings, stock prices, speech and music are <strong>sequences</strong>: the order matters and the length varies. A fully connected network or a CNN takes a fixed-size input. <strong>Recurrent neural networks</strong> (RNNs) read a sequence one step at a time and carry a <em>hidden state</em> — a memory — from step to step. This chapter builds an RNN language model from scratch, shows why plain RNNs forget, introduces the LSTM and GRU that fixed it, and applies them to text generation, translation, forecasting and speech. It also prepares the ground for attention and transformers (Chapter 24), which replaced RNNs in most of these tasks.</p>
+<h2 class="notes-title">RNNs and LSTMs</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> that a neural network is made of layers and learns by adjusting weights (<a data-ch="neural-nets"></a>), that backpropagation means "use the chain rule to find gradients backwards" (<a data-ch="backprop"></a>), and what a loss and an optimizer are (<a data-ch="training"></a>). The maths is multiplication, addition and the feeling that "multiplying by a number below 1 many times gives something small". In Python you only need to read lists and <code>for</code> loops.</p>
+<p><strong>What this chapter does:</strong> it teaches the <em>recurrent neural network (RNN)</em>, which reads data that comes in order, such as text, sound or sensor values. First you compute one step of a tiny RNN with a pencil. Then you build a language model that reads and writes one character at a time, and check with numbers why an RNN forgets what came early. Finally you meet the LSTM and GRU, which repaired this problem, and the seq2seq model used for translation.</p>
+</div>
 
-<h2>1. Recurrent neural networks</h2>
-<p>At each time step t an RNN combines the current input x<sub>t</sub> with its previous hidden state h<sub>t−1</sub>:</p>
-<p><strong>h<sub>t</sub> = tanh(W<sub>xh</sub> x<sub>t</sub> + W<sub>hh</sub> h<sub>t−1</sub> + b)</strong>, &nbsp; output y<sub>t</sub> = W<sub>hy</sub> h<sub>t</sub></p>
-<p>The same weights are used at every step — weight sharing across <em>time</em>, as a CNN shares weights across <em>space</em> (Chapter 21). The hidden state is the network's only memory: everything it knows about the past must be squeezed into one vector.</p>
-<h3>Backpropagation through time</h3>
-<p>To train an RNN, <em>unroll</em> it over T steps: it becomes a deep feed-forward network with T layers that share weights. Backpropagation (Chapter 19) then runs backwards through every step — <strong>backpropagation through time</strong> (BPTT). For long sequences we cut the unrolling into windows (here T = 25) and carry the hidden state across windows without backpropagating through the cut: <em>truncated BPTT</em>. Because gradients can grow explosively over many steps, we also <strong>clip</strong> them to a maximum size.</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>"Yesterday I went to the cinema with a friend, and it was really ___." To fill in the blank you must remember the beginning of the sentence. Text, speech, music, share prices and sensor readings are all <strong>data where order matters</strong>. Change the order and the meaning changes, and the length is different every time.</p>
+</div>
+<p>An image network or a plain network takes an input of a fixed size all at once. But a sentence can be short or long, and you can only understand the end if you remember what you saw before. A <strong>recurrent neural network (RNN)</strong> reads a sequence one step at a time and hands a <em>memory</em> on to the next step. Today's chatbots are mostly built with <a data-ch="transformers"></a>, but the problem transformers set out to solve ("how do we hold on to early information in a long sequence?") can only be seen clearly if you understand RNNs and LSTMs. This chapter is the starting point.</p>
 
-<h2>2. A character-level language model</h2>
-<p>A <strong>language model</strong> assigns a probability to the next symbol given everything before it. <a href="#ex-char_rnn">char_rnn.py</a> implements one in NumPy: one-hot characters in, a softmax over the 19 possible characters out, cross-entropy loss, BPTT, gradient clipping and AdaGrad (Chapter 20).</p>
+<h2>1. The RNN: carrying a memory, reading one step at a time</h2>
+<div class="intuition">
+<p>When we read a book we go one letter at a time and carry "a summary of what I have read so far" in our head. Each new letter changes the summary a little. An RNN does exactly this. The summary in its head is the <strong>hidden state</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>sequence</dt><dd>a list of data in which order matters: a sentence, a sound, the temperature day by day</dd>
+<dt>hidden state</dt><dd>the memory an RNN passes from step to step; a list (vector) of a few or a few hundred numbers</dd>
+<dt>time step</dt><dd>one position in the sequence; for text, one character or one word</dd>
+</dl></div>
+<p>At every step t the RNN mixes the current input x<sub>t</sub> with the memory of the step before, h<sub>t−1</sub>, to make the new memory h<sub>t</sub>.</p>
+<p class="formula">h<sub>t</sub> = tanh(W<sub>xh</sub> · x<sub>t</sub> + W<sub>hh</sub> · h<sub>t−1</sub> + b)</p>
+<p class="read">How to read it: "The memory h at step t is: the input x times the weights W<sub>xh</sub>, plus the old memory h times the weights W<sub>hh</sub>, plus a constant b, all squashed by tanh." The subscript t says which step we are at and t−1 means the step just before. tanh is a function that squeezes any number into the range −1 to 1 (<a data-ch="neural-nets"></a>).</p>
+<p>The little RNN of <a href="#ex-rnn_by_hand">rnn_by_hand.py</a> has 1 input number and 2 memory numbers. Its weights are W<sub>xh</sub> = [0.5, −0.3], W<sub>hh</sub> = [[0.4, 0.1], [−0.2, 0.6]] and b = 0. Let us do one step by hand when the memory is empty (0, 0) and the input is 1.0.</p>
 <table>
-<tr><th>Training step</th><th>Loss per character</th><th>Sample</th></tr>
-<tr><td>1</td><td>2.944 (= ln 19, pure guessing)</td><td>random letters</td></tr>
-<tr><td>300</td><td>0.341</td><td>words and a few misspellings</td></tr>
-<tr><td>1,000</td><td>0.028</td><td>whole phrases from the training text</td></tr>
-<tr><td>3,000</td><td>0.069</td><td>fluent sentences</td></tr>
+<tr><th>memory number</th><th>from the input</th><th>from the old memory</th><th>sum</th><th>squashed by tanh</th></tr>
+<tr><td>first</td><td>0.5 × 1.0 = 0.5</td><td>0.4 × 0 + 0.1 × 0 = 0</td><td>0.5</td><td>0.4621</td></tr>
+<tr><td>second</td><td>−0.3 × 1.0 = −0.3</td><td>−0.2 × 0 + 0.6 × 0 = 0</td><td>−0.3</td><td>−0.2913</td></tr>
 </table>
-<h3>Generating text</h3>
-<p>To generate, feed in a start character, sample the next character from the predicted distribution, feed that back in, and repeat. The <strong>temperature</strong> divides the scores before the softmax: below 1 the model plays safe and repeats its most likely text; above 1 it takes more risks and makes more errors. Large language models generate text exactly this way, one token at a time (Chapter 30). The training text here is tiny, so the model mostly reproduces it — a reminder that fluent output can be memorisation.</p>
-
-<h2>3. Why plain RNNs forget</h2>
-<p>The gradient that connects an output to an input k steps earlier is a product of k factors, one per step. If those factors are mostly smaller than 1, the product shrinks exponentially: the <strong>vanishing gradient</strong>. If they are larger than 1, it explodes (which clipping handles). <a href="#ex-lstm_memory">lstm_memory.py</a> measures it directly on untrained networks:</p>
+<p>The example does this calculation twice, once written out term by term and once with the function <code>rnn_step</code>, and both give <code>0.4621 −0.2913</code>. The habit of calculating something in two ways and comparing is useful throughout this course.</p>
+<p>The important point is that <strong>the same weights are used at every step</strong>. Just as a CNN uses the same filter at every <em>position</em> in a picture (<a data-ch="vision"></a>), an RNN uses the same weights at every <em>moment</em>. So the number of weights stays the same however long the sequence is. And the hidden state is the network's <strong>only memory</strong>: everything it knows about the past has to fit into a few numbers.</p>
+<p>Now feed it the sequence (1, 0, 0, 0, 0, 0): one event at the start and then silence. The memory goes [0.4621, −0.2913], [0.1545, −0.2610], [0.0357, −0.1853], … and creeps towards 0. The memory fades. To see this more clearly the example reads two sequences that differ only in the first number (+1 or −1) and prints the difference between the two memories after every step.</p>
 <table>
-<tr><th>Sequence length</th><th>RNN</th><th>LSTM</th></tr>
+<tr><th>step</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+<tr><td>difference between the memories</td><td>0.92423</td><td>0.52206</td><td>0.37069</td><td>0.23558</td><td>0.13942</td><td>0.07822</td><td>0.04198</td><td>0.02164</td></tr>
+</table>
+<p>The difference shrinks with every step. After 8 steps the two memories are almost the same, and the network can hardly tell whether the first number was +1 or −1. Section 4 explains why this happens.</p>
+
+<h2>2. Unrolling and BPTT: learning backwards through time</h2>
+<div class="intuition">
+<p>To train an RNN we need to know "how much did the weights at the beginning influence the result at the end?" The trick is to <strong>unroll</strong> the RNN, one layer per step, and look at it as a very deep network. After that, the backpropagation of <a data-ch="backprop"></a> works as it is.</p>
+</div>
+<div class="terms"><dl>
+<dt>unrolling</dt><dd>drawing the same RNN step copied out in time order, as a deep network whose layers share their weights</dd>
+<dt>BPTT (backpropagation through time)</dt><dd>applying backpropagation to the unrolled network, sending gradients backwards from the last step to the first</dd>
+<dt>gradient</dt><dd>a number that tells how much the result changes when an input is changed a tiny bit</dd>
+</dl></div>
+<p>Take the smallest example: one memory number and one weight, h<sub>t</sub> = tanh(w · h<sub>t−1</sub>). If we nudge the very first memory h<sub>0</sub>, how much does h<sub>10</sub>, ten steps later, change? By the chain rule we <strong>multiply one factor per step</strong>. The factor of one step is w × (1 − h<sub>t</sub>²), where the bracket is the slope of tanh.</p>
+<p class="formula">∂h<sub>T</sub> / ∂h<sub>0</sub> = Π<sub>t=1..T</sub> [ w · (1 − h<sub>t</sub>²) ]</p>
+<p class="read">How to read it: "How sensitive the last memory h<sub>T</sub> is to the very first memory h<sub>0</sub> (∂h<sub>T</sub> / ∂h<sub>0</sub>) is the product, over the steps from 1 to T, of [w times (1 minus h<sub>t</sub> squared)]." Π (pi) is to multiplying what Σ is to adding: "multiply them all".</p>
+<p>The example takes w = 0.5, 1.0 and 1.5 and works out the value for 10 steps (starting from h<sub>0</sub> = 0.5) in two ways: the product from the chain rule, and, without the chain rule, nudging h<sub>0</sub> by 0.000001 and measuring how far the result moves.</p>
+<table>
+<tr><th>w</th><th>chain-rule product</th><th>measured by nudging</th></tr>
+<tr><td>0.5</td><td>0.00090</td><td>0.00090</td></tr>
+<tr><td>1.0</td><td>0.22276</td><td>0.22276</td></tr>
+<tr><td>1.5</td><td>0.00060</td><td>0.00060</td></tr>
+</table>
+<p>The two methods agree, which confirms that the BPTT calculation is right. Something else stands out: even the largest value is only 0.22, and with a big weight like w = 1.5 the value is tiny. When the memory approaches the flat ends of tanh, (1 − h²) gets close to 0 and the factor becomes small.</p>
+<p>In real training the text can be very long, so we cut it into <em>windows</em> of a few dozen characters and unroll one window at a time (<strong>truncated BPTT</strong>). At a window boundary the memory values are handed on to the next window, but gradients are not sent back across the boundary. Gradients can also sometimes grow explosively, so any gradient larger than a fixed size is cut down (<strong>gradient clipping</strong>).</p>
+
+<h2>3. A language model that reads and writes one character at a time</h2>
+<div class="intuition">
+<p>Just as a phone suggests the next word when you type a message, a language model answers "what character comes after the text so far?" with probabilities. Pick one character from these probabilities, append it, ask for the next one, and the model has <em>written</em> text.</p>
+</div>
+<div class="terms"><dl>
+<dt>language model</dt><dd>a model that, given the text so far, gives probabilities for what the next character (or word) will be</dd>
+<dt>one-hot code</dt><dd>a character written as a list of numbers that is 1 at its own position and 0 everywhere else; networks only read numbers</dd>
+<dt>softmax</dt><dd>a function that turns a list of scores into probabilities that are all 0 or more and add up to 1</dd>
+<dt>temperature</dt><dd>a number the scores are divided by before the softmax; below 1 the favourite is chosen more often, above 1 less likely characters are chosen more often</dd>
+</dl></div>
+<p><a href="#ex-char_rnn">char_rnn.py</a> builds this with NumPy alone. The training text is three short sentences such as "the agent sees the world. …", repeated 4 times: 704 characters, 19 different ones (space, full stop, letters). Each character gets a number (<code>[17 9 6 0 2 …]</code>) and goes into the network as a one-hot code; "t", for instance, is 1 at position 17 of 19 numbers.</p>
+<p>The network is an RNN with a memory of H = 64 numbers. After reading each character it gives a score to each of the 19 characters and turns them into probabilities with the softmax. The cost is <strong>minus the log of the probability given to the correct character</strong>: 0 for probability 1, and bigger the smaller the probability. Before training every character has the same probability, 1/19 = 0.053, so the cost per character is ln 19 = 2.94 (guessing level).</p>
+<table>
+<tr><th>training step</th><th>loss per character</th><th>text written by the network (temperature 0.7)</th></tr>
+<tr><td>1</td><td>2.944</td><td>theemhmtwrogsentlebngafst… (random letters)</td></tr>
+<tr><td>300</td><td>0.328</td><td>the agent ages it and worlds the agent sees it… (words appear, a few spelling errors)</td></tr>
+<tr><td>1,000</td><td>0.042</td><td>the agent sees the world. the world. the agent acts in the world… (sentences from the training text)</td></tr>
+<tr><td>3,000</td><td>0.005</td><td>the agent sees the world. the agent acts in the world. the agent acts i… (nearly perfect)</td></tr>
+</table>
+<p>Using the same trained network with temperatures 0.2, 1.0 and 2.0, the first two write the same sentence (after training the probabilities are strongly concentrated on one character), while at 2.0 errors increase, as in <code>thenale ths agent wimd …</code>. Dividing the scores by a higher temperature spreads the probabilities more evenly. Large language models also write one token at a time in just the same way (<a data-ch="pretraining"></a>).</p>
+<p>One warning. The training text is tiny and the network has almost learned it by heart, so what it writes is a reproduction of the training text. <strong>Fluent text is not understanding</strong>; it can be memorisation.</p>
+
+<h2>4. Why an RNN forgets: the vanishing gradient</h2>
+<div class="intuition">
+<p>Think of the whispering game. The more people in the chain, the more the first message blurs. For the influence of the first input to reach the last output of an RNN it has to pass through one "multiplication" per step, and if the number multiplied by is smaller than 1, the influence shrinks quickly as steps pile up.</p>
+</div>
+<div class="terms"><dl>
+<dt>vanishing gradient</dt><dd>when many numbers smaller than 1 are multiplied, the gradient becomes almost 0 and the network cannot learn the influence of the distant past</dd>
+<dt>exploding gradient</dt><dd>when many numbers larger than 1 are multiplied, the gradient becomes enormous; clipping deals with it</dd>
+</dl></div>
+<p>As section 2 showed, the gradient from the distant past is a product of one factor per step. See how fast the product shrinks when the factor is smaller than 1.</p>
+<table>
+<tr><th>factor per step</th><th>after 10 steps</th><th>after 50 steps</th></tr>
+<tr><td>0.9</td><td>3.49e-01 (= 0.349)</td><td>5.15e-03 (= 0.00515)</td></tr>
+<tr><td>0.5</td><td>9.77e-04 (≈ 0.001)</td><td>8.88e-16</td></tr>
+<tr><td>0.1</td><td>1.00e-10</td><td>1.00e-50</td></tr>
+</table>
+<p>(<code>e-03</code> means "times 10<sup>−3</sup>"; 5.15e-03 is 0.00515.)</p>
+<p><a href="#ex-lstm_memory">lstm_memory.py</a> of this chapter measures this in real PyTorch networks. It builds untrained random RNNs and measures how sensitive the last output is to a small change in the first input (the size of the gradient), averaged over 20 random networks.</p>
+<table>
+<tr><th>sequence length</th><th>RNN</th><th>LSTM</th></tr>
 <tr><td>5</td><td>3.0e-02</td><td>3.9e-02</td></tr>
+<tr><td>10</td><td>1.8e-03</td><td>1.4e-02</td></tr>
 <tr><td>20</td><td>1.3e-05</td><td>2.2e-03</td></tr>
 <tr><td>50</td><td>8.1e-12</td><td>2.3e-05</td></tr>
 <tr><td>100</td><td>3.0e-21</td><td>4.0e-08</td></tr>
 </table>
-<p>(Size of the gradient of the last output with respect to the first input.) After 50 steps the RNN's signal is about a million times weaker than the LSTM's. An RNN can therefore learn short-range patterns but struggles to connect, say, the subject at the start of a long sentence to the verb at its end.</p>
+<p>At 50 steps the RNN's signal is about a millionth of the LSTM's. So an RNN learns rules between nearby steps, but finds it hard to learn distant links such as connecting the subject at the start of a long sentence to the verb at its end.</p>
 
-<h2>4. LSTM and GRU</h2>
-<p>The <strong>long short-term memory</strong> (LSTM, Hochreiter &amp; Schmidhuber, 1997) adds a separate <em>cell state</em> c<sub>t</sub> and three <strong>gates</strong> — small sigmoid layers that output values between 0 and 1:</p>
+<h2>5. LSTM and GRU: gates that protect the memory</h2>
+<div class="intuition">
+<p>An RNN's memory is rewritten and squashed at every step. An LSTM gives it an extra notepad. The notepad (the <strong>cell state</strong>) has switches (<strong>gates</strong>) to choose "how much of the old content to keep" and "how much new content to write", and it writes new content <em>on top of</em> the old by adding. With the switch set to "keep", the note passes through time almost unchanged.</p>
+</div>
+<div class="terms"><dl>
+<dt>LSTM (long short-term memory)</dt><dd>an RNN with a cell state and three gates; proposed by Hochreiter and Schmidhuber in 1997</dd>
+<dt>gate</dt><dd>a small layer (a sigmoid) that outputs a number between 0 and 1; multiply something by it and 0 blocks it, 1 lets it pass</dd>
+<dt>cell state</dt><dd>the long-term memory of an LSTM; it is changed a little at a time through the gates as it passes through time</dd>
+</dl></div>
+<p>An LSTM has three gates.</p>
 <ul>
-<li><strong>forget gate</strong> f — how much of the old cell state to keep;</li>
-<li><strong>input gate</strong> i — how much new information to write;</li>
-<li><strong>output gate</strong> o — how much of the cell to reveal as the hidden state.</li>
+<li>The <strong>forget gate</strong> f: how much of the old cell state to keep.</li>
+<li>The <strong>input gate</strong> i: how much new information to write.</li>
+<li>The <strong>output gate</strong> o: how much of the cell state to show to the outside (as the hidden state).</li>
 </ul>
-<p><strong>c<sub>t</sub> = f ⊙ c<sub>t−1</sub> + i ⊙ g</strong>, &nbsp; h<sub>t</sub> = o ⊙ tanh(c<sub>t</sub>)</p>
-<p>The key is the <em>addition</em>: when the forget gate is near 1, the cell state — and its gradient — passes from step to step almost unchanged, like the residual connections of ResNet (Chapter 21). The example initialises the forget-gate bias to 1 so the cell starts out remembering, a common practice. The <strong>GRU</strong> (2014) merges the gates into two (update and reset) and drops the separate cell; it has fewer parameters and often performs similarly.</p>
+<p class="formula">c<sub>t</sub> = f · c<sub>t−1</sub> + i · g,   h<sub>t</sub> = o · tanh(c<sub>t</sub>)</p>
+<p class="read">How to read it: "The new cell state c is the old cell state times the forget gate f, plus the new information g times the input gate i. The hidden state (output) h is the cell state squashed by tanh, times the output gate o." The multiplications are done number by number. g is the new information prepared for writing, a number that went through tanh.</p>
+<p>The first part of <a href="#ex-lstm_memory">lstm_memory.py</a> computes one LSTM step by hand and checks it against PyTorch. With input 1.0, old hidden state [0.5, −0.5] and old cell state [1.0, 2.0], the forget gate is [0.368, 0.119] and the input gate [0.331, 0.523]. The new cell state is f·old + i·new = [0.0919, 0.4938], the new hidden state is [0.0426, 0.3495], and these equal the values PyTorch's <code>LSTMCell</code> gives.</p>
+<p>The second part shows why gates help. With the forget gate at 0.99 and the input gate at 0.01 ("keep what you have, write nothing new") the cell state is only multiplied, so it shrinks slowly. A plain RNN memory, squashed by tanh at every step, vanishes quickly.</p>
+<table>
+<tr><th>number of steps</th><th>LSTM cell state</th><th>plain RNN memory</th></tr>
+<tr><td>1</td><td>0.990</td><td>4.2e-01</td></tr>
+<tr><td>10</td><td>0.904</td><td>8.1e-04</td></tr>
+<tr><td>25</td><td>0.778</td><td>2.5e-08</td></tr>
+<tr><td>50</td><td>0.605</td><td>7.3e-16</td></tr>
+</table>
+<p>The secret is the <strong>addition</strong>. If there is a path where new content is added on top of old memory, both information and gradients flow along it almost unchanged. This is the same idea as the skip connections of ResNet (<a data-ch="vision-apps"></a>), and it returns in transformers. A common trick is to start the forget-gate bias at 1, so the network begins by keeping its memory. That is how the LSTM in the table of section 4 was started.</p>
+<p>The <strong>GRU</strong> (2014) is a simpler variant with two gates (update and reset) and no separate cell state. It has fewer parameters and often performs similarly. Even so, LSTMs and GRUs still struggle with very long contexts: in the table of section 4 the LSTM's gradient also shrinks to 4.0e-08 at 100 steps.</p>
 
-<div class="key"><p><strong>Gates are learned switches for memory.</strong> An additive path through time lets information and gradients survive many steps — the idea that made recurrent networks practical, and that returns as the residual stream of transformers.</p></div>
+<h2>6. Sequence-to-sequence: networks that translate</h2>
+<div class="intuition">
+<p>Picture an interpreter who listens to a Korean sentence to the end, sorts out the meaning in their head and then says it in English one word at a time. A seq2seq model does this with two RNNs: one that listens (the encoder) and one that speaks (the decoder).</p>
+</div>
+<div class="terms"><dl>
+<dt>seq2seq (sequence-to-sequence)</dt><dd>a model that reads one sequence and outputs another sequence of a different length; translation is the classic example</dd>
+<dt>encoder</dt><dd>the RNN that reads the input sentence and sums it up in its final hidden state</dd>
+<dt>decoder</dt><dd>the RNN that starts from that summary and writes the output sentence one word at a time, taking the word it just wrote as input at each step</dd>
+<dt>attention</dt><dd>a way for the decoder to look back over the states of <em>all</em> the encoder's steps and focus on what it needs now</dd>
+</dl></div>
+<p>The weakness of seq2seq, proposed in 2014, is clear: the whole sentence has to pass through <strong>one vector of a fixed size</strong>, and the longer the sentence, the more information is lost. <strong>Attention</strong> (2015) let the decoder look back over <em>all</em> the encoder's states and choose where to look at every step. Taking this idea to its conclusion gives the transformer (<a data-ch="attention"></a>, <a data-ch="transformers"></a>).</p>
+<p>This chapter concentrated on writing text character by character and on the memory problem. Using the same sequence tools to forecast streams of numbers (electricity demand, share prices) and to handle sound continues in <a data-ch="time-series"></a>.</p>
 
-<h2>5. Sequence-to-sequence models</h2>
-<p>Translation maps one sequence to another of a different length. A <strong>seq2seq</strong> model (2014) uses two RNNs: an <em>encoder</em> reads the input sentence into its final hidden state, and a <em>decoder</em> generates the output sentence from it, one token at a time, each step fed the previous output. The weakness is obvious: the entire input sentence must fit through one fixed-size vector. <strong>Attention</strong> (2015) let the decoder look back at <em>all</em> encoder states and choose which to focus on at each step. That idea, taken to its conclusion, is the transformer (Chapter 24).</p>
-
-<h2>6. Time-series forecasting</h2>
-<p>Forecasting electricity demand, traffic or sales is sequence prediction on numbers. Three rules matter more than the choice of model:</p>
-<ol>
-<li><strong>Split by time.</strong> Train on the past, test on the future; a random split leaks the future (Chapter 16).</li>
-<li><strong>Beat the naive baselines.</strong> "Same as last hour" and "same as this hour yesterday" (seasonal naive) are often very hard to beat.</li>
-<li><strong>Know the noise floor.</strong> No model can predict the random part.</li>
-</ol>
-<p>In the example, on a series with a daily and a weekly cycle plus noise, the mean absolute errors are: last hour 0.745, same hour yesterday 0.932, an LSTM reading the last 48 hours 0.493 — against a best possible value of about 0.399 set by the noise. Classical statistical models (ARIMA, exponential smoothing) and gradient-boosted trees on lag features (Chapter 14) are strong competitors in practice; deep models shine with many related series and rich inputs.</p>
-
-<h2>7. Speech recognition basics</h2>
-<p>Speech is a sequence of air-pressure samples, typically 16,000 per second. A recogniser works in stages:</p>
-<ol>
-<li>Cut the audio into short overlapping frames (about 25 ms) and turn each into a <strong>spectrogram</strong> — how much energy there is at each frequency, usually on the perceptual <em>mel</em> scale.</li>
-<li>An acoustic model (once HMMs with Gaussian mixtures, then RNNs/LSTMs, now mostly transformers) maps the frames to characters or sub-word tokens.</li>
-<li>Because the audio and the text have different lengths and the alignment is unknown, training uses a loss such as <strong>CTC</strong> (connectionist temporal classification) or an encoder–decoder with attention.</li>
-<li>A language model helps choose between sound-alike outputs ("recognise speech" vs. "wreck a nice beach").</li>
-</ol>
-<p>Modern systems such as Whisper (2022) are encoder–decoder transformers trained on hundreds of thousands of hours of audio (Chapter 27).</p>
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>An <strong>RNN</strong> reads a sequence one step at a time and passes on a <strong>hidden state</strong> (memory). It uses the same weights at every step.</li>
+<li><strong>BPTT</strong> unrolls the RNN in time and applies backpropagation; one factor per step is multiplied in. Exploding gradients are cut by clipping.</li>
+<li>A character-level language model gives probabilities for the next character and writes by feeding back a character drawn from them. A low temperature writes safely, a high one adventurously.</li>
+<li>Multiplying by factors smaller than 1 for a long time makes the gradient vanish, so a plain RNN forgets the distant past (at 50 steps, a millionth of the LSTM's).</li>
+<li>An <strong>LSTM</strong> protects its memory with three gates and an additive cell state; the GRU is a simpler variant. Seq2seq translates with an encoder and a decoder, and attention removed its bottleneck.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>In <code>char_rnn.py</code>, sample with temperatures 0.2, 1.0 and 2.0. Describe the difference and explain it using the softmax.</li>
-<li>Change the hidden size H from 64 to 8. What happens to the final loss and to the samples? Why?</li>
-<li>In <code>lstm_memory.py</code>, remove the forget-gate initialisation (leave the bias at its default). How do the LSTM's gradient sizes change at length 50 and 100?</li>
-<li>Add a third baseline to the forecasting part: the average of the same hour on each of the last 7 days. Does it beat the LSTM? What does that tell you?</li>
+<li><strong>(By hand)</strong> In the small RNN above (W<sub>xh</sub> = [0.5, −0.3], W<sub>hh</sub> = [[0.4, 0.1], [−0.2, 0.6]], b = 0), compute the memory of the second step. The input is 0 and the old memory is [0.4621, −0.2913]. <em>Hint: the first number is 0.4 × 0.4621 + 0.1 × (−0.2913) = 0.1557, and tanh of it is 0.1545. Find the second number in the same way.</em></li>
+<li><strong>(By hand)</strong> If the factor per step is 0.8, to what does the gradient shrink after 20 steps? What if the factor is 1.2? What problem does each case cause? <em>Hint: multiply 0.8 by itself 20 times with a calculator. The problem of the second case is the "exploding gradient" and the clipping of this chapter.</em></li>
+<li><strong>(By hand)</strong> In an LSTM cell the old cell state is 2.0, the forget gate 0.9, the input gate 0.5 and the new information 1.0. What is the new cell state? And if the forget gate is 0? <em>Hint: c = f × old + i × new.</em></li>
+<li>Write text with <code>char_rnn.py</code> at temperatures 0.2, 1.0, 2.0 and 3.0 and explain the difference using the softmax. <em>Hint: dividing the scores by a big number makes them closer together, so the probabilities spread out.</em></li>
+<li>In <code>char_rnn.py</code> reduce the memory size H from 64 to 8 and run again. How do the final loss and the text change? Why? <em>Hint: with 8 memory numbers there may not be enough room to hold the rules of this text.</em></li>
+<li>In <code>lstm_memory.py</code>, delete the line that sets the forget-gate bias to 1 and run again. How do the LSTM numbers at lengths 50 and 100 change? Explain what that trick was for.</li>
 </ol>
 </div>

@@ -1,0 +1,82 @@
+{
+  "objectives": {
+    "en": [
+      "Explain why a table of Q-values breaks down for big problems and how a neural network can stand in for it.",
+      "Describe the two DQN tricks, the replay buffer and the target network, and what problem each one solves.",
+      "Explain in plain words how a policy gradient makes actions that led to a high return more likely, and why a baseline helps.",
+      "Say what an actor and a critic are, and give the main idea of PPO in one sentence.",
+      "Name some places where reinforcement learning works well and some where it struggles, and link RLHF and reward hacking to alignment."
+    ],
+    "ko": [
+      "큰 문제에서 Q 값 표가 왜 한계에 부딪히는지, 그리고 신경망이 어떻게 표를 대신하는지 설명할 수 있다.",
+      "DQN의 두 가지 요령인 재생 버퍼와 타깃 네트워크가 각각 어떤 문제를 푸는지 설명할 수 있다.",
+      "정책 경사가 높은 수익으로 이어진 행동을 어떻게 더 일어나기 쉽게 만드는지 쉬운 말로 설명하고, 기준선이 왜 도움이 되는지 말할 수 있다.",
+      "액터와 크리틱이 무엇인지 말하고, PPO의 핵심 아이디어를 한 문장으로 설명할 수 있다.",
+      "강화학습이 잘 통하는 곳과 어려운 곳을 예로 들고, RLHF와 보상 해킹을 정렬 문제와 연결해 설명할 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "dqn",
+      "file": "dqn.py",
+      "title": { "en": "DQN: a neural network instead of a Q table", "ko": "DQN: Q 표 대신 신경망" },
+      "summary": {
+        "en": "A small neural network learns the Q-values of the 3×4 grid world from the previous chapter, using a replay buffer and a target network. We know the exact answer (0.656 for the start square), so we can check it.",
+        "ko": "작은 신경망이 이전 장의 3×4 격자 세계의 Q 값을 재생 버퍼와 타깃 네트워크로 배웁니다. 정확한 답(출발 칸의 가치 0.656)을 알고 있으므로 결과를 확인할 수 있습니다."
+      },
+      "walk": {
+        "en": [
+          { "code": "x[s[0] * W + s[1]] = 1.0", "text": "A network reads numbers, not squares. <strong>One-hot</strong> coding turns square (row, column) into 12 numbers, all 0 except a single 1 at position <code>row × 4 + column</code>. The start square (2,0) becomes position 8, which is the 1 in the first printout." },
+          { "code": "qnet = nn.Sequential(nn.Linear(H * W, 32), nn.ReLU(), nn.Linear(32, 4))", "text": "The Q-network. <code>nn.Sequential</code> chains layers: 12 inputs go into 32 hidden units, <code>ReLU</code> keeps the positive values (the bend that lets the network learn more than straight lines), and 4 outputs give one guessed Q-value per action." },
+          { "code": "target.load_state_dict(qnet.state_dict())", "text": "The <strong>target network</strong> is a second network with the same shape. This line copies all the numbers (weights) of <code>qnet</code> into it. During training we refresh this copy only now and then, so the targets we chase hold still." },
+          { "code": "buffer = deque(maxlen=2000)", "text": "The <strong>replay buffer</strong>: a <code>deque</code> is a list that throws away its oldest item when it is full. With <code>maxlen=2000</code> it remembers the last 2000 moves, each stored as (square, action, reward, next square, done)." },
+          { "code": "eps = max(0.05, 1.0 - episode / 150)", "text": "Epsilon-greedy with a schedule: epsilon starts near 1 (almost always explore) and falls steadily until episode 150, but never below 0.05, so the agent keeps a little curiosity." },
+          { "code": "batch = random.sample(buffer, 64)", "text": "Learn from 64 moves picked <em>at random</em> from the buffer, not the 64 most recent. Recent moves are almost the same as each other, and learning from look-alikes makes a network unstable; a random mix breaks that." },
+          { "code": "y = R + GAMMA * target(X2).max(1).values * (1 - D)", "text": "The TD target, as in the previous chapter: reward + 0.9 × the best Q-value of the next square, as judged by the frozen copy. <code>(1 - D)</code> is 0 when the move ended the game, so nothing is added after the apple or the bomb. <code>with torch.no_grad():</code> just above tells PyTorch not to treat this as something to learn from." },
+          { "code": "loss = nn.functional.mse_loss(q, y)", "text": "The <strong>loss</strong> is the average squared gap between the network's guess <code>q</code> and the target <code>y</code>. The lines after it (<code>backward</code>, <code>step</code>) nudge the network's weights to shrink that gap, exactly as in supervised learning." }
+        ],
+        "ko": [
+          { "code": "x[s[0] * W + s[1]] = 1.0", "text": "신경망은 칸이 아니라 숫자를 읽습니다. <strong>원-핫</strong> 코딩은 칸 (행, 열)을 숫자 12개로 바꿉니다. 전부 0이고 <code>행 × 4 + 열</code> 자리만 1입니다. 출발 칸 (2,0)은 8번 자리가 되어, 첫 출력의 1이 그 자리입니다." },
+          { "code": "qnet = nn.Sequential(nn.Linear(H * W, 32), nn.ReLU(), nn.Linear(32, 4))", "text": "Q-신경망입니다. <code>nn.Sequential</code>은 층을 이어 붙입니다. 입력 12개가 은닉 유닛 32개로 들어가고, <code>ReLU</code>는 양수만 남기며(직선보다 복잡한 것을 배울 수 있게 해 주는 꺾임), 출력 4개는 행동마다 추측한 Q 값입니다." },
+          { "code": "target.load_state_dict(qnet.state_dict())", "text": "<strong>타깃 네트워크</strong>는 같은 모양의 두 번째 신경망입니다. 이 줄은 <code>qnet</code>의 숫자(가중치)를 전부 그 안에 복사합니다. 학습 중에는 이 복사본을 가끔만 새로 고쳐서, 우리가 쫓는 목표값이 가만히 있게 합니다." },
+          { "code": "buffer = deque(maxlen=2000)", "text": "<strong>재생 버퍼</strong>입니다. <code>deque</code>는 가득 차면 가장 오래된 것을 버리는 리스트입니다. <code>maxlen=2000</code>이면 최근 2000번의 움직임을 (칸, 행동, 보상, 다음 칸, 끝났는지)로 기억합니다." },
+          { "code": "eps = max(0.05, 1.0 - episode / 150)", "text": "일정표가 있는 엡실론-그리디입니다. 엡실론은 1 근처(거의 항상 탐험)에서 시작해 150번째 에피소드까지 꾸준히 줄지만 0.05 밑으로는 내려가지 않아서, 에이전트는 호기심을 조금 남겨 둡니다." },
+          { "code": "batch = random.sample(buffer, 64)", "text": "가장 최근 64개가 아니라 버퍼에서 <em>무작위로</em> 뽑은 64개의 움직임으로 배웁니다. 최근 움직임들은 서로 거의 같고, 닮은 자료만 보고 배우면 신경망이 불안정해집니다. 무작위로 섞으면 이를 막을 수 있습니다." },
+          { "code": "y = R + GAMMA * target(X2).max(1).values * (1 - D)", "text": "이전 장과 같은 TD 목표값입니다. 보상 + 0.9 × (얼려 둔 복사본이 보는 다음 칸의 최고 Q 값)입니다. <code>(1 - D)</code>는 그 움직임으로 게임이 끝났으면 0이라서 사과나 폭탄 뒤에는 아무것도 더하지 않습니다. 바로 위의 <code>with torch.no_grad():</code>는 이 계산을 학습 대상으로 삼지 말라고 PyTorch에 알려 줍니다." },
+          { "code": "loss = nn.functional.mse_loss(q, y)", "text": "<strong>손실</strong>은 신경망의 추측 <code>q</code>와 목표값 <code>y</code> 사이 차이의 제곱 평균입니다. 그 뒤의 줄들(<code>backward</code>, <code>step</code>)이 이 차이가 줄도록 가중치를 조금씩 고칩니다. 지도 학습과 똑같습니다." }
+        ]
+      }
+    },
+    {
+      "name": "reinforce",
+      "file": "reinforce.py",
+      "title": { "en": "Policy gradients: REINFORCE with and without a baseline", "ko": "정책 경사: 기준선이 없는 REINFORCE와 있는 REINFORCE" },
+      "summary": {
+        "en": "First the core update on the smallest possible example (one situation, four actions), then a neural network policy that learns the grid world, with and without a baseline, over five random seeds.",
+        "ko": "먼저 가장 작은 예(상황 하나, 행동 네 개)에서 핵심 갱신을 보고, 이어서 격자 세계를 배우는 신경망 정책을 기준선이 없을 때와 있을 때로 나누어 시드 5개로 비교합니다."
+      },
+      "walk": {
+        "en": [
+          { "code": "e = np.exp(x - x.max())", "text": "<strong>Softmax</strong> turns any four numbers (\"preferences\") into probabilities that are positive and add up to 1. <code>np.exp</code> makes every number positive; subtracting the biggest first just keeps the numbers small and safe. The next line divides by the total." },
+          { "code": "grad_log_p = -softmax(prefs)", "text": "For a softmax policy, how a choice's preference should change to make that choice more likely is: <em>minus every probability</em>, then plus 1 for the chosen action (the next line). It is the small hand-checkable core of the policy-gradient formula." },
+          { "code": "new_prefs = prefs + lr * G * grad_log_p", "text": "The update. Multiply the direction by the return <code>G</code>: a good return (0.656) pushes the chosen action's probability up, a bad one (−1) pushes it down. <code>lr</code> is the step size." },
+          { "code": "dist = torch.distributions.Categorical(logits=policy(one_hot(s)))", "text": "The policy network outputs four preference numbers; <code>Categorical</code> turns them into a probability distribution. The next line, <code>dist.sample()</code>, rolls the weighted die, so the agent <em>samples</em> its action instead of always taking the top one." },
+          { "code": "G = r + GAMMA * G", "text": "The return of every step, built from the end backwards: the return at a step is its reward plus 0.9 times the return of the step after it, the same idea as in the Monte Carlo method of the previous chapter." },
+          { "code": "adv = returns - v.detach()", "text": "The <strong>advantage</strong>: the return minus what the baseline network <code>v</code> expected. Positive means \"better than usual\", negative \"worse than usual\". <code>.detach()</code> says the policy update must not change the baseline network." },
+          { "code": "loss = -(torch.stack(logps) * adv).sum()", "text": "The policy-gradient loss: the log-probability of each chosen action times its advantage, added up. The minus sign is because PyTorch optimizers always go <em>downhill</em> and we want to go uphill on the return." },
+          { "code": "act = lambda s: int(policy(one_hot(s)).argmax())", "text": "A <strong>lambda</strong> is a tiny nameless function: given a square <code>s</code>, it returns the index of the action with the highest preference. We use it afterwards to print the most likely action in every square." }
+        ],
+        "ko": [
+          { "code": "e = np.exp(x - x.max())", "text": "<strong>소프트맥스</strong>는 임의의 숫자 네 개(\"선호도\")를 양수이고 합이 1인 확률로 바꿉니다. <code>np.exp</code>가 모든 숫자를 양수로 만들고, 가장 큰 값을 먼저 빼는 것은 숫자가 너무 커지지 않게 하려는 안전 장치입니다. 다음 줄에서 전체 합으로 나눕니다." },
+          { "code": "grad_log_p = -softmax(prefs)", "text": "소프트맥스 정책에서 어떤 선택을 더 일어나기 쉽게 하려면 선호도를 어떻게 바꿔야 하는지는 <em>모든 확률을 빼고</em>, 고른 행동만 1을 더하는 것입니다(다음 줄). 정책 경사 공식의 손으로 확인할 수 있는 작은 핵심입니다." },
+          { "code": "new_prefs = prefs + lr * G * grad_log_p", "text": "갱신입니다. 그 방향에 수익 <code>G</code>를 곱합니다. 좋은 수익(0.656)은 고른 행동의 확률을 올리고, 나쁜 수익(−1)은 내립니다. <code>lr</code>은 걸음의 크기입니다." },
+          { "code": "dist = torch.distributions.Categorical(logits=policy(one_hot(s)))", "text": "정책 신경망은 선호도 숫자 네 개를 내놓고, <code>Categorical</code>이 이를 확률 분포로 바꿉니다. 다음 줄의 <code>dist.sample()</code>이 가중치가 있는 주사위를 굴리므로, 에이전트는 가장 높은 것만 고르지 않고 행동을 <em>뽑습니다</em>." },
+          { "code": "G = r + GAMMA * G", "text": "모든 걸음의 수익을 끝에서부터 거꾸로 만듭니다. 한 걸음의 수익은 그 보상에 다음 걸음 수익의 0.9배를 더한 것입니다. 이전 장의 몬테카를로와 같은 생각입니다." },
+          { "code": "adv = returns - v.detach()", "text": "<strong>어드밴티지</strong>는 수익에서 기준선 신경망 <code>v</code>가 예상한 값을 뺀 것입니다. 양수면 \"평소보다 좋음\", 음수면 \"평소보다 나쁨\"입니다. <code>.detach()</code>는 정책을 고칠 때 기준선 신경망은 건드리지 말라는 뜻입니다." },
+          { "code": "loss = -(torch.stack(logps) * adv).sum()", "text": "정책 경사의 손실입니다. 고른 행동의 로그 확률에 어드밴티지를 곱해 더합니다. 마이너스 부호는 PyTorch의 최적화가 언제나 <em>내리막</em>으로 가는데 우리는 수익의 <em>오르막</em>으로 가고 싶기 때문입니다." },
+          { "code": "act = lambda s: int(policy(one_hot(s)).argmax())", "text": "<strong>람다</strong>는 이름 없는 작은 함수입니다. 칸 <code>s</code>를 주면 선호도가 가장 높은 행동의 번호를 돌려줍니다. 나중에 모든 칸에서 가장 가능성이 높은 행동을 출력할 때 씁니다." }
+        ]
+      }
+    }
+  ]
+}

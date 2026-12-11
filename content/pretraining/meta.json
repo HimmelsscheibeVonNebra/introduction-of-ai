@@ -1,37 +1,187 @@
 {
   "objectives": {
     "en": [
-      "Describe the sources of pretraining data and why the data mixture matters.",
-      "Build a cleaning pipeline with exact and MinHash near-duplicate removal, quality heuristics and language filtering, and discuss the value choices it makes.",
-      "Explain next-token prediction as self-supervised learning and interpret loss and perplexity.",
-      "Fit and critique a scaling law, explain compute-optimal training, and estimate training compute with C ≈ 6ND."
+      "Describe where pretraining data comes from and why the mix of sources matters.",
+      "Explain exact deduplication, near-duplicate detection with MinHash, and quality and language filters, and say what each choice leaves out.",
+      "Explain next-token prediction as learning from text alone, and compute perplexity from a loss.",
+      "Read a scaling law, say why it has a floor, and explain why it must not be trusted outside the range it was fitted on.",
+      "Estimate training compute with C = 6 × N × D."
     ],
     "ko": [
-      "사전학습 데이터의 출처와 데이터 혼합 비율이 중요한 이유를 설명한다.",
-      "정확한 중복 제거, MinHash 유사 중복 제거, 품질 휴리스틱, 언어 필터로 정제 파이프라인을 만들고, 그것이 내리는 가치 선택을 논의한다.",
-      "다음 토큰 예측을 자기지도학습으로 설명하고, 손실과 퍼플렉서티를 해석한다.",
-      "스케일링 법칙을 맞추고 비판하며, 연산 최적 학습을 설명하고, C ≈ 6ND로 학습 연산량을 어림한다."
+      "사전학습 데이터가 어디서 오는지, 출처를 섞는 비율이 왜 중요한지 설명할 수 있다.",
+      "정확한 중복 제거, MinHash로 거의 같은 글 찾기, 품질·언어 필터를 설명하고, 각 선택이 무엇을 버리는지 말할 수 있다.",
+      "다음 토큰 예측을 글만으로 배우는 학습으로 설명하고, 손실에서 퍼플렉서티를 계산할 수 있다.",
+      "스케일링 법칙을 읽고, 왜 바닥이 있는지, 맞춘 범위 밖에서 왜 믿으면 안 되는지 설명할 수 있다.",
+      "C = 6 × N × D로 학습 연산량을 어림할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "data_pipeline",
       "file": "data_pipeline.py",
-      "title": { "en": "Cleaning a toy web crawl", "ko": "장난감 웹 크롤 정제하기" },
+      "title": {
+        "en": "Cleaning a toy web crawl",
+        "ko": "장난감 웹 크롤 정제하기"
+      },
       "summary": {
-        "en": "520 synthetic documents through exact dedup, MinHash near-dup removal, quality and language filters -- exactly the 300 real articles survive.",
-        "ko": "합성 문서 520개를 정확한 중복 제거, MinHash 유사 중복 제거, 품질·언어 필터에 통과시키면 실제 기사 300개만 정확히 남는다."
+        "en": "520 made-up documents go through exact deduplication, MinHash near-duplicate removal, quality rules and a language filter, with a small Jaccard example worked by hand. Exactly the 300 real articles survive.",
+        "ko": "지어낸 문서 520개를 정확한 중복 제거, MinHash 유사 중복 제거, 품질 규칙, 언어 필터에 통과시킵니다. 자카드 유사도는 작은 예로 손계산해 봅니다. 진짜 기사 300개만 정확히 남습니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "def add(text, kind):",
+            "text": "A <strong>function</strong> (<code>def</code>) is a named recipe we can reuse. <code>add</code> stores a document's text in the list <code>docs</code> and its true kind in the list <code>kinds</code>, so that position i in both lists describes the same document."
+          },
+          {
+            "code": "add(docs[i].replace(\" the \", \" this \", 1) + \" Subscribe to our newsletter! Cookies policy.\", \"near duplicate\")",
+            "text": "A near duplicate: take an existing article, change one word (<code>replace</code> swaps &ldquo; the &rdquo; for &ldquo; this &rdquo; once) and glue extra text on the end with <code>+</code>. It is almost, but not exactly, the same text."
+          },
+          {
+            "code": "h = hashlib.sha256(normalise(d).encode()).hexdigest()",
+            "text": "A <strong>hash</strong> is a short fingerprint of a text: the same text always gives the same fingerprint, and different texts almost never do. The set <code>seen</code> remembers the fingerprints, so a copy is spotted instantly without comparing whole documents."
+          },
+          {
+            "code": "return {\" \".join(w[i:i + k]) for i in range(max(1, len(w) - k + 1))}",
+            "text": "A <em>set comprehension</em>: for every start position <code>i</code>, join the k words <code>w[i:i + k]</code> into one piece of text. The curly braces collect the pieces into a set, a list with no repeats. These pieces are the &ldquo;shingles&rdquo;."
+          },
+          {
+            "code": "s1 = shingles(\"the cat sat on the mat\", k=3)",
+            "text": "By hand: the sentence has 4 shingles of 3 words, and the next line gives 4 more for &ldquo;…on the rug&rdquo;. They share 3 shingles out of 5 different ones, so the Jaccard similarity is 3 ÷ 5 = 0.6. <code>&amp;</code> means &ldquo;in both&rdquo; and <code>|</code> means &ldquo;in either&rdquo;."
+          },
+          {
+            "code": "return [min(int(hashlib.md5(f\"{s}:{x}\".encode()).hexdigest()[:8], 16) for x in sh) for s in salts]",
+            "text": "One MinHash signature: for each of the 64 random &ldquo;salts&rdquo; <code>s</code>, give every shingle <code>x</code> a random-looking number and keep only the smallest. The result is a list of 64 numbers that stands for the whole document."
+          },
+          {
+            "code": "if all(sum(x == y for x, y in zip(sigs[i], sigs[j])) / N_HASH < 0.5 for j in kept2):",
+            "text": "For each new document, compare its 64 numbers with those of every document already kept. <code>sum(x == y …)</code> counts the matches, dividing by 64 gives the estimated similarity, and <code>all(…)</code> asks &ldquo;is it below 0.5 for every kept one?&rdquo;. If yes, the document is new enough to keep."
+          },
+          {
+            "code": "kept3 = [i for i in kept2 if quality_ok(docs[i])]",
+            "text": "A <em>list comprehension with a condition</em>: go through the documents that survived so far and keep position <code>i</code> only if <code>quality_ok</code> says yes. The same pattern later applies the language filter."
+          }
+        ],
+        "ko": [
+          {
+            "code": "def add(text, kind):",
+            "text": "<strong>함수</strong>(<code>def</code>)는 이름이 붙은 되풀이해 쓸 수 있는 요리법입니다. <code>add</code>는 문서의 글을 <code>docs</code> 목록에, 진짜 종류를 <code>kinds</code> 목록에 저장해서, 두 목록의 i번째 칸이 같은 문서를 가리키게 합니다."
+          },
+          {
+            "code": "add(docs[i].replace(\" the \", \" this \", 1) + \" Subscribe to our newsletter! Cookies policy.\", \"near duplicate\")",
+            "text": "거의 같은 복사본입니다. 이미 있는 기사에서 단어 하나를 바꾸고(<code>replace</code>가 &ldquo; the &rdquo;를 &ldquo; this &rdquo;로 한 번 바꿉니다), <code>+</code>로 끝에 문구를 덧붙입니다. 거의 같지만 똑같지는 않은 글입니다."
+          },
+          {
+            "code": "h = hashlib.sha256(normalise(d).encode()).hexdigest()",
+            "text": "<strong>해시</strong>는 글의 짧은 지문입니다. 같은 글은 늘 같은 지문이 나오고, 다른 글은 거의 같은 지문이 나오지 않습니다. 집합 <code>seen</code>이 지문을 기억하므로, 문서 전체를 비교하지 않고도 복사본을 바로 알아챕니다."
+          },
+          {
+            "code": "return {\" \".join(w[i:i + k]) for i in range(max(1, len(w) - k + 1))}",
+            "text": "<em>집합 컴프리헨션</em>입니다. 시작 위치 <code>i</code>마다 단어 k개 <code>w[i:i + k]</code>를 이어 붙여 글 조각 하나로 만듭니다. 중괄호가 조각들을 집합, 곧 중복 없는 목록으로 모읍니다. 이 조각이 &ldquo;싱글&rdquo;입니다."
+          },
+          {
+            "code": "s1 = shingles(\"the cat sat on the mat\", k=3)",
+            "text": "손계산입니다. 이 문장에는 3단어 싱글이 4개 있고, 다음 줄의 &ldquo;…on the rug&rdquo;에도 4개가 있습니다. 서로 다른 싱글 5개 중 3개를 공유하므로 자카드 유사도는 3 ÷ 5 = 0.6입니다. <code>&amp;</code>는 &ldquo;둘 다에 있는 것&rdquo;, <code>|</code>는 &ldquo;어느 한쪽에라도 있는 것&rdquo;입니다."
+          },
+          {
+            "code": "return [min(int(hashlib.md5(f\"{s}:{x}\".encode()).hexdigest()[:8], 16) for x in sh) for s in salts]",
+            "text": "MinHash 서명 하나를 만듭니다. 무작위 &ldquo;소금&rdquo; <code>s</code> 64개마다 모든 싱글 <code>x</code>에 무작위처럼 보이는 숫자를 주고 가장 작은 것 하나만 남깁니다. 그 결과인 숫자 64개짜리 목록이 문서 전체를 대표합니다."
+          },
+          {
+            "code": "if all(sum(x == y for x, y in zip(sigs[i], sigs[j])) / N_HASH < 0.5 for j in kept2):",
+            "text": "새 문서마다 숫자 64개를 이미 남긴 모든 문서의 숫자와 비교합니다. <code>sum(x == y …)</code>가 일치 개수를 세고, 64로 나누면 유사도 추정값이 되며, <code>all(…)</code>은 &ldquo;남긴 모든 문서에 대해 0.5 미만인가?&rdquo;를 묻습니다. 그렇다면 남길 만큼 새로운 문서입니다."
+          },
+          {
+            "code": "kept3 = [i for i in kept2 if quality_ok(docs[i])]",
+            "text": "<em>조건이 붙은 리스트 컴프리헨션</em>입니다. 지금까지 살아남은 문서를 훑으면서 <code>quality_ok</code>가 &ldquo;예&rdquo;라고 할 때만 위치 <code>i</code>를 남깁니다. 같은 모양으로 나중에 언어 필터도 적용합니다."
+          }
+        ]
       }
     },
     {
       "name": "scaling_law",
       "file": "scaling_law.py",
-      "title": { "en": "A scaling law in miniature", "ko": "작은 규모의 스케일링 법칙" },
-      "summary": {
-        "en": "Ten character models from 311 to 28,157 parameters, a fitted power law with an irreducible floor, and a cautionary extrapolation.",
-        "ko": "매개변수 311개부터 28,157개까지 문자 모델 열 개, 줄일 수 없는 바닥값을 가진 거듭제곱 법칙 맞추기, 그리고 경고가 되는 외삽."
+      "title": {
+        "en": "A scaling law in miniature",
+        "ko": "작은 규모의 스케일링 법칙"
       },
-      "images": ["scaling_law.png"]
+      "summary": {
+        "en": "Perplexity, a power law and training compute calculated by hand; then ten character models from 311 to 28,157 parameters, a fitted power law with a floor, and a cautionary extrapolation.",
+        "ko": "퍼플렉서티, 거듭제곱 법칙, 학습 연산량을 손으로 계산한 뒤, 매개변수 311개부터 28,157개까지의 문자 모델 열 개와 바닥이 있는 거듭제곱 법칙 맞추기, 그리고 경고가 되는 외삽을 봅니다."
+      },
+      "images": [
+        "scaling_law.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "print(f\"a loss of {loss_per_token} nats per token = perplexity {math.exp(loss_per_token):.2f}\")",
+            "text": "<code>math.exp</code> is e raised to a power. A loss of 2.0 gives e<sup>2</sup> = 7.39: the model hesitates between about 7 equally likely next tokens. The <code>f</code> before the quotes makes an <em>f-string</em>, where the values in braces are filled in."
+          },
+          {
+            "code": "print(f\"  N = {n:6}: loss = {E_demo + A_demo * n ** (-alpha_demo):.3f}\")",
+            "text": "The power law with made-up numbers: <code>**</code> means &ldquo;to the power of&rdquo;. As N grows 10 times, the loss drops 1.300, 0.400, 0.310, 0.301, quickly at first and then ever more slowly towards the floor of 0.3."
+          },
+          {
+            "code": "data = torch.tensor([stoi[c] for c in text])",
+            "text": "<code>stoi</code> is a dictionary from each character to its number. This list comprehension looks up every one of the 1.9 million characters, and <code>torch.tensor</code> turns the list into a PyTorch table of numbers."
+          },
+          {
+            "code": "self.emb = nn.Embedding(len(chars), 4)",
+            "text": "An <strong>embedding</strong> is a learnable table with one row of 4 numbers per character. The model starts knowing nothing about letters; training moves these numbers so that useful letters get useful rows."
+          },
+          {
+            "code": "x = torch.stack([source[i:i + CTX] for i in ix])",
+            "text": "For each random position <code>i</code>, the <em>slice</em> <code>source[i:i + CTX]</code> cuts out the 16 characters starting there; <code>stack</code> piles the 256 cut-outs into one table. The character after each cut-out is the answer the model must predict."
+          },
+          {
+            "code": "n_params = sum(p.numel() for p in model.parameters())",
+            "text": "Count the model's size: <code>model.parameters()</code> gives every table of learnable numbers, <code>numel()</code> counts the numbers in one, and <code>sum</code> adds them up. Width 2 gives 311 parameters and width 128 gives 28,157."
+          },
+          {
+            "code": "(E, A, alpha), _ = curve_fit(power_law, N, L, p0=[0.3, 100, 1.0], maxfev=20000)",
+            "text": "<code>curve_fit</code> tries values of E, A and alpha until the curve passes as close as possible to the ten points; <code>p0</code> is the starting guess. The answer, E = 0.287 and alpha = 1.05, says the floor is about 0.287 nats per character."
+          },
+          {
+            "code": "(E6, A6, a6), _ = curve_fit(power_law, N[:6], L[:6], p0=[0.3, 100, 1.0], maxfev=20000)",
+            "text": "The same fit, but only on the first six models: <code>N[:6]</code> means &ldquo;the first six entries&rdquo;. Predicting the bigger models from it gives negative losses such as −0.148, which shows why a fit must not be trusted outside the range it was made on."
+          }
+        ],
+        "ko": [
+          {
+            "code": "print(f\"a loss of {loss_per_token} nats per token = perplexity {math.exp(loss_per_token):.2f}\")",
+            "text": "<code>math.exp</code>는 e의 거듭제곱입니다. 손실 2.0이면 e<sup>2</sup> = 7.39로, 모델이 똑같이 그럴듯한 다음 토큰 약 7개 사이에서 망설인다는 뜻입니다. 따옴표 앞의 <code>f</code>는 <em>f-문자열</em>을 만들어서, 중괄호 안의 값을 채워 넣습니다."
+          },
+          {
+            "code": "print(f\"  N = {n:6}: loss = {E_demo + A_demo * n ** (-alpha_demo):.3f}\")",
+            "text": "지어낸 숫자로 해 본 거듭제곱 법칙입니다. <code>**</code>는 &ldquo;거듭제곱&rdquo;입니다. N이 10배씩 커질 때 손실은 1.300, 0.400, 0.310, 0.301로 처음에는 빠르게, 그다음에는 바닥 0.3을 향해 점점 느리게 줄어듭니다."
+          },
+          {
+            "code": "data = torch.tensor([stoi[c] for c in text])",
+            "text": "<code>stoi</code>는 글자마다 번호를 알려 주는 사전입니다. 이 리스트 컴프리헨션이 193만 개 글자를 모두 찾아보고, <code>torch.tensor</code>가 그 목록을 PyTorch 숫자 표로 바꿉니다."
+          },
+          {
+            "code": "self.emb = nn.Embedding(len(chars), 4)",
+            "text": "<strong>임베딩</strong>은 글자마다 숫자 4개짜리 줄이 하나씩 있는 학습 가능한 표입니다. 모델은 글자에 대해 아무것도 모르는 채 시작하고, 학습이 이 숫자들을 움직여 쓸모 있는 글자에 쓸모 있는 줄을 줍니다."
+          },
+          {
+            "code": "x = torch.stack([source[i:i + CTX] for i in ix])",
+            "text": "무작위 위치 <code>i</code>마다 <em>슬라이스</em> <code>source[i:i + CTX]</code>가 거기서 시작하는 글자 16개를 잘라 내고, <code>stack</code>이 잘라 낸 256개를 표 하나로 쌓습니다. 각 조각 바로 뒤의 글자가 모델이 맞혀야 하는 정답입니다."
+          },
+          {
+            "code": "n_params = sum(p.numel() for p in model.parameters())",
+            "text": "모델의 크기를 셉니다. <code>model.parameters()</code>가 학습 가능한 숫자 표를 모두 주고, <code>numel()</code>이 표 하나의 숫자 개수를 세며, <code>sum</code>이 더합니다. 너비 2는 매개변수 311개, 너비 128은 28,157개입니다."
+          },
+          {
+            "code": "(E, A, alpha), _ = curve_fit(power_law, N, L, p0=[0.3, 100, 1.0], maxfev=20000)",
+            "text": "<code>curve_fit</code>은 E, A, alpha의 값을 바꿔 가며 곡선이 열 개의 점에 최대한 가깝게 지나가도록 합니다. <code>p0</code>는 출발점으로 삼는 추측값입니다. 결과 E = 0.287, alpha = 1.05는 바닥이 글자당 약 0.287 nat이라는 뜻입니다."
+          },
+          {
+            "code": "(E6, A6, a6), _ = curve_fit(power_law, N[:6], L[:6], p0=[0.3, 100, 1.0], maxfev=20000)",
+            "text": "같은 맞추기이지만 앞의 여섯 모델만 씁니다. <code>N[:6]</code>은 &ldquo;앞의 여섯 칸&rdquo;이라는 뜻입니다. 이것으로 더 큰 모델을 예측하면 −0.148 같은 음수 손실이 나오는데, 맞춘 범위 밖에서는 식을 믿으면 안 된다는 것을 보여 줍니다."
+          }
+        ]
+      }
     }
   ]
 }

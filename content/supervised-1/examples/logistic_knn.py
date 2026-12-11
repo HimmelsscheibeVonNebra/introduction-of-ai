@@ -1,7 +1,8 @@
 # Classification: logistic regression vs. k-nearest neighbours
-# Logistic regression draws one straight boundary and outputs a probability.
-# k-NN draws no boundary at all: it lets the k closest training points vote.
-# First on a curved 2-D toy problem we can draw, then on real medical data.
+# Logistic regression turns a score into a probability and draws one straight
+# boundary. k-NN draws no boundary on purpose: the k closest training points
+# vote. First the sigmoid and the loss by hand, then a curved 2-D toy problem
+# we can draw, then real medical data.
 
 # %%
 import matplotlib
@@ -16,6 +17,23 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+
+def sigmoid(z):
+    # Squashes any number into the range 0 to 1.
+    return 1 / (1 + np.exp(-z))
+
+
+# %%
+# The sigmoid by hand: big negative scores -> near 0, 0 -> 0.5, big positive -> near 1.
+for z in [-4, -2, 0, 2, 4]:
+    print(f"score {z:2} -> probability {sigmoid(z):.3f}")
+
+# Cross-entropy loss when the true class is 1: -log(p). Confident and wrong costs a lot.
+for p in [0.9, 0.6, 0.1]:
+    print(f"model says P(class 1) = {p}: loss = {-np.log(p):.3f}")
+
+# %%
+# A curved toy problem: two interleaving half-moons, 300 points.
 X, y = make_moons(n_samples=300, noise=0.35, random_state=0)
 X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
 
@@ -30,6 +48,10 @@ for name, model in models.items():
     print(f"{name:20} train {model.score(X_train, y_train):.2f}   test {model.score(X_test, y_test):.2f}")
 
 # %%
+# Colour every point of the plane by the predicted probability; the black
+# line is where the probability is exactly 0.5 (the decision boundary).
+# (meshgrid lays a fine 300 x 300 grid of points over the plane; ravel and
+# column_stack turn it into a list of (x, y) pairs the model can predict for.)
 xx, yy = np.meshgrid(np.linspace(-2, 3, 300), np.linspace(-1.5, 2, 300))
 grid = np.column_stack([xx.ravel(), yy.ravel()])
 fig, axes = plt.subplots(1, 4, figsize=(12, 3), sharey=True)
@@ -40,15 +62,16 @@ for ax, (name, model) in zip(axes, models.items()):
     ax.scatter(X_train[:, 0], X_train[:, 1], c=y_train, cmap="RdBu", edgecolor="k", s=12)
     ax.set_title(name)
 fig.tight_layout()
-fig.savefig("boundaries.png", dpi=100)
-print("saved boundaries.png")
+fig.savefig("boundaries.png", dpi=100)  # script-only
 # notebook-only: plt.show()
 
 # %%
-# Real data: 569 breast-tissue samples, 30 measured features, benign or malignant.
+# Real data: 569 breast-tissue samples, 30 measurements each, benign or malignant.
 data = load_breast_cancer()
 X_train, X_test, y_train, y_test = train_test_split(
     data.data, data.target, random_state=0, stratify=data.target)
+print("two of the 30 measurements, first sample:",
+      f"mean area {data.data[0, 3]:.0f}, mean smoothness {data.data[0, 4]:.3f}")
 for name, clf in [("logistic regression, scaled", make_pipeline(StandardScaler(), LogisticRegression())),
                   ("k-NN, k=5, raw features", KNeighborsClassifier(5)),
                   ("k-NN, k=5, scaled", make_pipeline(StandardScaler(), KNeighborsClassifier(5)))]:
@@ -56,7 +79,5 @@ for name, clf in [("logistic regression, scaled", make_pipeline(StandardScaler()
     print(f"{name:28} test accuracy {clf.score(X_test, y_test):.3f}")
 
 # %%
-# k=1 memorises the training set (train accuracy 1.00) and overfits; k=100
-# smooths everything into one blob. Notice also that k-NN improves when the
-# features are scaled: "nearest" means nothing when one feature is measured
-# in thousands and another in fractions.
+# Try: in the moons cell, add k-NN with k=5 and k=40 to the models. Which k
+# gives the best test accuracy? Is it the same k that is best on training data?

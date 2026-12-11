@@ -68,3 +68,27 @@
     });
   });
 })();
+
+// The chapter bar scrolls sideways when a part has many chapters: keep the
+// current chapter in view, and fade the edges that have more chapters behind them.
+document.addEventListener("DOMContentLoaded", function () {
+  const nav = document.querySelector(".chapnav");
+  if (!nav) return;
+  const edges = () => {
+    nav.classList.toggle("more-left", nav.scrollLeft > 2);
+    nav.classList.toggle("more-right", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  };
+  const center = () => {
+    const cur = nav.querySelector('a[aria-current="page"]');
+    if (cur && nav.scrollWidth > nav.clientWidth) {
+      const a = cur.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      nav.scrollLeft += a.left - n.left - (n.width - a.width) / 2;
+    }
+    edges();
+  };
+  nav.addEventListener("scroll", edges, { passive: true });
+  window.addEventListener("resize", edges);
+  // labels change width when the language changes, so re-check after a toggle
+  document.addEventListener("click", (ev) => { if (ev.target.closest("[data-set-lang], .lang-toggle button")) setTimeout(center, 0); });
+  center();
+});

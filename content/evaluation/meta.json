@@ -1,35 +1,184 @@
 {
   "objectives": {
     "en": [
-      "Compute and interpret the confusion matrix, precision, recall, F1 and ROC-AUC, and explain the accuracy paradox.",
-      "Choose a decision threshold from the costs of different errors.",
-      "Use k-fold, stratified, group and time-series cross-validation appropriately.",
-      "Recognise data leakage, prevent it with pipelines, and compare models against baselines with paired, repeated evaluation."
+      "Fill in a confusion matrix and compute accuracy, precision, recall and F1 by hand, and explain why 98% accuracy can be useless.",
+      "Explain what a decision threshold does, and choose one from the costs of the different mistakes.",
+      "Split data with k-fold cross-validation, and explain why stratified, group and time-ordered splits exist.",
+      "Spot data leakage, prevent it with a pipeline, and compare two models against a baseline using repeated, paired runs."
     ],
     "ko": [
-      "혼동 행렬, 정밀도, 재현율, F1, ROC-AUC를 계산하고 해석하며, 정확도의 역설을 설명한다.",
-      "서로 다른 오류의 비용으로 결정 임곗값을 고른다.",
-      "k겹, 층화, 그룹, 시계열 교차검증을 알맞게 쓴다.",
-      "데이터 누수를 알아보고 파이프라인으로 막으며, 반복된 쌍대 평가로 모델을 기준선과 비교한다."
+      "혼동 행렬을 채우고 정확도·정밀도·재현율·F1을 손으로 계산하며, 정확도 98%가 왜 쓸모없을 수 있는지 설명할 수 있다.",
+      "결정 임곗값이 하는 일을 설명하고, 서로 다른 실수의 비용을 보고 임곗값을 고를 수 있다.",
+      "k겹 교차검증으로 데이터를 나누고, 층화·그룹·시간 순서 분할이 왜 있는지 설명할 수 있다.",
+      "데이터 누수를 알아보고 파이프라인으로 막으며, 반복하고 짝을 맞춘 실행으로 두 모델을 기준선과 비교할 수 있다."
     ]
   },
   "examples": [
     {
       "name": "metrics_imbalance",
       "file": "metrics_imbalance.py",
-      "title": { "en": "When 98% accuracy is useless", "ko": "정확도 98%가 쓸모없을 때" },
+      "title": {
+        "en": "When 98% accuracy is useless",
+        "ko": "정확도 98%가 쓸모없을 때"
+      },
       "summary": {
-        "en": "A 2%-positive problem: the always-no baseline, precision/recall/F1/AUC, a threshold sweep, and the cheapest threshold under unequal costs.",
-        "ko": "양성이 2%인 문제에서 항상 '아니오' 기준선, 정밀도/재현율/F1/AUC, 임곗값 바꾸기, 비용이 다를 때 가장 싼 임곗값을 본다."
+        "en": "The four confusion-matrix counts and the metrics built from them worked by hand on 20 patients, ROC-AUC by counting pairs, then a 2%-positive problem: the always-no baseline, a threshold sweep, and the cheapest threshold under unequal costs.",
+        "ko": "환자 20명으로 손으로 해 보는 혼동 행렬의 네 개수와 평가 지표, 짝을 세어 구하는 ROC-AUC, 그리고 양성이 2%인 문제에서 항상 '아니오' 기준선, 임곗값 바꾸기, 비용이 다를 때 가장 싼 임곗값."
+      },
+      "images": [
+        "metrics_imbalance.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "tp = int(((predicted == 1) & (actual == 1)).sum())",
+            "text": "<code>predicted == 1</code> is a True/False for each patient, and <code>&amp;</code> means \"and\". So this keeps the patients where the test said ill <em>and</em> they really are ill, and <code>.sum()</code> counts the Trues (True counts as 1). That count is the true positives."
+          },
+          {
+            "code": "precision = tp / (tp + fp)",
+            "text": "Precision looks only at the patients the test called ill (TP + FP) and asks how many of them really are ill: 3 out of 4 here."
+          },
+          {
+            "code": "recall = tp / (tp + fn)",
+            "text": "Recall looks only at the patients who really are ill (TP + FN) and asks how many the test found: 3 out of 5 here. Missing patients lowers recall."
+          },
+          {
+            "code": "wins = sum(1 for a in ill_scores for b in healthy_scores if a > b)",
+            "text": "Go through every (ill, healthy) pair and count the pairs where the ill patient has the higher score. The part after <code>sum(</code> is a <strong>generator expression</strong>, a compact loop that gives a 1 for each winning pair. 11 of 12 pairs, so AUC = 0.917."
+          },
+          {
+            "code": "def report(name, y_true, y_pred, scores=None):",
+            "text": "A function that prints every metric on a single line. <code>scores=None</code> is a <em>default value</em>: if we do not pass scores, the function skips the AUC."
+          },
+          {
+            "code": "always_no = DummyClassifier(strategy=\"most_frequent\").fit(X_train, y_train)",
+            "text": "A deliberately silly baseline that always answers with the most common class, \"no\". Any real model must beat it, and it scores 98.0% accuracy with zero recall."
+          },
+          {
+            "code": "scores = model.predict_proba(X_test)[:, 1]",
+            "text": "<code>predict_proba</code> returns a table of probabilities, one column per class. <code>[:, 1]</code> is a <em>slice</em>: all rows, column 1, that is the probability of \"yes\". These scores are what the threshold is applied to."
+          },
+          {
+            "code": "    report(f\"  threshold {t}\", y_test, (scores >= t).astype(int), scores)",
+            "text": "Turn scores into yes/no with a threshold: <code>scores &gt;= t</code> gives True/False and <code>.astype(int)</code> turns it into 1/0. A lower threshold says \"yes\" more often, so recall rises and precision falls."
+          },
+          {
+            "code": "costs = {t: 50 * ((scores < t) & (y_test == 1)).sum() + ((scores >= t) & (y_test == 0)).sum()",
+            "text": "A <strong>dictionary comprehension</strong> that builds a table <em>threshold: total cost</em>. A miss (a real positive scored below the threshold) costs 50, a false alarm costs 1. <code>min(costs, key=costs.get)</code> then picks the threshold with the lowest cost."
+          }
+        ],
+        "ko": [
+          {
+            "code": "tp = int(((predicted == 1) & (actual == 1)).sum())",
+            "text": "<code>predicted == 1</code>은 환자마다 True/False를 만들고, <code>&amp;</code>는 \"그리고\"입니다. 그래서 검사가 아프다고 했고 <em>그리고</em> 실제로 아픈 환자만 남고, <code>.sum()</code>이 True의 수를 셉니다(True는 1로 셉니다). 이 수가 진양성입니다."
+          },
+          {
+            "code": "precision = tp / (tp + fp)",
+            "text": "정밀도는 검사가 아프다고 한 환자(TP + FP)만 보고, 그중 실제로 아픈 환자가 몇이냐고 묻습니다. 여기서는 4명 중 3명입니다."
+          },
+          {
+            "code": "recall = tp / (tp + fn)",
+            "text": "재현율은 실제로 아픈 환자(TP + FN)만 보고, 그중 검사가 몇 명을 찾았냐고 묻습니다. 여기서는 5명 중 3명입니다. 환자를 놓치면 재현율이 내려갑니다."
+          },
+          {
+            "code": "wins = sum(1 for a in ill_scores for b in healthy_scores if a > b)",
+            "text": "(아픈 환자, 건강한 환자) 짝을 모두 훑으며 아픈 환자의 점수가 더 높은 짝을 셉니다. <code>sum(</code> 뒤는 <strong>생성식</strong>으로, 이기는 짝마다 1을 내주는 짧은 반복문입니다. 12개 중 11개이므로 AUC = 0.917입니다."
+          },
+          {
+            "code": "def report(name, y_true, y_pred, scores=None):",
+            "text": "모든 지표를 한 줄로 출력하는 함수입니다. <code>scores=None</code>은 <em>기본값</em>으로, 점수를 넘기지 않으면 함수가 AUC를 건너뜁니다."
+          },
+          {
+            "code": "always_no = DummyClassifier(strategy=\"most_frequent\").fit(X_train, y_train)",
+            "text": "일부러 어리석게 만든 기준선으로, 늘 가장 흔한 클래스인 \"아니오\"라고 답합니다. 진짜 모델은 이것을 이겨야 하는데, 이 기준선은 정확도 98.0%에 재현율 0입니다."
+          },
+          {
+            "code": "scores = model.predict_proba(X_test)[:, 1]",
+            "text": "<code>predict_proba</code>는 클래스마다 열이 하나인 확률 표를 돌려줍니다. <code>[:, 1]</code>은 <em>슬라이스</em>로, 모든 행의 1번 열, 곧 \"예\"일 확률입니다. 임곗값은 이 점수에 적용합니다."
+          },
+          {
+            "code": "    report(f\"  threshold {t}\", y_test, (scores >= t).astype(int), scores)",
+            "text": "임곗값으로 점수를 예/아니오로 바꿉니다. <code>scores &gt;= t</code>가 True/False를 만들고 <code>.astype(int)</code>가 1/0으로 바꿉니다. 임곗값이 낮으면 \"예\"를 더 자주 말하므로 재현율은 오르고 정밀도는 내려갑니다."
+          },
+          {
+            "code": "costs = {t: 50 * ((scores < t) & (y_test == 1)).sum() + ((scores >= t) & (y_test == 0)).sum()",
+            "text": "<em>임곗값: 총비용</em> 표를 만드는 <strong>딕셔너리 컴프리헨션</strong>입니다. 놓침(임곗값보다 낮은 점수를 받은 실제 양성)은 50, 오경보는 1의 비용입니다. 그다음 <code>min(costs, key=costs.get)</code>이 비용이 가장 낮은 임곗값을 고릅니다."
+          }
+        ]
       }
     },
     {
       "name": "leakage_cv",
       "file": "leakage_cv.py",
-      "title": { "en": "Data leakage and noisy scores", "ko": "데이터 누수와 잡음 섞인 점수" },
+      "title": {
+        "en": "Data leakage and noisy scores",
+        "ko": "데이터 누수와 잡음 섞인 점수"
+      },
       "summary": {
-        "en": "85% accuracy on pure noise from feature selection outside cross-validation, then repeated CV and a paired comparison on real data.",
-        "ko": "교차검증 밖에서 특징을 고르면 순수한 잡음에서 정확도 85%가 나온다. 이어서 실제 데이터로 반복 교차검증과 쌍대 비교를 한다."
+        "en": "How k-fold cross-validation cuts ten items, stratified folds, a model that looks 85% accurate on pure noise until the leak is fixed, and how much a cross-validation score moves between shuffles.",
+        "ko": "k겹 교차검증이 항목 열 개를 어떻게 자르는지, 층화 분할, 누수가 있으면 순수한 잡음에서도 85%로 보이다가 누수를 고치면 사라지는 모델, 그리고 섞는 방법에 따라 교차검증 점수가 얼마나 움직이는지."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "for round_number, (train_idx, test_idx) in enumerate(KFold(n_splits=5).split(items), start=1):",
+            "text": "<code>KFold(n_splits=5).split(items)</code> hands out, round by round, which item numbers train and which test. <code>enumerate(..., start=1)</code> numbers the rounds 1, 2, 3, … and the loop unpacks each round into its two lists."
+          },
+          {
+            "code": "    counts = [int(labels[test].sum()) for _, test in splitter.split(items, labels)]",
+            "text": "A <strong>list comprehension</strong>: it builds a list by running the short loop inside the brackets. For each test fold it counts the positive labels. The plain split gives [2, 0], one fold with every positive and one with none; the stratified one gives [1, 1]."
+          },
+          {
+            "code": "X = rng.normal(size=(100, 5000))\ny = rng.integers(0, 2, size=100)",
+            "text": "Pure noise on purpose: a table of 100 rows and 5000 columns of random numbers, and random 0/1 labels. By construction there is nothing to learn, so any good score is an illusion."
+          },
+          {
+            "code": "X_selected = SelectKBest(f_classif, k=20).fit_transform(X, y)",
+            "text": "The wrong way. This keeps the 20 columns most related to the labels, but it looks at <em>all</em> 100 labels, including the ones cross-validation will later hold out for testing. The test answers have leaked into the choice of features."
+          },
+          {
+            "code": "pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))",
+            "text": "The right way: put the selection and the model into one <em>pipeline</em>. Cross-validation then re-does the selection inside each round using only that round's training part, so the test part is never peeked at."
+          },
+          {
+            "code": "    means = [cross_val_score(model, Xc, yc, cv=KFold(5, shuffle=True, random_state=s)).mean()\n             for s in range(10)]",
+            "text": "Run 5-fold cross-validation ten times, each time shuffling the rows differently (the seed <code>s</code> goes from 0 to 9), and keep the ten averages. The spread shows how much a single cross-validation number moves by luck."
+          },
+          {
+            "code": "diff = results[\"logistic regression\"] - results[\"decision tree\"]",
+            "text": "Subtract the two models' scores shuffle by shuffle (a <em>paired</em> comparison). If the difference is positive in every repeat, the better model really is better, not just lucky."
+          }
+        ],
+        "ko": [
+          {
+            "code": "for round_number, (train_idx, test_idx) in enumerate(KFold(n_splits=5).split(items), start=1):",
+            "text": "<code>KFold(n_splits=5).split(items)</code>는 회마다 어떤 항목 번호로 학습하고 어떤 번호로 시험할지 내놓습니다. <code>enumerate(..., start=1)</code>는 회에 1, 2, 3, … 번호를 붙이고, 반복문이 각 회를 두 목록으로 풀어 받습니다."
+          },
+          {
+            "code": "    counts = [int(labels[test].sum()) for _, test in splitter.split(items, labels)]",
+            "text": "<strong>리스트 컴프리헨션</strong>은 대괄호 안의 짧은 반복문을 돌려 리스트를 만듭니다. 시험 조각마다 양성 레이블의 수를 셉니다. 평범한 분할은 [2, 0]으로 양성이 한쪽에 몰리고, 층화 분할은 [1, 1]입니다."
+          },
+          {
+            "code": "X = rng.normal(size=(100, 5000))\ny = rng.integers(0, 2, size=100)",
+            "text": "일부러 만든 순수한 잡음입니다. 무작위 숫자로 된 100행 5000열 표와 무작위 0/1 레이블입니다. 만든 방식상 배울 것이 없으므로 점수가 좋게 나온다면 착각입니다."
+          },
+          {
+            "code": "X_selected = SelectKBest(f_classif, k=20).fit_transform(X, y)",
+            "text": "잘못된 방법입니다. 레이블과 가장 관련이 큰 열 20개를 고르는데, 나중에 교차검증이 시험용으로 빼 둘 레이블까지 포함해 100개를 <em>전부</em> 봅니다. 시험 정답이 특징을 고르는 데 새어 들어간 것입니다."
+          },
+          {
+            "code": "pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))",
+            "text": "올바른 방법은 선택과 모델을 하나의 <em>파이프라인</em>에 넣는 것입니다. 그러면 교차검증이 매 회 그 회의 훈련 조각만으로 선택을 다시 하므로, 시험 조각을 들여다보지 않습니다."
+          },
+          {
+            "code": "    means = [cross_val_score(model, Xc, yc, cv=KFold(5, shuffle=True, random_state=s)).mean()\n             for s in range(10)]",
+            "text": "행을 매번 다르게 섞어(시드 <code>s</code>가 0부터 9까지) 5겹 교차검증을 열 번 하고, 평균 열 개를 모읍니다. 흩어진 정도는 교차검증 숫자 하나가 운에 따라 얼마나 움직이는지 보여 줍니다."
+          },
+          {
+            "code": "diff = results[\"logistic regression\"] - results[\"decision tree\"]",
+            "text": "섞을 때마다 두 모델의 점수를 뺍니다(<em>쌍을 맞춘</em> 비교). 차이가 모든 반복에서 양수이면 그 모델이 운이 좋았던 것이 아니라 정말 더 좋은 것입니다."
+          }
+        ]
       }
     }
   ]

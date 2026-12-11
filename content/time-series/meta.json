@@ -1,0 +1,264 @@
+{
+  "objectives": {
+    "en": [
+      "Explain why a forecast must be compared with simple baselines (naive, seasonal naive, moving average) and why the data are split by time.",
+      "Compute the mean absolute error of a forecast by hand and read a table of forecast errors.",
+      "Fit a linear autoregression by least squares and say what it learns from a seasonal series.",
+      "Explain what noise floor means: the error no model can beat.",
+      "Describe the path from a sound wave to a spectrogram, mel bands and MFCC features, and say why such features help a classifier."
+    ],
+    "ko": [
+      "예측을 단순한 기준선(단순 예측, 계절 단순 예측, 이동 평균)과 비교해야 하는 이유와 데이터를 시간으로 나누는 이유를 설명할 수 있다.",
+      "예측의 평균 절대 오차를 손으로 계산하고 예측 오차표를 읽을 수 있다.",
+      "최소제곱법으로 선형 자기회귀를 맞추고, 계절성이 있는 시계열에서 그것이 무엇을 배우는지 말할 수 있다.",
+      "잡음 바닥이 무엇인지, 즉 어떤 모델도 넘을 수 없는 오차라는 것을 설명할 수 있다.",
+      "소리 파형에서 스펙트로그램, 멜 대역, MFCC 특징까지의 과정을 설명하고, 이런 특징이 분류기에 왜 도움이 되는지 말할 수 있다."
+    ]
+  },
+  "examples": [
+    {
+      "name": "baselines_by_hand",
+      "file": "baselines_by_hand.py",
+      "title": {
+        "en": "Forecasting baselines by hand",
+        "ko": "손으로 해 보는 예측 기준선"
+      },
+      "summary": {
+        "en": "Twelve seasonal sales numbers: forecast the last year from the first two with the naive, seasonal naive and moving-average baselines and a tiny linear model, and compare the mean absolute errors (6.25, 2.0, 4.25 and 0.664).",
+        "ko": "계절별 매출 숫자 열두 개: 처음 두 해로 마지막 해를 단순 예측, 계절 단순 예측, 이동 평균 기준선과 아주 작은 선형 모델로 예측하고, 평균 절대 오차(6.25, 2.0, 4.25, 0.664)를 비교합니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "series = np.array([10, 14, 8, 20,",
+            "text": "A time series is just a list of numbers in time order. <code>np.array</code> turns the list into a NumPy array so we can slice it and do arithmetic on it. The numbers are four seasons of sales, three years in a row."
+          },
+          {
+            "code": "train = series[:8]",
+            "text": "<em>Slicing</em>: <code>[:8]</code> means \"from the start up to, but not including, item 8\" (items 0 to 7). This is the <strong>past</strong>. The rest, <code>series[8:]</code>, is the future we try to predict. We always cut by time."
+          },
+          {
+            "code": "return np.mean(np.abs(forecast - truth))",
+            "text": "The mean absolute error: subtract the truth from the forecast for every item, take the absolute value (so a mistake of −3 counts the same as +3), and average."
+          },
+          {
+            "code": "naive = np.full(4, train[-1])",
+            "text": "<code>train[-1]</code> is the <em>last</em> item of the list (22). <code>np.full(4, 22)</code> makes an array of four 22s: \"the future will be like the latest value\"."
+          },
+          {
+            "code": "seasonal_naive = train[-period:]",
+            "text": "The last <code>period</code> (4) items of the training data, i.e. the whole last year. We use it as the forecast for the next year: \"each season will be like the same season last year\"."
+          },
+          {
+            "code": "a, b = np.polyfit(earlier, later, 1)",
+            "text": "<code>np.polyfit(..., 1)</code> finds the straight line <em>later = a × earlier + b</em> that fits the training pairs best (least squares). Python lets us put the two results into two names at once."
+          },
+          {
+            "code": "learned = a * seasonal_naive + b",
+            "text": "Apply the learned line to last year's values to forecast the next year. The result is almost like seasonal naive but with a small correction for the slow growth."
+          }
+        ],
+        "ko": [
+          {
+            "code": "series = np.array([10, 14, 8, 20,",
+            "text": "시계열은 시간 순서로 늘어놓은 숫자 목록일 뿐입니다. <code>np.array</code>는 목록을 NumPy 배열로 바꿔서 자르거나 계산할 수 있게 합니다. 이 숫자들은 3년 동안의 계절별 매출입니다."
+          },
+          {
+            "code": "train = series[:8]",
+            "text": "<em>슬라이싱</em>: <code>[:8]</code>은 \"처음부터 8번 항목 직전까지\"(0~7번 항목)라는 뜻입니다. 이것이 <strong>과거</strong>입니다. 나머지 <code>series[8:]</code>는 맞히려는 미래입니다. 시계열은 항상 시간으로 자릅니다."
+          },
+          {
+            "code": "return np.mean(np.abs(forecast - truth))",
+            "text": "평균 절대 오차: 항목마다 예측에서 정답을 빼고, 절댓값을 취해(−3의 실수와 +3의 실수를 똑같이 셉니다) 평균을 냅니다."
+          },
+          {
+            "code": "naive = np.full(4, train[-1])",
+            "text": "<code>train[-1]</code>은 목록의 <em>마지막</em> 항목(22)입니다. <code>np.full(4, 22)</code>는 22가 네 개인 배열을 만듭니다. \"미래는 가장 최근 값과 같다\"는 예측입니다."
+          },
+          {
+            "code": "seasonal_naive = train[-period:]",
+            "text": "학습 데이터의 마지막 <code>period</code>(4)개 항목, 즉 지난 한 해 전체입니다. 이것을 다음 해의 예측으로 씁니다. \"각 계절은 작년 같은 계절과 같다.\""
+          },
+          {
+            "code": "a, b = np.polyfit(earlier, later, 1)",
+            "text": "<code>np.polyfit(..., 1)</code>은 학습용 짝에 가장 잘 맞는 직선 <em>later = a × earlier + b</em>를 찾습니다(최소제곱법). Python에서는 결과 두 개를 이름 두 개에 한 번에 담을 수 있습니다."
+          },
+          {
+            "code": "learned = a * seasonal_naive + b",
+            "text": "학습한 직선을 작년 값에 적용해 다음 해를 예측합니다. 계절 단순 예측과 거의 같지만 천천히 늘어나는 추세를 조금 보정합니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "forecasting",
+      "file": "forecasting.py",
+      "title": {
+        "en": "Forecasting a seasonal series",
+        "ko": "계절성 시계열 예측"
+      },
+      "summary": {
+        "en": "A synthetic hourly demand series with daily and weekly cycles and noise: four baselines, a linear autoregression and a small GRU compared on a time-based test set, with the best possible error shown (0.399).",
+        "ko": "하루·일주일 주기와 잡음이 있는 가상의 시간별 수요 시계열에서 기준선 네 개, 선형 자기회귀, 작은 GRU를 시간 순서로 나눈 시험 집합에서 비교하고, 가능한 최선의 오차(0.399)를 보여 줍니다."
+      },
+      "images": [
+        "forecast.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "signal = 10 + 3 * np.sin(2 * np.pi * hours / 24) + 1.5 * np.sin(2 * np.pi * hours / (24 * 7))",
+            "text": "The true pattern: a level of 10, plus a sine wave that repeats every 24 hours (day and night), plus a weaker sine wave that repeats every 24 × 7 = 168 hours (the week). We add noise on top, which nobody can predict."
+          },
+          {
+            "code": "X = np.stack([series[i:i + window] for i in range(len(series) - window)])",
+            "text": "A list comprehension cuts out every stretch of 48 consecutive hours, and <code>np.stack</code> piles them into a table with one row per stretch. Row <code>i</code> is the input; the hour right after it is the answer (<code>y</code>)."
+          },
+          {
+            "code": "split = int(0.8 * len(y))",
+            "text": "The first 80% of the rows are for training and the last 20% for testing, in time order. <code>int(...)</code> rounds down to a whole number."
+          },
+          {
+            "code": "\"seasonal naive (same hour yesterday)\": X_test[:, -24],",
+            "text": "Each row of <code>X_test</code> holds 48 hours. Column <code>-24</code> counts from the end, so it is the value 24 hours before the hour to predict, i.e. the same hour yesterday. <code>[:, -24]</code> means \"all rows, column -24\". The text on the left is the dictionary key."
+          },
+          {
+            "code": "weights, *_ = np.linalg.lstsq(design, y_train, rcond=None)",
+            "text": "Least squares: find the 49 weights (48 hours plus a constant) that make the weighted sum of each row as close as possible to its answer. <code>lstsq</code> returns several things; <code>*_</code> throws away all but the first."
+          },
+          {
+            "code": "out, _ = self.gru(x)",
+            "text": "A GRU reads the 48 hours one step at a time and returns its hidden state after every step. We keep all of them in <code>out</code> and ignore the second result. The next line uses the last one to predict."
+          },
+          {
+            "code": "floor = 0.5 * np.sqrt(2 / np.pi)",
+            "text": "If the noise has standard deviation 0.5, the average size of a noise value is 0.5 × √(2/π) = 0.399. A forecaster that knew the signal exactly would still miss by that much on average."
+          },
+          {
+            "code": "for name, value in sorted(results.items(), key=lambda item: -item[1]):",
+            "text": "Print the results sorted from the largest error to the smallest. <code>lambda item: -item[1]</code> is a tiny nameless function that tells <code>sorted</code> to use minus the error as the sort key."
+          }
+        ],
+        "ko": [
+          {
+            "code": "signal = 10 + 3 * np.sin(2 * np.pi * hours / 24) + 1.5 * np.sin(2 * np.pi * hours / (24 * 7))",
+            "text": "진짜 무늬입니다. 수준 10에, 24시간마다 되풀이되는 사인 파동(낮과 밤)과, 24 × 7 = 168시간마다 되풀이되는 더 약한 사인 파동(일주일)을 더합니다. 그 위에 아무도 예측할 수 없는 잡음을 얹습니다."
+          },
+          {
+            "code": "X = np.stack([series[i:i + window] for i in range(len(series) - window)])",
+            "text": "리스트 컴프리헨션이 연속한 48시간 구간을 모두 잘라 내고, <code>np.stack</code>이 구간마다 한 행씩 있는 표로 쌓습니다. <code>i</code>번 행이 입력이고 그 바로 다음 시간이 정답(<code>y</code>)입니다."
+          },
+          {
+            "code": "split = int(0.8 * len(y))",
+            "text": "행의 앞 80%는 학습, 뒤 20%는 시험에 쓰며 시간 순서를 지킵니다. <code>int(...)</code>는 소수를 버리고 정수로 만듭니다."
+          },
+          {
+            "code": "\"seasonal naive (same hour yesterday)\": X_test[:, -24],",
+            "text": "<code>X_test</code>의 한 행은 48시간입니다. 열 <code>-24</code>는 끝에서부터 세므로, 예측할 시간의 24시간 전 값, 즉 어제 같은 시간입니다. <code>[:, -24]</code>는 \"모든 행의 -24번 열\"입니다. 왼쪽의 글은 사전의 키입니다."
+          },
+          {
+            "code": "weights, *_ = np.linalg.lstsq(design, y_train, rcond=None)",
+            "text": "최소제곱법: 행마다의 가중합이 정답에 최대한 가까워지게 하는 가중치 49개(48시간과 상수)를 찾습니다. <code>lstsq</code>는 값을 여러 개 돌려주는데, <code>*_</code>는 첫 번째만 빼고 나머지를 버립니다."
+          },
+          {
+            "code": "out, _ = self.gru(x)",
+            "text": "GRU가 48시간을 한 단계씩 읽고 단계마다의 은닉 상태를 돌려줍니다. 전부 <code>out</code>에 담고 둘째 결과는 무시합니다. 다음 줄이 마지막 것으로 예측합니다."
+          },
+          {
+            "code": "floor = 0.5 * np.sqrt(2 / np.pi)",
+            "text": "잡음의 표준편차가 0.5이면 잡음 값의 평균 크기는 0.5 × √(2/π) = 0.399입니다. 신호를 정확히 아는 예측기도 평균적으로 이만큼은 빗나갑니다."
+          },
+          {
+            "code": "for name, value in sorted(results.items(), key=lambda item: -item[1]):",
+            "text": "결과를 오차가 큰 것부터 작은 순서로 출력합니다. <code>lambda item: -item[1]</code>은 이름 없는 작은 함수로, <code>sorted</code>에게 오차에 마이너스를 붙인 값으로 정렬하라고 알려 줍니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "speech_features",
+      "file": "speech_features.py",
+      "title": {
+        "en": "From a sound wave to features: telling vowels apart",
+        "ko": "소리 파형에서 특징으로: 모음 구별하기"
+      },
+      "summary": {
+        "en": "Synthetic vowels with formants and different voice pitches: waveform, spectrogram, mel filterbank and MFCCs built by hand, then a classifier trained on low-pitched speakers and tested on high-pitched ones (raw spectrum 0.965, mel 1.000, MFCC 0.983 on average).",
+        "ko": "포먼트와 서로 다른 목소리 음높이를 가진 가상의 모음: 파형, 스펙트로그램, 멜 필터뱅크, MFCC를 직접 만들고, 낮은 음높이의 화자로 학습해 높은 음높이의 화자로 시험합니다(평균 정확도 원래 스펙트럼 0.965, 멜 1.000, MFCC 0.983)."
+      },
+      "images": [
+        "vowel_features.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "formants = {\"a\": (730, 1090),",
+            "text": "A <strong>dictionary</strong> (<code>{...}</code>) stores pairs <code>key: value</code>. Here each vowel letter maps to its two formants: the two frequencies (in Hz) at which the mouth shape makes sound resonate."
+          },
+          {
+            "code": "for h in range(1, int(3500 / pitch) + 1):",
+            "text": "The voice is a buzz at the pitch plus its multiples, called harmonics. <code>h</code> counts them: 1 × pitch, 2 × pitch, … up to 3500 Hz, which is below the highest frequency (4000 Hz) that 8000 samples per second can hold."
+          },
+          {
+            "code": "wave += loudness * np.sin(2 * np.pi * f * t + rng.uniform(0, 2 * np.pi))",
+            "text": "Each harmonic is a sine wave of frequency <code>f</code>, scaled by its loudness. The random phase shifts the wave in time so that no two sounds are identical. <code>+=</code> adds it to the total."
+          },
+          {
+            "code": "frames = np.stack([wave[i:i + FRAME] * window for i in starts])",
+            "text": "Cut the sound into overlapping short pieces (<code>wave[i:i + FRAME]</code>), fade each piece at its edges by multiplying with the Hann window, and stack them as rows of a table."
+          },
+          {
+            "code": "power = np.abs(np.fft.rfft(frames, axis=1)) ** 2",
+            "text": "The Fourier transform of every frame (<code>axis=1</code>: along each row) tells how much of each frequency it contains. Taking the absolute value and squaring gives the <em>energy</em> per frequency."
+          },
+          {
+            "code": "bank[b] = np.clip(np.minimum(rising, falling), 0, None)",
+            "text": "One triangular filter: a rising slope and a falling slope, whichever is lower (<code>np.minimum</code>), with negative values clipped to 0. Multiplying the spectrum by it adds up the energy in that band."
+          },
+          {
+            "code": "mfcc = dct(log_mel, axis=1, norm=\"ortho\")[:, :8]",
+            "text": "A cosine transform of the log mel energies describes their overall <em>shape</em> with a few numbers. The first 8 are kept: these are the MFCCs, which separate the vowel's shape from the fine comb of the pitch."
+          },
+          {
+            "code": "scaler = StandardScaler().fit(Xtr)",
+            "text": "Learn the average and spread of every feature on the training sounds only, so that every feature has comparable size (average 0, spread 1). The same scaler is then applied to the test sounds."
+          }
+        ],
+        "ko": [
+          {
+            "code": "formants = {\"a\": (730, 1090),",
+            "text": "<strong>사전</strong>(<code>{...}</code>)은 <code>키: 값</code> 짝을 저장합니다. 여기서는 모음 글자마다 포먼트 둘, 곧 입 모양 때문에 소리가 공명하는 두 주파수(Hz)를 짝지었습니다."
+          },
+          {
+            "code": "for h in range(1, int(3500 / pitch) + 1):",
+            "text": "목소리는 음높이와 그 배수들(배음)로 이루어진 울림입니다. <code>h</code>가 배수를 셉니다. 음높이의 1배, 2배, … 3500 Hz까지입니다. 초당 8000개의 표본이 담을 수 있는 가장 높은 주파수(4000 Hz)보다 낮은 값입니다."
+          },
+          {
+            "code": "wave += loudness * np.sin(2 * np.pi * f * t + rng.uniform(0, 2 * np.pi))",
+            "text": "배음 하나는 주파수 <code>f</code>의 사인 파동에 크기를 곱한 것입니다. 무작위 위상이 파동을 시간 방향으로 밀어 두 소리가 똑같지 않게 합니다. <code>+=</code>는 그것을 합계에 더합니다."
+          },
+          {
+            "code": "frames = np.stack([wave[i:i + FRAME] * window for i in starts])",
+            "text": "소리를 서로 겹치는 짧은 조각(<code>wave[i:i + FRAME]</code>)으로 자르고, 한 창을 곱해 조각의 가장자리를 서서히 줄인 다음, 표의 행으로 쌓습니다."
+          },
+          {
+            "code": "power = np.abs(np.fft.rfft(frames, axis=1)) ** 2",
+            "text": "구간마다 푸리에 변환(<code>axis=1</code>: 각 행을 따라)을 하면 주파수별로 얼마나 들어 있는지 알 수 있습니다. 절댓값을 취해 제곱하면 주파수별 <em>에너지</em>입니다."
+          },
+          {
+            "code": "bank[b] = np.clip(np.minimum(rising, falling), 0, None)",
+            "text": "삼각형 필터 하나입니다. 올라가는 비탈과 내려가는 비탈 중 낮은 쪽(<code>np.minimum</code>)을 취하고 음수는 0으로 자릅니다. 스펙트럼에 이것을 곱해 더하면 그 대역의 에너지가 됩니다."
+          },
+          {
+            "code": "mfcc = dct(log_mel, axis=1, norm=\"ortho\")[:, :8]",
+            "text": "로그 멜 에너지에 코사인 변환을 하면 그 전체 <em>모양</em>을 몇 개의 숫자로 나타낼 수 있습니다. 처음 8개를 남긴 것이 MFCC이고, 모음의 모양을 음높이의 가는 빗살 무늬와 분리해 줍니다."
+          },
+          {
+            "code": "scaler = StandardScaler().fit(Xtr)",
+            "text": "학습용 소리에서만 특징마다의 평균과 퍼짐을 구해서 모든 특징의 크기를 비슷하게(평균 0, 퍼짐 1) 맞춥니다. 같은 변환기를 시험용 소리에도 적용합니다."
+          }
+        ]
+      }
+    }
+  ]
+}

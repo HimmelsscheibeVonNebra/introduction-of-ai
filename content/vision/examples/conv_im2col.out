@@ -1,4 +1,17 @@
-output shape: (200, 4, 8, 8)   same result: True
-loops 121 ms, im2col 1.3 ms  (your timings will differ)
-after 2x2 max pooling: (200, 4, 4, 4) -- a quarter of the values, the strongest responses kept
-saved filters.png
+images: (200, 1, 8, 8) (images, channels, rows, columns)
+filters: (4, 1, 3, 3) (filters, channels, rows, columns)
+tiny picture:
+[[0 1 2]
+ [3 4 5]
+ [6 7 8]]
+im2col table (one row per patch):
+[[0. 1. 3. 4.]
+ [1. 2. 4. 5.]
+ [3. 4. 6. 7.]
+ [4. 5. 7. 8.]]
+table @ flattened filter: [ 8. 11. 17. 20.]
+nested loops            : [ 8. 11. 17. 20.]
+output: (200, 4, 8, 8)   same result: True
+loops 139 ms, im2col 1.6 ms (your timings will differ)
+the table im2col builds: (12800, 9) (one row per patch, one column per patch pixel)
+after 2x2 max pooling: (200, 4, 4, 4) -- a quarter of the numbers, the strongest kept

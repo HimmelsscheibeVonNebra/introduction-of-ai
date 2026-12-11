@@ -1,36 +1,263 @@
 {
   "objectives": {
     "en": [
-      "Define learning, hypothesis space and generalisation, and tell supervised, unsupervised, self-supervised and reinforcement learning apart.",
-      "Prepare a table for learning: impute missing values, encode categories and scale features inside a pipeline.",
-      "Explain the roles of training, validation and test sets.",
-      "Recognise underfitting and overfitting from training and test error, and name remedies for each."
+      "Explain in your own words what it means for a machine to learn from data, and tell learning from memorising.",
+      "Name the kinds of learning (supervised, unsupervised, self-supervised, reinforcement) and say whether a task is classification or regression.",
+      "Prepare a messy table: fill gaps, standardise numbers and one-hot encode words, by hand and with a pipeline.",
+      "Split data into training, validation and test sets and explain why the test set is used only once.",
+      "Recognise underfitting and overfitting from training and test errors."
     ],
     "ko": [
-      "학습, 가설 공간, 일반화를 정의하고, 지도·비지도·자기지도·강화학습을 구별한다.",
-      "파이프라인 안에서 결측값 대체, 범주 인코딩, 특징 스케일링으로 표를 학습에 맞게 준비한다.",
-      "학습, 검증, 테스트 세트의 역할을 설명한다.",
-      "학습 오차와 테스트 오차로 과소적합과 과적합을 알아보고, 각각의 처방을 말한다."
+      "기계가 데이터에서 배운다는 것이 무슨 뜻인지 자기 말로 설명하고, 학습과 암기를 구별할 수 있다.",
+      "학습의 종류(지도, 비지도, 자기지도, 강화)를 말하고, 과제가 분류인지 회귀인지 구별할 수 있다.",
+      "지저분한 표를 손질할 수 있다. 빈 칸 채우기, 숫자 표준화, 글자의 원-핫 인코딩을 손으로도, 파이프라인으로도 한다.",
+      "데이터를 학습·검증·테스트로 나누고, 테스트 세트를 한 번만 쓰는 이유를 설명할 수 있다.",
+      "학습 오차와 테스트 오차를 보고 과소적합과 과적합을 알아볼 수 있다."
     ]
   },
   "examples": [
     {
-      "name": "overfitting",
-      "file": "overfitting.py",
-      "title": { "en": "Underfitting and overfitting", "ko": "과소적합과 과적합" },
-      "summary": {
-        "en": "Polynomials of degree 0 to 15 fitted to 20 noisy points: training error keeps falling, test error falls and then explodes.",
-        "ko": "잡음 섞인 점 20개에 차수 0부터 15까지 다항식을 맞춘다. 학습 오차는 계속 줄지만 테스트 오차는 줄다가 폭발한다."
+      "name": "learn_threshold",
+      "file": "learn_threshold.py",
+      "title": {
+        "en": "Learning a rule from examples",
+        "ko": "예제에서 규칙 배우기"
       },
-      "images": ["overfitting.png"]
+      "summary": {
+        "en": "A teacher's guess versus a threshold learned by trying every candidate, tested on new students, plus a memoriser that cannot generalise.",
+        "ko": "선생님의 짐작과, 모든 후보를 시험해서 배운 기준값을 새 학생에게 시험해 비교하고, 일반화하지 못하는 암기 기계도 봅니다."
+      },
+      "images": [
+        "threshold.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "train = [(1.0, 0), (2.0, 0), (2.5, 0), (3.0, 0), (4.0, 0), (4.5, 1),",
+            "text": "The training data is a Python <strong>list</strong> (square brackets) of <strong>pairs</strong> (round brackets). Each pair is (hours studied, passed?), with 1 for yes and 0 for no. These are the \"past students\" the machine may learn from."
+          },
+          {
+            "code": "    if hours >= threshold:\n        return 1\n    return 0",
+            "text": "The rule itself. <code>&gt;=</code> means \"greater than or equal to\". If the student studied at least <code>threshold</code> hours, predict 1 (pass); otherwise predict 0 (fail). Only the number <code>threshold</code> is left to be learned."
+          },
+          {
+            "code": "    return sum(1 for hours, passed in data if predict(hours, threshold) != passed)",
+            "text": "Count the mistakes: for every student whose prediction differs (<code>!=</code>) from what really happened, add 1. <code>sum(1 for ...)</code> adds up one 1 per wrong student. Fewer mistakes means a better rule."
+          },
+          {
+            "code": "candidates = [step / 2 for step in range(0, 21)]",
+            "text": "A <em>list comprehension</em>: build a list in one line. <code>range(0, 21)</code> counts 0, 1, …, 20 and dividing by 2 gives 0.0, 0.5, …, 10.0. These 21 thresholds are our whole hypothesis space."
+          },
+          {
+            "code": "best = min(candidates, key=lambda t: mistakes(train, t))",
+            "text": "<strong>This is the learning.</strong> <code>min</code> picks the candidate with the smallest score, and <code>lambda t: ...</code> is a tiny nameless function that gives the score of a threshold <code>t</code>: its number of mistakes on the past students."
+          },
+          {
+            "code": "    correct = len(test) - mistakes(test, t)",
+            "text": "The real test: count mistakes on the <em>new</em> students (<code>test</code>) and subtract from the number of students to get how many are right. The learned rule gets 7 of 8, the teacher's rule 4 of 8."
+          },
+          {
+            "code": "memory = dict(train)",
+            "text": "A <strong>dictionary</strong> remembers pairs: <code>dict(train)</code> turns the list of (hours, passed) pairs into a lookup table from hours to result. This \"memoriser\" stores the past exactly."
+          },
+          {
+            "code": "    answer = memory.get(hours, \"no idea\")",
+            "text": "<code>memory.get(hours, \"no idea\")</code> looks the hours up and, if they were never seen, returns \"no idea\" instead of failing. For 6 of the 8 new students the memoriser has nothing to say: it cannot generalise."
+          }
+        ],
+        "ko": [
+          {
+            "code": "train = [(1.0, 0), (2.0, 0), (2.5, 0), (3.0, 0), (4.0, 0), (4.5, 1),",
+            "text": "학습 데이터는 <strong>짝</strong>(둥근 괄호)들을 모은 파이썬 <strong>리스트</strong>(대괄호)입니다. 짝 하나는 (공부 시간, 통과했는가?)이고 1은 예, 0은 아니오입니다. 기계가 배울 수 있는 \"과거 학생\"들입니다."
+          },
+          {
+            "code": "    if hours >= threshold:\n        return 1\n    return 0",
+            "text": "규칙 자체입니다. <code>&gt;=</code>는 \"크거나 같다\"는 뜻입니다. 학생이 <code>threshold</code>시간 이상 공부했으면 1(통과)을, 아니면 0(탈락)을 예측합니다. 배워야 할 것은 <code>threshold</code>라는 숫자 하나뿐입니다."
+          },
+          {
+            "code": "    return sum(1 for hours, passed in data if predict(hours, threshold) != passed)",
+            "text": "틀린 수를 셉니다. 예측이 실제 결과와 다른(<code>!=</code>) 학생마다 1을 더합니다. <code>sum(1 for ...)</code>은 틀린 학생 한 명당 1씩 더합니다. 틀린 수가 적을수록 좋은 규칙입니다."
+          },
+          {
+            "code": "candidates = [step / 2 for step in range(0, 21)]",
+            "text": "<em>리스트 컴프리헨션</em>: 한 줄로 리스트를 만듭니다. <code>range(0, 21)</code>은 0, 1, …, 20을 세고, 2로 나누면 0.0, 0.5, …, 10.0이 됩니다. 이 21개의 기준값이 가설 공간 전체입니다."
+          },
+          {
+            "code": "best = min(candidates, key=lambda t: mistakes(train, t))",
+            "text": "<strong>이것이 학습입니다.</strong> <code>min</code>은 점수가 가장 작은 후보를 고르고, <code>lambda t: ...</code>는 기준값 <code>t</code>의 점수, 곧 과거 학생에서 틀린 수를 알려 주는 이름 없는 작은 함수입니다."
+          },
+          {
+            "code": "    correct = len(test) - mistakes(test, t)",
+            "text": "진짜 시험입니다. <em>새</em> 학생(<code>test</code>)에서 틀린 수를 세고, 전체 학생 수에서 빼서 맞힌 수를 얻습니다. 배운 규칙은 8명 중 7명, 선생님의 규칙은 8명 중 4명을 맞힙니다."
+          },
+          {
+            "code": "memory = dict(train)",
+            "text": "<strong>사전</strong>은 짝을 기억합니다. <code>dict(train)</code>은 (시간, 통과) 짝의 리스트를 시간으로 결과를 찾는 조회표로 바꿉니다. 이 \"암기하는 기계\"는 과거를 그대로 저장합니다."
+          },
+          {
+            "code": "    answer = memory.get(hours, \"no idea\")",
+            "text": "<code>memory.get(hours, \"no idea\")</code>는 시간을 찾아보고, 본 적 없는 시간이면 오류 대신 \"no idea\"를 돌려줍니다. 새 학생 8명 중 6명에게는 할 말이 없습니다. 일반화하지 못하는 것입니다."
+          }
+        ]
+      }
     },
     {
       "name": "data_prep",
       "file": "data_prep.py",
-      "title": { "en": "From a messy table to model-ready numbers", "ko": "지저분한 표에서 모델용 숫자로" },
+      "title": {
+        "en": "From a messy table to model-ready numbers",
+        "ko": "지저분한 표에서 모델이 쓸 수 있는 숫자로"
+      },
       "summary": {
-        "en": "Missing values, text categories and mixed scales handled by one scikit-learn Pipeline that learns from the training split only.",
-        "ko": "결측값, 문자 범주, 제각각인 단위를 학습 분할에서만 배우는 scikit-learn 파이프라인 하나로 처리한다."
+        "en": "Split first, then fill gaps, standardise and one-hot encode by hand, repeat it all as a pipeline, and compare the model with a baseline.",
+        "ko": "먼저 나눈 뒤, 빈 칸 채우기·표준화·원-핫 인코딩을 손으로 하고, 파이프라인으로 되풀이하고, 모델을 기준선과 비교합니다."
+      },
+      "walk": {
+        "en": [
+          {
+            "code": "df = pd.DataFrame({",
+            "text": "A <strong>DataFrame</strong> is pandas' table: each dictionary entry becomes a column (name on the left, numbers on the right). We build 300 made-up students; the empty cells that appear later are shown as <code>NaN</code> (\"not a number\")."
+          },
+          {
+            "code": "X_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=0, stratify=y)",
+            "text": "Split <em>first</em>: 25% of the rows go to the test set. <code>random_state=0</code> fixes the shuffle so every run gives the same split, and <code>stratify=y</code> keeps the pass/fail share equal in both parts."
+          },
+          {
+            "code": "median_hours = X_train[\"study_hours\"].median()",
+            "text": "The median of the <em>training</em> study hours (9.3). We compute it on the training rows only, then use it to fill the empty cells, so nothing from the test rows leaks in."
+          },
+          {
+            "code": "mean_hours = hours_filled.mean()\nsd_hours = np.std(hours_filled)",
+            "text": "The mean and the standard deviation of the filled column. Standardising then means subtracting the mean and dividing by the standard deviation, so 12.0 hours becomes 0.43."
+          },
+          {
+            "code": "print(pd.get_dummies(pd.Series([\"CS\", \"EE\", \"Business\", \"Design\", \"CS\"]), dtype=int))",
+            "text": "One-hot encoding by hand: <code>get_dummies</code> turns a column of words into one 0/1 column per word. Each row has exactly one 1, in the column of its own word."
+          },
+          {
+            "code": "(\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")),",
+            "text": "One branch of the pipeline, for the number columns: first <code>SimpleImputer</code> fills gaps with the median, then <code>StandardScaler</code> (the next line) standardises. Each step is a (name, tool) pair."
+          },
+          {
+            "code": "model.fit(X_train, y_train)",
+            "text": "<code>fit</code> means \"learn\". It learns the medians, means and categories <em>and</em> the model's own numbers, all from the training rows only. The test rows are not touched until the very end."
+          },
+          {
+            "code": "baseline = (y_test == 0).mean()",
+            "text": "The baseline always answers \"failed\" (0). <code>(y_test == 0)</code> is true for every student who really failed and <code>.mean()</code> turns that into a share: 0.640. A model must beat this to be worth anything; ours reaches 0.733."
+          }
+        ],
+        "ko": [
+          {
+            "code": "df = pd.DataFrame({",
+            "text": "<strong>DataFrame</strong>은 pandas의 표입니다. 사전의 항목 하나가 열 하나가 됩니다(왼쪽이 이름, 오른쪽이 숫자들). 지어낸 학생 300명을 만듭니다. 뒤에서 생기는 빈 칸은 <code>NaN</code>(\"숫자가 아님\")으로 표시됩니다."
+          },
+          {
+            "code": "X_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=0, stratify=y)",
+            "text": "<em>먼저</em> 나눕니다. 행의 25%가 테스트 세트로 갑니다. <code>random_state=0</code>은 섞는 방법을 고정해서 실행할 때마다 같은 분할이 나오게 하고, <code>stratify=y</code>는 두 부분의 통과/탈락 비율을 같게 유지합니다."
+          },
+          {
+            "code": "median_hours = X_train[\"study_hours\"].median()",
+            "text": "<em>학습용</em> 공부 시간의 중앙값(9.3)입니다. 학습용 행에서만 계산하고, 그 값으로 빈 칸을 채우므로 테스트 행의 정보가 새어 들어가지 않습니다."
+          },
+          {
+            "code": "mean_hours = hours_filled.mean()\nsd_hours = np.std(hours_filled)",
+            "text": "빈 칸을 채운 열의 평균과 표준편차입니다. 표준화는 평균을 빼고 표준편차로 나누는 것이어서, 12.0시간은 0.43이 됩니다."
+          },
+          {
+            "code": "print(pd.get_dummies(pd.Series([\"CS\", \"EE\", \"Business\", \"Design\", \"CS\"]), dtype=int))",
+            "text": "원-핫 인코딩을 손으로: <code>get_dummies</code>는 글자 열을 글자마다 0/1 열 하나로 바꿉니다. 각 행에는 자기 글자의 열에만 1이 하나 있습니다."
+          },
+          {
+            "code": "(\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")),",
+            "text": "숫자 열을 위한 파이프라인의 가지 하나입니다. 먼저 <code>SimpleImputer</code>가 중앙값으로 빈 칸을 채우고, 다음 줄의 <code>StandardScaler</code>가 표준화합니다. 단계는 (이름, 도구)의 짝입니다."
+          },
+          {
+            "code": "model.fit(X_train, y_train)",
+            "text": "<code>fit</code>은 \"학습하라\"는 뜻입니다. 중앙값, 평균, 범주, 그리고 모델 자신의 숫자까지 모두 학습용 행에서만 배웁니다. 테스트 행은 맨 마지막까지 건드리지 않습니다."
+          },
+          {
+            "code": "baseline = (y_test == 0).mean()",
+            "text": "기준선은 항상 \"탈락\"(0)이라고 답합니다. <code>(y_test == 0)</code>은 실제로 탈락한 학생마다 참이고, <code>.mean()</code>이 그것을 비율로 바꿉니다. 0.640입니다. 모델은 이것을 넘어야 쓸모가 있고, 우리 모델은 0.733에 이릅니다."
+          }
+        ]
+      }
+    },
+    {
+      "name": "overfitting",
+      "file": "overfitting.py",
+      "title": {
+        "en": "Underfitting, overfitting and holding data back",
+        "ko": "과소적합, 과적합, 데이터를 따로 떼어 두는 이유"
+      },
+      "summary": {
+        "en": "Fit polynomials of degree 0 to 15 to 20 noisy points: training error keeps falling while test error explodes; choose the degree on validation data.",
+        "ko": "잡음 섞인 점 20개에 0차에서 15차 다항식을 맞춥니다. 학습 오차는 계속 줄지만 테스트 오차는 폭발하고, 차수는 검증 데이터로 고릅니다."
+      },
+      "images": [
+        "overfitting.png"
+      ],
+      "walk": {
+        "en": [
+          {
+            "code": "x_train = np.sort(rng.random(20))",
+            "text": "<code>rng.random(20)</code> draws 20 random numbers between 0 and 1 and <code>np.sort</code> puts them in order. These are the x-positions of the training points. The seed 0 fixed above makes them the same every run."
+          },
+          {
+            "code": "    return float(np.mean((y - y_hat) ** 2))",
+            "text": "Mean squared error. <code>y - y_hat</code> is the mistake for every point at once, <code>** 2</code> squares it (so mistakes cannot cancel out), and <code>np.mean</code> averages them."
+          },
+          {
+            "code": "a, b = np.polyfit(x_train, y_train, 1)",
+            "text": "<code>np.polyfit</code> finds the best polynomial of the given degree. Degree 1 is a straight line <code>y = a*x + b</code>, and the two numbers it returns, a and b, are what was \"learned\"."
+          },
+          {
+            "code": "for degree in range(0, 16):\n    coeffs = np.polyfit(x_train, y_train, degree)\n    fits[degree] = coeffs",
+            "text": "Repeat for every degree from 0 to 15. Each time we fit a curve to the <em>training</em> points only and store its coefficients in the dictionary <code>fits</code>, to use later for drawing."
+          },
+          {
+            "code": "    valid_err[degree] = mse(y_val, np.polyval(coeffs, x_val))",
+            "text": "<code>np.polyval</code> computes the curve's predictions at new x values. Here we measure the error on the <em>validation</em> points, which the curve never saw while being fitted."
+          },
+          {
+            "code": "chosen = min(valid_err, key=valid_err.get)",
+            "text": "Choose the degree whose <em>validation</em> error is smallest (<code>key=valid_err.get</code> says \"compare the dictionary's values\"). The answer is 4. We never choose with the test set."
+          },
+          {
+            "code": "for ax, degree, label in zip(axes, [1, 4, 15], [\"underfit\", \"good fit\", \"overfit\"]):",
+            "text": "<code>zip</code> walks through three lists side by side, so each pass handles one picture: its drawing area <code>ax</code>, its degree and its title word. We draw degrees 1, 4 and 15."
+          }
+        ],
+        "ko": [
+          {
+            "code": "x_train = np.sort(rng.random(20))",
+            "text": "<code>rng.random(20)</code>은 0과 1 사이의 무작위 수 20개를 뽑고, <code>np.sort</code>가 크기순으로 세웁니다. 학습 점들의 x 위치입니다. 위에서 고정한 씨앗 0 덕분에 실행할 때마다 같습니다."
+          },
+          {
+            "code": "    return float(np.mean((y - y_hat) ** 2))",
+            "text": "평균제곱오차입니다. <code>y - y_hat</code>은 모든 점의 오차를 한꺼번에 구하고, <code>** 2</code>는 제곱해서(오차가 서로 상쇄되지 않게) <code>np.mean</code>이 평균을 냅니다."
+          },
+          {
+            "code": "a, b = np.polyfit(x_train, y_train, 1)",
+            "text": "<code>np.polyfit</code>은 주어진 차수의 가장 잘 맞는 다항식을 찾습니다. 1차는 직선 <code>y = a*x + b</code>이고, 돌려주는 두 수 a와 b가 \"배운 것\"입니다."
+          },
+          {
+            "code": "for degree in range(0, 16):\n    coeffs = np.polyfit(x_train, y_train, degree)\n    fits[degree] = coeffs",
+            "text": "0차부터 15차까지 모든 차수에 대해 반복합니다. 매번 <em>학습</em> 점에만 곡선을 맞추고, 그 계수를 사전 <code>fits</code>에 저장해서 나중에 그림을 그릴 때 씁니다."
+          },
+          {
+            "code": "    valid_err[degree] = mse(y_val, np.polyval(coeffs, x_val))",
+            "text": "<code>np.polyval</code>은 곡선이 새 x 값에서 내놓는 예측을 계산합니다. 여기서는 곡선을 맞출 때 보지 못한 <em>검증</em> 점들에서 오차를 잽니다."
+          },
+          {
+            "code": "chosen = min(valid_err, key=valid_err.get)",
+            "text": "<em>검증</em> 오차가 가장 작은 차수를 고릅니다(<code>key=valid_err.get</code>은 \"사전의 값을 비교하라\"는 뜻입니다). 답은 4입니다. 테스트 세트로 고르는 일은 없습니다."
+          },
+          {
+            "code": "for ax, degree, label in zip(axes, [1, 4, 15], [\"underfit\", \"good fit\", \"overfit\"]):",
+            "text": "<code>zip</code>은 리스트 세 개를 나란히 훑어서, 한 번 돌 때 그림 하나를 맡습니다. 그림 칸 <code>ax</code>, 차수, 제목 단어입니다. 1차, 4차, 15차를 그립니다."
+          }
+        ]
       }
     }
   ]

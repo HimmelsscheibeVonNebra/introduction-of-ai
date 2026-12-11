@@ -1,55 +1,181 @@
-<h2 class="notes-title">Neural Network Foundations</h2>
-<p>Part 3's models need someone to choose good features. A <strong>neural network</strong> learns its own features: each layer turns the previous layer's output into a new representation, and the last layer makes the prediction. This chapter builds networks from the bottom up, following <em>Deep Learning from Scratch</em>: the perceptron and its limit, activation functions, the forward pass, loss functions, gradients by numerical differentiation and then by <strong>backpropagation</strong>, and finally a complete two-layer network written in NumPy from small layer classes.</p>
+<h2 class="notes-title">Perceptrons and Activation Functions</h2>
+<div class="prereq">
+<p><strong>What you need:</strong> adding, multiplying and the idea of "a total above or below 0" — middle-school maths is enough. It helps to remember the dot product (multiply matching positions, then add) and matrix multiplication from <a data-ch="vectors"></a>. In Python you should have seen lists, <code>for</code> loops and function definitions (<code>def</code>). If not, read <a data-ch="python-basics"></a> and <a data-ch="tools"></a> first.</p>
+<p><strong>What this chapter does:</strong> You will check by hand that a <em>neuron</em>, the smallest part of a neural network, is a "weighted vote", and build logic gates out of neurons. You will see a problem that one neuron cannot solve (XOR) and learn why neurons must be stacked in <em>layers</em>. Finally you will follow numbers as they flow forward through the layers (the forward pass), once by hand and once with NumPy. Nothing is "learned" in this chapter: every number is chosen by a person. Learning starts in <a data-ch="backprop"></a>.</p>
+</div>
 
-<h2>1. From perceptrons to layers</h2>
-<p>A <strong>perceptron</strong> computes a weighted sum of its inputs plus a bias and outputs 1 if it is positive: y = step(w · x + b). That is a straight-line boundary (Chapter 13), so it can learn AND and OR but never XOR (Chapter 1). The fix is to <strong>stack</strong> units: a hidden layer computes several weighted sums, and the next layer combines them. A <strong>multilayer perceptron</strong> (MLP) with one hidden layer can represent XOR — and, with enough hidden units, approximate any continuous function (the <em>universal approximation theorem</em>).</p>
-<p>In <a href="#ex-xor_backprop">xor_backprop.py</a>, four hidden tanh units learn XOR: the outputs end at 0.000, 0.999, 0.999 and 0.002. The printed hidden representation shows why it works: the hidden layer moves the four corners to new positions where a single straight line <em>can</em> separate the two classes.</p>
+<h2>0. Why learn this?</h2>
+<div class="intuition">
+<p>Every day we weigh several reasons and decide yes or no. If the weather is nice, we have time and friends are coming, we go on a picnic. But the reasons are not equally important: if it rains, we may not want to go even when everything else is perfect. <strong>Multiply each reason by its importance, add the scores, and say "yes" if the total passes a threshold.</strong> That is all a neuron in a neural network does.</p>
+</div>
+<p>Giant models like ChatGPT and apps that find faces in photos are, inside, huge piles of these small voters. One part is very simple, but stacked in layers the parts do surprisingly complicated work. This chapter's goal is to understand that one part completely. Once you do, the remaining chapters are only about how to stack many of them and how to tune their numbers.</p>
 
-<h2>2. Activation functions</h2>
-<p>Without a non-linear function between layers, two layers collapse into one: W<sub>2</sub>(W<sub>1</sub>x) = (W<sub>2</sub>W<sub>1</sub>)x is still linear. The <strong>activation function</strong> supplies the bend.</p>
+<h2>1. One neuron: a weighted vote</h2>
+<div class="intuition">
+<p>Imagine a friend deciding whether to go on a picnic. The friend gives "nice weather" 3 votes, "free time" 2 votes and "friends are coming" 1 vote — and will only move if the total beats 4 votes. This friend is a neuron.</p>
+</div>
+<div class="terms"><dl>
+<dt>input</dt><dd>a number the neuron receives. Here it is 1 for a true fact and 0 for a false one</dd>
+<dt>weight</dt><dd>a number saying how important one input is. The bigger it is, the heavier that input's vote</dd>
+<dt>bias</dt><dd>a number saying how easy or hard the neuron is to convince. A negative bias means "many votes must pile up before I move"</dd>
+<dt>weighted sum</dt><dd>every input times its weight, all added up, plus the bias</dd>
+</dl></div>
+<p>The first part of <a href="#ex-perceptron_gates">perceptron_gates.py</a> is exactly this picnic calculation. The weights are 3 for sunny, 2 for free time and 1 for friends, and the bias is −4. On Saturday it is sunny and we have time, but no friends come.</p>
 <table>
-<tr><th>Function</th><th>Formula</th><th>Range</th><th>Notes</th></tr>
-<tr><td>Step</td><td>1 if z &gt; 0 else 0</td><td>{0, 1}</td><td>the original perceptron; derivative is 0 almost everywhere, so it cannot be trained by gradients</td></tr>
-<tr><td>Sigmoid</td><td>1 / (1 + e<sup>−z</sup>)</td><td>(0, 1)</td><td>smooth; saturates at both ends, so gradients vanish</td></tr>
-<tr><td>tanh</td><td>(e<sup>z</sup> − e<sup>−z</sup>) / (e<sup>z</sup> + e<sup>−z</sup>)</td><td>(−1, 1)</td><td>zero-centred sigmoid; still saturates</td></tr>
-<tr><td>ReLU</td><td>max(0, z)</td><td>[0, ∞)</td><td>cheap, does not saturate for z &gt; 0; the default in most networks</td></tr>
-<tr><td>GELU</td><td>z · Φ(z)</td><td>≈ [−0.17, ∞)</td><td>a smooth ReLU used in transformers (Chapter 24)</td></tr>
+<tr><th>Factor</th><th>Value (1 = yes, 0 = no)</th><th>Weight</th><th>Vote (value × weight)</th></tr>
+<tr><td>Sunny</td><td>1</td><td>3.0</td><td>3.0</td></tr>
+<tr><td>Free time</td><td>1</td><td>2.0</td><td>2.0</td></tr>
+<tr><td>Friends come</td><td>0</td><td>1.0</td><td>0.0</td></tr>
+<tr><td colspan="3">Bias</td><td>−4.0</td></tr>
+<tr><td colspan="3"><strong>Total</strong></td><td><strong>+1.0</strong></td></tr>
 </table>
+<p>The total is above 0, so the answer is "go". On Sunday it is cloudy (0), we have time (2.0) and friends come (1.0). The total is 0 + 2.0 + 1.0 − 4.0 = −1.0, so the answer is "stay home". The program prints <code>Saturday: total = +1.0 -> go</code> and <code>Sunday: total = -1.0 -> stay home</code>.</p>
+<p>As a formula:</p>
+<p class="formula">total = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w<sub>n</sub>x<sub>n</sub> + b</p>
+<p class="read">How to read it: "The total is input x₁ times weight w₁, plus input 2 times weight 2, and so on up to input n, and finally plus the bias b." The small numbers <sub>1</sub>, <sub>2</sub> are just labels.</p>
+<p>Remember the dot product from <a data-ch="vectors"></a>? The first part of the formula is the <strong>dot product</strong> of the input vector x and the weight vector w. So a neuron is briefly "the dot product of inputs and weights, plus a bias".</p>
 
-<h2>3. The forward pass, softmax and the loss</h2>
-<p>For a two-layer classifier the <strong>forward pass</strong> is three lines:</p>
-<pre><code>h      = relu(x @ W1 + b1)       # hidden layer
-scores = h @ W2 + b2             # one score ("logit") per class
-p      = softmax(scores)         # probabilities that sum to 1</code></pre>
-<p><strong>Softmax</strong> turns scores into probabilities: p<sub>k</sub> = e<sup>s<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>j</sub></sup>. Subtract the largest score first so e<sup>s</sup> never overflows; it does not change the result. The loss for classification is <strong>cross-entropy</strong>, −log p<sub>correct</sub>, averaged over the batch — the same loss as logistic regression (Chapter 13). For regression, use mean squared error.</p>
-<p>A network is trained with <strong>mini-batches</strong>: compute the loss and its gradient on, say, 32 random examples, update, repeat. One pass through all training data is an <strong>epoch</strong>.</p>
-
-<h2>4. Gradients: numerical and by backpropagation</h2>
-<p>Gradient descent (Chapter 5) needs ∂L/∂w for every weight. The simplest method is the <strong>numerical gradient</strong>: nudge one weight by ±h and measure the change in the loss. It needs two forward passes <em>per weight</em> — fine for 17 weights in the XOR net, hopeless for millions.</p>
-<p><strong>Backpropagation</strong> computes every gradient in one backward pass, about as cheap as one forward pass. Draw the computation as a <strong>computational graph</strong>: each node is a simple operation (multiply, add, ReLU, softmax). Each node only needs to know its <em>local</em> derivative. Going backwards from the loss, every node multiplies the gradient arriving from above by its local derivative and passes the result down — the chain rule, applied node by node.</p>
+<h2>2. The perceptron and logic gates</h2>
+<div class="intuition">
+<p>After the vote we still have to give a final answer, yes or no. If we add the rule "answer 1 when the total is above 0, otherwise 0", one neuron is complete. The oldest neuron model built this way is the <strong>perceptron</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>perceptron</dt><dd>a neuron that computes the weighted sum and outputs 1 if it is above 0, otherwise 0</dd>
+<dt>step function</dt><dd>a function that jumps from 0 to 1 at a boundary, like a stair step. The last stage of a perceptron</dd>
+<dt>logic gate</dt><dd>a rule that takes 0s and 1s and gives 0 or 1. AND means "1 only if both are 1", OR means "1 if at least one is 1", NAND is the opposite of AND</dd>
+</dl></div>
+<p>Surprisingly, with well-chosen weights and bias a perceptron becomes a logic gate. The example builds AND, OR and NAND from hand-picked numbers.</p>
 <table>
-<tr><th>Node</th><th>Forward</th><th>Backward (given upstream gradient d)</th></tr>
-<tr><td>Add</td><td>z = x + y</td><td>dx = d, dy = d (copies the gradient)</td></tr>
-<tr><td>Multiply</td><td>z = x · y</td><td>dx = d · y, dy = d · x (swaps the inputs)</td></tr>
-<tr><td>Affine</td><td>Y = XW + b</td><td>dX = dY Wᵀ, dW = Xᵀ dY, db = Σ dY</td></tr>
-<tr><td>ReLU</td><td>y = max(0, x)</td><td>dx = d where x &gt; 0, else 0</td></tr>
-<tr><td>Softmax + cross-entropy</td><td>L = −log p<sub>t</sub></td><td>ds = p − onehot(t) (a remarkably simple result)</td></tr>
+<tr><th>Gate</th><th>w₁</th><th>w₂</th><th>b</th><th>Total for input (1, 1)</th><th>Total for input (0, 1)</th></tr>
+<tr><td>AND</td><td>0.5</td><td>0.5</td><td>−0.7</td><td>+0.3 → 1</td><td>−0.2 → 0</td></tr>
+<tr><td>OR</td><td>0.5</td><td>0.5</td><td>−0.2</td><td>+0.8 → 1</td><td>+0.3 → 1</td></tr>
+<tr><td>NAND</td><td>−0.5</td><td>−0.5</td><td>0.7</td><td>−0.3 → 0</td><td>+0.2 → 1</td></tr>
 </table>
-<p>Always check a hand-written backward pass with a <strong>gradient check</strong>: compare it with the numerical gradient. In the XOR example the largest relative difference for any parameter is below 4 × 10<sup>−10</sup>. A bug would show up as a difference of 10<sup>−2</sup> or more.</p>
-<div class="key"><p><strong>Backpropagation is the chain rule on a graph.</strong> Every deep-learning framework (Chapter 20) does exactly this, automatically, for any graph your code builds.</p></div>
+<p>Let us check AND by hand. For input (1, 1): 0.5×1 + 0.5×1 − 0.7 = 0.3, above 0, so the answer is 1. For input (0, 1): 0.5×0 + 0.5×1 − 0.7 = −0.2, below 0, so the answer is 0. The bias −0.7 acts as a threshold, "the votes must reach 1.4", and only both inputs being 1 gets over it. OR just lowers the threshold by using a bias of −0.2. NAND flips the signs of the weights and the bias.</p>
+<p>A picture makes this easy to see. What a perceptron does is draw <strong>one straight line</strong> on the plane: one side answers 1, the other side answers 0. The line is where the total is exactly 0, and the weights and bias set its position and tilt. In <code>gates.png</code>, which the example saves, the first three panels are AND, OR and NAND. Filled dots are inputs that must answer 1, hollow dots must answer 0, and the orange line separates them.</p>
+<p>The <code>perceptron</code> function in <a href="#ex-perceptron_gates">perceptron_gates.py</a> is the whole implementation: compute the weighted sum, return 1 if it is above 0. The output lists the total and the answer of every gate for all four inputs.</p>
 
-<h2>5. A network built from layers</h2>
-<p>Following <em>Deep Learning from Scratch</em>, <a href="#ex-two_layer_net">two_layer_net.py</a> writes each layer as a small class with <code>forward()</code> and <code>backward()</code>: <code>Affine</code>, <code>ReLU</code> and <code>SoftmaxWithLoss</code>. A network is a list of layers; the forward pass calls them in order, backpropagation calls <code>backward()</code> in reverse. Adding a layer means adding one class.</p>
-<p>Trained with plain SGD (learning rate 0.1, batches of 32) on the 8×8 digits, the network goes from 9.8% test accuracy (chance) to 77.4% after one epoch and 96.7% after thirty; 18 of 540 test digits remain wrong, several of them 8s. The weights start as small random numbers scaled by √(2/n) — <em>He initialisation</em>, explained in Chapter 20. Starting all weights at zero would make every hidden unit identical forever.</p>
-<h3>Local minima</h3>
-<p>The loss surface of a network is not a bowl. With a different random start (<code>default_rng(0)</code>) the XOR network stalls at a loss of about 0.35, with two answers stuck near 0.5. In large networks such bad minima are rare in practice, but the starting point and the optimiser matter — the subject of Chapter 20.</p>
+<h2>3. XOR: a problem one line cannot solve, and layers</h2>
+<div class="intuition">
+<p>Four dots lie on a table. Two dots on one diagonal are blue and the two dots on the other diagonal are white. Try to separate them with one stick (one straight line). It is impossible. You need two sticks, or you must sort once and then sort again. That is the XOR problem.</p>
+</div>
+<div class="terms"><dl>
+<dt>XOR (exclusive or)</dt><dd>gives 1 only when the two inputs <em>differ</em>. (0,1) and (1,0) give 1; (0,0) and (1,1) give 0</dd>
+<dt>hidden layer</dt><dd>a row of neurons between the input and the output. It is called "hidden" because the user never sees it directly</dd>
+<dt>MLP (multi-layer perceptron)</dt><dd>a neural network with hidden layers, made by stacking layers</dd>
+</dl></div>
+<p>A single perceptron draws one straight line. In XOR the two points that must answer 1, (0,1) and (1,0), sit on one diagonal, and the two that must answer 0, (0,0) and (1,1), sit on the other. Whatever line you draw, you cannot get the same colour alone on each side.</p>
+<p>Let us check with the computer. The example tries every weight w₁, w₂ and bias b from −1.0 to 1.0 in steps of 0.1. That is 21 × 21 × 21 = 9,261 perceptrons, and it counts how many get all four inputs right.</p>
+<table>
+<tr><th>Gate</th><th>Perceptrons that get all four inputs right (out of 9,261)</th></tr>
+<tr><td>AND</td><td>224</td></tr>
+<tr><td>OR</td><td>385</td></tr>
+<tr><td>NAND</td><td>159</td></tr>
+<tr><td>XOR</td><td><strong>0</strong></td></tr>
+</table>
+<p>AND, OR and NAND have hundreds of solutions, but XOR has none. That is what "a single perceptron cannot learn XOR" means. Trying finer steps would not help, because the problem is the shape itself: one straight line.</p>
+<p>The solution is <strong>stacking layers</strong>. XOR can be rewritten as "at least one is on (OR), but not both (NAND)". Combine the two with AND.</p>
+<table>
+<tr><th>x₁</th><th>x₂</th><th>NAND</th><th>OR</th><th>AND of both = XOR</th></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+</table>
+<p>The last calculation in the example prints exactly this table. In layer 1, a NAND perceptron and an OR perceptron receive the same input and answer side by side. In layer 2, an AND perceptron receives their two answers and gives the conclusion. The fourth panel of <code>gates.png</code> has two lines, and the points in the band between the lines answer 1. What a layer does is "draw several lines, then combine the results".</p>
+<p>This idea is much more general. A multi-layer perceptron with one hidden layer can imitate any continuous function as closely as you like, if it has enough hidden units. This is called the <em>universal approximation theorem</em>. The next section shows with a picture why that is possible.</p>
+
+<h2>4. Activation functions: why a network needs a "bend"</h2>
+<div class="intuition">
+<p>However long you join garden hoses together, a straight hose stays straight. You cannot make a curved road by only joining straight pieces. To make curves you need <strong>parts that bend</strong>. In a neural network those bending parts are the activation functions.</p>
+</div>
+<div class="terms"><dl>
+<dt>activation function</dt><dd>a function that turns the weighted sum into the neuron's final output. The step function is only one of them</dd>
+<dt>linear</dt><dd>made only of multiplying and adding: a straight-line kind of calculation</dd>
+<dt>non-linear</dt><dd>bent or curved: not a straight-line calculation</dd>
+<dt>saturation</dt><dd>when the input is very large or very small and the output stops changing and goes flat</dd>
+</dl></div>
+<p>First let us see what happens without a bend. If layer 1 is "multiply by 3" and layer 2 is "multiply by 2", together they are just "multiply by 6". In <a href="#ex-activations">activations.py</a>, the input (1, 2, 5) gives [6, 12, 30] through the two layers and [6, 12, 30] through the single layer. Matrices behave the same way. With W₁ = [[1, 2], [0, 1]], W₂ = [[2, 0], [1, 3]] and v = (1, −1), W₂(W₁v) = (−2, −4) and (W₂W₁)v is also (−2, −4). However many layers you stack, they equal a single layer, so stacking would be pointless.</p>
+<p>But put a ReLU between the two layers and this shortcut is blocked. With the same numbers, W₂ · ReLU(W₁v) is computed from W₁v = (−1, −1), which ReLU turns into (0, 0), and the result is (0, 0), completely different.</p>
+<p>These are the common activation functions. The example applies each to the same inputs −2, −1, 0, 1, 2.</p>
+<table>
+<tr><th>Function</th><th>What it does</th><th>z = −2</th><th>z = −1</th><th>z = 0</th><th>z = 1</th><th>z = 2</th></tr>
+<tr><td>step</td><td>1 if above 0, else 0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>sigmoid</td><td>an S-curve squeezing every number into 0 to 1</td><td>0.119</td><td>0.269</td><td>0.5</td><td>0.731</td><td>0.881</td></tr>
+<tr><td>tanh</td><td>an S-curve squeezing into −1 to 1 (centred on 0)</td><td>−0.964</td><td>−0.762</td><td>0</td><td>0.762</td><td>0.964</td></tr>
+<tr><td>ReLU</td><td>keeps positives, turns negatives into 0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>GELU</td><td>a smooth version of ReLU</td><td>−0.046</td><td>−0.159</td><td>0</td><td>0.841</td><td>1.954</td></tr>
+</table>
+<p>As formulas:</p>
+<p class="formula">sigmoid(z) = 1 / (1 + e<sup>−z</sup>)  ,  ReLU(z) = max(0, z)</p>
+<p class="read">How to read it: "Sigmoid of z is 1 divided by (1 plus e to the power minus z)." Here e is a constant, about 2.718. When z is very large, e<sup>−z</sup> is close to 0 and the result is close to 1; when z is very negative, e<sup>−z</sup> is huge and the result is close to 0. "ReLU of z is the larger of 0 and z": 0 for a negative z, and z itself for a positive z.</p>
+<p>It is worth knowing each function's character. The step function is flat almost everywhere, so you cannot tell "how much does the result change if I change the input a little". That makes it useless for the gradient-based learning in the coming chapters, and real networks use smooth functions. Sigmoid and tanh are smooth but <strong>saturate</strong> at both ends: for very large or very small inputs the slope is nearly 0 and learning slows down. ReLU is very cheap to compute and does not saturate on the positive side, so it is the default in most networks. GELU is a smoothed ReLU that dips to about −0.17 on the negative side before rising, and it is used in the Transformer models of <a data-ch="transformers"></a>.</p>
+<p>What shape do bends make together? The second part of the example builds a very small network (1 input → 3 ReLU hidden units → 1 output). One ReLU unit is a "hinge": flat, then rising from some point. The three hinges sit at x = −2, 0 and 1.5, and the output weights are +1, −2 and +2. Their weighted sum works out like this.</p>
+<table>
+<tr><th>x</th><th>Outputs of the three hidden units</th><th>Network output</th></tr>
+<tr><td>−3.0</td><td>0, 0, 0</td><td>0.00</td></tr>
+<tr><td>−1.0</td><td>1, 0, 0</td><td>1.00</td></tr>
+<tr><td>0.0</td><td>2, 0, 0</td><td>2.00</td></tr>
+<tr><td>1.0</td><td>3, 1, 0</td><td>1.00</td></tr>
+<tr><td>1.5</td><td>3.5, 1.5, 0</td><td>0.50</td></tr>
+<tr><td>3.0</td><td>5, 3, 1.5</td><td>2.00</td></tr>
+</table>
+<p>The right-hand picture in <code>relu_pieces.png</code> is this output. It is flat, rises, falls, then rises again: a line shaped a little like a "W", made with three bends. With more hinges in the right places you can imitate any curve. That is what the universal approximation theorem says.</p>
+
+<h2>5. Stacking layers and passing numbers through: the forward pass</h2>
+<div class="intuition">
+<p>Think of an assembly line. The material (input) passes the first workbench (layer 1) and becomes a half-finished part (hidden values), then passes the second workbench (layer 2) and becomes the finished product (output scores). The numbers only move in one direction, so this is called the <strong>forward pass</strong>.</p>
+</div>
+<div class="terms"><dl>
+<dt>layer</dt><dd>a group of neurons that receive the same inputs and compute side by side</dd>
+<dt>forward pass</dt><dd>passing numbers once from the input to the output and computing everything on the way</dd>
+<dt>score</dt><dd>a number the last layer produces that is not yet a probability: one per class (possible answer)</dd>
+</dl></div>
+<p>The network in <a href="#ex-forward_pass">forward_pass.py</a> is 2 inputs → 3 hidden units (ReLU) → 2 output scores. The input is x = (1.0, 2.0). Each hidden unit is a "perceptron that uses ReLU". Let us compute by hand.</p>
+<table>
+<tr><th>Hidden unit</th><th>Calculation (x₁·w₁ + x₂·w₂ + b)</th><th>Total</th><th>After ReLU</th></tr>
+<tr><td>1</td><td>1.0×0.5 + 2.0×0.2 + 0.1</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>2</td><td>1.0×(−1.0) + 2.0×0.4 + 0.0</td><td>−0.20</td><td>0.00</td></tr>
+<tr><td>3</td><td>1.0×0.3 + 2.0×0.6 + 0.2</td><td>1.70</td><td>1.70</td></tr>
+</table>
+<p>Hidden unit 2 had a negative total, so ReLU switched it off to 0. In matrix form the whole step is one line. Collect the weights in a matrix W₁ (rows are inputs, columns are hidden units); the calculation is <code>x @ W1 + b1</code>, and applying ReLU gives the hidden values (1.0, 0.0, 1.7). The example prints the loop result and the NumPy result so you can see they agree.</p>
+<p>Layer 2 works the same way. Multiply the hidden values (1.0, 0.0, 1.7) by the layer-2 weights. The first score is 1.0×1.0 + 0.0×0.5 + 1.7×(−0.4) + 0.0 = 0.32 and the second is 1.0×(−1.0) + 0.0×0.8 + 1.7×0.3 + 0.1 = −0.39. This matches the printed <code>scores: [ 0.32 -0.39]</code>.</p>
+<p>Note that every layer is the same recipe repeated: "matrix multiply + add bias + activation function". That is why <a data-ch="vectors"></a> said that one layer of a neural network is a matrix multiplication plus a simple function.</p>
+<p>A real-sized network is the same. The last part of the example takes 8×8 pictures of handwritten digits (64 pixels), passes them through 50 hidden units and produces 10 scores (for the digits 0 to 9). The numbers to learn (weights and biases) are 64×50 + 50 + 50×10 + 10 = 3,760. It has not learned anything and its weights are random, so its accuracy is 0.090, about the same as blind guessing at 0.100. For the first picture, which shows a 0, the network gives its highest probability, 0.21, to the digit 3. How the network actually learns is the subject of the next chapters.</p>
+
+<h2>6. Softmax: turning scores into probabilities</h2>
+<div class="intuition">
+<p>Scores like (0.32, −0.39) are awkward to read. We want to know "what is the chance that it is the first one?" If we <strong>make every score positive and divide so the total is 1</strong>, we get probabilities. Softmax does that.</p>
+</div>
+<div class="terms"><dl>
+<dt>softmax</dt><dd>a function that turns a list of scores into a list of probabilities that add up to 1. A bigger score gives a bigger probability</dd>
+<dt>exp (exponential function)</dt><dd>e<sup>s</sup>. For any number s the result is always positive, and it grows quickly as s grows</dd>
+<dt>overflow</dt><dd>when a number gets bigger than the computer can hold, and the calculation breaks</dd>
+</dl></div>
+<p>Take the scores (0.32, −0.39). First apply exp to each: e<sup>0.32</sup> = 1.377 and e<sup>−0.39</sup> = 0.677. Their total is 2.054. Divide each by the total: 1.377 / 2.054 = 0.67 and 0.677 / 2.054 = 0.33. The two probabilities add to 1.0, and the higher score has the higher probability.</p>
+<p class="formula">p<sub>k</sub> = e<sup>s<sub>k</sub></sup> / (e<sup>s<sub>1</sub></sup> + e<sup>s<sub>2</sub></sup> + … + e<sup>s<sub>n</sub></sup>)</p>
+<p class="read">How to read it: "The k-th probability p is e to the power of the k-th score s, divided by the sum of e to the power of every score." The denominator is the same total for every class, so the probabilities always add up to 1.</p>
+<p>There is a trap on a computer. If a score is large, such as 1000, then e<sup>1000</sup> is beyond what the computer can represent (overflow) and the result is <code>nan</code> (not a number). In the example, a naive softmax of the scores (1000, 999) prints <code>[nan nan]</code>. The fix is to <strong>subtract the largest score from every score</strong>. This multiplies the top and the bottom by the same number, so the result does not change, but the largest exponent becomes e⁰ = 1 and nothing overflows. The safe version gives <code>[0.731 0.269]</code> for the same scores. That equals the softmax of (1, 0), because only the <em>difference</em> between the scores matters.</p>
+<p><strong>Going further (optional):</strong> the softmax output can be read as "the probability of being the right answer". How to measure how close that probability is to the truth (the cross-entropy loss), and how to send the blame for a wrong answer backwards, are taught in <a data-ch="backprop"></a>.</p>
+
+<div class="key">
+<p><strong>Summary of this chapter</strong></p>
+<ul>
+<li>A <strong>neuron</strong> is a weighted sum: every input times its weight, all added up, plus a bias. Weights are importance, the bias is a threshold.</li>
+<li>A <strong>perceptron</strong> outputs 1 when the weighted sum is above 0. With the right weights it becomes AND, OR or NAND, and what it does is draw one straight line on the plane.</li>
+<li>One line cannot solve <strong>XOR</strong> (0 of 9,261 perceptrons), but <strong>stacking layers</strong> can.</li>
+<li><strong>Activation functions</strong> (ReLU, sigmoid, tanh, GELU) provide the bends. Without a bend, any number of layers equals a single layer.</li>
+<li>The <strong>forward pass</strong> repeats "matrix multiply + bias + activation" layer by layer, and at the end <strong>softmax</strong> turns the scores into probabilities that add up to 1.</li>
+</ul>
+</div>
 
 <h2>Exercises</h2>
 <div class="exercise">
 <ol>
-<li>Draw the computational graph of L = (wx + b − y)² and compute ∂L/∂w and ∂L/∂b by passing gradients backwards through it. Check with the numerical gradient.</li>
-<li>Change the hidden activation of <code>xor_backprop.py</code> from tanh to ReLU (remember its derivative in <code>backward</code>). Does the gradient check still pass? How many seeds out of ten solve XOR?</li>
-<li>In <code>two_layer_net.py</code>, try 10, 50 and 200 hidden units. Plot test accuracy against size. Where does overfitting begin?</li>
-<li>Show that softmax(s + c) = softmax(s) for any constant c. Why does the code subtract the maximum score?</li>
+<li><strong>(By hand)</strong> In the picnic example, change the weight of "friends come" from 1.0 to 3.0. What is Sunday's total (cloudy, free time, friends come) and what is the decision? <em>Hint: compute 0 + 2.0 + (3.0 × 1) + (−4.0).</em></li>
+<li><strong>(By hand)</strong> Find weights w₁, w₂ and a bias b that make a NOR gate, which gives 1 <em>only when both inputs are 0</em>. Check all four inputs (0,0), (0,1), (1,0), (1,1). <em>Hint: keep the NAND weights (−0.5, −0.5) and change only the bias. The total for (0,0) must be positive and the total for (0,1) must be 0 or less.</em></li>
+<li><strong>(By hand)</strong> What is the softmax of the scores (1, 1, 1) for three classes? Does it change for the scores (5, 5, 5)? <em>Hint: when the three numerators are equal, the denominator is three times a numerator.</em></li>
+<li>In <code>perceptron_gates.py</code>, change the bias of AND from −0.7 to −0.2 and run it. Which gate do you get? Explain with a table of totals. <em>Hint: a gate with the same weights and bias already exists.</em></li>
+<li>In <code>forward_pass.py</code>, change the second value of <code>b1</code> from 0.0 to 1.0 so that hidden unit 2 switches on. How do the hidden values, the scores and the probabilities change? Predict by hand first, then check. <em>Hint: hidden unit 2's total goes from −0.20 to 0.80.</em></li>
 </ol>
 </div>
