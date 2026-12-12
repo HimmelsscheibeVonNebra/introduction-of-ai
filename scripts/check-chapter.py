@@ -6,6 +6,10 @@
 ERROR lines must be fixed before the chapter is built. WARN lines deserve a
 look; some are fine (a decimal in an exercise that no example prints, say).
 Checks:
+  pictures every numbered section has at least one concept picture
+          (<figure class="note-figure">), the same pictures in the same order in
+          both languages, alt text and a caption on every picture, the story box
+          has two pictures, every drawn picture is shown
   notes   matching tags; title, "before you start" box; a plain-words box at the
           start of every numbered section; at least one terms box; every formula
           followed by a "how to read it" line; summary and exercises; the same
@@ -182,6 +186,74 @@ def check(cid):
     media = folder / "media"
     if media.exists() and not list(media.glob("*.py")):
         W("media/ has pictures but no script that draws them")
+
+    # ---------- concept pictures ----------
+    shown = {}
+    for lang in ("en", "ko"):
+        path = folder / f"notes.{lang}.html"
+        if not path.exists():
+            continue
+        html = path.read_text(encoding="utf-8")
+        for m in re.finditer(r'<figure class="(note|story)-figure">(.*?)</figure>', html, flags=re.S):
+            img = re.search(r'<img src="media/([^"]+)" alt="([^"]*)"', m.group(2))
+            cap = re.search(r"<figcaption>(.*?)</figcaption>", m.group(2), flags=re.S)
+            what = img.group(1) if img else "a picture"
+            if not img:
+                E(f"notes.{lang}: a figure has no <img src=\"media/...\" alt=\"...\">")
+            elif len(img.group(2).strip()) < 20:
+                E(f"notes.{lang}: {what} needs alt text that says what the picture shows")
+            if not cap or not text_of(cap.group(1)):
+                E(f"notes.{lang}: {what} has no <figcaption>")
+            elif img and text_of(cap.group(1)) == img.group(2).strip():
+                W(f"notes.{lang}: {what} has the same words as alt text and as caption")
+        names = re.findall(r'<figure class="note-figure">\s*<img src="media/fig-([a-z0-9-]+)\.(?:ko|en)\.png"', html)
+        if len(names) != html.count('class="note-figure"'):
+            E(f"notes.{lang}: every <figure class=\"note-figure\"> must show media/fig-NAME.{lang}.png")
+        for n in sorted({n for n in names if names.count(n) > 1}):
+            W(f"notes.{lang}: fig-{n} is shown more than once")
+        shown[lang] = names
+        for _, head, body in [x for x in sections(html) if re.match(r"\d+\.", x[1])]:
+            if 'class="note-figure"' not in body:
+                E(f"notes.{lang}: section '{head}' has no picture (<figure class=\"note-figure\">)")
+            elif re.match(r'\s*<figure', body):
+                E(f"notes.{lang}: section '{head}' starts with a picture; the plain-words box comes first")
+        for tag in ("p", "li", "td", "dd"):
+            if re.search(rf"<{tag}\b[^>]*>(?:(?!</{tag}>).)*<figure", html, flags=re.S):
+                E(f"notes.{lang}: a <figure> sits inside <{tag}>; put it on its own line between blocks")
+        for box in ("intuition", "terms", "prereq", "key", "exercise"):
+            for m in re.finditer(rf'<div class="{box}">(.*?)</div>', html, flags=re.S):
+                if "<figure" in m.group(1):
+                    E(f"notes.{lang}: a <figure> sits inside the {box} box; put it after the box")
+        for body in re.findall(r'<div class="story">(.*?)</div>', html, flags=re.S):
+            if body.count('class="story-figure"') < 2:
+                W(f"notes.{lang}: the story box has only one picture (a second one is expected)")
+            if 'class="note-figure"' in body:
+                E(f"notes.{lang}: pictures inside the story box use class=\"story-figure\"")
+        info.append(f"notes.{lang}: {html.count('<img ')} pictures ({len(names)} concept pictures)")
+    if len(shown) == 2 and shown["en"] != shown["ko"]:
+        E("notes: the concept pictures differ between English and Korean (same pictures, same order): "
+          f"en {shown['en']} / ko {shown['ko']}")
+    if media.exists():
+        used = set()
+        for lang in ("en", "ko"):
+            path = folder / f"notes.{lang}.html"
+            if path.exists():
+                used |= set(re.findall(r'src="media/([^"]+)"', path.read_text(encoding="utf-8")))
+        for f in sorted(media.glob("fig-*.ko.png")):
+            if not (media / f.name.replace(".ko.png", ".en.png")).exists():
+                E(f"media/{f.name} has no English twin")
+            if f.name not in used:
+                W(f"media/{f.name} is drawn but not shown in the notes")
+        if list(media.glob("fig-*.png")) and not (media / "figures.py").exists():
+            E("media/ has fig-*.png but no figures.py that draws them")
+        try:
+            from PIL import Image
+            for f in sorted(media.glob("fig-*.png")):
+                w, h = Image.open(f).size
+                if not (480 <= w <= 1150 and 160 <= h <= 640):
+                    W(f"media/{f.name} is {w}x{h} pixels (expected about 770-1000 wide, 280-520 tall)")
+        except ImportError:
+            pass
 
     # ---------- meta and examples ----------
     obj = meta.get("objectives", {})

@@ -120,22 +120,24 @@
 <p><strong>What this chapter does:</strong> You learn what exactly "a machine learns" means, what kinds of learning there are, how to turn a messy table into numbers a model can use, why we split the data, and the most important danger in machine learning: <em>overfitting</em>. We first "learn" a rule by hand on a tiny example, and then do the same in code.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>If you are asked to write down the rule for recognising a cat photo, nobody can. Yet a small child recognises cats after seeing a few. Instead of writing the rule, we <strong>show many examples and let the machine find the rule itself</strong>. That is machine learning.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>A program that learned by playing checkers (1950s)</h3>
 <p>In the 1950s Arthur Samuel, a researcher at IBM in the United States, wrote a program that played checkers. It ran on the IBM 701, IBM's first commercial computer, which had very little memory. Instead of teaching the program every move, Samuel gave it a formula for scoring a position. The formula counted things such as how many pieces were left, how many kings there were, and how close pieces were to becoming kings. The program chose its moves by these scores.</p>
 <p>What was new was that the program adjusted its own scoring formula. It played many games, looked back at which moves had been good, and changed how it scored. It also played thousands of games against itself. In 1959 Samuel published this work as "Some Studies in Machine Learning Using the Game of Checkers", and he is known as the person who coined the term "machine learning". According to the IEEE Computer Society, the program beat the Connecticut state checkers champion in 1961.</p>
-<figure class="story-figure"><img src="../content/ml-intro/media/story.en.png" alt="On the left, a checkers board with red and blue pieces. On the right, a loop of three steps: 1. play a game, 2. score the positions, 3. adjust the weights of the scoring formula."><figcaption>The board is a made-up position, and the loop on the right is a sketch of the idea: play, score, adjust, and repeat.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-story-timeline.en.png" alt="A horizontal timeline with three dots. 1950s: checkers program (IBM 701); 1959: paper on machine learning using the game of checkers; 1961: beat the Connecticut checker champion."><figcaption>The three moments of the story in order: the program, the paper, and the win over a champion. The spacing between the years is not to scale.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/story.en.png" alt="On the left, a checkers board with red and blue pieces. On the right, a loop of three steps: 1. play a game, 2. score the positions, 3. adjust the weights of the scoring formula."><figcaption>The board is a made-up position, and the loop on the right is a sketch of the idea: play, score, adjust, and repeat.</figcaption></figure>
 <p>This is what <strong>learning</strong> means in this chapter. Instead of a person writing the rules, the program improves its scoring formula from experience (data). The same loop lives on in machine learning today.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Arthur_Samuel_(computer_scientist)">Wikipedia — Arthur Samuel (computer scientist)</a> · <a href="https://history.computer.org/pioneers/samuel.html">IEEE Computer Society — Arthur Lee Samuel</a></p>
 </div>
 <p>In the earlier chapters we built agents whose knowledge people wrote in directly: the successor functions and heuristics of route finding, logic rules, probability tables. If an expert can write the knowledge down, this approach is excellent. But nobody can write down the rule that recognises a cat, predicts tomorrow's electricity demand, or puts search results in a good order. So <strong>machine learning</strong> gets its knowledge from <em>data</em>. Most of today's AI is built this way.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-rules-vs-examples.en.png" alt="The top row links input, rules written by hand and answer with arrows. The bottom row links examples plus answers, learning and rules."><figcaption>In the top row the rules come from a person; in the bottom row the rules are the result of learning. A sketch of the idea.</figcaption></figure>
 <p>Learning from data has a trap, though. A rule that has learned often works well <em>only on the data it practised on</em> and fails on new data. This chapter teaches the basic habits that avoid that trap.</p>
 
-<h2>1. What is learning?</h2>
+<h2 id="s1-en">1. What is learning?</h2>
 <div class="intuition">
 <p>A student before an exam solves past papers, picks up the tricks, and if the tricks also work on questions never seen before, we say the student "learned". A student who only memorised the answers to the past papers did not learn. It is the same for machines: find a rule from examples, and it must also be right on <em>new</em> inputs.</p>
 </div>
@@ -147,6 +149,7 @@
 <dt>generalisation</dt><dd>the property that a rule also works well on new data that it did not see while learning</dd>
 </dl></div>
 <p>Tom Mitchell's classic definition: a program <em>learns</em> from experience E if its performance on a task T, measured by a measure P, improves with E. For a spam filter, T is classifying mail, P is the share classified correctly, and E is the mails the user has marked as "spam".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-task-experience-performance.en.png" alt="An arrow from experience E (mails marked spam by users) through a robot-shaped program to task T (sorting mail), and an arrow down from T to measure P (share sorted correctly)."><figcaption>Match the three letters of the definition to the spam filter. If P improves as E grows, that is learning. A sketch of the idea.</figcaption></figure>
 <p>Let us try on a small example. The example <a href="#ex-learn_threshold">learn_threshold.py</a> is about "will a student pass the exam?" The feature is one number, hours studied per week, and the label is pass (1) or fail (0). We have records of 12 past students.</p>
 <table>
 <tr><th>Hours studied</th><th>1.0</th><th>2.0</th><th>2.5</th><th>3.0</th><th>4.0</th><th>4.5</th><th>5.0</th><th>6.0</th><th>6.5</th><th>7.0</th><th>8.0</th><th>9.5</th></tr>
@@ -158,11 +161,13 @@
 <tr><td>Mistakes</td><td>4</td><td>3</td><td>2</td><td>2</td><td><strong>1</strong></td><td>2</td><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
 </table>
 <p>In the output, the first threshold with the fewest mistakes (1) is 4.5, so the <em>learned rule</em> is "pass if hours ≥ 4.5". (5.5 and 6.0 also make 1 mistake, but we keep the first minimum we meet.) On the past students it does far better than the teacher's rule (4 mistakes). But the real exam is <strong>new students</strong>. Applied to 8 new students, the teacher's rule gets 4 of 8 right and the learned rule gets 7 of 8. The rule generalised.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-mistakes-by-threshold.en.png" alt="A bar chart of thresholds from 0 to 10 in steps of 0.5. Each bar is the number of mistakes among the 12 past students; the bar at 4.5 (1 mistake) is green and the bar at 8.0 (4 mistakes) is red."><figcaption>Counting the mistakes for every threshold is all there is to this learning. The first of the lowest bars, 4.5, is the learned rule, and the teacher's 8.0 is much higher.</figcaption></figure>
 <p>In the picture (<code>threshold.png</code>), the solid blue line is the learned threshold and the grey dashed line is the teacher's. Green dots passed, red dots failed. You can see that the blue line separates green from red much better.</p>
 <p>The example also shows a "bad kind of learning" on purpose. A <strong>memoriser</strong> stores all 12 past students exactly. On the past it gets all 12 right. But for 6 of the 8 new students it answers "no idea", and for the student with 5.0 hours it repeats the memorised (5.0 hours, fail), answers 0, and is wrong (the truth is pass). Only memorising is not learning.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-new-students.en.png" alt="A table of 8 new students: hours studied and the true answer, then the answers of the teacher's rule, the learned rule and the memoriser. Right answers are green, wrong ones red, and no-idea cells are gray question marks; the scores are 4/8, 7/8 and 1/8."><figcaption>The learned rule gets 7 of the 8 new students right, while the memoriser says no idea for most of them and is wrong on one of the two it answers.</figcaption></figure>
 <p><strong>Going further (optional):</strong> This example had only 21 candidate rules, so we could test them all. When there are infinitely many candidates (for example a rule made of thousands of numbers), we cannot try them all, so we use <strong>gradient descent</strong> (<a class="xref" href="../calculus/" title="Derivatives and Gradient Descent">Chapter 7</a>), which moves a little at a time in the direction in which the error shrinks. So learning is, in the end, "finding the rule with the smallest error".</p>
 
-<h2>2. Kinds of learning</h2>
+<h2 id="s2-en">2. Kinds of learning</h2>
 <div class="intuition">
 <p>It is like having several ways to study. You can learn from a workbook that has answers, you can sort material without answers to find its structure, or you can try things yourself and learn from the scores (rewards) you get.</p>
 </div>
@@ -181,9 +186,11 @@
 <tr><td>Self-supervised</td><td>inputs only; the labels are made from the data itself</td><td>predict a hidden part from the rest</td><td>an LLM's next-token prediction</td><td><a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a></td></tr>
 <tr><td>Reinforcement</td><td>rewards for actions</td><td>choose actions that maximise reward</td><td>games, robot control</td><td><a class="xref" href="../rl/" title="Reinforcement Learning Basics">Chapter 44</a></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-kinds-of-learning.en.png" alt="Four panels. Supervised: 6.0 hours is linked to passed (1) and 2.0 hours to failed (0). Unsupervised: dots fall into two dashed boxes. Self-supervised: a hidden question-mark box after two words. Reinforcement: a robot sends an action to the world and gets a reward back."><figcaption>Compare the four kinds by what is given: answers for supervised, inputs only for unsupervised, a hidden part as the answer for self-supervised, a reward for reinforcement. A sketch of the idea.</figcaption></figure>
 <p>The pass prediction above is supervised learning, and because the answer is a category, "pass/fail", it is classification. "Predict a student's exam score" would be regression, because the answer is a number.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-classification-or-regression.en.png" alt="On the left, green dots sit on the pass row and red dots on the fail row along hours studied. On the right, blue exam-score dots rise with hours studied along an orange trend line."><figcaption>If the answer is one of two categories it is classification; if it is a number on a scale it is regression. The right side is a sketch of the idea with made-up points.</figcaption></figure>
 
-<h2>3. Data: features, labels, preparation</h2>
+<h2 id="s3-en">3. Data: features, labels, preparation</h2>
 <div class="intuition">
 <p>Just as you prepare ingredients before cooking, you must prepare data before feeding it to a model. Fill the gaps, turn words into numbers, and bring numbers of very different sizes onto similar scales. Most of the time in a real machine learning project goes into this preparation.</p>
 </div>
@@ -196,17 +203,20 @@
 <dt>pipeline</dt><dd>the data-preparation steps and the model chained together in one line</dd>
 </dl></div>
 <p>The example <a href="#ex-data_prep">data_prep.py</a> makes a made-up table of 300 students. The columns are hours studied (<code>study_hours</code>), attendance (<code>attendance</code>), major (<code>major</code>) and previous GPA (<code>prior_gpa</code>), and the label is whether the student passed (<code>passed</code>). We damage the table on purpose: 25 cells of study hours and 10 cells of major are emptied. The "missing values per column" in the output shows this. 190 students have passed = 0 and 110 have passed = 1.</p>
-<h3>Split first</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-missing-cells.en.png" alt="The first 8 rows of the student table with columns study_hours, attendance, major, prior_gpa and passed. One study_hours cell and one major cell are marked NaN in red. A box on the right lists the empty cells: study_hours 25, major 10."><figcaption>Empty cells show up as NaN in the table. Across all 300 rows, 25 study-hours cells and 10 major cells are empty.</figcaption></figure>
+<h3 id="s3-1-en">Split first</h3>
 <div class="intuition">
 <p>A student who has seen the exam questions in advance cannot take a fair exam. In data preparation, too, the final test rows must be set aside <em>before</em> we look at anything.</p>
 </div>
 <p>The first thing to do, before preparing anything, is to split the table into 225 training rows and 75 test rows. If even a little of the test rows is mixed into computing statistics such as the median or the mean, it is as if we had peeked at part of the exam. This is called <strong>data leakage</strong>, and it makes results look better than they really are.</p>
-<h3>Three fixes by hand</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-split-first.en.png" alt="A strip showing the table of 300 students split into 225 training rows and 75 test rows. The median 9.3, mean 9.97 and standard deviation 4.72 are computed from the training rows; the test rows are not looked at until the final test. A red line says that mixing test rows in is data leakage."><figcaption>The split comes first, and the numbers are computed from the training rows only. Even a little test data mixed in is leakage.</figcaption></figure>
+<h3 id="s3-2-en">Three fixes by hand</h3>
 <p><strong>Fix 1: fill the gaps.</strong> Fill the empty study hours with the <em>median</em> of the training rows, 9.3. Throwing the rows away would lose data. (The mean is sometimes used instead, but the median is often preferred so that a few people who studied extremely long do not pull the value away.)</p>
 <p><strong>Fix 2: match the scales.</strong> Study hours run from about 0 to 40, and attendance from 0.4 to 1.0. With such different sizes, in methods that measure distance the large-number column swamps the small-number one, and gradient descent becomes slow. So we standardise.</p>
 <p class="formula">z = (x − μ) / σ</p>
 <p class="read">How to read it: "The standardised value z is the original value x minus the mean μ (mu), divided by the standard deviation σ (sigma)." The result says how many standard deviations x is away from the mean.</p>
 <p>After the gaps are filled, the mean of the training study hours is 9.97 and the standard deviation is 4.72. For the first training row, 12.0 hours becomes (12.0 − 9.97) / 4.72 = 0.43: 0.43 standard deviations above the mean. This matches <code>standardised 0.43</code> in the example output.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-standardise-line.en.png" alt="Two number lines. The top one shows study hours with the mean 9.97 and standard-deviation marks, and an orange dot at 12.0. The bottom one shows the standardised value z, with the same dot, now green, at 0.43. An orange arrow links them and the formula z = (12.0 − 9.97) / 4.72 is written beside it."><figcaption>Standardising changes only the scale; the point keeps its place. 12.0 becomes 0.43, meaning 0.43 standard deviations above the mean.</figcaption></figure>
 <p><strong>Fix 3: words into numbers.</strong> Algorithms compute only with numbers. If we number the majors ("CS", "EE", "Business", "Design") as CS = 1, EE = 2, …, we invent an order and sizes that do not exist, like "EE is twice CS". So we use <strong>one-hot encoding</strong>: one column per major, with a 1 only in the column that fits.</p>
 <table>
 <tr><th>Original</th><th>Business</th><th>CS</th><th>Design</th><th>EE</th></tr>
@@ -215,12 +225,15 @@
 <tr><td>Business</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
 <tr><td>Design</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
 </table>
-<h3>The same work as a pipeline</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-one-hot.en.png" alt="On the left, red boxes CS = 1 and EE = 2 show the numbering to avoid, with a note that it makes EE look twice CS. On the right, a 0-and-1 table with columns Business, CS, Design, EE and rows CS, EE, Business, Design, with a green 1 only in the matching cell."><figcaption>Numbering invents an order, while one-hot encoding gives each category its own column so that none looks larger than another.</figcaption></figure>
+<h3 id="s3-3-en">The same work as a pipeline</h3>
 <p>We bundle the three jobs we did by hand into one scikit-learn <strong>pipeline</strong>. The number columns go through "fill with the median → standardise", the word column goes through "fill with the most frequent value → one-hot encode", and then a classification model (logistic regression, <a class="xref" href="../supervised-1/" title="Supervised Learning I: Regression and Classification">Chapter 16</a>) follows. Calling <code>fit()</code> learns the medians, means, standard deviations and categories <em>from the training rows only</em>, and applies those learned values unchanged to new data. That is why no leakage occurs.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-pipeline.en.png" alt="A table (225 training rows) splits into two branches. Number columns: fill with the median, then standardise. Text columns: fill with the most common value, then one-hot encode. Both meet as seven numbers that feed a classifier (logistic regression). The first training row is [0.43, 0.27, −0.16, 0, 0, 0, 1]."><figcaption>The jobs done by hand are chained into one line. fit() learns the values it needs from the training rows only, so nothing leaks.</figcaption></figure>
 <p>The first training row, once prepared, becomes seven numbers, <code>[0.43, 0.27, -0.16, 0, 0, 0, 1]</code>. The first three are the standardised study hours, attendance and previous GPA, and the last four are the one-hot columns of the major (Business, CS, Design, EE). This student's major was empty; it was filled with the most frequent value, EE, so the last column is 1.</p>
 <p>To know whether a model is any good, compare it with a <strong>baseline</strong>. A baseline that always answers "fail" is right 0.640 of the time on the test rows. The trained model's test accuracy is 0.733. It beat the baseline, so we can say the model learned something from the data. Without the baseline, we would not know whether "64% accuracy" is a good number.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-baseline-vs-model.en.png" alt="Two horizontal bars. The baseline that always answers failed scores 0.640 test accuracy and the trained model 0.733. A dashed line marks the baseline level."><figcaption>Only when the model's bar passes the baseline's dashed line can we say it learned something.</figcaption></figure>
 
-<h2>4. Training, validation, test</h2>
+<h2 id="s4-en">4. Training, validation, test</h2>
 <div class="intuition">
 <p>A student studies from a workbook (training), uses a mock exam to choose which study method works better (validation), and takes the real exam only once (test). You cannot look at the real exam questions in advance to choose your method.</p>
 </div>
@@ -236,9 +249,11 @@
 <li>The <strong>validation set</strong> is used to choose the model and its settings (hyperparameters such as the polynomial degree or the tree depth).</li>
 <li>The <strong>test set</strong> is used <em>once</em>, at the end, to report the final performance. If you change the model after looking at the test result, the test set turns into a validation set, and the reported number becomes optimistic.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-peeking-at-the-test.en.png" alt="On the left, three steps: choose the model on validation data, use the test set once, report that number. On the right, a red loop of looking at the test result and adjusting the model, with a note that the reported number is too optimistic."><figcaption>Using the test set once gives an honest number; once you start adjusting after looking, the test set turns into a validation set. A sketch of the idea.</figcaption></figure>
 <p>The usual splits are 60/20/20 or 80/10/10. The <code>stratify=y</code> in the example makes a <em>stratified</em> split, in which the share of pass/fail is the same in training and test. If one person (a patient, a user) has several rows, split by person, so that one person's rows do not end up on both sides. Cross-validation, for when data is scarce, is in <a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-three-sets.en.png" alt="A strip split into training 60%, validation 20% and test 20%, each linked to a box below: fit the parameters (workbook), choose model and settings (mock exam), measure the final score once (the real exam)."><figcaption>Each of the three sets has its own job; the point is never to use the same data for two jobs. A sketch of the idea.</figcaption></figure>
 
-<h2>5. Overfitting and underfitting</h2>
+<h2 id="s5-en">5. Overfitting and underfitting</h2>
 <div class="intuition">
 <p>A rule that is too simple misses the important pattern (underfitting), and a rule that is too complex memorises accidental noise (overfitting). It is like a student who memorised the past papers together with their answers: perfect in practice, lost on a new question.</p>
 </div>
@@ -262,11 +277,13 @@
 <tr><td>15</td><td>0.002</td><td>0.375</td><td>60.674</td></tr>
 </table>
 <p>The training MSE in the table keeps shrinking as the degree grows, down to 0.002 at degree 15. But the test MSE is lowest at degrees 3 and 4 (0.105 and 0.106) and then rises again, exploding to 60.674 at degree 15. It is the clearest proof that a low training error does not make a good model. Look at the picture <code>overfitting.png</code>. Degree 1 (a straight line) cannot follow the bend of the curve at all: <strong>underfitting</strong>. Degree 4 follows the sine wave closely: a good fit. Degree 15 tries to pass through every single point and swings wildly at both ends: <strong>overfitting</strong>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-error-by-degree.en.png" alt="Three lines for training, validation and test MSE for degrees 0 to 15 (log scale on the vertical axis). Training error falls to 0.002 at degree 15, while test error is lowest at degree 4 (0.106) and shoots up to 60.674 at degree 15."><figcaption>Training error keeps shrinking, but test error turns back up after degrees 3 and 4. Mind the log scale: it makes big gaps look small.</figcaption></figure>
 <p>The example also shows the practical order of work. Choosing the degree on the <strong>validation set</strong> picks degree 4. The test MSE of that model, 0.106, is reported once at the end. This keeps the test set a "fair exam".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-choose-the-degree.en.png" alt="Five steps linked by arrows. 1 fit degrees 0 to 15 on 20 training points, 2 compare the errors on validation data, 3 pick degree 4 with the lowest validation error, 4 test that model only once, 5 test MSE 0.106."><figcaption>The validation set chooses the degree; the test set is used only once, at the very end.</figcaption></figure>
 <p>This is called the <strong>bias–variance trade-off</strong>. Too simple means a large bias (a systematic miss); too flexible means a large variance (how much the result changes if the data changes a little). The remedies for overfitting are more data, a simpler model, <em>regularisation</em> (penalising large parameters, <a class="xref" href="../supervised-1/" title="Supervised Learning I: Regression and Classification">Chapter 16</a>), early stopping, and averaging several models (<a class="xref" href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs">Chapter 17</a>). The remedies for underfitting are a more flexible model or better features.</p>
 <div class="key"><p><strong>The training error is not the goal.</strong> A model is only as good as its honestly measured error on data it has never seen.</p></div>
 
-<h2>6. The machine learning workflow</h2>
+<h2 id="s6-en">6. The machine learning workflow</h2>
 <div class="intuition">
 <p>In a machine learning project, keeping the order, "decide what to predict, split the data, evaluate honestly", matters more than choosing the model. Like cooking, it has an order.</p>
 </div>
@@ -279,8 +296,9 @@
 <li>Evaluate once on the test set, and analyse the mistakes.</li>
 <li>Deploy and monitor (<a class="xref" href="../mlops/" title="Deploying and Operating ML Models (MLOps)">Chapter 21</a>).</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-who-touches-which-data.en.png" alt="A table with the seven steps, 1 task to 7 deploy, across the top and all data, training set, validation set and test set down the side. Dots mark all data in steps 2 and 3, the training set in steps 4 and 5, and the validation set in step 5; the test set is marked once, in step 6."><figcaption>See which data each step touches. The test set is used only once, in step 6, so it cannot influence the choices made before. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li><strong>Machine learning</strong> finds rules from examples (data) instead of a person writing them. Learning is "picking the rule with the smallest error from the possible rules", and the goal is <strong>generalisation</strong> to new data.</li>
@@ -291,7 +309,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Name the kind of learning (supervised, unsupervised or reinforcement) for each task, and for supervised ones say classification or regression: predicting an exam score, grouping songs by sound, detecting fraudulent payments, a robot learning to walk. <em>Hint: ask whether answers (labels) are given, and whether the answer is a category or a number.</em></li>
@@ -309,22 +327,24 @@
 <p><strong>이 장에서 하는 일:</strong> "기계가 배운다"는 말이 정확히 무엇인지, 학습에 어떤 종류가 있는지, 지저분한 표를 모델이 쓸 수 있는 숫자로 바꾸는 법, 데이터를 나누는 이유, 그리고 머신러닝에서 가장 중요한 위험인 <em>과적합</em>을 배웁니다. 작은 예제에서 규칙을 손으로 "배워" 본 다음 같은 일을 코드로 합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>고양이 사진을 알아보는 규칙을 글로 써 보라고 하면 아무도 쓰지 못합니다. 그런데 어린아이는 고양이를 몇 번만 보면 알아봅니다. 규칙을 쓰는 대신 <strong>예를 많이 보여 주고 스스로 규칙을 찾게 하는 것</strong>, 이것이 머신러닝입니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>체커를 두면서 배우는 프로그램 (1950년대)</h3>
 <p>1950년대 미국 IBM의 연구자 아서 새뮤얼은 체커(서양 장기의 한 가지) 프로그램을 만들었습니다. 컴퓨터는 IBM이 처음 상품으로 내놓은 IBM 701이었고, 기억 장치가 아주 작았습니다. 새뮤얼은 사람이 수를 하나하나 가르쳐 주는 대신, 장면에 점수를 매기는 식을 주었습니다. 말이 몇 개 남았는지, 왕이 몇 개인지, 말이 왕이 되기까지 얼마나 남았는지 같은 것을 헤아려 점수를 내는 식입니다. 프로그램은 이 점수를 보고 다음 수를 골랐습니다.</p>
 <p>이 프로그램의 새로운 점은, 점수 식을 스스로 고쳐 나갔다는 것입니다. 많은 판을 두고, 어떤 수가 좋았는지 돌아보며 점수 매기는 방법을 바꾸었습니다. 자기 자신과 수천 판을 두기도 했습니다. 1959년 새뮤얼은 이 연구를 「체커 게임을 이용한 기계 학습 연구」라는 논문으로 발표했고, '기계 학습(machine learning)'이라는 말을 만든 사람으로 알려져 있습니다. 컴퓨터 협회의 기록에 따르면 이 프로그램은 1961년에 코네티컷주 체커 챔피언을 이기기도 했습니다.</p>
-<figure class="story-figure"><img src="../content/ml-intro/media/story.ko.png" alt="왼쪽은 빨간 말과 파란 말이 놓인 체커판이고, 오른쪽은 세 단계가 원을 이루는 순환 그림이다. 1. 한 판을 둔다, 2. 장면에 점수를 매긴다, 3. 점수 식의 비중을 고친다."><figcaption>체커판은 지어낸 장면이고, 오른쪽은 아이디어를 그린 스케치입니다. 두고, 점수를 매기고, 고치는 순환이 되풀이됩니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-story-timeline.ko.png" alt="가로 시간선에 점 셋. 1950년대: 체커 프로그램(IBM 701), 1959: 논문 「체커 게임을 이용한 기계 학습 연구」, 1961: 코네티컷주 체커 챔피언을 이김."><figcaption>프로그램이 만들어지고, 논문이 나오고, 챔피언을 이기기까지 이야기의 세 장면을 순서대로 놓았습니다. 연도 사이의 간격은 실제 길이와 맞지 않습니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/story.ko.png" alt="왼쪽은 빨간 말과 파란 말이 놓인 체커판이고, 오른쪽은 세 단계가 원을 이루는 순환 그림이다. 1. 한 판을 둔다, 2. 장면에 점수를 매긴다, 3. 점수 식의 비중을 고친다."><figcaption>체커판은 지어낸 장면이고, 오른쪽은 아이디어를 그린 스케치입니다. 두고, 점수를 매기고, 고치는 순환이 되풀이됩니다.</figcaption></figure>
 <p>이것이 이 장에서 말하는 <strong>학습</strong>의 모습입니다. 사람이 규칙을 적는 대신, 경험(데이터)에서 점수 식을 고쳐 가며 성능을 높입니다. 이 순환은 지금의 기계 학습에도 이어집니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Arthur_Samuel_(computer_scientist)">Wikipedia — Arthur Samuel (computer scientist)</a> · <a href="https://history.computer.org/pioneers/samuel.html">IEEE Computer Society — Arthur Lee Samuel</a></p>
 </div>
 <p>앞 장들에서는 지식을 사람이 직접 써 넣은 에이전트를 만들었습니다. 길 찾기의 후속 함수, 휴리스틱, 논리 규칙, 확률표가 그렇습니다. 전문가가 지식을 글로 적을 수 있다면 이 방법도 훌륭합니다. 하지만 고양이를 알아보는 규칙, 내일의 전력 수요를 맞히는 규칙, 검색 결과의 좋은 순서를 정하는 규칙은 아무도 글로 쓸 수 없습니다. 그래서 <strong>머신러닝</strong>은 지식을 <em>데이터</em>에서 얻습니다. 요즘 쓰이는 대부분의 AI는 이렇게 만들어집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-rules-vs-examples.ko.png" alt="위 줄은 입력, 사람이 쓴 규칙, 답이 화살표로 이어진 모습. 아래 줄은 예제와 정답, 학습, 규칙이 화살표로 이어진 모습."><figcaption>위 줄에서는 규칙이 사람의 손에서 나오고, 아래 줄에서는 학습의 결과로 규칙이 나옵니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>그런데 데이터로 배우는 일에는 함정이 있습니다. 배운 규칙이 <em>연습한 데이터에서만</em> 잘 맞고 새 데이터에서는 틀리는 일이 흔하기 때문입니다. 이 장은 그 함정을 피하는 기본 습관을 가르칩니다.</p>
 
-<h2>1. 학습이란 무엇인가?</h2>
+<h2 id="s1-ko">1. 학습이란 무엇인가?</h2>
 <div class="intuition">
 <p>시험을 앞둔 학생이 기출 문제를 풀면서 요령을 익히고, 처음 보는 문제에도 그 요령이 통하면 "배웠다"고 합니다. 기출 문제의 답만 외웠다면 배운 것이 아닙니다. 기계의 학습도 같습니다. 예제에서 규칙을 찾고, <em>처음 보는</em> 입력에서도 맞아야 합니다.</p>
 </div>
@@ -336,6 +356,7 @@
 <dt>일반화 (generalisation)</dt><dd>배울 때 보지 못한 새 데이터에서도 규칙이 잘 맞는 성질</dd>
 </dl></div>
 <p>톰 미첼의 고전적인 정의는 이렇습니다. 과제 T에 대한 성능을 척도 P로 쟀을 때, 경험 E로 그 성능이 나아진다면 프로그램은 E로부터 <em>학습한다</em>고 합니다. 스팸 필터라면 T는 메일 분류, P는 올바르게 분류한 비율, E는 사용자가 "스팸"이라고 표시한 메일들입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-task-experience-performance.ko.png" alt="왼쪽의 경험 E(사용자가 스팸이라고 표시한 메일들)에서 로봇 모양의 프로그램을 거쳐 과제 T(메일 분류)로 가는 화살표, T에서 성능 P(올바르게 분류한 비율)로 내려가는 화살표."><figcaption>정의의 세 글자가 스팸 필터에서 무엇인지 짝지어 봅니다. E가 늘어 P가 나아지면 학습입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>작은 예로 직접 해 봅시다. 예제 <a href="#ex-learn_threshold">learn_threshold.py</a>는 "학생이 시험에 통과할까?"를 다룹니다. 특징은 주당 공부 시간 하나, 레이블은 통과(1) 또는 탈락(0)입니다. 과거 학생 12명의 기록이 있습니다.</p>
 <table>
 <tr><th>공부 시간</th><th>1.0</th><th>2.0</th><th>2.5</th><th>3.0</th><th>4.0</th><th>4.5</th><th>5.0</th><th>6.0</th><th>6.5</th><th>7.0</th><th>8.0</th><th>9.5</th></tr>
@@ -347,11 +368,13 @@
 <tr><td>틀린 수</td><td>4</td><td>3</td><td>2</td><td>2</td><td><strong>1</strong></td><td>2</td><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
 </table>
 <p>출력을 보면 틀린 수가 가장 적은(1명) 첫 기준값은 4.5이므로 <em>배운 규칙</em>은 "4.5시간 이상이면 통과"입니다. (5.5나 6.0도 1명 틀리지만 처음 만난 최솟값을 고릅니다.) 과거 학생에게는 선생님의 규칙(4명 틀림)보다 훨씬 잘 맞습니다. 하지만 진짜 시험은 <strong>처음 보는 학생</strong>입니다. 새 학생 8명에게 적용하면 선생님의 규칙은 8명 중 4명, 배운 규칙은 8명 중 7명을 맞힙니다. 규칙이 일반화했다는 뜻입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-mistakes-by-threshold.ko.png" alt="기준값 0부터 10까지 0.5 간격의 막대그래프. 막대 높이는 과거 학생 12명 중 틀린 수. 4.5의 막대(1명)는 초록, 8.0의 막대(4명)는 빨강."><figcaption>기준값마다 틀린 수를 세어 본 것이 학습의 전부입니다. 가장 낮은 막대 가운데 처음 만나는 4.5가 배운 규칙이고, 선생님의 8.0은 훨씬 높습니다.</figcaption></figure>
 <p>그림(<code>threshold.png</code>)에서 파란 실선이 배운 기준값, 회색 점선이 선생님의 기준값입니다. 초록 점은 통과, 빨간 점은 탈락입니다. 파란 선이 초록과 빨강을 훨씬 잘 가르는 것을 볼 수 있습니다.</p>
 <p>예제는 일부러 "나쁜 학습"도 보여 줍니다. <strong>암기하는 기계</strong>는 과거 학생 12명을 하나도 빠짐없이 저장합니다. 과거에는 12명 모두 맞힙니다. 하지만 새 학생 8명 중 6명에게는 "no idea"(모르겠다)라고 답하고, 5.0시간 학생에게는 과거의 (5.0시간, 탈락)을 외운 대로 0이라고 답해 틀립니다(정답은 통과). 외우기만 하는 것은 학습이 아닙니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-new-students.ko.png" alt="새 학생 8명의 공부 시간과 정답 아래에 선생님 규칙, 배운 규칙, 암기 기계의 답이 놓인 표. 맞은 칸은 초록, 틀린 칸은 빨강, 모르겠다는 칸은 회색 물음표이고 맞힌 수는 4/8, 7/8, 1/8."><figcaption>배운 규칙은 새 학생 8명 중 7명을 맞히지만, 암기 기계는 대부분 모르겠다고 답하고 답한 둘 중 하나도 틀립니다.</figcaption></figure>
 <p><strong>더 알아보기 (선택):</strong> 이 예제는 후보 규칙이 21개뿐이라 전부 시험할 수 있었습니다. 후보가 무한히 많다면(예: 숫자 수천 개로 이루어진 규칙) 전부 시험할 수 없으므로, 오차가 줄어드는 쪽으로 조금씩 움직이는 <strong>경사하강법</strong>(<a class="xref" href="../calculus/" title="미분과 경사하강법">7장</a>)을 씁니다. 그래서 학습은 결국 "오차를 가장 작게 만드는 규칙 찾기"입니다.</p>
 
-<h2>2. 학습의 종류</h2>
+<h2 id="s2-ko">2. 학습의 종류</h2>
 <div class="intuition">
 <p>공부 방법이 여러 가지인 것과 같습니다. 정답이 있는 문제집으로 배울 수도 있고, 정답 없이 자료를 분류해 보며 구조를 찾을 수도 있으며, 직접 해 보고 점수(보상)를 받으며 배울 수도 있습니다.</p>
 </div>
@@ -370,9 +393,11 @@
 <tr><td>자기지도학습</td><td>입력만. 레이블은 데이터 자체에서 만든다</td><td>가려진 부분을 나머지로 예측</td><td>LLM의 다음 토큰 예측</td><td><a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a></td></tr>
 <tr><td>강화학습</td><td>행동에 대한 보상</td><td>보상을 최대화하는 행동 선택</td><td>게임, 로봇 제어</td><td><a class="xref" href="../rl/" title="강화학습 기초">44장</a></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-kinds-of-learning.ko.png" alt="네 칸. 지도학습: 6.0시간이 통과(1), 2.0시간이 탈락(0)으로 이어짐. 비지도학습: 점들이 두 묶음으로 점선 상자에 담김. 자기지도학습: 단어 두 개 뒤의 가려진 칸 물음표. 강화학습: 로봇이 환경에 행동을 보내고 보상을 받음."><figcaption>네 가지 학습을 무엇이 주어지는가로 비교해 보세요. 정답이 있으면 지도, 입력뿐이면 비지도, 가려진 부분이 정답이면 자기지도, 보상이 있으면 강화입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>앞의 통과 예측은 지도학습이고, 정답이 "통과/탈락"이라는 범주이므로 분류입니다. "학생의 시험 점수 예측"이라면 정답이 숫자이므로 회귀입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-classification-or-regression.ko.png" alt="왼쪽 그림은 공부 시간에 따라 초록 점이 통과 줄에, 빨간 점이 탈락 줄에 놓인 모습. 오른쪽 그림은 공부 시간이 늘수록 파란 시험 점수 점들이 오르는 모습과 주황 추세선."><figcaption>정답이 두 범주 중 하나면 분류, 이어지는 숫자면 회귀입니다. 오른쪽은 지어낸 점들로 그린 개념 스케치입니다.</figcaption></figure>
 
-<h2>3. 데이터: 특징, 레이블, 준비</h2>
+<h2 id="s3-ko">3. 데이터: 특징, 레이블, 준비</h2>
 <div class="intuition">
 <p>요리 전에 재료를 손질하듯, 모델에 넣기 전에 데이터를 손질해야 합니다. 빈 곳은 채우고, 글자는 숫자로 바꾸고, 크기가 제각각인 숫자는 비슷한 눈금으로 맞춥니다. 실제 머신러닝 프로젝트 시간의 대부분이 이 손질에 쓰입니다.</p>
 </div>
@@ -385,17 +410,20 @@
 <dt>파이프라인 (pipeline)</dt><dd>데이터 손질 단계들과 모델을 한 줄로 이어 붙인 것</dd>
 </dl></div>
 <p>예제 <a href="#ex-data_prep">data_prep.py</a>는 학생 300명의 지어낸 표를 만듭니다. 열은 공부 시간(<code>study_hours</code>), 출석률(<code>attendance</code>), 전공(<code>major</code>), 이전 학점(<code>prior_gpa</code>)이고, 레이블은 통과 여부(<code>passed</code>)입니다. 일부러 표를 망가뜨려 공부 시간 25칸과 전공 10칸을 비웠습니다. 출력의 "missing values per column"이 이것을 보여 줍니다. 통과 0이 190명, 1이 110명입니다.</p>
-<h3>먼저 나눈다</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-missing-cells.ko.png" alt="학생 표의 처음 8행. 열은 study_hours, attendance, major, prior_gpa, passed. study_hours의 한 칸과 major의 한 칸이 NaN으로 빨갛게 표시됨. 오른쪽 상자에는 비어 있는 칸 study_hours 25, major 10."><figcaption>빈 칸은 표에서 NaN으로 나타납니다. 300행 전체에서 공부 시간 25칸, 전공 10칸이 비어 있습니다.</figcaption></figure>
+<h3 id="s3-1-ko">먼저 나눈다</h3>
 <div class="intuition">
 <p>시험 문제를 미리 본 학생은 시험을 공정하게 치를 수 없습니다. 데이터 손질에서도 마지막 시험용 행은 <em>보기 전에</em> 따로 떼어 둬야 합니다.</p>
 </div>
 <p>손질 전에 가장 먼저 할 일은 표를 학습용 225행과 테스트용 75행으로 나누는 것입니다. 중앙값이나 평균 같은 통계를 계산하는 데 테스트 행이 조금이라도 섞이면, 시험 문제 일부를 미리 본 것과 같아집니다. 이것을 <strong>데이터 누수</strong>라고 부르며, 결과가 실제보다 좋게 나오게 만듭니다.</p>
-<h3>손으로 세 가지를 고치기</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-split-first.ko.png" alt="300명의 표가 학습용 225행과 테스트 75행으로 나뉜 띠. 학습용 행에서 중앙값 9.3, 평균 9.97, 표준편차 4.72를 계산하고, 테스트 행은 마지막 시험까지 보지 않음. 아래에 테스트 행이 섞이면 데이터 누수라는 빨간 글."><figcaption>나누기가 먼저이고 계산은 학습용 행에서만 합니다. 테스트 행이 조금이라도 섞이면 누수입니다.</figcaption></figure>
+<h3 id="s3-2-ko">손으로 세 가지를 고치기</h3>
 <p><strong>고치기 1: 빈 칸 채우기.</strong> 비어 있는 공부 시간을 학습용 행의 <em>중앙값</em> 9.3으로 채웁니다. 행을 버리면 데이터를 잃기 때문입니다. (중앙값 대신 평균을 쓰기도 하지만, 몇 명이 극단적으로 오래 공부했을 때 평균이 끌려가는 것을 피하려고 중앙값을 자주 씁니다.)</p>
 <p><strong>고치기 2: 눈금 맞추기.</strong> 공부 시간은 0~40 정도, 출석률은 0.4~1.0입니다. 크기가 이렇게 다르면 거리를 재는 방법에서 큰 숫자의 열이 작은 숫자의 열을 덮어 버리고, 경사하강법도 느려집니다. 그래서 표준화합니다.</p>
 <p class="formula">z = (x − μ) / σ</p>
 <p class="read">읽는 법: "표준화한 값 z는, 원래 값 x에서 평균 μ(뮤)를 빼고, 표준편차 σ(시그마)로 나눈 것." 결과는 "평균에서 표준편차 몇 개만큼 떨어져 있는가"입니다.</p>
 <p>빈 칸을 채운 학습용 공부 시간의 평균은 9.97, 표준편차는 4.72입니다. 첫 번째 학습용 행의 공부 시간 12.0은 (12.0 − 9.97) / 4.72 = 0.43이 됩니다. 평균보다 표준편차의 0.43배만큼 위라는 뜻입니다. 예제 출력의 <code>standardised 0.43</code>과 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-standardise-line.ko.png" alt="위쪽 수직선은 공부 시간으로 평균 9.97과 표준편차 눈금이 있고 12.0에 주황 점. 아래쪽 수직선은 표준화한 값 z로 같은 점이 0.43에 초록 점. 둘을 주황 화살표가 잇고 식 z = (12.0 − 9.97) / 4.72가 적혀 있음."><figcaption>표준화는 눈금만 바꾸고 점의 자리는 그대로입니다. 평균 위로 표준편차의 0.43배라는 뜻으로 12.0이 0.43이 됩니다.</figcaption></figure>
 <p><strong>고치기 3: 글자를 숫자로.</strong> 알고리즘은 숫자만 계산합니다. 전공 ("CS", "EE", "Business", "Design")을 CS = 1, EE = 2, …라고 번호를 매기면 "EE는 CS의 두 배"처럼 있지도 않은 순서와 크기를 만들어 냅니다. 그래서 <strong>원-핫 인코딩</strong>을 씁니다. 전공마다 열을 하나씩 만들고 해당하는 열에만 1을 적습니다.</p>
 <table>
 <tr><th>원래 값</th><th>Business</th><th>CS</th><th>Design</th><th>EE</th></tr>
@@ -404,12 +432,15 @@
 <tr><td>Business</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
 <tr><td>Design</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
 </table>
-<h3>같은 일을 파이프라인으로</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-one-hot.ko.png" alt="왼쪽 빨간 상자 CS = 1, EE = 2는 피할 번호 붙이기이고 EE가 CS의 두 배처럼 보인다는 설명. 오른쪽은 열 Business, CS, Design, EE와 행 CS, EE, Business, Design의 0과 1 표로, 해당 칸만 초록 1."><figcaption>번호를 붙이면 없는 순서가 생기지만, 원-핫 인코딩은 범주마다 열을 하나씩 주어 어느 것도 더 크지 않게 합니다.</figcaption></figure>
+<h3 id="s3-3-ko">같은 일을 파이프라인으로</h3>
 <p>손으로 한 세 가지 일을 scikit-learn의 <strong>파이프라인</strong> 하나로 묶습니다. 숫자 열은 "중앙값으로 채우기 → 표준화", 글자 열은 "가장 흔한 값으로 채우기 → 원-핫 인코딩"을 거치고, 그 뒤에 분류 모델(로지스틱 회귀, <a class="xref" href="../supervised-1/" title="지도학습 I: 회귀와 분류">16장</a>)이 이어집니다. <code>fit()</code>을 부르면 중앙값, 평균, 표준편차, 범주를 <em>학습용 행에서만</em> 배우고, 새 데이터에는 배운 값을 그대로 적용합니다. 그래서 누수가 생기지 않습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-pipeline.ko.png" alt="표(학습용 225행)에서 두 갈래. 숫자 열은 중앙값으로 채우기, 표준화. 글자 열은 가장 흔한 값으로 채우기, 원-핫 인코딩. 두 갈래가 숫자 일곱 개로 모이고 분류 모델(로지스틱 회귀)로 이어짐. 첫 학습용 행은 [0.43, 0.27, −0.16, 0, 0, 0, 1]."><figcaption>손으로 한 일이 한 줄로 이어집니다. fit()은 필요한 값을 학습용 행에서만 배우므로 누수가 생기지 않습니다.</figcaption></figure>
 <p>손질을 마친 첫 학습용 행은 일곱 개 숫자 <code>[0.43, 0.27, -0.16, 0, 0, 0, 1]</code>이 됩니다. 앞의 세 수는 공부 시간, 출석률, 이전 학점을 표준화한 값이고, 뒤의 네 수는 전공의 원-핫 열(Business, CS, Design, EE)입니다. 이 학생의 전공 칸은 비어 있었는데, 가장 흔한 값인 EE로 채워져 마지막 열에 1이 켜졌습니다.</p>
 <p>모델이 쓸 만한지 알려면 <strong>기준선</strong>과 비교해야 합니다. 항상 "탈락"이라고 답하는 기준선은 테스트에서 0.640을 맞힙니다. 학습한 모델의 테스트 정확도는 0.733입니다. 기준선을 이겼으므로 모델이 데이터에서 무언가를 배웠다고 할 수 있습니다. 기준선과 비교하지 않으면 "정확도 64%"가 좋은 숫자인지 알 수 없습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-baseline-vs-model.ko.png" alt="가로 막대 둘. 항상 탈락이라고 답하는 기준선의 테스트 정확도는 0.640, 학습한 모델은 0.733. 기준선 위치에 점선이 그어져 있음."><figcaption>모델의 막대가 기준선의 점선을 넘어야 무언가를 배웠다고 할 수 있습니다.</figcaption></figure>
 
-<h2>4. 학습, 검증, 테스트</h2>
+<h2 id="s4-ko">4. 학습, 검증, 테스트</h2>
 <div class="intuition">
 <p>수험생은 문제집으로 공부하고(학습), 모의고사로 어느 공부법이 나은지 고르고(검증), 진짜 수능을 딱 한 번 봅니다(테스트). 수능 문제를 미리 보고 공부법을 고를 수는 없습니다.</p>
 </div>
@@ -425,9 +456,11 @@
 <li><strong>검증 세트</strong>는 모델과 설정(다항식 차수나 트리 깊이 같은 하이퍼파라미터)을 고르는 데 씁니다.</li>
 <li><strong>테스트 세트</strong>는 마지막에 <em>한 번</em> 최종 성능을 보고하는 데 씁니다. 테스트 결과를 보고 모델을 고치면 테스트 세트가 검증 세트로 변해 버리고, 보고한 숫자는 실제보다 낙관적이 됩니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-peeking-at-the-test.ko.png" alt="왼쪽은 검증 세트로 모델을 고르고, 테스트 세트는 한 번만 쓰고, 그 숫자를 보고하는 세 단계. 오른쪽은 테스트 결과를 보고 모델을 고치는 일이 되풀이되는 빨간 순환과, 보고한 숫자가 실제보다 낙관적이라는 글."><figcaption>테스트 세트를 한 번만 쓰면 정직한 숫자가 나오고, 보고 고치기 시작하면 테스트가 검증 세트로 변합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>보통 60/20/20이나 80/10/10으로 나눕니다. 예제에서 쓴 <code>stratify=y</code>는 학습과 테스트에서 통과/탈락의 비율이 같게 나누는 <em>층화</em> 분할입니다. 같은 사람(환자, 사용자)의 행이 여러 개라면, 한 사람의 행이 학습과 테스트에 갈라져 들어가지 않도록 사람 단위로 나눠야 합니다. 데이터가 적을 때 쓰는 교차검증은 <a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>에서 다룹니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-three-sets.ko.png" alt="한 줄의 띠가 학습 60%, 검증 20%, 테스트 20%로 나뉘고, 각각 아래 상자로 이어짐: 매개변수를 맞춤(문제집), 모델과 설정을 고름(모의고사), 최종 성능을 한 번 잼(진짜 시험)."><figcaption>세 세트는 서로 다른 일을 맡습니다. 같은 데이터를 두 가지 일에 쓰지 않는 것이 핵심입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>5. 과적합과 과소적합</h2>
+<h2 id="s5-ko">5. 과적합과 과소적합</h2>
 <div class="intuition">
 <p>너무 단순한 규칙은 중요한 패턴을 놓치고(과소적합), 너무 복잡한 규칙은 우연한 잡음까지 외워 버립니다(과적합). 기출 문제를 답까지 통째로 외운 학생이 연습에서는 만점이지만 새 문제에서는 헤매는 것과 같습니다.</p>
 </div>
@@ -451,11 +484,13 @@
 <tr><td>15</td><td>0.002</td><td>0.375</td><td>60.674</td></tr>
 </table>
 <p>표의 학습 MSE는 차수가 커질수록 계속 줄어 15차에서 0.002까지 내려갑니다. 그러나 테스트 MSE는 3~4차에서 가장 낮은 0.105~0.106이다가 다시 올라가, 15차에서는 60.674로 폭발합니다. 학습 오차가 낮다고 좋은 모델이 아니라는 가장 분명한 증거입니다. 그림 <code>overfitting.png</code>를 보세요. 1차(직선)는 곡선의 휘어짐을 전혀 따르지 못하는 <strong>과소적합</strong>이고, 4차는 사인 곡선에 가깝게 따라가는 좋은 맞춤이며, 15차는 점 하나하나를 지나려고 양 끝에서 크게 휘어지는 <strong>과적합</strong>입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-error-by-degree.ko.png" alt="차수 0에서 15까지 학습 MSE, 검증 MSE, 테스트 MSE를 잇는 세 꺾은선(세로축은 로그 눈금). 학습 오차는 15차에서 0.002까지 내려가고, 테스트 오차는 4차에서 0.106으로 가장 낮다가 15차에서 60.674로 치솟음."><figcaption>학습 오차는 계속 줄지만 테스트 오차는 3~4차를 지나 다시 올라갑니다. 세로축이 로그 눈금이라 큰 차이가 작아 보인다는 점에 주의하세요.</figcaption></figure>
 <p>이 예제는 실전 순서도 보여 줍니다. <strong>검증 세트</strong>로 차수를 고르면 4차가 선택됩니다. 그 모델의 테스트 MSE 0.106을 마지막에 한 번 보고합니다. 이렇게 하면 테스트 세트를 "공정한 시험"으로 지킬 수 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-choose-the-degree.ko.png" alt="다섯 단계가 화살표로 이어짐. 1 학습 세트 20개로 0~15차를 맞춤, 2 검증 세트로 오차를 비교, 3 검증 오차가 가장 작은 4차를 선택, 4 그 모델을 테스트 세트로 한 번만 잼, 5 테스트 MSE 0.106."><figcaption>차수를 고르는 일은 검증 세트가 하고, 테스트 세트는 맨 끝에서 한 번만 씁니다.</figcaption></figure>
 <p>이 현상을 <strong>편향–분산 트레이드오프</strong>라고 부릅니다. 너무 단순하면 편향(체계적인 어긋남)이 크고, 너무 유연하면 분산(데이터가 조금만 달라져도 결과가 크게 달라지는 정도)이 큽니다. 과적합의 처방은 더 많은 데이터, 더 단순한 모델, <em>규제</em>(큰 매개변수에 벌점을 주는 방법, <a class="xref" href="../supervised-1/" title="지도학습 I: 회귀와 분류">16장</a>), 조기 종료, 여러 모델의 평균(<a class="xref" href="../supervised-2/" title="지도학습 II: 트리, 앙상블, SVM">17장</a>)입니다. 과소적합의 처방은 더 유연한 모델이나 더 나은 특징입니다.</p>
 <div class="key"><p><strong>학습 오차는 목표가 아닙니다.</strong> 모델은 본 적 없는 데이터에서 정직하게 잰 오차만큼만 좋습니다.</p></div>
 
-<h2>6. 머신러닝 작업 흐름</h2>
+<h2 id="s6-ko">6. 머신러닝 작업 흐름</h2>
 <div class="intuition">
 <p>머신러닝 프로젝트는 모델을 고르는 일보다 "무엇을 맞힐지 정하고, 데이터를 나누고, 정직하게 평가하는" 순서를 지키는 일이 더 중요합니다. 요리처럼 순서가 있습니다.</p>
 </div>
@@ -468,8 +503,9 @@
 <li>테스트 세트로 한 번 평가하고, 틀린 사례를 분석합니다.</li>
 <li>배포하고 감시합니다 (<a class="xref" href="../mlops/" title="ML 모델의 배포와 운영 (MLOps)">21장</a>).</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ml-intro/media/fig-who-touches-which-data.ko.png" alt="가로로 1 과제부터 7 배포까지 일곱 단계, 세로로 전체 데이터, 학습 세트, 검증 세트, 테스트 세트의 표. 점은 2와 3단계의 전체 데이터, 4와 5단계의 학습 세트, 5단계의 검증 세트이고, 테스트 세트는 6단계에 한 번만 표시됨."><figcaption>단계마다 어느 데이터를 만지는지 보세요. 테스트 세트는 6단계에서 한 번만 쓰이므로 그 전의 선택에 영향을 주지 못합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>머신러닝</strong>은 규칙을 사람이 쓰는 대신, 예제(데이터)에서 규칙을 찾습니다. 학습은 "가능한 규칙 중 오차가 가장 작은 것 고르기"이고, 목표는 새 데이터에서의 <strong>일반화</strong>입니다.</li>
@@ -480,7 +516,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 각 과제의 학습 종류(지도/비지도/강화)를 말하고, 지도학습이면 분류인지 회귀인지 답하세요: 시험 점수 예측, 소리로 노래 묶기, 부정 결제 탐지, 걷기를 배우는 로봇. <em>힌트: 정답(레이블)이 주어지는지, 그 정답이 범주인지 숫자인지 봅니다.</em></li>
@@ -1163,9 +1199,13 @@ its test MSE (reported once, at the end): 0.106</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/15-ml-intro.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/15-ml-intro.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-learn_threshold"><span lang="en">Learning a rule from examples</span><span lang="ko">예제에서 규칙 배우기</span></a></li><li><a href="#ex-data_prep"><span lang="en">From a messy table to model-ready numbers</span><span lang="ko">지저분한 표에서 모델이 쓸 수 있는 숫자로</span></a></li><li><a href="#ex-overfitting"><span lang="en">Underfitting, overfitting and holding data back</span><span lang="ko">과소적합, 과적합, 데이터를 따로 떼어 두는 이유</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>A program that learned by playing checkers (1950s)</a></li></ul></li><li><a href="#s1-en">1. What is learning?</a></li><li><a href="#s2-en">2. Kinds of learning</a></li><li><a href="#s3-en">3. Data: features, labels, preparation</a><ul><li><a href="#s3-1-en">Split first</a></li><li><a href="#s3-2-en">Three fixes by hand</a></li><li><a href="#s3-3-en">The same work as a pipeline</a></li></ul></li><li><a href="#s4-en">4. Training, validation, test</a></li><li><a href="#s5-en">5. Overfitting and underfitting</a></li><li><a href="#s6-en">6. The machine learning workflow</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>체커를 두면서 배우는 프로그램 (1950년대)</a></li></ul></li><li><a href="#s1-ko">1. 학습이란 무엇인가?</a></li><li><a href="#s2-ko">2. 학습의 종류</a></li><li><a href="#s3-ko">3. 데이터: 특징, 레이블, 준비</a><ul><li><a href="#s3-1-ko">먼저 나눈다</a></li><li><a href="#s3-2-ko">손으로 세 가지를 고치기</a></li><li><a href="#s3-3-ko">같은 일을 파이프라인으로</a></li></ul></li><li><a href="#s4-ko">4. 학습, 검증, 테스트</a></li><li><a href="#s5-ko">5. 과적합과 과소적합</a></li><li><a href="#s6-ko">6. 머신러닝 작업 흐름</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-learn_threshold"><span lang="en">Learning a rule from examples</span><span lang="ko">예제에서 규칙 배우기</span></a></li><li><a href="#ex-data_prep"><span lang="en">From a messy table to model-ready numbers</span><span lang="ko">지저분한 표에서 모델이 쓸 수 있는 숫자로</span></a></li><li><a href="#ex-overfitting"><span lang="en">Underfitting, overfitting and holding data back</span><span lang="ko">과소적합, 과적합, 데이터를 따로 떼어 두는 이유</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

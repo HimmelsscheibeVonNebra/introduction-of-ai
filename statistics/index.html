@@ -120,13 +120,14 @@
 <p><strong>What this chapter does:</strong> it introduces the tools for handling chance with numbers: random variables and distributions, expectation and variance, the law of large numbers, the normal distribution, maximum likelihood, and conditional probability with Bayes' rule. Everything is first calculated <strong>by hand</strong> on small examples such as dice, coins and a medical test, and then <strong>simulated</strong> tens of thousands of times on the computer to check that the hand calculation is right.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>When the weather forecast says "70% chance of rain tomorrow", you take an umbrella. It is not certain, but knowing how big the chance is lets you choose wisely. AI is the same. The probability that the animal in a photo is a cat, the probability that the next word is "apple": the answers of AI almost always come in the shape of a <strong>probability</strong>.</p>
 </div>
 <p>So probability and statistics are the language of AI. In this chapter you will understand from scratch what it means when a model says "I am 90% sure", why an average becomes more trustworthy the more data you collect, and what "training a model" means from the point of view of probability. We do not prove theorems. Instead we check every claim with code.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-probability-ruler.en.png" alt="A line from 0 to 1 with three dots: a coin showing heads at 0.5 (50%), rain tomorrow at 70%, and an AI saying it is 90% sure at 0.9. The left end is never happens and the right end is always happens."><figcaption>A probability is one point on a scale from 0 to 1. The forecast 70% and the AI's 90% sit on the same scale. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Random variables and distributions: numbers decided by chance</h2>
+<h2 id="s1-en">1. Random variables and distributions: numbers decided by chance</h2>
 <div class="intuition">
 <p>Before you roll a die, you do not know which face will come up. But you do know that "any of 1 to 6, all equally likely". A <strong>number whose value is decided by chance</strong> is called a random variable, and the table of how likely each value is, is its distribution.</p>
 </div>
@@ -153,9 +154,11 @@
 <tr><td>6</td><td>10132</td><td>0.1689</td></tr>
 </table>
 <p>The counts are not exactly 10,000 but wobble a little, yet all are close to 1/6 = 0.1667. Results made by chance come out <strong>"roughly as the theory says, wobbling a little"</strong>. We will see this wobble again and again.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-die-counts.en.png" alt="Six bars of almost equal height show the share of each face from 1 to 6, with 9,899, 9,981, 9,959, 9,876, 10,153 and 10,132 written inside. A dashed line at the theory value 1/6 = 0.1667 runs across the tops."><figcaption>After 60,000 rolls every share sits near the dashed line (1/6). Small wobbles like these are what chance looks like.</figcaption></figure>
 <p>A coin is a random variable too. If we count heads as 1 and tails as 0, the distribution is "0 with probability 1/2, 1 with probability 1/2".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-random-variable.en.png" alt="Top: a table for rolling a die, with faces 1 to 6 and probability 1/6 each. Bottom: a table for flipping a coin, where heads has value 1, tails has value 0, and each has probability 1/2."><figcaption>A random variable is a number decided by chance, and a distribution is the table of its values with their probabilities. Both tables add up to 1.</figcaption></figure>
 
-<h2>2. Expectation and variance: the centre and the spread</h2>
+<h2 id="s2-en">2. Expectation and variance: the centre and the spread</h2>
 <div class="intuition">
 <p>If you are asked to sum up the exam scores of students in one number, you usually give the average. But two classes with the same average can differ: in one, everyone scored about the same, and in the other the scores are far apart. So a summary needs two numbers: <strong>where the centre is (expectation)</strong> and <strong>how spread out the values are (variance)</strong>.</p>
 </div>
@@ -168,6 +171,7 @@
 <p class="formula">E[X] = 1 · (1/6) + 2 · (1/6) + 3 · (1/6) + 4 · (1/6) + 5 · (1/6) + 6 · (1/6) = 21/6 = 3.5</p>
 <p class="read">How to read it: "the expectation of X is, for each possible value, that value times its probability, all added up." E stands for expectation, and X is the face of the die.</p>
 <p>A die can never show 3.5. It is the "average over a long run". The example does the same calculation with a for loop and prints <code>expectation: 3.5</code>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-expectation-balance.en.png" alt="Six equal balls numbered 1 to 6 sit on a horizontal plank that is balanced on a single triangle pivot at 3.5. Above, the sum 1·(1/6) up to 6·(1/6) equals 21/6 = 3.5."><figcaption>Every face has the same weight (probability 1/6), so the plank balances in the middle, at 3.5. The expectation is this balance point. A sketch of the idea.</figcaption></figure>
 <p>For the variance, take how far each face is from the expectation 3.5, square it, and average with the same probabilities.</p>
 <table>
 <tr><th>face x</th><th>x − 3.5</th><th>(x − 3.5)²</th></tr>
@@ -181,10 +185,11 @@
 </table>
 <p class="formula">Var[X] = Σ (x − E[X])² · P(x)</p>
 <p class="read">How to read it: "the variance of X is, for each possible value x, the square of (x minus the expectation) times the probability of x, all added up." The symbol Σ (sigma) means "add up". Why square? So that values below the expectation (−2.5) and above it (+2.5) do not cancel each other out.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-variance-squares.en.png" alt="A bar chart of (x − 3.5)² for faces 1 to 6: 6.25, 2.25, 0.25, 0.25, 2.25, 6.25. A horizontal dashed line marks their mean, the variance 2.9167 (total 17.5 ÷ 6)."><figcaption>The end faces are far from the expectation, so their squares are large; the middle faces are small. The mean of these six values is the variance.</figcaption></figure>
 <p>2.9167 equals 35/12, and the example prints <code>variance: 2.9167   (35/12 = 2.9167)</code>. The standard deviation is √2.9167 ≈ 1.7078. Roughly, "a die face is usually about 1.7 above or below 3.5".</p>
 <p>Check the simulation too. The average of the 60,000 rolls is 3.513 and the variance is 2.924, close to the theory's 3.5 and 2.9167. Notice again that they are not exactly equal.</p>
 
-<h2>3. The law of large numbers: the more you collect, the steadier the average</h2>
+<h2 id="s3-en">3. The law of large numbers: the more you collect, the steadier the average</h2>
 <div class="intuition">
 <p>If you toss a coin twice and get heads twice, you do not believe "this coin always lands heads". But if you toss it a thousand times and get 900 heads, you have reason for suspicion. <strong>The more samples you have, the closer the average comes to the true value (the expectation).</strong> That is the law of large numbers.</p>
 </div>
@@ -202,19 +207,22 @@
 <tr><td>60,000</td><td>3.513</td><td>0.013</td></tr>
 </table>
 <p>After only 10 rolls the average, 4.1, was quite far off, but as the number grows it approaches 3.5. The last line is slightly farther away than at 10,000, but this is normal: the average wobbles from time to time and still gets closer overall. A coin is the same. The share of heads is 0.400 after 10 flips, 0.490 after 100, 0.496 after 1,000 and 0.503 after 10,000.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-gap-shrinks.en.png" alt="A bar chart of the gap between the running average and 3.5 after 10, 100, 1,000, 10,000 and 60,000 rolls: 0.600, 0.190, 0.075, 0.003 and 0.013. The bars shrink, with only the last one slightly taller."><figcaption>The more rolls, the smaller the gap between the average and 3.5. A small rise at the end is normal; the trend is still downward.</figcaption></figure>
 <p>The picture <code>running_average.png</code> shows the running average of three separate series of 5,000 rolls. The horizontal axis is a log scale (1, 10, 100, 1000 …), so the big early wobbles are spread wide on the left. At first the three lines wander widely, each its own way, and then they gather towards the dashed line (3.5).</p>
 <p>This law is why every simulation in this chapter can be trusted: with enough repetitions, a share counted in a simulation comes close to the true probability. It is also the foundation of the statement in AI that "the more data, the more trustworthy the evaluation of a model" (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>).</p>
 <p>One warning. The law of large numbers says "if you roll many times the average gets close", not "after many heads, more tails will come to balance things out". A coin has no memory. An early deviation does not disappear; it is <em>buried</em> under the many trials that follow.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-coin-no-memory.en.png" alt="Five coins showing heads (H) are followed by a question mark, from which arrows split to two boxes, heads 1/2 and tails 1/2. Above, in red, the idea that tails is due is crossed out."><figcaption>Even after a run of heads, the next flip is still heads 1/2 and tails 1/2. A sketch of the idea.</figcaption></figure>
 
-<h2>4. Sums of dice: a bell shape appears</h2>
+<h2 id="s4-en">4. Sums of dice: a bell shape appears</h2>
 <div class="intuition">
 <p>One die shows every face equally often. But roll two dice and look at the total, and 7 comes up most often. A total of 2 can be made only one way, (1, 1), but 7 can be made in several ways, such as (1, 6), (2, 5) and (3, 4). The more dice you add, the more the result becomes fat in the middle and thin at both ends: a <strong>bell shape</strong>.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Galton's board of pegs (1874 and 1889)</h3>
 <p>The English scholar Francis Galton wondered why values that vary from one person to the next, such as height, tend to crowd around the middle. So he built a device: a board with pegs set in a diamond pattern. It is called the quincunx. Drop lead shot from the top, and each ball bounces left or right every time it hits a peg, then lands in a bin at the bottom. Galton showed the device in a lecture in 1874, and he discussed the idea in his 1889 book <em>Natural Inheritance</em>.</p>
 <p>Nobody can predict the path of one ball. But after a few hundred balls have piled up, the same bell shape appears every time: tall in the middle bins and low at both ends. There are far more routes to the middle than to the edges. To reach an end, a ball must bounce the same way at every row. Many small bits of chance, added together, make a bell.</p>
-<figure class="story-figure"><img src="../content/statistics/media/story.en.png" alt="Left: a board with twelve rows of pegs in a triangle and the zigzag paths of three balls falling through it. Right: a bar chart of 800 balls, tallest in the middle and lower toward both ends, almost matching a theory curve."><figcaption>A computer dropped 800 balls. Each single path is jagged, but the pile has almost exactly the bell shape of the theory (purple line).</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/story.en.png" alt="Left: a board with twelve rows of pegs in a triangle and the zigzag paths of three balls falling through it. Right: a bar chart of 800 balls, tallest in the middle and lower toward both ends, almost matching a theory curve."><figcaption>A computer dropped 800 balls. Each single path is jagged, but the pile has almost exactly the bell shape of the theory (purple line).</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-story-paths-count.en.png" alt="Left: a triangular board of pegs in five rows, each peg showing how many ways lead to it: 1; 1, 1; 1, 2, 1; 1, 3, 3, 1; 1, 4, 6, 4, 1. Right: bars for the number of ways to reach the five bins at the bottom, 1, 4, 6, 4 and 1, with the middle bar tallest."><figcaption>Counting the ways down to each bin on a small board (four rows of bounces). There are 6 ways to the middle and only 1 to each end, so balls pile up in the middle. A sketch of the idea.</figcaption></figure>
 <p>This is the same story as the sum of dice in this section. Each peg is one small bit of chance, and adding many of them up gives the bell, the <strong>normal distribution</strong> (picked up again in section 5 of this chapter).</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Galton_board">Wikipedia — Galton board</a> · <a href="https://www.ucl.ac.uk/engage/quincunx">UCL — The Quincunx</a></p>
 </div>
@@ -224,6 +232,7 @@
 <tr><th>number of pairs (out of 36)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
 </table>
 <p>The probability of a total of 7 is 6/36 = 1/6, and of a total of 2 it is 1/36. The example draws the bars with # and shows a triangle that is highest in the middle.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-two-dice-grid.en.png" alt="A 6×6 table lists every total of two dice. The six cells on the diagonal with total 7 are yellow, the top-left cell with total 2 is green, and the notes say total 7 is 6/36 = 1/6 and total 2 is 1/36."><figcaption>Listing all 36 pairs shows that 7 can be made the most ways and 2 only one way. That is why the middle is highest.</figcaption></figure>
 <p>The picture <code>dice_sums.png</code> shows histograms (pictures that stack up how many times each value came up) of the totals from rolling 1, 2, 5 and 30 dice. Each was run 20,000 times.</p>
 <table>
 <tr><th>number of dice</th><th>mean of the total</th><th>standard deviation of the total</th><th>shape in the picture</th></tr>
@@ -233,12 +242,13 @@
 <tr><td>30</td><td>104.97</td><td>9.35</td><td>a smooth bell</td></tr>
 </table>
 <p>Let's find the theory for 30 dice. When you add values that do not affect one another, the means add up and the variances add up. So the mean is 30 × 3.5 = 105, the variance is 30 × 35/12 = 87.5, and the standard deviation is √87.5 ≈ 9.35. The example's last output, <code>theory for 30 dice: mean 105.0  standard deviation 9.35</code>, agrees with the simulation's 104.97 and 9.35.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-sums-add-up.en.png" alt="The left box gives one die: mean 3.5, variance 35/12. An arrow leads to a middle box for the sum of 30 dice: mean 30 × 3.5 = 105, variance 30 × 35/12 = 87.5, standard deviation about 9.35. The right box shows the simulation: 104.97 and 9.35."><figcaption>Multiplying one die's mean and variance by 30 gives the mean and variance of the sum, and the simulation agrees.</figcaption></figure>
 <div class="terms"><dl>
 <dt>central limit theorem</dt><dd>the theorem that when you add many values that do not affect one another, the distribution of the sum comes close to a bell shape (the normal distribution), whatever shape the original distribution had</dd>
 </dl></div>
 <p>This is why bell curves appear all over the world. Heights, exam scores and measurement errors, <strong>values made up of many small influences piling up</strong>, take a bell shape. In the next section we get to know that curve exactly.</p>
 
-<h2>5. The normal distribution: the bell curve</h2>
+<h2 id="s5-en">5. The normal distribution: the bell curve</h2>
 <div class="intuition">
 <p>Line up the heights of a class in a row and most are gathered near the average, while very tall and very short students are rare. That shape is the <strong>normal distribution</strong>. Only two numbers decide the curve: where its centre is (the mean) and how spread out it is (the standard deviation).</p>
 </div>
@@ -251,7 +261,8 @@
 <p class="formula">density(x) = 1 / (σ · √(2π)) · e<sup>−(x − μ)² / (2σ²)</sup></p>
 <p class="read">How to read it: "the height at x is the leading number 1 / (σ√(2π)), times e to the power of (minus (x − μ)² divided by 2σ²)." When x equals the mean μ, the exponent is 0 and e⁰ = 1, so the height is the leading number; the farther from the mean, the more negative the exponent, and the height falls quickly towards 0.</p>
 <p>Let's find the height at the mean by hand. Since σ = 8, it is 1 / (8 × 2.5066) = 1 / 20.05 ≈ 0.04987 (√(2π) ≈ 2.5066). The example's output <code>density at the mean, by hand: 0.04987</code> equals the value from the function. At 186 cm, 2 standard deviations from the mean, the height is far lower, 0.00675.</p>
-<h3>The 68-95-99.7 rule</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-normal-two-numbers.en.png" alt="A bell curve with mean 170 cm and standard deviation 8 cm. The curve is 0.04987 high at the mean, an arrow shows a standard deviation of 8 to the right of the mean, and at 186 cm the height is 0.00675."><figcaption>The top of the curve is the mean, and the height falls quickly further away. Two numbers, the mean and the standard deviation, set the curve.</figcaption></figure>
+<h3 id="s5-1-en">The 68-95-99.7 rule</h3>
 <p>For a normal distribution, how many values fall within a given number of standard deviations of the mean is fixed. The example counts the 50,000 heights to check.</p>
 <table>
 <tr><th>range</th><th>heights (cm)</th><th>share counted</th><th>rule</th></tr>
@@ -260,9 +271,10 @@
 <tr><td>mean ± 3 standard deviations</td><td>146 to 194</td><td>0.998</td><td>about 99.7%</td></tr>
 </table>
 <p>In the picture <code>normal_heights.png</code> the bars (the simulated heights) and the red curve (the normal formula) almost overlap. The three shaded bands are the ±1, ±2 and ±3 standard-deviation ranges. With this rule you can judge "how unusual is this value?". A value more than 3 standard deviations from the mean turns up only about 3 times in 1000.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-sd-ladder.en.png" alt="Three wider and wider horizontal boxes are stacked around the dashed line at the mean, 170 cm. Mean ± 1 sd (162-178 cm) holds 0.682, ± 2 (154-186 cm) holds 0.955, and ± 3 (146-194 cm) holds 0.998."><figcaption>Widening the range to 1, 2 and 3 standard deviations takes in about 68%, 95% and 99.7% of the values.</figcaption></figure>
 <p>The normal distribution comes back all over this course. Diffusion models work with noise that follows a normal distribution (<a class="xref" href="../diffusion/" title="Diffusion Models">Chapter 35</a>), and one family of methods for grouping data into similar clusters mixes several bell curves (<a class="xref" href="../unsupervised/" title="Unsupervised Learning">Chapter 18</a>).</p>
 
-<h2>6. Maximum likelihood: finding the setting that makes the data most plausible</h2>
+<h2 id="s6-en">6. Maximum likelihood: finding the setting that makes the data most plausible</h2>
 <div class="intuition">
 <p>A detective looks at the clues and asks "which culprit would explain these clues most naturally?" Maximum likelihood asks the same question with numbers. <strong>"For what value of the model's settings (parameters) is the data we actually saw most likely to have happened?"</strong> That value becomes the model's answer.</p>
 </div>
@@ -284,7 +296,9 @@
 <tr><td>0.9</td><td>0.478297</td><td>0.001</td><td>0.000478</td></tr>
 </table>
 <p>Of the four values, p = 0.7 is the largest. It agrees with the example's output <code>p = 0.7: likelihood 0.002224</code>. Intuitively too, with 7 heads in 10 tosses, p = 0.7 is the most natural. The example tries every p from 0 to 1 in steps of 0.01 (<code>argmax</code>) and confirms that the best p is <code>0.70</code>. In the picture <code>coin_likelihood.png</code> the peak is at 0.7. So the MLE for this coin is (number of heads) ÷ (number of tosses) = 7/10.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-likelihood-cards.en.png" alt="At the top, ten coins: seven heads and three tails. In the middle, L(p) = p^7 · (1 − p)^3. Below, four cards give the likelihood for p = 0.3, 0.5, 0.7 and 0.9: 0.000075, 0.000977, 0.002224 and 0.000478, with the 0.7 card highlighted in green."><figcaption>With the same data (7 heads, 3 tails), changing only p changes the likelihood, and it is largest at p = 0.7. That p is the answer for this coin.</figcaption></figure>
 <p>The same idea works for the normal distribution. Having measured 200 heights, which mean μ and standard deviation σ make the data most plausible? We would have to multiply the densities of all 200 data values, and multiplying 200 small numbers gives a number so tiny that the computer cannot handle it. So we <strong>take logarithms and add them</strong> (the log of a product is the sum of the logs). A logarithm gets larger as its input gets larger, so the place where the log-likelihood is largest is the same as where the likelihood is largest.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-log-likelihood-sum.en.png" alt="The top row, in red boxes, reads density 1 × density 2 × … × density 200. The bottom row, in green boxes, reads log(density 1) + log(density 2) + … + log(density 200). The arrow between them says take the log."><figcaption>Taking the log turns a product of tiny numbers into an easy sum, and the largest spot stays where it was.</figcaption></figure>
 <p>The example does a <em>grid search</em>, trying every mean from 160 to 180 and every standard deviation from 4 to 12 in steps of 0.25. The results:</p>
 <table>
 <tr><th>method</th><th>mean</th><th>standard deviation</th></tr>
@@ -294,7 +308,7 @@
 <p>Because the grid has steps of 0.25, the nearest grid value 169.75 was picked instead of 169.69. We have seen with our own eyes that the MLE for a normal distribution is "the mean of the data and the standard deviation of the data". With little data, the same method lands a little off the true values (170 and 8). Check this in the exercises.</p>
 <p><strong>The link to AI:</strong> most models are in effect trained by maximum likelihood. "Find the parameters that make the probability the model gives to the training data as large as possible" is what training is, and turned upside down it is also written as "make the loss (cross-entropy) as small as possible". The tool that finds that minimum is the gradient descent of <a class="xref" href="../calculus/" title="Derivatives and Gradient Descent">Chapter 7</a>, and the training of large language models follows the same principle (<a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a>). The grid search in this chapter was possible only because there are two variables; with billions of variables, you need gradient descent.</p>
 
-<h2>7. Conditional probability and Bayes' rule</h2>
+<h2 id="s7-en">7. Conditional probability and Bayes' rule</h2>
 <div class="intuition">
 <p>"The chance of rain" and "the chance of rain on a day with dark clouds" are different. The probability changes with the new information (the clouds). The probability <strong>"that A happens, when we already know B has happened"</strong> is a conditional probability. And Bayes' rule is a way to turn its direction around. If we know "the probability of a positive test when the person has the disease", we can find "the probability of having the disease when the test is positive".</p>
 </div>
@@ -312,12 +326,13 @@
 <tr><td colspan="2"><strong>all people who test positive</strong></td><td><strong>590</strong></td></tr>
 </table>
 <p>Of the 590 positives, only 95 are really sick. 95 ÷ 590 ≈ <strong>0.161</strong>, about 16%. It equals the example's output <code>share of positives who are really sick: 0.161</code>. If the test is 95% accurate, why is it so low? Because healthy people are overwhelmingly many (9,900), and the 495 false positives, 5% of them, far outnumber the 95 true positives.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-natural-frequencies.en.png" alt="A tree starting from 10,000 people. Of 100 sick people (1%), 95 test positive (95%); of 9,900 healthy people (99%), 495 test positive (5%). The bottom box says that of 590 positives, 95 are really sick: 95 ÷ 590 ≈ 0.161."><figcaption>Most of the 590 positives (495) are false alarms from healthy people, so a positive test means being sick only about 16% of the time.</figcaption></figure>
 <p>The same calculation is the formula.</p>
 <p class="formula">P(sick | positive) = P(positive | sick) · P(sick) / P(positive)</p>
 <p class="read">How to read it: "the probability of being sick given a positive test is (the probability of a positive test given sick) times (the probability of being sick to begin with), divided by (the total probability of a positive test)." The vertical bar | is read "given".</p>
 <p>Let's put in numbers. The top is 0.95 × 0.01 = 0.0095. The bottom adds the two ways of testing positive, 0.95 × 0.01 + 0.05 × 0.99 = 0.0095 + 0.0495 = 0.0590, and the example prints <code>P(positive) = 0.0590</code> too. So 0.0095 ÷ 0.0590 ≈ 0.161. These are the same numbers as in the head count (95 and 495, divided by 10,000).</p>
 <p>Finally, the simulation. We make a million people, decide who is sick, and give each one a test result with the right probability. Of the 58,956 who tested positive, the share who are sick is <code>0.161</code>, matching the hand calculation and the formula. All three methods gave the same answer.</p>
-<h3>The base rate matters</h3>
+<h3 id="s7-1-en">The base rate matters</h3>
 <p>Even for the same test, the answer changes a lot with how common the disease is. This is the last table of the example.</p>
 <table>
 <tr><th>base rate (share who have the disease)</th><th>chance of being really sick if positive</th></tr>
@@ -327,8 +342,9 @@
 <tr><td>0.50 (1 in 2)</td><td>0.950</td></tr>
 </table>
 <p>If the disease is very rare, a positive test gives less than a 2% chance of being sick, and if it is common the chance rises to 95%, though the test's accuracy (95%, 5%) is the same. Ignoring this is called <strong>base-rate neglect</strong>, and it is a mistake in judgement that people and models make often. Instead of "the test is positive, so I am sick", ask together "how common was this disease to begin with?". Bayes' rule is a foundation of reasoning when things are uncertain (<a class="xref" href="../probability/" title="Uncertainty and Probabilistic Reasoning">Chapter 14</a>), and the same idea is used to assess a classifier's false positives and true positives (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-base-rate-bars.en.png" alt="A bar chart. When the share of people with the disease is 1/1,000, 1/100, 1/10 and 1/2, the chance of being sick given a positive test is 0.019, 0.161, 0.679 and 0.950. The bars grow taller to the right."><figcaption>The test is just as accurate each time, yet a positive result means very different things as the disease gets more common. That is why the base rate must be considered too.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li>A <strong>random variable</strong> is a number decided by chance, and its <strong>distribution</strong> lists each value with its probability. A simulation checks a theory by counting.</li>
@@ -339,7 +355,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> When you roll two dice, what is the probability that the total is 7, and that it is 10 or more? <em>Hint: count the matching pairs out of 36 in the table of section 4. Totals 10, 11 and 12 can be made in 3, 2 and 1 ways.</em></li>
@@ -357,13 +373,14 @@
 <p><strong>이 장에서 하는 일:</strong> 우연을 숫자로 다루는 도구를 익힙니다. 확률변수와 분포, 기댓값과 분산, 큰 수의 법칙, 정규분포, 최대가능도, 조건부 확률과 베이즈 정리입니다. 모든 것을 먼저 주사위·동전·검사 같은 작은 예로 <strong>손으로</strong> 계산하고, 컴퓨터로 수만 번 <strong>시뮬레이션</strong>해서 손계산이 맞는지 확인합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>일기예보가 "내일 비 올 확률 70%"라고 하면 우산을 챙깁니다. 확실하지는 않지만 가능성의 크기를 알면 현명하게 고를 수 있습니다. AI도 똑같습니다. 사진 속 동물이 고양이일 확률, 다음에 올 단어가 "사과"일 확률처럼, AI의 답은 거의 언제나 <strong>확률</strong>의 모양을 하고 있습니다.</p>
 </div>
 <p>그래서 확률과 통계는 AI의 말(언어)입니다. 모델이 "90% 확신해요"라고 말할 때 그것이 무슨 뜻인지, 데이터를 모아 평균을 낼 때 왜 많이 모을수록 믿을 만한지, 모델을 학습시킨다는 것이 확률의 관점에서 무엇인지를 이 장에서 처음부터 이해합니다. 증명은 하지 않습니다. 대신 모든 주장을 코드로 직접 확인합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-probability-ruler.ko.png" alt="0에서 1까지 이어진 선 위에 점 셋. 동전 앞면은 0.5(50%), 내일 비는 70%, AI의 90% 확신은 0.9 자리에 있고, 왼쪽 끝은 절대 안 일어남, 오른쪽 끝은 반드시 일어남이다."><figcaption>확률은 0과 1 사이의 눈금 위 한 점입니다. 일기예보의 70%도, AI가 말하는 90%도 같은 눈금에 놓입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 확률변수와 분포: 우연이 정하는 숫자</h2>
+<h2 id="s1-ko">1. 확률변수와 분포: 우연이 정하는 숫자</h2>
 <div class="intuition">
 <p>주사위를 굴리기 전에는 어떤 눈이 나올지 모릅니다. 하지만 "1부터 6까지 어느 것이든, 똑같은 가능성"이라는 것은 압니다. 이렇게 <strong>우연에 따라 값이 정해지는 수</strong>를 확률변수라고 하고, 각 값이 얼마나 일어나기 쉬운지를 적은 표가 분포입니다.</p>
 </div>
@@ -390,9 +407,11 @@
 <tr><td>6</td><td>10132</td><td>0.1689</td></tr>
 </table>
 <p>정확히 10,000이 아니라 조금씩 들쭉날쭉하지만, 모두 1/6 = 0.1667 근처입니다. 우연이 만드는 결과는 이렇게 <strong>"대략 이론대로, 조금씩 흔들리며"</strong> 나옵니다. 이 흔들림을 앞으로 계속 보게 됩니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-die-counts.ko.png" alt="막대 여섯 개가 주사위 눈 1부터 6까지의 비율을 거의 같은 높이로 보여 주고, 막대 안에 9,899, 9,981, 9,959, 9,876, 10,153, 10,132가 적혀 있다. 이론값 1/6 = 0.1667의 점선이 막대 위를 지난다."><figcaption>6만 번 굴린 결과의 비율이 모두 점선(1/6) 근처에 있습니다. 조금씩 들쭉날쭉한 것이 우연의 모습입니다.</figcaption></figure>
 <p>동전도 확률변수입니다. 앞면을 1, 뒷면을 0이라고 하면 분포는 "0일 확률 1/2, 1일 확률 1/2"입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-random-variable.ko.png" alt="위쪽은 주사위 굴리기에서 눈 1부터 6까지와 확률 1/6씩을 적은 표. 아래쪽은 동전 던지기에서 앞면은 값 1, 뒷면은 값 0이고 확률은 각각 1/2인 표."><figcaption>확률변수는 우연이 정한 수이고, 분포는 그 값마다 확률을 적은 표입니다. 두 표 모두 확률을 더하면 1이 됩니다.</figcaption></figure>
 
-<h2>2. 기댓값과 분산: 가운데와 흩어짐</h2>
+<h2 id="s2-ko">2. 기댓값과 분산: 가운데와 흩어짐</h2>
 <div class="intuition">
 <p>학생들의 시험 점수를 한 숫자로 요약하라고 하면 보통 평균을 말합니다. 그런데 평균이 같아도 모두가 비슷한 반과 점수 차이가 큰 반은 다릅니다. 그래서 요약에는 숫자가 두 개 필요합니다. <strong>가운데가 어디인지(기댓값)</strong>와 <strong>얼마나 흩어져 있는지(분산)</strong>입니다.</p>
 </div>
@@ -405,6 +424,7 @@
 <p class="formula">E[X] = 1 · (1/6) + 2 · (1/6) + 3 · (1/6) + 4 · (1/6) + 5 · (1/6) + 6 · (1/6) = 21/6 = 3.5</p>
 <p class="read">읽는 법: "X의 기댓값은, 가능한 값마다 그 값에 그 값의 확률을 곱한 것을 모두 더한 것이다." E는 영어 expectation의 첫 글자이고, X는 주사위의 눈입니다.</p>
 <p>주사위가 3.5를 보여 줄 수는 없습니다. 3.5는 "오래 굴렸을 때의 평균"입니다. 예제는 for 반복문으로 같은 계산을 해서 <code>expectation: 3.5</code>를 출력합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-expectation-balance.ko.png" alt="수평 막대 위에 1부터 6까지 적힌 같은 크기의 공 여섯 개가 늘어서 있고, 막대는 3.5 자리의 삼각형 받침점 하나로 균형을 이루고 있다. 위에는 1·(1/6)부터 6·(1/6)까지 더하면 21/6 = 3.5라는 식이 있다."><figcaption>눈마다 같은 무게(확률 1/6)이므로 가운데인 3.5에서 균형이 잡힙니다. 기댓값은 이 균형점입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>분산은 각 눈이 기댓값 3.5에서 얼마나 떨어졌는지를 제곱해서, 같은 확률로 평균 냅니다.</p>
 <table>
 <tr><th>눈 x</th><th>x − 3.5</th><th>(x − 3.5)²</th></tr>
@@ -418,10 +438,11 @@
 </table>
 <p class="formula">Var[X] = Σ (x − E[X])² · P(x)</p>
 <p class="read">읽는 법: "X의 분산은, 가능한 값 x마다 (x에서 기댓값을 뺀 것)의 제곱에 x의 확률을 곱해서 모두 더한 것이다." Σ(시그마)는 "모두 더한다"는 기호입니다. 왜 제곱할까요? 기댓값보다 작은 값(−2.5)과 큰 값(+2.5)이 서로 상쇄되지 않게 하기 위해서입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-variance-squares.ko.png" alt="막대그래프. 눈 1부터 6까지 (x − 3.5)²의 값이 6.25, 2.25, 0.25, 0.25, 2.25, 6.25이고, 가로 점선이 평균인 분산 2.9167(합계 17.5 ÷ 6)에 그어져 있다."><figcaption>양끝 눈은 기댓값에서 멀어 제곱이 크고, 가운데 눈은 작습니다. 이 여섯 값의 평균이 분산입니다.</figcaption></figure>
 <p>2.9167은 35/12와 같고, 예제도 <code>variance: 2.9167   (35/12 = 2.9167)</code>을 출력합니다. 표준편차는 √2.9167 ≈ 1.7078입니다. 대략 "주사위 눈은 보통 3.5에서 위아래로 1.7쯤 떨어져 있다"는 뜻입니다.</p>
 <p>시뮬레이션의 결과도 맞는지 보세요. 6만 번 굴린 평균은 3.513, 분산은 2.924로, 이론값 3.5와 2.9167에 가깝습니다. 완전히 같지는 않다는 점에 다시 주목하세요.</p>
 
-<h2>3. 큰 수의 법칙: 많이 모을수록 평균이 안정된다</h2>
+<h2 id="s3-ko">3. 큰 수의 법칙: 많이 모을수록 평균이 안정된다</h2>
 <div class="intuition">
 <p>동전을 두 번 던져 앞면이 두 번 나왔다고 "이 동전은 항상 앞면이 나온다"고 믿지는 않습니다. 하지만 천 번 던져서 앞면이 900번 나왔다면 의심할 만합니다. <strong>표본이 많을수록 평균은 진짜 값(기댓값)에 가까워집니다.</strong> 이것이 큰 수의 법칙입니다.</p>
 </div>
@@ -439,19 +460,22 @@
 <tr><td>60,000</td><td>3.513</td><td>0.013</td></tr>
 </table>
 <p>10번만 굴렸을 때는 4.1이라 꽤 빗나갔지만, 횟수가 늘수록 3.5에 다가갑니다. 마지막 줄은 10,000번일 때보다 조금 떨어졌지만, 이처럼 한 번씩 흔들리면서도 전체적으로는 가까워지는 것이 정상입니다. 동전도 같습니다. 앞면의 비율은 10번 후에 0.400, 100번 후에 0.490, 1,000번 후에 0.496, 10,000번 후에 0.503입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-gap-shrinks.ko.png" alt="막대그래프. 굴린 횟수 10, 100, 1,000, 10,000, 60,000번일 때 지금까지의 평균과 3.5의 차이가 0.600, 0.190, 0.075, 0.003, 0.013이다. 막대가 점점 낮아지고 마지막만 조금 높다."><figcaption>횟수가 늘수록 평균과 3.5의 차이가 줄어듭니다. 마지막에 조금 커져도 전체 흐름은 줄어드는 쪽입니다.</figcaption></figure>
 <p>그림 <code>running_average.png</code>는 5,000번씩 굴린 서로 다른 세 줄의 움직이는 평균입니다. 가로축은 로그 눈금(1, 10, 100, 1000 …)이라서 처음의 큰 흔들림이 왼쪽에 넓게 보입니다. 처음에는 세 줄이 제각각 크게 흔들리다가 점점 점선(3.5)으로 모입니다.</p>
 <p>이 법칙이 이 장의 모든 시뮬레이션이 믿을 만한 이유입니다. 횟수를 충분히 크게 하면, 시뮬레이션으로 센 비율이 진짜 확률에 가까워지기 때문입니다. 또 AI에서는 "데이터가 많을수록 모델의 평가가 믿을 만하다"는 말의 바탕이기도 합니다(<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>).</p>
 <p>한 가지 주의할 점이 있습니다. 큰 수의 법칙은 "많이 굴리면 평균이 가까워진다"이지, "앞면이 많이 나오면 이후에 뒷면이 더 나와서 균형을 맞춘다"가 아닙니다. 동전은 과거를 기억하지 못합니다. 앞의 편차는 사라지는 것이 아니라 뒤에 오는 많은 시행 속에 <em>묻힙니다</em>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-coin-no-memory.ko.png" alt="앞면(H)이 나온 동전 다섯 개 뒤에 물음표가 있고, 물음표에서 앞면 1/2과 뒷면 1/2 두 상자로 화살표가 갈라진다. 위에는 빨간 글씨로 뒷면이 나올 차례라는 생각에 가위표가 있다."><figcaption>앞에서 앞면이 이어졌어도 다음 던지기는 여전히 앞면 1/2, 뒷면 1/2입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 주사위의 합: 종 모양이 나타난다</h2>
+<h2 id="s4-ko">4. 주사위의 합: 종 모양이 나타난다</h2>
 <div class="intuition">
 <p>주사위 하나는 어떤 눈이든 똑같이 나옵니다. 그런데 주사위 두 개를 굴려 합을 보면 7이 가장 많이 나옵니다. 합이 2가 되려면 (1, 1) 한 가지뿐이지만, 7은 (1, 6), (2, 5), (3, 4) 같은 여러 조합으로 만들 수 있기 때문입니다. 주사위를 더 많이 더할수록 가운데가 불룩하고 양끝이 얇은 <strong>종 모양</strong>이 됩니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>갈턴의 못판 (1874년 · 1889년)</h3>
 <p>영국의 학자 프랜시스 갈턴은 사람의 키처럼 제각각인 값들이 왜 가운데에 몰리는지 궁금해했습니다. 그래서 판 위에 못을 마름모 모양으로 촘촘히 박은 장치를 만들었습니다. 이름은 퀸컹크스(quincunx)입니다. 위에서 납 구슬을 떨어뜨리면 구슬은 못에 부딪힐 때마다 왼쪽이나 오른쪽으로 튀면서 내려가 아래 칸에 쌓입니다. 갈턴은 1874년에 이 장치를 강연에서 선보였고, 1889년 책 《자연의 유전》에서도 이 생각을 다뤘습니다.</p>
 <p>구슬 하나의 길은 아무도 맞힐 수 없습니다. 그런데 구슬이 수백 개 쌓이면 가운데 칸은 높고 양쪽 끝 칸은 낮은, 늘 같은 종 모양이 나타납니다. 가운데로 가는 길이 훨씬 많기 때문입니다. 한쪽 끝으로 가려면 줄마다 계속 같은 쪽으로만 튀어야 합니다. 작은 우연이 여러 번 쌓이면 종 모양이 됩니다.</p>
-<figure class="story-figure"><img src="../content/statistics/media/story.ko.png" alt="왼쪽은 못이 삼각형 모양으로 12줄 박힌 판과 그 위를 지그재그로 내려가는 구슬 세 개의 길. 오른쪽은 구슬 800개가 쌓인 막대그래프로, 가운데 칸이 가장 높고 양쪽으로 갈수록 낮아지며 이론 곡선과 거의 겹친다."><figcaption>컴퓨터로 구슬 800개를 떨어뜨려 본 결과입니다. 구슬 하나의 길은 들쭉날쭉하지만, 쌓인 모양은 이론값(보라 선)과 거의 같은 종 모양입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/story.ko.png" alt="왼쪽은 못이 삼각형 모양으로 12줄 박힌 판과 그 위를 지그재그로 내려가는 구슬 세 개의 길. 오른쪽은 구슬 800개가 쌓인 막대그래프로, 가운데 칸이 가장 높고 양쪽으로 갈수록 낮아지며 이론 곡선과 거의 겹친다."><figcaption>컴퓨터로 구슬 800개를 떨어뜨려 본 결과입니다. 구슬 하나의 길은 들쭉날쭉하지만, 쌓인 모양은 이론값(보라 선)과 거의 같은 종 모양입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-story-paths-count.ko.png" alt="왼쪽은 못이 다섯 줄인 삼각형 판으로, 각 못에 닿는 길의 수가 1; 1, 1; 1, 2, 1; 1, 3, 3, 1; 1, 4, 6, 4, 1로 적혀 있다. 오른쪽은 아래 다섯 칸에 닿는 길의 수 1, 4, 6, 4, 1을 막대로 그린 것으로, 가운데 막대가 가장 높다."><figcaption>작은 판(못 네 줄)에서 아래 칸에 닿는 길을 세어 본 것입니다. 가운데는 6가지, 양쪽 끝은 1가지씩이라 구슬이 가운데에 많이 쌓입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 절의 주사위 합과 같은 이야기입니다. 여기서 못에 한 번 부딪히는 것은 작은 우연 하나이고, 그것을 여러 번 더하면 종 모양, 곧 <strong>정규분포</strong>가 됩니다(5절에서 이어집니다).</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Galton_board">Wikipedia — Galton board</a> · <a href="https://www.ucl.ac.uk/engage/quincunx">UCL — The Quincunx</a></p>
 </div>
@@ -461,6 +485,7 @@
 <tr><th>짝의 수 (36 중)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
 </table>
 <p>합이 7일 확률은 6/36 = 1/6, 합이 2일 확률은 1/36입니다. 예제는 막대를 #로 그려서 한가운데가 높은 삼각형 모양을 보여 줍니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-two-dice-grid.ko.png" alt="6×6 표에 주사위 두 개의 합이 모두 적혀 있다. 합이 7인 대각선의 여섯 칸이 노란색, 합이 2인 왼쪽 위 한 칸이 초록색이고, 옆에 합 7은 6/36 = 1/6, 합 2는 1/36이라고 쓰여 있다."><figcaption>36가지 짝을 모두 늘어놓으면 7이 가장 많이 만들어지고 2는 한 가지뿐입니다. 그래서 가운데가 높아집니다.</figcaption></figure>
 <p>그림 <code>dice_sums.png</code>는 주사위를 1개, 2개, 5개, 30개 굴려 더한 합의 히스토그램(값이 나온 횟수를 막대로 쌓은 그림)입니다. 각각 20,000번씩 시행했습니다.</p>
 <table>
 <tr><th>주사위 수</th><th>합의 평균</th><th>합의 표준편차</th><th>그림의 모양</th></tr>
@@ -470,12 +495,13 @@
 <tr><td>30</td><td>104.97</td><td>9.35</td><td>매끈한 종 모양</td></tr>
 </table>
 <p>주사위 30개의 이론값을 구해 봅시다. 서로 영향을 주지 않는 값을 더하면 평균도 더해지고 분산도 더해집니다. 그래서 평균은 30 × 3.5 = 105이고, 분산은 30 × 35/12 = 87.5이며, 표준편차는 √87.5 ≈ 9.35입니다. 예제의 마지막 출력 <code>theory for 30 dice: mean 105.0  standard deviation 9.35</code>가 시뮬레이션의 104.97과 9.35에 맞습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-sums-add-up.ko.png" alt="왼쪽 상자는 주사위 1개의 평균 3.5와 분산 35/12. 화살표를 따라 가운데 상자에 주사위 30개의 합의 평균 30 × 3.5 = 105, 분산 30 × 35/12 = 87.5, 표준편차 약 9.35가 있고, 오른쪽 상자는 시뮬레이션의 104.97과 9.35이다."><figcaption>주사위 하나의 평균과 분산을 30배 하면 합의 평균과 분산이 되고, 시뮬레이션 결과와 맞습니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>중심극한정리 (central limit theorem)</dt><dd>서로 영향을 주지 않는 값을 많이 더하면, 원래 분포가 어떤 모양이든 그 합의 분포는 종 모양(정규분포)에 가까워진다는 정리</dd>
 </dl></div>
 <p>이것이 종 모양 곡선이 세상 곳곳에 나타나는 이유입니다. 키, 시험 점수, 측정 오차처럼 <strong>작은 영향 여러 개가 쌓여서 이루어진 값</strong>은 종 모양을 이룹니다. 다음 절에서 그 곡선을 정확히 알아봅니다.</p>
 
-<h2>5. 정규분포: 종 모양 곡선</h2>
+<h2 id="s5-ko">5. 정규분포: 종 모양 곡선</h2>
 <div class="intuition">
 <p>같은 반 학생들의 키를 한 줄로 세우면 대부분은 평균 근처에 모여 있고, 아주 큰 학생과 아주 작은 학생은 드뭅니다. 이 모양이 <strong>정규분포</strong>입니다. 곡선을 정하는 것은 단 두 숫자, 가운데가 어디인가(평균)와 얼마나 퍼져 있는가(표준편차)뿐입니다.</p>
 </div>
@@ -488,7 +514,8 @@
 <p class="formula">밀도(x) = 1 / (σ · √(2π)) · e<sup>−(x − μ)² / (2σ²)</sup></p>
 <p class="read">읽는 법: "x에서의 높이는, 맨 앞의 수 1 / (σ√(2π))에, e의 (−(x − μ)² ÷ 2σ²)제곱을 곱한 것이다." x가 평균 μ와 같으면 지수가 0이어서 e⁰ = 1이므로 높이는 맨 앞의 수가 되고, 평균에서 멀어질수록 지수가 더 큰 음수가 되어 높이가 빠르게 0에 가까워집니다.</p>
 <p>평균에서의 높이를 손으로 구해 봅시다. σ = 8이므로 1 / (8 × 2.5066) = 1 / 20.05 ≈ 0.04987입니다(√(2π) ≈ 2.5066). 예제의 출력 <code>density at the mean, by hand: 0.04987</code>과 함수로 계산한 값이 같습니다. 평균에서 표준편차 2배 떨어진 186 cm에서는 높이가 0.00675로 훨씬 낮습니다.</p>
-<h3>68-95-99.7 규칙</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-normal-two-numbers.ko.png" alt="평균 170 cm, 표준편차 8 cm인 종 모양 곡선. 평균에서 곡선의 높이는 0.04987이고, 평균에서 오른쪽으로 표준편차 8만큼 가는 화살표가 있으며, 186 cm에서 높이는 0.00675이다."><figcaption>곡선의 꼭대기가 평균이고, 평균에서 멀어질수록 높이가 빠르게 낮아집니다. 곡선을 정하는 것은 평균과 표준편차 두 숫자입니다.</figcaption></figure>
+<h3 id="s5-1-ko">68-95-99.7 규칙</h3>
 <p>정규분포에서는 평균에서 표준편차의 몇 배 안에 값이 얼마나 들어오는지가 정해져 있습니다. 예제가 50,000개의 키를 직접 세어 확인합니다.</p>
 <table>
 <tr><th>범위</th><th>키 (cm)</th><th>세어 본 비율</th><th>규칙</th></tr>
@@ -497,9 +524,10 @@
 <tr><td>평균 ± 3 표준편차</td><td>146 ~ 194</td><td>0.998</td><td>약 99.7%</td></tr>
 </table>
 <p>그림 <code>normal_heights.png</code>에서 막대(시뮬레이션한 키)와 빨간 곡선(정규분포의 식)이 거의 겹칩니다. 음영의 세 띠가 ±1, ±2, ±3 표준편차 범위입니다. 이 규칙으로 "이 값은 평소보다 얼마나 이례적인가"를 가늠할 수 있습니다. 평균에서 3 표준편차 넘게 떨어진 값은 1000번에 3번 정도만 나옵니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-sd-ladder.ko.png" alt="점점 넓어지는 가로 상자 세 개가 평균 170 cm의 점선을 중심으로 쌓여 있다. 평균 ± 1 표준편차(162~178 cm)는 0.682, ± 2(154~186 cm)는 0.955, ± 3(146~194 cm)은 0.998이다."><figcaption>범위를 표준편차의 1배, 2배, 3배로 넓히면 값의 약 68%, 95%, 99.7%가 들어옵니다.</figcaption></figure>
 <p>정규분포는 이 과목 곳곳에서 다시 나옵니다. 확산 모델은 정규분포를 따르는 잡음을 다루고(<a class="xref" href="../diffusion/" title="확산 모델">35장</a>), 데이터를 비슷한 것끼리 묶는 방법 중에도 종 모양 여러 개를 섞어 쓰는 것이 있습니다(<a class="xref" href="../unsupervised/" title="비지도학습">18장</a>).</p>
 
-<h2>6. 최대가능도: 데이터가 가장 그럴듯해지는 설정 찾기</h2>
+<h2 id="s6-ko">6. 최대가능도: 데이터가 가장 그럴듯해지는 설정 찾기</h2>
 <div class="intuition">
 <p>탐정은 단서를 보고 "어떤 범인이면 이 단서가 가장 자연스럽게 설명되는가?"를 묻습니다. 최대가능도는 같은 질문을 숫자로 합니다. <strong>"모델의 설정(파라미터)이 어떤 값이면, 우리가 실제로 본 데이터가 일어날 가능성이 가장 커지는가?"</strong> 그 값을 모델의 답으로 삼습니다.</p>
 </div>
@@ -521,7 +549,9 @@
 <tr><td>0.9</td><td>0.478297</td><td>0.001</td><td>0.000478</td></tr>
 </table>
 <p>네 값 가운데 p = 0.7에서 가장 큽니다. 예제의 출력 <code>p = 0.7: likelihood 0.002224</code>와 맞습니다. 직관적으로도 10번 중 7번 앞면이 나왔으니 p = 0.7이 가장 자연스럽습니다. 예제는 p를 0부터 1까지 0.01씩 모두 시험해서(<code>argmax</code>) 가장 좋은 p가 <code>0.70</code>임을 확인합니다. 그림 <code>coin_likelihood.png</code>의 봉우리가 0.7에 있습니다. 즉 이 동전의 MLE는 (앞면 횟수) ÷ (던진 횟수) = 7/10입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-likelihood-cards.ko.png" alt="위쪽에 동전 열 개: 앞면 일곱 개와 뒷면 세 개. 가운데에 L(p) = p^7 · (1 − p)^3. 아래에 p가 0.3, 0.5, 0.7, 0.9일 때 가능도 0.000075, 0.000977, 0.002224, 0.000478을 적은 카드 넷이 있고 0.7의 카드가 초록색으로 강조되어 있다."><figcaption>같은 데이터(앞면 7, 뒷면 3)에서 p만 바꾸면 가능도가 달라지고, p = 0.7일 때 가장 큽니다. 그 p가 이 동전의 답입니다.</figcaption></figure>
 <p>정규분포에도 같은 생각을 씁니다. 키를 200명 측정했을 때 어떤 평균 μ와 표준편차 σ가 이 데이터를 가장 그럴듯하게 만들까요? 데이터 200개의 밀도를 모두 곱해야 하는데, 작은 수 200개를 곱하면 컴퓨터가 다루기 어려운 아주 작은 수가 됩니다. 그래서 <strong>로그를 씌워서 더합니다</strong>(곱의 로그는 로그의 합입니다). 로그는 값이 클수록 커지는 함수여서, 로그가능도가 가장 큰 곳은 가능도가 가장 큰 곳과 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-log-likelihood-sum.ko.png" alt="위 줄은 밀도 1 × 밀도 2 × … × 밀도 200으로 빨간 상자들, 아래 줄은 log(밀도 1) + log(밀도 2) + … + log(밀도 200)으로 초록 상자들이다. 가운데 화살표에 로그를 씌운다고 적혀 있다."><figcaption>로그를 씌우면 아주 작은 수를 곱하는 계산이 다루기 쉬운 덧셈이 되고, 가장 큰 곳은 그대로입니다.</figcaption></figure>
 <p>예제는 평균 160~180, 표준편차 4~12를 0.25 간격으로 모두 시험하는 <em>격자 탐색</em>을 합니다. 결과는 다음과 같습니다.</p>
 <table>
 <tr><th>방법</th><th>평균</th><th>표준편차</th></tr>
@@ -531,7 +561,7 @@
 <p>격자가 0.25 간격이라서 169.69 대신 가장 가까운 169.75가 골라졌습니다. 정규분포의 MLE는 "데이터의 평균과 데이터의 표준편차"라는 것을 이렇게 눈으로 확인한 셈입니다. 데이터가 적으면 같은 방법으로 구해도 진짜 값(170, 8)에서 조금 벗어납니다. 연습 문제로 확인해 보세요.</p>
 <p><strong>AI와의 연결:</strong> 대부분의 모델은 사실상 최대가능도로 학습합니다. "학습 데이터에 모델이 매기는 확률을 가장 크게 만드는 파라미터를 찾는다"가 곧 학습이고, 이것을 뒤집어 "손실(교차 엔트로피)을 가장 작게 만든다"라고도 씁니다. 그 최소를 찾는 도구가 <a class="xref" href="../calculus/" title="미분과 경사하강법">7장</a>에서 배운 경사하강법이고, 대형 언어 모델의 학습도 같은 원리입니다(<a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a>). 이 장의 격자 탐색은 변수가 둘뿐이라서 가능했지만, 변수가 수십억 개이면 경사하강법이 필요합니다.</p>
 
-<h2>7. 조건부 확률과 베이즈 정리</h2>
+<h2 id="s7-ko">7. 조건부 확률과 베이즈 정리</h2>
 <div class="intuition">
 <p>"비가 올 확률"과 "먹구름이 낀 날 비가 올 확률"은 다릅니다. 새로 안 정보(먹구름)에 따라 확률이 바뀝니다. 이렇게 <strong>"이미 B가 일어났다는 것을 안 상태에서 A가 일어날 확률"</strong>이 조건부 확률입니다. 그리고 베이즈 정리는 그 방향을 뒤집는 방법입니다. "병이 있을 때 양성이 나올 확률"을 알 때, "양성이 나왔을 때 병이 있을 확률"을 구합니다.</p>
 </div>
@@ -549,12 +579,13 @@
 <tr><td colspan="2"><strong>양성이 나온 사람 전체</strong></td><td><strong>590</strong></td></tr>
 </table>
 <p>양성 590명 가운데 진짜 아픈 사람은 95명뿐입니다. 95 ÷ 590 ≈ <strong>0.161</strong>, 즉 약 16%입니다. 예제의 출력 <code>share of positives who are really sick: 0.161</code>과 같습니다. 검사가 95% 정확하다는데 왜 이렇게 낮을까요? 건강한 사람이 압도적으로 많아서(9,900명), 그 5%인 495명의 가짜 양성이 진짜 양성 95명보다 훨씬 많기 때문입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-natural-frequencies.ko.png" alt="10,000명에서 갈라지는 나무 그림. 아픈 사람 100명(1%) 중 양성 95명(95%), 건강한 사람 9,900명(99%) 중 양성 495명(5%)이고, 맨 아래 상자에 양성 590명 중 진짜 아픈 사람 95명, 95 ÷ 590 ≈ 0.161이라고 적혀 있다."><figcaption>양성 590명 중 대부분(495명)이 건강한 사람의 가짜 양성이어서, 양성이어도 아플 확률은 약 16%입니다.</figcaption></figure>
 <p>같은 계산이 공식입니다.</p>
 <p class="formula">P(아픔 | 양성) = P(양성 | 아픔) · P(아픔) / P(양성)</p>
 <p class="read">읽는 법: "양성일 때 아플 확률은, (아플 때 양성일 확률) 곱하기 (원래 아플 확률)을 (양성이 나올 전체 확률)로 나눈 것이다." 세로선 | 은 "…일 때(조건)"라고 읽습니다.</p>
 <p>숫자를 넣어 봅시다. 분자는 0.95 × 0.01 = 0.0095입니다. 분모는 양성이 나오는 두 가지 경우를 더한 0.95 × 0.01 + 0.05 × 0.99 = 0.0095 + 0.0495 = 0.0590이고, 예제도 <code>P(positive) = 0.0590</code>을 출력합니다. 따라서 0.0095 ÷ 0.0590 ≈ 0.161입니다. 앞의 사람 수 세기와 똑같은 숫자들(95와 495를 10,000으로 나눈 것)입니다.</p>
 <p>마지막으로 시뮬레이션입니다. 100만 명을 만들어 아픈 사람을 정하고, 각자에게 알맞은 확률로 검사 결과를 줍니다. 양성이 나온 58,956명 가운데 아픈 사람의 비율이 <code>0.161</code>이어서 손계산과 공식에 맞습니다. 세 방법이 모두 같은 답을 주었습니다.</p>
-<h3>기저율이 중요하다</h3>
+<h3 id="s7-1-ko">기저율이 중요하다</h3>
 <p>같은 검사라도 병이 얼마나 흔한가에 따라 답이 크게 달라집니다. 예제의 마지막 표입니다.</p>
 <table>
 <tr><th>기저율 (병을 가진 비율)</th><th>양성일 때 정말 아플 확률</th></tr>
@@ -564,8 +595,9 @@
 <tr><td>0.50 (2명 중 1명)</td><td>0.950</td></tr>
 </table>
 <p>병이 아주 드물면 양성이어도 아플 확률이 2%도 안 되고, 병이 흔하면 95%까지 올라갑니다. 검사의 정확도(95%, 5%)는 같은데 말입니다. 이것을 <strong>기저율 무시</strong>라고 하는데, 사람도 모델도 자주 저지르는 판단 실수입니다. "양성이 나왔으니 아프다"가 아니라 "원래 얼마나 흔한 병이었나?"를 함께 봐야 합니다. 이 장의 베이즈 정리는 불확실한 상황에서 추론하는 방법의 바탕이 되고(<a class="xref" href="../probability/" title="불확실성과 확률적 추론">14장</a>), 분류 모델의 가짜 양성과 진짜 양성을 평가하는 데도 같은 생각을 씁니다(<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/statistics/media/fig-base-rate-bars.ko.png" alt="막대그래프. 병을 가진 사람의 비율이 1/1,000, 1/100, 1/10, 1/2일 때 양성이면 정말 아플 확률은 0.019, 0.161, 0.679, 0.950이다. 막대가 오른쪽으로 갈수록 높아진다."><figcaption>검사의 정확도는 그대로인데 병이 흔해질수록 양성의 의미가 크게 달라집니다. 기저율을 함께 봐야 하는 이유입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>확률변수</strong>는 우연이 정하는 수이고, <strong>분포</strong>는 각 값과 그 확률의 목록입니다. 시뮬레이션은 이론이 맞는지 세어서 확인하는 방법입니다.</li>
@@ -576,7 +608,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 주사위 두 개를 굴릴 때 합이 7일 확률과 합이 10 이상일 확률은? <em>힌트: 4절의 표에서 36가지 중 해당하는 짝의 수를 세세요. 합 10, 11, 12는 각각 3, 2, 1가지입니다.</em></li>
@@ -1347,9 +1379,13 @@ base rate 0.500: P(sick | positive) = 0.950</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/08-statistics.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/08-statistics.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-dice_and_coins"><span lang="en">Dice and coins</span><span lang="ko">주사위와 동전</span></a></li><li><a href="#ex-normal_and_mle"><span lang="en">The normal distribution and maximum likelihood</span><span lang="ko">정규분포와 최대가능도</span></a></li><li><a href="#ex-bayes_rule"><span lang="en">Bayes' rule: how worrying is a positive test?</span><span lang="ko">베이즈 정리: 양성 판정은 얼마나 걱정해야 할까?</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a></li><li><a href="#s1-en">1. Random variables and distributions: numbers decided by chance</a></li><li><a href="#s2-en">2. Expectation and variance: the centre and the spread</a></li><li><a href="#s3-en">3. The law of large numbers: the more you collect, the steadier the average</a></li><li><a href="#s4-en">4. Sums of dice: a bell shape appears</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Galton's board of pegs (1874 and 1889)</a></li></ul></li><li><a href="#s5-en">5. The normal distribution: the bell curve</a><ul><li><a href="#s5-1-en">The 68-95-99.7 rule</a></li></ul></li><li><a href="#s6-en">6. Maximum likelihood: finding the setting that makes the data most plausible</a></li><li><a href="#s7-en">7. Conditional probability and Bayes' rule</a><ul><li><a href="#s7-1-en">The base rate matters</a></li></ul></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a></li><li><a href="#s1-ko">1. 확률변수와 분포: 우연이 정하는 숫자</a></li><li><a href="#s2-ko">2. 기댓값과 분산: 가운데와 흩어짐</a></li><li><a href="#s3-ko">3. 큰 수의 법칙: 많이 모을수록 평균이 안정된다</a></li><li><a href="#s4-ko">4. 주사위의 합: 종 모양이 나타난다</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>갈턴의 못판 (1874년 · 1889년)</a></li></ul></li><li><a href="#s5-ko">5. 정규분포: 종 모양 곡선</a><ul><li><a href="#s5-1-ko">68-95-99.7 규칙</a></li></ul></li><li><a href="#s6-ko">6. 최대가능도: 데이터가 가장 그럴듯해지는 설정 찾기</a></li><li><a href="#s7-ko">7. 조건부 확률과 베이즈 정리</a><ul><li><a href="#s7-1-ko">기저율이 중요하다</a></li></ul></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-dice_and_coins"><span lang="en">Dice and coins</span><span lang="ko">주사위와 동전</span></a></li><li><a href="#ex-normal_and_mle"><span lang="en">The normal distribution and maximum likelihood</span><span lang="ko">정규분포와 최대가능도</span></a></li><li><a href="#ex-bayes_rule"><span lang="en">Bayes' rule: how worrying is a positive test?</span><span lang="ko">베이즈 정리: 양성 판정은 얼마나 걱정해야 할까?</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

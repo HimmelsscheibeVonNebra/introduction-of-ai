@@ -9,11 +9,13 @@
 <p>A robot vacuum, the spam filter in your mail, a navigation app and a chatbot look nothing alike. Yet all of them do the same thing: look around, decide what to do, and do it. Once this common pattern has a name, we can <strong>compare very different systems in one frame</strong>.</p>
 </div>
 <p>With this frame you can ask three questions of any new AI. What does it see? What can it do? How do we know it did well? This chapter teaches the exact words for those three questions. Most of the rest of the course is about making some part of an agent better.</p>
+<figure class="note-figure"><img src="media/fig-see-decide-do.en.png" alt="On the left are a robot vacuum, a spam filter, a navigation app and a chatbot. On the right, three boxes joined by arrows read looks around, decides what to do, does it. Below them are three question boxes: what does it see, what can it do, how do we know it did well."><figcaption>Systems that look nothing alike go through the same three steps, so the same three questions fit any new AI. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Agents and environments</h2>
 <div class="intuition">
 <p>Think of a room thermostat. It <em>looks</em> at a thermometer to see how warm the room is, and if it is too cold it <em>switches the heating on</em>. Seeing, doing, and a little "judgement" in between: that is all. "Agent" is the general word for this structure.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-thermostat.en.png" alt="A cloud for the room leads by arrows to a thermometer box saying room: 17 degrees, then to a box if too cold, turn on, then to a heating on box. A red arrow returns from the heating to the room. Labels above the boxes read percept, decision, action."><figcaption>Seeing, deciding and acting do not stop after one round: the loop passes through the room and comes back. This is the percept-action loop. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>agent</dt><dd>anything that perceives its surroundings through sensors and acts on them through actuators.</dd>
 <dt>environment</dt><dd>the outside world the agent lives in. The agent's actions change it, and the changed environment becomes the agent's next perception.</dd>
@@ -26,6 +28,7 @@
 <p>In the late 1940s, at the Burden Neurological Institute in Bristol, England, the neurophysiologist William Grey Walter built small three-wheeled robots. A hard shell and a neck that stuck out made him call them "tortoises", and two of them, named Elmer and Elsie, became famous. Walter said the robot's "brain" was just two vacuum tubes, the equivalent of two neurons.</p>
 <p>The tortoise had two senses. A photocell turning on top of its neck looked for light, and a touch sensor in the shell told it when it had bumped into something. In the dark it wandered about; when it saw light it moved toward it. If it hit an obstacle it backed up and changed direction, and when its battery ran low it went home to a recharging hutch. With no plan and no map, only a few simple reactions, it behaved in a way that onlookers found "lifelike". The tortoises were also shown at the Festival of Britain in 1951.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A simulation of a tortoise's path from a start point on the left to a lamp on the right. An obstacle stands upright in the middle. The tortoise bumps into it twice, backs up and turns each time, and finally goes around the top of the obstacle to reach the lamp."><figcaption>This is not an exact copy of Walter's robots, only a simple simulation of two rules (go toward the light; if you bump, back up and turn). The red X marks show the bumps.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-tortoise-rules.en.png" alt="A three-column picture. On the left are a light sensor, a touch sensor and a dashed box for the brain of two vacuum tubes. In the middle are four rules: light seen, approach it; dark, wander; bump, back up and turn; battery low, go home. All of them lead to a wheels box on the right."><figcaption>The tortoise's behaviour is just two sensors and a handful of simple rules, with no plan and no map. A sketch of the idea.</figcaption></figure>
 <p>Walter's tortoises are about the simplest agents imaginable. They sense the environment with sensors, decide with very simple rules, and act with wheels. The loop of "perceive, decide, act" that this chapter teaches was already inside a little robot in the late 1940s.</p>
 <p class="story-source">Sources: <a href="https://spectrum.ieee.org/meet-roombas-ancestor-cybernetic-tortoise">IEEE Spectrum — Meet Roomba's Ancestor: The Cybernetic Tortoise</a> · <a href="https://en.wikipedia.org/wiki/William_Grey_Walter">Wikipedia — William Grey Walter</a></p>
 </div>
@@ -70,6 +73,7 @@
 <tr><td>(square B, clean)</td><td>move left</td></tr>
 </table>
 <p>Real percept sequences grow endlessly long, so we cannot write the whole table. Instead we write an agent program that produces the same pairing from a few short <em>rules</em>. The agent function is "what should be done"; the agent program is "how we build it".</p>
+<figure class="note-figure"><img src="media/fig-table-vs-rule.en.png" alt="On the left is a table with percept and action columns: the four vacuum-world rows (for example A, dirty: suck) and a row of dots meaning it never ends. On the right is a short rule box, if dirty: suck, otherwise: go to the other square, with an arrow from the table to the box."><figcaption>A long table and a short rule can produce the same pairs. The table says what to do; the rule says how to build it.</figcaption></figure>
 
 <h2>2. Performance measures and rationality</h2>
 <div class="intuition">
@@ -82,6 +86,7 @@
 <dt>omniscient</dt><dd>knowing the future and every outcome in advance. No agent is omniscient.</dd>
 </dl></div>
 <p>Suppose a vacuum is scored by "amount of dirt sucked up". A clever agent could dump dirt and suck it up again to raise its score. A better measure is "time the floor is clean". The principle: <em>measure what you want in the environment, not how you think the agent should behave.</em></p>
+<figure class="note-figure"><img src="media/fig-measure-trap.en.png" alt="On the left is a bad measure, amount of dust sucked up: spills dust, sucks it up again, score goes up, joined in a circle. On the right is a better measure, time the floor is clean, with one arrow to the score."><figcaption>With the dust-amount measure, spilling and re-sucking works as a trick. The measure should capture the result we actually want. A sketch of the idea.</figcaption></figure>
 <div class="key">
 <p><strong>Rational agent.</strong> For every possible percept sequence, a rational agent chooses the action that is <em>expected</em> to maximise its performance measure, given the evidence in the percept sequence and whatever built-in knowledge it has.</p>
 </div>
@@ -92,6 +97,7 @@
 <tr><td>Leave it</td><td>−10</td><td>0</td><td>30% × (−10) + 70% × 0 = −3</td></tr>
 </table>
 <p>The higher expected score, −1, belongs to taking the umbrella. As a formula:</p>
+<figure class="note-figure"><img src="media/fig-umbrella-tree.en.png" alt="A tree diagram. Take the umbrella leads to rain 30%: −1 and dry 70%: −1, giving expected score −1 in a green box. Leave it at home leads to rain 30%: −10 and dry 70%: 0, giving expected score −3 in a red box."><figcaption>With the same chance of rain, the expected score of the two choices compares as −1 against −3, so taking the umbrella is better.</figcaption></figure>
 <p class="formula">expected value = p<sub>1</sub> · s<sub>1</sub> + p<sub>2</sub> · s<sub>2</sub> + … + p<sub>n</sub> · s<sub>n</sub></p>
 <p class="read">How to read it: "the expected value is the probability of the first outcome times its score, plus the probability of the second outcome times its score, and so on up to the last outcome." p stands for probability, s for score, and the small number says which outcome.</p>
 <p>Three consequences follow.</p>
@@ -115,12 +121,15 @@
 <tr><td>Spam filter</td><td>few missed spam, very few lost real emails</td><td>a user's mailbox, senders</td><td>label, move to folder</td><td>email text, headers, sender history</td></tr>
 <tr><td>LLM coding agent</td><td>tests pass, request met, nothing unsafe done</td><td>a code repository, a shell, a user</td><td>edit files, run commands, ask the user</td><td>file contents, command output, user messages</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-peas-vacuum.en.png" alt="A robot drawing in the middle is labelled robot vacuum, joined by lines to four corner boxes. P Performance: clean floor, little energy, no collisions. E Environment: room, furniture, people, pets. A Actuators: wheels, brush, suction. S Sensors: bump, cliff and dirt sensors, camera."><figcaption>The robot vacuum row of the table is placed around the agent, so the four PEAS items can be seen at a glance.</figcaption></figure>
 <p>When you read the table, notice the spam filter's performance column. It does not say only "catch lots of spam"; it also says "do not lose real emails". With only the first, an agent that labels every email as spam would get full marks. It is the same trap as "amount of dirt sucked up" in the previous section.</p>
+<figure class="note-figure"><img src="media/fig-spam-all.en.png" alt="Six documents, red for spam and blue for normal mail, pass through a box that marks every mail as spam and all end up in the spam folder. Below, green text says catches lots of spam: top score, and red text says every normal mail is lost too."><figcaption>If only catching spam is scored, an agent that sends every mail to the spam folder gets the top score. The measure must also include not losing normal mail. A sketch of the idea.</figcaption></figure>
 
 <h2>4. Properties of environments</h2>
 <div class="intuition">
 <p>Playing noughts and crosses is a very different kind of difficulty from finding a friend in a crowded market. In the game you see the whole board, there is one opponent, and nothing moves by itself. In the market people block your view, everyone moves and things keep changing. You have to know what kind of environment you are in before you can design a suitable agent.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-two-environments.en.png" alt="On the left is a tic-tac-toe board with X and O, labelled in green: the whole board is visible, one opponent, pieces do not move on their own. On the right is a market with stalls, moving people and a friend marked with a question mark, labelled in red: people are hidden from view, everyone is moving, keeps changing."><figcaption>The same task is very different in difficulty depending on the environment. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>fully / partially observable</dt><dd>do the sensors show everything needed for the decision, or only part of it?</dd>
 <dt>single / multi-agent</dt><dd>am I the only agent, or are there other agents that cooperate or compete?</dd>
@@ -142,6 +151,7 @@
 <tr><td>Rules</td><td>known</td><td>unknown (must be learned)</td><td>a new video game</td></tr>
 </table>
 <p>The real world is the hard case on every line. Much of AI is about which simplifications are safe to make. The vacuum world below is a toy that deliberately makes almost every line easy. Only one thing is hard: the agent sees just its own square (partial observability). In section 6 we also let the dirt come back, which adds a stochastic and dynamic property.</p>
+<figure class="note-figure"><img src="media/fig-seven-questions.en.png" alt="A seven-row table giving the easy and hard side of each property. The partially observable cell and the single agent, deterministic, episodic, static, discrete and known cells are orange; the stochastic and dynamic cells are blue. Below, text says the real world is on the hard side in every row."><figcaption>In the vacuum world only observability is on the hard side; setting 3 of section 6 adds the stochastic and dynamic properties. The real world is on the hard side in every row.</figcaption></figure>
 
 <h2>5. Five agent designs</h2>
 <div class="intuition">
@@ -172,6 +182,7 @@
 <tr><td>4</td><td>(B, Clean)</td><td>NoOp (rest)</td><td>It remembers A as clean, and B is clean here, so it believes the job is done.</td></tr>
 <tr><td>5, 6</td><td>(B, Clean)</td><td>NoOp (rest)</td><td>The same reason, so it keeps resting.</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-vacuum-trace.en.png" alt="Two rows of pictures, each with start and steps 1 to 6 of the two squares A and B. In the upper row, the reflex agent goes Left, Right, Left from step 4 on (red borders); in the lower row the model-based agent stays in B doing NoOp from step 4 (green borders). Steps 1 to 3 are the same: Suck, Right, Suck."><figcaption>After the job is done at step 3 the reflex agent keeps moving, while the model-based agent rests because it remembers both squares are clean.</figcaption></figure>
 <p>It has a weakness too: the model can go <em>stale</em>. In a world where dirt regrows, the memory "A is clean" soon becomes wrong. Section 6 checks this.</p>
 <p>The general blueprint of a model-based agent looks like this. The code below is not a program you can run but a <strong>design sketch (pseudocode)</strong>. Just read the order of the steps.</p>
 <pre><code>def model_based_agent(percept):
@@ -180,10 +191,12 @@
     action = rule.action
     return action</code></pre>
 <p>In words, line by line: (1) receive the new percept; (2) update the remembered state, using the last action, the new percept and how the world works (<code>model</code>); (3) find the rule that fits the updated state; (4) output that rule's action. The only difference from a simple reflex agent is line (2).</p>
+<figure class="note-figure"><img src="media/fig-model-based-flow.en.png" alt="Four boxes in a row joined by arrows: 1 new percept, 2 update the state (update_state), 3 find the rule (match(state, rules)), 4 action. Arrows rise into the update box from three boxes below: state, last_action and model; the one with state points both ways."><figcaption>A model-based agent updates its state using not only the new percept but also the remembered state, the last action and how the world works. That one step is the difference from a simple reflex agent.</figcaption></figure>
 <h3>Goal-based agents</h3>
 <p>Know what state they want to reach (the goal) and consider the <em>future</em> consequences of actions: "if I turn left, where will I be? Will that bring me closer to the goal?" A navigation app planning a route to your destination does this. It requires <strong>search</strong> and <strong>planning</strong> (<a data-ch="search"></a> to <a data-ch="planning"></a>).</p>
 <h3>Utility-based agents</h3>
 <p>Goals are yes/no. "Arrive at the destination" cannot tell a slow safe road from a fast risky one. A <strong>utility function</strong> says <em>how good</em> a state is, so the agent can trade off speed against safety, or choose under uncertainty by maximising <em>expected</em> utility. For example, if one road takes 20 minutes but with a 20% chance of a jam it takes 40, and another always takes 25, the expected times are 80% × 20 + 20% × 40 = 24 minutes and 25 minutes. By expected utility the first road is slightly better. Learning from probabilities and rewards continues in <a data-ch="probability"></a> and <a data-ch="rl"></a>.</p>
+<figure class="note-figure"><img src="media/fig-route-utility.en.png" alt="Route 1 splits into 20 min (80%) and 40 min (20%, jam), giving an expected time of 24 min (80% × 20 + 20% × 40). Route 2 is always 25 min, so its expected time is 25 min. A line in the middle says a goal alone sees both as arrive."><figcaption>A goal only says whether we arrive, but utility (here the expected time) shows the difference: 24 minutes is shorter than 25, so route 1 is slightly better.</figcaption></figure>
 <h3>Learning agents</h3>
 <p>Any of the above can be made to improve with experience. A learning agent has four parts.</p>
 <div class="terms"><dl>
@@ -193,6 +206,7 @@
 <dt>problem generator</dt><dd>the part that suggests exploratory actions from which something new can be learned.</dd>
 </dl></div>
 <p>As a student: the performance element is you taking an exam, the critic is the marked paper, the learning element is revising the questions you got wrong, and the problem generator is deliberately trying a type of problem you have not solved before. Parts 3–6 of the course are about learning elements.</p>
+<figure class="note-figure"><img src="media/fig-learning-agent.en.png" alt="The performance element (me taking the exam) is joined to the world by percept and action arrows. The world feeds the critic (the grading), the critic sends feedback to the learning element (review wrong answers), and that improves the performance element. The problem generator (try unseen types) suggests exploration to the performance element."><figcaption>The four parts of a learning agent and how they work together, compared with a student. A sketch of the idea.</figcaption></figure>
 
 <h2>6. An experiment: rationality depends on the performance measure</h2>
 <div class="intuition">
@@ -201,18 +215,21 @@
 <p>The example <a href="#ex-agent_comparison">agent_comparison.py</a> runs each of three agents from all 8 possible starting situations, 200 times each, for 20 steps. The three agents are <strong>random</strong>, which picks any action; <strong>reflex</strong>, which sucks if dirty and otherwise moves to the other square; and <strong>model-based</strong>, which remembers what it has seen and rests when all is clean.</p>
 <p>The performance measure is this. After each step, every clean square scores +1, and every move costs <code>move_cost</code> points. If both squares stay clean, the best possible score over 20 steps is 2 × 20 = 40. There are three settings: (1) moving is free (<code>move_cost</code> = 0) and dirt never returns; (2) each move costs 1 point, dirt never returns; (3) each move costs 1 point, and each clean square turns dirty again with 10% chance per step.</p>
 <p><strong>Predict by hand.</strong> In a world that is already clean, the reflex agent moves every step, so each step scores 2 − 1 = +1, about 20 points over 20 steps. The model-based agent rests, scoring +2 per step, about 40 points. The run gives almost exactly these values.</p>
+<figure class="note-figure"><img src="media/fig-hand-prediction.en.png" alt="A by-hand calculation for 20 steps in a world where both squares are already clean and moves cost 1. The reflex agent gets +1 in each box, about 20 in total; the model-based agent gets +2 in each box, about 40 in total."><figcaption>In the same world, moving every step gives 2 − 1 = +1 while resting gives +2, and the gap adds up over 20 steps.</figcaption></figure>
 <table>
 <tr><th>Setting</th><th>random</th><th>reflex</th><th>model-based</th></tr>
 <tr><td>(1) no regrowth, moves free</td><td>32.3</td><td>39.2</td><td>39.2</td></tr>
 <tr><td>(2) no regrowth, moves cost 1</td><td>22.3</td><td>20.2</td><td>38.2</td></tr>
 <tr><td>(3) dirt regrows 10%, moves cost 1</td><td>11.6</td><td>21.4</td><td>27.4</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-score-bars.en.png" alt="A bar chart. For settings 1, 2 and 3 there are bars of average score for random, reflex and model-based: 32.3, 39.2, 39.2 for setting 1; 22.3, 20.2, 38.2 for setting 2; 11.6, 21.4, 27.4 for setting 3. A dashed line marks the best possible score, 40."><figcaption>The reflex bar is among the tallest in setting 1 but lower than random in setting 2. The agent is the same; only the scoring changed.</figcaption></figure>
 <p>Read the table setting by setting.</p>
 <ul>
 <li><strong>(1)</strong> When moving is free, reflex and model-based tie at 39.2. Extra moves cost nothing, so there is no need to know when to rest.</li>
 <li><strong>(2)</strong> When moving costs energy, the reflex agent's endless shuttling drops it to 20.2, below even the random agent (22.3). The model-based agent wins with 38.2 by resting.</li>
 <li><strong>(3)</strong> When dirt regrows, the belief "the other square is still clean" goes out of date. The model-based score falls to 27.4 and its lead over reflex (21.4) shrinks, because it rests instead of going to check its belief again.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-stale-model.en.png" alt="On the left is the belief: square A is clean and the vacuum is in B. On the right is the real world: dirt has grown back in A. A red arrow between them says each step: 10% chance of getting dirty again, and a box below says the model-based score falls from 38.2 to 27.4."><figcaption>In memory, A is clean, but in reality A is dirty again. Because of the out-of-date model the model-based agent rests, and its score drops. A sketch of the idea.</figcaption></figure>
 <p>The same reflex agent is best in (1) and near the bottom in (2). Not one line of its code changed; <strong>only the scoring sheet did</strong>. That is what "rationality depends on the performance measure" means.</p>
 
 <h2>7. Where agents appear later</h2>
@@ -227,6 +244,7 @@
 <tr><td>LLM agents with tools</td><td><a data-ch="llm-agents"></a>, <a data-ch="multi-agent"></a></td></tr>
 <tr><td>Embodied agents</td><td><a data-ch="robotics"></a> (robotics)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-agent-map.en.png" alt="Inside a large dashed agent box are a body (sensors and actuators, the robots chapter) and four boxes: goal-based (Search I, Automated Planning), utility-based (probabilistic reasoning, RL basics), learning agent (Machine Learning and Data through Fine-tuning and Alignment) and LLM agents that use tools (LLM Agents, Multi-Agent Systems). Percept and action arrows join the agent to the world on the right."><figcaption>The designs of this chapter, placed on the agent picture to show which chapters of the course return to them. A sketch of the idea.</figcaption></figure>
 <p>In the next chapter, <a data-ch="python-basics"></a>, you will learn to write the Python code that you only read here. Open this chapter's examples again afterwards and they will read much more easily.</p>
 
 <div class="key">

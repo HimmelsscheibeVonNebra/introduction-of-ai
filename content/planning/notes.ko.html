@@ -13,10 +13,12 @@
 <p>1998년 10월 NASA는 딥 스페이스 1호라는 탐사선을 쏘아 올렸습니다. 이 탐사선에는 "리모트 에이전트"라는 인공지능 소프트웨어가 실려 있었습니다. 지상의 사람이 "사진을 찍어라" 같은 큰 목표만 주면, 이 소프트웨어가 스스로 행동의 순서를 계획하고 실행하고, 고장이 나면 원인을 찾아 계획을 고치도록 만들어졌습니다. 소프트웨어가 우주선을 며칠 동안 직접 운전해 보는 실험이었습니다.</p>
 <p>실험은 1999년 5월 17일에 시작되었습니다. 그런데 하루가 지나기 전에 문제가 생겼습니다. 소프트웨어가 이온 엔진을 켰지만 끄지 못했고, 계획은 목표의 약 70퍼센트에서 멈췄습니다. 지상 팀이 조사해 보니 프로그램의 두 부분이 정보를 주고받는 순간의 타이밍 오류였습니다. 지상에서 약 3,000번 돌려 볼 때는 한 번도 나타나지 않던 오류였습니다. 팀은 임시로 이 문제를 피해 가게 하고, 리모트 에이전트에게 새 계획을 세우게 했습니다. 5월 21일에는 6시간 동안 다시 스스로 우주선을 운전했고, 실험은 목표를 모두 달성했다고 발표되었습니다.</p>
 <figure class="story-figure"><img src="media/story.ko.png" alt="시간 순서로 그린 스케치. 위쪽 줄에는 계획 1의 단계 세 개(카메라 촬영, 이온 엔진 켜기, 이온 엔진 끄기)가 있고 마지막 단계가 점선으로 표시되어 실행되지 않았다고 적혀 있다. 그 아래에 타이밍 오류라는 문제와 지상 팀의 점검이 있고, 오른쪽 아래의 초록색 줄이 새로 세운 계획 2다."><figcaption>실제 일정이 아니라 이야기의 흐름을 그린 스케치입니다. 계획의 한 단계가 실행되지 않으면, 남은 목표로 새 계획을 세웁니다.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-numbers.ko.png" alt="위쪽에는 점이 세 개 찍힌 시간선이 있다: 1998년 10월 발사, 1999년 5월 17일 실험 시작, 1999년 5월 21일 6시간 다시 운전. 아래 왼쪽에는 막대가 목표의 약 70퍼센트까지 채워져 있고, 오른쪽에는 지상에서 약 3,000번 돌려 볼 때 오류가 나타난 횟수가 0이라고 적혀 있다."><figcaption>이야기에 나온 날짜와 숫자를 모았습니다. 지상 시험에서 한 번도 보이지 않던 오류가 우주에서 계획을 멈추게 했습니다. 시간선의 눈금은 비례하지 않습니다.</figcaption></figure>
 <p>이 이야기는 이 장의 두 가지 주제를 함께 보여 줍니다. 하나는 목표를 받아 <strong>행동의 순서를 스스로 짜는 계획</strong>이고, 다른 하나는 세상이 계획대로 움직이지 않을 때 <strong>다시 계획하는 것</strong>입니다. 그리고 계획을 짜는 소프트웨어도 사람이 만든 프로그램이어서 오류가 있을 수 있다는 점도 알려 줍니다.</p>
 <p class="story-source">출처: <a href="https://www.jpl.nasa.gov/news/remote-agent-experiment-meets-all-objectives/">NASA JPL — Remote Agent Experiment Meets All Objectives</a> · <a href="https://en.wikipedia.org/wiki/Remote_Agent">Wikipedia — Remote Agent</a></p>
 </div>
 <p>내비게이션은 경로를 계획하고, 배달 로봇은 창고에서 물건을 옮기는 순서를 계획하며, 공장은 기계가 일하는 순서를 계획하고, 우주 탐사선은 지구와 통신이 느려서 명령을 미리 짜서 보냅니다. 요즘은 LLM 에이전트도 "먼저 검색하고, 그다음 요약하고, 마지막에 메일을 쓴다" 같은 계획을 세웁니다. 그런데 계획은 세운 대로만 흘러가지 않습니다. 길이 막히기도 하고 문이 닫히기도 합니다. 그래서 이 장은 <em>계획을 세우는 법</em>과 <em>계획이 틀어졌을 때 다시 세우는 법</em>을 함께 다룹니다.</p>
+<figure class="note-figure"><img src="media/fig-order-matters.ko.png" alt="상자 세 개가 화살표로 이어진 줄이 두 개 있다. 위쪽 초록 줄은 재료 손질, 볶기, 담기 순서이고, 아래쪽 빨간 줄은 담기, 볶기, 재료 손질 순서다. 각 줄 오른쪽에 맞는 순서와 틀린 순서라고 적혀 있다."><figcaption>같은 세 행동이라도 순서에 따라 결과가 달라집니다. 계획은 행동 자체가 아니라 행동의 순서를 찾는 일입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>1. 상태와 행동을 사실로 쓰기: STRIPS와 PDDL</h2>
 <div class="intuition">
@@ -32,6 +34,7 @@
 <dt>집합 (set)</dt><dd>순서도 중복도 없는 항목의 모음. Python에서는 <code>{ }</code>로 쓴다</dd>
 </dl></div>
 <p>예제 <a href="#ex-strips_by_hand">strips_by_hand.py</a>가 이 생각을 코드로 옮깁니다. 블록 세 개(A, B, C)가 있는 세계에서 시작 상태는 이렇습니다. C가 A 위에 있고, A와 B는 탁자 위에 있으며, C와 B 위는 비어 있습니다. 즉 {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}입니다. 목표는 "A가 B 위에, B가 C 위에"입니다.</p>
+<figure class="note-figure"><img src="media/fig-blocks-start-goal.ko.png" alt="왼쪽에는 탁자 위에 A 위에 C가 얹히고 B는 따로 놓인 블록들과 사실 목록 {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}가 있다. 오른쪽에는 C 위에 B, 그 위에 A가 쌓인 탑과 목표 {on(A,B), on(B,C)}가 있고, 가운데 화살표에 행동의 순서?라고 적혀 있다."><figcaption>상태는 블록 그림을 사실의 목록으로 옮겨 적은 것입니다. 목표는 모든 사실이 아니라 이루고 싶은 사실 두 개만 적습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>행동 하나를 봅시다. <code>unstack(C,A)</code>(C를 A에서 들어 탁자 위에 내리기)는 다음과 같이 정의합니다.</p>
 <table>
 <tr><th>부분</th><th>내용</th></tr>
@@ -43,6 +46,7 @@
 <p class="formula">새 상태 = (상태 − 삭제 목록) ∪ 추가 목록</p>
 <p class="read">읽는 법: "새 상태는, 현재 상태에서 삭제 목록의 사실을 뺀 집합에 추가 목록의 사실을 합친 것." −는 집합에서 빼기, ∪는 합집합(두 집합의 항목을 모두 모음)입니다.</p>
 <p>시작 상태에 적용하면 on(C,A)가 사라지고 ontable(C)와 clear(A)가 생깁니다. 나머지 사실(ontable(A), ontable(B), clear(B), clear(C))은 언급하지 않았지만 <em>그대로 남습니다</em>. 이것이 STRIPS의 큰 장점입니다. 행동이 바꾸지 <em>않는</em> 모든 것을 일일이 적을 필요가 없습니다. (이렇게 적어야 하는 부담을 <em>프레임 문제</em>라고 부릅니다.)</p>
+<figure class="note-figure"><img src="media/fig-unstack-effect.ko.png" alt="왼쪽 열에는 시작 상태의 사실 다섯 개가 있고 on(C,A)만 빨간색이다. 가운데에는 unstack(C,A)와, 삭제 목록 빼기 on(C,A), 추가 목록 더하기 ontable(C), clear(A) 상자가 있다. 오른쪽 열에는 사실 여섯 개가 있고 clear(A)와 ontable(C)만 초록색이다."><figcaption>빨간 사실 하나가 빠지고 초록 사실 둘이 더해졌을 뿐, 나머지 사실은 그대로입니다. 이것이 새 상태 = (상태 − 삭제 목록) ∪ 추가 목록의 모습입니다.</figcaption></figure>
 <p>세 단계로 이루어진 계획을 예제가 끝까지 실행한 결과입니다.</p>
 <table>
 <tr><th>단계</th><th>행동</th><th>전제 조건 성립?</th><th>행동 후 참인 사실</th></tr>
@@ -52,6 +56,7 @@
 <tr><td>3</td><td>stack(A,B)</td><td>True</td><td>clear(A), on(A,B), on(B,C), ontable(C)</td></tr>
 </table>
 <p>마지막 상태에 목표 사실 on(A,B)와 on(B,C)가 모두 들어 있으므로 <code>goal reached: True</code>입니다. 집합 말로는 "목표 집합이 상태 집합의 부분집합이다"(<code>goal &lt;= state</code>)입니다.</p>
+<figure class="note-figure"><img src="media/fig-plan-three-steps.ko.png" alt="블록 그림 네 장이 왼쪽에서 오른쪽으로 놓여 있다. 시작은 A 위에 C, 따로 B이고, unstack(C,A) 뒤에는 세 블록이 모두 탁자 위에 있다. stack(B,C) 뒤에는 C 위에 B가 있고, stack(A,B) 뒤에는 C, B, A 순서로 쌓인 탑이 되어 목표 달성이라고 적혀 있다."><figcaption>표의 세 단계를 블록 그림으로 따라가 보세요. 행동마다 세계가 한 칸씩 바뀌고, 마지막 그림이 목표와 같습니다.</figcaption></figure>
 <p>전제 조건이 하는 일도 봅시다. 시작 상태에서 <code>stack(A,B)</code>를 바로 하려고 하면, 전제 조건 중 clear(A)가 빠져 있습니다. C가 A 위에 있기 때문입니다. 예제 출력은 <code>applicable = False</code>와 <code>missing preconditions: ['clear(A)']</code>를 보여 줍니다. 계획기는 이런 확인을 모든 단계에서 합니다.</p>
 <h3>PDDL: 계획 문제를 쓰는 공통 언어</h3>
 <p>이 표현은 1971년 STRIPS 계획기에서 시작되었고, 오늘날에는 <strong>PDDL</strong>이라는 계획 영역 정의 언어로 이어졌습니다. 행동 하나는 이렇게 씁니다.</p>
@@ -60,6 +65,7 @@
   :precondition (and (clear ?x) (clear ?y) (ontable ?x))
   :effect (and (on ?x ?y) (not (clear ?y)) (not (ontable ?x))))</code></pre>
 <p>읽는 법: <code>?x</code>, <code>?y</code>는 아무 블록이나 들어갈 자리(변수)이고, <code>precondition</code>은 전제 조건, <code>effect</code>에서 <code>not</code>이 붙은 것은 삭제 목록, 안 붙은 것은 추가 목록입니다. PDDL에서 <em>도메인 파일</em>은 이런 행동 규칙을, <em>문제 파일</em>은 블록 이름, 시작 상태, 목표를 담습니다. 그래서 같은 도메인 파일이 블록 3개에도 300개에도 쓰입니다.</p>
+<figure class="note-figure"><img src="media/fig-domain-and-problem.ko.png" alt="왼쪽에 문제 파일 두 개(블록 3개, 블록 300개)가 있고 가운데에 행동 규칙 stack, unstack, move가 적힌 도메인 파일 상자가 있다. 각 문제 파일과 도메인 파일에서 화살표가 계획기로 가고, 계획기에서 계획으로 이어진다."><figcaption>행동 규칙은 도메인 파일에 한 번만 쓰고, 문제 파일만 바꿔 끼웁니다. 그래서 블록 3개에도 300개에도 같은 도메인 파일을 쓸 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>2. 계획 탐색하기</h2>
 <div class="intuition">
@@ -81,11 +87,14 @@
 <tr><td>3</td><td>stack(A,B)</td></tr>
 </table>
 <p>앞 절에서 손으로 실행한 계획과 같습니다. 예제는 이 계획을 다시 실행해서 마지막에 <code>goal reached: True</code>를 확인합니다. 이 문제는 <strong>서스먼 변칙</strong>이라는 이름이 붙은 유명한 문제입니다. "A를 B 위에"를 먼저 이루려고 하면, 나중에 B를 C 위에 놓으려면 그것을 되돌려야 합니다. "B를 C 위에"를 먼저 이루면 A가 B와 C 밑에 깔립니다. 목표를 하나씩 끝낼 수 없고 둘을 엇갈려 처리해야 합니다. 상태 전체를 탐색하는 계획기는 이것을 자연스럽게 해냅니다.</p>
+<figure class="note-figure"><img src="media/fig-sussman-anomaly.ko.png" alt="왼쪽에 시작 상태(A 위에 C, 따로 B)가 있고 화살표 두 개가 갈라진다. 위쪽 그림은 A를 B 위에 먼저 놓은 모습으로, 이어서 B를 C 위에 놓으려면 되돌려야 한다고 적혀 있다. 아래쪽 그림은 B를 C 위에 먼저 놓아 A 위에 C와 B가 쌓이고 A가 깔린 모습이다."><figcaption>한 목표를 먼저 끝내면 다른 목표를 이루려고 그것을 되돌려야 합니다. 그래서 두 목표를 엇갈려 처리하는 앞의 세 단계 계획이 필요합니다.</figcaption></figure>
 <h3>후방 계획</h3>
 <p>목표에서 시작해, 어떤 행동이 목표의 일부를 이룰 수 있는지, 그 행동 전에는 무엇이 성립해야 하는지를 거꾸로 묻습니다. 후방 계획은 목표와 관련 있는 행동만 고려하므로, 가능한 행동은 많지만 목표에 중요한 행동은 적을 때 유리합니다.</p>
+<figure class="note-figure"><img src="media/fig-forward-backward.ko.png" alt="위쪽 줄은 전방 계획으로 시작 상태, 적용 가능한 행동, 새 상태, 목표가 오른쪽 화살표로 이어진다. 아래쪽 줄은 후방 계획으로 목표, 목표를 이루는 행동, 그 행동의 전제 조건, 시작 상태가 왼쪽 화살표로 이어진다."><figcaption>두 방법은 같은 문제를 반대 방향에서 따라갑니다. 후방 계획은 목표와 관련 있는 행동만 살펴봅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <h3>도메인 독립 휴리스틱</h3>
 <p>사실로 쓴 표현의 진짜 힘은 계획기가 문제를 <em>완화</em>해서 휴리스틱을 자동으로 계산할 수 있다는 것입니다 (<a data-ch="heuristic-search"></a>). 고전적인 방법은 <strong>삭제 목록을 무시하는</strong> 것입니다. 한번 참이 된 사실은 계속 참으로 두고, 이 쉬운 문제를 풀려면 행동이 몇 개 필요한지 셉니다. 그 수는 실제 필요한 행동 수보다 많을 리 없으니 A*에 쓸 수 있는 어림값이 됩니다. 현대 계획기는 이런 휴리스틱과 A* 또는 탐욕적 탐색을 결합해 객체가 수백 개인 문제도 풉니다.</p>
 <p>상태가 얼마나 빨리 늘어나는지 감을 잡아 봅시다. 블록이 3개면 행동이 18개이지만, 블록이 4개면 stack 12개, unstack 12개, move 24개로 48개가 됩니다. 객체가 늘면 행동과 상태가 폭발적으로 늘어나므로, 실제 문제에서는 휴리스틱이 꼭 필요합니다.</p>
+<figure class="note-figure"><img src="media/fig-action-growth.ko.png" alt="왼쪽 표에는 블록 3개일 때 stack 6, unstack 6, move 6, 합계 18과, 블록 4개일 때 12, 12, 24, 합계 48이 적혀 있다. 오른쪽 막대그래프는 블록이 2개에서 7개로 늘 때 구체적 행동의 수가 4, 18, 48, 100, 180, 294로 빠르게 커지는 모습을 보여 준다."><figcaption>블록이 하나 늘 때마다 행동 수가 점점 더 크게 늘어납니다. 막대그래프의 3개와 4개 이외의 값은 같은 계산식으로 구했습니다.</figcaption></figure>
 
 <h2>3. 계층적 계획</h2>
 <div class="intuition">
@@ -96,6 +105,7 @@
 <dt>방법 (method)</dt><dd>"이 상위 과업은 이 하위 과업들을 순서대로 하면 된다"는 규칙</dd>
 </dl></div>
 <p><strong>계층적 과업 네트워크</strong>(HTN)는 "부산으로 이동" 같은 상위 행동으로 계획을 세우고, <em>방법 라이브러리</em>를 이용해 단계적으로 기본 행동까지 구체화합니다. 예를 들어 방법 라이브러리에 "이동 = 역으로 가기, KTX 타기, 택시 타기" 그리고 "이동 = 운전"이 들어 있다면, 계획기는 상황에 맞는 방법을 골라 끼웁니다. 계층은 탐색할 경우의 수를 크게 줄여 줍니다. 조직, 게임, 로봇이 실제로 과업을 구성하는 방식과도 잘 맞습니다.</p>
+<figure class="note-figure"><img src="media/fig-htn-decomposition.ko.png" alt="맨 위 상자 부산으로 출장에서 화살표가 세 상자(부산으로 이동, 숙소 체크인, 회의 참석)로 내려간다. 부산으로 이동에서는 점선이 두 개 나와, 역으로 가기, KTX 타기, 택시 타기로 이어진 방법 1과 운전 한 상자인 방법 2로 이어진다."><figcaption>큰 단계를 먼저 놓고, 방법을 골라 기본 행동까지 쪼갭니다. 같은 상위 과업에도 방법이 둘 이상 있을 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>4. 실제 세계에서 계획하고 행동하기: 감시와 재계획</h2>
 <div class="intuition">
@@ -114,6 +124,7 @@
 <tr><td>조건부 계획</td><td>갈래를 미리 계획한다: "문이 닫혀 있으면 다른 복도로 간다"</td></tr>
 <tr><td>연속 계획</td><td>행동하는 동안에도 계속 계획한다. 목표는 언제든 바뀔 수 있다</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-plan-monitor-replan.ko.png" alt="계획 세우기에서 감시 상자로 화살표가 가고, 감시에서 맞으면 행동으로 간 뒤 다음 행동 전에 다시 감시로 돌아온다. 감시에서 틀리면 빨간 화살표가 재계획 상자로 내려가고, 재계획에서 새 계획으로 되돌아간다."><figcaption>계획은 한 번 세우고 끝나지 않고, 행동하기 전마다 확인하는 루프입니다. 확인이 틀리면 현재 상태에서 다시 계획합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제 <a href="#ex-replanning">replanning.py</a>에서 배달 로봇이 계획-행동-감시-재계획을 합니다. 평면도에서 <code>#</code>은 벽, <code>R</code>은 로봇, <code>G</code>는 목표, <code>D</code>는 문입니다. 로봇의 모형에서 문은 열려 있어서, A*는 문을 지나는 <strong>18걸음</strong> 경로(<code>*</code>)를 계획합니다.</p>
 <pre>
 #############
@@ -135,6 +146,7 @@
 #############
 </pre>
 <p>그림의 <code>X</code>가 닫힌 문입니다. 로봇은 왼쪽으로 돌아 아래 복도를 따라 오른쪽으로 간 뒤, 문의 반대편으로 올라가 위쪽 복도를 지나 목표로 갑니다. 결국 시간 30(처음 6걸음 + 새 계획 24걸음)에 목표에 도착합니다 (<code>goal reached: True</code>).</p>
+<figure class="note-figure"><img src="media/fig-replan-floor.ko.png" alt="나란한 평면도 두 장이다. 왼쪽 시간 0에서는 로봇 R에서 목표 G까지 문 D를 지나는 18걸음 길이 색칠되어 있다. 오른쪽 시간 6에서는 로봇이 닫힌 문 X 앞에 있고, 문을 피해 아래 복도로 돌아가는 24걸음 새 길이 색칠되어 있다."><figcaption>예제의 두 평면도를 그린 것입니다. 같은 로봇, 같은 목표인데 문이 닫히자 계획이 18걸음에서 24걸음으로 바뀝니다.</figcaption></figure>
 <p>이 예제의 로봇은 바로 <em>다음</em> 걸음만 확인합니다. 새로 감지한 것이 있을 때 남은 계획 전체를 다시 확인했다면 닫힌 문을 더 일찍 알아챘을 것입니다. 또 돌아갈 길이 없다면 로봇은 "no route left"를 출력하고 멈춥니다. 현실에서는 그때 사람에게 알리거나 목표를 바꾸는 계획이 필요합니다. 예제의 <em>해 보기</em>가 이것을 직접 시험해 보게 합니다.</p>
 <div class="key"><p><strong>계획, 행동, 감시, 재계획</strong> &mdash; 같은 루프가 오늘날의 LLM 에이전트(<a data-ch="llm-agents"></a>), 배달 로봇(<a data-ch="robot-control"></a>), 정체를 피해 경로를 다시 잡는 내비게이션 앱 안에서 돌아갑니다.</p></div>
 
@@ -150,6 +162,7 @@
 <tr><td>약점</td><td>누군가 모형을 작성해야 한다</td><td>타당성을 스스로 검사하지 않는다</td></tr>
 </table>
 <p>생산적인 조합은 이렇습니다. LLM이 요청을 PDDL로 옮기거나 계획을 제안하게 하고, 무엇이든 실행하기 전에 고전 계획기나 검증기가 그것을 확인하게 합니다. 예제의 <code>applicable</code> 함수처럼 한 단계씩 전제 조건을 검사하는 일이 바로 검증기의 핵심입니다.</p>
+<figure class="note-figure"><img src="media/fig-llm-proposes-planner-checks.ko.png" alt="자연어 요청에서 LLM 상자로, LLM이 계획이나 PDDL을 제안해 계획기·검증기 상자로 화살표가 이어진다. 검증기에서 타당하면 초록 화살표가 실행으로, 전제 조건을 어기면 빨간 화살표가 실행하지 않음으로 간다."><figcaption>LLM은 폭넓은 지식으로 제안하고, 검증기는 규칙에 비춰 타당성을 확인합니다. 확인을 통과한 계획만 실행합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <div class="key">
 <p><strong>이 장의 요약</strong></p>

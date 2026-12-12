@@ -8,8 +8,10 @@
 <div class="intuition">
 <p>There are two ways to take an exam: from memory, or open-book. A language model is by default a "from memory" student. It answers only from what it read in training, so it does not know what happened after training ended, it has never read your school's or company's documents, and it cannot say where it read anything. RAG lets this student take an <strong>open-book exam</strong>. When a question arrives, first find the relevant pages in the books (the document collection), lay them open beside the student, and have them answer by looking at them.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-open-book.en.png" alt="On the left, a person-shaped language model in a speech bubble answers only from what it read in training, with three red lines: knows nothing after its cutoff, never read our documents, cannot name a source. On the right, a robot has two documents retrieved from a store of documents and open beside it, and answers from them and names the source."><figcaption>The same model behaves differently with the book open. The three red lines on the left are the three problems RAG reduces. A sketch of the idea.</figcaption></figure>
 <p>RAG (retrieval-augmented generation) reduces three problems at once: knowledge has a cut-off date, it does not include your organisation's documents, and it comes without sources. First <em>retrieve</em> passages relevant to the question from a document collection, then put them into the prompt (<a data-ch="prompting"></a>) and ask the model to answer <em>from them</em>, citing what it used.</p>
 <p>The answer can only be as good as what was retrieved, so most of this chapter is about the retrieval half, and the end is about when a retrieved passage counts as <strong>evidence</strong>.</p>
+<figure class="note-figure"><img src="media/fig-answer-cap.en.png" alt="Two cases side by side. On the left, a question leads to the right passage and then to an answer built on good evidence. On the right, a question leads to a wrong passage and the answer is off however well it reads."><figcaption>Question, passage and answer form one chain. If the passage in the middle is wrong, the answer after it goes wrong too. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>RAG (retrieval-augmented generation)</dt><dd>first finding relevant passages in documents, then putting them into the model's prompt so it answers on their basis</dd>
 <dt>retrieval</dt><dd>finding the passages relevant to a question in a document collection</dd>
@@ -21,6 +23,7 @@
 <p>In July 1945 the American scientist Vannevar Bush published an essay in The Atlantic Monthly called "As We May Think". His worry was that science had produced a huge pile of papers during the war, while the ways of storing and finding them had hardly changed. That made it harder and harder for a researcher to find what was already known.</p>
 <p>Bush's answer was an imaginary machine he called the "memex". It was a desk that held a person's books, records and letters on microfilm, with translucent screens for reading. The key idea was how to find things. Instead of alphabets and category tables, it would work by association, as a mind does. Link one document to another and you make a "trail". A trail can be named, followed again later, or copied to a friend. The memex was never built, but it is remembered as an early influence on hypertext.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A desk holding a store of five documents (A to E) and a screen. The documents are joined by arrows in different colours, called trails, and the screen shows document C and the next documents D and E."><figcaption>The documents in the store are joined by trails, and naming a topic brings related items to the screen. This is a sketch based on Bush's description, not a real design drawing.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-index-vs-trail.en.png" alt="On the left, a list of boxes A to E from top to bottom with a downward arrow: look down a fixed list, one place per item. On the right, four documents joined by orange arrows into a named trail, which can be followed again or copied to a friend."><figcaption>An alphabet or class table is searched down a fixed list, while the memex follows a trail of links from document to document. A sketch based on Bush's description.</figcaption></figure>
 <p>RAG follows the same line of thought. Instead of hoping the model has memorised everything, it fetches the passages it needs from a store of documents and reads them on the spot before answering. This chapter is about the problem Bush worried about: how to find the right item in a growing pile of documents.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/As_We_May_Think">Wikipedia — As We May Think</a> · <a href="https://en.wikipedia.org/wiki/Memex">Wikipedia — Memex</a></p>
 </div>
@@ -31,6 +34,7 @@
 </div>
 <pre><code>offline:  documents → clean → chunk → embed / index → store
 online:   question → (rewrite) → retrieve top-k → rerank → prompt with passages → answer + citations → check</code></pre>
+<figure class="note-figure"><img src="media/fig-two-phases.en.png" alt="The top row, done beforehand, has five boxes joined by arrows: documents, clean, chunk, embed / index, store. The bottom row, done at question time, has seven boxes: question, rewrite (optional), retrieve top k, rerank, prompt with passages, answer and citation, check."><figcaption>The preparation row is done once before any question arrives; at question time the bottom row is followed. It is the same order as the code block above. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Stage</th><th>Decision</th><th>Typical failure</th></tr>
 <tr><td>Chunking</td><td>how big, how much overlap, split on what</td><td>the answer is cut in half across two chunks</td></tr>
@@ -39,6 +43,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>Generation</td><td>prompt format, citation rules</td><td>the model ignores the passages or invents a source</td></tr>
 <tr><td>Checking</td><td>what counts as support</td><td>a real quote is attached to a false claim</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-top-k-cut.en.png" alt="Boxes for ranks 1 to 12 are stacked, with a red dashed line between rank 10 and rank 11 marking the cut at k = 10. Ranks 1 to 10 go into the prompt; the right passage, shown in green at rank 11, is never seen by the model."><figcaption>Retrieval takes only the top k, so an answer sitting just below the line is not used when the reply is written. A sketch of the idea.</figcaption></figure>
 
 <h2>2. Chunking and embedding: cutting text up and turning it into numbers</h2>
 <div class="intuition">
@@ -51,6 +56,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <dt>metadata</dt><dd>extra information stored with a chunk: source, section, date, access rights</dd>
 </dl></div>
 <p>A common default is a few hundred tokens with some overlap. Better still is splitting on structure: headings, paragraphs, list items, table rows. Store metadata with every chunk (source, section, date, access rights), because the answer must cite it and some users may not be allowed to see it.</p>
+<figure class="note-figure"><img src="media/fig-chunk-size.en.png" alt="Three columns. Too small: six tiny chunks, and a sentence loses its meaning. About right: three chunks, each holding a complete statement. Too large: one big chunk with several topics mixed together."><figcaption>Chunks that are too small or too large both cause trouble: they should be big enough to hold a complete statement and small enough to quote. A sketch of the idea.</figcaption></figure>
 <p>The example <a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a> first shows a small case you can do by hand. Cutting 10 words with a window of 5 and an overlap of 2, the window moves 5 − 2 = 3 words each time:</p>
 <table>
 <tr><th>Chunk</th><th>Words</th></tr>
@@ -58,7 +64,9 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>2</td><td>w4 w5 w6 w7 w8</td></tr>
 <tr><td>3</td><td>w7 w8 w9 w10</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-overlap-windows.en.png" alt="Under a row of ten word cells, w1 to w10, three bars show the chunks. Chunk 1 covers w1 to w5, chunk 2 covers w4 to w8 and chunk 3 covers w7 to w10; the cells w4, w5, w7 and w8, which two chunks share, are coloured red."><figcaption>The window moves 3 words at a time, and the red cells are the overlap that neighbouring chunks share. A sentence cut at a boundary stays whole in one of the chunks.</figcaption></figure>
 <p>w4 and w5 are in chunks 1 and 2; w7 and w8 are in chunks 2 and 3. In the real experiment, 25 short documents become 43 chunks of 24 words with an overlap of 8. Each chunk then gets an <strong>embedding</strong>.</p>
+<figure class="note-figure"><img src="media/fig-embedding-space.en.png" alt="Dots are scattered on a square plane. Three blue dots for chunks about meaning A cluster at the top left and three dark-blue dots for chunks about meaning B cluster at the bottom right. Dashed lines join the orange dot, the question, to the three dots of meaning A."><figcaption>Text with similar meaning becomes nearby vectors, so the points closest to the question are the chunks to fetch. Real vectors have dozens of numbers, so this is simplified to points on a plane. A sketch of the idea.</figcaption></figure>
 
 <h2>3. Keyword, dense and hybrid search</h2>
 <div class="intuition">
@@ -83,10 +91,12 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>attention</td><td>4</td><td>ln(1 + 39.5 / 4.5)</td><td>2.28</td></tr>
 <tr><td>model</td><td>5</td><td>ln(1 + 38.5 / 5.5)</td><td>2.08</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-idf-bars.en.png" alt="Three horizontal bars: xor (df = 1) has idf 3.38, attention (df = 4) has 2.28 and model (df = 5) has 2.08."><figcaption>The fewer chunks contain a word, the longer its bar. The rare xor contributes more to the score than the common model. The values come from the same formula with 43 chunks.</figcaption></figure>
 <p>The rare "xor" contributes more to the score than the common "model". BM25 adds two more things: a repeated word raises the score less and less (ten occurrences do not count ten times), and long chunks are penalised, since containing many words is only natural for them. It is fast, needs no training, and is excellent for exact terms: names, error codes, product numbers. It cannot match a word that is not there.</p>
 
 <h3>Dense (vector) search</h3>
 <p>Embed the question in the same way and return the chunks with the highest cosine similarity. Dense search can match "money dried up" to "funding was cut" — <em>if</em> the embedding model has learned that they mean the same thing. The "dense" embedding in this example is a 40-number vector made by LSA. With millions of chunks, comparing with every vector one by one is too slow, so <strong>vector databases</strong> use approximate nearest-neighbour indexes that trade a little recall for a lot of speed.</p>
+<figure class="note-figure"><img src="media/fig-keyword-vs-dense.en.png" alt="On the left, in keyword search, money dried up and funding was cut share no word, so a dashed arrow with a red cross says it is not found. On the right, in dense search, the same two phrases are joined by a green double arrow: found, if the embedding model has learned that they mean the same."><figcaption>The same pair of phrases is missed when matching exact words but can be found when matching meaning. A sketch of the idea.</figcaption></figure>
 
 <h3>Hybrid search and reranking</h3>
 <p>BM25 scores (tens) and cosine similarities (between 0 and 1) are on completely different scales and cannot simply be added. <strong>Reciprocal rank fusion</strong> (RRF) uses only ranks. A chunk receives 1 / (60 + rank) from each list it appears in, and these are added up.</p>
@@ -97,9 +107,11 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><th>Chunk</th><th>Rank in first list</th><th>Rank in second list</th><th>RRF score</th></tr>
 <tr><td>a</td><td>1</td><td>3</td><td>1/61 + 1/63 = 0.0323</td></tr>
 <tr><td>b</td><td>2</td><td>1</td><td>1/62 + 1/61 = 0.0325</td></tr>
-<tr><td>c</td><td>3</td><td>2</td><td>1/63 + 1/62 = 0.0318</td></tr>
+<tr><td>c</td><td>3</td><td>2</td><td>1/63 + 1/62 = 0.0320</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-rrf-hand.en.png" alt="On the left, boxes show the first list a, b, c and the second list b, c, a. On the right, a scores 1/61 + 1/63 = 0.0323, b scores 1/62 + 1/61 = 0.0325 and c scores 1/63 + 1/62 = 0.0320, and the fused order is b, a, c."><figcaption>Using only ranks and no scores, b comes out highest because it is near the top of both lists. The picture shows the values recomputed to four decimals.</figcaption></figure>
 <p>b scores highest, so the fused order is b, a, c. The example prints exactly this order. A <strong>reranker</strong> then rescores only the top 10–50 candidates with a slower, more careful model, typically a <em>cross-encoder</em> that reads question and passage together.</p>
+<figure class="note-figure"><img src="media/fig-rerank-funnel.en.png" alt="A funnel on the left narrows the whole collection to candidates with fast search. An arrow leads from the box of the top 10 to 50 candidates to a slower, more careful model on the right, which re-scores them so the order changes."><figcaption>Fast search narrows the field, and the slow model is spent only on those candidates. A sketch of the idea.</figcaption></figure>
 
 <h3>Measuring retrieval with numbers</h3>
 <div class="terms"><dl>
@@ -107,6 +119,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <dt>MRR (mean reciprocal rank)</dt><dd>the average over questions of 1 / (rank of the right passage). 1.0 means it is always first</dd>
 </dl></div>
 <p>If the right passage was ranked 1st for one question, 2nd for another and 4th for a third, MRR = (1 + 1/2 + 1/4) / 3 = 0.58. The example prints this value, and measures each variant on twelve questions, several deliberately paraphrased:</p>
+<figure class="note-figure"><img src="media/fig-mrr-hand.en.png" alt="For three questions, the rank of the right passage is marked on a row of five cells: rank 1, rank 2 and rank 4. Their reciprocals are 1/1 = 1.00, 1/2 = 0.50 and 1/4 = 0.25. A box on the right says MRR = (1 + 1/2 + 1/4) ÷ 3 = 0.58."><figcaption>MRR is the average of the reciprocals of the ranks. If the right passage is always first, it is 1.0.</figcaption></figure>
 <table>
 <tr><th>System</th><th>recall@1</th><th>recall@3</th><th>MRR</th></tr>
 <tr><td>BM25</td><td>0.33</td><td>0.42</td><td>0.44</td></tr>
@@ -115,24 +128,29 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>hybrid + rerank</td><td>0.33</td><td>0.50</td><td>0.45</td></tr>
 <tr><td>query expansion + hybrid</td><td>0.92</td><td>1.00</td><td>0.96</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-system-bars.en.png" alt="Five bars compare the MRR of each system: BM25 0.44, dense 0.39, hybrid 0.43 and hybrid + rerank 0.45 are close, while expanded + hybrid is 0.96, drawn in orange with a note that it is optimistic."><figcaption>The first four systems differ little, and only the last jumps. That jump comes from a leak, because the synonym list was made while looking at the questions, so it should not be taken at face value.</figcaption></figure>
 <p>Three lessons. First, paraphrased questions defeat both BM25 and a dense model trained on only 43 chunks. For example, the right passage for "How can I verify my backward pass?" says "backpropagation", a word the question does not contain, so every system ranks it 15th. Real embedding models are trained on billions of sentences precisely to bridge such gaps. Second, fusion and reranking help on some questions and hurt on others, so measure on your own questions. Third, the last row is too good to be true: the thesaurus used for query expansion was written while looking at these questions. That is <strong>leakage</strong> (<a data-ch="evaluation"></a>), and a fair test needs new questions.</p>
 
 <h2>4. Graph-based retrieval</h2>
 <div class="intuition">
 <p>Some questions have an answer that is not on one page but spread over several. "Which researcher who attended the Dartmouth workshop later criticised the perceptron?" No single chunk holds both facts. With a <strong>map</strong> that has people and events as points and the relations between them as lines, you can start at one point and follow the lines to join facts together.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-multi-hop.en.png" alt="The question is written at the top. On the left, chunk 1 about who attended the workshop and chunk 2 about who criticised the perceptron are separate, and no single chunk holds both facts. On the right, a researcher node has an attended line to the Dartmouth workshop node and a criticised line to the perceptron node."><figcaption>Two facts that sit apart in separate chunks are joined through one point in the graph. A sketch of the idea.</figcaption></figure>
 <p><strong>Graph-based retrieval</strong> builds a knowledge graph of entities and relations from the documents (<a data-ch="graphs"></a>), retrieves the relevant entities, follows edges to connected facts, and gives the model the resulting subgraph — or summaries of communities in the graph — as context. It is strongest for multi-hop and "summarise everything about X" questions, at the cost of an expensive and error-prone extraction step.</p>
+<figure class="note-figure"><img src="media/fig-graph-retrieval-steps.en.png" alt="Four numbered boxes are joined by arrows: build a knowledge graph from documents, find the relevant entities, follow edges to connected facts, give the subgraph to the model as context. A note below says the building step is expensive and error-prone."><figcaption>Graph-based retrieval takes four steps, and the first is the costliest. A sketch of the idea.</figcaption></figure>
 
 <h2>5. When does a retrieved passage count as evidence?</h2>
 <div class="intuition">
 <p>Suppose a document is submitted as evidence in court. That it "looks related to the case" is one thing; that it "supports what is claimed" is another. Retrieval returns passages that are <em>similar</em> to the question. Similar is not the same as <em>supporting</em>.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-similar-vs-supports.en.png" alt="Two arrows leave a box holding a claim from the question. The upper one goes to a similar passage with shared words, which is what retrieval brings; the lower green one goes to a supporting passage, the evidence. A not-equal sign sits between the two passages, and below is written: right subject, right time, no contradiction."><figcaption>A similar passage and a supporting passage are not the same thing. To count as evidence, it must be about the right subject and time and not contradicted elsewhere. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>evidence</dt><dd>a passage that really supports a specific claim: about the right subject, at the right time, without contradiction elsewhere</dd>
 <dt>abstain</dt><dd>when nothing supports an answer, not guessing but replying "not found"</dd>
 <dt>entailment model</dt><dd>a model trained to judge whether one text supports the meaning of another</dd>
 </dl></div>
 <p><a href="#ex-grounded_answers">grounded_answers.py</a> takes eight answers proposed by a scripted stand-in generator (not a real LLM) and checks them. There are only six passages (P1 to P6). The checker accepts an answer only if all three hold: (1) the cited passage was retrieved, (2) the quote appears in it word for word, and (3) every number and name in the answer appears in the quote. Four of eight pass.</p>
+<figure class="note-figure"><img src="media/fig-three-checks.en.png" alt="Three boxes are joined by arrows. First, the cited passage was retrieved (for example, it cites P6 but only P5 was retrieved). Second, the quote is in the passage word for word (for example, the quote is not in P4). Third, every number and name in the answer is in the quote (for example, answer 2014, quote 2012). Below it says all three must hold to pass."><figcaption>The checker accepts an answer only after all three gates. The red examples are answers rejected in the table below. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Question</th><th>Check result</th><th>Why</th></tr>
 <tr><td>When was the Dartmouth workshop?</td><td>accepted</td><td>P1 was retrieved; quote and year match</td></tr>
@@ -144,7 +162,9 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>Did AlphaGo rely on search rather than learning?</td><td><strong>accepted (but false!)</strong></td><td>explained below</td></tr>
 <tr><td>Who invented backpropagation?</td><td>abstained</td><td>the collection has no relevant passage</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-check-results.en.png" alt="An eight-row table. Dartmouth, XOR and AlphaGo 2016 are accepted (green); AlphaGo search is accepted too but marked red as false. AlexNet is rejected for a wrong year, Transformer for a made-up quote and Deep Blue for a wrong passage, and backpropagation is an abstain (orange) because no passage covers it."><figcaption>Four of the eight passed, and one of those is false. The rejects and the abstain are the checker doing its job.</figcaption></figure>
 <p>The checker catches a wrong year, a fabricated quote and a wrong citation, and on a question the collection does not cover it <strong>abstains</strong>. But one accepted answer is false. In the second-to-last question the "model" quotes a real sentence from P5 ("using search rather than learning"). Yet P5 is the passage about Deep Blue. It was retrieved, quoted exactly, and still is not evidence for the claim. In fact P6 says AlphaGo combined neural networks <em>with</em> search.</p>
+<figure class="note-figure"><img src="media/fig-false-pass.en.png" alt="At the top, the question of whether AlphaGo relied on search rather than learning is answered that it did, citing P5. Below on the left, P5 is a passage about Deep Blue containing using search rather than learning; it was retrieved and quoted exactly, so it passes the check. On the right, P6 says AlphaGo used neural networks together with search, so the claim is false."><figcaption>A real quote does not mean the passage supports this claim. A string check alone cannot catch a case like this.</figcaption></figure>
 <div class="key"><p><strong>Evidence means the passage supports the specific claim</strong> — about the right subject, at the right time, without contradiction elsewhere — not merely that it was retrieved or contains matching words. String checks catch fabrication; judging support needs an entailment model or an LLM judge, which must itself be evaluated (<a data-ch="eval-trust"></a>).</p></div>
 <p>Practical rules: tell the model to answer only from the passages and to say "not found" otherwise; require a citation per claim; show citations to users so they can check; log retrieved passages with every answer; and evaluate retrieval (recall@k, MRR) and answers (faithfulness to sources, correctness) separately, so you know which half to fix.</p>
 

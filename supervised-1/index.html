@@ -120,21 +120,23 @@
 <p><strong>What this chapter does:</strong> You learn the three most widely used supervised methods: <em>linear regression</em>, which predicts a number, <em>logistic regression</em>, which predicts a category, and <em>k-nearest neighbours</em>, which can do both. Starting from fitting one straight line by hand, you meet one by one the words that every later model uses: loss function, parameter, decision boundary and regularisation.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>"If I study one more hour, how many points will I gain?", "Is this tumour benign or malignant?": such questions are all about learning a rule from past cases and applying it to a new case. Most of them can be solved quite well with one straight line, or with the simple idea of "asking the nearest neighbours".</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-two-questions.en.png" alt="On the left an arrow goes from a box 1 more hour of study to a box how many more points? (predicting a number, regression). On the right arrows go from a box this tumour to two boxes, benign and malignant (predicting a category, classification)."><figcaption>Two kinds of question. If the answer is a number it is regression; if the answer is one of several categories it is classification. A sketch of the idea.</figcaption></figure>
+<div class="story" id="story-en">
 <h3>The least-squares method and the lost planet (1801)</h3>
 <p>On New Year's Day 1801, the astronomer Giuseppe Piazzi in Palermo, Italy, spotted a faint object slowly moving across the sky. It was Ceres (today called a dwarf planet), the new world people had been hoping to find between Mars and Jupiter. Piazzi observed it 24 times over about six weeks, but then illness stopped his work, and meanwhile Ceres slid into the Sun's glare. All that was left was a few points along a very short stretch of sky. From those points alone, astronomers had to say where Ceres would reappear months later.</p>
 <p>The 24-year-old mathematician Carl Friedrich Gauss took on the problem. He worked out a way to find the orbit that best fits the points, allowing for the errors that creep into every measurement. As the story is usually told, he used least squares here. In December 1801 Franz Xaver von Zach, and soon after Heinrich Olbers, found Ceres again close to the place Gauss had predicted. Later, in a book of 1809, Gauss described the method of making the sum of the squared errors as small as possible and said he had used it since about 1795. But Legendre had been first to publish it, in 1805, and the two men argued over who deserved the credit.</p>
-<figure class="story-figure"><img src="../content/supervised-1/media/story.en.png" alt="A sky-chart sketch. At lower left, red dots mark a short run of sightings. A dashed orbit passes close to the Sun and its glare and ends at a green star on the right, where the object was found again."><figcaption>This is a sketch of the story, not real positions. It starts from points along a short stretch, crosses the unseen stretch, and predicts the path ahead.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-story-timeline.en.png" alt="Five dots on a horizontal timeline: c. 1795 Gauss says he has used the method since then; 1 Jan 1801 Piazzi finds Ceres and observes it 24 times; Dec 1801 Ceres is found again; 1805 Legendre publishes the method; 1809 Gauss describes it in a book."><figcaption>The dates of the story in order. Ceres was found again within 1801, and the method appeared in print only afterwards.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/story.en.png" alt="A sky-chart sketch. At lower left, red dots mark a short run of sightings. A dashed orbit passes close to the Sun and its glare and ends at a green star on the right, where the object was found again."><figcaption>This is a sketch of the story, not real positions. It starts from points along a short stretch, crosses the unseen stretch, and predicts the path ahead.</figcaption></figure>
 <p>This is the root of the <strong>linear regression and least squares</strong> in this chapter. Find the shape that best fits points mixed with errors, then use it to predict a place you have not seen. We use the same idea today when we predict a score from study hours.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Carl_Friedrich_Gauss">Wikipedia — Carl Friedrich Gauss</a> · <a href="https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)">Wikipedia — Ceres (dwarf planet)</a> · <a href="https://en.wikipedia.org/wiki/Least_squares">Wikipedia — Least squares</a></p>
 </div>
 <p>Even complex neural networks are, at the root, stacks of the models in this chapter. One neuron of a neural network is almost the same as logistic regression, and the way a neural network learns is exactly the gradient descent used here. So understanding the simple models well makes the later chapters much easier. In practice, too, simple models stay in use surprisingly long: they are fast to compute, and you can explain why they gave an answer.</p>
 
-<h2>1. Fitting a line by hand</h2>
+<h2 id="s1-en">1. Fitting a line by hand</h2>
 <div class="intuition">
 <p>When points go roughly up and to the right, imagine laying a ruler between them and drawing one line. Which line is the "best fit"? The one for which the vertical distances (the errors) from the points to the line are smallest overall. This section is about measuring that with a number.</p>
 </div>
@@ -152,6 +154,7 @@
 <tr><td>A: 50 + 3 × hours</td><td>53, 56, 59, 62, 65</td><td>−1, −1, 2, 2, 3</td><td>1, 1, 4, 4, 9</td><td>19 / 5 = 3.8</td></tr>
 <tr><td>B: 45 + 5 × hours</td><td>50, 55, 60, 65, 70</td><td>2, 0, 1, −1, −2</td><td>4, 0, 1, 1, 4</td><td>10 / 5 = 2.0</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-two-lines.en.png" alt="Two plots of the same five points (hours 1 to 5, scores 52, 55, 61, 64, 68) with a line each. Left: line A (50 + 3 × hours) with red error segments, MSE 3.8. Right: line B (45 + 5 × hours) with shorter error segments, MSE 2.0."><figcaption>The same points with two different lines. Line B has shorter red error segments overall, so its MSE is smaller.</figcaption></figure>
 <p>Why do we <em>square</em> the errors? If the errors have mixed signs, + and −, they can cancel and hide big mistakes. Squaring makes them all 0 or more, and counts big errors more heavily. B's MSE 2.0 is smaller than A's 3.8, so B is the better line.</p>
 <p class="formula">MSE = (1/n) · Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²</p>
 <p class="read">How to read it: "The mean squared error is: for every i-th point, take the actual value y minus the predicted value ŷ (read 'y hat'), square it, add them all up (Σ), and divide by the number of points n."</p>
@@ -168,9 +171,10 @@
 <p class="formula">slope = Σ (dx · dy) / Σ (dx · dx),  intercept = ȳ − slope · x̄</p>
 <p class="read">How to read it: "The slope is the sum of ('x's difference from its mean' times 'y's difference from its mean') divided by the sum of ('x's difference from its mean' squared). The intercept is the mean of y minus the slope times the mean of x." x̄ and ȳ are the means of x and y.</p>
 <p>The slope is 41 / 10 = 4.1 and the intercept is 60 − 4.1 × 3 = 47.7. The least-squares line is <strong>score = 47.7 + 4.1 × hours</strong> with MSE 0.38, much smaller than our guesses A (3.8) and B (2.0). With this line, a student who studies 6 hours is predicted 47.7 + 4.1 × 6 = 72.3 points. The example finds the same values with NumPy's <code>np.polyfit</code> and checks that they agree. In the picture <code>residuals.png</code>, the red vertical segments are the errors of the students.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-mean-differences.en.png" alt="Five points of study hours and scores with the green least-squares line. The means (3, 60) are an orange dot with dashed lines through it. Arrows dx = −2 and dy = −8 lead to the first student (1, 52), and a star on the line marks the prediction 72.3 for 6 hours."><figcaption>dx and dy tell how far each point is from the means. The line built from them (slope 4.1, intercept 47.7) passes through the mean point and predicts 72.3 for 6 hours.</figcaption></figure>
 <p>In the <em>Try</em> cell of the example, change the last score from 68 to 80. The slope and the MSE change noticeably, because one unusual student has a large effect through the squaring.</p>
 
-<h2>2. Many features and three ways to solve it</h2>
+<h2 id="s2-en">2. Many features and three ways to solve it</h2>
 <div class="intuition">
 <p>What if the input is not one number, study hours, but ten? Multiply each feature by one "importance number (weight)" and add them up. More important features get bigger weights. Finding those weights is the learning.</p>
 </div>
@@ -184,14 +188,16 @@
 <p>The equation of linear regression with many features is:</p>
 <p class="formula">ŷ = w<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w<sub>d</sub>x<sub>d</sub> = w · x  (x<sub>0</sub> = 1)</p>
 <p class="read">How to read it: "The prediction ŷ is the intercept w₀ plus the sum of each feature xⱼ times its weight wⱼ. This is the dot product of the weight vector w and the feature vector x." If we add a feature x₀ that is always 1 at the front, the intercept can be treated like any other weight. (The dot product was taught in <a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>.)</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-weighted-sum.en.png" alt="Feature boxes x0 = 1, x1, x2, …, xd on the left send arrows to an orange circle Σ, each arrow labelled × w0, × w1, × w2, × …, wd. An add up arrow leads from Σ to a box for the prediction ŷ."><figcaption>Each feature is multiplied by its weight and everything is added up to give the prediction. A bigger weight means that feature counts for more. A sketch of the idea.</figcaption></figure>
 <p>The example <a href="#ex-linear_regression">linear_regression.py</a> uses the diabetes data bundled with scikit-learn (442 patients). It predicts a disease-progression score after one year (25 to 346) from the body-mass index (BMI). We find the same line in three ways.</p>
 <ul>
 <li><strong>Closed form (the exact formula).</strong> Set the gradient of the MSE to zero and solve the <em>normal equations</em> (XᵀX) w = Xᵀy. The answer comes in one calculation. It is fast and exact up to a few thousand features.</li>
 <li><strong>Gradient descent.</strong> Start w at (0, 0) and walk, one step at a time, in the direction in which the MSE shrinks. With learning rate 0.1 the MSE falls from 29074.5 (step 0) to 4180.8 (step 10) to 3890.5 (step 50), and then no longer changes. It has reached the bottom (<a class="xref" href="../calculus/" title="Derivatives and Gradient Descent">Chapter 7</a>). It is used when the data or the model is too big for a formula, and all neural networks learn this way.</li>
 <li><strong>scikit-learn.</strong> One line: <code>LinearRegression().fit(...)</code>.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-gradient-steps.en.png" alt="Five bars show the MSE after a number of steps: 0 steps 29,074.5 (red), 10 steps 4,180.8, 50 steps 3,890.5, 100 steps 3,890.5, 500 steps 3,890.5 (green)."><figcaption>The MSE falls a lot in the first 10 steps and stops changing after 50. Gradient descent has reached the bottom.</figcaption></figure>
 <p>All three give the same result, <strong>y = −117.77 + 10.233 × BMI</strong>. It says that when BMI grows by 1, the progression score grows by about 10.2. The habit of checking that answers found by different methods agree is an important one.</p>
-<h3>How good is it?</h3>
+<h3 id="s2-1-en">How good is it?</h3>
 <div class="intuition">
 <p>"The error is 4181" alone does not tell you whether that is good or bad. It only means something when compared with "a model that thoughtlessly always says the average".</p>
 </div>
@@ -199,10 +205,12 @@
 <p class="formula">R² = 1 − MSE<sub>model</sub> / MSE<sub>baseline</sub></p>
 <p class="read">How to read it: "R² is 1 minus the model's error divided by the baseline's error." If the model's error equals the baseline's, R² = 0; if the error is 0, R² = 1.</p>
 <p>The BMI-only model has test MSE 4181, so R² = 1 − 4181 / 4965 = 0.16. With all ten features the MSE is 3180 and R² = 0.36. So BMI alone explains about 16% of the variation, and ten features about 36%. This looks small, but real medical data is very noisy, and an honestly measured R² of 0.36 can still be useful.</p>
-<h3>Non-linear relations</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-r-squared.en.png" alt="Three horizontal bars compare the test MSE: the baseline that always predicts the average 4965 (R² = 0), BMI only 4181 (R² = 0.16), all 10 features 3180 (R² = 0.36)."><figcaption>A shorter bar means a smaller error. R² tells how much shorter than the baseline bar it is.</figcaption></figure>
+<h3 id="s2-2-en">Non-linear relations</h3>
 <p>"Linear" means linear in the <em>weights</em>, not in the input x. If we create and add new features such as x², x³, log x or x₁x₂, a linear model can fit curves too. The polynomial fitting in <a class="xref" href="../ml-intro/" title="Machine Learning and Data">Chapter 15</a> is linear regression with powers of x as features.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-curve-from-line.en.png" alt="Two plots of the same U-shaped points. Left: with feature x only, an almost flat line that misses the U shape. Right: with features x and x², a green curve that follows the points."><figcaption>Adding the feature x² lets a model that is still linear in its weights fit a curve. A sketch of the idea.</figcaption></figure>
 
-<h2>3. Regularisation: stopping weights from growing</h2>
+<h2 id="s3-en">3. Regularisation: stopping weights from growing</h2>
 <div class="intuition">
 <p>If weights may grow freely, a model will blow them up to chase even the noise. It is like making up a strange formula just to get one more question right before an exam. So we add the rule "big weights are penalised", and the model learns more calmly.</p>
 </div>
@@ -214,6 +222,7 @@
 </dl></div>
 <p class="formula">Ridge: MSE + λ · Σ w<sub>j</sub>²,  Lasso: MSE + λ · Σ |w<sub>j</sub>|</p>
 <p class="read">How to read it: "Ridge is the mean squared error plus a penalty: λ (lambda) times the sum of every weight wⱼ squared. Lasso uses the absolute value instead of the square." λ sets how strong the penalty is, and is chosen with validation data. (In the example code this number is called <code>alpha</code>.)</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-penalty-shapes.en.png" alt="Two graphs. Left: the Ridge penalty, the weight squared, a U-shaped curve. Right: the Lasso penalty, the absolute value, a V made of straight lines. Both are 0 at w = 0."><figcaption>The Ridge penalty grows ever faster as the weight grows; the Lasso penalty grows in step with the size of the weight.</figcaption></figure>
 <p>The example compares ordinary regression, Ridge (<code>alpha=10</code>) and Lasso (<code>alpha=5</code>) on all ten features. The features are standardised first so that the penalty treats them fairly. The weights obtained are:</p>
 <table>
 <tr><th>Feature</th><th>Plain</th><th>Ridge</th><th>Lasso</th></tr>
@@ -228,10 +237,11 @@
 <tr><td>s5</td><td>34.5</td><td>26.1</td><td>22.4</td></tr>
 <tr><td>s6</td><td>1.4</td><td>1.9</td><td>0.0</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-weights-compared.en.png" alt="A bar chart with the plain, Ridge and Lasso weight side by side for each of the ten features (age, sex, bmi, bp, s1 to s6). bmi is about 28 in all three; s1 is −26.5 and s2 is 12.4 in plain regression, −7.4 and −2.5 in Ridge, and both are 0 in Lasso."><figcaption>bmi and s5 stay large in every method, but the large opposite weights of the strongly correlated s1 and s2 shrink in Ridge and become 0 in Lasso.</figcaption></figure>
 <p>Look at s1 and s2. They are blood-test values with a correlation of about 0.90, so they carry almost the same information. Plain regression gives them large weights of opposite sign, −26.5 and 12.4. One large value cancels the other: an unstable shape that swings widely if the data changes a little. Ridge shrinks these weights to −7.4 and −2.5, and Lasso makes both 0. Lasso sets exactly 5 weights to 0 (age, s1, s2, s4, s6), which automatically drops features that do not help. Important features such as bmi and s5 stay large with every method.</p>
 <p>Regularisation trades a slightly larger bias for a much smaller variance (the bias–variance trade-off of <a class="xref" href="../ml-intro/" title="Machine Learning and Data">Chapter 15</a>). In neural networks it comes back under the name "weight decay" (<a class="xref" href="../regularization/" title="Preventing Overfitting">Chapter 25</a>).</p>
 
-<h2>4. Logistic regression: turning a score into a probability</h2>
+<h2 id="s4-en">4. Logistic regression: turning a score into a probability</h2>
 <div class="intuition">
 <p>In classification we want to say a probability such as "85% chance of passing". But the score of a line can be −100 or +300. So we pass it through a "squashing function" that presses any score into a number between 0 and 1. This function is the sigmoid.</p>
 </div>
@@ -249,16 +259,19 @@
 <tr><td>Probability σ(z)</td><td>0.018</td><td>0.119</td><td>0.500</td><td>0.881</td><td>0.982</td></tr>
 </table>
 <p>A very small score gives a probability near 0, a score of 0 gives exactly 0.5, and a very large score gives a probability near 1. Score 0 is the border between the two classes.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-sigmoid-curve.en.png" alt="An S-shaped curve with the linear score z (−6 to 6) on the horizontal axis and the probability σ(z) on the vertical axis. Marked points: 0.018 at z = −4, 0.119 at −2, 0.500 at 0, 0.881 at 2, 0.982 at 4."><figcaption>However small or large the score, the probability stays between 0 and 1. A score of 0 is the boundary, probability 0.5.</figcaption></figure>
 <p>The loss is <strong>cross-entropy</strong>. When the true class is 1, the loss is −log(p), where p is the probability the model gave to class 1. The example's output:</p>
 <table>
 <tr><th>Model's P(class 1)</th><th>0.9</th><th>0.6</th><th>0.1</th></tr>
 <tr><td>Loss −log(p)</td><td>0.105</td><td>0.511</td><td>2.303</td></tr>
 </table>
 <p>If the model gives the right class 0.9 the loss is small (0.105), but if it gives it only 0.1, that is, if it is <em>confidently wrong</em>, the loss is more than 20 times larger (2.303). As the probability goes toward 0, the loss grows without limit. Minimising this loss is the same as <em>maximum likelihood</em> (<a class="xref" href="../statistics/" title="Probability and Statistics Basics">Chapter 8</a>). There is no closed-form formula, so we solve it with gradient descent.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-cross-entropy-curve.en.png" alt="A falling curve with the probability p given to the true class on the horizontal axis and the loss −log(p) on the vertical axis. Marked points: 0.105 at p = 0.9 (green), 0.511 at p = 0.6 (amber), 2.303 at p = 0.1 (red); the curve shoots up as p nears 0."><figcaption>The higher the probability given to the right class, the smaller the loss; being confidently wrong makes the loss grow sharply.</figcaption></figure>
 <p>Where the probability is 0.5, the decision boundary, is the set of points where w · x = 0. For two inputs that is a line, and for more it is a flat surface. So logistic regression can only draw <em>straight</em> boundaries. For three or more classes we use the <em>softmax</em> function, a generalisation of the sigmoid, which you will meet again in the last layer of most neural networks.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-straight-boundary.en.png" alt="Two groups of dots on two feature axes, blue (class 0) and amber (class 1), separated by a straight line sloping down to the right. The blue area below it is labelled probability &lt; 0.5 and the amber area above it probability &gt; 0.5."><figcaption>The decision boundary is where the probability is 0.5, the points with w · x = 0. With two inputs it is a straight line. A sketch of the idea.</figcaption></figure>
 <p>The example solves a toy data set of two interlocking half-moons (300 points). The accuracy of logistic regression is 0.82 on training and 0.81 on test. Look at the leftmost panel of the picture <code>boundaries.png</code>. The boundary is a straight line, so it cannot follow the curved moon shapes. But since training and test accuracy are similar, this is not overfitting. The model is simply a little too simple for this problem.</p>
 
-<h2>5. k-nearest neighbours: ask the closest neighbours</h2>
+<h2 id="s5-en">5. k-nearest neighbours: ask the closest neighbours</h2>
 <div class="intuition">
 <p>To pick a restaurant in a neighbourhood you just moved to, you ask a few people who live nearby and choose what most of them recommend. k-nearest neighbours does exactly that. There is nothing you could call learning: when a new point arrives, it finds the k closest points and lets them vote.</p>
 </div>
@@ -268,6 +281,7 @@
 <dt>curse of dimensionality</dt><dd>when there are very many features, all points become about equally far apart, so "closest" loses its meaning</dd>
 </dl></div>
 <p>Let us do a small example by hand. The training points are given as (position, class): (1, 0), (2, 0), (4, 1), (5, 1), (7, 0), and a new point sits at position 4.2. The distances are 3.2, 2.2, 0.2, 0.8 and 2.8. With k = 3 the three closest points are at positions 4 (distance 0.2), 5 (0.8) and 2 (2.2), with classes 1, 1, 0, so the majority vote predicts class 1.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-knn-vote.en.png" alt="On a number line the training points sit at positions 1 (class 0), 2 (0), 4 (1), 5 (1) and 7 (0), and a new point marked with a question mark sits at 4.2. The distances are 3.2, 2.2, 0.2, 0.8 and 2.8; the three nearest points (2, 4, 5) have red rings. A box below says that for k = 3 the classes are 1, 1, 0, so the majority says class 1."><figcaption>Measure the distance from the new point to every point, pick the three nearest, and let their classes vote.</figcaption></figure>
 <p>The example compares accuracy on the same half-moon data while changing k.</p>
 <table>
 <tr><th>Model</th><th>Training accuracy</th><th>Test accuracy</th></tr>
@@ -276,14 +290,16 @@
 <tr><td>k-NN, k = 15</td><td>0.92</td><td>0.88</td></tr>
 <tr><td>k-NN, k = 100</td><td>0.84</td><td>0.80</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-k-and-accuracy.en.png" alt="A bar chart comparing train and test accuracy for four models: logistic regression 0.82 and 0.81, k = 1 1.00 and 0.87 (overfits), k = 15 0.92 and 0.88 (just right), k = 100 0.84 and 0.80 (underfits)."><figcaption>With k = 1 only the train accuracy is high (1.00) while the test accuracy is lower than with k = 15. With k = 100 both go down.</figcaption></figure>
 <ul>
 <li><strong>k sets the flexibility.</strong> k = 1 follows every training point, so the training accuracy is 1.00, but the boundary is ragged (the second panel of the picture) and on the test data it is no better than k = 15 (0.87 against 0.88). That is overfitting. At the other end, with k = 100 nearly all points vote, the boundary becomes almost a straight line, and the accuracy drops to 0.80: underfitting. The moderate k = 15 is best, and its boundary bends smoothly along the moons.</li>
 <li><strong>Distances need scaling.</strong> k-NN judges by the distance between points, so a column with big numbers dominates the distance. In the breast cancer data (569 samples, 30 measurements, benign/malignant) the first sample has a mean area of 1001 and a mean smoothness of 0.118. The area numbers are much bigger, so without matching the scales the distance is decided almost by area alone. Merely standardising raises the test accuracy of k-NN (k = 5) from 0.916 to 0.951. Logistic regression on the same standardised data gets 0.958.</li>
 <li><strong>The curse of dimensionality.</strong> With hundreds of features all points are at nearly the same distance, and the nearest neighbours lose their meaning.</li>
 <li><strong>Prediction is slow.</strong> For every new point we must measure the distance to all training points. That is why vector databases build special indexes (<a class="xref" href="../rag/" title="Retrieval-Augmented Generation">Chapter 41</a>).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-scaling-matters.en.png" alt="Left: the first sample's mean area 1001 as a long bar and its mean smoothness 0.118 as a tiny tick. Right: test accuracy bars for k-NN on raw features 0.916, k-NN scaled 0.951 and logistic regression scaled 0.958."><figcaption>When two measurements differ this much in size, the distance is decided almost only by the area. Scaling raises the k-NN accuracy from 0.916 to 0.951.</figcaption></figure>
 
-<h2>6. Comparing the three methods</h2>
+<h2 id="s6-en">6. Comparing the three methods</h2>
 <div class="intuition">
 <p>Each tool has its uses. A line is simple and easy to explain, a straight boundary is fast, and asking the neighbours can follow any shape. Choosing the tool that fits the problem is what counts.</p>
 </div>
@@ -295,9 +311,10 @@
 <tr><td>Cost of predicting</td><td>tiny</td><td>tiny</td><td>grows with the data</td></tr>
 <tr><td>Interpretability</td><td>high: each weight</td><td>high: sign and size of each weight</td><td>by example: "these neighbours"</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-three-shapes.en.png" alt="Three small pictures. Linear regression: dots with a straight line rising to the right. Logistic regression: a straight boundary line between two groups of dots. k-NN: a winding boundary line between two groups of dots."><figcaption>A straight boundary is simple and easy to explain; asking the neighbours can follow a boundary of any shape. A sketch of the idea.</figcaption></figure>
 <div class="key"><p><strong>The pattern of the whole course:</strong> pick a model family, define a loss, minimise it on the training data, and check with held-out data. Every method from here on is a variation of these four steps.</p></div>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li><strong>Linear regression</strong> predicts a number as a weighted sum of the features. The line that reduces the MSE is found by the least-squares formula or by gradient descent, and both give the same answer.</li>
@@ -308,7 +325,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> For the data of section 1, compute the predictions, errors and MSE of line C: score = 48 + 4 × hours, in a table. Which is it closest to: A (3.8), B (2.0) or least squares (0.38)? <em>Hint: the predictions are 52, 56, 60, 64, 68. Square the errors, add them, and divide by 5.</em></li>
@@ -326,21 +343,23 @@
 <p><strong>이 장에서 하는 일:</strong> 가장 널리 쓰이는 지도학습 방법 세 가지를 익힙니다. 숫자를 예측하는 <em>선형 회귀</em>, 범주를 예측하는 <em>로지스틱 회귀</em>, 둘 다 할 수 있는 <em>k-최근접 이웃</em>입니다. 직선 하나를 손으로 맞추는 것에서 시작해, 손실 함수·매개변수·결정 경계·규제처럼 뒤의 모든 모델이 쓰는 말을 하나씩 만납니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>"공부를 한 시간 더 하면 점수가 몇 점 오를까?", "이 종양은 양성일까 악성일까?" 같은 질문은 모두 과거 사례로부터 규칙을 배워 새 사례에 적용하는 일입니다. 이런 질문의 대부분은 직선 하나, 또는 "가까운 이웃에게 물어보기"라는 단순한 아이디어로 꽤 잘 풀립니다.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-two-questions.ko.png" alt="왼쪽은 공부 1시간 더라는 상자에서 점수 + 몇 점? 상자로 가는 화살표(숫자 예측, 회귀). 오른쪽은 이 종양 상자에서 양성과 악성 두 상자로 가는 화살표(범주 예측, 분류)."><figcaption>두 종류의 질문입니다. 답이 숫자이면 회귀이고, 답이 범주 중 하나이면 분류입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<div class="story" id="story-ko">
 <h3>잃어버린 별을 찾아낸 최소제곱법 (1801년)</h3>
 <p>1801년 새해 첫날, 이탈리아 팔레르모의 천문학자 주세페 피아치는 하늘에서 천천히 움직이는 낯선 천체를 발견했습니다. 화성과 목성 사이에서 사람들이 기다리던 새 행성, 케레스(지금은 왜소행성)였습니다. 피아치는 약 6주 동안 24번 관측했지만, 병이 나서 관측을 멈췄고 그사이 케레스는 태양의 눈부심 속으로 들어가 버렸습니다. 남은 것은 하늘의 아주 짧은 구간을 따라 찍은 점 몇 개뿐이었습니다. 이 점들만으로 몇 달 뒤 케레스가 어디에서 다시 나타날지 알아내야 했습니다.</p>
 <p>당시 스물네 살이던 수학자 카를 프리드리히 가우스가 이 문제를 맡았습니다. 그는 관측에 섞인 오차를 고려해, 점들에 가장 잘 맞는 궤도를 계산하는 방법을 만들었습니다. 이때 그가 최소제곱법을 썼을 것이라고 전해집니다. 1801년 12월 프란츠 폰 자흐가, 이어 하인리히 올베르스가 가우스가 예측한 곳 가까이에서 케레스를 다시 찾아냈습니다. 훗날 가우스는 오차의 제곱의 합을 가장 작게 만드는 이 방법을 1809년 책에서 소개하며 1795년 무렵부터 써 왔다고 밝혔습니다. 그런데 이 방법을 먼저 책으로 펴낸 사람은 1805년의 르장드르였고, 두 사람은 누가 먼저인지를 두고 다투었습니다.</p>
-<figure class="story-figure"><img src="../content/supervised-1/media/story.ko.png" alt="하늘 지도를 그린 스케치. 왼쪽 아래에 빨간 점들이 짧은 구간의 관측을 나타내고, 점선 궤도가 태양과 그 눈부심 영역 가까이를 지나 오른쪽의 초록 별표, 즉 다시 발견된 곳으로 이어진다."><figcaption>실제 위치가 아니라 이야기를 그린 스케치입니다. 짧은 구간의 점들에서 출발해, 보이지 않는 구간을 건너 앞으로의 길을 예측합니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-story-timeline.ko.png" alt="가로 시간선 위의 점 다섯 개. 1795년 무렵 가우스가 이때부터 써 왔다고 밝힘, 1801년 1월 1일 피아치가 케레스를 발견하고 24번 관측, 1801년 12월 케레스를 다시 찾음, 1805년 르장드르가 방법을 출판, 1809년 가우스가 책에서 소개."><figcaption>이야기 속 날짜를 시간 순서로 늘어놓았습니다. 케레스를 다시 찾은 일은 1801년 안에, 방법이 책으로 나온 것은 그 뒤에 일어났습니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/story.ko.png" alt="하늘 지도를 그린 스케치. 왼쪽 아래에 빨간 점들이 짧은 구간의 관측을 나타내고, 점선 궤도가 태양과 그 눈부심 영역 가까이를 지나 오른쪽의 초록 별표, 즉 다시 발견된 곳으로 이어진다."><figcaption>실제 위치가 아니라 이야기를 그린 스케치입니다. 짧은 구간의 점들에서 출발해, 보이지 않는 구간을 건너 앞으로의 길을 예측합니다.</figcaption></figure>
 <p>이것이 이 장에서 배우는 <strong>선형 회귀와 최소제곱법</strong>의 뿌리입니다. 오차가 섞인 점들에 가장 잘 맞는 모양을 찾고, 그 모양으로 아직 보지 못한 곳을 예측합니다. 지금은 우리가 공부 시간으로 점수를 예측할 때도 같은 생각을 씁니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Carl_Friedrich_Gauss">Wikipedia — Carl Friedrich Gauss</a> · <a href="https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)">Wikipedia — Ceres (dwarf planet)</a> · <a href="https://en.wikipedia.org/wiki/Least_squares">Wikipedia — Least squares</a></p>
 </div>
 <p>복잡한 신경망도 뿌리를 보면 이 장의 모델을 쌓아 올린 것입니다. 신경망의 뉴런 하나는 로지스틱 회귀와 거의 같고, 신경망이 학습하는 방법은 이 장에서 쓰는 경사하강법 그대로입니다. 그래서 단순한 모델을 제대로 이해하면 뒤의 장들이 훨씬 쉬워집니다. 또 실무에서는 단순한 모델이 의외로 오래 쓰입니다. 계산이 빠르고, 왜 그런 답이 나왔는지 설명할 수 있기 때문입니다.</p>
 
-<h2>1. 직선을 손으로 맞추기</h2>
+<h2 id="s1-ko">1. 직선을 손으로 맞추기</h2>
 <div class="intuition">
 <p>점들이 대략 오른쪽 위로 올라가는 모양일 때, 그 점들 사이로 자를 대고 선을 하나 긋는다고 생각해 보세요. 어떤 선이 "가장 잘 맞는" 선일까요? 점들에서 선까지의 세로 거리(틀린 정도)가 전체적으로 가장 작은 선입니다. 그것을 숫자로 따지는 방법이 이 절의 내용입니다.</p>
 </div>
@@ -358,6 +377,7 @@
 <tr><td>A: 50 + 3 × 시간</td><td>53, 56, 59, 62, 65</td><td>−1, −1, 2, 2, 3</td><td>1, 1, 4, 4, 9</td><td>19 / 5 = 3.8</td></tr>
 <tr><td>B: 45 + 5 × 시간</td><td>50, 55, 60, 65, 70</td><td>2, 0, 1, −1, −2</td><td>4, 0, 1, 1, 4</td><td>10 / 5 = 2.0</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-two-lines.ko.png" alt="점 다섯 개(공부 시간 1~5, 점수 52, 55, 61, 64, 68)와 직선이 든 그림 둘. 왼쪽은 직선 A(50 + 3 × 시간)와 빨간 오차 선분, MSE 3.8. 오른쪽은 직선 B(45 + 5 × 시간)와 더 짧은 오차 선분, MSE 2.0."><figcaption>같은 점들에 직선 두 개를 대 봅니다. 빨간 오차 선분이 전체적으로 짧은 B가 MSE도 더 작습니다.</figcaption></figure>
 <p>왜 오차를 <em>제곱</em>할까요? 오차의 부호가 +와 −로 섞여 있으면 서로 상쇄되어 큰 오차가 없는 것처럼 보일 수 있습니다. 제곱하면 모두 0 이상이 되고, 큰 오차일수록 더 크게 반영됩니다. B의 MSE 2.0이 A의 3.8보다 작으므로 B가 더 좋은 직선입니다.</p>
 <p class="formula">MSE = (1/n) · Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²</p>
 <p class="read">읽는 법: "평균제곱오차는, 모든 i번째 점에 대해 실제 값 y에서 예측 값 ŷ('y 모자'라고 읽습니다)를 뺀 것을 제곱하고, 그것들을 전부 더한 뒤(Σ), 점의 개수 n으로 나눈 것."</p>
@@ -374,9 +394,10 @@
 <p class="formula">기울기 = Σ (dx · dy) / Σ (dx · dx),  절편 = ȳ − 기울기 · x̄</p>
 <p class="read">읽는 법: "기울기는 'x의 평균과의 차이 × y의 평균과의 차이'의 합을 'x의 평균과의 차이의 제곱'의 합으로 나눈 것. 절편은 y의 평균에서, 기울기 곱하기 x의 평균을 뺀 것." x̄와 ȳ는 x와 y의 평균입니다.</p>
 <p>기울기는 41 / 10 = 4.1, 절편은 60 − 4.1 × 3 = 47.7입니다. 최소제곱 직선은 <strong>점수 = 47.7 + 4.1 × 시간</strong>이고 MSE는 0.38로, 짐작했던 A(3.8)나 B(2.0)보다 훨씬 작습니다. 이 직선으로 6시간 공부하는 학생을 예측하면 47.7 + 4.1 × 6 = 72.3점입니다. 예제는 같은 값을 NumPy의 <code>np.polyfit</code>으로도 구해서 일치하는지 확인합니다. 그림 <code>residuals.png</code>의 빨간 세로 선분이 각 학생의 오차입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-mean-differences.ko.png" alt="공부 시간과 점수의 점 다섯 개와 초록 최소제곱 직선. 평균 (3, 60)이 주황 점으로 표시되고 점선이 가로세로로 지납니다. 첫 학생 (1, 52)까지 dx = −2, dy = −8 화살표가 있고, 6시간의 예측 72.3점이 별표로 직선 위에 있습니다."><figcaption>각 점이 평균에서 얼마나 떨어져 있는지가 dx와 dy입니다. 이 값들로 기울기 4.1과 절편 47.7을 구한 직선이 평균점을 지나며, 6시간의 예측은 72.3점입니다.</figcaption></figure>
 <p>예제의 <em>해 보기</em>에서 마지막 점수를 68에서 80으로 바꿔 보세요. 기울기와 MSE가 눈에 띄게 변하는데, 유별난 학생 한 명이 제곱 때문에 큰 영향을 주기 때문입니다.</p>
 
-<h2>2. 특징이 여러 개일 때와 세 가지 풀이</h2>
+<h2 id="s2-ko">2. 특징이 여러 개일 때와 세 가지 풀이</h2>
 <div class="intuition">
 <p>입력이 공부 시간 하나가 아니라 열 가지라면 어떨까요? 각 특징에 "중요도 숫자(가중치)"를 하나씩 곱해 더하면 됩니다. 중요한 특징일수록 가중치가 큽니다. 이 가중치들을 찾는 것이 학습입니다.</p>
 </div>
@@ -390,14 +411,16 @@
 <p>특징이 여러 개인 선형 회귀의 식은 이렇습니다.</p>
 <p class="formula">ŷ = w<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w<sub>d</sub>x<sub>d</sub> = w · x  (x<sub>0</sub> = 1)</p>
 <p class="read">읽는 법: "예측 ŷ은, 절편 w₀에 각 특징 xⱼ와 그 가중치 wⱼ의 곱을 모두 더한 것. 이것은 가중치 벡터 w와 특징 벡터 x의 내적이다." 맨 앞에 값이 늘 1인 특징 x₀을 하나 더 두면 절편도 가중치처럼 다룰 수 있습니다. (내적은 <a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>에서 배웠습니다.)</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-weighted-sum.ko.png" alt="왼쪽의 특징 상자 x0 = 1, x1, x2, …, xd에서 화살표가 가운데 주황 원 Σ로 모이고, 화살표마다 × w0, × w1, × w2, × …, wd가 적혀 있다. Σ에서 예측 ŷ 상자로 더하기 화살표가 간다."><figcaption>특징마다 가중치를 곱해 모두 더한 것이 예측입니다. 가중치가 클수록 그 특징이 예측에 더 크게 반영됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제 <a href="#ex-linear_regression">linear_regression.py</a>는 scikit-learn에 들어 있는 당뇨병 데이터(환자 442명)를 씁니다. 체질량지수(BMI)로 1년 뒤 질병 진행 점수(25~346)를 예측합니다. 같은 직선을 세 가지 방법으로 구합니다.</p>
 <ul>
 <li><strong>닫힌 형태 (정확한 공식).</strong> MSE의 기울기를 0으로 놓고 <em>정규 방정식</em> (XᵀX) w = Xᵀy를 풉니다. 한 번의 계산으로 답이 나옵니다. 특징이 수천 개 정도일 때까지 빠르고 정확합니다.</li>
 <li><strong>경사하강법.</strong> w를 (0, 0)에서 시작해, MSE가 줄어드는 쪽으로 한 걸음씩 걷습니다. 학습률 0.1로 걸으면 MSE가 29074.5(0걸음), 4180.8(10걸음), 3890.5(50걸음) 순으로 줄고 이후에는 더 변하지 않습니다. 바닥에 도착한 것입니다 (<a class="xref" href="../calculus/" title="미분과 경사하강법">7장</a>). 데이터나 모델이 너무 커서 공식으로 풀 수 없을 때 쓰며, 모든 신경망이 이렇게 학습합니다.</li>
 <li><strong>scikit-learn.</strong> <code>LinearRegression().fit(...)</code> 한 줄입니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-gradient-steps.ko.png" alt="막대 다섯 개로 걸음 수에 따른 MSE를 보여 준다. 0걸음 29,074.5(빨강), 10걸음 4,180.8, 50걸음 3,890.5, 100걸음 3,890.5, 500걸음 3,890.5(초록)."><figcaption>처음 10걸음에 MSE가 크게 줄고 50걸음 뒤에는 더 변하지 않습니다. 바닥에 도착한 것입니다.</figcaption></figure>
 <p>세 방법의 결과는 똑같이 <strong>y = −117.77 + 10.233 × BMI</strong>입니다. BMI가 1 늘면 진행 점수가 약 10.2 늘어난다는 뜻입니다. 이렇게 서로 다른 방법으로 구한 답이 일치하는지 확인하는 습관이 중요합니다.</p>
-<h3>얼마나 좋은가?</h3>
+<h3 id="s2-1-ko">얼마나 좋은가?</h3>
 <div class="intuition">
 <p>"오차가 4181"이라는 숫자만으로는 좋은지 나쁜지 알 수 없습니다. "아무 생각 없이 항상 평균만 말하는 모델"과 비교해야 비로소 의미가 생깁니다.</p>
 </div>
@@ -405,10 +428,12 @@
 <p class="formula">R² = 1 − MSE<sub>모델</sub> / MSE<sub>기준선</sub></p>
 <p class="read">읽는 법: "R²은 1에서, 모델의 오차를 기준선의 오차로 나눈 값을 뺀 것." 모델의 오차가 기준선과 같으면 R² = 0, 오차가 0이면 R² = 1입니다.</p>
 <p>BMI 하나만 쓴 모델은 테스트 MSE가 4181이므로 R² = 1 − 4181 / 4965 = 0.16입니다. 특징 열 개를 모두 쓰면 MSE 3180, R² = 0.36입니다. 즉 BMI 하나로는 변동의 약 16%, 열 개로는 약 36%를 설명합니다. 숫자가 작아 보이지만, 실제 의료 데이터에는 잡음이 많아서 정직하게 잰 R² 0.36도 쓸모가 있을 수 있습니다.</p>
-<h3>비선형 관계</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-r-squared.ko.png" alt="가로 막대 셋으로 테스트 MSE를 비교한다. 항상 평균을 예측하는 기준선 4965(R² = 0), BMI 하나 4181(R² = 0.16), 특징 열 개 모두 3180(R² = 0.36)."><figcaption>막대가 짧을수록 오차가 작습니다. 기준선보다 얼마나 줄었는지가 R²입니다.</figcaption></figure>
+<h3 id="s2-2-ko">비선형 관계</h3>
 <p>"선형"은 입력 x가 아니라 <em>가중치</em>에 대해 선형이라는 뜻입니다. x², x³, log x, x₁x₂ 같은 새 특징을 만들어 추가하면 선형 모델로도 곡선을 맞출 수 있습니다. <a class="xref" href="../ml-intro/" title="머신러닝 개요와 데이터">15장</a>의 다항식 맞춤은 x의 거듭제곱을 특징으로 쓴 선형 회귀입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-curve-from-line.ko.png" alt="같은 점들을 담은 그림 둘. 왼쪽은 특징 x 하나만 써서 점들의 U자 모양을 놓치는 거의 평평한 직선, 오른쪽은 x와 x²를 써서 U자 점들을 따라가는 초록 곡선."><figcaption>특징 x²를 하나 더하면, 가중치에 대해서는 여전히 선형인 모델이 곡선을 맞출 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>3. 규제: 가중치가 커지지 않게 막기</h2>
+<h2 id="s3-ko">3. 규제: 가중치가 커지지 않게 막기</h2>
 <div class="intuition">
 <p>가중치를 마음대로 키울 수 있으면 모델은 잡음까지 맞추려고 가중치를 극단적으로 키웁니다. 마치 시험 직전에 한 문제만 맞히려고 이상한 공식을 만드는 것과 같습니다. 그래서 "가중치가 크면 벌점"이라는 규칙을 더해서 모델이 얌전하게 배우게 합니다.</p>
 </div>
@@ -420,6 +445,7 @@
 </dl></div>
 <p class="formula">릿지: MSE + λ · Σ w<sub>j</sub>²,  라쏘: MSE + λ · Σ |w<sub>j</sub>|</p>
 <p class="read">읽는 법: "릿지는 평균제곱오차에, 모든 가중치 wⱼ를 제곱해 더한 것에 λ(람다)를 곱한 벌점을 더한 것. 라쏘는 제곱 대신 절댓값을 쓴다." λ는 벌점을 얼마나 세게 줄지 정하는 수로, 검증 데이터로 고릅니다. (예제 코드에서는 이 수를 <code>alpha</code>라고 부릅니다.)</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-penalty-shapes.ko.png" alt="그래프 둘. 왼쪽은 릿지의 벌점으로 가중치 w를 제곱한 U자 곡선이고, 오른쪽은 라쏘의 벌점으로 절댓값을 나타내는 V자 직선이다. 둘 다 w = 0에서 0이다."><figcaption>릿지는 가중치가 클수록 벌점이 급격히 늘고, 라쏘는 가중치 크기에 비례해 늘어납니다.</figcaption></figure>
 <p>예제는 특징 열 개로 보통의 회귀, 릿지(<code>alpha=10</code>), 라쏘(<code>alpha=5</code>)를 비교합니다. 특징을 먼저 표준화해서 벌점이 특징을 공평하게 다루게 했습니다. 얻은 가중치는 다음과 같습니다.</p>
 <table>
 <tr><th>특징</th><th>보통</th><th>릿지</th><th>라쏘</th></tr>
@@ -434,10 +460,11 @@
 <tr><td>s5</td><td>34.5</td><td>26.1</td><td>22.4</td></tr>
 <tr><td>s6</td><td>1.4</td><td>1.9</td><td>0.0</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-weights-compared.ko.png" alt="열 개 특징(age, sex, bmi, bp, s1~s6)마다 보통, 릿지, 라쏘 가중치를 나란히 보여 주는 막대 그래프. bmi는 세 방법 모두 약 28이고, s1은 보통 −26.5, s2는 12.4인데 릿지에서는 −7.4와 −2.5, 라쏘에서는 둘 다 0이다."><figcaption>bmi와 s5는 어느 방법에서나 크게 남지만, 서로 상관이 큰 s1과 s2의 크고 반대인 가중치는 릿지에서 줄고 라쏘에서 0이 됩니다.</figcaption></figure>
 <p>s1과 s2를 보세요. 이 둘은 혈액 검사 수치로 서로 상관이 0.90쯤 되어 거의 같은 정보를 담고 있습니다. 보통의 회귀는 이 둘에 −26.5와 12.4라는 크고 서로 반대인 가중치를 줍니다. 한쪽의 큰 값을 다른 쪽이 상쇄하는 불안정한 모양이고, 데이터가 조금만 달라져도 크게 흔들립니다. 릿지는 이 가중치를 −7.4와 −2.5로 크게 줄이고, 라쏘는 둘 다 0으로 만듭니다. 라쏘에서 정확히 0이 된 가중치는 5개(age, s1, s2, s4, s6)입니다. 쓸모없는 특징을 자동으로 골라내는 효과입니다. 반면 bmi와 s5처럼 중요한 특징은 어느 방법에서나 크게 남습니다.</p>
 <p>규제는 편향을 조금 늘리는 대신 분산을 크게 줄이는 방법입니다 (<a class="xref" href="../ml-intro/" title="머신러닝 개요와 데이터">15장</a>의 편향–분산 트레이드오프). 신경망에서는 "가중치 감쇠"라는 이름으로 다시 나옵니다 (<a class="xref" href="../regularization/" title="과적합 막기">25장</a>).</p>
 
-<h2>4. 로지스틱 회귀: 점수를 확률로 바꾸기</h2>
+<h2 id="s4-ko">4. 로지스틱 회귀: 점수를 확률로 바꾸기</h2>
 <div class="intuition">
 <p>분류에서는 "합격 가능성 85%"처럼 확률을 말하고 싶습니다. 하지만 직선의 점수는 −100도, +300도 될 수 있습니다. 그래서 어떤 점수든 0과 1 사이의 수로 꾹 눌러 주는 "눌러 펴는 함수"를 하나 통과시킵니다. 이 함수가 시그모이드입니다.</p>
 </div>
@@ -455,16 +482,19 @@
 <tr><td>확률 σ(z)</td><td>0.018</td><td>0.119</td><td>0.500</td><td>0.881</td><td>0.982</td></tr>
 </table>
 <p>점수가 아주 작으면 확률이 0에 가깝고, 0이면 정확히 0.5이며, 아주 크면 1에 가깝습니다. 점수 0이 두 클래스의 경계입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-sigmoid-curve.ko.png" alt="가로축은 선형 점수 z(−6~6), 세로축은 확률 σ(z)인 S자 곡선. 표시된 점은 z = −4에서 0.018, −2에서 0.119, 0에서 0.500, 2에서 0.881, 4에서 0.982."><figcaption>점수가 아무리 작거나 커도 확률은 0과 1 사이에 머뭅니다. 점수 0이 확률 0.5인 경계입니다.</figcaption></figure>
 <p>손실은 <strong>교차 엔트로피</strong>를 씁니다. 진짜 클래스가 1일 때 손실은 −log(p)입니다 (p는 모델이 클래스 1에 준 확률). 예제의 출력입니다.</p>
 <table>
 <tr><th>모델의 P(클래스 1)</th><th>0.9</th><th>0.6</th><th>0.1</th></tr>
 <tr><td>손실 −log(p)</td><td>0.105</td><td>0.511</td><td>2.303</td></tr>
 </table>
 <p>정답에 0.9를 주면 손실이 작고(0.105), 정답에 0.1밖에 주지 않아서 <em>자신 있게 틀리면</em> 손실이 20배 넘게 큽니다(2.303). 확률이 0에 가까워질수록 손실은 한없이 커집니다. 이 손실을 최소화하는 것은 곧 <em>최대가능도</em>(<a class="xref" href="../statistics/" title="확률과 통계 기초">8장</a>)와 같습니다. 닫힌 형태의 공식이 없으므로 경사하강법으로 풉니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-cross-entropy-curve.ko.png" alt="가로축은 정답 클래스에 준 확률 p, 세로축은 손실 −log(p)인 내려가는 곡선. 표시된 점은 p = 0.9에서 0.105(초록), p = 0.6에서 0.511(주황), p = 0.1에서 2.303(빨강)이고, p가 0에 가까워질수록 곡선이 치솟는다."><figcaption>정답에 높은 확률을 줄수록 손실이 작고, 자신 있게 틀릴수록 손실이 급격히 커집니다.</figcaption></figure>
 <p>확률이 0.5인 곳, 즉 결정 경계는 w · x = 0인 점들입니다. 입력이 2차원이면 직선, 더 높으면 평평한 면입니다. 그래서 로지스틱 회귀는 <em>곧은</em> 경계만 그을 수 있습니다. 클래스가 셋 이상이면 시그모이드를 일반화한 <em>소프트맥스</em> 함수를 쓰며, 대부분의 신경망 마지막 층에서 다시 만납니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-straight-boundary.ko.png" alt="두 특징 축 위에 파란 점 무리(클래스 0)와 주황 점 무리(클래스 1)가 있고, 둘 사이를 오른쪽 아래로 내려가는 곧은 직선이 가른다. 직선 아래쪽 파란 영역은 확률 &lt; 0.5, 위쪽 주황 영역은 확률 &gt; 0.5라고 적혀 있다."><figcaption>결정 경계는 확률이 0.5인 곳이고 w · x = 0인 점들입니다. 입력이 2차원이면 곧은 직선입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제는 서로 맞물린 반달 두 개 모양의 장난감 데이터(점 300개)를 풉니다. 로지스틱 회귀의 정확도는 학습 0.82, 테스트 0.81입니다. 그림 <code>boundaries.png</code>의 맨 왼쪽 칸을 보세요. 경계가 곧은 직선이라 휘어진 반달 모양을 따라가지 못합니다. 하지만 학습과 테스트 정확도가 비슷하니 과적합은 아닙니다. 단지 모델이 단순해서 이 문제에는 조금 모자랄 뿐입니다.</p>
 
-<h2>5. k-최근접 이웃: 가까운 이웃에게 물어보기</h2>
+<h2 id="s5-ko">5. k-최근접 이웃: 가까운 이웃에게 물어보기</h2>
 <div class="intuition">
 <p>새로 이사 간 동네에서 맛집을 고르려면, 가까이 사는 사람 몇 명에게 물어보고 다수가 추천하는 곳을 고르면 됩니다. k-최근접 이웃은 이 방법 그대로입니다. 학습이라고 할 만한 일이 없고, 새 점이 오면 가장 가까운 점 k개를 찾아 투표시킵니다.</p>
 </div>
@@ -474,6 +504,7 @@
 <dt>차원의 저주 (curse of dimensionality)</dt><dd>특징이 아주 많아지면 모든 점이 비슷하게 멀어져서 "가장 가까움"이 의미를 잃는 현상</dd>
 </dl></div>
 <p>작은 예를 손으로 해 봅시다. 학습 점이 (1, 0), (2, 0), (4, 1), (5, 1), (7, 0)처럼 (위치, 클래스)로 주어지고, 새 점이 위치 4.2에 있다고 합시다. 거리는 각각 3.2, 2.2, 0.2, 0.8, 2.8입니다. k = 3이면 가장 가까운 세 점은 위치 4(거리 0.2), 5(0.8), 2(2.2)이고 클래스는 1, 1, 0이므로 다수결로 클래스 1이라고 예측합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-knn-vote.ko.png" alt="수직선 위에 학습 점이 위치 1(클래스 0), 2(0), 4(1), 5(1), 7(0)에 있고, 위치 4.2에 물음표가 붙은 새 점이 있다. 거리는 3.2, 2.2, 0.2, 0.8, 2.8이며 가장 가까운 세 점(2, 4, 5)에 빨간 고리가 있다. 아래 상자에는 k = 3일 때 클래스 1, 1, 0이므로 다수결로 클래스 1이라고 적혀 있다."><figcaption>새 점에서 각 점까지 거리를 재어 가장 가까운 세 점을 고르고, 그 클래스로 투표합니다.</figcaption></figure>
 <p>예제에서 같은 반달 데이터에 k를 바꿔 가며 정확도를 비교합니다.</p>
 <table>
 <tr><th>모델</th><th>학습 정확도</th><th>테스트 정확도</th></tr>
@@ -482,14 +513,16 @@
 <tr><td>k-NN, k = 15</td><td>0.92</td><td>0.88</td></tr>
 <tr><td>k-NN, k = 100</td><td>0.84</td><td>0.80</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-k-and-accuracy.ko.png" alt="학습과 테스트 정확도를 네 모델에서 비교하는 막대 그래프. 로지스틱 회귀 0.82와 0.81, k = 1은 1.00과 0.87(과적합), k = 15는 0.92와 0.88(적당함), k = 100은 0.84와 0.80(과소적합)."><figcaption>k = 1은 학습 정확도만 1.00으로 높고 테스트에서는 k = 15보다 낮습니다. k = 100은 둘 다 내려갑니다.</figcaption></figure>
 <ul>
 <li><strong>k가 유연성을 정합니다.</strong> k = 1은 학습 점을 하나하나 따라가서 학습 정확도가 1.00이지만, 경계가 들쭉날쭉해서(그림의 두 번째 칸) 테스트에서는 k = 15보다 낫지 않습니다(0.87과 0.88). 이것이 과적합입니다. 반대로 k = 100은 거의 모든 점이 투표해서 경계가 거의 직선이 되고 정확도도 0.80으로 내려갑니다. 과소적합입니다. 적당한 k = 15가 가장 좋고, 경계도 반달을 따라 부드럽게 휩니다.</li>
 <li><strong>거리에는 스케일링이 필요합니다.</strong> k-NN은 점 사이의 거리로 판단하므로, 크기가 큰 열이 거리를 지배합니다. 유방암 데이터(표본 569개, 측정값 30개, 양성/악성)의 첫 표본은 평균 면적이 1001이고 평균 매끄러움이 0.118입니다. 면적의 숫자가 훨씬 크니, 스케일을 맞추지 않으면 거리가 사실상 면적만으로 결정됩니다. 표준화하는 것만으로 k-NN(k = 5)의 테스트 정확도가 0.916에서 0.951로 오릅니다. 같은 데이터에서 표준화한 로지스틱 회귀는 0.958입니다.</li>
 <li><strong>차원의 저주.</strong> 특징이 수백 개가 되면 모든 점이 거의 비슷한 거리에 있어서 가까운 이웃이 의미를 잃습니다.</li>
 <li><strong>예측이 느립니다.</strong> 새 점마다 모든 학습 점과의 거리를 재야 합니다. 그래서 벡터 데이터베이스는 특별한 색인을 만들어 둡니다 (<a class="xref" href="../rag/" title="RAG와 검색">41장</a>).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-scaling-matters.ko.png" alt="왼쪽은 첫 표본의 평균 면적 1001을 긴 막대로, 평균 매끄러움 0.118을 아주 짧은 선으로 그린 그림. 오른쪽 막대는 테스트 정확도로 k-NN 그대로 0.916, k-NN 표준화 0.951, 로지스틱 표준화 0.958이다."><figcaption>두 측정값의 크기가 이렇게 다르면 거리는 면적이 거의 정합니다. 표준화하면 k-NN의 정확도가 0.916에서 0.951로 오릅니다.</figcaption></figure>
 
-<h2>6. 세 방법 비교</h2>
+<h2 id="s6-ko">6. 세 방법 비교</h2>
 <div class="intuition">
 <p>도구마다 쓸모가 다릅니다. 직선은 단순하고 설명하기 쉬우며, 곧은 경계는 빠르고, 이웃에게 묻는 방법은 어떤 모양이든 따라갈 수 있습니다. 문제에 맞는 도구를 고르는 것이 중요합니다.</p>
 </div>
@@ -501,9 +534,10 @@
 <tr><td>예측 비용</td><td>아주 작음</td><td>아주 작음</td><td>데이터와 함께 커짐</td></tr>
 <tr><td>해석 가능성</td><td>높음: 가중치 하나하나</td><td>높음: 가중치의 부호와 크기</td><td>예시로: "이 이웃들"</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/supervised-1/media/fig-three-shapes.ko.png" alt="작은 그림 셋. 선형 회귀는 오른쪽 위로 올라가는 곧은 직선과 점들, 로지스틱 회귀는 두 점 무리를 가르는 곧은 경계선, k-NN은 두 점 무리 사이를 구불구불 지나는 경계선이다."><figcaption>직선 경계는 단순하고 설명하기 쉽고, 이웃에게 묻는 방법은 어떤 모양의 경계든 따라갈 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="key"><p><strong>과목 전체의 패턴:</strong> 모델 계열을 고르고, 손실을 정의하고, 학습 데이터에서 그 손실을 최소화하고, 떼어 둔 데이터로 확인합니다. 여기서부터 나오는 모든 방법은 이 네 단계의 변형입니다.</p></div>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>선형 회귀</strong>는 특징의 가중합으로 숫자를 예측합니다. MSE를 줄이는 직선을 최소제곱 공식이나 경사하강법으로 찾고, 어느 쪽이든 같은 답이 나옵니다.</li>
@@ -514,7 +548,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 1절의 데이터에서 직선 C: 점수 = 48 + 4 × 시간의 예측, 오차, MSE를 표로 계산하세요. A(3.8), B(2.0), 최소제곱(0.38) 중 어느 것에 가장 가깝나요? <em>힌트: 예측은 52, 56, 60, 64, 68입니다. 오차를 제곱해서 더한 뒤 5로 나눕니다.</em></li>
@@ -1171,9 +1205,13 @@ k-NN, k=5, scaled            test accuracy 0.951</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/16-supervised-1.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/16-supervised-1.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-line_by_hand"><span lang="en">Fitting a straight line by hand</span><span lang="ko">직선을 손으로 맞추기</span></a></li><li><a href="#ex-linear_regression"><span lang="en">Linear regression three ways</span><span lang="ko">선형 회귀를 세 가지 방법으로</span></a></li><li><a href="#ex-logistic_knn"><span lang="en">Classification: logistic regression vs. k-nearest neighbours</span><span lang="ko">분류: 로지스틱 회귀와 k-최근접 이웃</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The least-squares method and the lost planet (1801)</a></li></ul></li><li><a href="#s1-en">1. Fitting a line by hand</a></li><li><a href="#s2-en">2. Many features and three ways to solve it</a><ul><li><a href="#s2-1-en">How good is it?</a></li><li><a href="#s2-2-en">Non-linear relations</a></li></ul></li><li><a href="#s3-en">3. Regularisation: stopping weights from growing</a></li><li><a href="#s4-en">4. Logistic regression: turning a score into a probability</a></li><li><a href="#s5-en">5. k-nearest neighbours: ask the closest neighbours</a></li><li><a href="#s6-en">6. Comparing the three methods</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>잃어버린 별을 찾아낸 최소제곱법 (1801년)</a></li></ul></li><li><a href="#s1-ko">1. 직선을 손으로 맞추기</a></li><li><a href="#s2-ko">2. 특징이 여러 개일 때와 세 가지 풀이</a><ul><li><a href="#s2-1-ko">얼마나 좋은가?</a></li><li><a href="#s2-2-ko">비선형 관계</a></li></ul></li><li><a href="#s3-ko">3. 규제: 가중치가 커지지 않게 막기</a></li><li><a href="#s4-ko">4. 로지스틱 회귀: 점수를 확률로 바꾸기</a></li><li><a href="#s5-ko">5. k-최근접 이웃: 가까운 이웃에게 물어보기</a></li><li><a href="#s6-ko">6. 세 방법 비교</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-line_by_hand"><span lang="en">Fitting a straight line by hand</span><span lang="ko">직선을 손으로 맞추기</span></a></li><li><a href="#ex-linear_regression"><span lang="en">Linear regression three ways</span><span lang="ko">선형 회귀를 세 가지 방법으로</span></a></li><li><a href="#ex-logistic_knn"><span lang="en">Classification: logistic regression vs. k-nearest neighbours</span><span lang="ko">분류: 로지스틱 회귀와 k-최근접 이웃</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

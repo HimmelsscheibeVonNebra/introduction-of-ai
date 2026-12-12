@@ -9,6 +9,7 @@
 <p>When the weather forecast says "70% chance of rain tomorrow", you take an umbrella. It is not certain, but knowing how big the chance is lets you choose wisely. AI is the same. The probability that the animal in a photo is a cat, the probability that the next word is "apple": the answers of AI almost always come in the shape of a <strong>probability</strong>.</p>
 </div>
 <p>So probability and statistics are the language of AI. In this chapter you will understand from scratch what it means when a model says "I am 90% sure", why an average becomes more trustworthy the more data you collect, and what "training a model" means from the point of view of probability. We do not prove theorems. Instead we check every claim with code.</p>
+<figure class="note-figure"><img src="media/fig-probability-ruler.en.png" alt="A line from 0 to 1 with three dots: a coin showing heads at 0.5 (50%), rain tomorrow at 70%, and an AI saying it is 90% sure at 0.9. The left end is never happens and the right end is always happens."><figcaption>A probability is one point on a scale from 0 to 1. The forecast 70% and the AI's 90% sit on the same scale. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Random variables and distributions: numbers decided by chance</h2>
 <div class="intuition">
@@ -37,7 +38,9 @@
 <tr><td>6</td><td>10132</td><td>0.1689</td></tr>
 </table>
 <p>The counts are not exactly 10,000 but wobble a little, yet all are close to 1/6 = 0.1667. Results made by chance come out <strong>"roughly as the theory says, wobbling a little"</strong>. We will see this wobble again and again.</p>
+<figure class="note-figure"><img src="media/fig-die-counts.en.png" alt="Six bars of almost equal height show the share of each face from 1 to 6, with 9,899, 9,981, 9,959, 9,876, 10,153 and 10,132 written inside. A dashed line at the theory value 1/6 = 0.1667 runs across the tops."><figcaption>After 60,000 rolls every share sits near the dashed line (1/6). Small wobbles like these are what chance looks like.</figcaption></figure>
 <p>A coin is a random variable too. If we count heads as 1 and tails as 0, the distribution is "0 with probability 1/2, 1 with probability 1/2".</p>
+<figure class="note-figure"><img src="media/fig-random-variable.en.png" alt="Top: a table for rolling a die, with faces 1 to 6 and probability 1/6 each. Bottom: a table for flipping a coin, where heads has value 1, tails has value 0, and each has probability 1/2."><figcaption>A random variable is a number decided by chance, and a distribution is the table of its values with their probabilities. Both tables add up to 1.</figcaption></figure>
 
 <h2>2. Expectation and variance: the centre and the spread</h2>
 <div class="intuition">
@@ -52,6 +55,7 @@
 <p class="formula">E[X] = 1 · (1/6) + 2 · (1/6) + 3 · (1/6) + 4 · (1/6) + 5 · (1/6) + 6 · (1/6) = 21/6 = 3.5</p>
 <p class="read">How to read it: "the expectation of X is, for each possible value, that value times its probability, all added up." E stands for expectation, and X is the face of the die.</p>
 <p>A die can never show 3.5. It is the "average over a long run". The example does the same calculation with a for loop and prints <code>expectation: 3.5</code>.</p>
+<figure class="note-figure"><img src="media/fig-expectation-balance.en.png" alt="Six equal balls numbered 1 to 6 sit on a horizontal plank that is balanced on a single triangle pivot at 3.5. Above, the sum 1·(1/6) up to 6·(1/6) equals 21/6 = 3.5."><figcaption>Every face has the same weight (probability 1/6), so the plank balances in the middle, at 3.5. The expectation is this balance point. A sketch of the idea.</figcaption></figure>
 <p>For the variance, take how far each face is from the expectation 3.5, square it, and average with the same probabilities.</p>
 <table>
 <tr><th>face x</th><th>x − 3.5</th><th>(x − 3.5)²</th></tr>
@@ -65,6 +69,7 @@
 </table>
 <p class="formula">Var[X] = Σ (x − E[X])² · P(x)</p>
 <p class="read">How to read it: "the variance of X is, for each possible value x, the square of (x minus the expectation) times the probability of x, all added up." The symbol Σ (sigma) means "add up". Why square? So that values below the expectation (−2.5) and above it (+2.5) do not cancel each other out.</p>
+<figure class="note-figure"><img src="media/fig-variance-squares.en.png" alt="A bar chart of (x − 3.5)² for faces 1 to 6: 6.25, 2.25, 0.25, 0.25, 2.25, 6.25. A horizontal dashed line marks their mean, the variance 2.9167 (total 17.5 ÷ 6)."><figcaption>The end faces are far from the expectation, so their squares are large; the middle faces are small. The mean of these six values is the variance.</figcaption></figure>
 <p>2.9167 equals 35/12, and the example prints <code>variance: 2.9167   (35/12 = 2.9167)</code>. The standard deviation is √2.9167 ≈ 1.7078. Roughly, "a die face is usually about 1.7 above or below 3.5".</p>
 <p>Check the simulation too. The average of the 60,000 rolls is 3.513 and the variance is 2.924, close to the theory's 3.5 and 2.9167. Notice again that they are not exactly equal.</p>
 
@@ -86,9 +91,11 @@
 <tr><td>60,000</td><td>3.513</td><td>0.013</td></tr>
 </table>
 <p>After only 10 rolls the average, 4.1, was quite far off, but as the number grows it approaches 3.5. The last line is slightly farther away than at 10,000, but this is normal: the average wobbles from time to time and still gets closer overall. A coin is the same. The share of heads is 0.400 after 10 flips, 0.490 after 100, 0.496 after 1,000 and 0.503 after 10,000.</p>
+<figure class="note-figure"><img src="media/fig-gap-shrinks.en.png" alt="A bar chart of the gap between the running average and 3.5 after 10, 100, 1,000, 10,000 and 60,000 rolls: 0.600, 0.190, 0.075, 0.003 and 0.013. The bars shrink, with only the last one slightly taller."><figcaption>The more rolls, the smaller the gap between the average and 3.5. A small rise at the end is normal; the trend is still downward.</figcaption></figure>
 <p>The picture <code>running_average.png</code> shows the running average of three separate series of 5,000 rolls. The horizontal axis is a log scale (1, 10, 100, 1000 …), so the big early wobbles are spread wide on the left. At first the three lines wander widely, each its own way, and then they gather towards the dashed line (3.5).</p>
 <p>This law is why every simulation in this chapter can be trusted: with enough repetitions, a share counted in a simulation comes close to the true probability. It is also the foundation of the statement in AI that "the more data, the more trustworthy the evaluation of a model" (<a data-ch="evaluation"></a>).</p>
 <p>One warning. The law of large numbers says "if you roll many times the average gets close", not "after many heads, more tails will come to balance things out". A coin has no memory. An early deviation does not disappear; it is <em>buried</em> under the many trials that follow.</p>
+<figure class="note-figure"><img src="media/fig-coin-no-memory.en.png" alt="Five coins showing heads (H) are followed by a question mark, from which arrows split to two boxes, heads 1/2 and tails 1/2. Above, in red, the idea that tails is due is crossed out."><figcaption>Even after a run of heads, the next flip is still heads 1/2 and tails 1/2. A sketch of the idea.</figcaption></figure>
 
 <h2>4. Sums of dice: a bell shape appears</h2>
 <div class="intuition">
@@ -99,6 +106,7 @@
 <p>The English scholar Francis Galton wondered why values that vary from one person to the next, such as height, tend to crowd around the middle. So he built a device: a board with pegs set in a diamond pattern. It is called the quincunx. Drop lead shot from the top, and each ball bounces left or right every time it hits a peg, then lands in a bin at the bottom. Galton showed the device in a lecture in 1874, and he discussed the idea in his 1889 book <em>Natural Inheritance</em>.</p>
 <p>Nobody can predict the path of one ball. But after a few hundred balls have piled up, the same bell shape appears every time: tall in the middle bins and low at both ends. There are far more routes to the middle than to the edges. To reach an end, a ball must bounce the same way at every row. Many small bits of chance, added together, make a bell.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: a board with twelve rows of pegs in a triangle and the zigzag paths of three balls falling through it. Right: a bar chart of 800 balls, tallest in the middle and lower toward both ends, almost matching a theory curve."><figcaption>A computer dropped 800 balls. Each single path is jagged, but the pile has almost exactly the bell shape of the theory (purple line).</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-paths-count.en.png" alt="Left: a triangular board of pegs in five rows, each peg showing how many ways lead to it: 1; 1, 1; 1, 2, 1; 1, 3, 3, 1; 1, 4, 6, 4, 1. Right: bars for the number of ways to reach the five bins at the bottom, 1, 4, 6, 4 and 1, with the middle bar tallest."><figcaption>Counting the ways down to each bin on a small board (four rows of bounces). There are 6 ways to the middle and only 1 to each end, so balls pile up in the middle. A sketch of the idea.</figcaption></figure>
 <p>This is the same story as the sum of dice in this section. Each peg is one small bit of chance, and adding many of them up gives the bell, the <strong>normal distribution</strong> (picked up again in section 5 of this chapter).</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Galton_board">Wikipedia — Galton board</a> · <a href="https://www.ucl.ac.uk/engage/quincunx">UCL — The Quincunx</a></p>
 </div>
@@ -108,6 +116,7 @@
 <tr><th>number of pairs (out of 36)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
 </table>
 <p>The probability of a total of 7 is 6/36 = 1/6, and of a total of 2 it is 1/36. The example draws the bars with # and shows a triangle that is highest in the middle.</p>
+<figure class="note-figure"><img src="media/fig-two-dice-grid.en.png" alt="A 6×6 table lists every total of two dice. The six cells on the diagonal with total 7 are yellow, the top-left cell with total 2 is green, and the notes say total 7 is 6/36 = 1/6 and total 2 is 1/36."><figcaption>Listing all 36 pairs shows that 7 can be made the most ways and 2 only one way. That is why the middle is highest.</figcaption></figure>
 <p>The picture <code>dice_sums.png</code> shows histograms (pictures that stack up how many times each value came up) of the totals from rolling 1, 2, 5 and 30 dice. Each was run 20,000 times.</p>
 <table>
 <tr><th>number of dice</th><th>mean of the total</th><th>standard deviation of the total</th><th>shape in the picture</th></tr>
@@ -117,6 +126,7 @@
 <tr><td>30</td><td>104.97</td><td>9.35</td><td>a smooth bell</td></tr>
 </table>
 <p>Let's find the theory for 30 dice. When you add values that do not affect one another, the means add up and the variances add up. So the mean is 30 × 3.5 = 105, the variance is 30 × 35/12 = 87.5, and the standard deviation is √87.5 ≈ 9.35. The example's last output, <code>theory for 30 dice: mean 105.0  standard deviation 9.35</code>, agrees with the simulation's 104.97 and 9.35.</p>
+<figure class="note-figure"><img src="media/fig-sums-add-up.en.png" alt="The left box gives one die: mean 3.5, variance 35/12. An arrow leads to a middle box for the sum of 30 dice: mean 30 × 3.5 = 105, variance 30 × 35/12 = 87.5, standard deviation about 9.35. The right box shows the simulation: 104.97 and 9.35."><figcaption>Multiplying one die's mean and variance by 30 gives the mean and variance of the sum, and the simulation agrees.</figcaption></figure>
 <div class="terms"><dl>
 <dt>central limit theorem</dt><dd>the theorem that when you add many values that do not affect one another, the distribution of the sum comes close to a bell shape (the normal distribution), whatever shape the original distribution had</dd>
 </dl></div>
@@ -135,6 +145,7 @@
 <p class="formula">density(x) = 1 / (σ · √(2π)) · e<sup>−(x − μ)² / (2σ²)</sup></p>
 <p class="read">How to read it: "the height at x is the leading number 1 / (σ√(2π)), times e to the power of (minus (x − μ)² divided by 2σ²)." When x equals the mean μ, the exponent is 0 and e⁰ = 1, so the height is the leading number; the farther from the mean, the more negative the exponent, and the height falls quickly towards 0.</p>
 <p>Let's find the height at the mean by hand. Since σ = 8, it is 1 / (8 × 2.5066) = 1 / 20.05 ≈ 0.04987 (√(2π) ≈ 2.5066). The example's output <code>density at the mean, by hand: 0.04987</code> equals the value from the function. At 186 cm, 2 standard deviations from the mean, the height is far lower, 0.00675.</p>
+<figure class="note-figure"><img src="media/fig-normal-two-numbers.en.png" alt="A bell curve with mean 170 cm and standard deviation 8 cm. The curve is 0.04987 high at the mean, an arrow shows a standard deviation of 8 to the right of the mean, and at 186 cm the height is 0.00675."><figcaption>The top of the curve is the mean, and the height falls quickly further away. Two numbers, the mean and the standard deviation, set the curve.</figcaption></figure>
 <h3>The 68-95-99.7 rule</h3>
 <p>For a normal distribution, how many values fall within a given number of standard deviations of the mean is fixed. The example counts the 50,000 heights to check.</p>
 <table>
@@ -144,6 +155,7 @@
 <tr><td>mean ± 3 standard deviations</td><td>146 to 194</td><td>0.998</td><td>about 99.7%</td></tr>
 </table>
 <p>In the picture <code>normal_heights.png</code> the bars (the simulated heights) and the red curve (the normal formula) almost overlap. The three shaded bands are the ±1, ±2 and ±3 standard-deviation ranges. With this rule you can judge "how unusual is this value?". A value more than 3 standard deviations from the mean turns up only about 3 times in 1000.</p>
+<figure class="note-figure"><img src="media/fig-sd-ladder.en.png" alt="Three wider and wider horizontal boxes are stacked around the dashed line at the mean, 170 cm. Mean ± 1 sd (162-178 cm) holds 0.682, ± 2 (154-186 cm) holds 0.955, and ± 3 (146-194 cm) holds 0.998."><figcaption>Widening the range to 1, 2 and 3 standard deviations takes in about 68%, 95% and 99.7% of the values.</figcaption></figure>
 <p>The normal distribution comes back all over this course. Diffusion models work with noise that follows a normal distribution (<a data-ch="diffusion"></a>), and one family of methods for grouping data into similar clusters mixes several bell curves (<a data-ch="unsupervised"></a>).</p>
 
 <h2>6. Maximum likelihood: finding the setting that makes the data most plausible</h2>
@@ -168,7 +180,9 @@
 <tr><td>0.9</td><td>0.478297</td><td>0.001</td><td>0.000478</td></tr>
 </table>
 <p>Of the four values, p = 0.7 is the largest. It agrees with the example's output <code>p = 0.7: likelihood 0.002224</code>. Intuitively too, with 7 heads in 10 tosses, p = 0.7 is the most natural. The example tries every p from 0 to 1 in steps of 0.01 (<code>argmax</code>) and confirms that the best p is <code>0.70</code>. In the picture <code>coin_likelihood.png</code> the peak is at 0.7. So the MLE for this coin is (number of heads) ÷ (number of tosses) = 7/10.</p>
+<figure class="note-figure"><img src="media/fig-likelihood-cards.en.png" alt="At the top, ten coins: seven heads and three tails. In the middle, L(p) = p^7 · (1 − p)^3. Below, four cards give the likelihood for p = 0.3, 0.5, 0.7 and 0.9: 0.000075, 0.000977, 0.002224 and 0.000478, with the 0.7 card highlighted in green."><figcaption>With the same data (7 heads, 3 tails), changing only p changes the likelihood, and it is largest at p = 0.7. That p is the answer for this coin.</figcaption></figure>
 <p>The same idea works for the normal distribution. Having measured 200 heights, which mean μ and standard deviation σ make the data most plausible? We would have to multiply the densities of all 200 data values, and multiplying 200 small numbers gives a number so tiny that the computer cannot handle it. So we <strong>take logarithms and add them</strong> (the log of a product is the sum of the logs). A logarithm gets larger as its input gets larger, so the place where the log-likelihood is largest is the same as where the likelihood is largest.</p>
+<figure class="note-figure"><img src="media/fig-log-likelihood-sum.en.png" alt="The top row, in red boxes, reads density 1 × density 2 × … × density 200. The bottom row, in green boxes, reads log(density 1) + log(density 2) + … + log(density 200). The arrow between them says take the log."><figcaption>Taking the log turns a product of tiny numbers into an easy sum, and the largest spot stays where it was.</figcaption></figure>
 <p>The example does a <em>grid search</em>, trying every mean from 160 to 180 and every standard deviation from 4 to 12 in steps of 0.25. The results:</p>
 <table>
 <tr><th>method</th><th>mean</th><th>standard deviation</th></tr>
@@ -196,6 +210,7 @@
 <tr><td colspan="2"><strong>all people who test positive</strong></td><td><strong>590</strong></td></tr>
 </table>
 <p>Of the 590 positives, only 95 are really sick. 95 ÷ 590 ≈ <strong>0.161</strong>, about 16%. It equals the example's output <code>share of positives who are really sick: 0.161</code>. If the test is 95% accurate, why is it so low? Because healthy people are overwhelmingly many (9,900), and the 495 false positives, 5% of them, far outnumber the 95 true positives.</p>
+<figure class="note-figure"><img src="media/fig-natural-frequencies.en.png" alt="A tree starting from 10,000 people. Of 100 sick people (1%), 95 test positive (95%); of 9,900 healthy people (99%), 495 test positive (5%). The bottom box says that of 590 positives, 95 are really sick: 95 ÷ 590 ≈ 0.161."><figcaption>Most of the 590 positives (495) are false alarms from healthy people, so a positive test means being sick only about 16% of the time.</figcaption></figure>
 <p>The same calculation is the formula.</p>
 <p class="formula">P(sick | positive) = P(positive | sick) · P(sick) / P(positive)</p>
 <p class="read">How to read it: "the probability of being sick given a positive test is (the probability of a positive test given sick) times (the probability of being sick to begin with), divided by (the total probability of a positive test)." The vertical bar | is read "given".</p>
@@ -211,6 +226,7 @@
 <tr><td>0.50 (1 in 2)</td><td>0.950</td></tr>
 </table>
 <p>If the disease is very rare, a positive test gives less than a 2% chance of being sick, and if it is common the chance rises to 95%, though the test's accuracy (95%, 5%) is the same. Ignoring this is called <strong>base-rate neglect</strong>, and it is a mistake in judgement that people and models make often. Instead of "the test is positive, so I am sick", ask together "how common was this disease to begin with?". Bayes' rule is a foundation of reasoning when things are uncertain (<a data-ch="probability"></a>), and the same idea is used to assess a classifier's false positives and true positives (<a data-ch="evaluation"></a>).</p>
+<figure class="note-figure"><img src="media/fig-base-rate-bars.en.png" alt="A bar chart. When the share of people with the disease is 1/1,000, 1/100, 1/10 and 1/2, the chance of being sick given a positive test is 0.019, 0.161, 0.679 and 0.950. The bars grow taller to the right."><figcaption>The test is just as accurate each time, yet a positive result means very different things as the disease gets more common. That is why the base rate must be considered too.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary</strong></p>

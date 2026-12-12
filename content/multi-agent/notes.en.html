@@ -16,6 +16,7 @@
 <li>how anyone can tell what actually happened (section 4).</li>
 </ul>
 <p>This chapter is about <em>operating</em> agents, not just building them.</p>
+<figure class="note-figure"><img src="media/fig-one-or-team.en.png" alt="On the left, one robot and three red boxes (the context fills up, one role does everything, one failure stops it all). On the right, an orchestrator robot with arrows to three robots: researcher, writer and reviewer."><figcaption>The three limits of a single agent beside a team with split roles. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>multi-agent system</dt><dd>a system in which several agents with different roles share the work</dd>
 <dt>orchestrator</dt><dd>the agent that splits the job, hands pieces to workers, and checks and assembles their results</dd>
@@ -24,6 +25,7 @@
 <div class="story">
 <h3>Hearsay-II: specialists writing on one blackboard (1970s)</h3>
 <p>In 1971 the US research agency DARPA started a programme to make computers understand connected speech. The goal was to understand sentences from a vocabulary of about 1,000 words with fewer than 10 percent errors, by 1976. Hearsay-II, built at Carnegie Mellon University, was a leading result of that programme.</p>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="A horizontal timeline from 1971 on the left to 1976 (deadline, year-end test) on the right. Three boxes below: DARPA starts a speech-understanding program; the goal of about 1,000 words and error under 10%; Hearsay-II understood about 90% of the test sentences."><figcaption>The start of the programme, its goal and the reported result on one line. The goal was an error under 10%; the result was about 90% understood correctly.</figcaption></figure>
 <p>Speech is ambiguous. The sound alone cannot tell "which ships" from "witch chips". You need to know the words and the grammar to decide. So the team did not make one program do everything. They wrote several specialist programs, one for sound, one for syllables, one for words, one for grammar, and let each write its guesses on a shared "blackboard" that all of them could see. The specialists never called each other; they only read and wrote the board. A guess from one became work for another, and an understanding built up level by level, from sound at the bottom to a whole sentence at the top. At the end of 1976 the system was reported to interpret about 90 percent of its test sentences correctly.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A green blackboard split into four levels: sound, syllables, words and phrases, each holding a made-up example guess (which ships are in port). On the right, one expert box per level is joined to the blackboard by arrows."><figcaption>The four levels of the blackboard and the specialist working at each. Grey words on the word level are guesses that lost out. The example sentence is made up, and the real system had more levels and specialists.</figcaption></figure>
 <p>The "shared state" of a multi-agent system is exactly this blackboard. Agents with different roles do not talk to each other directly. They read and update the same record. That is why it matters who wrote what, and what happens when two of them edit the same entry at once, which is the subject of section 2 of this chapter.</p>
@@ -42,6 +44,7 @@
 <tr><td>Debate / critique</td><td>agents propose and criticise each other's answers</td><td>finding errors, checking claims</td></tr>
 <tr><td>Parallel fan-out</td><td>the same task split into independent pieces</td><td>searching many sources, processing many files</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-four-patterns.en.png" alt="Four small diagrams: one orchestrator handing work to three workers; a pipeline extract, convert, review; a debate with propose and criticise joined by a two-way arrow; one task splitting into three parts in parallel."><figcaption>The four patterns of the table as shapes. The orchestrator splits from the middle, the pipeline hands on along a line, a debate goes back and forth, and a parallel split fans out at once. A sketch of the idea.</figcaption></figure>
 <p>Delegating a task does not delegate the responsibility for it. In <a href="#ex-orchestrator">orchestrator.py</a> the orchestrator splits "make a study guide" into three topics (search, probability, attention) and gives each topic in turn to a researcher, a writer and a reviewer. It uses nothing it has not checked. The reviewer compares each draft with the list of facts. The first "attention" draft is careless and drops the sentence "A causal mask hides future tokens.", so the reviewer rejects it. The writer tries again, and the second draft passes.</p>
 <p>Put in words, the orchestrator handles one topic like this:</p>
 <ol>
@@ -50,6 +53,7 @@
 <li>Give it to the reviewer: it compares the draft with the facts and reports what is missing.</li>
 <li>If nothing is missing, accept the draft and go to the next topic. Otherwise hand it back to the writer (at most three tries).</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-review-loop.en.png" alt="Boxes for researcher, writer and reviewer joined by arrows and numbered 1, 2, 3. From the reviewer two branches: nothing missing is accepted (4); something missing is rejected and handed back to the writer (at most three tries). A note says attention's first draft left out one sentence and was rejected."><figcaption>The four steps above drawn as a picture. The red dashed line is the way back to the writer; in the example the attention topic went down it once.</figcaption></figure>
 <p>The same rule applies to humans supervising agents: whoever deploys the system owns its outcomes. Every delegation should state:</p>
 <ul>
 <li>the task, the inputs and the expected output;</li>
@@ -73,6 +77,7 @@
 <li><strong>Versions</strong> — detect when an agent writes based on a stale read.</li>
 <li><strong>Provenance</strong> — record who wrote each entry and from what inputs, so an error can be traced back.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-blackboard-rules.en.png" alt="A green blackboard in the middle with two entries, notes and draft. On the left three rule boxes (ownership, version, provenance) point at the board; on the right the researcher and the writer write to it and the reviewer only reads."><figcaption>Three rules apply to one shared board: who may write, how often it was written, and by whom from what input. A sketch of the idea.</figcaption></figure>
 <p>Let us follow by hand how the example's blackboard uses versions. An agent that wants to write must say which version it read.</p>
 <table>
 <tr><th>Order</th><th>Who</th><th>What they did</th><th>Version on the board</th><th>Result</th></tr>
@@ -81,7 +86,9 @@
 <tr><td>3</td><td>writer B</td><td>writes, based on version 0</td><td>already 1</td><td>refused: conflict</td></tr>
 </table>
 <p>In step 3, B offers 0 but the real version is 1, which reveals that "someone wrote in the meantime". The example prints the message <code>conflict on 'demo': writer B wrote from an old version</code>. B's write was refused instead of quietly overwriting A's work.</p>
+<figure class="note-figure"><img src="media/fig-version-conflict.en.png" alt="A three-step diagram. Step 1: the board holds 'demo' at version 0 and writers A and B both read version 0. Step 2: A writes from version 0 and the board becomes version 1. Step 3: B tries to write from version 0, but the board is already version 1, so it is rejected as a conflict."><figcaption>The table above as a picture. In step 3 the 0 that B offers differs from the real version 1, so B's write is rejected.</figcaption></figure>
 <p>More agents are not automatically better. Every hand-off loses context, errors from one agent become inputs for the next, and agents can repeat each other's work or wait on each other. Add agents when tasks are genuinely independent or need different tools or permissions, and measure whether the result improves.</p>
+<figure class="note-figure"><img src="media/fig-hand-offs.en.png" alt="Agent 1, 2 and 3 joined by hand-off arrows. Above each agent a red exclamation mark (an error appears, becomes the next input, keeps spreading); below, a blue bar that gets shorter from agent to agent."><figcaption>At every hand-off the context shrinks and one agent's error becomes the next agent's input. The bar lengths are a sketch of the idea.</figcaption></figure>
 
 <h2>3. Logs, checkpoints and recovery</h2>
 <div class="intuition">
@@ -100,6 +107,7 @@
 <li><strong>idempotency</strong> — designing steps so that running them twice has the same effect as running them once, for example by attaching a stable idempotency key to every external request.</li>
 </ul>
 <p><a href="#ex-checkpoint_recovery">checkpoint_recovery.py</a> grades the reports of five students (kim, lee, park, choi, jung) and emails each of them. Each student has two steps, "grade" and "email", so the job has ten steps. The run crashes right after emailing park, <em>before</em> that step is recorded in the journal.</p>
+<figure class="note-figure"><img src="media/fig-crash-journal.en.png" alt="A 5 by 2 table of five students (kim, lee, park, choi, jung) and two steps, grade and email. Both steps of kim and lee and park's grade are green (done and recorded), park's email is red (done, not recorded), and the four steps of choi and jung are grey (not yet)."><figcaption>The journal holds five steps, yet park's email has already gone out. The red cell is the gap where the work happened but the record did not.</figcaption></figure>
 <p>At the moment of the crash, the journal holds five steps: <code>grade:kim</code>, <code>email:kim</code>, <code>grade:lee</code>, <code>email:lee</code> and <code>grade:park</code>. But park's email has already gone out. That is the gap: the work happened, but there is no record. Here is what happens when we resume:</p>
 <table>
 <tr><th></th><th>without idempotency keys</th><th>with idempotency keys</th></tr>
@@ -107,8 +115,10 @@
 <tr><td>emails actually delivered</td><td>kim, lee, <strong>park, park</strong>, choi, jung (6)</td><td>kim, lee, park, choi, jung (5)</td></tr>
 <tr><td>duplicates</td><td>park</td><td>none</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-resume-compare.en.png" alt="Two rows of name boxes. With idempotency keys off the delivered emails are kim, lee, park, park, choi, jung, six in all, with the two park boxes in red. With keys on they are kim, lee, park, choi, jung, five in all. A line on top says the resumed run graded 2, attempted 3 emails and skipped 5."><figcaption>The same resumed run delivers 6 or 5 emails depending on the key. The only difference is park's duplicate.</figcaption></figure>
 <p>Thanks to the journal, the 5 finished steps were skipped and only the rest was done. But park's email step, which crashed between "act" and "record", runs again on resume. Repeating a grading step would be harmless (it computes the same grade), but a repeated email reaches park twice when there are no keys. With keys, the mail system sees a key it already knows and ignores the repeat. In the example the key is simply the step name, <code>email:park</code>. The step name is the same every time the step is re-run, which makes it a stable key.</p>
 <p>There is a way to shrink this gap further. Write "about to email park" in the journal <em>before</em> sending, and write "done" afterwards. On resume you can then tell "this step was in flight, so let us ask the mail system whether it already went out". Recording the intention before acting, and the completion after, is an old technique from databases. It is safest when combined with keys.</p>
+<figure class="note-figure"><img src="media/fig-intent-first.en.png" alt="Three boxes joined by arrows: journal 'about to send', send the email, journal 'done'. Under the gaps between the first and second and between the second and third, a note says that if the run stops there the journal still says 'about to send', so ask the mail system whether it went out."><figcaption>If the intent is written first, wherever the run stops you know that sending was under way. A sketch of the idea.</figcaption></figure>
 <div class="key"><p><strong>Assume every step can be interrupted and re-run.</strong> Record progress durably, make external actions idempotent, and design each step so that "run it again" is safe.</p></div>
 
 <h2>4. Tracing and evaluating agents</h2>
@@ -133,6 +143,7 @@
 <tr><td>writer</td><td>write attention (try 2)</td><td>ok</td><td>27 → 31</td></tr>
 <tr><td>reviewer</td><td>review attention</td><td>ok</td><td>31 → 33</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-trace-timeline.en.png" alt="A Gantt chart of eleven horizontal bars. Each bar has the agent and task name on its left, and time runs from 0 to 33 in a staircase. Researcher bars are blue, writer bars indigo, reviewer bars orange, and only the attention review from 25 to 27 is red (rejected)."><figcaption>The 11 spans of the trace laid out in time. The staircase appears because the steps ran one after another.</figcaption></figure>
 <p>In all, the trace shows 11 spans over 33 simulated time units and 6,800 (made-up) tokens, including one rejected review that cost an extra round. Per agent:</p>
 <table>
 <tr><th>Agent</th><th>Time busy</th><th>Tokens</th></tr>
@@ -140,6 +151,7 @@
 <tr><td>writer</td><td>16</td><td>2,400</td></tr>
 <tr><td>reviewer</td><td>8</td><td>1,200</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-agent-totals.en.png" alt="Two bar charts. Busy time: researcher 9, writer 16, reviewer 8. Tokens: researcher 3,200, writer 2,400, reviewer 1,200."><figcaption>The writer spends the most time and the researcher the most tokens. The cost piles up in a different place for each agent.</figcaption></figure>
 <p>Traces answer the operational questions:</p>
 <table>
 <tr><th>Question</th><th>Metric</th></tr>
@@ -150,6 +162,7 @@
 <tr><td>Is it stable?</td><td>variation across repeated runs of the same task</td></tr>
 </table>
 <p>The trace also shows where to improve. The three research steps in the example do not depend on each other, so they could run in parallel. One after another they take 3 + 3 + 3 = 9 units; at the same time, only the longest, 3 units, counts. The whole run then takes 33 − 9 + 3 = 27 units. The tokens stay the same, 6,800. <strong>Parallel work saves time but not tokens.</strong></p>
+<figure class="note-figure"><img src="media/fig-parallel-research.en.png" alt="Two rows of horizontal bars. The top row runs one step after another and ends at 33 units; the bottom row runs the three research steps together in the first 3 units and then follows the same order, ending at 27 units. A note says the tokens stay at 6,800."><figcaption>Running the research together turns 33 units into 27. Only the time shrinks; the tokens stay the same.</figcaption></figure>
 <p>Evaluate agents on whole trajectories, repeat runs because results vary, and keep the traces. This is the same monitoring discipline as in <a data-ch="mlops"></a>, applied to systems that act. <a data-ch="eval-trust"></a> returns to trustworthy evaluation and <a data-ch="safety"></a> to safety.</p>
 <p><strong>Going further (optional):</strong> the example's simulated clock assumes the steps follow one another in a single line. In reality, while writer A writes about search, the researcher could already be researching probability, so the critical path is shorter. Drawing which step depends on which as a picture (a directed graph) lets you find the critical path.</p>
 

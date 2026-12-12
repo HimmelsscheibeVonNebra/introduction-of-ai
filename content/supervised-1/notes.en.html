@@ -8,10 +8,12 @@
 <div class="intuition">
 <p>"If I study one more hour, how many points will I gain?", "Is this tumour benign or malignant?": such questions are all about learning a rule from past cases and applying it to a new case. Most of them can be solved quite well with one straight line, or with the simple idea of "asking the nearest neighbours".</p>
 </div>
+<figure class="note-figure"><img src="media/fig-two-questions.en.png" alt="On the left an arrow goes from a box 1 more hour of study to a box how many more points? (predicting a number, regression). On the right arrows go from a box this tumour to two boxes, benign and malignant (predicting a category, classification)."><figcaption>Two kinds of question. If the answer is a number it is regression; if the answer is one of several categories it is classification. A sketch of the idea.</figcaption></figure>
 <div class="story">
 <h3>The least-squares method and the lost planet (1801)</h3>
 <p>On New Year's Day 1801, the astronomer Giuseppe Piazzi in Palermo, Italy, spotted a faint object slowly moving across the sky. It was Ceres (today called a dwarf planet), the new world people had been hoping to find between Mars and Jupiter. Piazzi observed it 24 times over about six weeks, but then illness stopped his work, and meanwhile Ceres slid into the Sun's glare. All that was left was a few points along a very short stretch of sky. From those points alone, astronomers had to say where Ceres would reappear months later.</p>
 <p>The 24-year-old mathematician Carl Friedrich Gauss took on the problem. He worked out a way to find the orbit that best fits the points, allowing for the errors that creep into every measurement. As the story is usually told, he used least squares here. In December 1801 Franz Xaver von Zach, and soon after Heinrich Olbers, found Ceres again close to the place Gauss had predicted. Later, in a book of 1809, Gauss described the method of making the sum of the squared errors as small as possible and said he had used it since about 1795. But Legendre had been first to publish it, in 1805, and the two men argued over who deserved the credit.</p>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="Five dots on a horizontal timeline: c. 1795 Gauss says he has used the method since then; 1 Jan 1801 Piazzi finds Ceres and observes it 24 times; Dec 1801 Ceres is found again; 1805 Legendre publishes the method; 1809 Gauss describes it in a book."><figcaption>The dates of the story in order. Ceres was found again within 1801, and the method appeared in print only afterwards.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="A sky-chart sketch. At lower left, red dots mark a short run of sightings. A dashed orbit passes close to the Sun and its glare and ends at a green star on the right, where the object was found again."><figcaption>This is a sketch of the story, not real positions. It starts from points along a short stretch, crosses the unseen stretch, and predicts the path ahead.</figcaption></figure>
 <p>This is the root of the <strong>linear regression and least squares</strong> in this chapter. Find the shape that best fits points mixed with errors, then use it to predict a place you have not seen. We use the same idea today when we predict a score from study hours.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Carl_Friedrich_Gauss">Wikipedia — Carl Friedrich Gauss</a> · <a href="https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)">Wikipedia — Ceres (dwarf planet)</a> · <a href="https://en.wikipedia.org/wiki/Least_squares">Wikipedia — Least squares</a></p>
@@ -36,6 +38,7 @@
 <tr><td>A: 50 + 3 × hours</td><td>53, 56, 59, 62, 65</td><td>−1, −1, 2, 2, 3</td><td>1, 1, 4, 4, 9</td><td>19 / 5 = 3.8</td></tr>
 <tr><td>B: 45 + 5 × hours</td><td>50, 55, 60, 65, 70</td><td>2, 0, 1, −1, −2</td><td>4, 0, 1, 1, 4</td><td>10 / 5 = 2.0</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-two-lines.en.png" alt="Two plots of the same five points (hours 1 to 5, scores 52, 55, 61, 64, 68) with a line each. Left: line A (50 + 3 × hours) with red error segments, MSE 3.8. Right: line B (45 + 5 × hours) with shorter error segments, MSE 2.0."><figcaption>The same points with two different lines. Line B has shorter red error segments overall, so its MSE is smaller.</figcaption></figure>
 <p>Why do we <em>square</em> the errors? If the errors have mixed signs, + and −, they can cancel and hide big mistakes. Squaring makes them all 0 or more, and counts big errors more heavily. B's MSE 2.0 is smaller than A's 3.8, so B is the better line.</p>
 <p class="formula">MSE = (1/n) · Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²</p>
 <p class="read">How to read it: "The mean squared error is: for every i-th point, take the actual value y minus the predicted value ŷ (read 'y hat'), square it, add them all up (Σ), and divide by the number of points n."</p>
@@ -52,6 +55,7 @@
 <p class="formula">slope = Σ (dx · dy) / Σ (dx · dx),  intercept = ȳ − slope · x̄</p>
 <p class="read">How to read it: "The slope is the sum of ('x's difference from its mean' times 'y's difference from its mean') divided by the sum of ('x's difference from its mean' squared). The intercept is the mean of y minus the slope times the mean of x." x̄ and ȳ are the means of x and y.</p>
 <p>The slope is 41 / 10 = 4.1 and the intercept is 60 − 4.1 × 3 = 47.7. The least-squares line is <strong>score = 47.7 + 4.1 × hours</strong> with MSE 0.38, much smaller than our guesses A (3.8) and B (2.0). With this line, a student who studies 6 hours is predicted 47.7 + 4.1 × 6 = 72.3 points. The example finds the same values with NumPy's <code>np.polyfit</code> and checks that they agree. In the picture <code>residuals.png</code>, the red vertical segments are the errors of the students.</p>
+<figure class="note-figure"><img src="media/fig-mean-differences.en.png" alt="Five points of study hours and scores with the green least-squares line. The means (3, 60) are an orange dot with dashed lines through it. Arrows dx = −2 and dy = −8 lead to the first student (1, 52), and a star on the line marks the prediction 72.3 for 6 hours."><figcaption>dx and dy tell how far each point is from the means. The line built from them (slope 4.1, intercept 47.7) passes through the mean point and predicts 72.3 for 6 hours.</figcaption></figure>
 <p>In the <em>Try</em> cell of the example, change the last score from 68 to 80. The slope and the MSE change noticeably, because one unusual student has a large effect through the squaring.</p>
 
 <h2>2. Many features and three ways to solve it</h2>
@@ -68,12 +72,14 @@
 <p>The equation of linear regression with many features is:</p>
 <p class="formula">ŷ = w<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w<sub>d</sub>x<sub>d</sub> = w · x  (x<sub>0</sub> = 1)</p>
 <p class="read">How to read it: "The prediction ŷ is the intercept w₀ plus the sum of each feature xⱼ times its weight wⱼ. This is the dot product of the weight vector w and the feature vector x." If we add a feature x₀ that is always 1 at the front, the intercept can be treated like any other weight. (The dot product was taught in <a data-ch="vectors"></a>.)</p>
+<figure class="note-figure"><img src="media/fig-weighted-sum.en.png" alt="Feature boxes x0 = 1, x1, x2, …, xd on the left send arrows to an orange circle Σ, each arrow labelled × w0, × w1, × w2, × …, wd. An add up arrow leads from Σ to a box for the prediction ŷ."><figcaption>Each feature is multiplied by its weight and everything is added up to give the prediction. A bigger weight means that feature counts for more. A sketch of the idea.</figcaption></figure>
 <p>The example <a href="#ex-linear_regression">linear_regression.py</a> uses the diabetes data bundled with scikit-learn (442 patients). It predicts a disease-progression score after one year (25 to 346) from the body-mass index (BMI). We find the same line in three ways.</p>
 <ul>
 <li><strong>Closed form (the exact formula).</strong> Set the gradient of the MSE to zero and solve the <em>normal equations</em> (XᵀX) w = Xᵀy. The answer comes in one calculation. It is fast and exact up to a few thousand features.</li>
 <li><strong>Gradient descent.</strong> Start w at (0, 0) and walk, one step at a time, in the direction in which the MSE shrinks. With learning rate 0.1 the MSE falls from 29074.5 (step 0) to 4180.8 (step 10) to 3890.5 (step 50), and then no longer changes. It has reached the bottom (<a data-ch="calculus"></a>). It is used when the data or the model is too big for a formula, and all neural networks learn this way.</li>
 <li><strong>scikit-learn.</strong> One line: <code>LinearRegression().fit(...)</code>.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-gradient-steps.en.png" alt="Five bars show the MSE after a number of steps: 0 steps 29,074.5 (red), 10 steps 4,180.8, 50 steps 3,890.5, 100 steps 3,890.5, 500 steps 3,890.5 (green)."><figcaption>The MSE falls a lot in the first 10 steps and stops changing after 50. Gradient descent has reached the bottom.</figcaption></figure>
 <p>All three give the same result, <strong>y = −117.77 + 10.233 × BMI</strong>. It says that when BMI grows by 1, the progression score grows by about 10.2. The habit of checking that answers found by different methods agree is an important one.</p>
 <h3>How good is it?</h3>
 <div class="intuition">
@@ -83,8 +89,10 @@
 <p class="formula">R² = 1 − MSE<sub>model</sub> / MSE<sub>baseline</sub></p>
 <p class="read">How to read it: "R² is 1 minus the model's error divided by the baseline's error." If the model's error equals the baseline's, R² = 0; if the error is 0, R² = 1.</p>
 <p>The BMI-only model has test MSE 4181, so R² = 1 − 4181 / 4965 = 0.16. With all ten features the MSE is 3180 and R² = 0.36. So BMI alone explains about 16% of the variation, and ten features about 36%. This looks small, but real medical data is very noisy, and an honestly measured R² of 0.36 can still be useful.</p>
+<figure class="note-figure"><img src="media/fig-r-squared.en.png" alt="Three horizontal bars compare the test MSE: the baseline that always predicts the average 4965 (R² = 0), BMI only 4181 (R² = 0.16), all 10 features 3180 (R² = 0.36)."><figcaption>A shorter bar means a smaller error. R² tells how much shorter than the baseline bar it is.</figcaption></figure>
 <h3>Non-linear relations</h3>
 <p>"Linear" means linear in the <em>weights</em>, not in the input x. If we create and add new features such as x², x³, log x or x₁x₂, a linear model can fit curves too. The polynomial fitting in <a data-ch="ml-intro"></a> is linear regression with powers of x as features.</p>
+<figure class="note-figure"><img src="media/fig-curve-from-line.en.png" alt="Two plots of the same U-shaped points. Left: with feature x only, an almost flat line that misses the U shape. Right: with features x and x², a green curve that follows the points."><figcaption>Adding the feature x² lets a model that is still linear in its weights fit a curve. A sketch of the idea.</figcaption></figure>
 
 <h2>3. Regularisation: stopping weights from growing</h2>
 <div class="intuition">
@@ -98,6 +106,7 @@
 </dl></div>
 <p class="formula">Ridge: MSE + λ · Σ w<sub>j</sub>²,  Lasso: MSE + λ · Σ |w<sub>j</sub>|</p>
 <p class="read">How to read it: "Ridge is the mean squared error plus a penalty: λ (lambda) times the sum of every weight wⱼ squared. Lasso uses the absolute value instead of the square." λ sets how strong the penalty is, and is chosen with validation data. (In the example code this number is called <code>alpha</code>.)</p>
+<figure class="note-figure"><img src="media/fig-penalty-shapes.en.png" alt="Two graphs. Left: the Ridge penalty, the weight squared, a U-shaped curve. Right: the Lasso penalty, the absolute value, a V made of straight lines. Both are 0 at w = 0."><figcaption>The Ridge penalty grows ever faster as the weight grows; the Lasso penalty grows in step with the size of the weight.</figcaption></figure>
 <p>The example compares ordinary regression, Ridge (<code>alpha=10</code>) and Lasso (<code>alpha=5</code>) on all ten features. The features are standardised first so that the penalty treats them fairly. The weights obtained are:</p>
 <table>
 <tr><th>Feature</th><th>Plain</th><th>Ridge</th><th>Lasso</th></tr>
@@ -112,6 +121,7 @@
 <tr><td>s5</td><td>34.5</td><td>26.1</td><td>22.4</td></tr>
 <tr><td>s6</td><td>1.4</td><td>1.9</td><td>0.0</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-weights-compared.en.png" alt="A bar chart with the plain, Ridge and Lasso weight side by side for each of the ten features (age, sex, bmi, bp, s1 to s6). bmi is about 28 in all three; s1 is −26.5 and s2 is 12.4 in plain regression, −7.4 and −2.5 in Ridge, and both are 0 in Lasso."><figcaption>bmi and s5 stay large in every method, but the large opposite weights of the strongly correlated s1 and s2 shrink in Ridge and become 0 in Lasso.</figcaption></figure>
 <p>Look at s1 and s2. They are blood-test values with a correlation of about 0.90, so they carry almost the same information. Plain regression gives them large weights of opposite sign, −26.5 and 12.4. One large value cancels the other: an unstable shape that swings widely if the data changes a little. Ridge shrinks these weights to −7.4 and −2.5, and Lasso makes both 0. Lasso sets exactly 5 weights to 0 (age, s1, s2, s4, s6), which automatically drops features that do not help. Important features such as bmi and s5 stay large with every method.</p>
 <p>Regularisation trades a slightly larger bias for a much smaller variance (the bias–variance trade-off of <a data-ch="ml-intro"></a>). In neural networks it comes back under the name "weight decay" (<a data-ch="regularization"></a>).</p>
 
@@ -133,13 +143,16 @@
 <tr><td>Probability σ(z)</td><td>0.018</td><td>0.119</td><td>0.500</td><td>0.881</td><td>0.982</td></tr>
 </table>
 <p>A very small score gives a probability near 0, a score of 0 gives exactly 0.5, and a very large score gives a probability near 1. Score 0 is the border between the two classes.</p>
+<figure class="note-figure"><img src="media/fig-sigmoid-curve.en.png" alt="An S-shaped curve with the linear score z (−6 to 6) on the horizontal axis and the probability σ(z) on the vertical axis. Marked points: 0.018 at z = −4, 0.119 at −2, 0.500 at 0, 0.881 at 2, 0.982 at 4."><figcaption>However small or large the score, the probability stays between 0 and 1. A score of 0 is the boundary, probability 0.5.</figcaption></figure>
 <p>The loss is <strong>cross-entropy</strong>. When the true class is 1, the loss is −log(p), where p is the probability the model gave to class 1. The example's output:</p>
 <table>
 <tr><th>Model's P(class 1)</th><th>0.9</th><th>0.6</th><th>0.1</th></tr>
 <tr><td>Loss −log(p)</td><td>0.105</td><td>0.511</td><td>2.303</td></tr>
 </table>
 <p>If the model gives the right class 0.9 the loss is small (0.105), but if it gives it only 0.1, that is, if it is <em>confidently wrong</em>, the loss is more than 20 times larger (2.303). As the probability goes toward 0, the loss grows without limit. Minimising this loss is the same as <em>maximum likelihood</em> (<a data-ch="statistics"></a>). There is no closed-form formula, so we solve it with gradient descent.</p>
+<figure class="note-figure"><img src="media/fig-cross-entropy-curve.en.png" alt="A falling curve with the probability p given to the true class on the horizontal axis and the loss −log(p) on the vertical axis. Marked points: 0.105 at p = 0.9 (green), 0.511 at p = 0.6 (amber), 2.303 at p = 0.1 (red); the curve shoots up as p nears 0."><figcaption>The higher the probability given to the right class, the smaller the loss; being confidently wrong makes the loss grow sharply.</figcaption></figure>
 <p>Where the probability is 0.5, the decision boundary, is the set of points where w · x = 0. For two inputs that is a line, and for more it is a flat surface. So logistic regression can only draw <em>straight</em> boundaries. For three or more classes we use the <em>softmax</em> function, a generalisation of the sigmoid, which you will meet again in the last layer of most neural networks.</p>
+<figure class="note-figure"><img src="media/fig-straight-boundary.en.png" alt="Two groups of dots on two feature axes, blue (class 0) and amber (class 1), separated by a straight line sloping down to the right. The blue area below it is labelled probability &lt; 0.5 and the amber area above it probability &gt; 0.5."><figcaption>The decision boundary is where the probability is 0.5, the points with w · x = 0. With two inputs it is a straight line. A sketch of the idea.</figcaption></figure>
 <p>The example solves a toy data set of two interlocking half-moons (300 points). The accuracy of logistic regression is 0.82 on training and 0.81 on test. Look at the leftmost panel of the picture <code>boundaries.png</code>. The boundary is a straight line, so it cannot follow the curved moon shapes. But since training and test accuracy are similar, this is not overfitting. The model is simply a little too simple for this problem.</p>
 
 <h2>5. k-nearest neighbours: ask the closest neighbours</h2>
@@ -152,6 +165,7 @@
 <dt>curse of dimensionality</dt><dd>when there are very many features, all points become about equally far apart, so "closest" loses its meaning</dd>
 </dl></div>
 <p>Let us do a small example by hand. The training points are given as (position, class): (1, 0), (2, 0), (4, 1), (5, 1), (7, 0), and a new point sits at position 4.2. The distances are 3.2, 2.2, 0.2, 0.8 and 2.8. With k = 3 the three closest points are at positions 4 (distance 0.2), 5 (0.8) and 2 (2.2), with classes 1, 1, 0, so the majority vote predicts class 1.</p>
+<figure class="note-figure"><img src="media/fig-knn-vote.en.png" alt="On a number line the training points sit at positions 1 (class 0), 2 (0), 4 (1), 5 (1) and 7 (0), and a new point marked with a question mark sits at 4.2. The distances are 3.2, 2.2, 0.2, 0.8 and 2.8; the three nearest points (2, 4, 5) have red rings. A box below says that for k = 3 the classes are 1, 1, 0, so the majority says class 1."><figcaption>Measure the distance from the new point to every point, pick the three nearest, and let their classes vote.</figcaption></figure>
 <p>The example compares accuracy on the same half-moon data while changing k.</p>
 <table>
 <tr><th>Model</th><th>Training accuracy</th><th>Test accuracy</th></tr>
@@ -160,12 +174,14 @@
 <tr><td>k-NN, k = 15</td><td>0.92</td><td>0.88</td></tr>
 <tr><td>k-NN, k = 100</td><td>0.84</td><td>0.80</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-k-and-accuracy.en.png" alt="A bar chart comparing train and test accuracy for four models: logistic regression 0.82 and 0.81, k = 1 1.00 and 0.87 (overfits), k = 15 0.92 and 0.88 (just right), k = 100 0.84 and 0.80 (underfits)."><figcaption>With k = 1 only the train accuracy is high (1.00) while the test accuracy is lower than with k = 15. With k = 100 both go down.</figcaption></figure>
 <ul>
 <li><strong>k sets the flexibility.</strong> k = 1 follows every training point, so the training accuracy is 1.00, but the boundary is ragged (the second panel of the picture) and on the test data it is no better than k = 15 (0.87 against 0.88). That is overfitting. At the other end, with k = 100 nearly all points vote, the boundary becomes almost a straight line, and the accuracy drops to 0.80: underfitting. The moderate k = 15 is best, and its boundary bends smoothly along the moons.</li>
 <li><strong>Distances need scaling.</strong> k-NN judges by the distance between points, so a column with big numbers dominates the distance. In the breast cancer data (569 samples, 30 measurements, benign/malignant) the first sample has a mean area of 1001 and a mean smoothness of 0.118. The area numbers are much bigger, so without matching the scales the distance is decided almost by area alone. Merely standardising raises the test accuracy of k-NN (k = 5) from 0.916 to 0.951. Logistic regression on the same standardised data gets 0.958.</li>
 <li><strong>The curse of dimensionality.</strong> With hundreds of features all points are at nearly the same distance, and the nearest neighbours lose their meaning.</li>
 <li><strong>Prediction is slow.</strong> For every new point we must measure the distance to all training points. That is why vector databases build special indexes (<a data-ch="rag"></a>).</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-scaling-matters.en.png" alt="Left: the first sample's mean area 1001 as a long bar and its mean smoothness 0.118 as a tiny tick. Right: test accuracy bars for k-NN on raw features 0.916, k-NN scaled 0.951 and logistic regression scaled 0.958."><figcaption>When two measurements differ this much in size, the distance is decided almost only by the area. Scaling raises the k-NN accuracy from 0.916 to 0.951.</figcaption></figure>
 
 <h2>6. Comparing the three methods</h2>
 <div class="intuition">
@@ -179,6 +195,7 @@
 <tr><td>Cost of predicting</td><td>tiny</td><td>tiny</td><td>grows with the data</td></tr>
 <tr><td>Interpretability</td><td>high: each weight</td><td>high: sign and size of each weight</td><td>by example: "these neighbours"</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-three-shapes.en.png" alt="Three small pictures. Linear regression: dots with a straight line rising to the right. Logistic regression: a straight boundary line between two groups of dots. k-NN: a winding boundary line between two groups of dots."><figcaption>A straight boundary is simple and easy to explain; asking the neighbours can follow a boundary of any shape. A sketch of the idea.</figcaption></figure>
 <div class="key"><p><strong>The pattern of the whole course:</strong> pick a model family, define a loss, minimise it on the training data, and check with held-out data. Every method from here on is a variation of these four steps.</p></div>
 
 <div class="key">

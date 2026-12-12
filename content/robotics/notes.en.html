@@ -12,11 +12,13 @@
 <h3>Finding longitude: dead reckoning at sea and the sea clock (1714)</h3>
 <p>For a very long time it was hard to know where a ship was in the middle of the ocean. How far north you had come (latitude) could be read from the height of the sun and stars, but there was no good way to tell how far east or west you had come (longitude). So sailors worked out their position from the ship's speed, its heading and the time that had passed. This is dead reckoning. Small errors pile up day after day, so after a few days the calculated position can be far from the real one. In 1707 four British warships ran onto rocks off the Isles of Scilly and up to 2,000 men died; not knowing their position is counted as a major cause.</p>
 <p>In 1714 the British Parliament passed the Longitude Act and offered large prizes for a way to measure longitude at sea, up to £20,000 for an error within half a degree. The key was time. The Earth turns 15 degrees every hour, so a clock that keeps the time of the home port can be compared with local noon to give longitude. The clockmaker John Harrison spent much of his life perfecting sea clocks that keep good time on a rolling ship. On a trial voyage to Jamaica in 1761, his H4 was only 5 seconds slow on arrival, which is about one nautical mile. He never received the full prize, but in 1773 Parliament paid him the rest of his rewards.</p>
+<figure class="story-figure"><img src="media/fig-story-longitude.en.png" alt="A circle for the Earth seen from above, cut into 24 slices of 15 degrees, with the home port and a ship marked and two slices shaded. On the right, a home-port clock, the gap to local noon and hours × 15° = longitude are joined by arrows, with 2 hours = 30° as an example."><figcaption>The Earth turns 15 degrees in an hour, so once you know the hours between the port's time and local noon, one multiplication gives the longitude. A sketch of the idea.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: a simulated voyage seen from above, with the true course (black line), a course by dead reckoning only (red dashed line) and a course corrected by clock fixes from day 20 (green line). The red line drifts away from the true course while the green line comes back close to it. Right: a graph of error against days at sea, which piles up and then drops sharply each time a fix is made."><figcaption>A simulation made for this page. The red dashed line keeps collecting error; the green line is corrected every five days with a clock fix, so its error becomes small again.</figcaption></figure>
 <p>A robot is in the same position. <strong>Dead reckoning</strong> (odometry), which works out position from how far the wheels turned, collects error as it goes. So the robot must now and then correct itself against something trustworthy, such as a landmark or a map. That is what this chapter's <strong>localization</strong> does.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Longitude_Act">Wikipedia — Longitude Act</a> · <a href="https://en.wikipedia.org/wiki/John_Harrison">Wikipedia — John Harrison</a> · <a href="https://plus.maths.org/longitude-problem">Plus Magazine — The longitude problem</a></p>
 </div>
 <p>An AI living inside a computer can take its input as given and compute with it. A robot with a body is different. Its sensors give wrong values, its wheels slip, and the world keeps moving while the robot thinks. So robotics is also the study of <strong>"making the best guess when you cannot be sure"</strong>. The ideas of this chapter lie behind a vacuum robot making a map of your living room, a delivery robot that does not get lost in a building, and a self-driving car knowing its lane.</p>
+<figure class="note-figure"><img src="media/fig-blind-walk.en.png" alt="A dot walks from left to right with a dashed circle around it that grows at start, a few steps and about ten steps. At the last stop, touching the wall, the circle shrinks to a small green one."><figcaption>Walking blind, the range of "about here" keeps growing, and touching the wall shrinks it at once. A sketch of the idea.</figcaption></figure>
 
 <h2>1. The sense–plan–act loop</h2>
 <div class="intuition">
@@ -31,6 +33,8 @@
 <p>The loop continues like this.</p>
 <pre><code>sensors → perception (what is around me?) → localization and mapping (where am I?) → planning (where should I go?) → control (how should the motors move?) → actuators</code></pre>
 <p>This chapter covers the first half, "where am I and what is around me". The second half (planning and control) is <a data-ch="robot-control"></a>. A robot arm is described by joint angles instead of a pose. Computing the hand's position from the joint angles is called <em>kinematics</em>, and solving the opposite problem is <em>inverse kinematics</em>.</p>
+<figure class="note-figure"><img src="media/fig-sense-plan-act.en.png" alt="Six boxes joined by arrows in a loop: sensor, perception, localization and mapping, planning, control, actuator. A dashed arrow goes from the actuator through a cloud called the world back to the sensor. The first three boxes are marked this chapter, the last three next chapter."><figcaption>This chapter covers the first three steps of the robot's loop; planning and control continue in the next chapter. A sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-pose-and-joints.en.png" alt="On the left, a wheeled robot on x and y axes: dashed lines show its x and y position, a red arrow and arc show its heading. On the right, a two-joint robot arm with an angle arc at each joint and the hand at its end."><figcaption>A wheeled robot's pose is three numbers (x, y, heading); a robot arm is described by its joint angles. A sketch of the idea.</figcaption></figure>
 
 <h2>2. Sensors and noise</h2>
 <div class="intuition">
@@ -48,7 +52,9 @@
 <tr><td>radar, ultrasound</td><td>distance and speed of objects</td><td>low resolution</td></tr>
 <tr><td>GNSS (GPS)</td><td>global position outdoors</td><td>errors of several metres; lost indoors and in tunnels</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-noise-vs-bias.en.png" alt="Left: on a number line, three desk measurements 119.8, 120.1 and 120.2 cm sit on both sides of a dashed line (near the true value). Right: next to black ticks at 1 m, 2 m and 3 m, red dots are off by +3 cm, +6 cm and +9 cm."><figcaption>Noise wobbles both ways and shrinks when averaged; bias piles up on the same side every time. A sketch of the idea.</figcaption></figure>
 <p>"Odometry" means counting how many times the wheels turned to work out how far the robot moved. The first output of <a href="#ex-localization">localization.py</a> shows what noise looks like. The robot's true speed is 0.5 m/s and its turning is 0, but the wheel reading was speed 0.516 and turning −0.007. The true distances to the four corner beacons are 2.54, 8.09, 11.64 and 8.74 m, while the measured ones are 2.73, 8.12, 11.48 and 8.85 m. Every sensor is a little wrong. That no single sensor can be fully trusted is the starting point of this chapter.</p>
+<figure class="note-figure"><img src="media/fig-beacon-readings.en.png" alt="A bar chart for four beacons. For each, the true distance (black) and the measured one (orange) stand side by side: 2.54 and 2.73, 8.09 and 8.12, 11.64 and 11.48, 8.74 and 8.85 m."><figcaption>Every measured value is a little off the true distance, so no single sensor can be trusted completely.</figcaption></figure>
 
 <h2>3. Localization: where am I?</h2>
 <h3>Dead reckoning: trusting the wheels only</h3>
@@ -59,6 +65,7 @@
 <dt>dead reckoning</dt><dd>estimating the present position by starting from the start point and adding up only motion information (wheel readings and so on)</dd>
 </dl></div>
 <p>If every step is wrong by 3 cm, after 50 steps the error is 50 × 0.03 = 1.5 m. Errors keep piling up and nothing corrects them. In <a href="#ex-kalman_1d">kalman_1d.py</a> (a robot driving 50 steps of about 1 m along a corridor) the final error of dead reckoning was also 1.38 m. A wrong heading makes it even worse. On the left of <code>localization.png</code>, the dashed red line (dead reckoning) rotates and drifts away from the black true path, because a small error in the initial heading bends everything after it.</p>
+<figure class="note-figure"><img src="media/fig-drift-accumulates.en.png" alt="A red dashed straight line of position error against steps (0 to 50). It starts at 0 and reaches 1.5 m at step 50, labelled 50 steps × 0.03 m = 1.5 m."><figcaption>With 3 cm wrong on every step and nothing to correct it, the error grows in proportion to the number of steps.</figcaption></figure>
 <h3>Blending two sources: predict and update</h3>
 <div class="intuition">
 <p>Say you are walking towards a meeting place. By counting your steps you guess "300 m from the metro station", but you are a bit unsure. Then you see a shop sign in the distance, and from the map you know its distance, so you correct your guess: "not 300, more like 320 m". You <strong>trust both a little and blend them</strong>. How much you trust each depends on how accurate it is.</p>
@@ -71,6 +78,7 @@
 <dt>Kalman filter</dt><dd>a method that repeats predict and update, blending the two sources in proportion to how accurate each one is</dd>
 </dl></div>
 <p>(The structure of alternating predict and update is the same frame as the hidden Markov model in <a data-ch="probability"></a>.) Follow the first step of <code>kalman_1d.py</code> by hand. The robot knows its start exactly (uncertainty 0). The settings: a wheel reading for one step can be off by about 0.1 m (variance 0.01), and the sensor by about 0.5 m (variance 0.25).</p>
+<figure class="note-figure"><img src="media/fig-predict-update.en.png" alt="A red box, predict (move the belief by the wheels), and a blue box, update (compare with the sensor), are joined by two arrows that repeat. Below predict it says variance 0 to 0.01, below update variance 0.01 to 0.0096."><figcaption>The Kalman filter alternates predict and update; the numbers are from the first step of the example. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>stage</th><th>calculation</th><th>result</th></tr>
 <tr><td>predict: position</td><td>0 + wheel reading 1.09</td><td>1.09</td></tr>
@@ -82,6 +90,7 @@
 <p>K is a number between 0 and 1 meaning "how much do we trust the sensor this time". Right now our own error is 0.1 m and the sensor's is a much worse 0.5 m, so we hardly trust the sensor (K ≈ 0.04). As a formula:</p>
 <p class="formula">K = P / (P + R),  new estimate = prediction + K · (measurement − prediction),  new P = (1 − K) · P</p>
 <p class="read">How to read it: "P is the variance of the prediction and R is the variance of the sensor. The trust K is our own uncertainty P divided by (our uncertainty plus the sensor's). The new estimate starts from the prediction and follows only a fraction K of the difference between measurement and prediction (the surprise), and after the update the uncertainty shrinks by the factor (1 − K)."</p>
+<figure class="note-figure"><img src="media/fig-gaussian-blend.en.png" alt="Three bell curves over position (m). The orange sensor curve (1.18, error 0.5) is low and wide, the red dashed prediction curve (1.09, error 0.10) is tall and narrow. The blue updated curve (1.09) almost coincides with the prediction. The true value 1.02 is a dotted vertical line, and K = 0.04 is written."><figcaption>The two pieces of information at step 1. The sensor is far less accurate, so the update hardly moves away from the prediction.</figcaption></figure>
 <p>Part of the result of repeating this for 50 steps (the first 5 steps and the last one):</p>
 <table>
 <tr><th>step</th><th>wheels</th><th>predicted (error)</th><th>sensor</th><th>K</th><th>estimate (error)</th><th>true</th></tr>
@@ -90,7 +99,9 @@
 <tr><td>5</td><td>0.99</td><td>5.17 (0.20)</td><td>4.66</td><td>0.14</td><td>5.10 (0.19)</td><td>4.90</td></tr>
 <tr><td>50</td><td>1.07</td><td>50.12 (0.24)</td><td>49.64</td><td>0.18</td><td>50.04 (0.21)</td><td>50.22</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-uncertainty-sawtooth.en.png" alt="A line through the errors of steps 1 to 5. At each predict the red line rises to 0.10, 0.14, 0.17, 0.19, 0.20; at each update the blue line dips a little to 0.10, 0.13, 0.16, 0.18, 0.19."><figcaption>The error grows at every predict and shrinks a little at every update. The dips are small because the sensor is inaccurate.</figcaption></figure>
 <p>As steps go by, K grows from 0.04 to 0.18. The uncertainty of the position predicted by the wheels keeps increasing, so we trust the sensor a bit more. Comparing the average and final error of the three methods:</p>
+<figure class="note-figure"><img src="media/fig-trust-grows.en.png" alt="Two lines at steps 1, 2, 3, 4, 5 and 50. The solid blue line K reads 0.04, 0.07, 0.10, 0.12, 0.14, 0.18; the red dashed line, the prediction's error, reads 0.10, 0.14, 0.17, 0.19, 0.20, 0.24."><figcaption>As the prediction's error grows, K grows with it, so the sensor is trusted more.</figcaption></figure>
 <table>
 <tr><th>estimate</th><th>average error</th><th>final error</th></tr>
 <tr><td>dead reckoning (wheels only)</td><td>0.73 m</td><td>1.38 m</td></tr>
@@ -98,12 +109,14 @@
 <tr><td>Kalman filter</td><td>0.11 m</td><td>0.18 m</td></tr>
 </table>
 <p>The Kalman filter is far better than either ingredient. The wheels are smooth but drift, the sensor does not drift but is jumpy, and the filter takes both the smoothness of the wheels and the "no drift" of the sensor. In the lower graph of <code>kalman_1d.png</code> the red dashed line (dead reckoning) keeps rising, the orange dots (sensor) jump up and down, and the blue line (Kalman) stays below 0.2 m.</p>
+<figure class="note-figure"><img src="media/fig-three-methods.en.png" alt="A bar chart. Dead reckoning has a mean error of 0.73 and a final error of 1.38 m, the sensor alone 0.35 and 0.58, the Kalman filter 0.11 and 0.18 m. Solid bars are the mean, hatched bars the final error."><figcaption>The Kalman filter's mean and final errors are both far smaller than with the wheels alone or the sensor alone.</figcaption></figure>
 <h3>In two dimensions: the extended Kalman filter and the particle filter</h3>
 <p>A real robot must estimate (x, y, heading) on a plane, and since its motion is curved the calculation above does not carry over directly. There are two typical answers.</p>
 <ul>
 <li>The <strong>extended Kalman filter</strong> (EKF) approximates the curved calculation by a straight line near the current estimate and then uses the same method. It describes the belief as a single "bell-shaped distribution" (a mean and a table of uncertainties).</li>
 <li>The <strong>particle filter</strong> describes the belief as "a cloud of several hundred guesses". Every guess (particle) moves by the wheel reading, particles that agree with the measurement get a high score, and new particles are drawn according to the scores (good ones are copied, bad ones disappear). It can hold several hypotheses at once and any shape of belief, but costs more computing.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-particle-steps.en.png" alt="Three square panels with green dots (particles) and a black star (true place). 1 move: the dots are spread out. 2 score: dots near the star are bigger. 3 resample: the dots are gathered around the star."><figcaption>A particle filter moves, scores and resamples again and again. The picture has 30 particles; the example uses 500. A sketch of the idea.</figcaption></figure>
 <p><code>localization.py</code> drives a robot with noisy, slightly biased wheel readings (a bias of 0.01 m/s too much speed) and four beacons that measure distance (error 0.3 m) for two laps (104 seconds) of a 10 m room.</p>
 <table>
 <tr><th>estimate</th><th>average position error</th><th>final error</th></tr>
@@ -128,9 +141,11 @@
 <li>Cells the beam <strong>passed through</strong> are probably empty. Add a score of −0.4.</li>
 <li>The cell where the beam <strong>stopped</strong> is probably occupied. Add a score of +0.85.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-grid-beam.en.png" alt="A grid of 5 rows and 6 columns. A robot on the left fires a beam along the middle row: five cells read −0.4 and the last cell, at the wall, reads +0.85. The legend says passed means probably free, stopped means probably blocked, and a cell no beam reached (0) is unknown."><figcaption>One beam adds −0.4 to each cell it passes and +0.85 to the cell where it stops. A sketch of the idea.</figcaption></figure>
 <p>These two numbers are log-odds. 0.85 corresponds to "about a 70% chance of being occupied" and −0.4 to "about a 40% chance". A cell score of 0 means "don't know" (probability 0.5), and seeing a cell many times simply adds the scores. By hand: if a cell had 3 beams stop and 2 pass through, its score is 3 × 0.85 + 2 × (−0.4) = 2.55 − 0.8 = 1.75. The formula that turns the score back into a probability is:</p>
 <p class="formula">probability = 1 / (1 + e<sup>−score</sup>)</p>
 <p class="read">How to read it: "if the score is 0, then e<sup>0</sup> = 1 and 1 / (1 + 1) = 0.5. If the score is large, e<sup>−score</sup> is close to 0 and the probability is close to 1; if the score is very negative, the probability is close to 0." A formula of this shape appeared in logistic regression (<a data-ch="supervised-1"></a>). A score of 1.75 gives a probability of about 0.85.</p>
+<figure class="note-figure"><img src="media/fig-score-adds-up.en.png" alt="Three +0.85 boxes and two −0.4 boxes lead through an equals sign to a box reading score 1.75. Below is 3 × 0.85 + 2 × (−0.4) = 2.55 − 0.8 = 1.75, and an arrow leads to chance of blocked about 0.85."><figcaption>Three stops and two passes simply add up to 1.75, which turns into a probability of about 0.85.</figcaption></figure>
 <p>The example prints a line for each of four chosen cells.</p>
 <table>
 <tr><th>cell</th><th>hits</th><th>passes</th><th>score</th><th>P(occupied)</th></tr>
@@ -140,6 +155,7 @@
 <tr><td>inside the box</td><td>0</td><td>0</td><td>0.00</td><td>0.500</td></tr>
 </table>
 <p>The wall scores 12 × 0.85 − 1 × 0.4 = 9.8, clearly occupied. The open floor was passed through 12 times, giving −4.8, clearly empty. At the box's edge the noisy beams disagree: −0.30 and a probability of 0.426, uncertain. Inside the box no beam ever got there, so the score is 0, "don't know". In the middle map of <code>occupancy_grid.png</code> the inside of the box stays grey.</p>
+<figure class="note-figure"><img src="media/fig-log-odds-curve.en.png" alt="Five dots on an S-shaped curve that rises from 0 to 1 as the score goes from −6.5 to 11: open floor (−4.80), edge of the box (−0.30), inside the box (0.00), the example score 1.75 and inner wall (9.80)."><figcaption>A score of 0 means probability 0.5; a large score approaches 1 and a very negative one approaches 0. The four cells of the table sit on the curve.</figcaption></figure>
 <p>The map built from the robot's true positions agrees with the real world in 99.0% of the cells it has an opinion on (282 occupied, 2125 free, 93 unknown).</p>
 
 <h2>5. Map and position together: SLAM</h2>
@@ -156,8 +172,11 @@
 <tr><td>map from true positions</td><td>282</td><td>2125</td><td>93</td><td>99.0%</td></tr>
 <tr><td>map from drifting positions</td><td>250</td><td>1906</td><td>344</td><td>85.9%</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-drift-map.en.png" alt="Two maps of a square room. On the left the walls are a neat square, matching the true world 99.0%. On the right the red walls are tilted and bent, and the end fails to meet the start, matching 85.9%."><figcaption>The wheel-based position is off by 0.006 radians more on every step. The same scans give a bent map. A sketch of the idea.</figcaption></figure>
 <p>In the right-hand map of the picture, walls appear doubled and the room is bent. <strong>If the position is wrong the map is wrong, and if the map is wrong the position cannot be corrected.</strong> That is why SLAM solves both together.</p>
+<figure class="note-figure"><img src="media/fig-chicken-egg.en.png" alt="A box where am I (localization) and a box what is around me (mapping) are joined by two arrows, with SLAM in the middle. Above it says I need my place to draw the map, below I need the map to know my place."><figcaption>Place and map each need the other, so SLAM solves the two together. A sketch of the idea.</figcaption></figure>
 <p>Modern SLAM builds a <em>pose graph</em>. The points (nodes) are the poses the robot has been in, and the lines (edges) are constraints from odometry and scan matching saying "from here to there we moved this much". When the robot recognises a place it has seen before (loop closure) the graph is optimised again and the accumulated error is shared out evenly. Doing the same with the feature points of a camera is <em>visual SLAM</em>.</p>
+<figure class="note-figure"><img src="media/fig-pose-graph.en.png" alt="Two rings of dots numbered 1 to 8, joined by lines. On the left (before loop closure) node 8 is off from node 1, with a red dashed line between them. On the right (after loop closure) the ring fits and nodes 8 and 1 are joined by a green dashed line."><figcaption>A dot is a pose and a line is a move. Recognising the same place lets the built-up error be shared out. A sketch of the idea.</figcaption></figure>
 
 <div class="key"><p><strong>Summary of this chapter</strong></p>
 <ul>

@@ -9,6 +9,7 @@
 <p>Photo sorting on your phone, translation apps, video recommendations, chatbots you can talk to: you meet "AI" many times a day. The word fills advertisements and the news. Yet few people can say exactly what "this is AI" means.</p>
 </div>
 <p>Without a clear meaning, two mistakes are easy to make. One is to treat an ordinary program as something wonderful because someone stuck the label "AI" on it. The other is to wave away a truly remarkable technology as "just computer arithmetic". This chapter teaches you to use the word precisely and to weigh claims about AI calmly. The other 52 chapters of the course stand on this question.</p>
+<figure class="note-figure"><img src="media/fig-two-mistakes.en.png" alt="On the left an ordinary program with an AI label leads by a red arrow to the box this must be amazing; on the right a really remarkable technology leads to the box just computer arithmetic. A green box at the bottom says that knowing what AI means lets you weigh a claim calmly."><figcaption>Without a clear meaning of the word AI it is easy to fall into one of two mistakes: overrating or underrating. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Four ways to define AI</h2>
 <div class="intuition">
@@ -31,7 +32,9 @@
 <tr><th>Thinking</th><td><strong>Cognitive modelling</strong> — build programs that think the way people do, and test them against psychology experiments.</td><td><strong>Laws of thought</strong> — reason correctly with logic: from true premises, derive only true conclusions.</td></tr>
 <tr><th>Acting</th><td><strong>The Turing test</strong> — behave so that a person cannot tell the machine from a human.</td><td><strong>Rational agents</strong> — act to achieve the best expected outcome, given what the agent knows.</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-four-views.en.png" alt="A 2 by 2 table. The columns are like humans and rationally, the rows are thinking and acting. The cells are cognitive modelling, laws of thought, Turing test and rational agent, and the rational agent cell is highlighted in orange."><figcaption>The four cells come from multiplying the two questions. The route app sits in the bottom right cell, where acting meets rationally, and that is the view this course follows. A sketch of the idea.</figcaption></figure>
 <p><strong>Let us classify one example.</strong> Which cell holds a route-finding app? It does not copy how people find their way. It simply computes "the route that arrives soonest" and tells you. So it looks at <em>behaviour</em>, not thinking, and it aims for the best result, not for being human-like. That is the bottom-right cell: a rational agent.</p>
+<figure class="note-figure"><img src="media/fig-route-app.en.png" alt="Three routes, route 1, route 2 and route 3, lead from start to goal, and only route 1 is shown with a thick green arrow. On the right, imitating how a person finds a way is in a dashed red box marked not done, and acting for the best result is in a green box."><figcaption>The route app does not imitate a person; it calculates the fastest route and acts on it. That makes it a rational agent. A sketch of the idea.</figcaption></figure>
 <p>This course takes the <strong>rational-agent</strong> view, for three reasons.</p>
 <ul>
 <li><strong>It is broad.</strong> Logic is only one way to act rationally. This view also holds probability, learning and every other method.</li>
@@ -51,15 +54,18 @@
 <dt>Chinese room</dt><dd>John Searle's thought experiment (1980). A person who knows no Chinese sits in a room and answers Chinese questions perfectly by following a rule book. From outside it looks as if they know Chinese; inside, they understand not one character.</dd>
 </dl></div>
 <p>The Turing test is clever because it lets us build an exam without defining "thinking". But it has many weaknesses.</p>
+<figure class="note-figure"><img src="media/fig-turing-test.en.png" alt="On the left a judge talks, through two type a message boxes, to two dashed boxes on the right. One holds a person and the other a robot, both grey with question marks. Below it says the machine passes if the judge cannot tell."><figcaption>The judge cannot see the other side and only exchanges text. If the judge cannot tell which one is the machine, the machine passes. A sketch of the idea.</figcaption></figure>
 <ul>
 <li><strong>It rewards imitation, including imitating human mistakes.</strong> A calculator that answers instantly and never errs would be caught. To pass, a machine would have to pretend to be slow and clumsy.</li>
 <li><strong>People are easy to fool.</strong> In 1966 Joseph Weizenbaum's ELIZA, a few dozen pattern-matching rules, convinced some users that it understood them. That is where the ELIZA effect gets its name.</li>
 <li><strong>Behaviour may not be understanding.</strong> The Chinese room aims exactly at this point.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-chinese-room.en.png" alt="A person on the left passes a question in Chinese into a room and a perfect answer comes out. Inside the room are a person and a rule book. Text on the right says that from outside it looks like it knows, but the person inside understands not one symbol."><figcaption>In the Chinese room, answering perfectly just by following a rule book leaves the person inside without any understanding. Behaviour is not necessarily understanding. A sketch of the idea.</figcaption></figure>
 
 <h3>Opening ELIZA up</h3>
 <p>Let us see how simple ELIZA is. The example <a href="#ex-eliza">eliza.py</a> rebuilds its core as a small program. As said above, you do not need to master the code. <strong>Just follow by hand what happens.</strong></p>
 <p>The program has three kinds of rules. First, if a sentence <em>starts</em> with "i need ", "i am " or "i feel ", it reuses the rest in the reply. Second, if a sentence <em>contains</em> "mother" or "because", it gives a fixed reply. Third, if no rule fits, it says something vague like "Please go on." Before reusing text, it swaps "my" for "your", "am" for "are" and so on.</p>
+<figure class="note-figure"><img src="media/fig-eliza-rules.en.png" alt="Three arrows run from the box the sentence to three checks stacked top to bottom. Starts with i need, i am, i feel leads to write the rest back in the reply; contains mother or because leads to give a fixed reply; no rule matched leads to say anything."><figcaption>ELIZA checks the rules one after another and compares only the letters. There is no step that looks at what the sentence means. A sketch of the idea.</figcaption></figure>
 <p>Let us follow the first sentence, "I am worried about my AI exam.", by hand.</p>
 <table>
 <tr><th>Step</th><th>What happens</th><th>Result</th></tr>
@@ -69,6 +75,7 @@
 <tr><td>4</td><td>Pick one of the rule's reply candidates. This is the first line, so the first candidate</td><td>How long have you been {}?</td></tr>
 <tr><td>5</td><td>Paste the text from step 3 into the {} slot</td><td>How long have you been worried about your ai exam?</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-eliza-steps.en.png" alt="Steps 1 to 5 are in boxes on the left and their results in boxes on the right: i am worried about my ai exam, worried about my ai exam, worried about your ai exam, How long have you been {}?, and in a green box How long have you been worried about your ai exam?"><figcaption>This turns the table above into a picture. The text is only cut, swapped and filled in, yet the end result looks like a sensible question.</figcaption></figure>
 <p>That is exactly the first reply in the output. Convincing, isn't it? But watch the same rules being fooled. The last cell of the example feeds in deliberately odd sentences.</p>
 <table>
 <tr><th>Input</th><th>ELIZA's reply</th><th>What is wrong</th></tr>
@@ -93,11 +100,13 @@
 <div class="story">
 <h3>The Dartmouth summer and the seasons of AI (1956)</h3>
 <p>In August 1955 a young mathematician, John McCarthy, wrote a research proposal together with Marvin Minsky, Nathaniel Rochester and Claude Shannon. It asked for about two months at Dartmouth College in the summer of 1956, so that a group could work together on the conjecture that learning, or any other feature of intelligence, can be described so precisely that a machine can simulate it. The proposal is where the phrase "artificial intelligence" first appears. McCarthy has said he chose it to focus attention on making machines behave intelligently.</p>
+<figure class="story-figure"><img src="media/fig-story-dartmouth-plan.en.png" alt="On the left four people, McCarthy, Minsky, Rochester and Shannon, and a sheet of paper stand under August 1955. After an arrow, a box says summer 1956, Dartmouth College, USA, about two months of joint work, and a note says the words artificial intelligence first appear in the plan."><figcaption>The plan was written in August 1955 and the meeting took place the next summer. The name AI appeared in the plan before the meeting itself.</figcaption></figure>
 <p>The meeting is seen as the birth of the field. Hopes were high, and so were the disappointments. By the mid-1970s funding was shrinking amid criticism that promises ran ahead of results; the Lighthill report in Britain (1973) is the best-known example. In the 1980s expert systems and special computers called Lisp machines were popular for a while, but when the Lisp-machine market collapsed in 1987, a second winter set in. Exactly when each winter began and ended differs a little from source to source.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A timeline from 1950 to 2030 with a wavy line of rising and falling hope. Two shaded bands mark AI winters, about 1974 to 1980 and 1987 to about 2000. Red dots mark Dartmouth 1956, the Lighthill report 1973, the Lisp-machine collapse 1987, AlexNet 2012 and ChatGPT 2022."><figcaption>The wavy line is only a sketch of the mood, not real data. Only the years at the red dots are checked events. The shaded bands are the winters.</figcaption></figure>
 <p>The wave of "booms and winters" this section covers began right here at Dartmouth. Remember the cycle: a big promise, a limit discovered, disappointment, then a new method. It helps you look at today's excitement calmly.</p>
 <p class="story-source">Sources: <a href="https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth">Dartmouth — The Research Conference Where AI Began</a> · <a href="https://www-formal.stanford.edu/jmc/slides/dartmouth/dartmouth/node1.html">Stanford (John McCarthy) — Dartmouth workshop notes</a> · <a href="https://en.wikipedia.org/wiki/AI_winter">Wikipedia — AI winter</a></p>
 </div>
+<figure class="note-figure"><img src="media/fig-boom-cycle.en.png" alt="A loop of four boxes running clockwise: a new idea appears, boom (everyone expects quick success and money flows in), limits show up, winter (disappointment and funding dries up). From winter, when someone opens a new path, it returns to the start."><figcaption>Booms and winters do not happen just once; they repeat. When a new path opens, the same loop starts again. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Year</th><th>Event</th></tr>
 <tr><td>1943</td><td>McCulloch and Pitts describe artificial neurons as logic units.</td></tr>
@@ -122,6 +131,7 @@
 <li><strong>Each boom ended when an approach hit a limit that had been played down.</strong> Single-layer perceptrons could not learn XOR (you will check this yourself in the next section), and expert systems could not cope with knowledge nobody had written down. However many rules people wrote, they could not write down every case in the world.</li>
 <li><strong>Old ideas return.</strong> Neural networks were dismissed in 1969 and dominate today; the search, logic and planning of Part 2 are back inside modern agents. An idea that failed once is not wrong forever.</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-ideas-return.en.png" alt="Four dots on a horizontal time line: 1958 Rosenblatt's perceptron, 1969 the book Perceptrons (XOR out of reach, red dot), 1986 backpropagation becomes known, and 2012 AlexNet and the deep-learning boom (green dot)."><figcaption>Neural networks, pushed aside in 1969, became mainstream through 1986 and 2012. It is one example of an old idea coming back.</figcaption></figure>
 <div class="key"><p><strong>Key idea.</strong> Judge an AI claim by asking what it can do <em>reliably</em>, measured how, and where it breaks — not by how human it sounds.</p></div>
 
 <h2>4. The perceptron: a machine that learns from examples, and its limit</h2>
@@ -146,6 +156,7 @@
 <p>Call the switch values x<sub>1</sub> and x<sub>2</sub>, the weights w<sub>1</sub> and w<sub>2</sub>, and the bias b. A perceptron first computes a total.</p>
 <p class="formula">total = w<sub>1</sub> · x<sub>1</sub> + w<sub>2</sub> · x<sub>2</sub> + b</p>
 <p class="read">How to read it: "the total is weight 1 times switch 1, plus weight 2 times switch 2, plus the bias." The small <sub>1</sub> and <sub>2</sub> say which switch is meant. If the total is above 0 the answer is 1; otherwise it is 0.</p>
+<figure class="note-figure"><img src="media/fig-perceptron-neuron.en.png" alt="Inputs x1 and x2 are multiplied by weights w1 and w2 and enter a total box, and the bias b is added from below. The total is w1·x1 + w2·x2 + b, which passes a total &gt; 0 ? box and gives the answer 1 or 0. A note shows the calculation for input (1, 1) after learning AND: 0.2×1 + 0.1×1 − 0.2 = 0.1."><figcaption>A perceptron does just three things: multiply, add, and compare with 0. The example below is the last row of the table that follows. A sketch of the idea.</figcaption></figure>
 <p>After learning AND, the example <a href="#ex-perceptron_1958">perceptron_1958.py</a> ends with w<sub>1</sub> = 0.2, w<sub>2</sub> = 0.1 and b = −0.2. Putting the four inputs through these numbers gives:</p>
 <table>
 <tr><th>x<sub>1</sub></th><th>x<sub>2</sub></th><th>Total, worked out</th><th>Total</th><th>Answer</th><th>Right answer</th></tr>
@@ -167,12 +178,14 @@
 <tr><td>(1, 0)</td><td>0</td><td>0</td><td>0</td><td>(0.0, 0.0, 0.0)</td></tr>
 <tr><td>(1, 1)</td><td>1</td><td>0 (a total of 0 is not above 0)</td><td>+1</td><td>(0.1, 0.1, 0.1)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-perceptron-update.en.png" alt="A red arrow leads from the box before, w1 = 0.0, w2 = 0.0, b = 0.0, to the box after, w1 = 0.1, w2 = 0.1, b = 0.1. Above the arrow are input (1, 1), right answer 1, perceptron says 0 and error +1, and a box below holds the three calculations."><figcaption>One wrong example raises all three values by 0.1. Since the multiplying x is 1, w1, w2 and b all change together.</figcaption></figure>
 <p>It was wrong only on the last input, so all three numbers went up by 0.1 × (+1) × 1 = 0.1. Going on round after round like this, in round 6 all four answers are right and the weights stop at (0.2, 0.1, −0.2). OR needs only 4 rounds. Running the example gives:</p>
 <ul>
 <li>AND: learned in 6 rounds, weights w<sub>1</sub> = 0.2, w<sub>2</sub> = 0.1, b = −0.2.</li>
 <li>OR: learned in 4 rounds, weights 0.1, 0.1, 0.0.</li>
 <li>XOR: still wrong after 20 rounds. The perceptron says [1, 1, 0, 0] where the right answer is [0, 1, 1, 0].</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-perceptron-rounds.en.png" alt="A line chart with the round on the horizontal axis and the number of mistakes in that round on the vertical axis. AND goes 1, 3, 3, 2, 1, 0 and reaches 0 in round 6; OR goes 1, 2, 1, 0 and reaches 0 in round 4. XOR starts 2, 3, 4 and stays at 4 up to round 20."><figcaption>For AND and OR, learning ends the moment the mistakes reach 0. For XOR the mistakes never go away.</figcaption></figure>
 <h3>Why can XOR not be learned?</h3>
 <p>Look at the picture <code>perceptron_lines.png</code> that the example saves. The three panels are AND, OR and XOR. The horizontal axis is switch 1, the vertical axis is switch 2, and the circles at the four corners are the four inputs. A red circle means the right answer is 1; a white one means 0. Orange is the region where the perceptron answers 1; blue is where it answers 0.</p>
 <p>The key is that <strong>the border between the colours is always one straight line</strong>. The border is where the total is 0, and w<sub>1</sub>·x<sub>1</sub> + w<sub>2</sub>·x<sub>2</sub> + b = 0 is the equation of a straight line. For AND and OR one line can separate the red circles from the white ones, so learning succeeds. For XOR the red circles sit at two opposite corners. Whatever line you draw, you cannot put both red circles on one side and both white circles on the other. In the third panel you can see the orange region wrapping only one of the two red circles.</p>
@@ -188,11 +201,13 @@
 <dt>artificial general intelligence (AGI)</dt><dd>a hypothetical AI that would match people across most intellectual tasks, including ones it was not built for.</dd>
 <dt>strong / weak AI</dt><dd>the philosopher John Searle's distinction. Strong AI would really <em>have a mind</em>; weak AI only <em>imitates</em> having one.</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-narrow-vs-general.en.png" alt="On the left, a spam filter leads to sorting out spam, a Go program to playing Go, and a calculator to arithmetic, one arrow each. On the right, three arrows leave one person toward cooking, finding the way and joking."><figcaption>A narrow AI is one tool for one job. A person does many jobs, and general AI aims for that breadth. A sketch of the idea.</figcaption></figure>
 <ul>
 <li><strong>Narrow AI</strong> is almost every system in use today. A program that beats you at chess cannot filter your spam.</li>
 <li><strong>AGI</strong> is still a goal and a subject of argument. Large language models are far more general than earlier systems, and whether, or when, they reach AGI is actively debated.</li>
 <li><strong>"Strong" vs. "weak"</strong> is a philosophical question. Whether the person in the Chinese room truly understands is exactly this question. This course stays with the engineering question: <em>does the agent act well?</em></li>
 </ul>
+<figure class="note-figure"><img src="media/fig-strong-weak.en.png" alt="Two robots. The speech bubble of the strong AI on the left says really has a mind; that of the weak AI on the right says only imitates having a mind. An orange box below says this course asks the engineering question: does the agent act well?"><figcaption>The difference between strong and weak AI is a philosophical question; this course stays with the engineering question of whether the agent acts well. A sketch of the idea.</figcaption></figure>
 
 <h2>6. A map of this course</h2>
 <div class="intuition">
@@ -208,6 +223,7 @@
 <tr><td>6. AI in the real world</td><td>How do agents learn from reward, move in the physical world, and run on hardware?</td><td>from <a data-ch="rl"></a></td></tr>
 <tr><td>7. Responsible AI</td><td>How do we evaluate, explain and govern AI?</td><td>from <a data-ch="eval-trust"></a></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-course-map.en.png" alt="A path of seven boxes joined by arrows. The top row is 1 Getting started, 2 Classical AI, 3 Machine learning, 4 Deep learning; from 4 the path turns down to 5 Generative AI and LLMs, 6 Real-world AI and 7 Responsible AI, running right to left. An agent robot stands at the bottom left."><figcaption>A map of the seven parts in one line. The idea running through the whole path is the agent. A sketch of the idea.</figcaption></figure>
 <p>The next chapter, <a data-ch="agents"></a>, defines precisely the "rational agent" that we passed over lightly here.</p>
 
 <div class="key">

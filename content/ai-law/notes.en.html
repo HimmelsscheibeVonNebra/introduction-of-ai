@@ -8,10 +8,12 @@
 <div class="intuition">
 <p>Imagine a cooking student who read tens of thousands of famous cookbooks and then wrote their own recipes. Is it fine to have learned from the books? What if they copied sentences word for word? What if they got the books illegally? AI meets exactly the same questions. And AI is much bigger, has companies that build and sell it and people who use its results, so countries have started to answer with laws.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-cooking-student.en.png" alt="Three scenes side by side. On the left an arrow runs from two books to a person, labelled thousands of cookbooks. In the middle an arrow labelled copy runs from a page to an identical page. On the right an arrow runs from a pirated copy, outlined in red, to a person."><figcaption>Learning by reading, copying word for word and getting books illegally are three different questions, and AI faces the same three. A sketch of the idea.</figcaption></figure>
 <div class="story">
 <h3>The first copyright law, "for the encouragement of learning": the Statute of Anne (1710)</h3>
 <p>On 10 April 1710, in the reign of Queen Anne, a new law came into force in Britain. It is usually called the world's first copyright law. Its long title says its purpose: the encouragement of learning.</p>
 <p>The law gave rights in printed books mainly to authors, and it put an end date on them. A new book was protected for 14 years, and if the author was still alive, for another 14. After that it belonged to everyone. Books already in print got 21 years. Later laws made the terms longer and longer. The United States began in 1790 with 14 years plus 14, and today US copyright lasts for the author's life plus 70 years.</p>
+<figure class="story-figure"><img src="media/fig-story-lifecycle.en.png" alt="Two rows of bars. A new book: author 14 years, 14 more if alive, then free for all. A book already in print: 21 years, then free for all. The scale below shows years after publication: 0, 14, 21, 28."><figcaption>The terms in the Statute of Anne drawn as the life of one book. When the term ends, anyone may use it.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="A horizontal bar chart. The UK 1710 law and the US 1790 law each give 14 plus 14 years, 28 in all; the US 1909 act gives 28 plus 28, 56 in all; the 1976 act gives the author's life plus 50 years, and the 1998 act life plus 70. The life-plus bars show an example author who lives 30 years after publication, giving 80 and 100 years."><figcaption>The terms written in each law, drawn as bars. The 1976 and 1998 bars use an example author who lives 30 years after publication, so real works differ.</figcaption></figure>
 <p>This links to the question of this chapter. From the start, copyright was a system for balancing "protecting creators" against "learning and sharing". Now that AI learns from huge amounts of writing, we are weighing the same balance again.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Statute_of_Anne">Wikipedia — Statute of Anne</a> · <a href="https://en.wikipedia.org/wiki/Copyright_law_of_the_United_States">Wikipedia — Copyright law of the United States</a></p>
@@ -22,6 +24,7 @@
 <div class="intuition">
 <p>Learning from a book is different from copying the book and selling it. Copyright is an agreement that draws a line somewhere in between. For AI, where that line lies is still being decided.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-read-vs-copy.en.png" alt="A two-way arrow has reading and learning at the left end and copying and selling at the right end. A red dashed line in the middle is labelled the line copyright draws, and a box below says AI: where is the line? still being settled."><figcaption>One end is fine and the other is not; copyright draws a line somewhere between. For AI the line is still being settled. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>copyright</dt><dd>the right of the maker of a creative work (text, pictures, music, code) to control its copying and use</dd>
 <dt>fair use</dt><dd>an exception that lets you use a work without permission. In the US courts weigh the purpose, the amount, the effect on the market and so on, case by case</dd>
@@ -35,6 +38,7 @@
 <li>If a model's <strong>output</strong> resembles a work, is that an infringement?</li>
 <li>Can AI-generated results be <strong>protected as works</strong>?</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-three-questions.en.png" alt="A drum of works on the left, a model robot in the middle and an output page on the right are joined by arrows. Number 1 sits on the arrow for copying to train, 2 on the arrow for writing text, 3 on the output page, and the three numbered questions are written below."><figcaption>The three questions sit at different points of the process: 1 is about training, 2 about what the model outputs, 3 about whether the output is protected. A sketch of the idea.</figcaption></figure>
 <p>The answers differ by country and are still developing. The state of things here is as of late 2026. First we learn to measure the second question with numbers (Section 2), then we look at each country (Section 3).</p>
 
 <h2>2. Measuring whether a model copies: n-gram overlap</h2>
@@ -56,6 +60,7 @@
 </table>
 <p class="formula">n-gram overlap = (number of output n-grams that are also in the source) ÷ (number of output n-grams)</p>
 <p class="read">How to read it: "Overlap is the count of the output's n-grams that also occur in the source, divided by the count of all the output's n-grams." In the table above that is 3 ÷ 4 = 0.75, that is 75%. The longest shared run is "the old mill by the", 5 words.</p>
+<figure class="note-figure"><img src="media/fig-ngram-hand.en.png" alt="The original the old mill by the river is on the top row and the output the old mill by the sea below it as word boxes; only sea is red. A mark over the first five words says longest run is 5 words. Below, the output's four 3-grams are bars: the first three are found, by the sea is not found. A box on the right says 3 divided by 4 equals 0.75, or 75%."><figcaption>Three of the output's four 3-grams are in the original, so 3 ÷ 4 = 75%. One wrong word (sea) breaks one 3-gram.</figcaption></figure>
 <p>The example <a href="#ex-memorization_check">memorization_check.py</a> does this in code (the "tiny example" in its first output is the same 75% and 5 words as the hand calculation), and compares three candidate outputs with an invented song (26 words, appearing exactly once in the training text).</p>
 <table>
 <tr><th>Candidate output</th><th>1-gram</th><th>2-gram</th><th>4-gram</th><th>8-gram</th><th>Longest run</th></tr>
@@ -63,6 +68,7 @@
 <tr><td>paraphrased</td><td>45%</td><td>7%</td><td>0%</td><td>0%</td><td>2 words</td></tr>
 <tr><td>unrelated</td><td>53%</td><td>6%</td><td>0%</td><td>0%</td><td>2 words</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-overlap-bars.en.png" alt="A grouped bar chart for n = 1, 2, 4 and 8. Copied text scores 96, 92, 83 and 68 percent, paraphrased text 45, 7, 0 and 0 percent, unrelated text 53, 6, 0 and 0 percent."><figcaption>At 1-gram even an unrelated text overlaps by 53%, but as n grows paraphrased and unrelated texts fall to 0% and only the copy stays high.</figcaption></figure>
 <p>Two things to notice in the table. First, <strong>overlap of 1-grams (single words) cannot be trusted.</strong> Even a text unrelated to the song overlaps by 53%, because common words such as "the" and "and" are everywhere. Second, <strong>overlap of long n-grams is not an accident.</strong> The copy still overlaps by 68% at 8-grams and shares a run of 20 words, while the paraphrase drops to 0% from 4-grams on. So when we talk about copying, we look at long n-grams and long runs.</p>
 <h3>When does a small language model memorise?</h3>
 <div class="intuition">
@@ -75,6 +81,7 @@
 <tr><td>2 words</td><td>93</td><td>6 words</td><td>25%</td></tr>
 <tr><td>3 words</td><td>99</td><td>23 words</td><td>100%</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-memorise-context.en.png" alt="A bar chart for context lengths of 1, 2 and 3 words. The longest run copied from the song is 1, 6 and 23 words, and the 4-gram overlap is 0, 25 and 100 percent. A red dashed line marks the whole song, 26 words."><figcaption>The longer the context, the closer the copied run gets to the whole song (26 words). The 3-word model reproduces 23 words verbatim.</figcaption></figure>
 <p>The longer the context, the more the model keeps, and with k = 3 it reproduces the song word for word, 23 words in a row, even though the song appeared in the training text <strong>only once</strong>. A rare passage is easier to memorise, and so is a passage in a model big enough to hold it. It is known that real large models can also output rare training text, and that is both a copyright problem and a privacy problem like the one in <a data-ch="ethics"></a>. The memorisation that courts look at is real and measurable. (This example is a toy. How much a real model memorises must be measured separately, at a much larger scale.)</p>
 
 <h2>3. Where countries stand, and different positions</h2>
@@ -87,7 +94,9 @@
 <li><strong>United Kingdom</strong>: in <em>Getty Images v. Stability AI</em> (4 November 2025) the High Court found that the model weights were not an infringing copy because they do not store the works; claims about training failed partly because training took place outside the UK.</li>
 <li><strong>Korea</strong>: the Copyright Act has a general fair-use clause but, as of this writing, no specific text-and-data-mining exception; how it applies to training is not settled.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-eu-opt-out.en.png" alt="An arrow leads from a box, want to train on web text, to a question box: did the owner object in a machine-readable way (opt-out)? Yes leads to not covered by the exception; no leads to text and data mining allowed."><figcaption>The EU text and data mining exception can be used when the owner has not objected. A sketch of the idea.</figcaption></figure>
 <p>The positions are genuinely contested. Developers and many researchers argue that learning statistical patterns from works is like a person reading them, and that licensing everything is impossible. Many authors, artists and publishers argue that their work is being used without consent or payment to build products that compete with them. Licensing deals, opt-out registries and payment schemes are all being tried. Both sides have a point, so before you call one side "wrong", you should be able to explain both lines of reasoning.</p>
+<figure class="note-figure"><img src="media/fig-two-sides.en.png" alt="A blue box on the left gives the view of developers and many researchers, an orange box on the right the view of authors, artists and publishers; both point to a green box in the middle listing licence deals, opt-out registries and compensation schemes."><figcaption>Both positions have a point, and the three items in the middle are the ways being tried between them. A sketch of the idea.</figcaption></figure>
 
 <h2>4. Regulation 1: the EU AI Act, sorting by risk</h2>
 <div class="intuition">
@@ -106,6 +115,7 @@
 <tr><td>Transparency risk</td><td>chatbots, deepfakes, AI-generated content</td><td>tell people they are dealing with AI; mark synthetic content</td></tr>
 <tr><td>Minimal risk</td><td>spam filters, game AI</td><td>none beyond existing law</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-risk-pyramid.en.png" alt="A four-level pyramid. From the top: unacceptable risk (banned), high risk, transparency risk and minimal risk, with examples and duties written beside each level."><figcaption>The higher the level, the greater the risk and the duties. The top level has been banned since 2 February 2025. A sketch of the idea.</figcaption></figure>
 <p>General-purpose AI models have their own duties (documentation, copyright policy, training-content summary) since 2 August 2025, with extra duties for models with systemic risk (presumed above 10<sup>25</sup> training FLOPs). Fines for prohibited practices can reach €35 million or 7% of worldwide annual turnover.</p>
 <h3>The 2026 change: the Digital Omnibus</h3>
 <p>In 2026 the "Digital Omnibus on AI" (Regulation (EU) 2026/1744) was published in the Official Journal on 24 July 2026 and entered into force on 27 July 2026. Its biggest change is a delay of the high-risk duties.</p>
@@ -116,6 +126,7 @@
 <tr><td>Article 50 transparency duties (telling people they talk to a chatbot and so on)</td><td>2 August 2026</td><td>applies from 2 August 2026 (not delayed)</td></tr>
 <tr><td>Article 50(2) (machine-readable marking of AI-generated content)</td><td>2 August 2026</td><td>applies from 2 December 2026 (already started)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-omnibus-shift.en.png" alt="Three arrows on a time axis from July 2026 to October 2028. Annex III high risk moves from 2026-08-02 to 2027-12-02, Annex I products from 2027-08-02 to 2028-08-02, and Article 50(2) from 2026-08-02 to 2026-12-02. A red dashed line marks 2026-12-11, the day this chapter was written."><figcaption>The omnibus pushed back the start of the high-risk duties. Article 50(2) had already started by 2026-12-11, when this chapter was written.</figcaption></figure>
 <p>As of today (11 December 2026), Article 50(2) has applied since 2 December. The high-risk duties have not started yet; for the Annex III areas it is 2 December 2027, 356 days away. The Omnibus also added a prohibition of AI systems that generate child sexual abuse material and non-consensual intimate material, which is reported to apply from 2 December 2026 (as summarised by the Future of Privacy Forum). Supporters describe the Act as a global benchmark for trustworthy AI; critics on one side say it burdens European innovation, and critics on the other say the delays weaken protection.</p>
 
 <h2>5. Regulation 2: Korea's AI Basic Act</h2>
@@ -123,12 +134,14 @@
 <p>If the EU law leans towards "stopping what is dangerous", Korea's law leans towards "growing the field while making it trustworthy". Promotion and regulation sit in one law, and the duties are relatively light.</p>
 </div>
 <p>The <em>Framework Act on the Development of Artificial Intelligence and the Establishment of a Foundation for Trust</em> (인공지능 발전과 신뢰 기반 조성 등에 관한 기본법, Act No. 20676) was passed on 26 December 2024, promulgated on 21 January 2025, and took effect on <strong>22 January 2026</strong>. It combines promotion (national AI plans every three years, support for R&D, data, AI data centres, start-ups and talent) with a lighter set of duties:</p>
+<figure class="note-figure"><img src="media/fig-korea-timeline.en.png" alt="Three dots on a line: 2024-12-26 passed by the National Assembly, 2025-01-21 promulgated, 2026-01-22 takes effect. After that a box says grace period, at least 1 year, with fines in principle not imposed."><figcaption>The act went through three steps, passage, promulgation and taking effect, and a grace period for fines follows. The spacing is not to scale.</figcaption></figure>
 <ul>
 <li><strong>High-impact AI</strong>: systems that can significantly affect life, physical safety or fundamental rights, used in areas the Act lists. The listed areas include energy supply, drinking-water production, health and medical services and medical devices, nuclear safety, biometric analysis in criminal investigation, judgments that significantly affect a person's rights and obligations (such as hiring and <strong>loan screening</strong>), transport, decisions by the state and local governments, and the <strong>evaluation of students</strong> in early-childhood, primary and secondary education, plus other areas set by presidential decree. The duties are risk management, explanation where feasible, user protection, human oversight and documentation.</li>
 <li><strong>Generative AI</strong>: tell users in advance that AI is used, and label outputs, especially realistic images, audio or video that are hard to tell apart from real ones.</li>
 <li><strong>Very large models</strong> (training compute of at least 10<sup>26</sup> FLOPs): risk identification, mitigation and reporting.</li>
 <li>Foreign providers above revenue or user thresholds must appoint a <strong>domestic representative</strong>. The thresholds are any one of: prior-year total revenue above 1 trillion won, prior-year AI service revenue above 10 billion won, or more than one million average daily users in Korea in the three months before the prior year ended (for providers without an office in Korea).</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-agent-thresholds.en.png" alt="For a foreign provider with no office in Korea, three condition boxes are stacked with or between them: previous-year total revenue over 1 trillion won, previous-year AI service revenue over 10 billion won, and average daily Korean users over 1 million in the last 3 months of the year. All three point to a box, must appoint a domestic agent."><figcaption>The three conditions are alternatives: passing any one of them is enough.</figcaption></figure>
 <p>Administrative fines are capped at 30 million won, and the Ministry of Science and ICT announced a grace period of at least a year during which fines are generally not imposed. Supporters see a balance between growth and trust; some industry groups worry about unclear definitions, while some civil-society groups find the duties and penalties too weak. Both laws will be shaped by implementing rules and guidance, so check the current text before relying on any detail.</p>
 
 <h2>6. Sorting for yourself: a toy sorter and a timeline</h2>
@@ -136,6 +149,7 @@
 <p>The best way to understand legal tiers is to sort real cases yourself. But the sorter in this chapter is a <strong>teaching toy</strong>. The real laws have many more definitions, exceptions and details, so its output must not be used as a legal judgement.</p>
 </div>
 <p>The example <a href="#ex-risk_tiers">risk_tiers.py</a> puts ten AI uses into EU tiers and Korean categories using a few yes/no questions. The key is to ask the questions in order, from the most serious tier down: "Is it a banned practice? A high-risk area? A product safety component? Does it talk to people? Does it generate content?" The result is:</p>
+<figure class="note-figure"><img src="media/fig-classifier-questions.en.png" alt="Five questions run top to bottom: a banned practice, a high-risk area, a product safety part, talks with people, creates content. Yes leads right to banned, high risk, high risk (product), transparency and transparency; all no leads to minimal. An example sits beside each exit."><figcaption>The questions go from the most serious tier down, and stop at the first yes.</figcaption></figure>
 <table>
 <tr><th>AI use</th><th>EU AI Act tier (simplified)</th><th>EU duties from</th><th>Korea AI Basic Act (simplified)</th></tr>
 <tr><td>CV screening at a bank</td><td>high risk</td><td>2027-12-02</td><td>high-impact AI</td></tr>
@@ -164,6 +178,7 @@
 <tr><td>2028-08-02</td><td>EU</td><td>high risk: Annex I products</td><td>in 600 days</td></tr>
 </table>
 <p>Let us check a date by hand. From 11 December 2026 to 11 December 2027 is 365 days. The target date, 2 December, is 9 days before 11 December, so 365 − 9 = <strong>356 days</strong>. This is the same as the code's output.</p>
+<figure class="note-figure"><img src="media/fig-days-count.en.png" alt="A line with three dots: 2026-12-11, the start date, on the left, 2027-12-02 and 2027-12-11 on the right. An arrow above says 365 days, a short arrow at the right says 9 days, and a box below says 365 − 9 = 356 days."><figcaption>The target is 9 days before the same date a year later, so 356 days. The spacing is not to scale.</figcaption></figure>
 
 <h2>7. Work, education and the future</h2>
 <div class="intuition">
@@ -174,7 +189,9 @@
 <dt>automation</dt><dd>AI takes over the whole job, so the people who did it are no longer needed</dd>
 </dl></div>
 <p><strong>Work.</strong> Studies of AI assistants in customer support, writing and programming have found productivity gains, often largest for less experienced workers, while other studies find smaller effects or new kinds of errors. Economists disagree about the overall effect on jobs. One view stresses <em>augmentation</em>: as with earlier technologies, AI takes over tasks, people do more valuable work, and new jobs appear. Another stresses <em>automation</em> of a wide range of cognitive work and the risk that gains concentrate among a few firms. Most analyses agree that <strong>tasks</strong>, rather than whole occupations, are what change first, and that who gains depends on policy and on choices by employers.</p>
+<figure class="note-figure"><img src="media/fig-augment-vs-automate.en.png" alt="Three rows. Before: four task boxes. Augmentation: the first two are AI and the last two are a person, who does more valuable work. Automation: all four are AI and the person who did the job is no longer needed."><figcaption>A job is a bundle of tasks, and what changes first is the task, not the whole job. The number of tasks is only an example. A sketch of the idea.</figcaption></figure>
 <p><strong>Education.</strong> AI can be a patient tutor and a tool for feedback, and it can also replace the effort through which learning happens. Many schools and universities are moving from bans towards rules on when and how AI may be used, assessments that check understanding (oral exams, in-class work, process logs), and teaching AI literacy itself, which is one purpose of this course.</p>
+<figure class="note-figure"><img src="media/fig-education-shift.en.png" alt="Top row, rules: an arrow from ban AI to write rules for when and how it may be used. Bottom row, assessment: toward checking understanding, with oral exams, in-class tasks, records of the process, and a box, teach AI skills too."><figcaption>Schools are moving from bans to rules, and toward assessments that check understanding. A sketch of the idea.</figcaption></figure>
 <p><strong>Further ahead.</strong> Oversight of increasingly autonomous systems, concentration of power, security, and who decides how AI is built (<a data-ch="safety"></a>, <a data-ch="alignment"></a>) become questions for society as a whole. People who understand how these systems work, what they can and cannot do, and how to measure their effects are needed in every part of that debate.</p>
 
 <h2>8. If you build it yourself: practical rules</h2>
@@ -189,6 +206,7 @@
 <li><strong>Check which law applies, and when.</strong> Writing the dates into a table, like the timeline in Section 6, helps. Then confirm the details against the current text and with an expert.</li>
 <li><strong>Involve the people affected.</strong></li>
 </ol>
+<figure class="note-figure"><img src="media/fig-rules-along-pipeline.en.png" alt="Three stages joined by arrows: collect data, build and test, release and use. Numbered rules sit under each stage (1, 3, 4 / 2, 3 / 5), and a long box at the bottom holds rule 6, involve the affected people from start to finish."><figcaption>This places the six rules at the stage where each applies. The numbers match the list above. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary of this chapter</strong></p>

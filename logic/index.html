@@ -118,13 +118,14 @@
 <p><strong>What this chapter does:</strong> a search agent knows its world only through a "next-state function" that a person wrote by hand. The agent in this chapter has a store of knowledge, with facts and rules written in a <em>formal language</em>, and draws what it needs from it by <em>inference</em>. We cover the basic tools of logic, truth tables and entailment; two ways of running rules forwards and backwards (forward and backward chaining); and the expert systems that were AI's first commercial success in the 1970s and 80s, together with their limits. We calculate everything by hand first and then check it with code.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>"All mammals feed their young with milk. A whale is a mammal. Therefore a whale feeds its young with milk." To reach this conclusion you do not need to have ever seen a whale. As long as the first two sentences are true, the conclusion must be true. <strong>Drawing out what must follow from what you already know</strong> is logical reasoning.</p>
 </div>
 <p>This approach has two strengths that are hard to get from learning. First, the conclusion <strong>cannot be wrong</strong>: if the premises are true, the conclusion is true. Second, every conclusion <strong>comes with its reason</strong>: we can explain "it came from this rule and that fact". Rules and logic are still used where mistakes are not allowed and explanations are needed, such as diagnosis aids in hospitals, tax-calculation rules, checking the clauses of a law, and software verification. Even now that AI which learns from data (Part 3) has become the main stream, attempts continue to add explicit rules and knowledge to learned models to get reliability and explanations.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-whale-syllogism.en.png" alt="On the left, two blue boxes: all mammals feed their young with milk, and a whale is a mammal. Arrows from both lead to a green box on the right: therefore a whale feeds its young with milk."><figcaption>If the two sentences are true, the conclusion must be true, and you can see which sentences it came from. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Knowledge-based agents</h2>
+<h2 id="s1-en">1. Knowledge-based agents</h2>
 <div class="intuition">
 <p>Think of two people who can cook. One memorises the order: "first chop the onion, then fry it…". The other has knowledge, "these are the ingredients and these are the principles of cooking", and decides for themselves at each moment what to do. The second is a knowledge-based agent. When the knowledge changes, you do not memorise a new order; you just fix the knowledge.</p>
 </div>
@@ -140,9 +141,11 @@
     action = ASK(kb, "what should I do now?")
     TELL(kb, a sentence describing the action)
     return action</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-tell-ask-loop.en.png" alt="A percept box on the left sends a TELL arrow to the knowledge base box in the middle, which sends an ASK arrow to the action box on the right. A dashed TELL arrow returns from the action to the knowledge base."><figcaption>The agent only does two things, TELL and ASK. The action it took is told to the knowledge base as well.</figcaption></figure>
 <p>This design is <strong>declarative</strong>. We only tell the agent what is true and never write how to act, and a general inference procedure works out the consequences. So knowledge can be added or corrected without rewriting the program.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-recipe-vs-knowledge.en.png" alt="On the left, a fixed order: chop onion, fry, and so on, joined by arrows, with the note: when things change, learn a new order. On the right, a box of knowledge (the ingredients and the principles of cooking) with an arrow to deciding each time, and the note: when things change, fix the knowledge."><figcaption>Someone who memorised the order must relearn it when things change, while someone who holds knowledge only fixes the knowledge. A sketch of the idea.</figcaption></figure>
 
-<h2>2. Propositional logic</h2>
+<h2 id="s2-en">2. Propositional logic</h2>
 <div class="intuition">
 <p>Propositional logic is the simplest logic, which handles only sentences that are "true or false". Each sentence, such as "it is raining" or "the street is wet", is a Lego brick, and we join the bricks with connectives such as "and", "or", "not" and "implies".</p>
 </div>
@@ -153,11 +156,12 @@
 <dt>model</dt><dd>a choice of true or false for every symbol. It is one "possible world"</dd>
 <dt>truth table</dt><dd>a table that lists, for every case of true and false of the symbols, whether the sentence is true or false</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>From Boole's Laws of Thought to Shannon's switches (1854 and 1937)</h3>
 <p>In 1854 the English mathematician George Boole published a book called <em>The Laws of Thought</em>. He was teaching at a college in Cork, Ireland. His idea was that reasoning with words like "and", "or" and "not" can be calculated by rules, just like the formulas of mathematics. Logic, which had been a branch of philosophy, became algebra. At the time, few people knew what it could be used for.</p>
 <p>Eighty-three years later, in 1937, Claude Shannon, a graduate student at MIT in the United States, found the link in his master's thesis, "A Symbolic Analysis of Relay and Switching Circuits". The electrical switches (relays) used in telephone exchanges follow exactly the same rules as Boole's logic. Join two switches in a row and current flows only if both are closed: that is "and" (AND). Join them side by side and current flows if either one is closed: that is "or" (OR). So a logical formula can be built as a circuit, and a messy circuit can be simplified by working on its formula. The thesis is regarded as a foundation of digital circuit theory.</p>
-<figure class="story-figure"><img src="../content/logic/media/story.en.png" alt="Left: a circuit with a battery, switches A and B in a row and a lamp, with a truth table: the lamp is on only when both are closed. Right: switches A and B side by side with a truth table: the lamp is on when at least one is closed."><figcaption>On the left, series (AND). On the right, parallel (OR). The on and off in the tables were computed by the program from the circuit rule, and they have the same shape as the truth tables you will meet in this section.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-story-boole-to-shannon.en.png" alt="A horizontal timeline with dots at 1854 and 1937 and an arrow marked 83 years between them. Under 1854 is a box for Boole's The Laws of Thought, under 1937 a box for Shannon's master's thesis."><figcaption>Boole turned logic into rules one can calculate with, and 83 years later Shannon showed that switch circuits follow the same rules. In a row is AND, side by side is OR.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/logic/media/story.en.png" alt="Left: a circuit with a battery, switches A and B in a row and a lamp, with a truth table: the lamp is on only when both are closed. Right: switches A and B side by side with a truth table: the lamp is on when at least one is closed."><figcaption>On the left, series (AND). On the right, parallel (OR). The on and off in the tables were computed by the program from the circuit rule, and they have the same shape as the truth tables you will meet in this section.</figcaption></figure>
 <p>The propositional logic in this section is exactly this. Sentences that are only true or false are joined with connectives such as ∧ and ∨, and a truth table works out the result. This is why a computer can calculate with logic: the countless switches inside it follow these very rules.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Claude_Shannon">Wikipedia — Claude Shannon</a> · <a href="https://en.wikipedia.org/wiki/George_Boole">Wikipedia — George Boole</a></p>
 </div>
@@ -170,8 +174,9 @@
 <tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
 </table>
 <p>The most confusing one is "implies" (⇒). "If P then Q" is a <strong>promise</strong>. If we promised "if it rains, the street gets wet", and it rained (P true) and the street did not get wet (Q false), the promise is broken. Only then is it false. If it did not rain (P false), the promise was never tested, so whether the street is wet or not, the promise has been kept. That is why rows 3 and 4 of the table are true.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-implication-promise.en.png" alt="Four cards for the promise if it rains the road gets wet. Cards 1 (P=T, Q=T), 3 (P=F, Q=T) and 4 (P=F, Q=F) are green, promise kept. Only card 2 (P=T, Q=F) is red, promise broken."><figcaption>The promise is broken only in card 2, where it rained and the road stayed dry. In cards 3 and 4 it did not rain, so the promise was never tested and counts as true.</figcaption></figure>
 <p><a href="#ex-truth_tables_by_hand">truth_tables_by_hand.py</a> prints this table itself and checks that P ⇒ Q equals "(¬P) ∨ Q" on every row. The last line of the output is <code>the two columns are identical: True</code>. In the table, both are false only on the second row (P true, Q false). So "if P then Q" means the same as "not P, or Q".</p>
-<h3>Entailment: what must follow</h3>
+<h3 id="s2-1-en">Entailment: what must follow</h3>
 <div class="terms"><dl>
 <dt>entailment</dt><dd>written KB ⊨ α, it means "α is true in every model in which the KB is true". If the KB entails α, then as long as we believe the KB, α must be true</dd>
 </dl></div>
@@ -184,7 +189,8 @@
 <tr><td>F</td><td>F</td><td>false (P is false)</td></tr>
 </table>
 <p>Only the top one is a model of the KB, and there Q is true. So the KB entails Q. The output of the example, <code>models where the KB is true: [(True, True)]</code> and <code>Q is true in all of them, so the KB entails Q: True</code>, agrees with this table. This inference is called <strong>modus ponens</strong>: "from α ⇒ β and α, infer β".</p>
-<h3>Model checking in the Wumpus cave</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-entailment-models.en.png" alt="On the left, a four-row table of P and Q values whose last column, KB, is T only in the top row and F in the others. On the right, three boxes joined by arrows: the KB is true in only one model (T, T), in that model Q is T, so KB entails Q."><figcaption>The KB is true in just one model and Q is true there, so the KB entails Q. The last column matches the table in the text.</figcaption></figure>
+<h3 id="s2-2-en">Model checking in the Wumpus cave</h3>
 <div class="intuition">
 <p>It is a game of walking through a dark cave, avoiding pits. The pits cannot be seen, but you feel a breeze in the squares right next to a pit. From only the clues "breeze" and "no breeze", can we <strong>prove</strong> which squares are safe?</p>
 </div>
@@ -197,6 +203,7 @@
 <li>There is a breeze in [2,1], so some neighbour has a pit. We already know [1,1] has no pit (the agent stood there), so the pit is in [2,2] or [3,1].</li>
 <li>We cannot tell which of the two it is. It could be both.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-wumpus-cave.en.png" alt="Five squares of a cave corner. Top row: [1,2] no pit, [2,2] question mark. Bottom row: [1,1] no breeze, [2,1] breeze, [3,1] question mark. On the right, three numbered reasoning steps."><figcaption>No breeze in [1,1] makes two neighbours safe, and the breeze in [2,1] means a pit in [2,2] or [3,1].</figcaption></figure>
 <p>There are 6 symbols in all (P12, P22, P21, P31, B11, B21), so there are 2<sup>6</sup> = 64 models. <a href="#ex-model_checking">model_checking.py</a> checks all 64 one by one and collects the models in which the KB (rules and observations) is true. <strong>Three</strong> models remain. This matches the reasoning above: the cases in which at least one of P22 and P31 is true are (true, true), (true, false) and (false, true), three of them.</p>
 <table>
 <tr><th>Question</th><th>Does the KB entail it?</th><th>Why</th></tr>
@@ -207,9 +214,11 @@
 <tr><td>pit in [2,2] or in [3,1]</td><td><strong>yes</strong></td><td>at least one of the two is true in all three models</td></tr>
 </table>
 <p>The agent <strong>knows</strong> that [1,2] and [2,1] are safe. And since neither "there is a pit in [2,2]" nor its negation is entailed, it knows that it <strong>does not know</strong> that. Knowing what you do not know is knowledge too. We learn how to attach numbers to this kind of uncertainty with probability, in <a class="xref" href="../probability/" title="Uncertainty and Probabilistic Reasoning">Chapter 14</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-wumpus-models.en.png" alt="A table of the three models in which the KB is true, with columns P12, P22, P21, P31, B11, B21. The P12 and P21 columns are F in all three rows, while P22 and P31 mix T and F. B11 is F and B21 is T."><figcaption>P12 and P21 are false in every model, so they are safe, but for P22 and P31 we only know that at least one is true.</figcaption></figure>
 <p>Counting all models is certain, but with n symbols there are 2<sup>n</sup> models to check, and it quickly becomes impossible. With only 30 symbols there are more than a billion. So real systems use <strong>theorem proving</strong> (applying inference rules such as the modus ponens above to sentences) or <strong>SAT solvers</strong>. A SAT solver can decide whether a formula with millions of variables can be made true.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-model-count-growth.en.png" alt="A straight line on a log scale: number of symbols from 1 to 30 on the horizontal axis, 2 to the power n models on the vertical axis. Marked points: 64 models for 6 symbols and over a billion for 30 symbols."><figcaption>Each extra symbol doubles the number of models to check, so the job quickly becomes impossible.</figcaption></figure>
 
-<h2>3. First-order logic</h2>
+<h2 id="s3-en">3. First-order logic</h2>
 <div class="intuition">
 <p>To write "every student submits the assignment" in propositional logic, we have to write one sentence for each student. With a thousand students, that is a thousand sentences. First-order logic uses words such as "for all (∀)" and "there exists (∃)" to write it as one sentence.</p>
 </div>
@@ -222,9 +231,11 @@
 ∃y  Robot(y) ∧ In(y, Lab)
 ∀s  Breezy(s) ⇔ ∃r Adjacent(r, s) ∧ Pit(r)</code></pre>
 <p>This is how to read them. The first: "for every x, if x is a student and is enrolled in AI, x submits the lab report". The second: "there is at least one robot in the lab". The third is the whole rule of the Wumpus world in one sentence: "a square s has a breeze exactly when a neighbour r of s has a pit". In propositional logic this rule had to be written separately for every square.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-one-sentence-for-all.en.png" alt="On the left, a column of sentence boxes from student1 ⇒ submits1 to student1000 ⇒ submits1000. On the right, one box: for all x, Student(x) ⇒ Submits(x). An arrow leads from left to right."><figcaption>Propositional logic needs a sentence for each student, while one ∀ in first-order logic replaces all thousand. A sketch of the idea.</figcaption></figure>
 <p>Inference in first-order logic uses unification. If we have "for all x, Student(x) ⇒ …" and "Student(Mina)", we substitute Mina for x and draw a conclusion about Mina. There is a limit, though. If a conclusion really is entailed, a proof will be found sooner or later, but for a conclusion that is not entailed the search may never end. This property is called <em>semi-decidable</em>. The Prolog language and the rule engines inside many business systems use a restricted subset made efficient.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-unification.en.png" alt="A rule box on top, ∀x Student(x) ⇒ …(x), and a fact box below, Student(Mina). Arrows from both meet in a yellow box, x = Mina, and a substitute arrow leads to a green box on the right, …(Mina)."><figcaption>Putting Mina in for x makes the rule and the fact match, and a conclusion about Mina comes out. A sketch of the idea.</figcaption></figure>
 
-<h2>4. Rules: forward and backward chaining</h2>
+<h2 id="s4-en">4. Rules: forward and backward chaining</h2>
 <div class="intuition">
 <p>A detective has two ways of reasoning from clues to the culprit. One is to collect the clues and keep pushing on: "what can I learn from these clues? And given that, what more can I learn?" The other is to start from a hypothesis, "if the butler did it, what clues must exist?", and work back to the evidence needed.</p>
 </div>
@@ -250,7 +261,9 @@
 <li>No more rules can fire. Done.</li>
 </ol>
 <p>The output of the example shows exactly these three lines: <code>fire: has_hair  -&gt;  mammal</code>, <code>fire: has_claws &amp; has_pointed_teeth &amp; mammal  -&gt;  carnivore</code>, <code>fire: black_stripes &amp; carnivore &amp; tawny  -&gt;  tiger</code>, and at the end <code>new conclusions: ['carnivore', 'mammal', 'tiger']</code>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-forward-chain.en.png" alt="On the left, five known facts: has_hair, has_pointed_teeth, has_claws, tawny, black_stripes. Following the arrows, green boxes appear in turn: 1 mammal, 2 carnivore, 3 tiger."><figcaption>Starting from the facts and firing each rule whose conditions are met gives three new facts, in the same order as the three lines in the text.</figcaption></figure>
 <p>If we ask by <strong>backward chaining</strong> "is this animal a cheetah?", we follow the rules backwards. To be a cheetah it needs carnivore, tawny and dark spots. Carnivore can be proved in one of two ways, ("mammal and eats meat") or ("mammal and pointed teeth and claws"). The first fails because we cannot establish "eats meat", and the second succeeds with facts that are all known. But "dark spots" is neither a known fact nor the conclusion of any rule. It cannot be proved, so the answer is <code>False</code>. If we ask about the tiger, every condition can be reached, so the answer is <code>True</code>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-backward-chain.en.png" alt="A tree from the box is it a cheetah, branching into carnivore and dark_spots. Under carnivore, the rule eats_meat and mammal is red (cannot prove); the rule has_claws and has_pointed_teeth and mammal is green, with has_hair below it. dark_spots is red and the answer is False."><figcaption>Going backward from the question, each condition is proved in turn. carnivore can be proved but dark_spots cannot, so the answer is False.</figcaption></figure>
 <table>
 <tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr>
 <tr><td>Direction</td><td>from facts towards conclusions (data-driven)</td><td>from the query back to facts (goal-driven)</td></tr>
@@ -260,7 +273,7 @@
 </table>
 <p>Forward chaining makes every conclusion it can even if no one asked, while backward chaining looks only at the rules related to the question. Both methods are <em>complete</em> for definite clauses: whatever can be proved, they prove. And the <strong>reasoning trace</strong> that they print is a great advantage of rule systems. Every conclusion comes with an explanation, "it came from this rule".</p>
 
-<h2>5. Expert systems, ontologies and their limits</h2>
+<h2 id="s5-en">5. Expert systems, ontologies and their limits</h2>
 <div class="intuition">
 <p>Suppose we ask an experienced doctor hundreds of times "with these symptoms, what illness do you suspect?" and write the answers down as "if … then …" rules. Could we then move the veteran's know-how into a computer? That is the idea of an expert system.</p>
 </div>
@@ -270,10 +283,13 @@
 <dt>ontology</dt><dd>the concepts of a field organised into categories and relations. For example dog ⊂ mammal ⊂ animal, partOf, locatedIn</dd>
 </dl></div>
 <p>Expert systems were built in the 1970s and 80s. MYCIN diagnosed blood infections, and XCON configured the orders for DEC computers and saved the company millions of dollars each year. Building them needed a long job in which knowledge engineers interviewed experts and turned their knowledge into rules.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-expert-system-pipeline.en.png" alt="Left to right, joined by arrows: an expert, a knowledge engineer, a rules document (hundreds to thousands of rules), an inference engine box, and a diagnosis and decision box. The arrow between the expert and the engineer is labelled interview."><figcaption>A knowledge engineer interviews the expert and turns the knowledge into rules, and an inference engine diagnoses and decides with them. A sketch of the idea.</figcaption></figure>
 <p>Ontologies live on today in knowledge graphs such as Wikidata and in the schemas behind search engines. We meet knowledge graphs again in <a class="xref" href="../graphs/" title="Graphs and Graph Neural Networks">Chapter 33</a> and graph-based retrieval in <a class="xref" href="../rag/" title="Retrieval-Augmented Generation">Chapter 41</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-ontology-ladder.en.png" alt="On the left, a dog box inside a mammal box inside an animal box, titled dog ⊂ mammal ⊂ animal. On the right, two arrows from A to B named partOf and locatedIn."><figcaption>An ontology groups concepts into categories and links them with relations. A sketch of the idea.</figcaption></figure>
 <div class="key"><p><strong>Why the boom ended:</strong> rules are brittle. They fail silently in cases their authors did not think of. The example shows it too: for an animal with no rule (a dolphin) or a missing observation (dark spots), the system cannot answer. They also cannot handle uncertainty well, and the cost of maintenance grows steeply as the rules multiply. Learning from data (Part 3) and probability (<a class="xref" href="../probability/" title="Uncertainty and Probabilistic Reasoning">Chapter 14</a>) were the answer. Today, though, LLM agents increasingly add explicit rules and knowledge to learned models, in order to get just the reliability and the explanations that logic gives. This boom and the larger sweep of AI history also appear in <a class="xref" href="../what-is-ai/" title="What Is Artificial Intelligence?">Chapter 1</a>.</p></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-brittle-rules.en.png" alt="Three columns, each with an arrow from an input box through a box of rules to a result box. The case the rules cover gives tiger (green); an animal with no rule, a dolphin, gives no answer; a missing observation, dark_spots, gives cannot prove (False), both red."><figcaption>Where the rules cover the case an answer comes out, but for an animal with no rule or a missing observation the system cannot answer.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li>A <strong>knowledge-based agent</strong> puts facts and rules into a knowledge base (TELL) and asks for what it needs by inference (ASK). Because the knowledge is <strong>declarative</strong>, we can fix the knowledge without fixing the program.</li>
@@ -284,7 +300,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Write the truth tables of P ⇒ Q and of ¬P ∨ Q. What do you notice? <em>Hint: compute each of the four rows (T,T), (T,F), (F,T), (F,F). On which row does false appear?</em></li>
@@ -302,13 +318,14 @@
 <p><strong>이 장에서 하는 일:</strong> 탐색하는 에이전트는 사람이 손으로 써 준 "다음 상태 함수"를 통해서만 세상을 압니다. 이 장의 에이전트는 사실과 규칙을 <em>글(형식 언어)</em>로 적은 지식 창고를 가지고, 거기서 필요한 것을 <em>추론</em>으로 끌어냅니다. 논리의 기본 도구인 진리표와 함의, 규칙을 앞뒤로 돌리는 두 방법(전방·후방 연쇄), 1970~80년대 AI의 첫 상업적 성공이었던 전문가 시스템과 그 한계까지 모두 손으로 계산해 보고 코드로 확인합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>"모든 포유류는 새끼에게 젖을 먹인다. 고래는 포유류이다. 그러므로 고래는 새끼에게 젖을 먹인다." 이 결론을 끌어내는 데 고래를 직접 본 적이 있을 필요는 없습니다. 앞의 두 문장이 참이기만 하면 결론은 반드시 참입니다. 이렇게 <strong>이미 아는 것에서 반드시 따라 나오는 것을 끌어내는 일</strong>이 논리적 추론입니다.</p>
 </div>
 <p>이 방법에는 학습으로는 얻기 어려운 두 가지 강점이 있습니다. 첫째, 결론이 <strong>틀릴 수 없습니다</strong>. 전제가 참이면 결론도 참입니다. 둘째, 모든 결론에 <strong>이유가 붙습니다</strong>. "이 규칙과 저 사실에서 나왔다"고 설명할 수 있습니다. 병원의 진단 보조, 세금 계산 규칙, 법률 조항 검토, 소프트웨어 검증처럼 틀리면 안 되고 설명이 필요한 곳에서 지금도 규칙과 논리가 쓰입니다. 데이터에서 배우는 AI(3부)가 대세가 된 지금도, 학습된 모델에 명시적인 규칙과 지식을 곁들여 신뢰성과 설명을 얻으려는 시도가 이어지고 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-whale-syllogism.ko.png" alt="왼쪽에 파란 상자 두 개, 모든 포유류는 새끼에게 젖을 먹인다와 고래는 포유류이다. 두 상자에서 화살표가 오른쪽 초록 상자 그러므로 고래는 새끼에게 젖을 먹인다로 향한다."><figcaption>앞의 두 문장이 참이기만 하면 결론은 반드시 참이고, 어느 문장에서 나왔는지 이유도 함께 보입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 지식 기반 에이전트</h2>
+<h2 id="s1-ko">1. 지식 기반 에이전트</h2>
 <div class="intuition">
 <p>요리를 할 줄 아는 두 사람을 떠올려 봅시다. 한 사람은 "먼저 양파를 썰고, 그다음 볶고…" 하고 순서를 외워서 합니다. 다른 사람은 "이 재료가 있고, 이런 요리 원리를 알고 있다"는 지식을 가지고 그때그때 무엇을 할지 스스로 판단합니다. 뒤쪽이 지식 기반 에이전트입니다. 지식이 바뀌면 순서를 새로 외울 필요 없이 지식만 고치면 됩니다.</p>
 </div>
@@ -324,9 +341,11 @@
     행동 = ASK(지식베이스, "지금 무엇을 해야 하지?")
     TELL(지식베이스, 행동을 나타내는 문장)
     return 행동</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-tell-ask-loop.ko.png" alt="왼쪽 지각 상자에서 TELL 화살표가 가운데 지식 베이스 상자로 가고, 지식 베이스에서 ASK 화살표가 오른쪽 행동 상자로 간다. 행동에서 지식 베이스로 점선 TELL 화살표가 되돌아온다."><figcaption>에이전트가 하는 일은 넣기(TELL)와 묻기(ASK) 두 가지뿐입니다. 한 행동도 다시 지식 베이스에 넣습니다.</figcaption></figure>
 <p>이 설계는 <strong>선언적</strong>입니다. 에이전트에게 "무엇이 참인가"를 알려 주기만 하고 "어떻게 행동하라"고는 쓰지 않으며, 일반적인 추론 절차가 결과를 알아서 끌어냅니다. 그래서 프로그램을 고치지 않고 지식을 더하거나 바로잡을 수 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-recipe-vs-knowledge.ko.png" alt="왼쪽은 양파 썰기, 볶기, 줄임표가 화살표로 이어진 순서이고 아래에 바뀌면 순서를 새로 외움이라고 적혀 있다. 오른쪽은 재료와 요리 원리를 아는 지식 상자에서 그때그때 판단으로 가는 화살표이고 아래에 바뀌면 지식만 고침이라고 적혀 있다."><figcaption>순서를 외운 사람은 상황이 바뀌면 처음부터 다시 외워야 하지만, 지식을 가진 사람은 지식만 고치면 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>2. 명제 논리</h2>
+<h2 id="s2-ko">2. 명제 논리</h2>
 <div class="intuition">
 <p>명제 논리는 "참 아니면 거짓"인 문장들만 다루는 가장 단순한 논리입니다. "비가 온다", "길이 젖었다" 같은 문장 하나하나가 레고 블록이고, "그리고", "또는", "아니다", "이면" 같은 연결사로 블록을 이어 붙입니다.</p>
 </div>
@@ -337,11 +356,12 @@
 <dt>모델 (model)</dt><dd>모든 기호에 참 또는 거짓을 하나씩 정해 준 것. 하나의 "가능한 세계"입니다</dd>
 <dt>진리표 (truth table)</dt><dd>기호의 참·거짓의 모든 경우마다 문장이 참인지 거짓인지 적은 표</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>불의 《사고의 법칙》에서 섀넌의 스위치까지 (1854년, 1937년)</h3>
 <p>1854년 영국의 수학자 조지 불은 《사고의 법칙》이라는 책을 냈습니다. 그는 당시 아일랜드 코크의 대학에서 가르치고 있었습니다. 불의 생각은 이랬습니다. "그리고", "또는", "아니다" 같은 말로 하는 추론도 수학의 식처럼 규칙에 따라 계산할 수 있다는 것입니다. 철학의 한 갈래였던 논리가 대수가 되었습니다. 하지만 그때는 이것이 어디에 쓰일지 아는 사람이 별로 없었습니다.</p>
 <p>83년이 지난 1937년, 미국 MIT의 대학원생 클로드 섀넌이 석사 논문 〈계전기와 스위치 회로의 기호 분석〉에서 연결고리를 찾았습니다. 전화 교환기에 쓰는 전기 스위치(계전기) 회로가 불의 논리와 똑같은 규칙을 따른다는 것입니다. 스위치 두 개를 한 줄로 이으면 둘 다 닫혀야 전류가 흐르니 "그리고(AND)"이고, 나란히 이으면 하나만 닫혀도 흐르니 "또는(OR)"입니다. 그러니 논리식을 회로로 만들 수 있고, 거꾸로 복잡한 회로를 논리식으로 간단하게 고칠 수도 있습니다. 이 논문은 디지털 회로 이론의 바탕이 되었다고 평가받습니다.</p>
-<figure class="story-figure"><img src="../content/logic/media/story.ko.png" alt="왼쪽은 전지, 스위치 A와 B, 전구를 한 줄로 이은 회로와 진리표로, 둘 다 닫힐 때만 전구가 켜진다. 오른쪽은 스위치 A와 B를 나란히 이은 회로와 진리표로, 하나라도 닫히면 전구가 켜진다."><figcaption>왼쪽은 직렬(AND), 오른쪽은 병렬(OR)입니다. 표의 켜짐과 꺼짐은 회로의 규칙을 프로그램이 계산한 값이며, 이 절에서 배울 진리표와 같은 모양입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-story-boole-to-shannon.ko.png" alt="1854년과 1937년을 점으로 찍은 가로 시간선과 그 사이의 83년 화살표. 1854년 아래에는 불의 《사고의 법칙》, 1937년 아래에는 섀넌의 석사 논문 상자가 있다."><figcaption>불이 논리를 계산할 수 있는 규칙으로 만들고 83년 뒤 섀넌이 스위치 회로가 같은 규칙을 따른다는 것을 보였습니다. 직렬은 AND, 병렬은 OR입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/logic/media/story.ko.png" alt="왼쪽은 전지, 스위치 A와 B, 전구를 한 줄로 이은 회로와 진리표로, 둘 다 닫힐 때만 전구가 켜진다. 오른쪽은 스위치 A와 B를 나란히 이은 회로와 진리표로, 하나라도 닫히면 전구가 켜진다."><figcaption>왼쪽은 직렬(AND), 오른쪽은 병렬(OR)입니다. 표의 켜짐과 꺼짐은 회로의 규칙을 프로그램이 계산한 값이며, 이 절에서 배울 진리표와 같은 모양입니다.</figcaption></figure>
 <p>이 절의 명제 논리가 바로 이것입니다. 참과 거짓만 다루는 문장을 ∧, ∨ 같은 연결사로 이어 새 문장을 만들고, 진리표로 그 값을 따집니다. 컴퓨터가 논리 기호를 계산할 수 있는 까닭이 여기에 있습니다. 컴퓨터 안의 수많은 스위치가 바로 이 규칙대로 움직이기 때문입니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Claude_Shannon">Wikipedia — Claude Shannon</a> · <a href="https://en.wikipedia.org/wiki/George_Boole">Wikipedia — George Boole</a></p>
 </div>
@@ -354,8 +374,9 @@
 <tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
 </table>
 <p>가장 헷갈리는 것은 "이면"(⇒)입니다. "P이면 Q"는 <strong>약속</strong>입니다. "비가 오면 길이 젖는다"고 약속했는데, 비가 왔는데(P 참) 길이 안 젖었다면(Q 거짓) 약속이 깨집니다. 그때만 거짓입니다. 비가 안 왔다면(P 거짓) 약속한 것이 시험받지 않았으니 길이 젖었든 안 젖었든 약속은 지켜진 것입니다. 그래서 표의 3, 4행이 참입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-implication-promise.ko.png" alt="비가 오면 길이 젖는다는 약속을 네 경우로 나눈 카드 네 장. 1번 P=T, Q=T와 3번 P=F, Q=T와 4번 P=F, Q=F는 초록색으로 약속 지켜짐이고, 2번 P=T, Q=F만 빨간색으로 약속 깨짐이다."><figcaption>약속이 깨지는 것은 비가 왔는데 길이 안 젖은 2번뿐이고, 비가 오지 않은 3, 4번은 약속이 시험받지 않아 참입니다.</figcaption></figure>
 <p>예제 <a href="#ex-truth_tables_by_hand">truth_tables_by_hand.py</a>는 이 표를 직접 출력하고, P ⇒ Q가 "(¬P) ∨ Q"와 모든 줄에서 같다는 것을 확인합니다. 출력의 마지막은 <code>the two columns are identical: True</code>입니다. 표를 보면 둘 다 둘째 줄(P 참, Q 거짓)에서만 거짓입니다. 즉 "P이면 Q"는 "P가 아니거나 Q"와 같은 말입니다.</p>
-<h3>함의: 반드시 따라 나오는 것</h3>
+<h3 id="s2-1-ko">함의: 반드시 따라 나오는 것</h3>
 <div class="terms"><dl>
 <dt>함의 (entailment)</dt><dd>KB ⊨ α라고 쓰고, "KB가 참인 모든 모델에서 α도 참이다"를 뜻합니다. KB가 α를 함의하면, KB를 믿는 한 α는 반드시 참입니다</dd>
 </dl></div>
@@ -368,7 +389,8 @@
 <tr><td>F</td><td>F</td><td>거짓 (P가 거짓)</td></tr>
 </table>
 <p>KB가 참인 모델은 맨 위 하나뿐이고, 거기서 Q는 참입니다. 그러므로 KB는 Q를 함의합니다. 예제의 출력 <code>models where the KB is true: [(True, True)]</code>와 <code>Q is true in all of them, so the KB entails Q: True</code>가 이 표와 같습니다. 이 추론을 <strong>전건 긍정</strong>(modus ponens)이라고 합니다. "α ⇒ β와 α가 있으면 β를 끌어낸다"는 규칙입니다.</p>
-<h3>웜퍼스 동굴에서 모델 검사</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-entailment-models.ko.png" alt="왼쪽은 P, Q 값 네 줄 표로 마지막 열 KB가 맨 윗줄에서만 T이고 나머지는 F이다. 오른쪽은 KB가 참인 모델은 T,T 하나뿐, 그 모델에서 Q는 T, 그러므로 KB가 Q를 함의한다는 화살표 세 칸이다."><figcaption>KB가 참인 모델이 하나뿐이고 거기서 Q가 참이니, KB는 Q를 함의합니다. 표의 마지막 열이 본문의 표와 같습니다.</figcaption></figure>
+<h3 id="s2-2-ko">웜퍼스 동굴에서 모델 검사</h3>
 <div class="intuition">
 <p>어두운 동굴에서 구덩이를 피해 걷는 게임입니다. 구덩이는 보이지 않지만, 구덩이 바로 옆 칸에서는 바람이 느껴집니다. "바람이 있다/없다"라는 단서만으로 안전한 칸을 <strong>증명</strong>할 수 있을까요?</p>
 </div>
@@ -381,6 +403,7 @@
 <li>[2,1]에 바람이 있으니 이웃 중 어딘가에는 구덩이가 있습니다. [1,1]에는 구덩이가 없다고 이미 알려져 있으니(에이전트가 서 있었습니다), 구덩이는 [2,2] 또는 [3,1]에 있습니다.</li>
 <li>둘 중 정확히 어디인지는 알 수 없습니다. 둘 다일 수도 있습니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-wumpus-cave.ko.png" alt="동굴 한구석의 칸 다섯 개. 위쪽 줄에 [1,2]는 구덩이 없음, [2,2]는 물음표. 아래쪽 줄에 [1,1]은 바람 없음, [2,1]은 바람 있음, [3,1]은 물음표. 오른쪽에 번호 1, 2, 3의 추론 세 단계가 적혀 있다."><figcaption>바람 없는 [1,1]에서 이웃 두 칸의 안전을, 바람 있는 [2,1]에서 [2,2] 또는 [3,1]의 구덩이를 알아냅니다.</figcaption></figure>
 <p>기호는 모두 6개(P12, P22, P21, P31, B11, B21)이므로 모델은 2<sup>6</sup> = 64개입니다. <a href="#ex-model_checking">model_checking.py</a>는 64개를 하나하나 확인해 KB(규칙과 관찰)가 참인 모델을 모읍니다. 남는 모델은 <strong>3개</strong>입니다. 위의 추론과 똑같이 P22와 P31 가운데 적어도 하나가 참인 경우가 (참, 참), (참, 거짓), (거짓, 참) 세 가지이기 때문입니다.</p>
 <table>
 <tr><th>질문</th><th>KB가 함의하는가?</th><th>이유</th></tr>
@@ -391,9 +414,11 @@
 <tr><td>[2,2] 또는 [3,1]에 구덩이</td><td><strong>예</strong></td><td>세 모델 모두 둘 중 하나는 참</td></tr>
 </table>
 <p>에이전트는 [1,2]와 [2,1]이 안전하다는 것을 <strong>안다</strong>. 그리고 "[2,2]에 구덩이가 있다"도, 그 부정도 함의되지 않으니 그것은 <strong>모른다</strong>는 것을 압니다. 자신이 무엇을 모르는지 아는 것도 지식입니다. 이런 불확실성에 확률로 숫자를 붙이는 방법은 <a class="xref" href="../probability/" title="불확실성과 확률적 추론">14장</a>에서 배웁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-wumpus-models.ko.png" alt="KB가 참인 세 모델을 나타낸 표. 열은 P12, P22, P21, P31, B11, B21. P12와 P21 열은 세 줄 모두 F이고, P22와 P31 열은 줄마다 T와 F가 섞여 있다. B11은 F, B21은 T이다."><figcaption>P12와 P21은 모든 모델에서 거짓이라 안전하다고 말할 수 있지만, P22와 P31은 적어도 하나가 참이라는 것만 알 수 있습니다.</figcaption></figure>
 <p>모든 모델을 세는 방법은 확실하지만 기호가 n개이면 2<sup>n</sup>개를 확인해야 해서 금방 불가능해집니다. 기호가 30개만 되어도 10억 개가 넘습니다. 그래서 실제 시스템은 <strong>정리 증명</strong>(앞의 전건 긍정 같은 추론 규칙을 문장에 적용)이나 <strong>SAT 풀이기</strong>를 씁니다. SAT 풀이기는 수백만 개의 변수가 든 논리식이 참이 될 수 있는지 판단할 수 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-model-count-growth.ko.png" alt="가로축 기호의 수 1에서 30, 세로축 모델 수 2의 n제곱을 로그 눈금으로 그린 직선. 기호 6개에서 64, 기호 30개에서 10억 개를 넘는 점이 표시되어 있다."><figcaption>기호가 하나 늘 때마다 확인할 모델은 두 배가 되어 금방 감당할 수 없게 됩니다.</figcaption></figure>
 
-<h2>3. 1차 논리</h2>
+<h2 id="s3-ko">3. 1차 논리</h2>
 <div class="intuition">
 <p>명제 논리로 "모든 학생은 과제를 낸다"를 쓰려면 학생 한 명마다 문장을 하나씩 써야 합니다. 학생이 천 명이면 천 문장입니다. 1차 논리는 "모든(∀)", "어떤(∃)" 같은 말을 써서 이것을 한 문장으로 씁니다.</p>
 </div>
@@ -406,9 +431,11 @@
 ∃y  로봇(y) ∧ 안에있다(y, 실험실)
 ∀s  바람(s) ⇔ ∃r 이웃(r, s) ∧ 구덩이(r)</code></pre>
 <p>읽는 법은 이렇습니다. 첫 문장은 "모든 x에 대해, x가 학생이고 AI를 수강하면 x는 실습 보고서를 제출한다". 둘째는 "실험실 안에 있는 로봇이 적어도 하나 있다". 셋째는 웜퍼스 세계의 규칙 전체를 한 문장으로 쓴 것입니다. "어느 칸 s에 바람이 부는 것은, s의 이웃 r에 구덩이가 있을 때, 그때만이다". 명제 논리에서는 칸마다 이 규칙을 따로 써야 했습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-one-sentence-for-all.ko.png" alt="왼쪽은 학생1 ⇒ 제출1부터 학생1000 ⇒ 제출1000까지 문장 상자가 줄지어 있고, 오른쪽은 모든 x에 대해 학생(x) ⇒ 제출(x)라는 상자 하나. 왼쪽에서 오른쪽으로 화살표가 간다."><figcaption>명제 논리에서는 학생마다 문장이 필요하지만, 1차 논리의 ∀ 하나가 그 천 문장을 대신합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>1차 논리의 추론에는 단일화를 씁니다. "모든 x에 대해 학생(x) ⇒ …"와 "학생(미나)"가 있으면 x에 미나를 대입해서 미나에 대한 결론을 끌어냅니다. 단, 이 추론에는 한계가 있습니다. 결론이 실제로 함의된다면 증명은 언젠가 찾아내지만, 함의되지 않는 결론에 대해서는 탐색이 끝나지 않을 수 있습니다. 이런 성질을 <em>반결정 가능</em>(semi-decidable)이라고 합니다. Prolog 언어와 많은 업무 시스템 안의 규칙 엔진은 이것을 제한해서 효율적으로 만든 부분 집합을 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-unification.ko.png" alt="위에 규칙 상자 ∀x 학생(x) ⇒ …(x), 아래에 사실 상자 학생(미나). 두 상자의 화살표가 가운데 노란 상자 x = 미나로 모이고, 대입 화살표가 오른쪽 초록 상자 …(미나)로 간다."><figcaption>규칙과 사실이 맞도록 x에 미나를 넣으면 미나에 대한 결론이 나옵니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 규칙: 전방 연쇄와 후방 연쇄</h2>
+<h2 id="s4-ko">4. 규칙: 전방 연쇄와 후방 연쇄</h2>
 <div class="intuition">
 <p>탐정이 단서에서 범인을 추리하는 방법에는 두 가지가 있습니다. 하나는 단서를 모아 놓고 "이 단서에서 무엇을 알 수 있지? 그렇다면 또 무엇을 알 수 있지?" 하고 끝까지 밀고 나가는 것입니다. 다른 하나는 "범인이 집사라면 어떤 단서가 있어야 하지?" 하고 가설에서 거꾸로 필요한 증거를 따지는 것입니다.</p>
 </div>
@@ -434,7 +461,9 @@
 <li>더 발동할 규칙이 없습니다. 끝.</li>
 </ol>
 <p>예제의 출력이 이 세 줄을 그대로 보여 줍니다. <code>fire: has_hair  -&gt;  mammal</code>, <code>fire: has_claws &amp; has_pointed_teeth &amp; mammal  -&gt;  carnivore</code>, <code>fire: black_stripes &amp; carnivore &amp; tawny  -&gt;  tiger</code>, 마지막에 <code>new conclusions: ['carnivore', 'mammal', 'tiger']</code>입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-forward-chain.ko.png" alt="왼쪽에 아는 사실 다섯 개 has_hair, has_pointed_teeth, has_claws, tawny, black_stripes. 화살표를 따라 1번 mammal, 2번 carnivore, 3번 tiger 초록 상자가 차례로 생긴다."><figcaption>사실에서 출발해 조건이 갖춰진 규칙을 차례로 발동시키면 새 사실 세 개가 나옵니다. 본문의 세 줄과 같은 순서입니다.</figcaption></figure>
 <p><strong>후방 연쇄</strong>로 "이 동물은 치타인가?"를 물으면 거꾸로 따라갑니다. 치타가 되려면 육식동물, 황갈색, 검은 반점이 필요합니다. 육식동물은 ("포유류이고 고기를 먹는다") 또는 ("포유류이고 뾰족한 이빨과 발톱이 있다") 가운데 하나로 증명할 수 있는데, 첫째는 "고기를 먹는다"를 알 수 없어서 실패하고 둘째는 모두 알려진 사실로 성공합니다. 그런데 "검은 반점"은 알려진 사실도 아니고 그것을 결론으로 하는 규칙도 없습니다. 증명할 수 없으니 답은 <code>False</code>입니다. 호랑이를 물으면 조건이 모두 닿으므로 <code>True</code>입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-backward-chain.ko.png" alt="위의 치타인가 상자에서 carnivore와 dark_spots로 갈라지는 나무. carnivore 아래 규칙 eats_meat와 mammal은 빨간색으로 증명 불가, 규칙 has_claws와 has_pointed_teeth와 mammal은 초록색이고 그 아래 has_hair가 있다. dark_spots는 빨간색이고 답은 False이다."><figcaption>질문에서 거꾸로 내려가며 조건을 하나씩 증명합니다. carnivore는 증명되지만 dark_spots는 증명할 수 없어 답이 False입니다.</figcaption></figure>
 <table>
 <tr><th></th><th>전방 연쇄</th><th>후방 연쇄</th></tr>
 <tr><td>방향</td><td>사실에서 결론으로 (데이터 주도)</td><td>질문에서 사실로 (목표 주도)</td></tr>
@@ -444,7 +473,7 @@
 </table>
 <p>전방 연쇄는 질문이 없어도 끌어낼 수 있는 모든 결론을 만들고, 후방 연쇄는 질문과 관계 있는 규칙만 살펴봅니다. 두 방법 모두 확정 절에서는 <em>완전</em>합니다. 증명할 수 있는 것은 반드시 증명합니다. 그리고 출력되는 <strong>추론 과정</strong>이 규칙 시스템의 큰 장점입니다. 모든 결론에 "이 규칙에서 나왔다"는 설명이 붙습니다.</p>
 
-<h2>5. 전문가 시스템, 온톨로지, 그리고 한계</h2>
+<h2 id="s5-ko">5. 전문가 시스템, 온톨로지, 그리고 한계</h2>
 <div class="intuition">
 <p>병원에서 베테랑 의사에게 "이런 증상이면 무슨 병을 의심하세요?"를 수백 번 물어 그 답을 "만약 ~이면 ~이다" 규칙으로 받아 적으면, 베테랑의 노하우를 컴퓨터에 옮길 수 있지 않을까요? 이것이 전문가 시스템의 생각입니다.</p>
 </div>
@@ -454,10 +483,13 @@
 <dt>온톨로지 (ontology)</dt><dd>한 분야의 개념을 범주와 관계로 정리한 것. 예: 개 ⊂ 포유류 ⊂ 동물, 부분이다(partOf), 위치한다(locatedIn)</dd>
 </dl></div>
 <p>1970~80년대에 전문가 시스템이 만들어졌습니다. MYCIN은 혈액 감염을 진단했고, XCON은 DEC 컴퓨터 주문의 구성을 정해 회사가 해마다 수백만 달러를 아끼도록 했습니다. 이들을 만들려면 지식 공학자가 전문가를 인터뷰해 규칙으로 옮기는 긴 작업이 필요했습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-expert-system-pipeline.ko.png" alt="왼쪽에서 오른쪽으로 전문가, 지식 공학자, 규칙 문서(수백~수천 개), 추론 엔진 상자, 진단과 판단 상자가 화살표로 이어진다. 전문가와 지식 공학자 사이 화살표에는 인터뷰라고 적혀 있다."><figcaption>지식 공학자가 전문가를 인터뷰해 규칙으로 옮기고, 추론 엔진이 그 규칙으로 진단과 판단을 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>온톨로지는 오늘날 Wikidata 같은 지식 그래프와 검색 엔진 뒤의 스키마로 이어져 쓰입니다. 지식 그래프는 <a class="xref" href="../graphs/" title="그래프와 그래프 신경망">33장</a>에서, 그래프 기반 검색은 <a class="xref" href="../rag/" title="RAG와 검색">41장</a>에서 다시 만납니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-ontology-ladder.ko.png" alt="왼쪽은 동물 상자 안에 포유류 상자, 그 안에 개 상자가 겹쳐 있고 위에 개 ⊂ 포유류 ⊂ 동물이라고 적혀 있다. 오른쪽은 A에서 B로 가는 화살표 두 개로 이름이 partOf와 locatedIn이다."><figcaption>온톨로지는 개념을 범주로 묶고 관계로 잇습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="key"><p><strong>열풍이 끝난 이유:</strong> 규칙은 깨지기 쉽습니다. 만든 사람이 생각하지 못한 경우에서는 조용히 실패합니다. 예제도 그렇습니다. 규칙에 없는 동물(돌고래)이나 빠진 관찰(검은 반점)이 있으면 시스템은 답을 못 합니다. 불확실성도 잘 다루지 못하고, 규칙이 늘면 유지 비용이 급격히 커집니다. 데이터에서 배우는 방법(3부)과 확률(<a class="xref" href="../probability/" title="불확실성과 확률적 추론">14장</a>)이 그 대답이었습니다. 그러나 오늘날 LLM 에이전트는 바로 논리가 주는 신뢰성과 설명을 얻으려고 학습된 모델에 명시적 규칙과 지식을 곁들이는 일이 늘고 있습니다. 이 열풍과 AI 역사의 큰 흐름은 <a class="xref" href="../what-is-ai/" title="AI란 무엇인가">1장</a>에서도 만납니다.</p></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/logic/media/fig-brittle-rules.ko.png" alt="세 칸으로, 각각 입력 상자에서 규칙들 상자를 거쳐 결과 상자로 가는 화살표. 규칙에 있는 경우는 tiger로 초록, 규칙에 없는 동물 돌고래는 답을 못 함, 검은 반점이 빠진 관찰은 증명 못 함 False로 둘 다 빨강이다."><figcaption>규칙이 다룬 경우에서는 답이 나오지만, 규칙에 없는 동물이나 빠진 관찰에서는 시스템이 답을 못 합니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>지식 기반 에이전트</strong>는 사실과 규칙을 지식 베이스에 넣고(TELL) 추론으로 필요한 것을 물어봅니다(ASK). 지식이 <strong>선언적</strong>이라 프로그램을 고치지 않고 지식만 고칠 수 있습니다.</li>
@@ -468,7 +500,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> P ⇒ Q와 ¬P ∨ Q의 진리표를 각각 쓰세요. 무엇을 알게 되나요? <em>힌트: P, Q가 (T,T), (T,F), (F,T), (F,F)인 네 줄에서 각각 계산합니다. 어느 줄에서 거짓이 나오나요?</em></li>
@@ -1037,9 +1069,13 @@ answer: True</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/12-logic.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/12-logic.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-truth_tables_by_hand"><span lang="en">Truth tables and entailment by hand</span><span lang="ko">진리표와 함의를 손으로</span></a></li><li><a href="#ex-model_checking"><span lang="en">Entailment by model checking</span><span lang="ko">모델 검사로 함의 판정하기</span></a></li><li><a href="#ex-expert_system"><span lang="en">A tiny expert system</span><span lang="ko">작은 전문가 시스템</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a></li><li><a href="#s1-en">1. Knowledge-based agents</a></li><li><a href="#s2-en">2. Propositional logic</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>From Boole's Laws of Thought to Shannon's switches (1854 and 1937)</a></li><li><a href="#s2-1-en">Entailment: what must follow</a></li><li><a href="#s2-2-en">Model checking in the Wumpus cave</a></li></ul></li><li><a href="#s3-en">3. First-order logic</a></li><li><a href="#s4-en">4. Rules: forward and backward chaining</a></li><li><a href="#s5-en">5. Expert systems, ontologies and their limits</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a></li><li><a href="#s1-ko">1. 지식 기반 에이전트</a></li><li><a href="#s2-ko">2. 명제 논리</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>불의 《사고의 법칙》에서 섀넌의 스위치까지 (1854년, 1937년)</a></li><li><a href="#s2-1-ko">함의: 반드시 따라 나오는 것</a></li><li><a href="#s2-2-ko">웜퍼스 동굴에서 모델 검사</a></li></ul></li><li><a href="#s3-ko">3. 1차 논리</a></li><li><a href="#s4-ko">4. 규칙: 전방 연쇄와 후방 연쇄</a></li><li><a href="#s5-ko">5. 전문가 시스템, 온톨로지, 그리고 한계</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-truth_tables_by_hand"><span lang="en">Truth tables and entailment by hand</span><span lang="ko">진리표와 함의를 손으로</span></a></li><li><a href="#ex-model_checking"><span lang="en">Entailment by model checking</span><span lang="ko">모델 검사로 함의 판정하기</span></a></li><li><a href="#ex-expert_system"><span lang="en">A tiny expert system</span><span lang="ko">작은 전문가 시스템</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

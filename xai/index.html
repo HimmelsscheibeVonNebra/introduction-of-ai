@@ -117,15 +117,16 @@
 <p><strong>What this chapter does:</strong> it teaches ways of asking a model "<em>why?</em>". We work through models you can read directly, four tools that probe a black box from outside, and saliency maps for images — by hand first, then in code. And we spend as much time on failures as on successes, because a plausible but wrong explanation can do more harm than no explanation at all.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Ask a friend "why did you pick that restaurant?" and you get a reason: "good reviews, and it's close". An AI model decides with thousands or millions of numbers, so you cannot just ask it for its reasons. Explainable AI is a toolbox for drawing "reasons" out of a model.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Clever Hans, the horse that "counted" (1904)</h3>
 <p>In 1904 Berlin had a horse called Clever Hans. His owner, Wilhelm von Osten, was a maths teacher who believed Hans could do sums. Ask "What is 3 plus 2?" and Hans tapped the ground five times with his front hoof. He was shown to audiences across Germany. That September a panel of experts studied him and found no trickery.</p>
 <p>The psychologist Oskar Pfungst took over the investigation (1907) and changed the conditions one at a time. When the horse could see the questioner, he answered 50 of 56 questions correctly (89%). When he could not, he got only 2 of 35 (6%). Hans was not calculating. As the taps got close to the right number, the questioner's posture and face grew a little tense, and the tension let go at the final tap. Hans stopped when he saw that change. The questioners did not know they were giving a signal.</p>
-<figure class="story-figure"><img src="../content/xai/media/story.en.png" alt="Left: four boxes joined in a loop: question, questioner tenses, horse taps, tension eases. Right: a bar chart showing 89% correct when the horse could see the questioner and 6% when he could not."><figcaption>The left side is a sketch of how the signal goes round; the right side shows the results Pfungst reported. When the questioner is out of sight, the score collapses.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/xai/media/story.en.png" alt="Left: four boxes joined in a loop: question, questioner tenses, horse taps, tension eases. Right: a bar chart showing 89% correct when the horse could see the questioner and 6% when he could not."><figcaption>The left side is a sketch of how the signal goes round; the right side shows the results Pfungst reported. When the questioner is out of sight, the score collapses.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-story-tension-stop.en.png" alt="Under the question bubble What is 3 plus 2? five taps are lined up; below them a red line (the questioner's tension) rises until the fifth tap and then drops sharply as a green line (tension releases)."><figcaption>The questioner tenses as the answer gets close and relaxes at the fifth tap; Hans stops on that change. A sketch of the idea.</figcaption></figure>
 <p>This is exactly the problem of this chapter. A right answer does not mean the right reason. A model can also get things right by looking at a stray clue (a background, a watermark) instead of the thing itself. That is why we use explanation tools to check what a model is actually looking at.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Clever_Hans">Wikipedia — Clever Hans</a></p>
 </div>
@@ -135,13 +136,15 @@
 <li><strong>The engineer who built the model</strong> wants to check that it is not relying on something silly, such as the background of a photo.</li>
 <li><strong>Regulators and auditors</strong> want to check whether the model uses information it must not use, such as age or sex.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-who-asks-why.en.png" alt="Three person shapes, each with a speech bubble. The person who got the decision asks what they can change to get another result, the engineer asks whether the model leans on something silly, and the regulator and auditor ask whether it uses information it must not use."><figcaption>The same decision, but each person means something different by why. The three questions aim at action, checking and regulation. A sketch of the idea.</figcaption></figure>
 <p>Explainable AI (XAI) is the collection of methods for answering such questions. In this chapter we apply the most widely used ones to tabular data (loan decisions) and to images (handwritten digits).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-black-box.en.png" alt="Top row: a person shape (a friend) is asked why they chose that restaurant and answers that the reviews were good and it is close. Bottom row: a robot shape (the model) is asked why it rejected this applicant and the answer is a grey box saying it is just a calculation with thousands to millions of numbers."><figcaption>A friend gives reasons in words; the model only has a calculation and no words. That is why we need tools that draw the reasons out. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>explainable AI (XAI)</dt><dd>methods that let people understand why an AI model produced a given output</dd>
 <dt>black box</dt><dd>a model whose inputs and outputs you can see, but whose way of deciding people cannot read</dd>
 </dl></div>
 
-<h2>1. Readable models and post-hoc explanations</h2>
+<h2 id="s1-en">1. Readable models and post-hoc explanations</h2>
 <div class="intuition">
 <p>There are two ways to understand a dish: <strong>read the recipe</strong>, or <strong>taste the finished dish and guess the ingredients</strong>. Some models can be read like a recipe from the start. Others are so complicated that all you can do is test the finished model from outside and guess.</p>
 </div>
@@ -151,13 +154,15 @@
 <dt>global explanation</dt><dd>an explanation of what the model as a whole generally relies on</dd>
 <dt>local explanation</dt><dd>an explanation of why <em>one</em> decision came out the way it did</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-readable-vs-posthoc.en.png" alt="Left: a box with a green border that holds +0.0395 × income, −3.8069 × debt_ratio and −0.9457 × late_payments. Right: a grey box with a question mark (the black box), with one arrow putting changed inputs in and another arrow watching the outputs."><figcaption>A readable model is read as it is; a black box is probed from the outside by changing inputs and guessing. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th></th><th>Global (the whole model)</th><th>Local (one decision)</th></tr>
 <tr><td>Model readable from the start</td><td>the weights, the tree itself</td><td>add up weight × value, follow the tree's path</td></tr>
 <tr><td>Post-hoc explanation of a black box</td><td>permutation importance, partial dependence</td><td>Shapley values, counterfactuals, saliency maps</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-global-local.en.png" alt="A 2×2 table. The rows are the readable model and the post-hoc explanation of a black box; the columns are global (whole model) and local (one decision). The cells hold the weights and the tree, adding weight × value and following the tree path, permutation importance and partial dependence, and Shapley values, counterfactuals and saliency maps."><figcaption>Which tool to use depends on whether you ask about the whole model or about one decision. A sketch of the idea.</figcaption></figure>
 
-<h3>Reading a glass-box model</h3>
+<h3 id="s1-1-en">Reading a glass-box model</h3>
 <p>The example <a href="#ex-glass_box">glass_box.py</a> uses made-up data on 4,000 loan applicants. Each has five features — income, debt ratio, years employed, late payments and age — and a hidden rule decides who repays. The rule uses income, debt ratio, years employed and late payments, and <strong>does not use age at all</strong>. Because we know the true rule, we can check whether an explanation is right.</p>
 <p>The first model is logistic regression. Its whole "explanation" is one weight per feature.</p>
 <table>
@@ -180,15 +185,18 @@
 <tr><td>age</td><td>−0.0016 × 63.866</td><td>−0.102</td></tr>
 <tr><td colspan="2"><strong>Total (score)</strong></td><td><strong>−0.838</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-score-waterfall.en.png" alt="A waterfall bar chart. Starting from −0.2331, income adds +1.927, debt_ratio −0.792, years_employed +0.253, late_payments −1.891 and age −0.102, giving a total of −0.838. Bars that raise the score are green, bars that lower it are red."><figcaption>The red late_payments bar is the longest and the age bar is tiny. Each bar shows where a part of the score comes from.</figcaption></figure>
 <p>Finally, the sigmoid function turns the score into a probability between 0 and 1:</p>
 <p class="formula">P(repaid) = 1 ÷ (1 + e<sup>−score</sup>)</p>
 <p class="read">How to read it: "the probability of repaying is 1 divided by (1 plus e to the power of minus the score)." A score of 0 gives 0.5; larger scores get closer to 1, smaller ones closer to 0. e is a number of about 2.718.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-sigmoid-curve.en.png" alt="An S-shaped curve with score on the horizontal axis and P(repaid) on the vertical axis. One point marks score 0 at probability 0.5, and an orange point marks score −0.838 at probability 0.302."><figcaption>The sigmoid turns any score into a probability between 0 and 1. This applicant's −0.838 becomes 0.302.</figcaption></figure>
 <p>With a score of −0.838 this is 1 ÷ (1 + e<sup>0.838</sup>) = 1 ÷ (1 + 2.31) ≈ 0.302. The example prints <code>P(repaid) 0.302</code>, the same as scikit-learn's own calculation. The table itself is the explanation: we can say exactly that "two late payments took 1.891 off the score and income added 1.927". Age moves it by only 0.102, even at 64.</p>
 <p>The second model is a decision tree allowed to ask at most two questions. The rules the example prints say, in words:</p>
 <ul>
 <li>no late payments (0.5 or fewer) → predict "repays";</li>
 <li>one or more late payments → predict "repays" only if the debt ratio is 0.30 or less.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-tree-rules.en.png" alt="A tree diagram. The top question is late_payments ≤ 0.5; it splits into debt_ratio ≤ 0.35 and debt_ratio ≤ 0.30. Of the four boxes at the bottom, three say repaid and only the one on the far right, in red, says not repaid."><figcaption>Follow the questions down and a decision comes out. The two left leaves agree, so the real rule shrinks to two lines.</figcaption></figure>
 <p>(In the printed output the no-late-payments side is split once more by debt ratio, but both branches say "repays", so the result is the same.) Anyone can follow these rules.</p>
 <p>How much accuracy do we give up?</p>
 <table>
@@ -197,9 +205,10 @@
 <tr><td>depth-2 decision tree</td><td>0.658</td><td>yes (a few rules)</td></tr>
 <tr><td>gradient boosting (100 trees)</td><td>0.699</td><td>no</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-accuracy-bars.en.png" alt="Three horizontal bars. Logistic regression at 0.715 and the depth-2 decision tree at 0.658 are green (readable); gradient boosting at 0.699 is grey (black box)."><figcaption>The readable logistic regression is slightly more accurate than the black box. Being readable does not always cost accuracy.</figcaption></figure>
 <p>Here the readable logistic regression is even a little more accurate than the black box, because the hidden rule happens to be a weighted sum. In real high-stakes decisions on tabular data, too, interpretable models are often about as accurate as black boxes, and then the explanation is not an <em>approximation</em> of the model but the model <em>itself</em>. Post-hoc explanations are needed where such models fall short: images, text and very complex interactions. So now let's explain the black box (gradient boosting, test accuracy 0.699) from outside.</p>
 
-<h2>2. A global explanation: permutation importance</h2>
+<h2 id="s2-en">2. A global explanation: permutation importance</h2>
 <div class="intuition">
 <p>To find out how much one ingredient matters, swap it for something wrong. If the dish is ruined when salt becomes sugar, salt mattered; if swapping the decorative parsley changes nothing, it did not. Permutation importance <strong>shuffles</strong> one feature into nonsense and watches how far the accuracy falls.</p>
 </div>
@@ -216,6 +225,7 @@
 <tr><td>4</td><td>1</td><td>58</td><td>did not repay</td><td>did not repay ✓</td></tr>
 </table>
 <p>Accuracy is 4/4 = 1.0. Now shuffle only the late-payments column into [1, 0, 2, 0]: the predictions become [did not repay, repaid, did not repay, repaid], and all four are wrong. Accuracy 0.0, importance = 1.0 − 0.0 = 1.0. Shuffle the age column as much as you like, though, and this model's predictions do not change, because it never looks at age: importance 0.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-shuffle-column.en.png" alt="Two tables. On the left, four applicants with late payments 0, 2, 0, 1; actual results and predictions all match (green) and accuracy is 4/4 = 1.0. On the right the late column is shuffled to 1, 0, 2, 0 and every prediction is wrong (red), so accuracy is 0/4 = 0.0."><figcaption>Shuffling one column drops accuracy from 1.0 to 0.0. That drop is the permutation importance.</figcaption></figure>
 <p class="formula">permutation importance = (original accuracy) − (accuracy after shuffling that feature)</p>
 <p class="read">How to read it: "a feature's permutation importance is the accuracy on the original data minus the accuracy on the data with only that feature's column shuffled." Shuffling depends on luck, so it is repeated several times (10 in the example) and averaged.</p>
 <p>Applied to the black box in the example <a href="#ex-explain_tabular">explain_tabular.py</a>:</p>
@@ -227,9 +237,10 @@
 <tr><td>years_employed</td><td>+0.020</td></tr>
 <tr><td>age</td><td>+0.001</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-permutation-bars.en.png" alt="Five horizontal bars: late_payments +0.089, debt_ratio +0.064, income +0.055, years_employed +0.020 and age +0.001 (red)."><figcaption>Shuffling late_payments hurts accuracy the most, and age, which the hidden rule ignores, is close to zero.</figcaption></figure>
 <p>Age is correctly close to 0. The method works with any model and is cheap to compute. But remember the question it answers: "how much does the model <em>rely</em> on this feature?", not "does this feature <em>cause</em> repayment in the real world?".</p>
 
-<h2>3. A local explanation: Shapley values</h2>
+<h2 id="s3-en">3. A local explanation: Shapley values</h2>
 <div class="intuition">
 <p>Three friends win a prize for a joint project. To share it fairly you need each person's contribution — but contributions can look different depending on who joined first. So you imagine <strong>every possible order of joining</strong>, and average how much the pot grew when each person came in. That is the Shapley value. In model explanations, the features are the friends and the prediction is the prize.</p>
 </div>
@@ -240,7 +251,7 @@
 <dt>SHAP</dt><dd>a family of methods for approximating Shapley values quickly, and the name of a popular library</dd>
 </dl></div>
 
-<h3>By hand, with two features</h3>
+<h3 id="s3-1-en">By hand, with two features</h3>
 <p>Suppose there are only two features, A (late payments) and B (income). With nothing revealed, the model's average prediction is 0.50. Revealing only A gives 0.30, only B gives 0.40, and both give 0.10. There are two orders of revealing:</p>
 <table>
 <tr><th>Order</th><th>A's contribution</th><th>B's contribution</th></tr>
@@ -248,11 +259,12 @@
 <tr><td>B first, then A</td><td>0.10 − 0.40 = −0.30</td><td>0.40 − 0.50 = −0.10</td></tr>
 <tr><td><strong>Average = Shapley value</strong></td><td><strong>−0.25</strong></td><td><strong>−0.15</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-shapley-orders.en.png" alt="The top row goes from average 0.50 to 0.30 when A is shown (A: −0.20), then to 0.10 when B is shown (B: −0.20). The bottom row shows B first, 0.40 (B: −0.10), then A, 0.10 (A: −0.30). A box on the right gives the averages A −0.25 and B −0.15, summing to −0.40."><figcaption>A different order makes the contributions look different, but averaging the two orders gives a fair share. The sum equals the final prediction minus the average.</figcaption></figure>
 <p>The two values add up to −0.40, which is exactly (final prediction 0.10) − (average prediction 0.50). Shapley values always share out the whole "prediction minus average" like this, with nothing left over.</p>
 <p class="formula">φ<sub>j</sub> = average over all orders of [ v(earlier features + j) − v(earlier features) ]</p>
 <p class="read">How to read it: "the Shapley value φ<sub>j</sub> (phi j) of feature j is the average, over every order of revealing the features, of the prediction v with j added to the features revealed before it, minus the prediction v without j." Here v means "the average prediction when only those features are revealed".</p>
 
-<h3>The real result</h3>
+<h3 id="s3-2-en">The real result</h3>
 <p>The example picks the applicant the model trusts least (3 late payments, debt ratio 0.41, income 28.2). With 5 features there are 5 × 4 × 3 × 2 × 1 = 120 orders, and the example follows all 120 and averages. Because it remembers each group of features it has already asked about, it only has to ask the model about 32 different groups.</p>
 <p>The average prediction is 0.543, but this applicant gets 0.039. The Shapley values share out the difference of −0.505 like this:</p>
 <table>
@@ -264,9 +276,10 @@
 <tr><td>age</td><td>−0.006</td></tr>
 <tr><td><strong>Total</strong></td><td><strong>−0.505</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-shapley-bars.en.png" alt="Five horizontal bars, all pointing left (negative): late_payments −0.286, income −0.118, debt_ratio −0.070, years_employed −0.024 and age −0.006. A note says the average prediction 0.543 becomes 0.039 for this applicant, a sum of −0.505."><figcaption>Three late payments cut this applicant's chance the most, followed by the low income.</figcaption></figure>
 <p>We can say: "what cut this applicant's chances most was 3 late payments, followed by low income". Note, though, that Shapley values depend on who is in the background sample: there is a hidden "compared with an ordinary applicant" in every value.</p>
 
-<h2>4. Partial dependence and counterfactuals</h2>
+<h2 id="s4-en">4. Partial dependence and counterfactuals</h2>
 <div class="intuition">
 <p>Two "what if" questions. Partial dependence asks: "if <strong>everyone</strong> had k late payments, what would the average prediction be?" A counterfactual asks: "what is the least that would have to change for <strong>this person</strong> to be approved?" Like a satnav finding the shortest route to a destination, a counterfactual finds the shortest route to "approved".</p>
 </div>
@@ -279,11 +292,13 @@
 <tr><th>Everyone's late payments</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
 <tr><td>Average P(repaid)</td><td>0.682</td><td>0.511</td><td>0.327</td><td>0.176</td><td>0.176</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-partial-dependence.en.png" alt="A line chart. For everyone's late payments 0, 1, 2, 3 and 4, the average P(repaid) is 0.682, 0.511, 0.327, 0.176 and 0.176. The flat stretch between 3 and 4 is marked in red."><figcaption>The prediction falls as late payments grow, then stays the same at 3 and 4. The model does not tell them apart.</figcaption></figure>
 <p>The prediction drops sharply with every late payment — but 3 and 4 give the same value, which means the model does not tell them apart. Applicants with 4 or more late payments are very rare in the data (under 1%), and the model seems not to have learned a rule separating the two, even though in the hidden rule every extra late payment clearly lowers the chance of repaying. A good example that an explanation shows what the model thinks, not the truth about the world.</p>
 <p>Counterfactuals are especially useful to the person affected, because they can be acted on. The example's simple search first removes late payments one at a time, then lowers the debt ratio in steps of 0.05. The result: "remove the 3 late payments and lower the debt ratio by 0.05 three times (six steps in all), and P(repaid) becomes 0.629 — approved".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-counterfactual-path.en.png" alt="From a red not approved box on the left, six boxes follow along arrows. Steps 1 to 3 are late −1, steps 4 to 6 are debt ratio −0.05, and a green box at the end reads P(repaid) 0.629 → approved."><figcaption>The search finds the smallest change that flips the decision, one step at a time. The changes can be acted on, which is why they help the person who got the decision.</figcaption></figure>
 <p><strong>Each method answers a different question.</strong> Permutation importance: "what does the model rely on overall?" Shapley values: "how is this prediction shared among the features?" Partial dependence: "how does the average prediction move with one feature?" A counterfactual: "what would have to change for a different decision?" None of them tells you what <em>causes</em> the outcome in the real world.</p>
 
-<h2>5. Explaining images: saliency maps</h2>
+<h2 id="s5-en">5. Explaining images: saliency maps</h2>
 <div class="intuition">
 <p>A saliency map is like asking a model that looked at a photo and said "cat" to take a highlighter and mark the parts of the photo it looked at. If it highlights the ears and whiskers, good; if it highlights the sofa in the background, be suspicious.</p>
 </div>
@@ -294,20 +309,22 @@
 <dt>occlusion</dt><dd>covering patches of the image one at a time and measuring how much the score drops; slow, but easy to understand</dd>
 </dl></div>
 <p>In images the "features" are pixels. Think through occlusion by hand. The model gives the digit "3" a score of 10. Black out the top-left 2×2 patch and the score falls to 7: that patch's importance is 3. Black out the bottom-right patch and the score becomes 9.5: that patch's importance is 0.5. Do this for every patch and you have a map.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-occlusion-patch.en.png" alt="Two 6×6 cell images. On the left the top-left 2×2 is covered in black and the score falls from 10 to 7, an importance of 3. On the right, covering the bottom-right 2×2 changes the score from 10 to 9.5, an importance of 0.5."><figcaption>A patch that costs a lot of score when covered is an important patch. Repeat for every patch and you get one map. A sketch of the idea.</figcaption></figure>
 <p>The example <a href="#ex-saliency_maps">saliency_maps.py</a> trains a small CNN on 8×8 handwritten digits (test accuracy 0.983). It then makes three maps for one test image of a 3 (the model says "3" with probability 1.000). The top row of the picture <code>saliency.png</code> shows the trained network's maps. The bright parts mostly sit on the strokes of the 3, which looks plausible.</p>
 <p>More refined variants (integrated gradients, SmoothGrad, Grad-CAM for the last convolution layer) follow the same ideas. But "looks plausible" does not mean "is right". The next section checks.</p>
 
-<h2>6. When explanations mislead</h2>
+<h2 id="s6-en">6. When explanations mislead</h2>
 <div class="intuition">
 <p>"You sometimes feel lonely, but you also have a bright side." A horoscope like this seems to fit everyone — and because it fits everyone, it tells you nothing about <em>you</em>. Explanations are the same: if a model that learned nothing gets the same explanation, that explanation tells you nothing about the model.</p>
 </div>
-<h3>The sanity check</h3>
+<h3 id="s6-1-en">The sanity check</h3>
 <div class="terms"><dl>
 <dt>sanity check</dt><dd>a simple test of whether a method passes basic common sense; here, "it must differ from the map of a network with random weights"</dd>
 <dt>rank correlation</dt><dd>a measure of how similar the order of two lists is once both are turned into ranks: +1 means the same order, 0 means unrelated</dd>
 </dl></div>
 <p>Adebayo et al. (2018) proposed a simple test: compare with the map from a network of the same design but with <em>random</em> weights — a network that has learned nothing. If the two maps are similar, the map is not explaining what the model learned.</p>
 <p>Rank correlation by hand: if map A has three pixel values [0.9, 0.1, 0.5], their ranks (smallest first) are [3rd, 1st, 2nd]; if map B has [0.7, 0.2, 0.6], its ranks are also [3, 1, 2]. The values differ but the order is the same, so the rank correlation is +1.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-rank-correlation.en.png" alt="The three pixel values of map A, 0.9, 0.1 and 0.5, and of map B, 0.7, 0.2 and 0.6, are each turned into the ranks 3, 1, 2. The ranks are equal, so the picture says same order, rank correlation +1."><figcaption>Different values with the same order give a rank correlation of +1. Two maps with a high value are in effect the same map.</figcaption></figure>
 <p>The example's results (rank correlation between the maps of the trained and the random network):</p>
 <table>
 <tr><th>Method</th><th>Rank correlation</th><th>Meaning</th></tr>
@@ -316,9 +333,10 @@
 <tr><td>gradient × input</td><td>+0.95</td><td>almost the same</td></tr>
 <tr><td>(for reference) gradient × input vs. the raw pixels</td><td>+0.95</td><td>almost the same as the image itself</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-sanity-bars.en.png" alt="Four horizontal bars. The rank correlation between the maps of the trained and the random network is +0.38 for gradient, +0.79 for occlusion and +0.95 for gradient × input; for reference, gradient × input against the raw pixels is also +0.95."><figcaption>A higher value means the map does not depend on what the model learned. Gradient × input mostly shows the image itself.</figcaption></figure>
 <p>The gradient × input map also correlates +0.95 with the raw pixels: it is mostly <strong>showing the image</strong>, not the model. Because it multiplies by the pixel values, it looks like the digit whatever the gradient says. Occlusion scores high partly for a dull reason: covering a blank patch changes nothing in either network, so both maps share many zeros. Compare the bottom row of the picture with the top row.</p>
 
-<h3>Correlated features</h3>
+<h3 id="s6-2-en">Correlated features</h3>
 <p>The last part of the example adds <code>salary_band</code>, a near-copy of income (correlation 0.98), and trains again. The permutation importances change like this:</p>
 <table>
 <tr><th>Feature</th><th>Permutation importance</th></tr>
@@ -326,9 +344,10 @@
 <tr><td>salary_band (the copy)</td><td>+0.022</td></tr>
 <tr><td>income (earlier result, no copy)</td><td>+0.055</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-correlated-copy.en.png" alt="Left: income alone goes into the model, with importance +0.055. Right: income and salary_band, a near copy (correlation 0.98), both go into the model, with importance income +0.015 and salary_band +0.022."><figcaption>Shuffle one and the other holds up, so both look less important even though the information matters. A sketch of the idea.</figcaption></figure>
 <p>The model can use either one, so when one is shuffled it gets by with the other. Both look unimportant, although the information in them matters. Shapley values also split credit between correlated features somewhat arbitrarily, and filling in unrevealed features one by one from the background sample can create inputs that do not exist in reality, such as "high salary band but low income".</p>
 
-<h3>Other traps</h3>
+<h3 id="s6-3-en">Other traps</h3>
 <ul>
 <li><strong>Unrealistic or unfair counterfactuals</strong>: "be older" or "move house" may flip the decision, but cannot be acted on, and may be a sign that something is wrong with the model (<a class="xref" href="../ethics/" title="Fairness and Privacy">Chapter 52</a>).</li>
 <li><strong>Fooling</strong>: a model can be built to rely on a sensitive feature while producing explanations that look harmless.</li>
@@ -339,11 +358,12 @@
 <dt>confirmation bias</dt><dd>the tendency to accept only the evidence that supports what you already believe</dd>
 </dl></div>
 
-<h2>7. Mechanistic interpretability (preview)</h2>
+<h2 id="s7-en">7. Mechanistic interpretability (preview)</h2>
 <div class="intuition">
 <p>There are two ways to understand a clock: watch the time on its face and guess the rules, or <strong>open the case and look at the gears</strong>. The methods so far do the first; mechanistic interpretability does the second.</p>
 </div>
 <p>The attribution methods so far treated a network as a black box with only inputs and outputs. <strong>Mechanistic interpretability</strong> tries to open the box and find the algorithms inside: which neurons, which attention heads and which circuits produce which behaviour.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-open-the-box.en.png" alt="Left: a grey box with a question mark, an input arrow going in, an output arrow coming out and a magnifying glass above it. Right: an open box showing a small circuit of dots and lines, two of the dots orange."><figcaption>The methods so far looked only at inputs and outputs; mechanistic interpretability looks for neurons and circuits inside the box. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>probing</dt><dd>training a small classifier on a network's internal activations to check whether some concept is represented there</dd>
 <dt>activation patching</dt><dd>copying internal values from one input into another to see which component decides the result</dd>
@@ -351,9 +371,10 @@
 <dt>induction head</dt><dd>an attention head in a transformer that finds an earlier pattern and copies what came after it</dd>
 </dl></div>
 <p>There have been findings such as induction heads that copy patterns in transformers (<a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>), and concept features that change the model's behaviour when switched on. The field is young. It is already used for debugging and safety research (<a class="xref" href="../safety/" title="AI Safety">Chapter 51</a>), but fully explaining a large model is still far away.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-activation-patching.en.png" alt="Top row: input A passes through two sets of inner values to output A. Bottom row: input B is run, but an orange arrow pastes A's inner values into the middle, and the last box asks whether the output changed."><figcaption>If pasting the inner values of one input into another changes the output, that part decides the result. A sketch of the idea.</figcaption></figure>
 <p>Practical rules: choose a readable model when the accuracy allows it. Say which question an explanation answers. Check for correlated features before trusting importances. Run the randomised-weights sanity check on any saliency method. And show explanations to the people who will use them, to see whether they really help decisions — that is itself an evaluation, so the habits of <a class="xref" href="../eval-trust/" title="Trustworthy Evaluation">Chapter 49</a> apply.</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li>When the accuracy is similar, a <strong>readable model</strong> is the best explanation: logistic regression reads as a sum of "weight × value", a small tree as rules.</li>
@@ -364,7 +385,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Using the table of logistic-regression weights, compute the score of an applicant with income 60, debt ratio 0.20, 5 years employed, no late payments and age 30. The starting score is −0.2331. Is the score positive or negative? Will the applicant be approved? <em>Hint: start with 0.0395 × 60 = 2.37. A score above 0 means a probability above 0.5.</em></li>
@@ -382,15 +403,16 @@
 <p><strong>이 장에서 하는 일:</strong> 모델에게 "<em>왜?</em>"라고 묻는 방법들을 배웁니다. 처음부터 읽을 수 있는 모델, 블랙박스를 바깥에서 들여다보는 네 가지 도구, 이미지를 위한 saliency map을 차례로 손으로 계산하고 코드로 확인합니다. 그리고 성공만큼이나 실패에 시간을 씁니다. 그럴듯하지만 틀린 설명은 설명이 없는 것보다 더 해로울 수 있기 때문입니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>친구에게 "왜 그 식당을 골랐어?"라고 물으면 "리뷰가 좋았고 가까워서"처럼 이유를 들을 수 있습니다. 하지만 AI 모델은 수천, 수백만 개의 숫자로 결정을 내리기 때문에, 그냥 물어봐서는 이유를 들을 수 없습니다. 설명 가능한 AI는 모델에게서 "이유"를 끌어내는 도구 상자입니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>셈하는 말 "영리한 한스" (1904년)</h3>
 <p>1904년 독일 베를린에 "영리한 한스"라는 말이 있었습니다. 주인인 빌헬름 폰 오스텐은 수학 교사였고, 한스가 셈을 한다고 믿었습니다. "3 더하기 2는?" 하고 물으면 한스는 앞발굽으로 땅을 다섯 번 두드렸습니다. 한스는 독일 곳곳에서 구경꾼 앞에 섰습니다. 그해 9월 심사단이 살펴보고도 속임수는 찾지 못했습니다.</p>
 <p>조사를 넘겨받은 심리학자 오스카어 푸풍스트(1907년)는 조건을 하나씩 바꿔 보았습니다. 말이 질문자를 볼 수 있을 때는 56문제 중 50문제(89%)를 맞혔지만, 볼 수 없게 하자 35문제 중 2문제(6%)만 맞혔습니다. 알고 보니 한스는 셈을 한 것이 아니었습니다. 질문자는 정답에 가까워지면 몸과 표정이 조금씩 굳었다가, 마지막 정답 순간에 풀렸습니다. 한스는 바로 그 변화를 보고 두드리기를 멈춘 것입니다. 질문자도 자기가 신호를 보낸다는 사실을 몰랐습니다.</p>
-<figure class="story-figure"><img src="../content/xai/media/story.ko.png" alt="왼쪽은 질문, 질문자의 긴장, 말의 두드림, 긴장이 풀림이 고리로 이어진 네 칸 그림. 오른쪽은 말이 질문자를 볼 수 있을 때 정답률 89%, 볼 수 없을 때 6%를 보여 주는 막대그래프."><figcaption>왼쪽은 신호가 도는 과정을 그린 스케치이고, 오른쪽은 푸풍스트가 보고한 실제 결과입니다. 질문자가 보이지 않으면 정답률이 뚝 떨어집니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/xai/media/story.ko.png" alt="왼쪽은 질문, 질문자의 긴장, 말의 두드림, 긴장이 풀림이 고리로 이어진 네 칸 그림. 오른쪽은 말이 질문자를 볼 수 있을 때 정답률 89%, 볼 수 없을 때 6%를 보여 주는 막대그래프."><figcaption>왼쪽은 신호가 도는 과정을 그린 스케치이고, 오른쪽은 푸풍스트가 보고한 실제 결과입니다. 질문자가 보이지 않으면 정답률이 뚝 떨어집니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-story-tension-stop.ko.png" alt="질문 말풍선 '3 더하기 2는?' 아래에 두드림 1번부터 5번이 늘어서 있고, 그 밑의 빨간 선(질문자의 긴장)이 다섯 번째까지 올라가다가 초록 선(긴장이 풀림)으로 뚝 떨어집니다."><figcaption>정답에 가까워질수록 질문자가 굳다가 다섯 번째에서 풀리고, 한스는 그 변화를 보고 멈춥니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 장이 다루는 문제와 똑같습니다. 정답을 맞혔다고 해서 이유까지 옳은 것은 아닙니다. 모델도 문제 자체가 아니라 엉뚱한 단서(배경, 워터마크 같은 것)를 보고 맞힐 수 있습니다. 설명 도구로 모델이 무엇을 보는지 확인해야 하는 까닭이 여기에 있습니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Clever_Hans">Wikipedia — Clever Hans</a></p>
 </div>
@@ -400,13 +422,15 @@
 <li><strong>모델을 만든 엔지니어</strong>는 모델이 엉뚱한 것(예: 사진의 배경)에 기대고 있지 않은지 확인하고 싶습니다.</li>
 <li><strong>규제 기관과 감사자</strong>는 모델이 나이나 성별처럼 쓰면 안 되는 정보를 쓰는지 점검하고 싶습니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-who-asks-why.ko.png" alt="사람 모양 셋과 각자의 말풍선. 결정을 받은 사람은 '무엇을 바꾸면 결과가 달라지나요?', 모델을 만든 엔지니어는 '엉뚱한 것에 기대고 있지 않나요?', 규제 기관과 감사자는 '쓰면 안 되는 정보를 쓰고 있나요?'라고 묻습니다."><figcaption>같은 결정이라도 묻는 사람에 따라 '왜?'의 속뜻이 다릅니다. 세 질문은 각각 행동, 점검, 규제를 향합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>설명 가능한 AI(XAI, explainable AI)는 이런 질문에 답하는 방법들의 모음입니다. 이 장에서는 가장 널리 쓰이는 방법들을 표 형식 데이터(대출 심사)와 이미지(손글씨 숫자)에 직접 적용해 봅니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-black-box.ko.png" alt="위 줄: 사람 모양(친구)에게 '왜 그 식당을 골랐어?'라고 묻자 '리뷰가 좋았고 가까워서'라는 답이 나옵니다. 아래 줄: 로봇 모양(모델)에게 '왜 이 신청을 거절했어?'라고 묻자 '수천~수백만 개의 숫자로 계산했을 뿐'이라는 회색 상자가 나옵니다."><figcaption>친구는 이유를 말로 들려주지만, 모델은 숫자 계산만 있고 이유의 말이 없습니다. 그래서 따로 '이유를 끌어내는' 도구가 필요합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>설명 가능한 AI (XAI)</dt><dd>AI 모델이 왜 그런 출력을 냈는지 사람이 이해할 수 있게 만드는 방법들</dd>
 <dt>블랙박스 (black box)</dt><dd>입력과 출력은 보이지만, 안에서 어떻게 결정하는지는 사람이 읽을 수 없는 모델</dd>
 </dl></div>
 
-<h2>1. 읽을 수 있는 모델과 사후 설명</h2>
+<h2 id="s1-ko">1. 읽을 수 있는 모델과 사후 설명</h2>
 <div class="intuition">
 <p>요리를 이해하는 방법은 두 가지입니다. <strong>레시피를 읽거나</strong>, 완성된 요리를 <strong>맛보고 재료를 추측하는</strong> 것입니다. 어떤 모델은 레시피처럼 처음부터 읽을 수 있습니다. 어떤 모델은 너무 복잡해서, 완성된 모델을 바깥에서 이리저리 시험해 보며 추측할 수밖에 없습니다.</p>
 </div>
@@ -416,13 +440,15 @@
 <dt>전역 설명 (global explanation)</dt><dd>모델 전체가 대체로 무엇에 기대는지에 대한 설명</dd>
 <dt>국소 설명 (local explanation)</dt><dd>결정 <em>하나</em>가 왜 그렇게 나왔는지에 대한 설명</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-readable-vs-posthoc.ko.png" alt="왼쪽: 초록 테두리 상자 안에 '+0.0395 × income', '−3.8069 × debt_ratio', '−0.9457 × late_payments'가 적혀 있습니다. 오른쪽: 물음표가 있는 회색 상자(블랙박스)로 입력을 바꿔 넣는 화살표와 출력을 보는 화살표가 오갑니다."><figcaption>읽을 수 있는 모델은 안을 그대로 읽고, 블랙박스는 바깥에서 입력을 바꿔 보며 추측합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <table>
 <tr><th></th><th>전역 (모델 전체)</th><th>국소 (결정 하나)</th></tr>
 <tr><td>처음부터 읽을 수 있는 모델</td><td>가중치, 트리 그 자체</td><td>가중치 × 값을 더해 보기, 트리 경로 따라가기</td></tr>
 <tr><td>블랙박스의 사후 설명</td><td>순열 중요도, 부분 의존도</td><td>섀플리 값, 반사실 설명, saliency map</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-global-local.ko.png" alt="2×2 표. 행은 '처음부터 읽을 수 있는 모델'과 '블랙박스의 사후 설명', 열은 '전역(모델 전체)'과 '국소(결정 하나)'입니다. 칸에는 가중치와 트리, 가중치 × 값 더하기와 트리 경로, 순열 중요도와 부분 의존도, 섀플리 값과 반사실과 saliency map이 들어 있습니다."><figcaption>같은 질문이라도 모델 전체를 묻는지 결정 하나를 묻는지에 따라 쓰는 도구가 갈립니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h3>유리 상자 모델 직접 읽기</h3>
+<h3 id="s1-1-ko">유리 상자 모델 직접 읽기</h3>
 <p>예제 <a href="#ex-glass_box">glass_box.py</a>는 지어낸 대출 신청자 4,000명의 데이터를 씁니다. 신청자마다 소득, 부채 비율, 근속 연수, 연체 횟수, 나이라는 특징 다섯 개가 있고, 누가 돈을 갚을지는 숨은 규칙으로 정해져 있습니다. 이 규칙은 소득, 부채 비율, 근속 연수, 연체 횟수를 쓰고 <strong>나이는 전혀 쓰지 않습니다</strong>. 우리는 정답 규칙을 알고 있으니, 설명이 맞는지 확인할 수 있습니다.</p>
 <p>첫 번째 모델은 로지스틱 회귀입니다. 이 모델의 "설명"은 특징마다 가중치 하나가 전부입니다.</p>
 <table>
@@ -445,15 +471,18 @@
 <tr><td>나이</td><td>−0.0016 × 63.866</td><td>−0.102</td></tr>
 <tr><td colspan="2"><strong>합계 (점수)</strong></td><td><strong>−0.838</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-score-waterfall.ko.png" alt="막대그래프 한 줄. 시작 점수 −0.2331에서 소득 +1.927, 부채 비율 −0.792, 근속 연수 +0.253, 연체 횟수 −1.891, 나이 −0.102가 차례로 더해져 합계 −0.838이 됩니다. 올리는 막대는 초록, 깎는 막대는 빨강입니다."><figcaption>연체 횟수의 빨간 막대가 가장 길고 나이의 막대는 아주 짧습니다. 점수가 어디서 왔는지 막대 하나하나로 읽을 수 있습니다.</figcaption></figure>
 <p>마지막으로 시그모이드 함수가 점수를 0과 1 사이의 확률로 바꿉니다.</p>
 <p class="formula">P(상환) = 1 ÷ (1 + e<sup>−점수</sup>)</p>
 <p class="read">읽는 법: "상환할 확률은, 1을 (1 더하기 e의 마이너스 점수 제곱)으로 나눈 것." 점수가 0이면 확률은 0.5, 점수가 클수록 1에, 작을수록 0에 가까워집니다. e는 약 2.718인 수입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-sigmoid-curve.ko.png" alt="가로축이 점수, 세로축이 P(상환)인 S자 곡선. 점수 0에서 확률 0.5인 점과, 점수 −0.838에서 확률 0.302인 주황색 점이 표시되어 있습니다."><figcaption>시그모이드는 어떤 점수든 0과 1 사이의 확률로 바꿉니다. 이 신청자의 −0.838은 0.302가 됩니다.</figcaption></figure>
 <p>점수 −0.838을 넣으면 1 ÷ (1 + e<sup>0.838</sup>) = 1 ÷ (1 + 2.31) ≈ 0.302입니다. 예제도 <code>P(repaid) 0.302</code>로, scikit-learn이 계산한 값과 같습니다. 이 표 자체가 설명입니다. "연체 2회가 점수를 1.891만큼 깎았고, 소득이 1.927만큼 올렸다"고 정확히 말할 수 있습니다. 나이는 64세에서도 0.102만 움직일 뿐입니다.</p>
 <p>두 번째 모델은 질문을 두 번까지만 할 수 있는 결정 트리입니다. 예제가 출력한 규칙을 말로 옮기면 이렇습니다.</p>
 <ul>
 <li>연체가 0회(0.5 이하)이면 → 갚는다고 예측.</li>
 <li>연체가 1회 이상이면 → 부채 비율이 0.30 이하일 때만 갚는다고 예측.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-tree-rules.ko.png" alt="나무 모양 그림. 맨 위 질문 late_payments ≤ 0.5에서 갈라져, 각각 debt_ratio ≤ 0.35와 debt_ratio ≤ 0.30을 묻고, 맨 아래 네 칸 중 셋은 '갚음', 오른쪽 끝 하나만 빨간 '못 갚음'입니다."><figcaption>질문을 따라 내려가면 결정이 나옵니다. 왼쪽 두 칸이 같은 '갚음'이라 실제 규칙은 둘로 줄어듭니다.</figcaption></figure>
 <p>(실제 출력에서는 연체 0회 쪽도 부채 비율로 한 번 더 나뉘지만, 양쪽 결론이 모두 "갚음"이라 결과는 같습니다.) 누구나 따라갈 수 있는 규칙입니다.</p>
 <p>그렇다면 정확도는 얼마나 손해를 볼까요?</p>
 <table>
@@ -462,9 +491,10 @@
 <tr><td>깊이 2 결정 트리</td><td>0.658</td><td>예 (규칙 몇 줄)</td></tr>
 <tr><td>그래디언트 부스팅 (트리 100개)</td><td>0.699</td><td>아니요</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-accuracy-bars.ko.png" alt="가로 막대 세 개. 로지스틱 회귀 0.715, 깊이 2 결정 트리 0.658은 초록(읽을 수 있음), 그래디언트 부스팅 0.699는 회색(블랙박스)입니다."><figcaption>읽을 수 있는 로지스틱 회귀가 블랙박스보다 조금 더 정확합니다. 읽을 수 있다고 해서 반드시 정확도를 잃는 것은 아닙니다.</figcaption></figure>
 <p>여기서는 읽을 수 있는 로지스틱 회귀가 블랙박스보다 오히려 조금 더 정확합니다. 숨은 규칙이 마침 가중합이기 때문입니다. 실제로도 위험이 큰 표 형식 데이터의 결정에서는 해석 가능한 모델이 블랙박스와 정확도가 거의 같은 경우가 많고, 그때 설명은 모델을 <em>근사</em>한 것이 아니라 모델 <em>그 자체</em>입니다. 사후 설명은 그런 모델로 부족한 곳, 즉 이미지, 텍스트, 매우 복잡한 상호작용에서 필요합니다. 이제 블랙박스(그래디언트 부스팅, 테스트 정확도 0.699)를 바깥에서 설명해 봅시다.</p>
 
-<h2>2. 전역 설명: 순열 중요도</h2>
+<h2 id="s2-ko">2. 전역 설명: 순열 중요도</h2>
 <div class="intuition">
 <p>요리에서 재료 하나의 중요성을 알고 싶다면, 그 재료를 엉뚱한 것으로 바꿔 보면 됩니다. 소금을 설탕으로 바꿨는데 맛이 엉망이 되면 소금이 중요했던 것이고, 장식용 파슬리를 바꿔도 맛이 그대로면 별로 중요하지 않았던 것입니다. 순열 중요도는 특징 하나를 <strong>뒤섞어</strong> 엉망으로 만들고 정확도가 얼마나 떨어지는지 봅니다.</p>
 </div>
@@ -481,6 +511,7 @@
 <tr><td>4</td><td>1</td><td>58</td><td>못 갚음</td><td>못 갚음 ✓</td></tr>
 </table>
 <p>정확도는 4/4 = 1.0입니다. 이제 연체 횟수 열만 뒤섞어 [1, 0, 2, 0]으로 만들면 모델 예측은 [못 갚음, 갚음, 못 갚음, 갚음]이 되어 넷 다 틀립니다. 정확도 0.0, 중요도 = 1.0 − 0.0 = 1.0입니다. 반면 나이 열을 아무리 뒤섞어도 이 모델은 나이를 보지 않으므로 예측이 그대로이고, 중요도는 0입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-shuffle-column.ko.png" alt="표 두 개. 왼쪽은 신청자 네 명의 연체 0, 2, 0, 1과 실제 결과와 예측이 모두 맞아 초록색이고 정확도 4/4 = 1.0입니다. 오른쪽은 연체 열을 1, 0, 2, 0으로 뒤섞자 예측이 모두 빨갛게 틀려 정확도 0/4 = 0.0입니다."><figcaption>연체 열만 뒤섞었는데 정확도가 1.0에서 0.0으로 떨어집니다. 그 하락이 곧 순열 중요도입니다.</figcaption></figure>
 <p class="formula">순열 중요도 = (원래 정확도) − (그 특징을 뒤섞은 뒤의 정확도)</p>
 <p class="read">읽는 법: "어떤 특징의 순열 중요도는, 원래 데이터에서의 정확도에서 그 특징의 열만 뒤섞은 데이터에서의 정확도를 뺀 값." 뒤섞기는 운에 따라 달라지므로 여러 번(예제는 10번) 뒤섞어 평균합니다.</p>
 <p>예제 <a href="#ex-explain_tabular">explain_tabular.py</a>의 블랙박스에 적용한 결과입니다.</p>
@@ -492,9 +523,10 @@
 <tr><td>근속 연수</td><td>+0.020</td></tr>
 <tr><td>나이</td><td>+0.001</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-permutation-bars.ko.png" alt="가로 막대 다섯 개. 연체 횟수 +0.089, 부채 비율 +0.064, 소득 +0.055, 근속 연수 +0.020, 나이 +0.001(빨강)입니다."><figcaption>정확도를 가장 크게 떨어뜨리는 것은 연체 횟수이고, 숨은 규칙이 쓰지 않는 나이는 거의 0입니다.</figcaption></figure>
 <p>나이는 올바르게 0에 가깝습니다. 이 방법은 어떤 모델에든 쓸 수 있고 계산도 쌉니다. 하지만 이것이 답하는 질문은 "모델이 이 특징에 얼마나 <em>기대는가</em>?"이지 "이 특징이 현실에서 상환 여부의 <em>원인</em>인가?"가 아니라는 점을 기억하세요.</p>
 
-<h2>3. 국소 설명: 섀플리 값</h2>
+<h2 id="s3-ko">3. 국소 설명: 섀플리 값</h2>
 <div class="intuition">
 <p>세 친구가 함께 프로젝트를 해서 상금을 받았습니다. 공평하게 나누려면 각자 얼마나 기여했는지 알아야 합니다. 그런데 "누가 먼저 합류했느냐"에 따라 기여가 달라 보일 수 있습니다. 그래서 <strong>합류할 수 있는 모든 순서</strong>를 상상하고, 각 순서에서 한 사람이 들어올 때 늘어난 몫을 평균합니다. 이것이 섀플리 값입니다. 모델 설명에서는 특징이 친구, 예측이 상금입니다.</p>
 </div>
@@ -505,7 +537,7 @@
 <dt>SHAP</dt><dd>섀플리 값을 빠르게 근사하는 방법들의 묶음이자 널리 쓰이는 라이브러리 이름</dd>
 </dl></div>
 
-<h3>특징 두 개로 손계산</h3>
+<h3 id="s3-1-ko">특징 두 개로 손계산</h3>
 <p>특징이 A(연체 횟수)와 B(소득) 두 개뿐이라고 해 봅시다. 아무것도 공개하지 않았을 때 모델의 평균 예측은 0.50입니다. A만 공개하면 0.30, B만 공개하면 0.40, 둘 다 공개하면 0.10이라고 합시다. 공개하는 순서는 두 가지입니다.</p>
 <table>
 <tr><th>순서</th><th>A의 기여</th><th>B의 기여</th></tr>
@@ -513,11 +545,12 @@
 <tr><td>B 먼저, 그다음 A</td><td>0.10 − 0.40 = −0.30</td><td>0.40 − 0.50 = −0.10</td></tr>
 <tr><td><strong>평균 = 섀플리 값</strong></td><td><strong>−0.25</strong></td><td><strong>−0.15</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-shapley-orders.ko.png" alt="위 줄은 평균 0.50에서 A를 공개해 0.30(A: −0.20), 이어 B를 공개해 0.10(B: −0.20)이 되는 길, 아래 줄은 B 먼저 0.40(B: −0.10), 이어 A로 0.10(A: −0.30)이 되는 길입니다. 오른쪽 상자에 평균 A −0.25, B −0.15, 합 −0.40이 있습니다."><figcaption>순서가 달라지면 기여도 달라 보이지만, 두 순서를 평균하면 공평한 몫이 나옵니다. 합은 최종 예측에서 평균을 뺀 값과 같습니다.</figcaption></figure>
 <p>두 값을 더하면 −0.40이고, 이것은 정확히 (최종 예측 0.10) − (평균 예측 0.50)과 같습니다. 섀플리 값은 언제나 이렇게 "예측과 평균의 차이"를 남김없이 나눠 줍니다.</p>
 <p class="formula">φ<sub>j</sub> = 모든 순서에 대한 평균 [ v(앞의 특징들 + j) − v(앞의 특징들) ]</p>
 <p class="read">읽는 법: "특징 j의 섀플리 값 φ<sub>j</sub>(파이 j)는, 특징을 공개하는 모든 순서에 대해, j 앞에 공개된 특징들에 j를 더했을 때의 예측 v에서 j를 더하기 전의 예측 v를 뺀 값의 평균." v는 "그 특징들만 공개했을 때의 평균 예측"입니다.</p>
 
-<h3>실제 결과</h3>
+<h3 id="s3-2-ko">실제 결과</h3>
 <p>예제는 모델이 가장 믿지 않는 신청자(연체 3회, 부채 비율 0.41, 소득 28.2)를 고릅니다. 특징이 5개이므로 공개 순서는 5 × 4 × 3 × 2 × 1 = 120가지이고, 예제는 120가지를 모두 따라가며 평균합니다. 같은 특징 묶음은 한 번만 계산하도록 기억해 두기 때문에, 실제로 모델에 물어본 묶음은 32가지뿐입니다.</p>
 <p>평균 예측은 0.543인데 이 신청자는 0.039입니다. 그 차이 −0.505를 섀플리 값이 이렇게 나눕니다.</p>
 <table>
@@ -529,9 +562,10 @@
 <tr><td>나이</td><td>−0.006</td></tr>
 <tr><td><strong>합계</strong></td><td><strong>−0.505</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-shapley-bars.ko.png" alt="가로 막대 다섯 개, 모두 왼쪽(마이너스)으로 뻗어 있습니다. 연체 횟수 −0.286, 소득 −0.118, 부채 비율 −0.070, 근속 연수 −0.024, 나이 −0.006이고, 평균 예측 0.543에서 이 신청자 0.039로 합계 −0.505라고 적혀 있습니다."><figcaption>연체 3회가 이 신청자의 승인 가능성을 가장 크게 깎았고, 그다음이 낮은 소득입니다.</figcaption></figure>
 <p>"이 신청자의 승인 가능성을 가장 크게 깎은 것은 연체 3회이고, 그다음이 낮은 소득"이라고 말할 수 있습니다. 다만 섀플리 값은 배경 표본으로 누구를 쓰느냐에 따라 달라집니다. "평범한 신청자와 비교해서"라는 기준이 숨어 있는 셈입니다.</p>
 
-<h2>4. 부분 의존도와 반사실 설명</h2>
+<h2 id="s4-ko">4. 부분 의존도와 반사실 설명</h2>
 <div class="intuition">
 <p>두 가지 "만약에" 질문입니다. 부분 의존도는 "<strong>모두가</strong> 연체를 k번 했다면 평균 예측은?"이라고 묻습니다. 반사실 설명은 "<strong>이 사람이</strong> 승인받으려면 최소한 무엇이 달라져야 하나?"라고 묻습니다. 내비게이션이 목적지까지 가장 가까운 길을 찾아 주듯, 반사실 설명은 "승인"까지 가장 가까운 길을 찾습니다.</p>
 </div>
@@ -544,11 +578,13 @@
 <tr><th>모두의 연체 횟수</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
 <tr><td>평균 P(상환)</td><td>0.682</td><td>0.511</td><td>0.327</td><td>0.176</td><td>0.176</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-partial-dependence.ko.png" alt="꺾은선 그래프. 모두의 연체 횟수 0, 1, 2, 3, 4에 대해 평균 P(상환)이 0.682, 0.511, 0.327, 0.176, 0.176입니다. 3과 4 사이의 평평한 구간이 빨갛게 표시됩니다."><figcaption>연체가 늘수록 예측이 떨어지다가 3회와 4회에서는 같아집니다. 모델이 둘을 구별하지 않는다는 뜻입니다.</figcaption></figure>
 <p>연체가 늘수록 예측이 뚝뚝 떨어집니다. 그런데 3회와 4회의 값이 같습니다. 모델이 3회와 4회를 구별하지 않는다는 뜻입니다. 연체 4회 이상인 신청자는 데이터에 아주 드물어서(1% 미만), 모델이 둘을 구별하는 규칙을 배우지 않은 것으로 보입니다. 숨은 규칙에서는 연체가 하나 늘 때마다 상환 가능성이 분명히 줄어드는데도 말입니다. 설명은 모델의 생각을 보여 줄 뿐, 세상의 진실을 보여 주지는 않는다는 좋은 예입니다.</p>
 <p>반사실 설명은 결정을 받은 사람에게 특히 쓸모가 있습니다. 행동으로 옮길 수 있기 때문입니다. 예제의 단순한 탐색은 먼저 연체를 하나씩 줄이고, 그다음 부채 비율을 0.05씩 낮춥니다. 결과는 "연체 3회를 없애고, 부채 비율을 0.05씩 세 번 낮추면(모두 여섯 단계) P(상환)이 0.629가 되어 승인"입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-counterfactual-path.ko.png" alt="왼쪽 빨간 '승인 안 됨' 상자에서 여섯 칸이 화살표로 이어집니다. 1번부터 3번은 '연체 −1', 4번부터 6번은 '부채 비율 −0.05'이고, 끝에 초록 상자 'P(상환) 0.629 → 승인'이 있습니다."><figcaption>결정을 뒤집는 가장 작은 변화를 한 걸음씩 찾습니다. 행동으로 옮길 수 있는 변화라서 결정을 받은 사람에게 쓸모가 있습니다.</figcaption></figure>
 <p><strong>방법마다 답하는 질문이 다릅니다.</strong> 순열 중요도는 "모델은 전체적으로 무엇에 기대는가?", 섀플리 값은 "이 예측은 특징들 사이에 어떻게 나뉘는가?", 부분 의존도는 "특징 하나에 따라 평균 예측은 어떻게 움직이는가?", 반사실 설명은 "다른 결정이 나오려면 무엇이 바뀌어야 하는가?"에 답합니다. 어느 것도 현실에서 무엇이 결과를 <em>일으키는지</em>는 말해 주지 않습니다.</p>
 
-<h2>5. 이미지 설명: saliency map</h2>
+<h2 id="s5-ko">5. 이미지 설명: saliency map</h2>
 <div class="intuition">
 <p>사진을 보고 "고양이"라고 판단한 모델에게, 사진의 어느 부분을 보고 그렇게 판단했는지 형광펜으로 칠해 달라고 하는 것이 saliency map입니다. 귀와 수염이 칠해지면 안심이 되고, 배경의 소파가 칠해지면 의심해 봐야 합니다.</p>
 </div>
@@ -559,20 +595,22 @@
 <dt>가림 (occlusion)</dt><dd>이미지의 조각을 하나씩 가리고 점수가 얼마나 떨어지는지 재는 방법. 느리지만 이해하기 쉽습니다</dd>
 </dl></div>
 <p>이미지에서는 "특징"이 픽셀입니다. 가림 방법을 손으로 생각해 봅시다. 모델이 숫자 "3"에 점수 10을 줬는데, 왼쪽 위 2×2 조각을 검게 가렸더니 점수가 7로 떨어졌다면 그 조각의 중요도는 3입니다. 오른쪽 아래 조각을 가렸더니 9.5가 되었다면 그 조각의 중요도는 0.5입니다. 조각마다 이렇게 하면 지도 한 장이 됩니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-occlusion-patch.ko.png" alt="6×6 칸 이미지 두 장. 왼쪽 이미지는 왼쪽 위 2×2가 검게 가려져 점수가 10에서 7로 떨어지고 중요도는 3입니다. 오른쪽 이미지는 오른쪽 아래 2×2를 가리면 점수가 10에서 9.5로 중요도 0.5입니다."><figcaption>가렸을 때 점수가 많이 떨어지는 조각이 중요한 조각입니다. 조각마다 반복하면 지도 한 장이 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제 <a href="#ex-saliency_maps">saliency_maps.py</a>는 8×8 손글씨 숫자로 작은 CNN을 학습합니다(테스트 정확도 0.983). 그리고 숫자 3 테스트 이미지 하나(모델은 확률 1.000으로 "3"이라고 답합니다)에 대해 세 가지 지도를 만듭니다. 그림 <code>saliency.png</code>의 윗줄이 학습된 신경망의 지도입니다. 밝은 부분이 대체로 3의 획 위에 놓여 있어 그럴듯해 보입니다.</p>
 <p>더 정교한 변형들(integrated gradients, SmoothGrad, 마지막 합성곱 층에 쓰는 Grad-CAM)도 같은 아이디어를 따릅니다. 하지만 "그럴듯해 보인다"는 것이 "맞다"는 뜻은 아닙니다. 다음 절에서 확인합니다.</p>
 
-<h2>6. 설명이 오해를 부를 때</h2>
+<h2 id="s6-ko">6. 설명이 오해를 부를 때</h2>
 <div class="intuition">
 <p>"당신은 가끔 외로움을 느끼지만 밝은 면도 있습니다." 이런 운세 풀이는 누구에게나 들어맞는 것처럼 느껴집니다. 하지만 누구에게나 들어맞는다면 <em>당신</em>에 대해서는 아무것도 말해 주지 않습니다. 설명도 마찬가지입니다. 아무것도 배우지 않은 모델에게도 똑같은 설명이 나온다면, 그 설명은 모델에 대해 아무것도 말해 주지 않습니다.</p>
 </div>
-<h3>건전성 검사</h3>
+<h3 id="s6-1-ko">건전성 검사</h3>
 <div class="terms"><dl>
 <dt>건전성 검사 (sanity check)</dt><dd>방법이 최소한의 상식을 통과하는지 보는 간단한 시험. 여기서는 "무작위 가중치 신경망의 지도와 달라야 한다"</dd>
 <dt>순위 상관 (rank correlation)</dt><dd>두 목록을 순위로 바꾼 뒤 순서가 얼마나 비슷한지 잰 값. +1이면 순서가 똑같고, 0이면 관계가 없습니다</dd>
 </dl></div>
 <p>Adebayo 등(2018)은 간단한 시험을 제안했습니다. 설계는 같지만 가중치가 <em>무작위</em>인 신경망, 즉 아무것도 배우지 않은 신경망의 지도와 비교하는 것입니다. 두 지도가 비슷하다면, 그 지도는 모델이 배운 것을 설명하고 있지 않습니다.</p>
 <p>순위 상관을 손으로 보면 이렇습니다. 지도 A의 세 픽셀 값이 [0.9, 0.1, 0.5]이면 순위는 [3등, 1등, 2등](작은 것부터)이고, 지도 B가 [0.7, 0.2, 0.6]이면 순위가 똑같이 [3, 1, 2]입니다. 값은 달라도 순서가 같으니 순위 상관은 +1입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-rank-correlation.ko.png" alt="지도 A의 세 픽셀 값 0.9, 0.1, 0.5와 지도 B의 0.7, 0.2, 0.6이 각각 순위 3, 1, 2로 바뀌고, 두 순위가 같아서 '같은 순서, 순위 상관 +1'이라고 적혀 있습니다."><figcaption>값은 달라도 순서가 같으면 순위 상관은 +1입니다. 이 값이 높은 두 지도는 사실상 같은 지도입니다.</figcaption></figure>
 <p>예제의 결과(학습된 신경망과 무작위 신경망의 지도 사이 순위 상관)입니다.</p>
 <table>
 <tr><th>방법</th><th>순위 상관</th><th>해석</th></tr>
@@ -581,9 +619,10 @@
 <tr><td>기울기 × 입력</td><td>+0.95</td><td>거의 똑같습니다</td></tr>
 <tr><td>(참고) 기울기 × 입력 대 원래 픽셀</td><td>+0.95</td><td>이미지 자체와 거의 똑같습니다</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-sanity-bars.ko.png" alt="가로 막대 네 개. 학습된 신경망과 무작위 신경망 지도의 순위 상관은 기울기 +0.38, 가림 +0.79, 기울기 × 입력 +0.95이고, 참고로 기울기 × 입력과 원래 픽셀의 상관도 +0.95입니다."><figcaption>값이 높을수록 모델이 배운 것과 상관없는 지도입니다. 기울기 × 입력은 거의 이미지 자체를 보여 줍니다.</figcaption></figure>
 <p>기울기 × 입력 지도는 원래 픽셀과도 +0.95의 상관을 보입니다. 모델이 아니라 대부분 <strong>이미지를 보여 주고</strong> 있는 것입니다. 픽셀 값을 곱하기 때문에, 기울기가 무엇을 말하든 숫자 모양처럼 보이게 됩니다. 가림의 점수가 높은 데는 따분한 이유도 있습니다. 빈 조각을 가려도 어느 신경망에서든 아무것도 바뀌지 않으므로, 두 지도가 0을 많이 공유합니다. 그림의 아랫줄과 윗줄을 비교해 보세요.</p>
 
-<h3>상관된 특징</h3>
+<h3 id="s6-2-ko">상관된 특징</h3>
 <p>예제의 마지막 부분은 소득의 거의 복사본인 <code>salary_band</code>(급여 등급, 소득과의 상관 0.98)를 추가하고 다시 학습합니다. 순열 중요도는 이렇게 바뀝니다.</p>
 <table>
 <tr><th>특징</th><th>순열 중요도</th></tr>
@@ -591,9 +630,10 @@
 <tr><td>급여 등급 (복사본)</td><td>+0.022</td></tr>
 <tr><td>소득 (복사본이 없던 앞의 결과)</td><td>+0.055</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-correlated-copy.ko.png" alt="왼쪽은 income 하나가 모델로 들어가며 중요도 +0.055입니다. 오른쪽은 income과 거의 같은 salary_band(상관 0.98) 둘이 모델로 들어가며 중요도가 소득 +0.015, 급여 등급 +0.022입니다."><figcaption>하나를 뒤섞어도 다른 하나가 받쳐 주어, 정보 자체는 중요한데도 둘 다 덜 중요해 보입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>모델은 둘 중 어느 쪽이든 쓸 수 있으므로, 하나만 뒤섞어도 다른 하나로 버팁니다. 그래서 정보 자체는 중요한데도 둘 다 중요하지 않아 보입니다. 섀플리 값도 상관된 특징 사이에 기여를 비슷하게 임의로 나누고, 공개하지 않은 특징을 배경 표본에서 따로따로 채우다 보면 "급여 등급은 높은데 소득은 낮은 사람"처럼 현실에 없는 입력이 만들어지기도 합니다.</p>
 
-<h3>그 밖의 함정</h3>
+<h3 id="s6-3-ko">그 밖의 함정</h3>
 <ul>
 <li><strong>비현실적이거나 불공정한 반사실</strong>: "나이를 더 먹으세요"나 "주소지를 바꾸세요"는 결정을 뒤집을 수는 있어도 실행할 수 없고, 모델에 문제가 있다는 신호일 수도 있습니다(<a class="xref" href="../ethics/" title="공정성과 프라이버시">52장</a>).</li>
 <li><strong>속이기</strong>: 민감한 특징에 기대면서도 겉으로는 무해해 보이는 설명을 내도록 모델을 만들 수 있습니다.</li>
@@ -604,11 +644,12 @@
 <dt>확증 편향 (confirmation bias)</dt><dd>자기가 이미 믿는 것을 뒷받침하는 증거만 받아들이는 경향</dd>
 </dl></div>
 
-<h2>7. 기계적 해석 가능성 (미리 보기)</h2>
+<h2 id="s7-ko">7. 기계적 해석 가능성 (미리 보기)</h2>
 <div class="intuition">
 <p>시계를 이해하는 방법은 두 가지입니다. 바늘이 가리키는 시각만 보며 규칙을 추측하거나, <strong>뚜껑을 열어 톱니바퀴</strong>를 직접 보는 것입니다. 지금까지의 방법은 앞의 것, 기계적 해석 가능성은 뒤의 것입니다.</p>
 </div>
 <p>지금까지의 기여도 방법은 신경망을 입력과 출력만 있는 블랙박스로 다뤘습니다. <strong>기계적 해석 가능성(mechanistic interpretability)</strong>은 상자를 열어 안에 있는 알고리즘을 찾으려 합니다. 어떤 뉴런, 어떤 어텐션 헤드, 어떤 회로가 어떤 행동을 만들어 내는지를 말입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-open-the-box.ko.png" alt="왼쪽은 물음표가 있는 회색 상자에 입력 화살표가 들어가고 출력 화살표가 나오며, 위에 돋보기가 있습니다. 오른쪽은 열린 상자 안에 점과 선으로 된 작은 회로가 보이고 두 점이 주황색입니다."><figcaption>지금까지의 방법은 입력과 출력만 보았고, 기계적 해석 가능성은 상자 안의 뉴런과 회로를 직접 찾습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>프로빙 (probing)</dt><dd>신경망 내부의 활성화 값으로 작은 분류기를 학습해, 어떤 개념이 그 안에 표현되어 있는지 확인하는 방법</dd>
 <dt>활성화 패칭 (activation patching)</dt><dd>한 입력에서 나온 내부 값을 다른 입력에 옮겨 붙여, 어떤 구성 요소가 결과를 좌우하는지 보는 방법</dd>
@@ -616,9 +657,10 @@
 <dt>유도 헤드 (induction head)</dt><dd>트랜스포머에서 앞에 나온 패턴을 찾아 그다음 내용을 복사해 오는 어텐션 헤드</dd>
 </dl></div>
 <p>트랜스포머(<a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>)에서 패턴을 복사하는 유도 헤드, 켜면 모델의 행동이 바뀌는 개념 특징 같은 발견이 있었습니다. 이 분야는 아직 젊습니다. 이미 디버깅과 안전 연구(<a class="xref" href="../safety/" title="AI 안전">51장</a>)에 쓰이고 있지만, 큰 모델 전체를 설명하는 일은 아직 멀었습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/xai/media/fig-activation-patching.ko.png" alt="위 줄은 입력 A가 내부 값 둘을 거쳐 출력 A가 됩니다. 아래 줄은 입력 B를 실행하되 가운데 내부 값을 A의 것으로 바꿔 넣는 주황색 화살표가 있고, 끝의 상자에는 '출력이 바뀌었나?'라고 적혀 있습니다."><figcaption>한 입력의 내부 값을 다른 입력에 옮겨 붙였을 때 출력이 바뀌면, 그 부분이 결과를 좌우합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>실무 규칙을 정리하면 이렇습니다. 정확도가 허락하면 읽을 수 있는 모델을 고르십시오. 설명이 어떤 질문에 답하는지 밝히십시오. 중요도를 믿기 전에 상관된 특징이 있는지 확인하십시오. 어떤 saliency 방법이든 무작위 가중치 건전성 검사를 해 보십시오. 그리고 설명을 실제로 쓸 사람들에게 보여 주어 결정에 정말 도움이 되는지 확인하십시오. 이것도 하나의 평가이므로 <a class="xref" href="../eval-trust/" title="평가의 신뢰성">49장</a>의 습관이 그대로 필요합니다.</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>정확도가 비슷하다면 <strong>읽을 수 있는 모델</strong>이 가장 좋은 설명입니다. 로지스틱 회귀는 "가중치 × 값"의 합으로, 작은 트리는 규칙으로 바로 읽힙니다.</li>
@@ -629,7 +671,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 로지스틱 회귀의 가중치 표를 써서, 소득 60, 부채 비율 0.20, 근속 5년, 연체 0회, 나이 30세인 신청자의 점수를 계산하세요. 시작 점수는 −0.2331입니다. 점수가 양수인가요, 음수인가요? 승인될까요? <em>힌트: 0.0395 × 60 = 2.37부터 시작하세요. 점수가 0보다 크면 확률은 0.5보다 큽니다.</em></li>
@@ -1511,9 +1553,13 @@ saved saliency.png</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/50-xai.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/50-xai.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-glass_box"><span lang="en">Glass-box models you can read</span><span lang="ko">읽을 수 있는 유리 상자 모델</span></a></li><li><a href="#ex-explain_tabular"><span lang="en">Explaining a black-box loan model</span><span lang="ko">블랙박스 대출 모델 설명하기</span></a></li><li><a href="#ex-saliency_maps"><span lang="en">Saliency maps and a sanity check</span><span lang="ko">Saliency map과 건전성 검사</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Clever Hans, the horse that &quot;counted&quot; (1904)</a></li></ul></li><li><a href="#s1-en">1. Readable models and post-hoc explanations</a><ul><li><a href="#s1-1-en">Reading a glass-box model</a></li></ul></li><li><a href="#s2-en">2. A global explanation: permutation importance</a></li><li><a href="#s3-en">3. A local explanation: Shapley values</a><ul><li><a href="#s3-1-en">By hand, with two features</a></li><li><a href="#s3-2-en">The real result</a></li></ul></li><li><a href="#s4-en">4. Partial dependence and counterfactuals</a></li><li><a href="#s5-en">5. Explaining images: saliency maps</a></li><li><a href="#s6-en">6. When explanations mislead</a><ul><li><a href="#s6-1-en">The sanity check</a></li><li><a href="#s6-2-en">Correlated features</a></li><li><a href="#s6-3-en">Other traps</a></li></ul></li><li><a href="#s7-en">7. Mechanistic interpretability (preview)</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>셈하는 말 &quot;영리한 한스&quot; (1904년)</a></li></ul></li><li><a href="#s1-ko">1. 읽을 수 있는 모델과 사후 설명</a><ul><li><a href="#s1-1-ko">유리 상자 모델 직접 읽기</a></li></ul></li><li><a href="#s2-ko">2. 전역 설명: 순열 중요도</a></li><li><a href="#s3-ko">3. 국소 설명: 섀플리 값</a><ul><li><a href="#s3-1-ko">특징 두 개로 손계산</a></li><li><a href="#s3-2-ko">실제 결과</a></li></ul></li><li><a href="#s4-ko">4. 부분 의존도와 반사실 설명</a></li><li><a href="#s5-ko">5. 이미지 설명: saliency map</a></li><li><a href="#s6-ko">6. 설명이 오해를 부를 때</a><ul><li><a href="#s6-1-ko">건전성 검사</a></li><li><a href="#s6-2-ko">상관된 특징</a></li><li><a href="#s6-3-ko">그 밖의 함정</a></li></ul></li><li><a href="#s7-ko">7. 기계적 해석 가능성 (미리 보기)</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-glass_box"><span lang="en">Glass-box models you can read</span><span lang="ko">읽을 수 있는 유리 상자 모델</span></a></li><li><a href="#ex-explain_tabular"><span lang="en">Explaining a black-box loan model</span><span lang="ko">블랙박스 대출 모델 설명하기</span></a></li><li><a href="#ex-saliency_maps"><span lang="en">Saliency maps and a sanity check</span><span lang="ko">Saliency map과 건전성 검사</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

@@ -117,15 +117,16 @@
 <p><strong>What this chapter does:</strong> it asks <em>when you can believe</em> a number like "Model X scored 72". We take the three problems that shake a score — test questions that leaked in advance (contamination), too few questions so that luck moves the score (noise), and a grader that is itself an AI with habits (judge bias) — compute each one by hand, and check it in code. The chapter follows the account of trustworthy evaluation in <em>LLM Textbooks</em>, volume 2.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Suppose the exam paper leaked the night before. A student who saw it will score 100, but that score measures <strong>memory</strong>, not skill. Or suppose the quiz has only five questions: two students of equal skill can get very different scores depending on which questions came up. And if the teacher marking the papers likes long answers, the score also measures <strong>length</strong>. Exactly the same things happen to the scores of AI models.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>"Student" at the Guinness brewery (1908)</h3>
 <p>William Gosset was a chemist who joined the Guinness brewery in Dublin in 1899. His job included comparing varieties of barley, and each experiment gave him only a handful of measurements. Statisticians of the day were used to hundreds of observations, and nobody had a good answer to how far to trust an average computed from a very small sample.</p>
 <p>Gosset worked out an answer himself and published it in 1908 as "The Probable Error of a Mean" in the journal <em>Biometrika</em>. The company did not let staff name beer, Guinness, or themselves in papers, so he published under the pen name "Student". The result is now called Student's t-distribution. The smaller the sample, the fatter the tails of the curve, so you need a wider margin of error to be 95% sure.</p>
-<figure class="story-figure"><img src="../content/eval-trust/media/story.en.png" alt="Left: the normal curve and t curves for samples of 2, 5 and 10 drawn on top of each other; the smaller the sample, the fatter the tails. Right: the multiplier for a 95% interval falls from 12.71 for a sample of 2 to 2.05 for a sample of 30."><figcaption>Both panels are computed by the script. The smaller the sample, the lower the t curve and the fatter its tails. On the right, the margin of error shrinks toward the normal curve's 1.96 as the sample grows.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/story.en.png" alt="Left: the normal curve and t curves for samples of 2, 5 and 10 drawn on top of each other; the smaller the sample, the fatter the tails. Right: the multiplier for a 95% interval falls from 12.71 for a sample of 2 to 2.05 for a sample of 30."><figcaption>Both panels are computed by the script. The smaller the sample, the lower the t curve and the fatter its tails. On the right, the margin of error shrinks toward the normal curve's 1.96 as the sample grows.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-story-timeline.en.png" alt="A three-step timeline. 1899: joins the Guinness brewery in Dublin as a chemist. 1908: the paper 'The Probable Error of a Mean' in Biometrika. Today: called Student's t-distribution. A line below says the 1908 paper was published under the pen name 'Student'."><figcaption>Gosset's story in time order. A company rule kept his name off the paper, and the pen name became the name of the distribution.</figcaption></figure>
 <p>This chapter's idea that a score wobbles by chance when there are few questions comes straight from this story. The fewer benchmark questions, the wider the confidence interval you should put next to the score (compare samples and averages in <a class="xref" href="../statistics/" title="Probability and Statistics Basics">Chapter 8</a>).</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/William_Sealy_Gosset">Wikipedia — William Sealy Gosset</a> · <a href="https://mathshistory.st-andrews.ac.uk/DSB/Gosset.pdf">MacTutor (Dictionary of Scientific Biography) — Gosset</a></p>
 </div>
@@ -136,9 +137,10 @@
 <li><strong>Noise</strong>: the difference between two models is smaller than the wobble caused by chance (sections 3 and 4).</li>
 <li><strong>Judge bias</strong>: the grader is an AI model with habits of its own (sections 5 and 6).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-three-checks.en.png" alt="An arrow runs from a box 'Model X 72%' on the left to three boxes on the right: contamination (did the exam leak?), noise (are there enough questions?) and judge bias (who did the grading?), marked sections 2, 3-4 and 5-6."><figcaption>The three questions to ask before trusting one score are also the outline of this chapter. A sketch of the idea.</figcaption></figure>
 <p>Fortunately each has a practical check. By the end of the chapter you will read a news story about scores and ask: "How many questions? Could they have leaked? Who did the grading?"</p>
 
-<h2>1. What does a score measure?</h2>
+<h2 id="s1-en">1. What does a score measure?</h2>
 <div class="intuition">
 <p>A benchmark is like a school exam. It does not measure <em>all</em> of a student's ability; it sets a <strong>sample</strong> of tens or thousands of questions and guesses ability from the result. The guess is only good if certain conditions hold.</p>
 </div>
@@ -148,6 +150,7 @@
 <dt>grader</dt><dd>the method that decides whether an answer is right: a rule that compares with a correct string, or another AI model</dd>
 </dl></div>
 <p>In the end a benchmark score is "the average over particular items, in a particular format, graded by a particular rule". For this number to be evidence about the ability we care about, these assumptions must hold:</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-score-is-a-sample.en.png" alt="A cloud holds many small squares, a few of them orange. Arrows lead from the orange items to a 'benchmark (drawn items)' box and then to a 'score = mean' box."><figcaption>A benchmark is a handful drawn from all the questions that could be asked. Other items drawn would give a slightly different score. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Assumption</th><th>How it fails</th></tr>
 <tr><td>the items are new to the model</td><td>contamination: items or their answers were in the training data (section 2)</td></tr>
@@ -162,7 +165,7 @@
 </dl></div>
 <p>It is like a school judged only by test scores, which ends up teaching only what is on the test. Once a benchmark is famous, models get tuned toward it, deliberately or not, and its score drifts away from the ability it was built to measure. That is why evaluators keep checking scores with new items, other formats and real use cases.</p>
 
-<h2>2. Contamination: a model that saw the exam</h2>
+<h2 id="s2-en">2. Contamination: a model that saw the exam</h2>
 <div class="intuition">
 <p>If the exam questions leaked and a student memorised the answers, the score measures memory, not skill. Models are the same. If the test questions were in the training data, the model does not have to <em>solve</em> them; it only has to <em>recall</em> the answers.</p>
 </div>
@@ -172,7 +175,7 @@
 </dl></div>
 <p>Why does this happen? Large language models are pretrained on huge collections of text scraped from the web (<a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a>). Benchmark questions are published on the web too, and get copied into blogs and forums together with worked answers. Training data is far too big for people to read, and often not fully disclosed. So it is hard to promise that there is "no" contamination.</p>
 
-<h3>Finding contamination: n-gram overlap</h3>
+<h3 id="s2-1-en">Finding contamination: n-gram overlap</h3>
 <p>A common detection method counts how many <strong>identical phrases</strong> a test item shares with the training data, using n-grams as the unit of a phrase.</p>
 <div class="terms"><dl>
 <dt>n-gram</dt><dd>a run of n consecutive words in a text; "the cat sat" is one 3-gram</dd>
@@ -187,24 +190,26 @@
 <tr><td>on the mat</td><td>no (s2 has "on the sofa")</td></tr>
 </table>
 <p>Two of the four 3-grams of s1 are also in s2, so the overlap is 2 ÷ 4 = 0.50. The code agrees: <code>overlap of s1 with s2: 2 of 4 = 0.50</code>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-ngram-overlap.en.png" alt="Two rows of word boxes show s1 'the cat sat on the mat' and s2 'a cat sat on the sofa'. On the right are the four 3-grams of s1; only 'cat sat on' and 'sat on the' are green (yes), the other two red (no). A box below reads overlap = 2 ÷ 4 = 0.50."><figcaption>The shared 3-grams are green. Two of four are shared, so the overlap is 0.50.</figcaption></figure>
 <p class="formula">overlap = (number of n-grams also found in the training data) ÷ (total number of n-grams in the item)</p>
 <p class="read">How to read it: "the overlap is how many of the item's n-grams appear word for word somewhere in the training data, divided by how many n-grams the item has." 0 means not a single phrase is shared; 1 means every phrase is.</p>
 <p>The real check uses n = 8: eight words matching in the same order rarely happens by chance.</p>
 
-<h3>Experiment: leaking a quarter of the benchmark</h3>
+<h3 id="s2-2-en">Experiment: leaking a quarter of the benchmark</h3>
 <p>The example generates word problems such as "Hana has 36 stamps and collects 44 more stamps on Sunday. How many stamps does Hana have now?". It makes 3,000 training questions and builds a 400-item benchmark from 300 new questions and 100 questions copied straight from the training data — so 25% of the benchmark has leaked. A real evaluator would not know which items leaked, but we do, so we can check whether the detection works.</p>
 <p>Flagging every item whose overlap is 0.8 or more as "contaminated" gives:</p>
 <ul>
 <li>102 items flagged: <strong>all</strong> 100 leaked items were caught, and the other 2 are false alarms.</li>
 <li>Average overlap: 1.00 for the leaked items, 0.53 for the fresh ones.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-flagged-split.en.png" alt="A horizontal bar for the 400 items is split into 100 leaked (red), a very thin orange sliver of 2, and 298 clean items (green). A red bracket marks the 102 flagged items (100 leaked + 2 false alarms) and a green bracket the other 298."><figcaption>The 102 flagged items mix 100 truly leaked items with 2 false alarms. The false alarms are a sliver of the bar.</figcaption></figure>
 <p>Notice that fresh items reach an overlap of 0.53. They were made from the same templates as the training data ("…has … and buys … more …"), so they share many phrases without being copied. Overlap is <strong>a matter of degree</strong>, not yes-or-no, and where you draw the line (the threshold) decides how many false alarms you accept.</p>
 <div class="terms"><dl>
 <dt>threshold</dt><dd>the line you choose: "flag it if the value is at least this"; here 0.8</dd>
 <dt>false alarm</dt><dd>an item flagged as leaked that did not actually leak</dd>
 </dl></div>
 
-<h3>How contamination changes the score</h3>
+<h3 id="s2-3-en">How contamination changes the score</h3>
 <p>The example has two simulated models. Model A memorised its training data: on a leaked item it recalls the answer 95% of the time, and it gets other items right 62% of the time. Model B memorised nothing and gets any item right 66% of the time. So <strong>on questions it has never seen, B is the better model</strong>. Look at the result:</p>
 <table>
 <tr><th></th><th>All 400 items</th><th>Clean 298 items only</th></tr>
@@ -212,6 +217,7 @@
 <tr><td>Model B</td><td>0.662</td><td>0.681</td></tr>
 </table>
 <p>On the full benchmark A leads by more than five points, and it is tempting to conclude "A is better". But drop the 102 flagged items and look at the 298 clean ones, and B is ahead. A's lead came not from skill but from having seen a quarter of the test.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-contamination-effect.en.png" alt="A bar chart. On all 400 items model A scores 0.715 and model B 0.662. On the 298 clean items only, model A scores 0.628 and model B 0.681."><figcaption>On the clean items the ranking flips. A's lead came from questions it had already seen.</figcaption></figure>
 <p>Remedies used in practice:</p>
 <ul>
 <li>If you can see the training data, check the test items against it and remove the overlaps.</li>
@@ -221,7 +227,7 @@
 <li>Look for signs of memorisation, such as a model continuing a test question word for word from its first few words.</li>
 </ul>
 
-<h2>3. Scores wobble: the bootstrap and confidence intervals</h2>
+<h2 id="s3-en">3. Scores wobble: the bootstrap and confidence intervals</h2>
 <div class="intuition">
 <p>When you taste soup with a spoon, each spoonful tastes a little different. The pot has one taste, but you only ever taste one spoonful. A benchmark score is one spoonful from "the world of all possible questions": another 300 questions of the same kind would have given a slightly different score. You need to know how big that wobble is to read a score properly.</p>
 </div>
@@ -232,7 +238,7 @@
 <dt>sampling with replacement</dt><dd>putting each draw back before drawing again, so an item can be drawn twice or more, or not at all</dd>
 </dl></div>
 
-<h3>The bootstrap by hand</h3>
+<h3 id="s3-1-en">The bootstrap by hand</h3>
 <p>Take a tiny test with only 5 items. Writing 1 for an item the model got right and 0 for one it got wrong gives [1, 1, 0, 1, 0], a score of 3 ÷ 5 = 0.6. Now draw item numbers (0 to 4) five times <strong>with replacement</strong> to make a "pretend test", and mark it again. These are the draws the example actually made:</p>
 <table>
 <tr><th>Resample</th><th>Items drawn</th><th>Right or wrong</th><th>Score</th></tr>
@@ -243,8 +249,9 @@
 <tr><td>5</td><td>2, 1, 0, 4, 3</td><td>0, 1, 1, 0, 1</td><td>0.6</td></tr>
 </table>
 <p>Same model, same answers — yet depending on which items are drawn, the score moves between 0.4 and 0.8. With only 5 items the wobble is huge. Do this thousands of times, sort the scores from smallest to largest, and cut 2.5% off each end: the <strong>middle 95%</strong> that remains is the bootstrap 95% confidence interval.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-bootstrap-resamples.en.png" alt="Six rows of five cells with item numbers 0 to 4. The top row is the original exam (score 0.6); the five rows below are resamples such as 0, 3, 3, 2, 2, with scores 0.6, 0.8, 0.6, 0.4 and 0.6. Right answers are green, wrong ones red."><figcaption>Items drawn twice or left out make the score move between 0.4 and 0.8.</figcaption></figure>
 
-<h3>The real result</h3>
+<h3 id="s3-2-en">The real result</h3>
 <p>The example repeats this 5,000 times on the 298 clean items:</p>
 <table>
 <tr><th>Model</th><th>Score</th><th>95% CI (bootstrap)</th></tr>
@@ -252,8 +259,9 @@
 <tr><td>B</td><td>0.681</td><td>[0.628, 0.735]</td></tr>
 </table>
 <p>The two intervals overlap — the top of A's interval (0.681) is exactly B's score. Even with about 300 items, a score can move up or down by more than five points.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-ci-overlap.en.png" alt="An interval chart. Model A: 0.628 [0.574, 0.681]; model B: 0.681 [0.628, 0.735]. The overlap from 0.628 to 0.681 is shaded light orange."><figcaption>The two confidence intervals overlap a lot. B scores higher, but the gap sits inside the wobble.</figcaption></figure>
 
-<h3>A quick estimate with a formula</h3>
+<h3 id="s3-3-en">A quick estimate with a formula</h3>
 <p>When each item is simply right or wrong, you can also estimate the size of the wobble with a formula. First by hand: a model that got 50 of 100 items right has p = 0.5 and n = 100.</p>
 <ul>
 <li>p × (1 − p) = 0.5 × 0.5 = 0.25</li>
@@ -276,8 +284,9 @@
 <tr><td>10,000</td><td>√(0.25 ÷ 10000) = 0.005</td><td>±1 point</td></tr>
 </table>
 <p>To halve the wobble you need <strong>four times</strong> as many items, because of the square root. The example also uses this formula: Model A gets a standard error of 0.028 and the interval [0.573, 0.682]; Model B gets 0.027 and [0.628, 0.734]. That is almost the same as the bootstrap ([0.574, 0.681] and [0.628, 0.735]). Two different methods giving the same answer is reassuring.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-ci-width-vs-items.en.png" alt="A curve of the half-width of the 95% interval (vertical) against the number of items n (horizontal, log scale). Dots mark n = 100 at ±10 points, 400 at ±5, 1,600 at ±2.5 and 10,000 at ±1."><figcaption>Each time the items grow fourfold the half-width halves. The curve is steep at first and then flattens.</figcaption></figure>
 
-<h2>4. Comparing two models fairly: paired comparisons</h2>
+<h2 id="s4-en">4. Comparing two models fairly: paired comparisons</h2>
 <div class="intuition">
 <p>To compare two runners, you would not let one run on a sunny day on flat ground and the other on a rainy day uphill: weather and road would create a difference. To be fair, they run <strong>on the same day, on the same track</strong>, side by side. Comparing models on the same items, side by side, removes the wobble that comes from "some items are easy for everyone".</p>
 </div>
@@ -291,7 +300,9 @@
 <li>95% confidence interval for the difference: [−0.020, +0.128]</li>
 <li>B was ahead in 92% of the 5,000 resamples.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-paired-resample.en.png" alt="A box 'the same resampled items' has arrows to 'score model A' and 'score model B', which both lead to a 'difference B − A' box. A note says to repeat this 5,000 times."><figcaption>Both models are scored on the very same items; that is the heart of a paired comparison. A sketch of the idea.</figcaption></figure>
 <p>An interval from −0.020 to +0.128 means the true difference could be "A ahead by 2 points" or "B ahead by 13 points". Because the interval <strong>includes 0</strong>, this benchmark alone cannot tell us confidently which model is better. The 92% does not mean "a 92% chance that B is better" either; it is just the share of resampled tests that B won.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-difference-interval.en.png" alt="On a number line the interval for B − A is drawn as +0.054 [−0.020, +0.128]. A dashed line marks 0 and the interval crosses it; the part left of 0 is light red."><figcaption>The interval passes through 0, so this benchmark alone cannot say which model is better.</figcaption></figure>
 <p><strong>A score without an interval is only half a result, and a ranking without a paired comparison is a guess.</strong> The honest conclusion here is not "B is better", and certainly not "A is better" as the contaminated full benchmark suggested, but "no reliable difference on this benchmark". More items narrow the interval; as the table in section 3 shows, with a few hundred items a difference of a few points is usually buried in the noise.</p>
 <p>The same thinking applies wherever randomness is involved:</p>
 <ul>
@@ -299,7 +310,7 @@
 <li>Compare 20 models at once and, even if all are equally good, one will stand out by luck. When testing many things at the same time, allow for <strong>multiple comparisons</strong> by using a stricter standard.</li>
 </ul>
 
-<h2>5. The LLM judge and its habits</h2>
+<h2 id="s5-en">5. The LLM judge and its habits</h2>
 <div class="intuition">
 <p>Picture the judges at a cooking contest. One is generous to the first dish they taste, one loves big portions, one recognises cooks trained at their own restaurant and takes their side. Even a skilled judge with such habits gets the ranking wrong. AI judges have exactly these habits.</p>
 </div>
@@ -311,7 +322,7 @@
 <dt>self-preference</dt><dd>the habit of preferring answers written by the judge's own model family</dd>
 </dl></div>
 
-<h3>Building a simulated judge</h3>
+<h3 id="s5-1-en">Building a simulated judge</h3>
 <p>We cannot look inside a real judge, so the example <a href="#ex-llm_judge">llm_judge.py</a> builds a <em>simulated</em> judge with these three habits planted on purpose. For each of 1,000 answer pairs it fixes the true quality (higher is better), the length in words (unrelated to quality) and whether the answer comes from the judge's own family. Because we know the true quality, we can always check whether the judge was right.</p>
 <p>The judge scores each answer as "true quality + 0.6 if shown first + 0.004 per word + 0.5 if from its own family + a little noise". Let's work through the first pair (pair 0) by hand. Answer 0 has quality +0.13, 383 words and comes from another family; answer 1 has quality −0.13, 251 words and comes from the judge's family. Answer 0 is truly better.</p>
 <table>
@@ -320,8 +331,9 @@
 <tr><td>Answer 1 (second)</td><td>−0.13</td><td>0</td><td>0.004 × 251 = 1.004</td><td>+0.5</td><td>1.374</td></tr>
 </table>
 <p>The quality difference is only 0.26, while the length bonuses differ by 0.528 and the order bonus is 0.6. In this pair the habits happened to push toward the right answer, but had answer 1 been longer and shown first, the habits would have overturned the quality.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-judge-bonuses.en.png" alt="Two columns side by side. Answer 0 (first): quality +0.13, shown first +0.6, length 0.004 × 383 = 1.532, same family 0, total 2.262. Answer 1 (second): quality −0.13, shown first 0, length 0.004 × 251 = 1.004, same family +0.5, total 1.374. Quality is green, the habits red."><figcaption>The real quality gap (green) is small, while the judge's habits (red) move the totals a lot.</figcaption></figure>
 
-<h3>How often is the judge right? Agreement and Cohen's kappa</h3>
+<h3 id="s5-2-en">How often is the judge right? Agreement and Cohen's kappa</h3>
 <p>The simplest measure of a judge is the share of verdicts that match the truth (agreement). But agreement alone can fool you: flipping a coin is right 50% of the time. So we also look at <strong>Cohen's kappa</strong>, which removes "what luck alone would get right".</p>
 <div class="terms"><dl>
 <dt>agreement</dt><dd>the share of pairs where the judge's verdict equals the truth</dd>
@@ -336,31 +348,35 @@
 </ul>
 <p class="formula">κ = (p<sub>o</sub> − p<sub>e</sub>) ÷ (1 − p<sub>e</sub>)</p>
 <p class="read">How to read it: "kappa is the observed agreement p<sub>o</sub> minus the agreement expected by luck p<sub>e</sub>, divided by 1 minus p<sub>e</sub>." The top is "how much better than luck", the bottom is "the most it could have been better than luck".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-kappa-by-hand.en.png" alt="Two rows of ten cells. The truth is five 'answer 1' then five 'answer 0'; the judge says seven 'answer 1' then three 'answer 0'. Eight matching cells are green, two differing cells red. Below: luck-expected agreement 0.7 × 0.5 + 0.3 × 0.5 = 0.50, and κ = (0.8 − 0.5) ÷ (1 − 0.5) = 0.60."><figcaption>Take the luck share 0.50 out of the agreement 0.8 and rescale, and kappa is 0.60. The cell layout is one example built to match the numbers in the text. A sketch of the idea.</figcaption></figure>
 <p>The example computes the same demo and prints <code>demo: agreement 0.8, kappa 0.60</code>.</p>
 
-<h3>Judging each pair once</h3>
+<h3 id="s5-3-en">Judging each pair once</h3>
 <p>The example first judges every pair once, always showing answer 0 first. The judge agreed with the truth on 0.794 of pairs, with kappa 0.587. But it chose the <strong>first answer</strong> 65% of the time, although the first answer was truly better in only 51% of pairs. That is position bias, made visible.</p>
 
-<h2>6. Reducing the judge's habits</h2>
+<h2 id="s6-en">6. Reducing the judge's habits</h2>
 <div class="intuition">
 <p>To make a taste test fair, swap the order of the plates and taste again. If a habit comes from the order, the verdict will flip when the order changes, and combining the two verdicts cancels the effect of order. But "loving big portions" does not go away when the order changes. Each habit needs its own remedy.</p>
 </div>
-<h3>Ask again with the order swapped</h3>
+<h3 id="s6-1-en">Ask again with the order swapped</h3>
 <p>The simplest test for position bias is to <strong>swap the order</strong> and judge again. A consistent judge picks the same answer. This judge changed its verdict on 30% of pairs: in three pairs out of ten, the order decided the verdict. Two remedies use this:</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-swap-order.en.png" alt="Two rows. In the first, answer 0 is in the first slot and answer 1 in the second, and the judge picks answer 0. In the second the order is swapped, answer 1 comes first, and the judge picks answer 1. A note says: same two answers, verdict flips."><figcaption>A judge that likes the first slot changes its verdict when only the order changes. In the text, 30% of pairs did this. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Method</th><th>Pairs used</th><th>Agreement with truth</th></tr>
 <tr><td>judge in one order only</td><td>100%</td><td>0.794 (kappa 0.587)</td></tr>
 <tr><td>average the scores of both orders</td><td>100%</td><td>0.850 (kappa 0.700)</td></tr>
 <tr><td>use only pairs where both orders agree</td><td>70%</td><td>0.915</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-swap-fixes.en.png" alt="Three bars of agreement with the truth: one order 0.794 (100% of pairs used), both orders averaged 0.850 (100%), only pairs with the same verdict 0.915 (70%)."><figcaption>Averaging raises agreement; keeping only consistent pairs raises it more but throws away 30% of the data.</figcaption></figure>
 <p>Averaging the two orders attaches the "shown first" bonus once to each answer, so it cancels. Keeping only order-consistent pairs is more accurate but throws away 30% of the data. The pairs thrown away are the close calls, where the two answers' scores were near enough that the order bonus alone could flip the verdict.</p>
 
-<h3>Habits that survive the swap</h3>
+<h3 id="s6-2-en">Habits that survive the swap</h3>
 <p>Swapping the order removes only position bias: length and family stay the same whichever answer comes first.</p>
 <ul>
 <li><strong>Verbosity</strong>: among the 150 pairs the averaged judge still got wrong, it had chosen the <em>longer</em> answer 89% of the time. Without a length bias this would be near 50%.</li>
 <li><strong>Self-preference</strong>: in the 441 pairs where exactly one answer came from the judge's family, the judge picked its own family's answer 65% of the time, though that answer was truly better in only 52%.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-habits-that-stay.en.png" alt="Four horizontal bars. Of 150 wrong verdicts the judge chose the longer answer 89% of the time, against about 50% with no bias. In 441 pairs with one own-family answer the judge picked it 65% of the time, though it was truly better 52% of the time."><figcaption>Swapping the order leaves the habits about length and family. The red bars are far longer than the grey reference bars.</figcaption></figure>
 <p>These habits need other remedies:</p>
 <ul>
 <li>Use a judge from a <strong>different family</strong> from the models being evaluated.</li>
@@ -375,7 +391,7 @@
 <p>Human raters need the same care. People get tired and skim, are drawn to long answers and are swayed by order. So give clear guidelines, have several people rate each item, and report inter-rater agreement.</p>
 <p>Evaluation does not end here. <a class="xref" href="../xai/" title="Explainable AI">Chapter 50</a> asks <em>why</em> a model gives the answer it does, and <a class="xref" href="../safety/" title="AI Safety">Chapter 51</a> asks how to test whether a model is safe. Both rely on the habits of this chapter: first check a method where you know the truth, and attach the size of the wobble to every number.</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li>A benchmark score is an average over a sample of items. It is evidence of ability only if the items are new, numerous enough, graded correctly and measured under the same conditions.</li>
@@ -386,7 +402,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> The item is "my cat sat on the warm mat" and the training sentence is "the cat sat on the mat". Compute the item's 3-gram overlap with a table. <em>Hint: the item has 5 3-grams. How many of them are also in the training sentence?</em></li>
@@ -404,15 +420,16 @@
 <p><strong>이 장에서 하는 일:</strong> "모델 X가 72점"이라는 숫자를 <em>언제 믿어도 되는지</em> 따져 봅니다. 점수를 흔드는 세 가지 문제, 즉 시험 문제가 미리 새어 나간 경우(오염), 문제가 적어서 점수가 우연에 흔들리는 경우(잡음), 채점자가 버릇 있는 AI인 경우(심판 편향)를 하나씩 손으로 계산해 보고, 코드로 확인합니다. 이 장은 <em>LLM Textbooks</em> 2권이 다루는 신뢰할 수 있는 평가의 흐름을 따릅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>시험 전날 문제지가 유출되었다고 해 봅시다. 그 문제지를 본 학생은 100점을 받겠지만, 그 점수는 실력이 아니라 <strong>기억</strong>을 잽니다. 또 문제가 5개뿐인 쪽지 시험이라면, 실력이 같은 두 학생도 어떤 문제가 나왔느냐에 따라 점수가 크게 달라집니다. 채점하는 선생님이 글씨가 긴 답안을 좋아한다면, 그 점수는 <strong>길이</strong>도 함께 잽니다. AI 모델의 점수에서도 똑같은 일이 일어납니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>기네스 양조장의 "스튜던트" (1908년)</h3>
 <p>윌리엄 고셋은 1899년 더블린의 기네스 양조장에 들어간 화학자였습니다. 맥주 재료인 보리의 품종을 비교하는 일을 했는데, 실험 한 번에 쓸 수 있는 표본은 몇 개뿐이었습니다. 당시 통계학자들은 수백 개씩 되는 관측값을 다루는 데 익숙했고, 표본이 아주 작을 때 평균을 얼마나 믿어야 하는지는 제대로 답이 없었습니다.</p>
 <p>고셋은 이 문제를 직접 풀어 1908년 논문 "평균의 확률오차"를 학술지 <em>Biometrika</em>에 냈습니다. 회사는 직원이 맥주나 기네스, 본명을 논문에 쓰지 못하게 했습니다. 그래서 그는 "스튜던트"라는 필명으로 발표했습니다. 이 분포는 오늘날 "스튜던트 t 분포"라고 불립니다. 표본이 작을수록 곡선의 꼬리가 두꺼워서, 같은 95% 확신을 얻으려면 더 넓은 오차 범위를 잡아야 합니다.</p>
-<figure class="story-figure"><img src="../content/eval-trust/media/story.ko.png" alt="왼쪽은 정규분포 곡선과 표본이 2개, 5개, 10개일 때의 t 분포 곡선을 겹쳐 그린 그래프로, 표본이 작을수록 꼬리가 두껍다. 오른쪽은 표본 크기에 따라 95% 구간에 곱하는 수가 표본 2개의 12.71에서 30개의 2.05까지 줄어드는 곡선이다."><figcaption>스크립트로 계산한 그림입니다. 표본이 작을수록 t 곡선은 낮고 꼬리가 두껍습니다. 오른쪽은 표본이 늘어날수록 오차 범위가 정규분포의 1.96에 가까워지는 모습입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/story.ko.png" alt="왼쪽은 정규분포 곡선과 표본이 2개, 5개, 10개일 때의 t 분포 곡선을 겹쳐 그린 그래프로, 표본이 작을수록 꼬리가 두껍다. 오른쪽은 표본 크기에 따라 95% 구간에 곱하는 수가 표본 2개의 12.71에서 30개의 2.05까지 줄어드는 곡선이다."><figcaption>스크립트로 계산한 그림입니다. 표본이 작을수록 t 곡선은 낮고 꼬리가 두껍습니다. 오른쪽은 표본이 늘어날수록 오차 범위가 정규분포의 1.96에 가까워지는 모습입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-story-timeline.ko.png" alt="세 칸짜리 연표. 1899년 더블린의 기네스 양조장에 화학자로 입사, 1908년 논문 '평균의 확률오차'를 Biometrika에 발표, 지금은 '스튜던트 t 분포'로 불린다. 아래에 1908년에는 필명 '스튜던트'로 발표했다고 적혀 있다."><figcaption>고셋의 이야기를 시간 순서로 놓았습니다. 회사 규정 때문에 이름 대신 필명으로 발표한 것이 분포의 이름이 되었습니다.</figcaption></figure>
 <p>이 장에서 말하는 "점수는 문제 수가 적으면 우연에 흔들린다"는 생각이 바로 이 이야기에서 나왔습니다. 벤치마크 문제가 적을수록 점수 옆에 더 넓은 신뢰구간을 붙여야 합니다(<a class="xref" href="../statistics/" title="확률과 통계 기초">8장</a>의 표본과 평균도 함께 떠올려 보세요).</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/William_Sealy_Gosset">Wikipedia — William Sealy Gosset</a> · <a href="https://mathshistory.st-andrews.ac.uk/DSB/Gosset.pdf">MacTutor (Dictionary of Scientific Biography) — Gosset</a></p>
 </div>
@@ -423,9 +440,10 @@
 <li><strong>잡음</strong>: 두 모델의 차이가 우연에 의한 흔들림보다 작다 (3절, 4절).</li>
 <li><strong>심판 편향</strong>: 채점하는 쪽이 자기만의 버릇을 가진 AI 모델이다 (5절, 6절).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-three-checks.ko.png" alt="왼쪽의 '모델 X 72%' 상자에서 화살표 세 개가 오른쪽 상자 세 개로 간다. 상자는 오염(시험 문제가 새지 않았나?), 잡음(문제가 충분히 많은가?), 심판 편향(누가 채점했나?)이고 각각 2절, 3·4절, 5·6절이 적혀 있다."><figcaption>점수 하나를 믿기 전에 던질 세 가지 질문이 이 장의 구성입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>다행히 셋 모두 실용적인 점검 방법이 있습니다. 이 장을 마치면 점수 기사를 읽을 때 "몇 문제로 쟀나요? 문제가 새지는 않았나요? 누가 채점했나요?"라고 물을 수 있게 됩니다.</p>
 
-<h2>1. 점수는 무엇을 재는가</h2>
+<h2 id="s1-ko">1. 점수는 무엇을 재는가</h2>
 <div class="intuition">
 <p>벤치마크는 학교 시험과 같습니다. 학생의 실력 <em>전체</em>를 재는 것이 아니라, 몇십 개에서 몇천 개의 문제로 이루어진 <strong>표본</strong>을 풀게 하고 그 결과로 실력을 짐작합니다. 짐작이 맞으려면 몇 가지 조건이 지켜져야 합니다.</p>
 </div>
@@ -435,6 +453,7 @@
 <dt>채점 규칙 (grader)</dt><dd>답이 맞았는지 정하는 방법. 정답 문자열과 비교하는 규칙일 수도 있고, 다른 AI 모델일 수도 있습니다</dd>
 </dl></div>
 <p>벤치마크 점수는 결국 "특정한 문항들을, 특정한 형식으로, 특정한 규칙으로 채점한 평균"입니다. 이 숫자가 우리가 궁금한 능력의 증거가 되려면 다음 가정들이 성립해야 합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-score-is-a-sample.ko.png" alt="구름 모양 안에 작은 네모가 많이 흩어져 있고 그중 몇 개만 주황색이다. 주황색 문항에서 '벤치마크(뽑힌 문항)' 상자로, 다시 '점수 = 평균' 상자로 화살표가 이어진다."><figcaption>벤치마크는 가능한 문제 전체가 아니라 그중 뽑힌 일부입니다. 다른 문항이 뽑혔다면 점수도 조금 달랐을 것입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <table>
 <tr><th>가정</th><th>깨지는 방식</th></tr>
 <tr><td>모델이 처음 보는 문항이다</td><td>오염: 문항이나 그 답이 학습 데이터에 있었다 (2절)</td></tr>
@@ -449,7 +468,7 @@
 </dl></div>
 <p>학교가 시험 점수로만 평가받으면 시험에 나오는 것만 가르치게 되는 것과 같습니다. 어떤 벤치마크가 유명해지면 모델들은 일부러든 아니든 그 벤치마크에 맞춰지고, 점수는 원래 재려던 능력에서 점점 멀어집니다. 그래서 평가하는 사람은 늘 새 문항, 다른 형식, 실제 사용 사례로 점수를 다시 확인해야 합니다.</p>
 
-<h2>2. 오염: 시험 문제를 미리 본 모델</h2>
+<h2 id="s2-ko">2. 오염: 시험 문제를 미리 본 모델</h2>
 <div class="intuition">
 <p>시험 문제가 미리 새어 나가 학생이 답을 외웠다면, 그 학생의 점수는 실력이 아니라 기억력을 잽니다. 모델도 마찬가지입니다. 시험 문제가 학습 데이터에 들어 있었다면, 모델은 문제를 <em>풀지</em> 않고 답을 <em>떠올리기</em>만 하면 됩니다.</p>
 </div>
@@ -459,7 +478,7 @@
 </dl></div>
 <p>왜 이런 일이 생길까요? 대형 언어 모델은 웹에서 긁어모은 거대한 글 모음으로 사전 학습됩니다(<a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a>). 그런데 벤치마크 문제도 웹에 공개되어 있고, 블로그나 토론 게시판에 정답 풀이와 함께 복사되기도 합니다. 학습 데이터는 너무 커서 사람이 다 읽어 볼 수 없고, 무엇이 들어 있는지 다 공개되지 않는 경우도 많습니다. 그래서 오염은 "없다"고 장담하기가 어렵습니다.</p>
 
-<h3>오염 찾기: n-gram 중복</h3>
+<h3 id="s2-1-ko">오염 찾기: n-gram 중복</h3>
 <p>흔한 탐지 방법은 시험 문항과 학습 데이터가 <strong>똑같은 구절</strong>을 얼마나 공유하는지 세는 것입니다. 이때 구절의 단위로 n-gram을 씁니다.</p>
 <div class="terms"><dl>
 <dt>n-gram</dt><dd>글에서 연달아 나오는 단어 n개의 묶음. "the cat sat"는 3-gram 하나입니다</dd>
@@ -474,24 +493,26 @@
 <tr><td>on the mat</td><td>아니요 (s2는 "on the sofa")</td></tr>
 </table>
 <p>s1의 3-gram 4개 가운데 2개가 s2에도 있으므로 중복도는 2 ÷ 4 = 0.50입니다. 코드도 <code>overlap of s1 with s2: 2 of 4 = 0.50</code>이라고 출력합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-ngram-overlap.ko.png" alt="위쪽에 s1 'the cat sat on the mat'과 s2 'a cat sat on the sofa'가 단어 상자로 줄지어 있다. 오른쪽에 s1의 3-gram 네 개가 있고 'cat sat on'과 'sat on the'만 초록색(예), 나머지는 빨간색(아니요)이다. 아래 상자에 중복도 = 2 ÷ 4 = 0.50."><figcaption>겹치는 3-gram을 초록색으로 표시했습니다. 4개 가운데 2개가 겹쳐 중복도가 0.50입니다.</figcaption></figure>
 <p class="formula">중복도 = (학습 데이터에도 있는 n-gram의 수) ÷ (그 문항의 n-gram 전체 수)</p>
 <p class="read">읽는 법: "중복도는, 문항의 n-gram 중에서 학습 데이터 어딘가에 똑같이 나오는 것이 몇 개인지를, 문항의 n-gram 전체 개수로 나눈 값." 0이면 한 구절도 겹치지 않고, 1이면 모든 구절이 겹칩니다.</p>
 <p>진짜 검사는 n = 8로 합니다. 단어 8개가 순서까지 똑같이 겹치는 일은 우연히는 잘 일어나지 않기 때문입니다.</p>
 
-<h3>실험: 벤치마크의 4분의 1을 흘려 넣기</h3>
+<h3 id="s2-2-ko">실험: 벤치마크의 4분의 1을 흘려 넣기</h3>
 <p>예제는 "Hana has 36 stamps and collects 44 more stamps on Sunday. How many stamps does Hana have now?" 같은 문장제를 자동으로 만듭니다. 학습용 문제 3,000개를 만들고, 시험용으로 새 문제 300개와 학습 데이터에서 그대로 베낀 문제 100개를 섞어 400문항짜리 벤치마크를 만듭니다. 즉 벤치마크의 25%가 유출된 상태입니다. 실제 평가자는 어느 문항이 유출되었는지 모르지만, 우리는 정답을 알고 있으니 검사가 잘 되는지 확인할 수 있습니다.</p>
 <p>중복도가 0.8 이상인 문항을 "오염"으로 표시했더니 결과는 이렇습니다.</p>
 <ul>
 <li>표시된 문항 102개: 유출된 100개를 <strong>모두</strong> 잡았고, 나머지 2개는 거짓 경보입니다.</li>
 <li>평균 중복도: 유출된 문항은 1.00, 새 문항은 0.53입니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-flagged-split.ko.png" alt="400문항을 나타내는 가로 막대가 빨간색 유출 100, 아주 얇은 주황색 2, 초록색 깨끗한 문항 298로 나뉘어 있다. 빨간 괄호는 표시된 문항 102(유출 100 + 거짓 경보 2), 초록 괄호는 나머지 298개이다."><figcaption>표시된 102문항에는 진짜 유출 100개와 거짓 경보 2개가 섞여 있습니다. 거짓 경보는 막대에서 거의 보이지 않을 만큼 작습니다.</figcaption></figure>
 <p>새 문항의 중복도가 0.53이나 된다는 점을 눈여겨보세요. 새 문항도 학습 데이터와 같은 틀("…has … and buys … more …")로 만들었기 때문에, 베끼지 않았어도 구절을 많이 공유합니다. 중복은 "있다/없다"가 아니라 <strong>정도의 문제</strong>이고, 어디에 선을 긋느냐(임곗값)가 거짓 경보를 얼마나 받아들일지를 정합니다.</p>
 <div class="terms"><dl>
 <dt>임곗값 (threshold)</dt><dd>"이 값 이상이면 표시한다"고 정한 기준선. 여기서는 0.8</dd>
 <dt>거짓 경보 (false alarm)</dt><dd>실제로는 유출되지 않았는데 유출로 표시된 문항</dd>
 </dl></div>
 
-<h3>오염이 점수를 어떻게 바꾸나</h3>
+<h3 id="s2-3-ko">오염이 점수를 어떻게 바꾸나</h3>
 <p>예제에는 가상의 모델 두 개가 있습니다. 모델 A는 학습 데이터를 외웠습니다. 유출된 문항을 만나면 95% 확률로 답을 기억해 내고, 그 밖의 문항은 62% 확률로 맞힙니다. 모델 B는 아무것도 외우지 않았고 어떤 문항이든 66% 확률로 맞힙니다. 즉 <strong>처음 보는 문제에서는 B가 더 나은 모델</strong>입니다. 결과를 보세요.</p>
 <table>
 <tr><th></th><th>전체 400문항</th><th>깨끗한 298문항만</th></tr>
@@ -499,6 +520,7 @@
 <tr><td>모델 B</td><td>0.662</td><td>0.681</td></tr>
 </table>
 <p>전체 벤치마크만 보면 A가 5점 넘게 앞서 "A가 더 좋다"고 결론 내리기 쉽습니다. 하지만 표시된 102문항을 빼고 깨끗한 298문항만 보면 B가 앞섭니다. A의 앞섬은 실력이 아니라 시험의 4분의 1을 미리 본 덕분이었습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-contamination-effect.ko.png" alt="막대그래프. 전체 400문항에서 모델 A 0.715, 모델 B 0.662. 깨끗한 298문항만 보면 모델 A 0.628, 모델 B 0.681."><figcaption>깨끗한 문항만 보면 순위가 뒤집힙니다. A의 앞섬은 미리 본 문제 덕분이었습니다.</figcaption></figure>
 <p>실제로 쓰는 대책은 다음과 같습니다.</p>
 <ul>
 <li>학습 데이터를 볼 수 있다면, 테스트 문항을 학습 데이터와 대조해 겹치는 것을 걸러 냅니다.</li>
@@ -508,7 +530,7 @@
 <li>모델이 문제의 첫 몇 단어만 보고 나머지를 글자 그대로 이어 쓰는지 같은, 외웠다는 징후를 확인합니다.</li>
 </ul>
 
-<h2>3. 점수는 흔들린다: 부트스트랩과 신뢰구간</h2>
+<h2 id="s3-ko">3. 점수는 흔들린다: 부트스트랩과 신뢰구간</h2>
 <div class="intuition">
 <p>국을 끓이다 한 숟가락 떠서 간을 보면, 숟가락마다 맛이 조금씩 다릅니다. 국 전체의 맛은 하나지만, 우리가 맛보는 것은 늘 한 숟가락이기 때문입니다. 벤치마크 점수도 "문제 전체 세계"에서 떠낸 한 숟가락입니다. 같은 종류의 다른 문제 300개를 떠냈다면 점수가 조금 달랐을 것입니다. 이 흔들림이 얼마나 큰지 알아야 점수를 제대로 읽을 수 있습니다.</p>
 </div>
@@ -519,7 +541,7 @@
 <dt>복원 추출 (sampling with replacement)</dt><dd>뽑은 것을 다시 넣고 또 뽑는 방식. 같은 문항이 두 번 이상 뽑힐 수도, 한 번도 안 뽑힐 수도 있습니다</dd>
 </dl></div>
 
-<h3>손으로 해 보는 부트스트랩</h3>
+<h3 id="s3-1-ko">손으로 해 보는 부트스트랩</h3>
 <p>문항이 5개뿐인 아주 작은 시험을 생각해 봅시다. 모델이 맞힌 문항은 1, 틀린 문항은 0으로 적으면 [1, 1, 0, 1, 0]이고 점수는 3 ÷ 5 = 0.6입니다. 이제 문항 번호(0부터 4)를 <strong>복원 추출</strong>로 5번 뽑아 "가짜 시험지"를 만들고 다시 채점합니다. 예제가 실제로 뽑은 결과입니다.</p>
 <table>
 <tr><th>다시 뽑기</th><th>뽑힌 문항 번호</th><th>그 문항들의 정답 여부</th><th>점수</th></tr>
@@ -530,8 +552,9 @@
 <tr><td>5</td><td>2, 1, 0, 4, 3</td><td>0, 1, 1, 0, 1</td><td>0.6</td></tr>
 </table>
 <p>같은 모델, 같은 답인데도 어떤 문항이 뽑히느냐에 따라 점수가 0.4에서 0.8까지 오갑니다. 문항이 5개뿐이라 흔들림이 아주 큽니다. 이렇게 다시 뽑기를 수천 번 하고, 나온 점수들을 작은 것부터 늘어놓은 뒤 양쪽 끝 2.5%씩을 잘라 내면 <strong>가운데 95%</strong>가 남습니다. 이것이 부트스트랩 95% 신뢰구간입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-bootstrap-resamples.ko.png" alt="문항 번호 0부터 4가 적힌 다섯 칸 줄이 여섯 개. 맨 위는 원래 시험(점수 0.6), 아래 다섯 줄은 다시 뽑기 1~5로 번호 0, 3, 3, 2, 2 등이 적히고 점수는 0.6, 0.8, 0.6, 0.4, 0.6이다. 맞힌 문항은 초록, 틀린 문항은 빨강이다."><figcaption>같은 문항이 두 번 뽑히거나 빠지면서 점수가 0.4에서 0.8까지 달라집니다.</figcaption></figure>
 
-<h3>실제 결과</h3>
+<h3 id="s3-2-ko">실제 결과</h3>
 <p>예제는 깨끗한 298문항으로 이 과정을 5,000번 되풀이합니다.</p>
 <table>
 <tr><th>모델</th><th>점수</th><th>95% 신뢰구간 (부트스트랩)</th></tr>
@@ -539,8 +562,9 @@
 <tr><td>B</td><td>0.681</td><td>[0.628, 0.735]</td></tr>
 </table>
 <p>두 구간은 겹칩니다. A의 구간 위쪽 끝(0.681)이 B의 점수와 같을 정도입니다. 문항이 300개쯤 되어도 점수는 위아래로 5점 넘게 흔들릴 수 있다는 뜻입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-ci-overlap.ko.png" alt="가로 구간 그림. 모델 A는 0.628 [0.574, 0.681], 모델 B는 0.681 [0.628, 0.735]이고 두 구간이 겹치는 0.628에서 0.681 부분이 연한 주황색으로 칠해져 있다."><figcaption>두 신뢰구간이 크게 겹칩니다. 점수만 보면 B가 앞서지만 흔들림 안에 들어 있습니다.</figcaption></figure>
 
-<h3>공식으로 빠르게 어림하기</h3>
+<h3 id="s3-3-ko">공식으로 빠르게 어림하기</h3>
 <p>정답/오답처럼 두 가지 결과만 있는 점수라면, 흔들림의 크기를 공식으로도 어림할 수 있습니다. 먼저 손으로 해 봅시다. 어떤 모델이 문항 100개 중 50개를 맞혔다면 p = 0.5, n = 100입니다.</p>
 <ul>
 <li>p × (1 − p) = 0.5 × 0.5 = 0.25</li>
@@ -563,8 +587,9 @@
 <tr><td>10,000</td><td>√(0.25 ÷ 10000) = 0.005</td><td>±1점</td></tr>
 </table>
 <p>흔들림을 절반으로 줄이려면 문항이 <strong>4배</strong> 필요합니다. 제곱근 때문입니다. 예제도 이 공식으로 계산해 봅니다. 모델 A는 표준오차 0.028, 구간 [0.573, 0.682]이고, 모델 B는 0.027, [0.628, 0.734]입니다. 부트스트랩 결과([0.574, 0.681]과 [0.628, 0.735])와 거의 같습니다. 서로 다른 두 방법이 같은 답을 내니 믿음이 갑니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-ci-width-vs-items.ko.png" alt="문항 수 n(가로, 로그 눈금)에 따라 95% 구간의 반폭(세로)이 내려가는 곡선. n = 100에서 ±10점, 400에서 ±5점, 1,600에서 ±2.5점, 10,000에서 ±1점에 점이 찍혀 있다."><figcaption>문항이 4배가 될 때마다 반폭이 절반이 됩니다. 곡선은 처음에 가파르다가 점점 완만해집니다.</figcaption></figure>
 
-<h2>4. 두 모델 공정하게 비교하기: 대응 비교</h2>
+<h2 id="s4-ko">4. 두 모델 공정하게 비교하기: 대응 비교</h2>
 <div class="intuition">
 <p>두 달리기 선수를 비교할 때, 한 사람은 맑은 날 평지에서, 다른 사람은 비 오는 날 언덕에서 달리게 하면 날씨와 길 때문에 차이가 생깁니다. 공정하게 비교하려면 <strong>같은 날, 같은 길</strong>에서 나란히 달리게 해야 합니다. 모델도 같은 문항에서 나란히 비교하면 "어떤 문항은 누구에게나 쉽다"는 데서 오는 흔들림이 지워집니다.</p>
 </div>
@@ -578,7 +603,9 @@
 <li>차이의 95% 신뢰구간: [−0.020, +0.128]</li>
 <li>5,000번 중 92%에서 B가 앞섰습니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-paired-resample.ko.png" alt="'다시 뽑은 같은 문항' 상자에서 화살표가 '모델 A 채점'과 '모델 B 채점' 상자로 갔다가 '차이 B − A' 상자로 모인다. 아래에 5,000번 되풀이한다고 적혀 있다."><figcaption>두 모델이 같은 문항을 푼다는 점이 대응 비교의 핵심입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>구간이 −0.020부터 +0.128까지 걸쳐 있다는 것은, 진짜 차이가 "A가 2점 앞섬"일 수도, "B가 13점 앞섬"일 수도 있다는 뜻입니다. 구간이 <strong>0을 포함하므로</strong>, 이 벤치마크만으로는 어느 쪽이 낫다고 자신 있게 말할 수 없습니다. 92%라는 숫자도 "B가 나을 확률이 92%"라는 뜻이 아니라, 다시 뽑은 시험지 가운데 B가 이긴 비율일 뿐입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-difference-interval.ko.png" alt="수평선 위에 B − A의 구간이 +0.054 [−0.020, +0.128]로 그려져 있다. 0에 점선이 있고 구간이 점선을 가로지른다. 0 왼쪽 부분은 연한 빨강이다."><figcaption>구간이 0을 지나므로 이 벤치마크만으로는 어느 쪽이 낫다고 말할 수 없습니다.</figcaption></figure>
 <p><strong>구간 없는 점수는 반쪽짜리이고, 대응 비교 없는 순위는 추측입니다.</strong> 여기서 정직한 결론은 "B가 낫다"도 아니고, 오염된 전체 벤치마크가 보여 준 "A가 낫다"는 더욱 아닌, "이 벤치마크에서는 믿을 만한 차이가 없다"입니다. 문항이 많아지면 구간이 좁아집니다. 3절의 표처럼, 수백 문항으로는 몇 점 차이가 대개 잡음 안에 묻힙니다.</p>
 <p>같은 생각은 무작위성이 끼어드는 모든 곳에 적용됩니다.</p>
 <ul>
@@ -586,7 +613,7 @@
 <li>모델 20개를 한꺼번에 비교하면, 실력이 모두 같아도 그중 하나는 우연히 돋보이기 마련입니다. 이렇게 여러 개를 동시에 검사할 때는 <strong>다중 비교</strong>를 고려해 더 엄격한 기준을 씁니다.</li>
 </ul>
 
-<h2>5. LLM 심판과 그 버릇</h2>
+<h2 id="s5-ko">5. LLM 심판과 그 버릇</h2>
 <div class="intuition">
 <p>요리 대회 심사위원을 떠올려 보세요. 어떤 심사위원은 처음 맛본 요리에 점수를 후하게 주고, 어떤 심사위원은 양이 많은 접시를 좋아하고, 어떤 심사위원은 자기 식당 출신 요리사의 요리를 알아보고 편을 듭니다. 실력 있는 심사위원이라도 이런 버릇이 있으면 순위가 틀어집니다. AI 심판도 똑같은 버릇을 가지고 있습니다.</p>
 </div>
@@ -598,7 +625,7 @@
 <dt>자기 선호 (self-preference)</dt><dd>자기와 같은 모델 계열이 쓴 답을 더 좋아하는 버릇</dd>
 </dl></div>
 
-<h3>가상의 심판 만들기</h3>
+<h3 id="s5-1-ko">가상의 심판 만들기</h3>
 <p>진짜 심판의 속은 들여다볼 수 없으므로, 예제 <a href="#ex-llm_judge">llm_judge.py</a>는 이 세 버릇을 일부러 심어 둔 <em>가상의</em> 심판을 만듭니다. 답 쌍 1,000개마다 실제 품질(높을수록 좋음), 길이(단어 수, 품질과는 무관), 심판과 같은 계열인지 여부를 정해 둡니다. 실제 품질을 알기 때문에 심판이 맞았는지 언제든 확인할 수 있습니다.</p>
 <p>심판은 답마다 점수를 매기는데, 그 점수는 "실제 품질 + 먼저 나왔으면 0.6 + 단어 하나마다 0.004 + 같은 계열이면 0.5 + 약간의 잡음"입니다. 첫 번째 쌍(pair 0)으로 손계산을 해 봅시다. 답 0은 품질 +0.13, 길이 383단어, 다른 계열이고, 답 1은 품질 −0.13, 길이 251단어, 같은 계열입니다. 실제로는 답 0이 더 낫습니다.</p>
 <table>
@@ -607,8 +634,9 @@
 <tr><td>답 1 (나중)</td><td>−0.13</td><td>0</td><td>0.004 × 251 = 1.004</td><td>+0.5</td><td>1.374</td></tr>
 </table>
 <p>품질 차이는 0.26뿐인데, 길이 보너스 차이가 0.528, 순서 보너스가 0.6입니다. 이 쌍에서는 버릇이 우연히 정답 쪽을 밀어 주었지만, 답 1이 더 길고 먼저 나왔다면 버릇이 품질을 뒤집었을 것입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-judge-bonuses.ko.png" alt="나란한 두 열. 답 0(먼저): 품질 +0.13, 먼저 보임 +0.6, 길이 0.004 × 383 = 1.532, 같은 계열 0, 합계 2.262. 답 1(나중): 품질 −0.13, 먼저 보임 0, 길이 0.004 × 251 = 1.004, 같은 계열 +0.5, 합계 1.374. 품질은 초록, 나머지 버릇은 빨강이다."><figcaption>진짜 실력 차이(초록)는 작고, 심판의 버릇(빨강)이 합계를 크게 움직입니다.</figcaption></figure>
 
-<h3>심판이 얼마나 맞나: 일치율과 코헨의 카파</h3>
+<h3 id="s5-2-ko">심판이 얼마나 맞나: 일치율과 코헨의 카파</h3>
 <p>심판의 실력을 재는 가장 단순한 방법은 정답과 일치한 비율(일치율)입니다. 하지만 일치율만 보면 속을 수 있습니다. 동전을 던져서 판정해도 50%는 맞기 때문입니다. 그래서 "운으로도 맞출 수 있는 만큼"을 걸러 낸 <strong>코헨의 카파</strong>를 함께 봅니다.</p>
 <div class="terms"><dl>
 <dt>일치율 (agreement)</dt><dd>심판의 판정이 정답과 같은 쌍의 비율</dd>
@@ -623,31 +651,35 @@
 </ul>
 <p class="formula">κ = (p<sub>o</sub> − p<sub>e</sub>) ÷ (1 − p<sub>e</sub>)</p>
 <p class="read">읽는 법: "카파는, 관찰된 일치율 p<sub>o</sub>에서 운으로 기대되는 일치율 p<sub>e</sub>를 뺀 값을, 1에서 p<sub>e</sub>를 뺀 값으로 나눈 것." 분자는 "운보다 얼마나 더 맞혔나", 분모는 "운보다 더 맞힐 수 있었던 최대치"입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-kappa-by-hand.ko.png" alt="열 칸짜리 줄 두 개. 정답은 답 1이 5개 다음에 답 0이 5개. 심판은 답 1이 7개 다음에 답 0이 3개이고, 일치하는 8칸은 초록, 어긋난 2칸은 빨강이다. 아래에 운으로 기대되는 일치 0.7 × 0.5 + 0.3 × 0.5 = 0.50, 그리고 κ = (0.8 − 0.5) ÷ (1 − 0.5) = 0.60."><figcaption>일치율 0.8에서 운으로 맞힐 몫 0.50을 빼고 나누면 카파 0.60이 됩니다. 칸의 배치는 본문의 숫자에 맞춰 그린 한 예입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제도 같은 시범을 계산해 <code>demo: agreement 0.8, kappa 0.60</code>을 출력합니다.</p>
 
-<h3>한 번만 판정했을 때</h3>
+<h3 id="s5-3-ko">한 번만 판정했을 때</h3>
 <p>예제는 먼저 모든 쌍을 한 번씩, 언제나 답 0을 먼저 보여 주며 판정합니다. 심판은 정답과 0.794만큼 일치했고 카파는 0.587이었습니다. 그런데 심판이 <strong>첫 번째 답</strong>을 고른 비율은 65%였습니다. 실제로 첫 번째 답이 더 나은 쌍은 51%뿐인데도 말입니다. 위치 편향이 눈에 보이는 순간입니다.</p>
 
-<h2>6. 심판의 버릇 줄이기</h2>
+<h2 id="s6-ko">6. 심판의 버릇 줄이기</h2>
 <div class="intuition">
 <p>맛 평가를 공정하게 하려면 접시 순서를 바꿔 한 번 더 맛보게 하면 됩니다. 순서 때문에 생긴 버릇이라면 순서를 바꿨을 때 판정이 뒤집힐 것이고, 두 번의 판정을 합치면 순서의 영향이 서로 지워집니다. 하지만 "양 많은 접시 좋아하기"는 순서를 바꿔도 사라지지 않습니다. 버릇마다 다른 대책이 필요합니다.</p>
 </div>
-<h3>순서를 바꿔 다시 묻기</h3>
+<h3 id="s6-1-ko">순서를 바꿔 다시 묻기</h3>
 <p>위치 편향을 확인하는 가장 간단한 방법은 <strong>순서를 바꿔</strong> 다시 판정하는 것입니다. 일관된 심판이라면 같은 답을 고릅니다. 이 심판은 30%의 쌍에서 판정을 바꿨습니다. 열 쌍 중 세 쌍은 순서가 판정을 정한 셈입니다. 이를 이용한 해결책이 두 가지 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-swap-order.ko.png" alt="두 줄. 첫 줄은 답 0이 첫 자리, 답 1이 둘째 자리이고 심판이 답 0을 고른다. 둘째 줄은 순서를 바꿔 답 1이 첫 자리일 때 심판이 답 1을 고른다. '같은 두 답인데 판정이 뒤집힘'이라고 적혀 있다."><figcaption>첫 자리를 좋아하는 심판이라면 순서만 바꿔도 판정이 바뀝니다. 본문의 30%가 이런 쌍이었습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <table>
 <tr><th>방법</th><th>쓰는 쌍</th><th>정답과의 일치율</th></tr>
 <tr><td>한 순서로만 판정</td><td>100%</td><td>0.794 (카파 0.587)</td></tr>
 <tr><td>두 순서의 점수를 평균</td><td>100%</td><td>0.850 (카파 0.700)</td></tr>
 <tr><td>두 순서의 판정이 같은 쌍만 사용</td><td>70%</td><td>0.915</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-swap-fixes.ko.png" alt="세 막대의 정답과의 일치율. 한 순서만 0.794(쓰는 쌍 100%), 두 순서 평균 0.850(100%), 두 순서가 같은 쌍만 0.915(70%)."><figcaption>평균하면 일치율이 오르고, 일관된 쌍만 쓰면 더 오르지만 데이터의 30%를 버립니다.</figcaption></figure>
 <p>두 순서를 평균하면 "먼저 나온 보너스"가 양쪽 답에 한 번씩 붙었다가 서로 지워집니다. 판정이 일관된 쌍만 쓰면 더 정확하지만, 데이터의 30%를 버려야 합니다. 버린 쌍은 두 답의 점수 차이가 작아서, 순서 보너스 하나로 판정이 뒤집힐 만큼 아슬아슬했던 쌍입니다.</p>
 
-<h3>순서를 바꿔도 남는 버릇</h3>
+<h3 id="s6-2-ko">순서를 바꿔도 남는 버릇</h3>
 <p>순서 바꾸기는 위치 편향만 없앱니다. 길이와 계열은 순서를 바꿔도 그대로이기 때문입니다.</p>
 <ul>
 <li><strong>장황함</strong>: 평균한 심판이 여전히 틀린 150쌍 가운데 89%에서 심판은 <em>더 긴</em> 답을 골랐습니다. 길이 편향이 없다면 50% 근처여야 합니다.</li>
 <li><strong>자기 선호</strong>: 두 답 중 정확히 하나만 심판과 같은 계열인 441쌍에서, 심판은 65%의 경우 자기 계열의 답을 골랐습니다. 그 답이 실제로 더 나은 경우는 52%뿐이었습니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/eval-trust/media/fig-habits-that-stay.ko.png" alt="가로 막대 네 개. 틀린 판정 150개 중 더 긴 답을 고른 비율 89%, 편향이 없다면 약 50%. 자기 계열 답이 하나뿐인 441쌍에서 심판이 그 답을 고른 비율 65%, 그 답이 실제로 더 나은 비율 52%."><figcaption>순서를 바꿔도 길이와 계열에 대한 버릇은 남습니다. 빨간 막대가 회색 기준선보다 훨씬 깁니다.</figcaption></figure>
 <p>이런 버릇에는 다른 대책을 씁니다.</p>
 <ul>
 <li>평가받는 모델과 <strong>다른 계열</strong>의 심판을 씁니다.</li>
@@ -662,7 +694,7 @@
 <p>사람 평가자에게도 같은 주의가 필요합니다. 사람도 피곤하면 대충 보고, 긴 답에 끌리고, 순서에 영향을 받습니다. 그래서 명확한 지침을 주고, 문항마다 여러 사람이 평가하게 하고, 평가자 간 일치도를 함께 보고합니다.</p>
 <p>평가는 여기서 끝나지 않습니다. <a class="xref" href="../xai/" title="설명 가능한 AI">50장</a>은 모델이 <em>왜</em> 그런 답을 내는지를 묻고, <a class="xref" href="../safety/" title="AI 안전">51장</a>은 모델이 안전한지를 어떻게 시험할지를 묻습니다. 둘 다 이 장에서 익힌 습관, 즉 정답을 아는 상황에서 방법부터 검증하고, 숫자에 흔들림의 크기를 붙이는 습관에 기대고 있습니다.</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>벤치마크 점수는 표본 문항에 대한 평균입니다. 문항이 새것이고, 충분히 많고, 채점이 정확하고, 조건이 같을 때만 능력의 증거가 됩니다.</li>
@@ -673,7 +705,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 문항 "my cat sat on the warm mat"와 학습 문장 "the cat sat on the mat"이 있습니다. 문항의 3-gram 중복도를 표로 계산하세요. <em>힌트: 문항의 3-gram은 5개입니다. 그중 학습 문장에도 있는 것은 몇 개인가요?</em></li>
@@ -1268,9 +1300,13 @@ pairs with exactly one own-family answer: 441
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/49-eval-trust.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/49-eval-trust.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-contamination_ci"><span lang="en">Contamination and confidence intervals</span><span lang="ko">오염과 신뢰구간</span></a></li><li><a href="#ex-llm_judge"><span lang="en">How biased is an LLM judge?</span><span lang="ko">LLM 심판은 얼마나 편향되어 있을까?</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>&quot;Student&quot; at the Guinness brewery (1908)</a></li></ul></li><li><a href="#s1-en">1. What does a score measure?</a></li><li><a href="#s2-en">2. Contamination: a model that saw the exam</a><ul><li><a href="#s2-1-en">Finding contamination: n-gram overlap</a></li><li><a href="#s2-2-en">Experiment: leaking a quarter of the benchmark</a></li><li><a href="#s2-3-en">How contamination changes the score</a></li></ul></li><li><a href="#s3-en">3. Scores wobble: the bootstrap and confidence intervals</a><ul><li><a href="#s3-1-en">The bootstrap by hand</a></li><li><a href="#s3-2-en">The real result</a></li><li><a href="#s3-3-en">A quick estimate with a formula</a></li></ul></li><li><a href="#s4-en">4. Comparing two models fairly: paired comparisons</a></li><li><a href="#s5-en">5. The LLM judge and its habits</a><ul><li><a href="#s5-1-en">Building a simulated judge</a></li><li><a href="#s5-2-en">How often is the judge right? Agreement and Cohen's kappa</a></li><li><a href="#s5-3-en">Judging each pair once</a></li></ul></li><li><a href="#s6-en">6. Reducing the judge's habits</a><ul><li><a href="#s6-1-en">Ask again with the order swapped</a></li><li><a href="#s6-2-en">Habits that survive the swap</a></li></ul></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>기네스 양조장의 &quot;스튜던트&quot; (1908년)</a></li></ul></li><li><a href="#s1-ko">1. 점수는 무엇을 재는가</a></li><li><a href="#s2-ko">2. 오염: 시험 문제를 미리 본 모델</a><ul><li><a href="#s2-1-ko">오염 찾기: n-gram 중복</a></li><li><a href="#s2-2-ko">실험: 벤치마크의 4분의 1을 흘려 넣기</a></li><li><a href="#s2-3-ko">오염이 점수를 어떻게 바꾸나</a></li></ul></li><li><a href="#s3-ko">3. 점수는 흔들린다: 부트스트랩과 신뢰구간</a><ul><li><a href="#s3-1-ko">손으로 해 보는 부트스트랩</a></li><li><a href="#s3-2-ko">실제 결과</a></li><li><a href="#s3-3-ko">공식으로 빠르게 어림하기</a></li></ul></li><li><a href="#s4-ko">4. 두 모델 공정하게 비교하기: 대응 비교</a></li><li><a href="#s5-ko">5. LLM 심판과 그 버릇</a><ul><li><a href="#s5-1-ko">가상의 심판 만들기</a></li><li><a href="#s5-2-ko">심판이 얼마나 맞나: 일치율과 코헨의 카파</a></li><li><a href="#s5-3-ko">한 번만 판정했을 때</a></li></ul></li><li><a href="#s6-ko">6. 심판의 버릇 줄이기</a><ul><li><a href="#s6-1-ko">순서를 바꿔 다시 묻기</a></li><li><a href="#s6-2-ko">순서를 바꿔도 남는 버릇</a></li></ul></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-contamination_ci"><span lang="en">Contamination and confidence intervals</span><span lang="ko">오염과 신뢰구간</span></a></li><li><a href="#ex-llm_judge"><span lang="en">How biased is an LLM judge?</span><span lang="ko">LLM 심판은 얼마나 편향되어 있을까?</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

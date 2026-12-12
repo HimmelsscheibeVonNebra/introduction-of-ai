@@ -92,3 +92,42 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("click", (ev) => { if (ev.target.closest("[data-set-lang], .lang-toggle button")) setTimeout(center, 0); });
   center();
 });
+
+// "In this chapter" (the table of contents of a chapter page): mark the section being
+// read, and keep the reader's place when the language is switched. The notes of both
+// languages are on the page, so the ids of their headings end in -en or -ko.
+document.addEventListener("DOMContentLoaded", function () {
+  const toc = document.querySelector(".chapter-toc");
+  if (!toc) return;
+  const links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+  const target = (a) => document.getElementById(a.getAttribute("href").slice(1));
+  let current = null;
+  const mark = () => {
+    let cur = null;
+    for (const a of links) {
+      const el = target(a);
+      if (el && el.offsetParent !== null && el.getBoundingClientRect().top <= 130) cur = a;   // hidden: the other language
+    }
+    if (cur === current) return;
+    if (current) current.classList.remove("current");
+    if (cur) cur.classList.add("current");
+    current = cur;
+  };
+  let queued = false;
+  window.addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; mark(); });
+  }, { passive: true });
+  document.addEventListener("langchange", (ev) => {
+    const m = current && current.getAttribute("href").slice(1).match(/^(.*)-(en|ko)$/);
+    const twin = m && m[2] !== ev.detail && document.getElementById(m[1] + "-" + ev.detail);
+    if (twin) twin.scrollIntoView();
+    mark();
+  });
+  // a link copied in the other language (…#s2-en opened by a Korean reader) still lands on the section
+  const lang = document.documentElement.dataset.lang;
+  const h = location.hash.match(/^#(.*)-(en|ko)$/);
+  if (h && h[2] !== lang && document.getElementById(h[1] + "-" + lang)) location.replace("#" + h[1] + "-" + lang);
+  mark();
+});

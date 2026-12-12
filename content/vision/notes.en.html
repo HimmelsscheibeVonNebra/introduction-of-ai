@@ -13,11 +13,13 @@
 <p>In the late 1950s the American neuroscientists David Hubel and Torsten Wiesel recorded the electrical signal of a single nerve cell in a cat's visual cortex and asked: what must a picture contain to make this cell respond? They projected spots of light from a glass slide, but for a long while the cell hardly reacted.</p>
 <p>Then, as they were changing the slide, the recording equipment suddenly crackled. The cell was answering not to the spot but to the faint line of shadow cast by the slide's edge. They found that the cell responded most when the line lay at one particular angle, and less and less as the angle changed. Such cells are called "simple cells". For this work the two shared the 1981 Nobel Prize in Physiology or Medicine.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Top: six bars tilted from 0 to 150 degrees in steps of 30, with only the 60-degree bar in red. Bottom: a bell-shaped curve of the cell's response against the bar's angle, highest at 60 degrees."><figcaption>A sketch of the idea, not measured data. This cell is most active for a line near 60 degrees and goes quiet as the angle moves away.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-slide-shadow.en.png" alt="Three boxes drawn as slides, left to right. The first holds a single dot and the response bar below it is almost empty. The second holds a slanted line and the bar is full and red. The third holds an almost flat line and the bar is about a third full."><figcaption>The cell that hardly answered a dot of light answered strongly to the shadow line of the slide's edge, and less once the line's angle changed. The bar lengths are not measured values; this is a sketch of the idea.</figcaption></figure>
 <p>The convolution filters of this chapter resemble exactly such a cell. A filter slides a small window over the picture and asks, "is there a line in this direction here?", and each filter, like each cell, answers strongly to one kind of pattern. CNNs are known to have been inspired by this research.</p>
 <p class="story-source">Sources: <a href="https://www.the-scientist.com/a-serendipitous-shadow-brought-the-brain-s-visual-pathways-to-light-73037">The Scientist — A Serendipitous Shadow Brought the Brain's Visual Pathways to Light</a> · <a href="https://hub.jhu.edu/2015/07/14/golden-goose-award-wiesel-hubel">Johns Hopkins Hub — Golden Goose Award: Wiesel and Hubel</a> · <a href="https://en.wikipedia.org/wiki/Convolutional_neural_network">Wikipedia — Convolutional neural network</a></p>
 </div>
 <p>A small 8×8 digit picture has 64 pixels. A phone photo has about twelve million pixels, and every pixel has three numbers (red, green, blue). Feeding that into the plain network of <a data-ch="neural-nets"></a> (every input connected to every neuron) would need billions of weights. Worse, a plain network treats a cat in the top-left corner and a cat in the bottom-right corner as <strong>two completely different problems</strong>.</p>
 <p>A <strong>convolutional neural network (CNN)</strong> builds two pieces of common sense about pictures into its structure. First, pixels that are close together belong together. Second, the same pattern can appear anywhere in the picture. Thanks to these two ideas a CNN learns far better with far fewer weights.</p>
+<figure class="note-figure"><img src="media/fig-fully-connected-vs-local.en.png" alt="On the left, six inputs and four neurons with a grey line from every input to every neuron. On the right, the same inputs and neurons, but each neuron is joined by blue, orange and green lines to just three neighbouring inputs."><figcaption>The ordinary network needs a separate weight for every line, 6 × 4 = 24, while in the convolution lines of the same colour share a weight, so 3 are enough. A sketch of the idea.</figcaption></figure>
 
 <h2>1. A picture is a grid of numbers</h2>
 <div class="intuition">
@@ -28,7 +30,9 @@
 <dt>channel</dt><dd>a "layer" of numbers attached to every pixel: 1 for black-and-white, 3 for colour (red, green, blue)</dd>
 <dt>shape</dt><dd>(number of channels, number of rows, number of columns); an 8×8 black-and-white picture has shape (1, 8, 8)</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-channels.en.png" alt="On the left a single 8×8 grid labelled shape (1, 8, 8). On the right three 8×8 grids in blue, green and red lie on top of each other, labelled shape (3, 8, 8)."><figcaption>A grey-scale picture is one layer of a number grid; a colour picture is three layers, red, green and blue, stacked together. A sketch of the idea.</figcaption></figure>
 <p>The first example, <a href="#ex-conv_by_hand">conv_by_hand.py</a>, uses a very small 7×7 picture. 0 is black and 9 is bright; the left three columns are dark and the right four are bright. So there is one straight vertical <strong>edge</strong> in the picture.</p>
+<figure class="note-figure"><img src="media/fig-pixel-grid.en.png" alt="On the left a 7×7 grid whose left three columns are dark grey and whose other four are white. On the right the same grid with 0 written in the left three columns and 9 in the other four. An orange dashed line runs between the third and fourth column in both."><figcaption>What we see and the table of numbers the computer sees are the same thing. The dashed line marks where dark turns to bright.</figcaption></figure>
 <p>To find this edge the computer needs a rule: "look for places that are dark on the left and bright on the right". The rule, written as nine numbers, is the filter of the next section.</p>
 
 <h2>2. Filter and convolution: slide a small window, multiply, add</h2>
@@ -54,15 +58,18 @@
 <tr><td>0 0 9</td><td>−1 0 +1</td><td>0 0 9</td></tr>
 <tr><td colspan="2"><strong>add the nine products</strong></td><td><strong>27</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-conv-one-spot.en.png" alt="A 3×3 patch starting at row 0, column 1 of the 7×7 picture is outlined in orange. The patch (0 0 9 in every row) times the filter (−1 0 1 in every row) gives 27."><figcaption>Laying one patch of the picture on the filter, multiplying the same positions and adding gives one number, 27.</figcaption></figure>
 <p>One position has given one number. Move the filter one step to the right and repeat; when the row ends, go down one row and carry on. The new grid fills up. As a formula:</p>
 <p class="formula">output(i, j) = Σ<sub>a</sub> Σ<sub>b</sub> picture(i + a, j + b) · filter(a, b)</p>
 <p class="read">How to read it: "The output at square (i, j) is the sum, over every position (a, b) inside the patch, of [the picture number at that position times the filter number at that position]." Σ (sigma) means "add them all up", and a and b are the row and column numbers (0, 1, 2) inside the 3×3 patch. The top-left corner of the patch sits at (i, j) of the picture.</p>
 <p>The full feature map that the example prints is 5×5 and every row reads <code>[0 27 27 0 0]</code>. The value 27 appears only in the two columns where the filter straddles the border between dark and bright; everywhere else it is 0. The filter really did find the edge. The example also tries the same filter turned on its side (a horizontal-edge detector) on this picture; the picture has no horizontal edge, so the answer is 0 everywhere.</p>
+<figure class="note-figure"><img src="media/fig-feature-map.en.png" alt="Applying the vertical-edge filter at every position of the 7×7 picture gives a 5×5 feature map. Every row reads 0 27 27 0 0 and the two columns of 27 are green. On the right a 5×5 table of the horizontal-edge filter's answer is all 0."><figcaption>The 27s appear only in the two columns on the edge. The horizontal-edge filter finds nothing in this picture, so all its answers are 0.</figcaption></figure>
 <div class="terms"><dl>
 <dt>local connectivity</dt><dd>each output number looks at one small patch, not the whole picture</dd>
 <dt>weight sharing</dt><dd>the same filter (the same nine weights) is used at every position</dd>
 </dl></div>
 <p>These two properties are the strength of a CNN. A 3×3 filter has only 9 weights however big the picture is (27 for a colour picture with 3 channels). And since the same filter is used everywhere, it finds a pattern just as well in the top-left corner as in the bottom-right.</p>
+<figure class="note-figure"><img src="media/fig-shared-weights.en.png" alt="In the 7×7 picture a 3×3 patch at the top left is outlined in orange and one at the bottom right in blue. Arrows from both go to the same filter box with 9 weights, and from there to output A and output B."><figcaption>Each output looks at only one 3 × 3 patch, and every position uses the same nine weights. A sketch of the idea.</figcaption></figure>
 
 <h2>3. Padding, stride and output size</h2>
 <div class="intuition">
@@ -75,6 +82,7 @@
 <p>With a 3×3 filter on a 7×7 picture, padding 0 and stride 1, there are 7 − 3 + 1 = 5 places to put the filter in a row, so the output is 5×5. In general we use this formula.</p>
 <p class="formula">output size = (H + 2p − k) ÷ s + 1 (rounded down)</p>
 <p class="read">How to read it: "The output size is: take the input size H, add the padding p on both sides (so 2p), subtract the filter size k, divide by the stride s (dropping any remainder), and add 1." The 1 is there because the first position of the filter counts as one.</p>
+<figure class="note-figure"><img src="media/fig-stride-positions.en.png" alt="Under a row of seven cells numbered 0 to 6, the places where a window three cells wide can sit are numbered. Stride 1 gives 5 places, stride 2 gives 3."><figcaption>Moving the window one cell at a time gives 5 outputs and two cells at a time gives 3, so the output gets smaller.</figcaption></figure>
 <p>The example checks the formula against the real output for four settings.</p>
 <table>
 <tr><th>padding</th><th>stride</th><th>formula</th><th>real output</th></tr>
@@ -84,6 +92,7 @@
 <tr><td>1</td><td>2</td><td>(7 + 2 − 3) ÷ 2 + 1 = 4</td><td>4×4</td></tr>
 </table>
 <p>With padding 1 and stride 1 the output has the same size as the input, which is why 3×3 filters are so often used with padding 1. In a colour picture the filter has one 3×3 slice per channel and all slices are multiplied and added together. A layer also uses many filters, and every filter produces one output channel.</p>
+<figure class="note-figure"><img src="media/fig-padding-border.en.png" alt="On the left a 9×9 grid: the 7×7 picture with an orange border of zeros, and a 3×3 window at the top-left corner reaching over the border. On the right three squares: input 7×7, 5×5 with padding 0, 7×7 with padding 1."><figcaption>Thanks to the border of zeros the window can sit on the edge squares too, so with padding 1 the output keeps the input's size.</figcaption></figure>
 
 <h2>4. Filters as edge detectors, and learned filters</h2>
 <div class="intuition">
@@ -96,8 +105,10 @@
 <li>The <strong>identity</strong> filter has a 1 in the middle and 0 elsewhere, so it simply copies the picture.</li>
 <li>The <strong>blur</strong> filter averages nine pixels and makes the picture smoother.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-hand-made-filters.en.png" alt="Four 3×3 filters side by side. The vertical-edge filter has −1, −2, −1 in its left column and 1, 2, 1 in its right column. The horizontal-edge filter is the same turned on its side. The identity filter has a 1 only in the middle, and the blur filter has 1/9 in all nine cells."><figcaption>Negative numbers are blue and positive ones orange, so you can see at a glance which side the filter wants dark and which bright.</figcaption></figure>
 <p>Here is one more calculation you can do by hand. The weights of the vertical-edge filter are −1, −2, −1 in the left column, 0 in the middle and 1, 2, 1 in the right column. If every row of the patch is (0, 0, 9), the sum is 1·9 + 2·9 + 1·9 = 36 (the filter in the example is divided by 4 to keep the numbers small, so its values are smaller).</p>
 <p>One important fact: <strong>in a real CNN nobody designs the filters.</strong> The nine numbers of a filter are weights like any other in the network: random at the start and learned by backpropagation (<a data-ch="backprop"></a>). In the first layer of a CNN trained on large photographs, edge and colour detectors often appear. But filters learned from tiny pictures such as these 8×8 digits may not look clean; we check that at the end of section 8.</p>
+<figure class="note-figure"><img src="media/fig-learned-filters.en.png" alt="The four learned first-layer filters printed by the example, drawn as 3×3 tables. Values above 0.4 are orange and values below −0.4 are blue."><figcaption>The learned numbers are not tidy −1, 0, 1 patterns like the hand-made filters. On such a small picture and short training, the CNN found values like these by itself.</figcaption></figure>
 
 <h2>5. Making it fast: im2col</h2>
 <div class="intuition">
@@ -114,8 +125,10 @@
 <tr><td>bottom left</td><td>3, 4, 6, 7</td><td>3 + 0 + 0 + 14 = 17</td></tr>
 <tr><td>bottom right</td><td>4, 5, 7, 8</td><td>4 + 0 + 0 + 16 = 20</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-im2col-table.en.png" alt="In a 3×3 picture holding 0 to 8 the top-left 2×2 patch is marked in orange. A 4×4 table lists the four patches one per row; multiplying it by the filter (1, 0, 0, 2) gives 8, 11, 17, 20."><figcaption>The first row is the top-left patch 0, 1, 3, 4. One table-times-filter multiplication gives all four answers at once.</figcaption></figure>
 <p>The im2col table the example prints is exactly the second column of this table, four rows, and multiplying it by the filter gives <code>[ 8. 11. 17. 20.]</code>. The nested loops give the same answer. That is all im2col is: we turned the calculation into "table times filter vector" (the matrix product from <a data-ch="vectors"></a>).</p>
 <p>On the real 200 digits the two methods agree too (output shape <code>(200, 4, 8, 8)</code>, <code>same result: True</code>). The speed is very different. In the author's run the loops took a few hundred milliseconds and im2col a few milliseconds; the numbers change from computer to computer, but it is tens to a hundred times faster. The price is memory: the im2col table for 200 digits has 12800 rows of 9 columns, and each pixel is copied several times. GPU libraries use refined versions of the same idea.</p>
+<figure class="note-figure"><img src="media/fig-im2col-speed.en.png" alt="On the left a horizontal bar chart: the nested loops take 139 milliseconds and im2col takes 1.6 milliseconds. On the right a table of 12800 rows and 9 columns."><figcaption>im2col is much faster but has to build a big table of copied patches in memory. The times differ from computer to computer.</figcaption></figure>
 
 <h2>6. Pooling: shrink the picture, keep the strong signals</h2>
 <div class="intuition">
@@ -133,6 +146,7 @@
 <tr><td>bottom left</td><td>0, 1, 2, 0</td><td>2</td></tr>
 <tr><td>bottom right</td><td>5, 6, 7, 1</td><td>7</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-max-pool.en.png" alt="On the left a 4×4 feature map is split into four coloured 2×2 blocks, with the largest number of each block in bold. On the right a 2×2 map keeps those values, 4, 2, 2 and 7, in the same colours."><figcaption>Only the strongest signal of each block is kept, so the map gets smaller but the big values do not disappear.</figcaption></figure>
 <p>The result is the 2×2 map <code>[[4 2] [2 7]]</code>. Pooling has no weights to learn. It does three things: it reduces the amount of computation, it lets the next layer see a larger part of the picture, and it makes the network a little less sensitive to small shifts, because if a pattern moves by one square inside a block, the maximum stays the same. In the 200-digit example <code>(200, 4, 8, 8)</code> becomes <code>(200, 4, 4, 4)</code>: a quarter of the numbers.</p>
 
 <h2>7. A CNN in PyTorch</h2>
@@ -152,6 +166,7 @@ nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(),    # 32 filters of 16x3x
 nn.MaxPool2d(2),                                           # 4x4 -> 2x2
 nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 scores</code></pre>
 <p>The example pushes one image through the layers and prints the shape after each. The input (1, 1, 8, 8) becomes (1, 16, 8, 8) after the first convolution, (1, 16, 4, 4) after the first pooling, (1, 32, 4, 4) after the second convolution and (1, 32, 2, 2) after the second pooling. Flattening gives 128 numbers, (1, 128), and the last <code>Linear</code> layer gives 10 scores, (1, 10). The leading 1 means "one image". The picture gets smaller and smaller while the number of channels grows. The box with the highest score is the CNN's answer (a digit 0 to 9).</p>
+<figure class="note-figure"><img src="media/fig-cnn-pipeline.en.png" alt="From left to right the shape goes (1, 8, 8), (16, 8, 8), (16, 4, 4), (32, 4, 4), (32, 2, 2), 128 numbers, 10 scores. Between the stages sit boxes: convolution with ReLU, max pooling, convolution with ReLU, max pooling, flatten, Linear."><figcaption>The picture shrinks and the channels grow until 10 scores are left. The number of stacked squares only hints at the channels; it is a sketch.</figcaption></figure>
 <p>How many weights does this CNN have? Let us count. Every filter also has one added number, called a bias.</p>
 <table>
 <tr><th>layer</th><th>calculation</th><th>count</th></tr>
@@ -161,6 +176,7 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <tr><td><strong>total</strong></td><td></td><td><strong>6,090</strong></td></tr>
 </table>
 <p>This equals what the example prints, <code>CNN: 6,090 parameters</code>. The opponent, a plain network (the MLP: the 64 pixels flattened and two fully connected layers), has 64 × 96 + 96 + 96 × 10 + 10 = 7,210. The two have similar sizes, so it is a fair race.</p>
+<figure class="note-figure"><img src="media/fig-param-count.en.png" alt="Two horizontal bars. The CNN bar is split into 160, 4,640 and 1,290 for a total of 6,090, and the MLP bar into 6,240 and 970 for a total of 7,210."><figcaption>The two networks have a similar number of weights, so the contest is fair. In the CNN the second convolution holds most of the weights.</figcaption></figure>
 <p>Training works as in <a data-ch="training"></a>: show the images in batches of 64, measure the loss, find the gradients with <code>loss.backward()</code> and let the optimizer change the weights a little. We train on 1,257 images and test on 540.</p>
 
 <h2>8. Why is the CNN more robust? Move the digit by one pixel</h2>
@@ -168,7 +184,9 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <p>A plain network learns <em>position by position</em>: "if the 4th square of the 3rd row is dark, it is a 7". If the picture slides by one square, it looks like a completely different picture. A CNN learns "if this pattern is present", <em>whatever the position</em>. So it is less upset when the picture moves a little.</p>
 </div>
 <p>The example trains both networks in the same way and first measures accuracy on test digits in their usual place: 0.985 for the CNN and 0.978 for the MLP, almost the same. Then every test digit is moved by one pixel (right, left, down, up) and the four results are averaged. The CNN keeps 0.667 and the MLP drops to 0.455. That is evidence that the CNN, which uses the same filters everywhere, is more robust to a change of position.</p>
+<figure class="note-figure"><img src="media/fig-shift-one-pixel.en.png" alt="Three 8×8 grids. The first has a vertical bar, the second the same bar moved one cell to the right, and the third has the 12 changed cells in light red."><figcaption>The bar moved only one cell, yet 12 of the 64 input cells change. It is a different picture to an ordinary network, but a CNN with the same filter finds the pattern next door. A sketch of the idea.</figcaption></figure>
 <p>Notice that the CNN is not perfect either. In an 8×8 picture one pixel is an eighth of the width, which is a big move, and even the CNN fell from 0.985 to 0.667. Real systems also train on moved, flipped and cropped copies of the pictures. This is called <strong>data augmentation</strong> (exercise 5).</p>
+<figure class="note-figure"><img src="media/fig-shift-accuracy.en.png" alt="A bar chart. On digits in place the CNN scores 0.985 and the MLP 0.978. On digits moved by one pixel, averaged, the CNN scores 0.667 and the MLP 0.455."><figcaption>In place they are almost equal, but after a one-pixel move the MLP falls much further than the CNN.</figcaption></figure>
 <p>The last part of the example prints the weights of the first four learned filters of the first layer. With such small pictures and such short training they do not look like the clean edge filters of section 4. Nobody told the CNN what a filter should look like; it found them by itself.</p>
 <p>The CNN of this chapter only goes as far as telling <em>what kind of picture</em> it is. Famous CNN designs, transfer learning for solving new problems with little data, and finding where things are in a picture continue in <a data-ch="vision-apps"></a>.</p>
 

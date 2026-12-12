@@ -118,22 +118,24 @@
 <p><strong>What this chapter does:</strong> the searches in the previous chapter look in every direction equally, because they have no idea where the goal is. Here we add a rough <em>estimate</em> of "how far is left", and meet A* search, which finds the shortest path while looking at far fewer places. The second half is about games, where an <em>opponent</em> does their best to spoil your plan: minimax and alpha-beta search. We do every calculation by hand first and then check it with code.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Say you are looking for a friend's house in a neighbourhood you have never visited. Nobody walks down every single alley. You think "it is roughly to the north-east" and try the streets that lead that way first. Giving the computer this <strong>hunch</strong> as a number is the first topic of this chapter.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>The robot Shakey and the birth of A* search (1968)</h3>
 <p>In the mid-1960s, researchers at Stanford Research Institute (SRI) in the United States were building a wheeled robot that could decide for itself what to do. They called it Shakey, because it shook as it moved. Its world held rooms, corridors, doors and light switches. Given a command such as "push the block off the platform", Shakey could break the job into steps by itself. Finding a way around obstacles in a room was one of those steps.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-story-shakey-world.en.png" alt="On the left, a floor plan with two rooms and a corridor: the robot Shakey in the left room, a box in the right room, a light switch on the wall between the rooms, and a dashed route that goes round an obstacle in the corridor to the box. On the right, three boxes: the command 'push the box up there', 'split the job into steps', and 'one step: find a way around obstacles', with the note 'this is where A* is used'."><figcaption>In Shakey's world one command is split into steps, and one of those steps was finding a way around obstacles. A sketch of the idea.</figcaption></figure>
 <p>If path finding is slow, the robot has to think for a long time before every move. So Peter Hart, Nils Nilsson and Bertram Raphael worked out a way to look at the places that seem closest to the goal first, instead of sweeping over every route, and published it in a 1968 paper. You add the distance travelled so far to an estimate of the distance still to go, and always look at the smallest total first. This is <strong>A*</strong>, and as long as the estimate is never too big, it is guaranteed to find a shortest path.</p>
-<figure class="story-figure"><img src="../content/heuristic-search/media/story.en.png" alt="Two copies of the same grid map. Both show the same red shortest path from a start on the left to a goal on the right, around two walls. In the left map, 203 cells explored without a heuristic fill most of the map in orange. In the right map, the 95 cells explored by A* form a band between start and goal."><figcaption>On the same map, both methods find a shortest path of 23 steps. But without a heuristic the search looks at 203 cells, while A* looks at only 95. The counts come from the program.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/story.en.png" alt="Two copies of the same grid map. Both show the same red shortest path from a start on the left to a goal on the right, around two walls. In the left map, 203 cells explored without a heuristic fill most of the map in orange. In the right map, the 95 cells explored by A* form a band between start and goal."><figcaption>On the same map, both methods find a shortest path of 23 steps. But without a heuristic the search looks at 203 cells, while A* looks at only 95. The counts come from the program.</figcaption></figure>
 <p>The A* search in this chapter is exactly this story. Thanks to the <strong>heuristic</strong>, the estimate of the distance to the goal, the search does not spread in every direction but heads toward the goal. A* is still used today in navigation apps and in path finding in games.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/A*_search_algorithm">Wikipedia — A* search algorithm</a> · <a href="https://en.wikipedia.org/wiki/Shakey_the_robot">Wikipedia — Shakey the robot</a></p>
 </div>
 <p>Navigation apps, path finding for characters in video games and the routes of warehouse robots all use A* search or a variant of it. Uniform-cost search from the previous chapter also finds the shortest path, but it spreads out in every direction like a ripple, so on a big map it is far too slow. One good estimate can cut the number of places to look at by a large factor.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-blind-vs-guided.en.png" alt="On the left, three concentric rings spread in every direction around the start S while the goal G lies outside them. On the right, only a narrow oval band from S to G is shaded."><figcaption>Without a hint the area searched grows like a ripple in every direction; with a hint it shrinks to a narrow band toward the goal. A sketch of the idea.</figcaption></figure>
 <p>The second topic is <strong>games</strong>. In path finding the world stands still, but in Go or chess an opponent makes moves to ruin your plan. Minimax turns the thought "if I play here, my opponent will play the move that hurts most, and then I will…" into an exact calculation. Deep Blue, which beat the world chess champion in 1997, and AlphaGo, which beat Lee Sedol in 2016, both stand on the ideas of this chapter.</p>
 
-<h2>1. Heuristics: estimating the distance left</h2>
+<h2 id="s1-en">1. Heuristics: estimating the distance left</h2>
 <div class="intuition">
 <p>A heuristic is a <strong>rule of thumb</strong>: "about this much is left to the goal." It does not have to be exact, but it must be quick to compute. If you spent a long time computing the exact answer, you would already have done the whole search.</p>
 </div>
@@ -151,9 +153,10 @@
 <tr><td>left (1, 12)</td><td>|1 − 9| = 8</td><td>|12 − 16| = 4</td><td>12</td></tr>
 </table>
 <p>The cell to the right of the start is a wall, so it is not a neighbour. The first lines of the example's output say the same as this table: <code>h(start) = 11</code>, and the three neighbours have h of 12, 10 and 12.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-manhattan-grid.en.png" alt="A grid with rows 0 to 10 and columns 11 to 19. Column 14 is a grey wall from row 1 to row 10; the start S is at (1, 13) and the goal G at (9, 16). A dashed line goes 8 cells down from S and then 3 cells right, and the box on the right reads h = |1 − 9| + |13 − 16| = 8 + 3 = 11."><figcaption>Manhattan distance is 8 cells down plus 3 cells across, which is 11, and the dashed line passes straight through the wall. The real path has to go round the wall, so 11 is only an estimate.</figcaption></figure>
 <p class="formula">h(n) = |r − r<sub>goal</sub>| + |c − c<sub>goal</sub>|</p>
 <p class="read">How to read it: "the heuristic of cell n is the absolute value of the row number r of n minus the row number of the goal, plus the absolute value of the column number c of n minus the column number of the goal." The subscript <sub>goal</sub> means "of the goal".</p>
-<h3>A trick for making good heuristics: make the problem easier</h3>
+<h3 id="s1-1-en">A trick for making good heuristics: make the problem easier</h3>
 <p>Manhattan distance <strong>ignores the walls</strong>. On a grid with no walls at all it would be the exact shortest distance. This is the most common way to build a heuristic: remove one rule from the original problem to get an easier problem, then use the exact answer of the easy problem as the estimate. The straight-line distance on a road map is the same idea; it removes the rule "you must follow the roads".</p>
 <div class="terms"><dl>
 <dt>relaxation</dt><dd>making a problem easier by removing some of its rules. The exact answer to the relaxed problem is a good estimate for the original</dd>
@@ -175,9 +178,11 @@
 <tr><td>4</td><td>(2, 0) → (1, 0)</td><td>1</td></tr>
 <tr><td colspan="2"><strong>h<sub>1</sub> = number of tiles = 3, h<sub>2</sub> = sum of distances</strong></td><td><strong>4</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-tile-heuristics.en.png" alt="On the left, the goal 8-puzzle board 1 2 3 / 4 5 6 / 7 8 _ and the current board 1 2 3 / 5 7 6 / 4 8 _, with the cells holding 5, 7 and 4 shaded yellow. On the right, tile 5 has distance 1, tile 7 has 1 + 1 = 2 and tile 4 has 1, with boxes below reading h1 = 3 tiles and h2 = 4."><figcaption>Three tiles are out of place, so h1 = 3; adding the distances 1, 2 and 1 gives h2 = 4.</figcaption></figure>
 <p>This state really needs 6 moves to solve. Both h<sub>1</sub> = 3 and h<sub>2</sub> = 4 are smaller than 6, so both estimates fall short, and h<sub>2</sub> is closer to the true value. In fact h<sub>2</sub> ≥ h<sub>1</sub> in every state, because a tile that is out of place is at least one square away from home. When this happens we say that h<sub>2</sub> <strong>dominates</strong> h<sub>1</sub>, and the search that uses the dominating heuristic does less work.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-h-vs-true.en.png" alt="A number line marked from 0 to 7. h1 = 3 sits at 3, h2 = 4 at 4 and 'really 6 moves' at 6, and the stretch from 0 to 6 is shaded light green."><figcaption>Both h1 and h2 are below the true value 6, and h2 is closer to it.</figcaption></figure>
 
-<h2>2. Three ways to choose the next cell</h2>
+<h2 id="s2-en">2. Three ways to choose the next cell</h2>
 <div class="intuition">
 <p>The frontier is "the queue of cells waiting to be examined". All the searches in this chapter use the same loop. The only difference is <strong>how the queue is ordered</strong>. Should we rank cells by the distance already walked, by the distance still to go, or by the two added together?</p>
 </div>
@@ -196,6 +201,7 @@
 <tr><td><strong>A*</strong></td><td>g(n) + h(n)</td><td>the estimated cost of the whole path through n; guaranteed shortest if the heuristic is good</td></tr>
 <tr><td>weighted A*</td><td>g(n) + w·h(n), w &gt; 1</td><td>faster, but the cost can be up to w times the shortest</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-frontier-queue.en.png" alt="The top row shows the cells waiting in the frontier: up (0, 13) f = 13, down (2, 13) f = 11 and left (1, 12) f = 13. The bottom row shows the order they come out, with down (2, 13) f = 11 first and marked 1. Arrows join the top cells to their places below."><figcaption>A priority queue hands out the cell with the smallest f first, whatever order the cells arrived in; here that is the cell below.</figcaption></figure>
 <p>For A*, the priority is written as a formula.</p>
 <p class="formula">f(n) = g(n) + h(n)</p>
 <p class="read">How to read it: "the priority f of cell n is the cost g actually paid from the start to n, plus the estimate h from n to the goal." In other words, "if I go through n, about how much will the whole trip cost?"</p>
@@ -207,8 +213,9 @@
 <tr><td>left (1, 12)</td><td>1</td><td>12</td><td>1</td><td>12</td><td>13</td></tr>
 </table>
 <p>For UCS the three cells are equal (f = 1), so it spreads in every direction. Greedy search and A* both give the lowest f to the cell below, so both look there first. The difference shows up a few steps later.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-f-bars.en.png" alt="Three bars for each neighbour, up (0, 13), down (2, 13) and left (1, 12). UCS g is 1 for all three, greedy h is 12, 10 and 12, and A* g + h is 13, 11 and 13."><figcaption>The cell below has the smallest value under greedy (10) and A* (11), while UCS gives all three cells the same 1 and cannot tell which to take first.</figcaption></figure>
 
-<h2>3. The same map, four results</h2>
+<h2 id="s3-en">3. The same map, four results</h2>
 <div class="intuition">
 <p>A long wall stands to the right of the start, and the goal is beyond the wall, further down. The wall has a gap at its top end and another at its bottom end. The thought "the goal is below, so let us go down" is a trap.</p>
 </div>
@@ -220,15 +227,17 @@
 <tr><td><strong>A*</strong></td><td><strong>13</strong></td><td><strong>41</strong></td></tr>
 <tr><td>weighted A* (w = 3)</td><td>15</td><td>21</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-cells-expanded.en.png" alt="Four horizontal bars: UCS 178 cells and 13 steps, greedy 20 cells and 15 steps, A* 41 cells and 13 steps, weighted A* 21 cells and 15 steps. The 13-step bars are indigo, the 15-step bars are red, and a dashed line marks the whole grid of 312 cells."><figcaption>A* finds the same 13-step path as UCS while expanding only 41 cells. The two methods that look at even fewer cells end up on a 15-step path.</figcaption></figure>
 <p>In the maps the example prints, <code>*</code> is the path found and <code>+</code> is a cell that was examined but is not on the path.</p>
 <ul>
 <li>The map of <strong>UCS</strong> is almost full of <code>+</code>. It spreads from the start like a ripple, then finds the 13-step path over the gap at the top. The answer is right, but it examined 178 cells.</li>
 <li><strong>Greedy search</strong> looks only at h. As it walks down along the wall h keeps falling, so it goes all the way down and round through the gap at the bottom. It examined only 20 cells, but its path is 15 steps, 2 steps longer.</li>
 <li><strong>A*</strong> also starts by going down along the wall, because each step down adds 1 to g and takes 1 off h, so f stays at 11. But at the end of the wall (row 10) h goes up again, so f becomes 13, and going round through the gap at the bottom raises f to 15. Meanwhile the path over the top, with f = 13, looks cheaper, so A* switches to it and finds the 13-step shortest path. It examined 41 cells, less than a quarter of UCS.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-f-along-wall.en.png" alt="A line chart of g, h and f for rows 1 to 11 walking down column 13 beside the wall. g rises from 0 to 10, h falls from 11 to 3 and then rises to 5, and f is flat at 11 until row 9, then becomes 13 at row 10 and 15 at row 11. A dotted line marks 13."><figcaption>While walking down the wall, g goes up 1 as h goes down 1, so f stays the same. When f climbs to 13 and then 15 at the end of the wall, A* switches to the way over the top, where f is 13.</figcaption></figure>
 <p>Weighted A* counts h three times, behaves like greedy search, and returns the same 15-step path. It is fast but not shortest.</p>
 
-<h2>4. When is A* guaranteed to find the shortest path?</h2>
+<h2 id="s4-en">4. When is A* guaranteed to find the shortest path?</h2>
 <div class="intuition">
 <p>For A* to be trustworthy, the heuristic must be an <strong>optimist</strong>. It must never frighten us with "the way left is longer than it really is". As long as it estimates the distance left as shorter than it really is, A* does not give up a good path too early.</p>
 </div>
@@ -239,15 +248,17 @@
 </dl></div>
 <p>Manhattan distance ignores walls, so it can never be longer than the real distance, because a wall only lengthens the way and never shortens it. At the start h = 11, while the true shortest path is 13 steps. 11 ≤ 13, so it falls short, which means it is admissible.</p>
 <p>Weighted A*'s 3h, on the other hand, is 3 × 11 = 33 at the start. That is far above the true cost left, 13, so it is not admissible. Therefore the shortest-path guarantee is gone, and indeed it returned a 15-step path.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-admissible-line.en.png" alt="A number line of cost left with marks at 0, 11, 13 and 33. The part from 0 to 13 is green and the part beyond 13 is red. h = 11 lies in the green part, labelled '11 ≤ 13: admissible', and 3h = 33 lies in the red part, labelled '33 &gt; 13: not admissible'."><figcaption>An estimate that does not exceed the true minimum cost of 13 is admissible; one that does is not.</figcaption></figure>
 <p class="formula">h(n) ≤ h*(n)</p>
 <p class="read">How to read it: "the estimate h(n) for cell n is less than or equal to h*(n) (h-star), the true minimum cost from n to the goal." If this holds in every cell, the heuristic is admissible.</p>
 <p>Consistency can also be checked with numbers. Going from the start (h = 11) one step (cost 1) to the cell below (h = 10), 11 ≤ 1 + 10 holds. It means that one step does not reduce the estimate by more than the cost of the step. On a four-direction grid one step changes the Manhattan distance by at most 1, so Manhattan distance is always consistent.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-consistency-step.en.png" alt="At the top, an arrow 'one step, cost 1' from the start (1, 13) with h = 11 to the cell below (2, 13) with h = 10. Below, a bar of length 11 for h(n) and a bar of the same length split into 1 and 10 for 'cost + h(n′)', with '11 ≤ 1 + 10'."><figcaption>The step cost 1 plus the neighbour's estimate 10 makes 11, which is not smaller than the start's estimate of 11.</figcaption></figure>
 <p class="formula">h(n) ≤ cost(n, n′) + h(n′)</p>
 <p class="read">How to read it: "the estimate for cell n is not larger than the cost of one step from n to a neighbour n′ (n-prime) plus the estimate for n′." It resembles the fact that one side of a triangle can never be longer than the other two sides added together.</p>
 <p>To sum up: if the heuristic is admissible, then the first time A* takes the goal out of the queue, its path is a shortest path. If it is even consistent, a cell that was examined never needs to be re-opened. If you want to give up a little optimality for speed, inflate h as weighted A* does. This trade is common in games, robot motion planning and map apps.</p>
 <p><strong>Going further (optional):</strong> it is known that with weight w, the cost of the path found is never more than w times the cost of the shortest path. In the example, 15 is far below 3 × 13 = 39. In practice the paths found are often much better than this bound.</p>
 
-<h2>5. Games: search with an opponent</h2>
+<h2 id="s5-en">5. Games: search with an opponent</h2>
 <div class="intuition">
 <p>When we play gomoku we look a few moves ahead: "if I play here, my opponent will block there, and then I will…". It is safe to assume that the opponent plays <strong>the move worst for me</strong>. A plan that hopes the opponent makes a mistake is not a plan.</p>
 </div>
@@ -266,15 +277,17 @@
 <tr><td>c</td><td>14, 5, 2</td><td>2</td></tr>
 </table>
 <p>Under move c there is a big score, 14, which looks tempting. But MIN will never choose the reply that gives 14. MIN will choose 2, so the true value of move c is 2. By the same reasoning, a is worth 3 and b is worth 2. MAX takes the largest of the three, 3, which is move a. The output of the example says <code>MAX chooses move a, worth 3</code>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-minimax-tree.en.png" alt="At the top, 'MAX to move' branches into moves a, b and c. The MIN nodes below have the values 3, 2 and 2, and the leaf scores are 3, 12, 8 under a, 2, 4, 6 under b and 14, 5, 2 under c. A thick green arrow to move a is labelled 'chosen: move a, worth 3'."><figcaption>MIN picks the smallest score under each move (3, 2, 2), so MAX takes the largest of those, 3, which is move a.</figcaption></figure>
 <p class="formula">minimax(s) = utility(s) &nbsp;(when the game is over in s)<br>minimax(s) = the maximum over all moves a of minimax(result(s, a)) &nbsp;(when it is MAX's turn)<br>minimax(s) = the minimum over all moves a of minimax(result(s, a)) &nbsp;(when it is MIN's turn)</p>
 <p class="read">How to read it: "the minimax value of position s is its score if the game is over; if it is MAX's turn, it is the largest of the minimax values of the positions that result from each possible move a; if it is MIN's turn, the smallest of them." The definition uses itself again, so you can fill it in from the finished positions at the bottom and work upwards.</p>
-<h3>Solving the whole of tic-tac-toe</h3>
+<h3 id="s5-1-en">Solving the whole of tic-tac-toe</h3>
 <p><a href="#ex-tictactoe_minimax">tictactoe_minimax.py</a> searches the whole game tree of tic-tac-toe from the empty board with the same method. X is MAX and O is MIN. The result is <code>value of the empty board = +0</code>, and 549,946 boards were visited. A value of 0 for the empty board is a proof that "if both play perfectly, tic-tac-toe always ends in a draw". At the end of the example, a perfect X and a perfect O really play, and the last board is full and the result is <code>draw</code>.</p>
 <pre><code> O | X | X
  X | O | O
  O | X | X</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-tictactoe-solved.en.png" alt="An empty tic-tac-toe board labelled '549,946 boards visited', a box 'value 0' in the middle and a full final board O X X / X O O / O X X on the right, joined by arrows."><figcaption>A value of 0 for the empty board means perfect play by both always ends in a draw, and the final board shows that draw.</figcaption></figure>
 
-<h2>6. Alpha-beta pruning: do not look where you need not</h2>
+<h2 id="s6-en">6. Alpha-beta pruning: do not look where you need not</h2>
 <div class="intuition">
 <p>You are choosing a place for lunch. You already know that the first restaurant will surely give you a meal worth 7 points. At the second restaurant you open the menu and the first line says "today only this dish, worth 3 points". Do you need to read the rest of the menu? No. That restaurant is already out.</p>
 </div>
@@ -290,10 +303,12 @@
 <li><strong>Move c</strong>: look at 14, 5 and 2 in turn. Up to 14 and 5 the scores are above 3, so we cannot tell yet, and only at the last score, 2, does it fall below 3. There is no score left to skip.</li>
 </ol>
 <p>The result is 3, the same as minimax, but only 7 of the 9 scores were looked at (<code>scores looked at: 7 of 9</code>). Alpha-beta <strong>never changes the answer</strong>; it only reduces the work.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-alpha-beta-tree.en.png" alt="The same game tree: all three scores 3, 12 and 8 under move a are looked at, giving 3; under move b only the first score 2 is looked at, the node is marked '≤ 2' and 4 and 6 are dashed grey boxes that are skipped; all of 14, 5 and 2 under move c are looked at. Labels read 'scores looked at: 7 of 9' and 'after move a: α = 3'."><figcaption>Under move b the first score 2 is already worse than α = 3, so 4 and 6 need not be looked at. The result is 3, the same as minimax.</figcaption></figure>
 <p>On the whole of tic-tac-toe the effect is much bigger. To get the same value 0, minimax visits 549,946 boards and alpha-beta visits 18,297. That is about 30 times fewer. The real code also carries MIN's bound β, and as soon as α ≥ β at some board it skips the remaining moves there, because neither player would let the game reach that board.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-visited-nodes.en.png" alt="Two horizontal bars: minimax visited 549,946 boards and alpha-beta 18,297, with 'about 1/30' written beside the alpha-beta bar."><figcaption>To get the same value 0, alpha-beta looks at about one thirtieth as many boards as minimax.</figcaption></figure>
 <p><strong>The order of the moves matters.</strong> The sooner a good move is looked at, the sooner α grows, and the more can be cut. It is known that with very good ordering the search can look about twice as deep as minimax in the same time. Try it yourself in the exercises.</p>
 
-<h2>7. How do real game programs do it?</h2>
+<h2 id="s7-en">7. How do real game programs do it?</h2>
 <div class="intuition">
 <p>Even a chess master does not read every move to the end of the game. They read a few moves ahead and then <strong>judge the position</strong> on the spot: "I am a bit better here". Computers do the same.</p>
 </div>
@@ -302,9 +317,11 @@
 <dt>Monte Carlo tree search (MCTS)</dt><dd>a search that plays many quick games to the end from a position (simulations) and uses the win rate to estimate the value of the position</dd>
 </dl></div>
 <p>Tic-tac-toe has only about 550 thousand boards, so we could solve it to the end. Chess has about 10<sup>40</sup> reachable positions, so that is impossible. A chess program therefore stops searching at a fixed depth and scores the positions there with an evaluation function. The score adds up things such as the value of the pieces left, how many squares the pieces can move to, and the safety of the king. In 1997 Deep Blue combined this method with special hardware and beat the world champion.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-depth-limit.en.png" alt="A tree that branches three ways and then two ways each stops at a red dashed line, and arrows lead to six boxes labelled 'score' below it. On the right, the things an evaluation function adds up: the value of the pieces left, the squares the pieces can move to, and the king's safety."><figcaption>The program stops reading at a set depth and scores the position there with an evaluation function. A sketch of the idea.</figcaption></figure>
 <p>In Go there are on average about 250 places to play on each move, which is far larger than chess, and a good evaluation function is hard to write by hand. So Go programs used Monte Carlo tree search, estimating the value of a position from the results of many games played to the end. In 2016 AlphaGo added neural networks to this. It <em>learned</em>, from human game records and from games against itself, which moves look promising and how good a position is. This story continues in <a class="xref" href="../deep-rl/" title="Deep Reinforcement Learning">Chapter 45</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-three-approaches.en.png" alt="Three columns. Tic-tac-toe has about 550,000 boards and is searched to the end (minimax, alpha-beta); chess has about 10 to the power 40 positions and uses a search to a set depth plus an evaluation function; Go has about 250 moves per turn and uses Monte Carlo tree search plus neural networks."><figcaption>The bigger the game, the less it can be read to the end, so programs add evaluation functions, simulations and learned neural networks.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li>A <strong>heuristic</strong> h(n) is a quick estimate of the cost left to the goal. Relaxing one rule of the problem and using the answer to the easier problem makes a good heuristic (Manhattan distance = ignoring the walls).</li>
@@ -315,7 +332,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> On the example map, compute the Manhattan distance h of the cells (5, 20) and (11, 15). The goal is (9, 16). <em>Hint: take the absolute value of the row difference and of the column difference and add them. One result is 8 and the other is 3.</em></li>
@@ -333,22 +350,24 @@
 <p><strong>이 장에서 하는 일:</strong> 앞 장의 탐색은 목표가 어느 쪽에 있는지 전혀 모른 채 모든 방향을 똑같이 살펴봤습니다. 이 장에서는 "목표까지 대략 얼마나 남았나"라는 <em>어림값</em>을 더해 훨씬 적게 살펴보고도 최단 경로를 찾는 A* 탐색을 배웁니다. 후반부에서는 내 수에 맞서 최선을 다하는 <em>상대</em>가 있는 게임을 탐색하는 미니맥스와 알파-베타를 배웁니다. 모든 계산을 먼저 손으로 해 보고, 그다음 코드로 확인합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>처음 가 보는 동네에서 친구 집을 찾는다고 해 봅시다. 골목을 하나도 빠짐없이 다 돌아보는 사람은 없습니다. "친구 집은 대략 북동쪽"이라는 감을 가지고 그쪽으로 난 길부터 가 봅니다. 이 <strong>감</strong>을 컴퓨터에게 숫자로 주는 것이 이 장의 첫 번째 주제입니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>로봇 셰이키와 A* 탐색의 탄생 (1968년)</h3>
 <p>1960년대 중반, 미국 스탠퍼드 연구소(SRI)의 연구자들은 스스로 생각해서 움직이는 바퀴 달린 로봇을 만들고 있었습니다. 이름은 셰이키입니다. 움직일 때마다 덜덜 떨려서 붙은 이름이라고 합니다. 셰이키는 방, 복도, 문, 전등 스위치가 있는 세계에서 "상자를 저 위로 밀어 올려"와 같은 명령을 받으면, 해야 할 일을 스스로 여러 단계로 나눌 수 있었습니다. 방 안의 장애물을 피해 가는 길을 찾는 것도 그 가운데 하나였습니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-story-shakey-world.ko.png" alt="왼쪽은 방 두 개와 복도가 있는 평면도. 왼쪽 방에 로봇 셰이키, 오른쪽 방에 상자, 두 방 사이 벽에 전등 스위치가 있고, 복도의 장애물을 돌아 가는 점선 경로가 상자까지 이어진다. 오른쪽은 명령 '상자를 저 위로 밀어 올려'에서 '여러 단계로 나눔', '한 단계: 장애물을 피해 가는 길 찾기', '여기에 A*가 쓰입니다'로 이어지는 세 칸."><figcaption>셰이키의 세계에서 명령 하나는 여러 단계로 나뉘고, 그 가운데 한 단계가 장애물을 피하는 길 찾기였습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>길 찾기가 느리면 로봇은 한 걸음 가기 전에 한참을 생각해야 합니다. 그래서 피터 하트, 닐스 닐손, 버트럼 래피얼은 길을 빠짐없이 훑지 않고 "목표에 가까워 보이는 쪽"을 먼저 살피는 방법을 다듬었고, 1968년 논문으로 발표했습니다. 지금까지 온 거리에 목표까지 남은 거리의 어림값을 더해서 가장 작은 곳부터 살펴보는 방법입니다. 이것이 <strong>A*</strong>이고, 어림값이 지나치게 크지만 않으면 최단 경로를 보장합니다.</p>
-<figure class="story-figure"><img src="../content/heuristic-search/media/story.ko.png" alt="같은 격자 지도 두 장. 둘 다 왼쪽의 출발점에서 오른쪽의 목표점까지 벽 두 개를 돌아 가는 같은 빨간 최단 경로가 있다. 왼쪽 지도는 휴리스틱 없이 살펴본 칸 203개가 지도 대부분을 주황색으로 채우고, 오른쪽 지도는 A*가 살펴본 칸 95개가 출발점과 목표점 사이의 띠 모양으로만 칠해져 있다."><figcaption>같은 지도에서 두 방법이 찾은 최단 경로는 23걸음으로 똑같습니다. 하지만 휴리스틱 없이는 칸 203개를, A*는 95개만 살펴봅니다. 숫자는 프로그램이 센 값입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/story.ko.png" alt="같은 격자 지도 두 장. 둘 다 왼쪽의 출발점에서 오른쪽의 목표점까지 벽 두 개를 돌아 가는 같은 빨간 최단 경로가 있다. 왼쪽 지도는 휴리스틱 없이 살펴본 칸 203개가 지도 대부분을 주황색으로 채우고, 오른쪽 지도는 A*가 살펴본 칸 95개가 출발점과 목표점 사이의 띠 모양으로만 칠해져 있다."><figcaption>같은 지도에서 두 방법이 찾은 최단 경로는 23걸음으로 똑같습니다. 하지만 휴리스틱 없이는 칸 203개를, A*는 95개만 살펴봅니다. 숫자는 프로그램이 센 값입니다.</figcaption></figure>
 <p>이 장의 A* 탐색이 바로 이 이야기입니다. 목표까지 남은 거리를 어림하는 <strong>휴리스틱</strong> 덕분에 탐색은 사방으로 퍼지지 않고 목표를 향해 갑니다. A*는 지금도 내비게이션과 게임 속 길 찾기에서 쓰입니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/A*_search_algorithm">Wikipedia — A* search algorithm</a> · <a href="https://en.wikipedia.org/wiki/Shakey_the_robot">Wikipedia — Shakey the robot</a></p>
 </div>
 <p>내비게이션 앱, 게임 속 캐릭터의 길 찾기, 창고 로봇의 이동 경로가 모두 이 장의 A* 탐색이나 그 변형을 씁니다. 앞 장의 균일 비용 탐색도 최단 경로를 찾지만, 물결처럼 모든 방향으로 퍼지기 때문에 지도가 커지면 너무 느립니다. 좋은 어림값 하나가 살펴볼 곳을 몇 분의 일로 줄여 줍니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-blind-vs-guided.ko.png" alt="왼쪽 그림은 출발점 S 둘레로 동심원 세 개가 사방으로 퍼지고 목표 G는 바깥에 있다. 오른쪽 그림은 S에서 G까지 좁은 타원 모양의 띠만 칠해져 있다."><figcaption>눈대중이 없으면 살펴보는 곳이 물결처럼 사방으로 넓어지고, 눈대중이 있으면 목표 쪽의 좁은 띠로 줄어듭니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>두 번째 주제는 <strong>게임</strong>입니다. 길 찾기에서는 세상이 가만히 있지만, 바둑이나 체스에서는 상대가 내 계획을 망치려고 수를 둡니다. "내가 여기에 두면, 상대는 가장 아픈 곳에 둘 것이고, 그러면 나는…" 하고 생각하는 방법을 정확한 계산으로 바꾼 것이 미니맥스입니다. 1997년 체스 세계 챔피언을 이긴 딥 블루도, 2016년 이세돌 9단을 이긴 알파고도 이 장의 아이디어 위에 서 있습니다.</p>
 
-<h2>1. 휴리스틱: 목표까지 남은 거리 어림하기</h2>
+<h2 id="s1-ko">1. 휴리스틱: 목표까지 남은 거리 어림하기</h2>
 <div class="intuition">
 <p>휴리스틱은 "목표까지 대략 이 정도 남았다"는 <strong>눈대중</strong>입니다. 정확할 필요는 없지만, 빨리 계산할 수 있어야 합니다. 정확한 답을 구하려고 오래 계산한다면, 그건 이미 탐색을 다 해 버린 것이니까요.</p>
 </div>
@@ -366,9 +385,10 @@
 <tr><td>왼쪽 (1, 12)</td><td>|1 − 9| = 8</td><td>|12 − 16| = 4</td><td>12</td></tr>
 </table>
 <p>출발점의 오른쪽 칸은 벽이라서 이웃이 아닙니다. 예제의 첫 출력도 이 표와 똑같이 <code>h(start) = 11</code>이고, 이웃 셋의 h는 12, 10, 12입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-manhattan-grid.ko.png" alt="행 0부터 10, 열 11부터 19까지의 격자. 열 14의 1행부터 10행까지는 회색 벽이고, 출발점 S는 (1, 13), 목표 G는 (9, 16)에 있다. 점선이 S에서 아래로 8칸, 이어서 오른쪽으로 3칸 가고, 오른쪽 상자에 h = |1 − 9| + |13 − 16| = 8 + 3 = 11이 적혀 있다."><figcaption>맨해튼 거리는 세로 8칸과 가로 3칸을 더한 11이고, 점선은 벽을 뚫고 지나갑니다. 실제 길은 벽을 돌아가야 하므로 이 값은 어림값일 뿐입니다.</figcaption></figure>
 <p class="formula">h(n) = |r − r<sub>목표</sub>| + |c − c<sub>목표</sub>|</p>
 <p class="read">읽는 법: "칸 n의 휴리스틱 값은, n의 행 번호 r에서 목표의 행 번호를 뺀 값의 절댓값, 더하기 n의 열 번호 c에서 목표의 열 번호를 뺀 값의 절댓값." 아래 첨자 <sub>목표</sub>는 "목표 칸의"라는 뜻입니다.</p>
-<h3>좋은 휴리스틱을 만드는 요령: 문제를 쉽게 바꾸기</h3>
+<h3 id="s1-1-ko">좋은 휴리스틱을 만드는 요령: 문제를 쉽게 바꾸기</h3>
 <p>맨해튼 거리는 <strong>벽을 무시</strong>합니다. 벽이 하나도 없는 격자라면 맨해튼 거리가 정확한 최단 거리입니다. 이처럼 원래 문제에서 규칙 하나를 빼서 더 쉬운 문제를 만들고, 그 쉬운 문제의 정확한 답을 어림값으로 쓰는 것이 휴리스틱을 만드는 가장 대표적인 방법입니다. 지도에서 쓰는 직선거리도 "도로를 따라가야 한다"는 규칙을 뺀 것입니다.</p>
 <div class="terms"><dl>
 <dt>완화 (relaxation)</dt><dd>문제의 규칙 일부를 없애 더 쉬운 문제로 바꾸는 것. 완화한 문제의 정답은 원래 문제의 좋은 어림값이 됩니다</dd>
@@ -390,9 +410,11 @@
 <tr><td>4</td><td>(2, 0) → (1, 0)</td><td>1</td></tr>
 <tr><td colspan="2"><strong>h<sub>1</sub> = 타일 수 3, h<sub>2</sub> = 거리 합</strong></td><td><strong>4</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-tile-heuristics.ko.png" alt="왼쪽은 목표 8-퍼즐 판 1 2 3 / 4 5 6 / 7 8 _ 과 지금 상태 1 2 3 / 5 7 6 / 4 8 _ 이고, 지금 상태에서 5, 7, 4 칸이 노랗게 칠해져 있다. 오른쪽에는 타일 5는 1, 7은 1 + 1 = 2, 4는 1이 적혀 있고, 아래에 h1 = 타일 수 3과 h2 = 4 상자가 있다."><figcaption>제자리가 아닌 타일은 세 개이므로 h1 = 3이고, 타일마다 거리 1, 2, 1을 더하면 h2 = 4입니다.</figcaption></figure>
 <p>이 상태는 실제로 6번 움직여야 풀립니다. h<sub>1</sub> = 3과 h<sub>2</sub> = 4 모두 6보다 작으니 둘 다 "모자라게" 어림했고, h<sub>2</sub>가 진짜 값에 더 가깝습니다. 사실 어떤 상태에서든 h<sub>2</sub> ≥ h<sub>1</sub>입니다. 제자리가 아닌 타일은 적어도 1칸은 떨어져 있기 때문입니다. 이럴 때 h<sub>2</sub>가 h<sub>1</sub>을 <strong>지배한다</strong>고 말하고, 지배하는 휴리스틱을 쓰는 쪽이 탐색을 덜 합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-h-vs-true.ko.png" alt="0부터 7까지 눈금이 있는 수직선. 3에 h1 = 3, 4에 h2 = 4, 6에 '실제로는 6번' 표시가 있고, 0부터 6까지가 연한 초록으로 칠해져 있다."><figcaption>h1과 h2는 모두 실제 값 6보다 작고, h2가 6에 더 가깝습니다.</figcaption></figure>
 
-<h2>2. 다음에 살펴볼 칸을 고르는 세 가지 기준</h2>
+<h2 id="s2-ko">2. 다음에 살펴볼 칸을 고르는 세 가지 기준</h2>
 <div class="intuition">
 <p>프런티어는 "살펴보기를 기다리는 칸들의 줄"입니다. 이 장의 탐색들은 모두 똑같은 루프를 쓰고, 단 하나, <strong>줄을 세우는 기준</strong>만 다릅니다. 지금까지 걸어온 거리로 세울까, 앞으로 남은 거리로 세울까, 둘을 더한 값으로 세울까?</p>
 </div>
@@ -411,6 +433,7 @@
 <tr><td><strong>A*</strong></td><td>g(n) + h(n)</td><td>n을 거쳐 가는 경로 전체의 어림 비용. 휴리스틱이 좋으면 최단 경로를 보장한다</td></tr>
 <tr><td>가중 A*</td><td>g(n) + w·h(n), w &gt; 1</td><td>더 빠르지만, 비용이 최단 경로의 w배까지 커질 수 있다</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-frontier-queue.ko.png" alt="위쪽 줄에는 프런티어에 들어온 칸 위 (0, 13) f = 13, 아래 (2, 13) f = 11, 왼쪽 (1, 12) f = 13이 있고, 아래쪽 줄에는 꺼내는 순서로 아래 (2, 13) f = 11이 맨 앞에 1번으로 표시되어 있다. 화살표가 위쪽 칸들을 아래쪽 자리로 이어 준다."><figcaption>우선순위 큐는 들어온 순서와 상관없이 f가 가장 작은 칸, 여기서는 아래 칸을 먼저 꺼냅니다.</figcaption></figure>
 <p>A*의 기준값을 식으로 쓰면 이렇습니다.</p>
 <p class="formula">f(n) = g(n) + h(n)</p>
 <p class="read">읽는 법: "칸 n의 우선순위 f는, 출발점에서 n까지 실제로 든 비용 g에, n에서 목표까지의 어림값 h를 더한 것." 즉 "n을 지나서 가면 전체 여행이 대략 얼마나 들까"입니다.</p>
@@ -422,8 +445,9 @@
 <tr><td>왼쪽 (1, 12)</td><td>1</td><td>12</td><td>1</td><td>12</td><td>13</td></tr>
 </table>
 <p>UCS에게는 세 칸이 모두 똑같습니다(f = 1). 그래서 모든 방향으로 퍼집니다. 탐욕적 탐색과 A*는 모두 아래 칸의 f가 가장 작으므로 아래부터 살펴봅니다. 차이는 몇 걸음 뒤에 드러납니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-f-bars.ko.png" alt="세 이웃 위 (0, 13), 아래 (2, 13), 왼쪽 (1, 12)마다 막대 세 개. UCS의 g는 모두 1, 탐욕의 h는 12, 10, 12, A*의 g + h는 13, 11, 13이다."><figcaption>탐욕(10)과 A*(11)는 아래 칸의 값이 가장 작아 그 칸을 먼저 고릅니다. UCS는 세 칸이 모두 1이라 구별하지 못합니다.</figcaption></figure>
 
-<h2>3. 같은 지도, 네 가지 결과</h2>
+<h2 id="s3-ko">3. 같은 지도, 네 가지 결과</h2>
 <div class="intuition">
 <p>출발점 바로 오른쪽에 긴 벽이 세로로 서 있고, 목표는 벽 너머 아래쪽에 있습니다. 벽 위쪽 끝과 아래쪽 끝에 틈이 있습니다. "목표가 아래에 있으니 아래로 가자"는 생각이 함정입니다.</p>
 </div>
@@ -435,15 +459,17 @@
 <tr><td><strong>A*</strong></td><td><strong>13</strong></td><td><strong>41</strong></td></tr>
 <tr><td>가중 A* (w = 3)</td><td>15</td><td>21</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-cells-expanded.ko.png" alt="가로 막대 네 개. UCS 178칸·13걸음, 탐욕적 탐색 20칸·15걸음, A* 41칸·13걸음, 가중 A* 21칸·15걸음. 13걸음 막대는 남색, 15걸음 막대는 빨강이고 점선이 격자 전체 312칸을 나타낸다."><figcaption>A*는 UCS와 같은 13걸음 경로를 찾으면서 칸은 41개만 살펴봅니다. 더 적게 보는 두 방법은 15걸음으로 돌아갑니다.</figcaption></figure>
 <p>예제가 그려 주는 지도에서 <code>*</code>는 찾은 경로, <code>+</code>는 살펴봤지만 경로가 아닌 칸입니다.</p>
 <ul>
 <li><strong>UCS</strong>의 지도는 <code>+</code>로 거의 가득 찹니다. 출발점에서 물결처럼 모든 방향으로 퍼지다가, 위쪽 틈으로 넘어가는 13걸음 경로를 찾습니다. 정답이지만 178칸이나 살펴봤습니다.</li>
 <li><strong>탐욕적 탐색</strong>은 h만 봅니다. 벽을 따라 내려갈수록 h가 계속 줄어드니 끝까지 내려가서, 아래쪽 틈으로 돌아갑니다. 20칸만 살펴봤지만 경로는 15걸음으로 2걸음 깁니다.</li>
 <li><strong>A*</strong>도 처음에는 벽을 따라 내려갑니다. 한 걸음 내려갈 때마다 g는 1 늘고 h는 1 줄어서 f가 11로 그대로이기 때문입니다. 그런데 벽의 끝(10행)에서는 h가 오히려 늘어 f가 13이 되고, 아래쪽 틈으로 돌아 나가면 f가 15로 더 커집니다. 그동안 f가 13인 위쪽 길이 더 싸 보이므로 A*는 그쪽으로 갈아타고, 13걸음 최단 경로를 찾습니다. 살펴본 칸은 41개로 UCS의 4분의 1이 안 됩니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-f-along-wall.ko.png" alt="벽을 따라 열 13의 1행부터 11행까지 내려갈 때의 g, h, f 꺾은선 그래프. g는 0에서 10으로 늘고, h는 11에서 3까지 줄었다가 5로 늘며, f는 9행까지 11로 평평하다가 10행에서 13, 11행에서 15가 된다. 13 높이에 점선이 있다."><figcaption>벽을 따라 내려가는 동안 g가 1 늘 때 h가 1 줄어 f는 그대로입니다. 벽 끝에서 f가 13, 15로 오르면 A*는 f가 13인 위쪽 길로 갈아탑니다.</figcaption></figure>
 <p>가중 A*는 h를 세 배로 쳐서 탐욕적 탐색처럼 행동하고, 같은 15걸음 경로를 돌려줍니다. 빠르지만 최단은 아닙니다.</p>
 
-<h2>4. A*는 언제 최단 경로를 보장할까?</h2>
+<h2 id="s4-ko">4. A*는 언제 최단 경로를 보장할까?</h2>
 <div class="intuition">
 <p>A*가 믿을 만하려면 휴리스틱이 <strong>낙관주의자</strong>여야 합니다. "남은 길이 실제보다 길다"고 겁을 주면 안 됩니다. 남은 거리를 실제보다 짧게 어림하는 한, A*는 좋은 길을 너무 일찍 포기하지 않습니다.</p>
 </div>
@@ -454,15 +480,17 @@
 </dl></div>
 <p>맨해튼 거리는 벽을 무시하므로 실제 거리보다 길 수가 없습니다. 벽은 길을 늘릴 뿐 줄이지는 못하니까요. 출발점에서 h = 11인데 실제 최단 경로는 13걸음입니다. 11 ≤ 13이므로 모자라게 어림했습니다. 허용적입니다.</p>
 <p>반대로 가중 A*의 3h는 출발점에서 3 × 11 = 33입니다. 실제 남은 비용 13보다 훨씬 크니 허용적이 아닙니다. 그래서 최단 경로 보장이 사라졌고, 실제로 15걸음짜리 경로를 돌려줬습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-admissible-line.ko.png" alt="남은 비용을 나타내는 수직선에 0, 11, 13, 33이 표시되어 있다. 0부터 13까지는 초록, 13 너머는 빨강으로 칠해져 있고, h = 11은 초록 구간 안에 '11 ≤ 13: 허용적', 3h = 33은 빨강 구간 안에 '33 &gt; 13: 허용적이 아님'이라고 적혀 있다."><figcaption>어림값이 실제 최소 비용 13을 넘지 않으면 허용적이고, 넘으면 허용적이 아닙니다.</figcaption></figure>
 <p class="formula">h(n) ≤ h*(n)</p>
 <p class="read">읽는 법: "칸 n의 어림값 h(n)은 n에서 목표까지의 진짜 최소 비용 h*(n)(에이치 스타)보다 작거나 같다." 이 조건이 모든 칸에서 성립하면 허용적 휴리스틱입니다.</p>
 <p>일관성도 숫자로 확인할 수 있습니다. 출발점(h = 11)에서 아래 칸(h = 10)으로 한 걸음(비용 1) 가면, 11 ≤ 1 + 10이 성립합니다. 한 걸음 움직여서 어림값이 걸음 비용보다 더 많이 줄어들지는 않는다는 뜻입니다. 네 방향 격자에서 한 걸음은 맨해튼 거리를 많아야 1만큼 바꾸므로 맨해튼 거리는 늘 일관적입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-consistency-step.ko.png" alt="위쪽에 출발점 (1, 13) h = 11에서 아래 칸 (2, 13) h = 10으로 가는 화살표 '한 걸음, 비용 1'. 아래쪽에는 길이 11인 막대 h(n)과, 1과 10으로 나뉜 같은 길이의 막대 '비용 + h(n′)'가 있고 '11 ≤ 1 + 10'이라고 적혀 있다."><figcaption>한 걸음의 비용 1과 이웃의 어림값 10을 더하면 11이 되어, 출발점의 어림값 11보다 작지 않습니다.</figcaption></figure>
 <p class="formula">h(n) ≤ 비용(n, n′) + h(n′)</p>
 <p class="read">읽는 법: "칸 n의 어림값은, n에서 이웃 n′(엔 프라임)으로 가는 한 걸음의 비용에 n′의 어림값을 더한 것보다 크지 않다." 삼각형의 한 변이 다른 두 변의 합보다 길 수 없다는 것과 닮았습니다.</p>
 <p>정리하면, 휴리스틱이 허용적이면 A*가 처음으로 목표를 꺼내는 순간 그 경로가 최단 경로입니다. 일관적이기까지 하면 한 번 살펴본 칸을 다시 열 필요도 없습니다. 반대로 최단을 조금 포기하고 속도를 얻고 싶다면 가중 A*처럼 h를 부풀립니다. 게임, 로봇의 움직임 계획, 지도 앱에서 흔히 쓰는 거래입니다.</p>
 <p><strong>더 알아보기 (선택):</strong> 가중치 w를 쓰면 찾은 경로의 비용이 최단 경로 비용의 w배를 넘지 않는다는 것이 알려져 있습니다. 예제에서 15는 3 × 13 = 39보다 한참 작습니다. 실제로는 이 한계보다 훨씬 좋은 경로를 찾는 경우가 많습니다.</p>
 
-<h2>5. 게임: 상대가 있는 탐색</h2>
+<h2 id="s5-ko">5. 게임: 상대가 있는 탐색</h2>
 <div class="intuition">
 <p>오목을 둘 때 우리는 "내가 여기 두면 상대는 저기 막겠지, 그러면 나는…" 하고 몇 수 앞을 내다봅니다. 이때 상대가 <strong>나에게 가장 불리한 수</strong>를 둔다고 가정하는 것이 안전합니다. 상대가 실수해 주길 바라는 계획은 계획이 아니니까요.</p>
 </div>
@@ -481,15 +509,17 @@
 <tr><td>c</td><td>14, 5, 2</td><td>2</td></tr>
 </table>
 <p>수 c 아래에는 14라는 큰 점수가 있어서 탐나 보입니다. 하지만 MIN이 14가 나오는 응수를 골라 줄 리 없습니다. MIN은 2를 고를 것이므로 수 c의 진짜 가치는 2입니다. 같은 이유로 a는 3, b는 2입니다. MAX는 셋 가운데 가장 큰 3, 즉 수 a를 고릅니다. 예제의 출력도 <code>MAX chooses move a, worth 3</code>입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-minimax-tree.ko.png" alt="맨 위 'MAX 차례'에서 수 a, b, c로 세 갈래. 아래 MIN 칸의 값은 3, 2, 2이고 잎의 점수는 a가 3, 12, 8, b가 2, 4, 6, c가 14, 5, 2이다. 수 a로 가는 초록 화살표가 굵고 '고른 수: a, 가치 3'이라고 적혀 있다."><figcaption>MIN은 각 수 아래에서 가장 작은 점수(3, 2, 2)를 고르므로, MAX는 그 가운데 가장 큰 3, 즉 수 a를 고릅니다.</figcaption></figure>
 <p class="formula">minimax(s) = 효용(s) &nbsp;(s에서 게임이 끝났을 때)<br>minimax(s) = 모든 수 a에 대한 minimax(결과(s, a))의 최댓값 &nbsp;(MAX 차례일 때)<br>minimax(s) = 모든 수 a에 대한 minimax(결과(s, a))의 최솟값 &nbsp;(MIN 차례일 때)</p>
 <p class="read">읽는 법: "판 s의 미니맥스 값은, 게임이 끝났으면 그 점수이고, MAX 차례면 둘 수 있는 각 수 a를 두었을 때 나오는 판들의 미니맥스 값 가운데 가장 큰 것, MIN 차례면 가장 작은 것." 같은 정의가 자기 자신을 다시 쓰므로, 맨 아래 끝난 판에서부터 거꾸로 채워 올라가면 됩니다.</p>
-<h3>틱택토 전체를 풀어 보기</h3>
+<h3 id="s5-1-ko">틱택토 전체를 풀어 보기</h3>
 <p><a href="#ex-tictactoe_minimax">tictactoe_minimax.py</a>는 같은 방법으로 빈 틱택토 판에서 게임 트리 전체를 탐색합니다. X가 MAX, O가 MIN입니다. 결과는 <code>value of the empty board = +0</code>이고 방문한 판은 549,946개입니다. 빈 판의 가치가 0이라는 것은 "둘 다 완벽하게 두면 틱택토는 반드시 비긴다"는 증명입니다. 예제 끝에서 완벽한 X와 완벽한 O가 실제로 둬 보면, 마지막 판은 이렇게 꽉 차고 결과는 <code>draw</code>(무승부)입니다.</p>
 <pre><code> O | X | X
  X | O | O
  O | X | X</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-tictactoe-solved.ko.png" alt="왼쪽에 빈 틱택토 판과 '방문한 판 549,946개', 가운데에 '가치 0' 상자, 오른쪽에 O X X / X O O / O X X로 가득 찬 마지막 판이 있고 화살표가 차례로 이어진다."><figcaption>빈 판의 가치가 0이라는 것은 둘 다 완벽하게 두면 반드시 비긴다는 뜻이고, 마지막 판이 그 무승부입니다.</figcaption></figure>
 
-<h2>6. 알파-베타 가지치기: 볼 필요 없는 곳은 보지 않기</h2>
+<h2 id="s6-ko">6. 알파-베타 가지치기: 볼 필요 없는 곳은 보지 않기</h2>
 <div class="intuition">
 <p>점심 메뉴를 고르는데, 첫 번째 식당에서 확실히 7점짜리 식사를 할 수 있다는 걸 이미 압니다. 두 번째 식당 메뉴판을 펼쳤더니 첫 줄부터 "오늘은 이 메뉴만 됩니다, 3점짜리"라고 쓰여 있다면? 나머지 메뉴는 읽을 필요가 없습니다. 이미 그 식당은 탈락입니다.</p>
 </div>
@@ -505,10 +535,12 @@
 <li><strong>수 c</strong>: 14, 5, 2를 차례로 봅니다. 14와 5까지는 3보다 크니 아직 알 수 없고, 마지막 2에서야 3보다 작아집니다. 건너뛸 점수가 남지 않았습니다.</li>
 </ol>
 <p>결과는 미니맥스와 똑같이 3이지만, 점수 9개 가운데 7개만 봤습니다(<code>scores looked at: 7 of 9</code>). 알파-베타는 <strong>답을 절대 바꾸지 않고</strong>, 일만 줄입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-alpha-beta-tree.ko.png" alt="같은 게임 트리에서 수 a 아래 점수 3, 12, 8은 모두 보고 값 3, 수 b 아래에서는 첫 점수 2만 보고 값을 '≤ 2'로 두며 4와 6은 점선 회색 칸으로 건너뛰고, 수 c 아래 14, 5, 2는 모두 본다. '본 점수 7 / 9', '수 a를 본 뒤 α = 3'이라고 적혀 있다."><figcaption>수 b는 첫 점수 2가 이미 α = 3보다 나빠서 4와 6을 볼 필요가 없습니다. 결과는 미니맥스와 같은 3입니다.</figcaption></figure>
 <p>틱택토 전체에서는 효과가 훨씬 큽니다. 같은 값 0을 얻는 데 미니맥스는 판 549,946개, 알파-베타는 18,297개를 방문합니다. 약 30분의 1입니다. 실제 코드에서는 MIN 쪽의 경계값 β도 함께 들고 다니며, 어떤 판에서 α ≥ β가 되는 순간 그 판의 나머지 수를 건너뜁니다. 두 선수 모두 게임이 그 판까지 오도록 두지 않을 것이기 때문입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-visited-nodes.ko.png" alt="가로 막대 두 개. 미니맥스는 549,946판, 알파-베타는 18,297판을 방문했고, 알파-베타 막대 옆에 '약 30분의 1'이라고 적혀 있다."><figcaption>같은 값 0을 구하는 데 알파-베타는 미니맥스의 약 30분의 1만큼의 판을 봅니다.</figcaption></figure>
 <p><strong>수의 순서가 중요합니다.</strong> 좋은 수를 먼저 살펴볼수록 α가 일찍 커져서 더 많이 잘라 낼 수 있습니다. 순서가 아주 좋으면, 같은 시간에 미니맥스보다 약 두 배 깊이까지 내다볼 수 있다고 알려져 있습니다. 연습 문제에서 직접 확인해 보세요.</p>
 
-<h2>7. 진짜 게임 프로그램은 어떻게 할까?</h2>
+<h2 id="s7-ko">7. 진짜 게임 프로그램은 어떻게 할까?</h2>
 <div class="intuition">
 <p>체스 고수도 게임 끝까지 모든 수를 읽지는 않습니다. 몇 수 앞까지만 읽고, 그 자리에서 "이 국면은 내가 좀 유리하다"고 <strong>판세를 평가</strong>합니다. 컴퓨터도 똑같이 합니다.</p>
 </div>
@@ -517,9 +549,11 @@
 <dt>몬테카를로 트리 탐색 (Monte Carlo tree search, MCTS)</dt><dd>국면마다 끝까지 빠르게 여러 번 둬 보고(시뮬레이션), 그 승률로 국면의 가치를 어림하는 탐색</dd>
 </dl></div>
 <p>틱택토는 판이 약 55만 개뿐이라 끝까지 풀 수 있었습니다. 체스는 도달할 수 있는 국면이 약 10<sup>40</sup>개나 되어 불가능합니다. 그래서 체스 프로그램은 정해진 깊이에서 탐색을 멈추고, 그곳의 국면을 평가 함수로 채점합니다. 남은 기물의 가치, 기물이 움직일 수 있는 칸 수, 킹의 안전 같은 것을 더한 점수입니다. 1997년 딥 블루는 이 방식에 전용 하드웨어를 더해 세계 챔피언을 이겼습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-depth-limit.ko.png" alt="맨 위 점에서 세 가지, 다시 둘씩 갈라지는 나무가 붉은 점선에서 멈추고, 점선 아래 여섯 칸 '평가'로 화살표가 이어진다. 오른쪽에는 평가 함수가 더하는 것으로 남은 기물의 가치, 기물이 움직일 수 있는 칸 수, 킹의 안전이 적혀 있다."><figcaption>정해진 깊이에서 읽기를 멈추고, 그 자리의 국면을 평가 함수로 채점합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>바둑은 한 수에 둘 수 있는 곳이 평균 약 250군데라 체스보다도 훨씬 큽니다. 좋은 평가 함수를 손으로 만들기도 어렵습니다. 그래서 바둑 프로그램은 몬테카를로 트리 탐색으로, 끝까지 둬 본 많은 게임의 결과로 국면의 가치를 어림했습니다. 2016년 알파고는 여기에 신경망을 더했습니다. 어떤 수가 유망한지, 국면이 얼마나 유리한지를 사람의 기보와 자기 자신과의 대국에서 <em>배운</em> 것입니다. 이 이야기는 <a class="xref" href="../deep-rl/" title="심층 강화학습">45장</a>에서 이어집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/heuristic-search/media/fig-three-approaches.ko.png" alt="세 열. 틱택토는 판 약 55만 개이고 끝까지 탐색(미니맥스, 알파-베타), 체스는 국면 약 10의 40제곱 개이고 정해진 깊이까지 탐색과 평가 함수, 바둑은 한 수에 약 250곳이고 몬테카를로 트리 탐색과 신경망."><figcaption>게임이 클수록 끝까지 읽는 대신 평가 함수나 시뮬레이션, 학습한 신경망을 함께 씁니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>휴리스틱</strong> h(n)은 목표까지 남은 비용의 빠른 어림값입니다. 문제의 규칙을 하나 풀어 쉬운 문제의 답을 쓰면 좋은 휴리스틱이 됩니다(맨해튼 거리 = 벽 무시).</li>
@@ -530,7 +564,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 예제 지도에서 칸 (5, 20)과 (11, 15)의 맨해튼 거리 h를 계산하세요. 목표는 (9, 16)입니다. <em>힌트: 행의 차이와 열의 차이를 각각 절댓값으로 구해 더합니다. 하나는 8, 하나는 3이 나옵니다.</em></li>
@@ -1364,9 +1398,13 @@ result: draw</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/10-heuristic-search.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/10-heuristic-search.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-astar_grid"><span lang="en">A heuristic tells the search where to look</span><span lang="ko">휴리스틱은 탐색이 볼 곳을 알려 준다</span></a></li><li><a href="#ex-game_tree_by_hand"><span lang="en">Minimax and alpha-beta by hand</span><span lang="ko">손으로 해 보는 미니맥스와 알파-베타</span></a></li><li><a href="#ex-tictactoe_minimax"><span lang="en">Minimax and alpha-beta: perfect tic-tac-toe</span><span lang="ko">미니맥스와 알파-베타: 완벽한 틱택토</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The robot Shakey and the birth of A* search (1968)</a></li></ul></li><li><a href="#s1-en">1. Heuristics: estimating the distance left</a><ul><li><a href="#s1-1-en">A trick for making good heuristics: make the problem easier</a></li></ul></li><li><a href="#s2-en">2. Three ways to choose the next cell</a></li><li><a href="#s3-en">3. The same map, four results</a></li><li><a href="#s4-en">4. When is A* guaranteed to find the shortest path?</a></li><li><a href="#s5-en">5. Games: search with an opponent</a><ul><li><a href="#s5-1-en">Solving the whole of tic-tac-toe</a></li></ul></li><li><a href="#s6-en">6. Alpha-beta pruning: do not look where you need not</a></li><li><a href="#s7-en">7. How do real game programs do it?</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>로봇 셰이키와 A* 탐색의 탄생 (1968년)</a></li></ul></li><li><a href="#s1-ko">1. 휴리스틱: 목표까지 남은 거리 어림하기</a><ul><li><a href="#s1-1-ko">좋은 휴리스틱을 만드는 요령: 문제를 쉽게 바꾸기</a></li></ul></li><li><a href="#s2-ko">2. 다음에 살펴볼 칸을 고르는 세 가지 기준</a></li><li><a href="#s3-ko">3. 같은 지도, 네 가지 결과</a></li><li><a href="#s4-ko">4. A*는 언제 최단 경로를 보장할까?</a></li><li><a href="#s5-ko">5. 게임: 상대가 있는 탐색</a><ul><li><a href="#s5-1-ko">틱택토 전체를 풀어 보기</a></li></ul></li><li><a href="#s6-ko">6. 알파-베타 가지치기: 볼 필요 없는 곳은 보지 않기</a></li><li><a href="#s7-ko">7. 진짜 게임 프로그램은 어떻게 할까?</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-astar_grid"><span lang="en">A heuristic tells the search where to look</span><span lang="ko">휴리스틱은 탐색이 볼 곳을 알려 준다</span></a></li><li><a href="#ex-game_tree_by_hand"><span lang="en">Minimax and alpha-beta by hand</span><span lang="ko">손으로 해 보는 미니맥스와 알파-베타</span></a></li><li><a href="#ex-tictactoe_minimax"><span lang="en">Minimax and alpha-beta: perfect tic-tac-toe</span><span lang="ko">미니맥스와 알파-베타: 완벽한 틱택토</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

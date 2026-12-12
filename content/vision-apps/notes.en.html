@@ -8,9 +8,11 @@
 <div class="intuition">
 <p>Suppose you want to build an AI that spots skin cancer in photos. Labelling the patients' photos (benign or malignant) must be done by a specialist, so it is expensive and you can gather only a few hundred. But a CNN normally needs millions of pictures to learn well. The usual remedy is to "take a network that has already learned to see from some other large dataset and adjust it a little". A person who can ride a bicycle learns to ride a motorbike much faster, too.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-reuse-idea.en.png" alt="A data drum on the left sends an arrow (pretrain) to a blue box, a network that learned to see. Below, a few hundred skin photos with benign / malignant labels send an arrow (adjust a little) into the same box, and an arrow leads from it to a box, skin-cancer AI."><figcaption>A network pretrained on big data is brought over and adjusted a little with a few labelled photos. A sketch of the idea.</figcaption></figure>
 <div class="story">
 <h3>ImageNet 2012: the year the error fell off a cliff</h3>
 <p>The ImageNet challenge was held every year. A program learned from about 1.28 million photos and was then tested on naming the object in a photo from 1,000 possible names. The score was the "top-5 error": the program names five candidates, and if the true name is not among them, the answer counts as wrong.</p>
+<figure class="story-figure"><img src="media/fig-story-top5.en.png" alt="Under the title five candidates out of 1,000 names are two rows. In photo 1, guess 3 of guesses 1 to 5 is green (the true name) and the verdict is correct; in photo 2 all five guesses are white and the verdict is wrong."><figcaption>The rule of the top-5 error. If the true name is among the five candidates the answer is correct, otherwise it is wrong. A sketch of the idea.</figcaption></figure>
 <p>The winners of 2010 and 2011 used features designed by hand, and their errors were 28.2% and 25.8%, an improvement of a few percent per year. Then in 2012 AlexNet, a convolutional network by Krizhevsky, Sutskever and Hinton, won with an error of 16.4%. The runner-up (26.2%) was almost ten percentage points behind. The secret was to let the network learn how to look at pictures from the data itself, and to train that large network on GPUs. After that a CNN won every year, and in 2015 ResNet brought the error down to 3.57%.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A bar chart of the winning top-5 error of the ImageNet challenge from 2010 to 2015: 28.2%, 25.8%, 16.4%, 11.7%, 6.7% and 3.57%. The 2012 AlexNet bar is highlighted in red."><figcaption>The error falls most steeply from 2011 to 2012. The red bar is AlexNet. The values come from the challenge report and the ResNet paper.</figcaption></figure>
 <p>The transfer learning in this chapter is the next scene of this story. A network that learned to see on ImageNet can be taken to another task and adjusted a little, and it still works well. Today it is the starting point of many vision applications.</p>
@@ -29,6 +31,8 @@
 <tr><td>VGG</td><td>2014</td><td>depth from many small 3×3 filters stacked in a simple, regular design</td></tr>
 <tr><td>ResNet</td><td>2015</td><td><strong>residual (skip) connections</strong>, output = x + F(x); gradients stay alive and 100+ layers can be trained</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-architecture-timeline.en.png" alt="Four blue header boxes joined by arrows in time order: 1998 LeNet-5 (convolution, pooling, fully connected), 2012 AlexNet (deep CNN on GPU, ReLU, dropout), 2014 VGG (stack small 3×3 filters), 2015 ResNet (skip connection x + F(x))."><figcaption>Remember only one key idea per architecture. Each one works on a limit of the one before.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-lenet-frame.en.png" alt="Five boxes in a row joined by arrows: a picture of a handwritten digit, convolution, pooling, fully connected layer, and a green box, the digit read."><figcaption>The basic frame of LeNet-5, the first row of the table. Most later CNNs build on this frame.</figcaption></figure>
 <p>Since 2020, <em>vision transformers</em>, which cut a picture into patches and apply attention, compete with CNNs, especially when trained on very large datasets (<a data-ch="transformers"></a>). In this section we check two of the ideas (VGG and ResNet) with numbers. The example is <a href="#ex-architecture_ideas">architecture_ideas.py</a>.</p>
 
 <h2>2. VGG's idea: stacking small filters</h2>
@@ -44,7 +48,9 @@
 <tr><td>one 5×5 layer</td><td>5 × 5 × 32 × 32</td><td>25,600</td></tr>
 <tr><td>two 3×3 layers</td><td>2 × (3 × 3 × 32 × 32)</td><td>18,432 (72% of the 5×5 layer)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-weights-count.en.png" alt="Two horizontal bars: one 5×5 layer has 25,600 weights, two 3×3 layers have 18,432 (72%)."><figcaption>Two 3×3 layers need fewer weights for the same 5×5 view. The bar length is the number of weights.</figcaption></figure>
 <p>PyTorch counts 25,600 and 18,432 too. But do two 3×3 layers see as wide an area as one 5×5 layer? Let us check. Start backpropagation from one output pixel; the input pixels with a non-zero gradient are exactly those that output "saw". In the example both versions give 25 pixels (a 5×5 square). A 3×3 filter used once sees 3×3; used twice, one output of the first layer sees 3×3 and the second layer looks at 3×3 neighbouring outputs, so together they see 5×5. And since there are two layers, an extra ReLU sits in between, so more complicated patterns can be expressed. That is why VGG used only 3×3 filters, stacked deeply.</p>
+<figure class="note-figure"><img src="media/fig-receptive-field.en.png" alt="Three 5×5 grids joined by 3×3 filter arrows. In the input all 25 cells are orange, in the first layer output the middle 3×3 nine cells are blue, in the second layer output the middle cell is green."><figcaption>One output pixel looks at a 3×3 patch of the first layer, and that patch looks at a 5×5 patch of the input. So two 3×3 filters see as wide as one 5×5.</figcaption></figure>
 
 <h2>3. ResNet's idea: skip connections</h2>
 <div class="intuition">
@@ -54,6 +60,7 @@
 <dt>skip connection (residual connection)</dt><dd>a structure that adds the layer's input x to the layer's result F(x) and outputs x + F(x)</dd>
 </dl></div>
 <p>The example stacks layers that handle 16 numbers and compares how much the output changes when the input is changed a tiny bit (the size of the gradient), averaged over 20 random networks. The plain version is x → tanh(Wx) at every layer and the skip version is x → x + tanh(Wx).</p>
+<figure class="note-figure"><img src="media/fig-skip-connection.en.png" alt="Two flow charts. In the plain one, x goes through tanh(Wx) to the output tanh(Wx). In the skip one, x goes through tanh(Wx) to a plus sign, and an orange shortcut from x also enters the plus sign, giving x + tanh(Wx)."><figcaption>A skip connection is a shortcut that adds x as it is beside the layer. The gradient can run back along it too. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>layers</th><th>plain</th><th>with skip</th></tr>
 <tr><td>2</td><td>2.2e-01</td><td>1.0e+00</td></tr>
@@ -61,6 +68,7 @@
 <tr><td>30</td><td>1.1e-08</td><td>3.5e+00</td></tr>
 <tr><td>60</td><td>2.8e-16</td><td>8.5e+00</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-gradient-depth.en.png" alt="A line chart with the number of layers 2, 10, 30, 60 on the horizontal axis and the size of the gradient (log scale) on the vertical axis. The plain network falls from 2.2e-01 to 2.8e-16, the skip network rises slightly from 1.0 to 8.5."><figcaption>The numbers of the table drawn as lines. The gradient of the plain network vanishes as layers pile up, the skip network keeps it.</figcaption></figure>
 <p>(<code>e-16</code> means "times 10<sup>−16</sup>".) The plain network's gradient vanishes as layers pile up and is practically 0 at 60 layers. The skip version has a direct "plus 1" path to the input, so the gradient does not vanish; it even grows a little. Real ResNets add normalisation layers to tame that growth. The same "add and let it flow" idea was in the LSTM's cell state, and it returns in transformers.</p>
 
 <h2>4. Transfer learning: reusing what was learned for a new task</h2>
@@ -75,6 +83,7 @@
 <dt>freeze</dt><dd>making sure the weights do not change during training</dd>
 </dl></div>
 <p>In practice you do this: (1) take a network pretrained on large data; (2) replace its last layer with a new one that has as many outputs as your classes; (3) train only the new layer (feature extraction), or also the later layers with a small learning rate (fine-tuning). With a few hundred labelled pictures per class this is often better than training from scratch.</p>
+<figure class="note-figure"><img src="media/fig-transfer-recipe.en.png" alt="A four-row diagram. 1 pretrained filters and the old last layer; 2 the same filters and a new last layer; 3 feature extraction, filters frozen and new layer trained, 645 of 5,445 numbers; 3 fine-tuning, filters and new layer both trained, all 5,445 numbers."><figcaption>The steps of transfer learning. After swapping the last layer, train only the new layer (feature extraction) or the filters too with a small learning rate (fine-tuning).</figcaption></figure>
 <p>This course does not download pretrained weights from the internet; everything runs inside your computer. So <a href="#ex-transfer_digits">transfer_digits.py</a> imitates the same thing on a tiny scale.</p>
 <ul>
 <li><strong>The old task:</strong> learn the handwritten digits 0 to 4 from 630 pictures (some randomly moved by up to one pixel). Accuracy 0.996.</li>
@@ -95,6 +104,7 @@
 <tr><td>5</td><td>0.604</td><td>0.526</td><td>0.695</td><td>0.655</td></tr>
 <tr><td>10</td><td>0.651</td><td>0.605</td><td>0.724</td><td>0.708</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-offcentre-gain.en.png" alt="Two bar charts of accuracy with 5 labelled pictures per digit. Centred test pictures: from scratch 0.919, random filters frozen 0.817, pretrained frozen 0.894, fine-tuned 0.903. Off-centre: 0.604, 0.526, 0.695, 0.655, with the pretrained frozen bar outlined in orange."><figcaption>On centred pictures the from-scratch bar is highest, but on off-centre pictures the pretrained frozen bar (orange outline) is highest.</figcaption></figure>
 <p>The picture <code>transfer.png</code> draws the same table as lines. Let us read the result honestly.</p>
 <ul>
 <li><strong>On centred pictures transfer learning brings no advantage.</strong> The network trained from scratch is even slightly better (0.764 vs 0.714 and so on). 8×8 digits are an easy task: a few pictures are enough for a small CNN to learn well by itself. The first version of this example (tested on centred pictures only) gave the same result, so we do not hide it but show it here.</li>
@@ -116,6 +126,7 @@
 <tr><td>Semantic segmentation</td><td>a label for every pixel</td><td>road vs. sidewalk vs. building (U-Net)</td></tr>
 <tr><td>Instance segmentation</td><td>a separate mask for each object</td><td>counting individual cells in a microscope image</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-task-ladder.en.png" alt="The same scene drawn four times: classification with grey shapes, object detection with a dashed box around each shape, semantic segmentation with both cats in the same blue, instance segmentation with the cats in blue and indigo."><figcaption>The same photo gives a different answer for each task: one label, boxes, a label per pixel, a mask per object.</figcaption></figure>
 <div class="terms"><dl>
 <dt>bounding box</dt><dd>a rectangle around an object, written as four coordinates (left, top, right, bottom)</dd>
 <dt>confidence score</dt><dd>how strongly the detector believes "there really is an object in this box"; 0 to 1</dd>
@@ -126,6 +137,8 @@
 <p class="formula">IoU = overlap area / (area of A + area of B − overlap area)</p>
 <p class="read">How to read it: "IoU is the area where the two boxes overlap, divided by the area covered by at least one of the two boxes." The denominator (A + B − overlap) is that "covered area"; the overlap was added twice, so we subtract it once.</p>
 <p>In this example it is 4 / (16 + 16 − 4) = 4 / 28 = 0.1429. A box with itself has IoU 1.0, and with a box far away 0.0. A detector is often said to be "right" if the IoU with the true box is 0.5 or more.</p>
+<figure class="note-figure"><img src="media/fig-iou-example.en.png" alt="On the left boxes A = (0, 0, 4, 4) and B = (2, 2, 6, 6) overlap, the overlap is orange. On the right, from top to bottom: overlap area 2 × 2 = 4, areas of A and B 16 and 16, union 16 + 16 − 4 = 28, IoU 4 / 28 = 0.1429."><figcaption>IoU is the overlap area divided by the union area. The overlap is subtracted once so it is not counted twice.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-iou-scale.en.png" alt="Four pairs of boxes with their IoU: boxes far apart 0.0, A and B with a little overlap 0.1429, the true cat box and guess 0 at 0.86, a box with itself 1.0."><figcaption>The more the boxes overlap, the closer IoU gets to 1. A detector usually counts a box as correct at an IoU of 0.5 or more.</figcaption></figure>
 <p>Now suppose there are true boxes for two objects (a cat and a dog) and the detector has drawn six boxes. The IoUs the example computes are:</p>
 <table>
 <tr><th>guess</th><th>score</th><th>IoU with the cat</th><th>IoU with the dog</th></tr>
@@ -146,6 +159,7 @@
 <tr><td>5</td><td>2 (0.60)</td><td>drop</td><td>IoU 0.74 with a kept box</td></tr>
 <tr><td>6</td><td>5 (0.30)</td><td>keep</td><td>overlaps nothing</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-nms-order.en.png" alt="Six guesses in score order. 0 (0.95), 3 (0.90) and 5 (0.30) are green and kept; 1 (0.80), 4 (0.70) and 2 (0.60) are red and dropped, with IoU 0.68, 0.63 and 0.74. The final result 0, 3 is written below."><figcaption>Going through the guesses from the highest score, a box that overlaps a kept box a lot is dropped. Guess 5 with score 0.30 disappears last, through the score threshold.</figcaption></figure>
 <p>The last guess, 5, overlaps no box, so it passed NMS. Its score of 0.30 is low, so a score threshold ("drop scores below 0.5") removes it. Real detectors also drop low scores first and then run NMS. The final result is guesses 0 and 3, with IoUs of 0.86 with the cat and 0.83 with the dog, so both are "correct". In the picture <code>boxes.png</code> the left panel shows all guesses (red) and the true boxes (green dashed), and the right panel the cleaned result.</p>
 <p>To evaluate a detector, IoU decides which boxes are "correct", and the <strong>mean average precision (mAP)</strong>, which summarises precision and recall in order of score, is used (<a data-ch="evaluation"></a>).</p>
 
@@ -154,7 +168,9 @@
 <p>Segmentation asks for a finer answer than a box. A box is a rough rectangle, but segmentation labels every pixel <em>following the outline</em> of the object. It is like colouring in a drawing without going outside the lines.</p>
 </div>
 <p><strong>Semantic segmentation</strong> gives every pixel a label such as "road, sidewalk, building, sky"; objects of the same kind are painted as one. <strong>Instance segmentation</strong> paints each object separately even when they are of the same kind, so that you can count "12 cells". Segmentation networks (U-Net and others) often use a CNN to shrink the picture while extracting features, and then grow it again to give an answer for every pixel. Detection and segmentation are also the eyes of robots (<a data-ch="robotics"></a>).</p>
+<figure class="note-figure"><img src="media/fig-pixel-labels.en.png" alt="Two cell grids. In semantic segmentation on the left both cats are the same blue and the dog is orange. In instance segmentation on the right one cat is blue, the other indigo, and the dog orange."><figcaption>Semantic segmentation paints by kind, instance segmentation paints by object, so only the latter can count the cats. A sketch of the idea.</figcaption></figure>
 <p>The most important message of this chapter is that all three tasks sit on the same frame. The front part of a pretrained CNN takes care of "how to look at pictures", and only the back part is swapped for the purpose: classification, detection or segmentation. The transfer learning of section 4 is the way to make that swap cheap.</p>
+<figure class="note-figure"><img src="media/fig-shared-backbone.en.png" alt="A photo on the left enters a blue box, the front part of a pretrained CNN (how to see), and arrows lead to three orange boxes: classification, detection and segmentation, with one label, a box per object and a label per pixel."><figcaption>The front part is reused as it is, only the back part is swapped to fit the goal. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary of this chapter</strong></p>

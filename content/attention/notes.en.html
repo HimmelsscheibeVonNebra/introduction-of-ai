@@ -12,11 +12,13 @@
 <h3>The cocktail party problem (1953)</h3>
 <p>At a party many people talk at once. Yet we can pick out the voice of the person we are talking to. In the early 1950s the British engineer Colin Cherry saw how remarkable this is. As the story is usually told, the idea came from air traffic control, where several pilots' voices poured out of one loudspeaker in the tower at the same time. Cherry gave the puzzle a name: "the cocktail party problem".</p>
 <p>In a 1953 paper Cherry studied it with experiments. In some, two voices came from one loudspeaker and the listener had to separate them. In others, headphones played a different text into each ear and the listener repeated aloud only one of them. People managed this without much trouble. If the voice in the ignored ear changed from a man to a woman, or turned into a beep, they noticed. But when it switched from English to German, they did not. The ear picks up the surface of a sound, yet it hardly processes what an unattended voice is saying.</p>
+<figure class="story-figure"><img src="media/fig-story-ears.en.png" alt="A person shape at the top. On the left a green box, one ear: text 1, with an arrow to the person and the words repeated aloud. On the right a grey box, other ear: text 2, with a dashed arrow and the word ignored. Below are three boxes about the ignored side: man's voice to woman's voice, noticed; voice to beep, noticed; English to German, not noticed."><figcaption>Cherry's experiment. A change in how the ignored side sounded was noticed, but a change in its content (English to German) was not.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="Top left to bottom: four voice waveforms of different shapes, then the complicated waveform of all four mixed together, as the ear receives it. On the right: weight bars for voice A 0.80, B 0.11, C 0.05 and D 0.04, adding up to 1, and a waveform mixed with those weights in which voice A stands out."><figcaption>Give one voice a large weight inside the mixed sound and that voice stands out. The weights are values chosen to illustrate the idea, a sketch and not measured data.</figcaption></figure>
 <p>This is what attention in this chapter resembles. It does not give every input the same strength: it gives large weights to what matters and small weights to the rest, and it computes those weights as numbers that add up to 1. This does not mean the model works like human attention, only that the idea is similar.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Cocktail_party_effect">Wikipedia — Cocktail party effect</a> · <a href="https://www.mpi.nl/node/48557">MPI — Cherry (1953), Some experiments on the recognition of speech, with one and with two ears</a> · <a href="https://www.media.mit.edu/speech/old/papers/1992/arons_AVIOSJ92_cocktail_party_effect.pdf">Arons — A Review of the Cocktail Party Effect (MIT Media Lab)</a></p>
 </div>
 <p>Chat assistants such as ChatGPT, Claude and Gemini, machine translation and image generators are built on attention to a large extent. Understand this one idea and you get a big-picture view of what these models do inside. Surprisingly, the arithmetic is only multiplication, addition and "making numbers add up to 1". The aim of this chapter is to do that arithmetic by hand and check it with real numbers. In the next chapter (<a data-ch="transformers"></a>) we assemble attention into a small GPT.</p>
+<figure class="note-figure"><img src="media/fig-look-back.en.png" alt="On the left a box reads Question: who fed the cat? On the right six horizontal bars stand for a long text. A thick orange arrow goes from the question to the third bar, and thin faint dashed lines go to the other bars."><figcaption>Given a question, we do not read the whole text with equal effort; we give most attention to the part that matters. That is what attention does. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Where attention came from: one vector cannot hold everything</h2>
 <div class="intuition">
@@ -29,12 +31,14 @@
 <dt>bottleneck</dt><dd>like the narrow neck of a bottle, a narrow passage that all information must squeeze through</dd>
 </dl></div>
 <p>Early neural machine translation used a <strong>sequence-to-sequence</strong> model. An encoder RNN (<a data-ch="sequences"></a>) read the whole source sentence and summarised it in <strong>one vector of fixed size</strong>; a decoder RNN saw only that one vector and wrote the translation. The trouble is that the vector has the same size whatever the length of the sentence. Whether a vector of 100 numbers holds a three-word sentence or a fifty-word one, it can carry the same amount of information. The longer the sentence, the more of its beginning leaks away. This is the <strong>bottleneck</strong>.</p>
+<figure class="note-figure"><img src="media/fig-bottleneck.en.png" alt="Two flow charts, one above the other. In the top one a 3-word input goes through an encoder, a 100 numbers vector and a decoder to the output. In the bottom one a 50-word input goes through a vector of the same size, 100 numbers, to the output. Between the two vectors it says same size."><figcaption>Whether the sentence has three words or fifty, the vector in the middle has the same size. So a long sentence is hard to hold in one vector and its beginning is lost: that is the bottleneck. A sketch of the idea.</figcaption></figure>
 <p>The solution of Bahdanau, Cho and Bengio (2014) was this. Each time the decoder produces a word, let it look back at <em>all</em> the encoder states, score how relevant each source word is for the word being written now, and take a weighted average. Instead of relying on one summary vector, it returns to the source whenever it needs to.</p>
 <p>Here is a feel for it with made-up numbers. Suppose we translate the Korean sentence "나는 고양이를 좋아해" into "I like cats". When the decoder is about to write "cats", the attention weights might look like this (invented to illustrate).</p>
 <table>
 <tr><th>Source word</th><th>나는</th><th>고양이를</th><th>좋아해</th></tr>
 <tr><td>Weight when writing "cats"</td><td>10%</td><td>80%</td><td>10%</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-translate-weights.en.png" alt="Three source word boxes (I, cat(s), like) at the top, with arrows gathering into a cats box below. Thin arrows labelled 10% come from the first and third words, and a thick orange arrow labelled 80% comes from the middle word."><figcaption>When writing cats, the decoder gives 80% of the weight to the source word for cat. The weights are made up for illustration. A sketch of the idea.</figcaption></figure>
 <p>80% goes to "고양이를" (cats). In real translation models, drawing these weights as a picture showed source and target words lined up in pairs, an alignment that was learned without being taught. Translation quality on long sentences jumped. Pushing the idea further, and removing the recurrence altogether so that the model is built from attention alone, gives the transformer (<a data-ch="transformers"></a>).</p>
 <div class="key"><p><strong>The core idea of attention:</strong> do not squeeze everything into one vector. Look back at everything whenever you need to, and blend it by "how important is it right now".</p></div>
 
@@ -52,6 +56,7 @@
 <dt>weighted average</dt><dd>multiply every value by its weight and add up. Values with larger weights count more</dd>
 </dl></div>
 <p>The first cell of <a href="#ex-attention_by_hand">attention_by_hand.py</a> starts with an ordinary dictionary. In the price list <code>{"apple": 3.0, "bread": 5.0, "milk": 2.0}</code>, looking up <code>"bread"</code> gives 5.0. But there is no key "bun", so the lookup finds nothing (<code>False</code>). A dictionary answers only when the key matches exactly.</p>
+<figure class="note-figure"><img src="media/fig-hard-lookup.en.png" alt="On the left a price table with apple 3.0, bread 5.0 and milk 2.0, the bread row highlighted. On the right "bread" leads to 5.0 (green) and "bun" leads to False (red)."><figcaption>An ordinary dictionary returns a value only when the key matches exactly. "bun" is not a key, so the answer is False.</figcaption></figure>
 <p>A soft lookup works like this. First describe each key with two features: [baked?, sweet?]. The query is a "bun": baked (1.0) and fairly sweet (0.6).</p>
 <table>
 <tr><th>Key</th><th>Features [baked, sweet]</th><th>Value (price)</th></tr>
@@ -60,6 +65,7 @@
 <tr><td>milk</td><td>[0.0, 0.3]</td><td>2.0</td></tr>
 <tr><td><strong>query "bun"</strong></td><td>[1.0, 0.6]</td><td>?</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-feature-map.en.png" alt="A scatter plot with baked? on the horizontal axis and sweet? on the vertical axis. Blue dots: apple at (0, 1), milk at (0, 0.3), bread at (1, 0.2). The query "bun" is an orange diamond at (1, 0.6)."><figcaption>The query "bun" sits next to bread on the baked axis, and its sweetness lies between bread and apple. A score turns this kind of resemblance into a number.</figcaption></figure>
 <p><strong>Step 1: scores.</strong> Take the dot product of the query with each key (<a data-ch="vectors"></a>: multiply matching entries and add).</p>
 <ul>
 <li>apple: 0.0 × 1.0 + 1.0 × 0.6 = <strong>0.60</strong></li>
@@ -76,9 +82,11 @@
 <tr><td>bread</td><td>1.12</td><td>3.065</td><td>0.504</td></tr>
 <tr><td>milk</td><td>0.18</td><td>1.197</td><td>0.197</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-bun-softmax.en.png" alt="A three-row table. apple: score 0.60, exp 1.822, weight 0.299. bread: 1.12, 3.065, 0.504. milk: 0.18, 1.197, 0.197. The weights are drawn as bars; the bread bar is the longest and orange. Below it says exp total 6.084."><figcaption>Apply exp to the scores and divide by the total 6.084 to get the weights. The three weights add up to 1, and bread, with the highest score, gets the biggest share.</figcaption></figure>
 <p>The three weights add up to 1 (the example prints <code>the weights add up to 1.0</code>). About 50% of the attention goes to bread, 30% to apple and 20% to milk.</p>
 <p><strong>Step 3: weighted average.</strong> Blend the values by these weights.</p>
 <p>0.299 × 3.0 + 0.504 × 5.0 + 0.197 × 2.0 ≈ 0.897 + 2.520 + 0.394 = <strong>3.81</strong></p>
+<figure class="note-figure"><img src="media/fig-bun-mix.en.png" alt="Three multiplications. apple 0.299 × 3.0 = 0.897, bread 0.504 × 5.0 = 2.520, milk 0.197 × 2.0 = 0.394. The three results gather by arrows into a green box, 3.81, the price of a bun."><figcaption>Multiply each value (price) by its weight and add: 3.81. That is the weighted average, the same as soft price of a bun in the example output.</figcaption></figure>
 <p>That is the <code>soft price of a bun = 3.81</code> printed by the example. It says: "a bun looks most like bread, so its price is close to bread's (5.0), but it also looks a bit like apple and milk, so those are mixed in a little." These three steps, <strong>score → softmax → weighted average</strong>, are all of attention.</p>
 
 <h2>3. Queries, keys and values: words in a sentence asking and answering</h2>
@@ -96,6 +104,8 @@
 <li><strong>keys K</strong> = X (the features each word offers to be found by)</li>
 <li><strong>values V</strong> = X (the content each word passes on)</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-who-looks-for.en.png" alt="Arrows lead from five boxes on the left (pronoun, person, action, modifier, small word) to boxes on the right (animal, action, person, pronoun, nothing in particular). Only the last arrow is a grey dashed one."><figcaption>These are the rules held in the hand-written W_q. A pronoun looks for an animal; a small word looks for nothing in particular. In a real model, training decides these rules.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-qkv-roles.en.png" alt="Three arrows leave the word box it on the left. The arrow marked x W_q goes to a purple query Q box (I am looking for an animal); the two arrows marked as is go to a blue key K box (I am a pronoun) and a green value V box (what I hand over)."><figcaption>One word has three faces: a question card (query), a name tag (key) and the content to share (value). Only the query passes through W_q; key and value are the word's features as they are. A sketch of the idea.</figcaption></figure>
 <p>The scores are every query dotted with every key; softmax turns them into weights, and weights times values give the output. This is the three steps of the previous section done for all 8 words at once. In matrix form the whole score table is the single line <code>Q @ K.T</code> (<code>.T</code> flips rows and columns).</p>
 <p>Look at the picture <code>attention_by_hand.png</code> that the example saves. Each row is one asking word; the darker a cell, the more that word attends to the word in that column.</p>
 <table>
@@ -107,11 +117,13 @@
 <tr><td>Mina</td><td>fed (0.47) and was (0.47)</td></tr>
 <tr><td>the, because</td><td>all equal, 0.12 (they look for nothing, so they spread their attention evenly)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-it-row.en.png" alt="Vertical bars stand over the eight words Mina, fed, the, cat, because, it, was, hungry. Only the bar over cat is tall and orange, 0.89; the other seven are all 0.02."><figcaption>Almost all of the attention that "it" pays goes to cat. The eight values add up to 1.</figcaption></figure>
 <p>In the "it" row the dark cell is in the "cat" column: attention found what "it" refers to. The new vector of "it" changes like this.</p>
 <ul>
 <li>before attention: [0, 0, 0, 1, 0, 0] (a pronoun)</li>
 <li>after attention: [0.02, 0.89, 0.03, 0.02, 0.02, 0.03] (now the "animal" entry is the largest)</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-it-before-after.en.png" alt="Two six-cell tables (person, animal, action, pronoun, modifier, small word). Before attention only the pronoun cell is 1 and the rest are 0. After attention the cells read 0.02, 0.89, 0.03, 0.02, 0.02, 0.03 with the animal cell in orange. A downward arrow joins them."><figcaption>After attention, information from cat has been mixed into the vector of "it", and the animal cell becomes the largest.</figcaption></figure>
 <p>Information that "it is something cat-like" has been mixed into the representation of "it". This is what attention does: a word takes information from the other words of the sentence and rewrites itself to fit its context. The word2vec vectors of <a data-ch="nlp"></a> had only one vector per word; with attention the same word gets a different vector in different sentences.</p>
 
 <h2>4. Getting the size right: why divide by √d<sub>k</sub>?</h2>
@@ -123,6 +135,7 @@
 <dt>standard deviation</dt><dd>a number for how far, on average, values are spread out around their average (<a data-ch="statistics"></a>)</dd>
 </dl></div>
 <p>The second part of the example shows what softmax does with big scores. Softmax of the scores [1, 2, 3] is [0.09, 0.245, 0.665]. Multiply the scores by 10, to [10, 20, 30], and softmax gives [0, 0, 1]: once the gap grew, the winner took all the weight.</p>
+<figure class="note-figure"><img src="media/fig-softmax-scale.en.png" alt="Two bar charts. Softmax of the scores [1, 2, 3] is 0.09, 0.245, 0.665; softmax of the scores multiplied by 10, [10, 20, 30], is 0, 0, 1. An arrow labelled scores x10 joins them."><figcaption>When the scores spread apart, the top one takes all the weight, so the attention picks one value instead of mixing several.</figcaption></figure>
 <p>Now, the longer the query and key vectors are (the bigger d<sub>k</sub>), the more their dot products spread out on their own, because there are more products to add up. The example checks this with 1,000 pairs of random vectors.</p>
 <table>
 <tr><th>d<sub>k</sub></th><th>Spread (standard deviation) of the dot product</th><th>After dividing by √d<sub>k</sub></th></tr>
@@ -130,13 +143,16 @@
 <tr><td>64</td><td>8.3</td><td>1.03</td></tr>
 <tr><td>1024</td><td>30.8</td><td>0.96</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-dk-spread.en.png" alt="Two bars for each of d_k = 4, 64 and 1024. The spread of the raw scores grows in red: 2.0, 8.3, 30.8. After dividing by √d_k, in green, it is 1.00, 1.03, 0.96, almost constant."><figcaption>The longer the vectors, the larger the spread of the dot products, but dividing by √d_k keeps it near 1 whatever d_k is.</figcaption></figure>
 <p>Before dividing, the spread grows as d<sub>k</sub> grows, 2.0, 8.3, 30.8 (roughly √d<sub>k</sub> times). After dividing by √d<sub>k</sub> the spread stays near 1 whatever d<sub>k</sub> is. So the finished attention formula is:</p>
 <p class="formula">Attention(Q, K, V) = softmax( Q Kᵀ / √d<sub>k</sub> ) V</p>
 <p class="read">How to read it: "multiply the queries Q by the transposed keys Kᵀ to get the score table (every query dotted with every key), divide each score by √d<sub>k</sub>, apply softmax to each row to get weights, and multiply the weights by the values V to blend them." Kᵀ is K with rows and columns flipped, and √d<sub>k</sub> is the square root of d<sub>k</sub>.</p>
+<figure class="note-figure"><img src="media/fig-formula-flow.en.png" alt="A flow chart of four boxes joined by arrows. Q @ K.T gives the score table (7 x 7); then ÷ √d_k rescales (7 x 7); softmax makes each row sum to 1 (7 x 7); finally x V mixes the values (7 x 8). The full formula is written underneath."><figcaption>Read the formula from left to right and it is four steps: make the scores, rescale them, turn them into weights, mix the values. The shapes are those of the example attention_numpy.py.</figcaption></figure>
 <p>(The by-hand example of the previous sections has small vectors and does not scale anything up, so it skips the division by √d<sub>k</sub>. That step is in <a href="#ex-attention_numpy">attention_numpy.py</a>.)</p>
 <p>In this example <code>Q</code>, <code>K</code> and <code>V</code> are made from 7 tokens ("the robot picked up the red ball") by three random matrices, and nothing is trained, so the weight patterns have no meaning. Note the shapes: <code>X</code> is (7, 16), <code>Q/K/V</code> are (7, 8) and the output is (7, 8). Each token's 16 numbers became an 8-number query, key and value, and attention returns a new 8-number vector for each token.</p>
 <p>The example also shows a "mask" that makes the upper-right triangle of the weight table zero (<code>causal_weights.png</code>), because a model that writes text must not peek at the part it has not written yet. The mask is covered in detail in <a data-ch="transformers"></a>. For now just check that every row still sums to 1 (the output says <code>each row sums to 1: True</code>).</p>
 <p><strong>Cost:</strong> the score table is tokens × tokens (T × T). Double the text length and the table becomes four times bigger. This is why long texts are hard for models, and we meet it again in <a data-ch="serving"></a>.</p>
+<figure class="note-figure"><img src="media/fig-cost-grid.en.png" alt="Two square tables. A 3 x 3 table for 3 tokens has 9 scores; a 6 x 6 table for 6 tokens has 36 scores. Between them are the words text length x2 and score table x4."><figcaption>Double the length of the text and the score table becomes four times as big. 3 and 6 tokens are chosen only to make the counting easy. A sketch of the idea.</figcaption></figure>
 
 <h2>5. Multi-head: looking from several viewpoints at once</h2>
 <div class="intuition">
@@ -147,6 +163,7 @@
 <dt>multi-head attention</dt><dd>attention that runs several heads side by side, joins their results and mixes them with one more matrix W<sub>O</sub></dd>
 </dl></div>
 <p>The example cuts each 16-number token into pieces of 4 and runs 4 heads. A head does attention with small 4-number queries, keys and values, so the total cost is about that of one head handling all 16. Joining the 4 outputs (each 7 × 4) gives 7 × 16 again, and mixing with <code>Wo</code> gives the final output (7 × 16). The printed <code>(4, 7, 4) -> merged (7, 16)</code> is this flow.</p>
+<figure class="note-figure"><img src="media/fig-multihead-split.en.png" alt="From a box one token, 16 numbers on the left, arrows go to four boxes, head 0 to head 3, each with 4 numbers. All four gather into a concatenate 7 x 16 box, and an arrow leads from it to a mix with W_O 7 x 16 box."><figcaption>The 16 numbers are cut into four pieces of 4; four heads attend separately, their results are concatenated and then mixed with W_O. A sketch of the idea.</figcaption></figure>
 <p>The example prints where the last token, "ball", looks in each head.</p>
 <table>
 <tr><th>Head</th><th>Two words "ball" attends to most (weight)</th></tr>
@@ -155,6 +172,7 @@
 <tr><td>2</td><td>red (0.70), picked (0.14)</td></tr>
 <tr><td>3</td><td>red (0.44), picked (0.24)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-ball-heads.en.png" alt="Four columns, head 0 to head 3, each with two horizontal bars. Head 0: picked 0.45 and the 0.37. Head 1: up 0.22 and the 0.20. Head 2: red 0.70 and picked 0.14. Head 3: red 0.44 and picked 0.24."><figcaption>The same "ball" looks in different places in each head. These heads are untrained random values, so the pattern itself means nothing.</figcaption></figure>
 <p>Each head looks in a different place. But these heads are <strong>random and untrained</strong>, so do not read meaning into the patterns: "head 2 looks at the adjective" is a coincidence. In trained real models heads are often observed to take on different roles, but which head does what is decided by training, not by a person.</p>
 <p><strong>Going further (optional)</strong> In this chapter's examples the matrices that make queries, keys and values (W<sub>Q</sub> and the others) are random or hand-written. In a real model they are weights learned by backpropagation (<a data-ch="backprop"></a>). How to add word order and stack attention into a full model comes in the next chapter.</p>
 

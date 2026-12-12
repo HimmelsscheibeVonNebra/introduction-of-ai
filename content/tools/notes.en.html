@@ -9,6 +9,7 @@
 <p>Averaging three scores for each of 5 students can be done by hand. But one photo has hundreds of thousands of numbers, and AI processes tens of thousands of photos. Taking the numbers out one at a time would take hours or months. We need a <strong>tool that does a calculation on a whole table at once</strong>, and that is NumPy. And to check whether a result is right we must look at it, which is what matplotlib is for.</p>
 </div>
 <p>Almost all data in AI is a table of numbers. An image is a grid of pixel brightnesses, a dataset is a table with one example per row, and a neural network's "knowledge" is big tables of numbers (weights). NumPy is the standard tool for such tables, and deep-learning tools that come later, such as PyTorch, speak in almost the same way. So the feel you build in this chapter is used in every later chapter.</p>
+<figure class="note-figure"><img src="media/fig-tables-everywhere.en.png" alt="An image as a grid of pixels with different brightness, a dataset as a table with one case per row (case 1, 2, 3), and a big table of numbers for a network's weights."><figcaption>Images, datasets and a network's knowledge are all tables of numbers. A sketch of the idea.</figcaption></figure>
 
 <h2>1. NumPy arrays: lists that know maths</h2>
 <div class="intuition">
@@ -25,6 +26,7 @@
 <tr><td>array * 2</td><td>[140 160 180]</td><td>every cell was doubled</td></tr>
 <tr><td>array + 5</td><td>[75 85 95]</td><td>5 was added to every cell</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-list-vs-array.en.png" alt="Top: the list 70 80 90 times 2 becomes six boxes 70 80 90 70 80 90. Bottom: the array 70 80 90 times 2 becomes three boxes 140 160 180."><figcaption>The same * 2: a list sticks the same row on twice, an array calculates box by box.</figcaption></figure>
 <p>The same <code>*</code> gives completely different results. For a list, multiplying means "repeat"; for an array it is a calculation on the numbers. So if numbers are what you want, begin by turning the list into an array. You can also tell an array from a list when printed: it has no commas.</p>
 
 <h2>2. Tables and shape: how many rows and columns?</h2>
@@ -47,6 +49,7 @@
 <tr><td>3</td><td>55</td><td>80</td><td>72</td></tr>
 <tr><td>4</td><td>83</td><td>77</td><td>91</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-table-shape.en.png" alt="A table of scores for 5 students (rows 0 to 4) and 3 assignments (columns 0 to 2), with the 80 in row 3, column 1 highlighted. On the right: 5 rows, 3 columns, shape (5, 3), dtype int64, ndim 2."><figcaption>The shape bundles the number of rows and the number of columns. Both rows and columns are counted from 0.</figcaption></figure>
 <p>The output is <code>shape: (5, 3)  dtype: int64  ndim: 2</code>: 5 rows and 3 columns, whole numbers, 2 dimensions. Numbers count <strong>from 0</strong>, as with lists (section 4 of <a data-ch="python-basics"></a>). Notice that the student numbers and assignment numbers in the table start at 0.</p>
 <p>Vectors and matrices (<a data-ch="vectors"></a>) are exactly 1-dimensional and 2-dimensional arrays. The basic convention is to lay data out as "one example per row, one feature per column".</p>
 
@@ -65,7 +68,9 @@
 <tr><td><code>scores[:, 2]</code></td><td>all rows, column 2 (assignment 2 for every student)</td><td>[92 58 88 72 91]</td></tr>
 <tr><td><code>scores[1:3, :2]</code></td><td>rows 1 to 2, columns 0 to 1</td><td>[[64 70] [90 95]]</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-slicing-four.en.png" alt="Four copies of the score table with the cells chosen by scores[0], scores[3, 1], scores[:, 2] and scores[1:3, :2] painted yellow. Below them the results [78 85 92], 80, [92 58 88 72 91] and [[64 70] [90 95]]."><figcaption>Check with the yellow cells which part of the table each pair of brackets takes out.</figcaption></figure>
 <p>Check the last line against the table yourself. Row 1 is 64, 70, 58 and row 2 is 90, 95, 88. Keeping only columns 0 and 1 leaves (64, 70) and (90, 95). The row range <code>1:3</code> means rows 1 and 2 (the stop number 3 is not included), and the column range <code>:2</code> means from the start up to column 1.</p>
+<figure class="note-figure"><img src="media/fig-slice-end.en.png" alt="Left: of the row numbers 0 to 4, 1 and 2 are yellow and 3 is a red dashed box (1:3). Right: of the column numbers 0, 1, 2, only 0 and 1 are yellow and 2 is a red dashed box (:2)."><figcaption>The start number is included, the end number is not. So 1:3 means rows 1 and 2.</figcaption></figure>
 
 <h2>4. Masks: picking only the cells that meet a condition</h2>
 <div class="intuition">
@@ -83,6 +88,7 @@
 <tr><td>3</td><td>False</td><td>False</td><td>False</td></tr>
 <tr><td>4</td><td>False</td><td>False</td><td>True (91)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-mask-flow.en.png" alt="Left, the score table with the cells above 85 in yellow. Middle, the True/False table above of the same shape. Right, the result of scores[above]: [92 90 95 88 91]."><figcaption>The five cells above 85 become True, and only the values in True cells are kept. The number of True cells is above.sum().</figcaption></figure>
 <p>Putting this mask inside the brackets, <code>scores[above]</code> gathers only the values of the True cells and gives <code>[92 90 95 88 91]</code>. <code>above.sum()</code> counts True as 1 and False as 0 and adds them up, so the number of True cells, <code>5</code>, comes out. This is how "how many meet the condition?" is counted in one line. It is the "test and count" of section 6 of <a data-ch="python-basics"></a>, done with a loop and <code>if</code> there, but here without any loop.</p>
 
 <h2>5. Summarising along an axis</h2>
@@ -95,12 +101,15 @@
 <dt>argmax</dt><dd>a tool that returns not the largest <em>value</em> but the <em>position</em> where it sits</dd>
 </dl></div>
 <p>Let's get the mean of assignment 0 by hand: (78 + 64 + 90 + 55 + 83) ÷ 5 = 370 ÷ 5 = 74. The example prints <code>assignment 0 by hand: 74.0</code> as well, and <code>scores.mean(axis=0)</code> calculates all three assignments at once.</p>
+<figure class="note-figure"><img src="media/fig-mean-by-hand.en.png" alt="The scores of the assignment 0 column, 78, 64, 90, 55 and 83, add up to 370; divided by 5 that is 74.0."><figcaption>The hand result 74.0 equals the example output assignment 0 by hand.</figcaption></figure>
 <table>
 <tr><th>Direction</th><th>Written</th><th>Result (1 decimal)</th><th>Meaning</th></tr>
 <tr><td>combine from top to bottom</td><td><code>scores.mean(axis=0)</code></td><td>[74.0 81.4 80.2]</td><td>mean per assignment (3 results)</td></tr>
 <tr><td>combine from left to right</td><td><code>scores.mean(axis=1)</code></td><td>[85.0 64.0 91.0 69.0 83.7]</td><td>mean per student (5 results)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-axis-directions.en.png" alt="Left, axis=0: the score table is squashed from top to bottom into three means per assignment, 74.0, 81.4 and 80.2. Right, axis=1: squashed from left to right into five means per student, 85.0, 64.0, 91.0, 69.0 and 83.7."><figcaption>The cells are merged along the arrows. With axis=0 there is one result per column, with axis=1 one per row.</figcaption></figure>
 <p>The direction that was combined disappears. Combining a (5, 3) table with <code>axis=0</code> leaves 3 values, and with <code>axis=1</code> leaves 5. If you get confused, remember "the axis is the direction that vanishes". Using <code>argmax()</code> on the per-student means gives the number of the student with the highest mean: <code>2</code> (mean 91.0).</p>
+<figure class="note-figure"><img src="media/fig-axis-vanishes.en.png" alt="From shape (5, 3), axis=0 gives (3,) because the 5 disappears, and axis=1 gives (5,) because the 3 disappears."><figcaption>The direction that is squashed disappears and the rest remains. A sketch of the idea.</figcaption></figure>
 
 <h2>6. Broadcasting: stretching the smaller array to fit</h2>
 <div class="intuition">
@@ -112,6 +121,7 @@
 <dt>standardising</dt><dd>subtracting the mean and dividing by the standard deviation. The result has mean 0 and standard deviation 1, so values with different units can be compared</dd>
 </dl></div>
 <p>The rule is this. Compare the two arrays' shapes <strong>starting from the last direction</strong>. If the sizes in each direction are equal, or one of them is 1 or missing, the calculation works. When a (5, 3) table meets a (3,) line, the last sizes, 3 and 3, are equal, so the (3,) line is stretched across all 5 rows.</p>
+<figure class="note-figure"><img src="media/fig-broadcast-stretch.en.png" alt="The (3,) mean row 74.0 81.4 80.2 is subtracted from the (5, 3) score table. The mean row is stretched into five rows of shape (5, 3), and the result is the table of differences (first row 4.0 3.6 11.8)."><figcaption>One small mean row is stretched over every row of the table. Positive differences are green, negative ones red.</figcaption></figure>
 <p>Let's calculate the standard deviation by hand for the column of assignment 0. Its mean is 74.</p>
 <table>
 <tr><th>Score</th><th>Difference from the mean (score − 74)</th><th>Square of the difference</th></tr>
@@ -122,10 +132,12 @@
 <tr><td>83</td><td>9</td><td>81</td></tr>
 <tr><td colspan="2"><strong>Sum 814; divided by the count 5 gives 162.8</strong></td><td>√162.8 ≈ 12.76</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-std-by-hand.en.png" alt="A bar chart of how far the assignment 0 scores 78, 64, 90, 55 and 83 of students 0 to 4 lie from the mean 74. The differences are +4, −10, +16, −19 and +9; their squares are 16, 100, 256, 361 and 81."><figcaption>Green means above the mean, red below. Adding the squares gives 814; divided by 5 and square-rooted it is the standard deviation 12.76.</figcaption></figure>
 <p>The first value of the example's <code>std per assignment: [12.76  8.36 13.24]</code> is 12.76, which agrees. Now the standardised score z is found with this formula.</p>
 <p class="formula">z = (score − mean) / standard deviation</p>
 <p class="read">How to read it: "from the score subtract that assignment's mean, then divide by that assignment's standard deviation." For student 0 on assignment 0 it is (78 − 74) ÷ 12.76 ≈ 0.31.</p>
 <p>The example does this in the single line <code>z = (scores - mean) / std</code>. There is no loop. <code>scores</code> has shape (5, 3), <code>mean</code> and <code>std</code> have (3,), and the result z has (5, 3) (the example's <code>shapes:</code> output). The first row of the result is <code>[0.31 0.43 0.89]</code>, and 0.31 agrees with our hand calculation.</p>
+<figure class="note-figure"><img src="media/fig-standardise-flow.en.png" alt="A flow from scores (5, 3), minus the mean (3,), divided by the std (3,), to z (5, 3). Example: (78 − 74) ÷ 12.76 ≈ 0.31, and the first row of z is [0.31 0.43 0.89]."><figcaption>Standardising is one line and the shape stays (5, 3). The hand result 0.31 matches the first cell of the output.</figcaption></figure>
 <p>Then it checks. After standardising, each column's mean should be almost 0 and its standard deviation almost 1. <code>np.allclose</code> asks "are they almost equal?", and both answers are <code>True</code>. A computer's decimals are approximate, so asking whether they are almost equal, rather than exactly equal (<code>==</code>), is the correct way. A cell whose score is below the mean has a negative z. Student 1's assignment 2 is −1.68, meaning it is well below the mean.</p>
 <p>This "subtract the mean, divide by the standard deviation" is a preparation step often done on data before it goes into a model in later chapters (<a data-ch="ml-intro"></a>).</p>
 
@@ -146,11 +158,13 @@
 <tr><td>square of the difference</td><td>0.0188</td><td>0.0529</td></tr>
 </table>
 <p>The sum of the squares is 0.0717 and its square root is about 0.268. The example prints <code>distance of point 0: 0.2679</code> (the hand calculation used rounded numbers, so the last digit differs a little).</p>
+<figure class="note-figure"><img src="media/fig-distance-triangle.en.png" alt="In a box from 0 to 1 sit the centre (0.5, 0.5) and point 0; a magnified right triangle shows their distance. dx = 0.137, dy = −0.230, the sum of squares 0.0717, square root about 0.268."><figcaption>The distance is the square root of the squared horizontal difference plus the squared vertical difference. The triangle is enlarged to be readable.</figcaption></figure>
 <p>Now we calculate all 200,000 in two ways.</p>
 <ul>
 <li><strong>A loop</strong>: take out the points one at a time, calculate the distance and append it to a list.</li>
 <li><strong>One NumPy line</strong>: <code>np.sqrt(((points - centre) ** 2).sum(axis=1))</code>. Read from the inside out: subtract the centre from every point (broadcasting), square, add up along each row (<code>axis=1</code>, adding dx² and dy² for each point), and take the square root.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-distance-pipeline.en.png" alt="Five steps: points, subtract the centre, square, add up each row with sum(axis=1), and np.sqrt. The shape goes from (200000, 2) to (200000,) after the sum."><figcaption>The one-line formula is evaluated from the inside out, and at axis=1 the column direction of size 2 disappears.</figcaption></figure>
 <p>The output is below. (The times differ from computer to computer and from run to run.)</p>
 <table>
 <tr><th>Method</th><th>Time taken</th></tr>
@@ -158,6 +172,7 @@
 <tr><td>NumPy</td><td>7.6 ms</td></tr>
 <tr><td>Speed difference</td><td>about 20 times (16 times in this run)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-speed-bars.en.png" alt="A horizontal bar chart comparing the Python loop, 124.8 ms, with NumPy, 7.6 ms. The NumPy bar is much shorter."><figcaption>In this run the difference was about 16 times. Times differ from computer to computer and from run to run.</figcaption></figure>
 <p>And the most important line is <code>same answers: True</code>. Always check that the fast method gives the <strong>same answer</strong> as the slow one. Code that is fast but wrong is useless.</p>
 <p>Why is it fast? In the loop, the Python interpreter handles the 200,000 numbers one at a time, checking the kind and making a box each time. NumPy runs a fast loop written in the C language over the whole array, whose numbers lie side by side in memory. Deep-learning tools take the same idea further with GPUs (<a data-ch="ai-systems"></a>). The bigger the data, the wider the gap. In exercise 5, try making the number of points 10 times bigger.</p>
 <p>Finally, <code>argmin</code> gives the <em>position</em> of the smallest value. Using that position to find the point nearest the centre gives <code>[0.4994 0.5001]</code> at distance 0.000571. We found the nearest point without a loop.</p>
@@ -178,6 +193,7 @@
 <p>At the end of August 1854, cholera broke out near Broad Street in Soho, London. Within three days 127 people had died, and after about ten days the dead numbered in the hundreds. Most doctors of the time believed the disease spread through "bad air". The physician John Snow thought otherwise. He suspected contaminated water, and had published that theory in 1849, but the medical profession mostly ignored it.</p>
 <p>Snow collected the addresses of the dead and marked them on a map: one black bar for each death. The bars piled up around the public pump on Broad Street. On 7 September he took the evidence to the parish board, and on 8 September the pump's handle was removed. By then the outbreak was probably already fading, so it is not certain that removing the handle ended it. It was later found that the pump had been contaminated by a leaking sewer, and Snow's map is remembered as a powerful way of making his case.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A rough map of a grid of streets with three pumps. Around the central pump, marked with a red dot (the Broad Street pump), many black bars representing deaths are piled up, while near the two distant pumps there are hardly any."><figcaption>This is not Snow's real map but a sketch drawn by the script from invented streets and numbers. The closer to the red pump, the taller the piles.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="A line in time order: 1849 the water-borne theory is published, late August 1854 cholera starts in Soho, three days later 127 are dead, 7 September the map is shown to the council, 8 September the pump handle is removed."><figcaption>The order of the dates; the spacing between the dots is not to scale. A sketch of the idea.</figcaption></figure>
 <p>As section 8 of this chapter explains, things you cannot see in a column of numbers jump out when you draw them. A list of addresses was only a table, but once it became a map, the answer to "where is the pump?" was in plain sight. It is an old example of the idea that a graph is a tool for checking results with your eyes.</p>
 <p class="story-source">Sources: <a href="https://www.londonmuseum.org.uk/collections/london-stories/john-snow-cholera-broad-street-pump/">Museum of London — John Snow: Cholera and the Broad Street pump</a> · <a href="https://en.wikipedia.org/wiki/1854_Broad_Street_cholera_outbreak">Wikipedia — 1854 Broad Street cholera outbreak</a></p>
 </div>
@@ -188,10 +204,12 @@
 <li><strong>Label it.</strong> The horizontal axis (<code>set_xlabel</code>), the vertical axis (<code>set_ylabel</code>), the title (<code>set_title</code>).</li>
 <li>Either show it on screen (<code>plt.show()</code>, in a notebook) or save it to a file (<code>fig.savefig("name.png")</code>, for a report).</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-figure-anatomy.en.png" alt="A dashed outer sheet (fig) holds one graph area (ax) with a curve in it, plus a title, an x label and a y label. Arrows show what ax.plot(x, y) and set_title, set_xlabel, set_ylabel refer to."><figcaption>fig is the whole sheet and ax is one graph area on it. The shape of the curve is a sketch of the idea.</figcaption></figure>
 <p>The first picture draws a week of study hours <code>[1.0, 2.5, 2.0, 3.0, 1.5, 4.0, 0.5]</code> by day: the picture <code>study_week.png</code>, with points joined by lines. Saturday is highest at 4 hours and Sunday lowest at 0.5 hours. The total is the output <code>total hours: 14.5</code> (1.0 + 2.5 + 2.0 + 3.0 + 1.5 + 4.0 + 0.5 = 14.5).</p>
 <p>A graph without axis labels cannot be checked by anyone else, nor by you a week later. Make labelling a habit.</p>
 <h3>A smooth curve is very many points</h3>
 <p>A curve is very many points joined by short straight lines. <code>np.linspace(-5, 5, 201)</code> makes 201 numbers placed at <strong>equal spacing</strong> from −5 to 5 (the output <code>x has 201 points: [-5.   -4.95 -4.9 ] ... 5.0</code>). The spacing is 10 ÷ 200 = 0.05. Apply a formula to that array once and every point of the curve is calculated at the same time, with no loop (the broadcasting of section 6 and the vectorisation of section 7 at work).</p>
+<figure class="note-figure"><img src="media/fig-curve-from-points.en.png" alt="Two plots of the sigmoid curve. Left: 11 points from −5 to 5 with spacing 1, joined into a bent line. Right: 201 points with spacing 0.05, a smooth curve."><figcaption>The more points, the less the bends show and the smoother the curve looks.</figcaption></figure>
 <p>The example draws three activation functions, in the picture <code>activations.png</code>.</p>
 <table>
 <tr><th>Name</th><th>Formula</th><th>x = −5</th><th>x = 0</th><th>x = 5</th><th>Shape</th></tr>
@@ -216,6 +234,7 @@
 <li><strong>Record versions.</strong> Results can change when a library's version changes. In code, <code>np.__version__</code> shows the NumPy version, and in Colab, writing <code>!pip freeze</code> in a cell shows the versions of everything installed (the ! at the start marks "this is a command to the computer, not Python", and is used only in notebooks).</li>
 <li><strong>Run it again from the start.</strong> Before you trust a result, try <em>Runtime → Restart session and run all</em> once (section 1 of <a data-ch="python-basics"></a>). Code that was leaning on traces of a cell you deleted shows up here.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-seed-same-numbers.en.png" alt="With seed 42 the five integers 8 77 65 43 43 are the same in run 1 and run 2; with seed 7 the numbers 94 62 68 89 57 are also the same both times."><figcaption>The same seed gives the same "random" numbers. The seed 7 numbers were computed by the script that draws this picture.</figcaption></figure>
 <p>One more thing. A time measurement, as in section 7, depends on the computer and on what else it is doing, so a seed cannot fix it. Describe such numbers roughly ("about 20 times") and check things that can be fixed, such as whether the answers agree (<code>same answers: True</code>).</p>
 <h3>The lab-report format for this course</h3>
 <p>When you record an experiment, always write it in four parts.</p>
@@ -225,6 +244,7 @@
 <li><strong>First mismatch</strong>: the first point where the observation differed from your expectation. Do not skip this; it is where learning happens.</li>
 <li><strong>Conclusion</strong>: what do you now believe, and what experiment could show that you are wrong?</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-report-four-parts.en.png" alt="Four boxes, hypothesis, measurement, first surprise and conclusion, numbered 1 to 4 and joined by arrows, with a question under each. The first surprise is highlighted."><figcaption>Do not skip the first surprise. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary</strong></p>

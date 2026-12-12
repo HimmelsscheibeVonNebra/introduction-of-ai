@@ -8,6 +8,7 @@
 <div class="intuition">
 <p>A photo is dots laid out in a grid, and a text is words in a line. But much of the world is neither a grid nor a line: friendships, a subway map, the bonds between atoms in a molecule, the citations between papers. In these the key is "who is connected to whom". A picture of such connections is a <strong>graph</strong>.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-shapes-of-data.en.png" alt="Left: a grid of cells in rows and columns. Middle: four words joined in a row by arrows. Right: five dots joined irregularly by lines, a graph."><figcaption>A photo is a grid and a text is a line, but connections form a graph with no fixed shape. In a graph neither the number of neighbours nor their order is fixed.</figcaption></figure>
 <p>Connection information is powerful in itself. If you do not know someone's taste, you can often guess it quite well from the tastes of their friends. The last example of this chapter takes a karate club of 34 members, is told the side of just two people, and gets almost everyone else right. The only clue it uses is the friendships. The big idea of the chapter fits in a line: <strong>structure is information.</strong></p>
 
 <h2>1. Graphs as data</h2>
@@ -25,10 +26,13 @@
 <div class="story">
 <h3>The seven bridges of Königsberg (around 1736)</h3>
 <p>In the 18th century the Prussian city of Königsberg (today Kaliningrad, Russia) lay on the river Pregel, with two islands in the middle, Kneiphof and Lomse. The two islands and the two river banks, four pieces of land in all, were joined by seven bridges. A puzzle went around town: "Is there a walk that crosses every one of the seven bridges exactly once?" Nobody had found one, but nobody had proved that none exists either.</p>
+<figure class="story-figure"><img src="media/fig-story-map.en.png" alt="A sketch map of Königsberg around 1736. The river Pregel arrives from the east in two arms that enclose Kneiphof island and Lomse island and join into one river in the west. From Kneiphof two bridges (1, 2) lead north to Altstadt, two (3, 4) south to Vorstadt and one (5) to Lomse; from Lomse one bridge leads north (6) and one south (7). The names of the seven bridges are listed below the map."><figcaption>A map of Königsberg with the seven bridges numbered. Count them: five bridges touch Kneiphof island and three touch each of the other three pieces of land. A sketch map that follows the layout of the old town.</figcaption></figure>
 <p>Around 1736 the mathematician Leonhard Euler solved it. He erased the distances, the shapes of the streets and the lengths of the bridges from the map. All he kept were the four pieces of land (points) and the seven bridges between them (lines). Then he reasoned: every time you pass through a piece of land, you use one bridge to come in and one to go out, so the bridges come in pairs. Any land that is not the start or the end of the walk must therefore have an even number of bridges. But all four pieces of land in Königsberg had an odd number (5, 3, 3 and 3). With more than two such places, the walk cannot exist.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: a simplified map with two river banks and two islands joined by seven bridges. Right: the same connections drawn as a graph with four points and seven lines; the points touch 5, 3, 3 and 3 lines."><figcaption>Erase positions and distances from the map, keep only what is connected to what, and you have a graph. All four points touch an odd number of lines.</figcaption></figure>
+<p>The story has a sequel. Two of the seven bridges were destroyed by bombing in the Second World War, and two more were later pulled down and replaced by a highway. Five bridges stand at the old sites today. The four pieces of land now have 3, 3, 2 and 2 bridges, so only two of the numbers are odd. Today a walk that crosses every bridge exactly once does exist: it starts on one island and ends on the other.</p>
+<figure class="story-figure"><img src="media/fig-story-today.en.png" alt="Two graphs with four dots each. The 1736 graph has seven lines and the dots have 5, 3, 3 and 3 lines. Today's graph has five lines and the dots have 3, 3, 2 and 2 lines."><figcaption>With four odd dots there is no such walk; with two, a walk starts at one odd dot and ends at the other.</figcaption></figure>
 <p>What Euler did is exactly where this chapter starts: throw away position and distance and keep only the connections. That is a graph. His solution is counted as the first theorem of graph theory.</p>
-<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Wikipedia — Seven Bridges of Königsberg</a> · <a href="https://www.sciencenews.org/article/eulers-bridges">Science News — Euler's Bridges</a></p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Wikipedia — Seven Bridges of Königsberg</a> · <a href="https://www.sciencenews.org/article/eulers-bridges">Science News — Euler's Bridges</a> · <a href="https://en.wikipedia.org/wiki/Kneiphof">Wikipedia — Kneiphof</a> · <a href="https://en.wikipedia.org/wiki/Lomse">Wikipedia — Lomse</a> · <a href="https://www.inyourpocket.com/russia/kaliningrad/articles/the-seven-bridges-of-konigsberg">In Your Pocket — The Seven Bridges of Königsberg</a></p>
 </div>
 
 <p>Let us do it with <a href="#ex-graph_basics">graph_basics.py</a>. Four friends: Ana, Ben, Cho and Dia. Ana, Ben and Cho are all friends with each other, and Dia knows only Cho. The left side of the picture <code>graph_basics.png</code> shows this graph. To turn it into a table of numbers, number the people 0 to 3 and write 1 for friends.</p>
@@ -40,6 +44,7 @@
 <tr><td>Dia</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
 </table>
 <p>This table is the adjacency matrix A. It is the same as the example's output <code>[[0 1 1 0] [1 0 1 0] [1 1 0 1] [0 0 1 0]]</code>. Two things can be read from it. First, <strong>row i</strong> is the list of neighbours of i: in Cho's row the 1s are in the columns of Ana, Ben and Dia. Second, the sum of a row is the degree (3 for Cho, 1 for Dia). A friendship works both ways, so the table is mirror-symmetric about the diagonal.</p>
+<figure class="note-figure"><img src="media/fig-adjacency.en.png" alt="Left: a graph with four people, Ana, Ben, Cho and Dia, as dots and their friendships as lines. Right: the same thing as a 4×4 table of 0s and 1s; Cho's row 1, 1, 0, 1 is highlighted and each row shows its degree: 2, 2, 3, 1."><figcaption>The same graph as a drawing and as a table. One row of the table is one person's list of neighbours, and the number of 1s in that row is the degree.</figcaption></figure>
 <p>Big real graphs are mostly zeros (sparse) and are stored as edge lists, but this table is the easiest way to explain calculations.</p>
 <p>There are three main jobs to do with graphs.</p>
 <table>
@@ -48,6 +53,7 @@
 <tr><td>link prediction</td><td>Should these two nodes be connected?</td><td>friend suggestions, drug–target interactions, recommender systems</td></tr>
 <tr><td>graph classification</td><td>What is this whole graph?</td><td>Is this molecule toxic?</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-three-tasks.en.png" alt="Three small graphs, one per task. First: one node without a colour, marked with a question mark. Second: a red dashed line with a question mark between two nodes. Third: a dashed box around a whole graph, with a question mark."><figcaption>The three jobs done with graphs. The question mark shows what has to be predicted: one node, one line, or the whole graph.</figcaption></figure>
 
 <h2>2. Knowledge graphs</h2>
 <div class="intuition">
@@ -58,12 +64,14 @@
 <dt>triple</dt><dd>one fact with three slots, such as (Alan Turing, born_in, London)</dd>
 <dt>entity</dt><dd>a person, place, concept and so on that becomes a node of a knowledge graph</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-triples.en.png" alt="Three arrows leave a box labelled Alan Turing: born_in points to London, worked_at to University of Manchester and proposed to Turing test. Above them are the words subject, relation and object."><figcaption>One fact is one arrow. Where the arrow starts is the subject, the arrow's name is the relation, and where it ends is the object. These are three facts that the example really stores.</figcaption></figure>
 <p><a href="#ex-knowledge_graph">knowledge_graph.py</a> builds a graph from 18 facts about AI history, involving 19 distinct entities. It is a scalable descendant of the ontologies (organised systems of concepts and relations) of <a data-ch="logic"></a>; the graphs behind Wikidata and search engines hold hundreds of millions of facts. The example answers three kinds of question.</p>
 <ul>
 <li><strong>One hop</strong>: "What did Alan Turing do?" Follow the edges leaving him. The answers are <code>born_in -&gt; London</code>, <code>worked_at -&gt; University of Manchester</code> and <code>proposed -&gt; Turing test</code>.</li>
 <li><strong>Transitive chains</strong>: if "GPT is_a transformer" and "transformer is_a neural network", then GPT is a neural network. The example finds <code>GPT is a ... ['transformer', 'neural network']</code>. In the same way it concludes that the University of Manchester is in Manchester, and in the United Kingdom.</li>
 <li><strong>Connections</strong>: breadth-first search (<a data-ch="search"></a>) finds the shortest path between two entities. Frank Rosenblatt and Marvin Minsky are linked like this: Rosenblatt invented the perceptron, a book criticised the perceptron, and Minsky co-authored the book.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-kg-path.en.png" alt="Four boxes in a row. An arrow invented goes from Frank Rosenblatt to perceptron, an arrow criticised from Perceptrons (book) to perceptron, and an arrow co-authored from Marvin Minsky to Perceptrons (book)."><figcaption>The shortest path that the example finds. Rosenblatt and Minsky are joined through three facts, and that path is the evidence for the answer.</figcaption></figure>
 <p>The strength of this method is that every answer comes with an <em>evidence path</em>, which a language model's free-text answer does not have. The limit is coverage: the graph knows only what was put into it. In the example, Turing and GPT are not connected, so there is no answer. That is why modern systems combine a knowledge graph with a language model: the graph supplies checkable facts, the model supplies language (graph-based retrieval, <a data-ch="rag"></a>).</p>
 <p><strong>Going further (optional)</strong> Graphs can also be turned into vectors. Methods such as TransE learn a vector for every entity and relation so that <em>subject + relation ≈ object</em>. It is the graph version of word vectors (<a data-ch="nlp"></a>).</p>
 
@@ -83,7 +91,9 @@
 <li>Ana: friends Ben (30), Cho (40), and Ana is 20. (20 + 30 + 40) ÷ 3 = <strong>30</strong></li>
 <li>Dia: friend Cho (40), and Dia is 50. (40 + 50) ÷ 2 = <strong>45</strong></li>
 </ul>
+<figure class="note-figure"><img src="media/fig-average-step.en.png" alt="Arrows from Ana 20, Ben 30 and Dia 50 meet at Cho 40. A box on the right reads (20 + 30 + 40 + 50) ÷ 4 = 35, and below it is Cho 35 after one step."><figcaption>One step of message passing, seen from Cho's place. Cho averages the three friends' numbers with their own, and 40 becomes 35. The other three people do the same calculation at the same moment.</figcaption></figure>
 <p>Ben also gets 30, like Ana. All together: [30, 30, 35, 45], which is what both the loop and the matrix version of the example print (<code>same answer? True</code>). The right side of the picture is the result after one step. One more step gives [31.67, 31.67, 35, 40]. Dia's number went from 45 down to 40 because Dia has now heard, through Cho, about the ages of Ana and Ben. <strong>With k layers a node summarises neighbours up to k steps away.</strong></p>
+<figure class="note-figure"><img src="media/fig-reach.en.png" alt="Two rings around a centre node labelled me. The inner ring holds three direct neighbours and the outer ring six neighbours of neighbours. Notes say that one layer brings in values from the inner ring and two layers from the outer ring as well."><figcaption>Each extra layer brings in information from nodes one step further away. A sketch of the idea.</figcaption></figure>
 <p>This can be written in one line with matrices. Adding the identity matrix I (a table with 1s on the diagonal) to the adjacency matrix makes "everyone their own friend". Then multiplying (A + I) by the vector of numbers x means "add my number and my friends' numbers", and dividing by the row sums gives the average. That is the example's <code>(A_self @ x) / A_self.sum(axis=1)</code>.</p>
 
 <h3>The graph convolutional network (GCN)</h3>
@@ -91,6 +101,7 @@
 <p class="formula">H<sup>(l+1)</sup> = ReLU( Â · H<sup>(l)</sup> · W<sup>(l)</sup> ),&nbsp; Â = D<sup>−½</sup> (A + I) D<sup>−½</sup></p>
 <p class="read">How to read it: "the node representations H of layer l+1 are the representations H of layer l multiplied by Â to mix neighbours, then multiplied by the learned weights W, then passed through ReLU (negatives become 0). Â is the table A + I normalised by D, the entry counts of the nodes." D is a table with every node's entry count (friends + itself) on the diagonal, and D<sup>−½</sup> means one over the square root of each count. Put simply: divide entry (i, j) by √(d<sub>i</sub> · d<sub>j</sub>).</p>
 <p>Normalisation keeps popular nodes from dominating the sums. For example, the entry between Cho (4 entries) and Dia (2 entries) becomes 1 ÷ √(4 × 2) ≈ 0.35, Cho's own entry 1 ÷ 4 = 0.25, and Dia's own entry 1 ÷ 2 = 0.5. All nodes share the same W, so the network works for graphs of any size (just as a CNN shares its filter across positions), and only W has to be learned.</p>
+<figure class="note-figure"><img src="media/fig-normalised-adjacency.en.png" alt="Left: the table A + I, the adjacency matrix with 1s on its diagonal; the rows have 3, 3, 4 and 2 entries. An arrow leads to the table Â on the right, with values such as 0.33, 0.29, 0.35, 0.25 and 0.50; the Cho–Dia cell 0.35 and the Cho–Cho cell 0.25 are highlighted."><figcaption>Â built by hand for the four-person graph. Cells that involve Cho, who has the most friends, get smaller values, so a popular node cannot dominate the sums.</figcaption></figure>
 <p>Other GNNs weight the neighbours differently. <strong>GraphSAGE</strong> samples neighbours for very large graphs, and a <strong>graph attention network</strong> learns attention weights over the neighbours (<a data-ch="attention"></a>). In fact a transformer (<a data-ch="transformers"></a>) can be seen as message passing on a fully connected graph of tokens, where every token is a neighbour of every token.</p>
 
 <h2>4. Learning from two labels: the karate club</h2>
@@ -104,6 +115,7 @@
 </dl></div>
 <p>Zachary's karate club (1977) is a classic small social network: 34 members and 78 friendships. After a dispute between the instructor (node 0) and the administrator (node 33) it really split into two clubs, 17 members each (<code>final split [17, 17]</code>). In <a href="#ex-gcn_karate">gcn_karate.py</a> we reveal only which side these two people are on.</p>
 <p>First a method with no learning at all: starting from the two known people, average beliefs with the neighbours, 10 times (label propagation). Next, a <strong>two-layer GCN</strong> written by hand in NumPy. A node's only feature is "who it is" (an identity matrix), and the weights are trained for 200 steps on the error for the 2 labels. The calculation that sends the error backwards (backpropagation, <a data-ch="backprop"></a>) is written out by hand.</p>
+<figure class="note-figure"><img src="media/fig-label-spreading.en.png" alt="The same small graph drawn three times. At the start only the leftmost node is blue and only the rightmost is orange; the rest are grey. After one round of averaging their neighbours are faintly coloured, and after ten rounds the left half is blue and the right half orange."><figcaption>Label propagation on a small toy graph (the values are computed by the script that draws the picture). The two known answers spread along the lines, and each tightly connected group ends up one colour.</figcaption></figure>
 <table>
 <tr><th>Method</th><th>Accuracy on all 34 members</th></tr>
 <tr><td>label propagation (average of neighbours, no learning)</td><td>97%</td></tr>
@@ -123,11 +135,13 @@
 <li><strong>Traffic and logistics</strong>: forecasting traffic on a road graph, route planning.</li>
 <li><strong>Security</strong>: finding fraud rings and bot networks.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-graphs-everywhere.en.png" alt="Three small graphs. A water molecule: one O atom joined to two H atoms by bonds. A road network: six junctions joined by roads. Recommendation: three users joined to three items (book, film, song) by purchases."><figcaption>Anything you can draw with dots and lines is a graph. Decide what the dots are and what the lines are, and the same method applies.</figcaption></figure>
 <div class="terms"><dl>
 <dt>over-smoothing</dt><dd>when too many layers keep averaging, the representations of all nodes become alike</dd>
 <dt>over-squashing</dt><dd>when a lot of information from far away is squeezed through a few edges into one vector</dd>
 </dl></div>
 <p>There are limits too. In the number example above, if you keep averaging, everyone's number gets closer and closer. That is <em>over-smoothing</em>. There is also <em>over-squashing</em>, where information from far away is crushed by passing through few edges, and huge graphs need sampling and careful engineering.</p>
+<figure class="note-figure"><img src="media/fig-over-smoothing.en.png" alt="A line chart: rounds of averaging from 0 to 8 across, the four people's numbers up. Four lines start at 20, 30, 40 and 50 and come together; after 8 rounds all are near 34."><figcaption>The four people's numbers averaged eight times (computed by the script). They start between 20 and 50 and within a few rounds can no longer be told apart. This is what happens in a GNN with too many layers.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary of this chapter</strong></p>

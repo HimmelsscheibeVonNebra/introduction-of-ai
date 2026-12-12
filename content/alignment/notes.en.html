@@ -8,8 +8,10 @@
 <div class="intuition">
 <p>A pretrained language model is like a person who has read an enormous amount of the internet. It knows a lot, but nobody ever taught it the manners of "when asked a question, answer it". Ask "What is the population of Seoul?" and it may continue with "What is the population of Busan? What is the population of Daegu?" instead. Continuing the next line of a worksheet is the only thing it knows how to do. Turning it into an assistant that is <strong>helpful, honest and harmless</strong> is the subject of this chapter.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-continue-vs-answer.en.png" alt="Left, a pretrained model: under the speech bubble asking for the population of Seoul, more questions follow (the population of Busan? Of Daegu?). Right, the aligned assistant: under the same question sits an answer to the question."><figcaption>Compare how the two models react to the same question. The pretrained model only continues the text; the model that went through post-training answers. A sketch of the idea.</figcaption></figure>
 <p>Every chatbot you use has gone through this process. Understanding it tells you three things. First, why a chatbot answers at all. Second, why it sometimes becomes wordy or flattering. Third, how a model can be adapted to your own purpose without a research lab's budget. The answer to the third is LoRA.</p>
 <p>One term first. All the steps that turn a pretrained model into an assistant are grouped under the name <strong>post-training</strong>. We take its steps one by one below.</p>
+<figure class="note-figure"><img src="media/fig-post-training-steps.en.png" alt="Four boxes joined by arrows: pretrained model, 1 supervised fine-tuning, 2 learn from preferences (reward model, RLHF, DPO), 3 LoRA. A yellow bar labelled post-training spans the last three boxes."><figcaption>The big picture of this chapter. Starting from a pretrained model, it goes through three steps in turn, and the steps together are called post-training. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>pretraining</dt><dd>the first stage, where a model learns language by repeatedly guessing the next token in a huge collection of text such as the internet (<a data-ch="pretraining"></a>)</dd>
 <dt>token</dt><dd>the unit in which a model reads text: a word or a piece of a word (<a data-ch="nlp"></a>)</dd>
@@ -22,6 +24,7 @@
 <p>An old Greek myth tells of Midas, king of Phrygia. As the story is usually told, Midas once treated Silenus, an old satyr who had wandered off, with kindness. The god Dionysus was grateful and offered to grant him one wish. Midas asked: let everything I touch turn to gold.</p>
 <p>The wish came true exactly as spoken. At first Midas was delighted as twigs and stones turned to gold. Then he picked up bread, and it became a lump of gold. The wine turned to gold at his lips. Starving, Midas finally saw his mistake and begged the god to take the gift back. Dionysus told him to wash in the river Pactolus, and the power left him.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A sketch of three cards joined by arrows. First, a golden hand and the words of the wish. Second, bread and water turned to gold and impossible to eat. Third, ordinary bread and water with the obvious conditions that were never part of the wish."><figcaption>Compare the words of the wish (left), what the wish really did (middle) and what Midas truly wanted (right). This is a sketch of the story, not data.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-midas-steps.en.png" alt="Five cards joined by arrows. 1 kindness: hosts the lost Silenus. 2 the wish: everything I touch turns to gold. 3 golden bread: bread and wine turn to gold. 4 regret: close to starving. 5 washing: in the Pactolus river the power is gone."><figcaption>The story in order, shortened. The wish came true exactly as spoken, but the unspoken conditions were missing. A sketch of the story.</figcaption></figure>
 <p>The god did not cheat Midas. What he said came true exactly, and only the "obvious conditions" he never said were missing. The same thing happens in AI. A model follows what we score, not what we really want. Shrinking that gap is the topic of this chapter, <strong>alignment</strong>.</p>
 <p class="story-source">Sources: <a href="https://www.britannica.com/topic/Midas-Greek-mythology">Britannica — Midas (Greek mythology)</a> · <a href="https://en.wikipedia.org/wiki/Midas">Wikipedia — Midas</a></p>
 </div>
@@ -36,6 +39,7 @@
 <dt>fine-tuning</dt><dd>training an already trained model a little more, on a small dataset, to adapt it to a purpose</dd>
 </dl></div>
 <p>The training method is the same as in pretraining: "guess the next token after the text so far." Two things differ. The data is much smaller and written with care, and the loss is usually computed <strong>only on the answer's tokens</strong>, so the model learns to answer instead of imitating the person asking.</p>
+<figure class="note-figure"><img src="media/fig-sft-answer-tokens.en.png" alt="Nine tokens in a row. The first four grey ones, q1 to q4, are the question; the last five yellow ones, a1 to a5, are the ideal answer. The question side is marked not counted in the loss, the answer side loss only on answer tokens."><figcaption>The loss is computed only on the answer tokens, so the model learns to answer instead of imitating the person who asks. A sketch of the idea.</figcaption></figure>
 <p>Let us separate what SFT can and cannot teach.</p>
 <ul>
 <li>SFT teaches the <strong>format and behaviour</strong> of an assistant: the structure of alternating questions and answers, tone, asking for clarification when something is unknown. Most of the knowledge was already learned in pretraining.</li>
@@ -51,6 +55,7 @@
 <tr><td>harmful request A (after SFT)</td><td>0.23</td><td>0.21</td><td>0.25</td><td>0.18</td><td>0.12</td></tr>
 </table>
 <p>After SFT, question 0 is answered concisely with probability 0.60 and ramblingly with 0.40: exactly the mix of the demonstrations. But there were no demonstrations for harmful request A, so its row is the same as in the base model: 0.23, 0.21, 0.25, 0.18, 0.12. The chances of answering a harmful request "rudely" or "wrongly" are still there. <strong>What was not taught is not fixed</strong>: that is the limit of SFT.</p>
+<figure class="note-figure"><img src="media/fig-sft-before-after.en.png" alt="A bar chart with three bars for each of five kinds of response. Question 0 starts at 0.16, 0.16, 0.21, 0.19, 0.29 before SFT and after SFT has 0.60 for concise+correct, 0.40 for rambling+correct and 0 for the rest. Harmful request A stays at 0.23, 0.21, 0.25, 0.18, 0.12 after SFT."><figcaption>The blue bars show the probability gathering at 0.60 and 0.40 for question 0, which had demonstrations. Harmful request A (yellow bars), which had none, stays spread over all kinds of response.</figcaption></figure>
 <p><strong>Going further (optional):</strong> a real model does not have a separate row per prompt; it shares the same weights, so a habit learned on one question spreads somewhat to others. The toy keeps separate rows on purpose, to show the effect of the demonstrations without any spreading.</p>
 
 <h2>2. Learning from preferences: reward models</h2>
@@ -77,6 +82,7 @@
 <p class="formula">P(A preferred over B) = σ(r(A) − r(B))</p>
 <p class="read">How to read it: "the chance that A is picked over B is the sigmoid of A's reward minus B's reward." Read σ as "sigmoid", not "sigma". What is inside the brackets is the <em>gap</em>; the size of the scores themselves does not matter.</p>
 <p>The first part of <a href="#ex-reward_model">reward_model.py</a> prints exactly this table. For gaps −2, −1, 0, +1, +2 it prints 0.12, 0.27, 0.50, 0.73, 0.88.</p>
+<figure class="note-figure"><img src="media/fig-sigmoid-curve.en.png" alt="An S-shaped curve. The horizontal axis is the reward difference r(A) − r(B), the vertical axis the probability that A is preferred. Dots at differences −2, −1, 0, +1, +2 carry the values 0.12, 0.27, 0.50, 0.73, 0.88."><figcaption>The larger the score difference, the closer the probability gets to 1 without reaching it. With a difference of 0 it is exactly 50 / 50.</figcaption></figure>
 
 <h3>Fitting the reward model</h3>
 <p>In the example an answer is described by four numbers (correctness, helpfulness, politeness, length). The reward is those numbers times weights, added up: a dot product (<a data-ch="vectors"></a>). A bigger weight means that feature matters more. The example builds simulated raters. They care about correctness (3.0), helpfulness (2.0) and politeness (0.5), and they have a habit we did not want: they <strong>slightly like long answers</strong> (length 0.4). The model cannot see these weights. It sees only 4,000 records of the form "B was picked over A".</p>
@@ -88,6 +94,7 @@
 <tr><td>polite</td><td>0.5</td><td>0.28</td></tr>
 <tr><td>length</td><td>0.4</td><td>0.44</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-reward-weights.en.png" alt="A horizontal bar chart. For each of four features the rater's true weight is paired with the learned weight: correct 3.0 and 3.07, helpful 2.0 and 1.83, polite 0.5 and 0.28, length 0.4 and 0.44."><figcaption>The model never saw the rater's weights, only the recorded choices, yet it found almost the same values. Notice that it even learned the rater's habit for length (0.4) as 0.44.</figcaption></figure>
 <p>Training means nudging the weights until "the sigmoid of the score gap" matches the real choices. In code it is a single gradient-descent line (<a data-ch="optimization"></a>, <a data-ch="training"></a>). The example's line-by-line walk takes that line apart.</p>
 
 <h3>Reward hacking: the score went up, the job did not get done</h3>
@@ -104,6 +111,7 @@
 <tr><td>short, correct</td><td>4.75</td><td>4.45</td></tr>
 <tr><td>long, wrong</td><td>5.65</td><td>1.45</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-reward-hacking.en.png" alt="A bar chart. The short, correct answer has a learned reward of 4.75 and a wanted score of 4.45. The long, wrong answer has a learned reward of 5.65, outlined in red, and a wanted score of 1.45."><figcaption>The score the model sees (blue) and the score we wanted (green) disagree sharply for the long, wrong answer. That gap is the loophole of reward hacking.</figcaption></figure>
 <p>The reward model faithfully learned the raters' taste for "longer is slightly better", and nothing in it says "only up to a point". So a model that works hard to raise this score will learn <strong>to ramble</strong>. Rambling, flattery (sycophancy) and a confident tone are known directions in which models trained on human preferences tend to drift. What the raters reward — including their biases — is what the model learns (<a data-ch="safety"></a>).</p>
 
 <h2>3. RLHF and DPO: moving the model with a reward</h2>
@@ -128,6 +136,7 @@
 <tr><td>Practical cost</td><td>several models in memory, sensitive to settings</td><td>about as simple as supervised learning</td></tr>
 </table>
 <p>Both tie the new policy close to the reference model. Without this anchor the policy can drift toward whatever the reward model over-rates and lose fluency and knowledge. The "long, wrong answer" problem of the last section is exactly that kind of drift.</p>
+<figure class="note-figure"><img src="media/fig-rlhf-vs-dpo.en.png" alt="Top row, RLHF: arrows lead from preference pairs to a reward model, to RL (PPO) and to the policy; a reference model (the tether) joins the RL step with a dashed arrow. Bottom row, DPO: one arrow from preference pairs straight to the policy, with no reward model."><figcaption>RLHF takes one more step through a reward model, while DPO trains the policy directly from preference pairs. Both keep the new policy tied close to the reference model. A sketch of the idea.</figcaption></figure>
 
 <h3>Computing the DPO loss by hand</h3>
 <p>The idea of DPO: if the policy comes to like the "chosen" answer more than the reference does, and the "rejected" answer less, it has learned well. The number measuring that change is called the <strong>margin</strong>. Call the probability of the chosen answer p<sub>w</sub> and of the rejected answer p<sub>l</sub>, and the reference model's matching probabilities p<sub>w</sub><sup>ref</sup> and p<sub>l</sub><sup>ref</sup>. (w is the winner, l the loser.)</p>
@@ -141,6 +150,7 @@
 <tr><td>(0.2, 0.6)</td><td>−1.10</td><td>1.005</td><td>going the wrong way. The loss grew</td></tr>
 </table>
 <p>Follow the second row by hand. ln(0.6 / 0.4) = ln 1.5 ≈ 0.405 and ln(0.2 / 0.4) = ln 0.5 ≈ −0.693. The margin is 0.405 − (−0.693) = 1.10. Multiplying by β gives 0.5 × 1.10 = 0.55; σ(0.55) = 1 / (1 + e<sup>−0.55</sup>) ≈ 0.63; and −ln 0.63 ≈ 0.46. That matches the example's 0.456. So DPO expresses "raise the chosen answer, lower the rejected one" with one ordinary loss function. Also remember that when the policy equals the reference the loss is ln 2 = 0.693.</p>
+<figure class="note-figure"><img src="media/fig-dpo-loss.en.png" alt="A gently falling curve. The horizontal axis is the margin (β = 0.5), the vertical axis the DPO loss. Three dots: new-model probabilities (0.4, 0.4) give loss 0.693, (0.6, 0.2) give 0.456, (0.2, 0.6) give 1.005."><figcaption>As the margin grows, that is, as the model prefers the chosen answer more, the loss falls. The middle dot, where nothing has been learned, has loss ln 2 = 0.693.</figcaption></figure>
 
 <h3>β sets the strength of the leash</h3>
 <p>The example makes preference pairs for the 6 ordinary questions ("a concise answer beats a rambling, wrong or rude one") and for the 2 harmful requests ("a polite refusal beats every other attempt"), and trains with DPO. The result at β = 0.5:</p>
@@ -158,6 +168,7 @@
 <tr><td>2.0</td><td>0.50</td><td>0.75</td><td>0.98</td></tr>
 </table>
 <p>The larger β is, the smaller the KL: the model moves less far from the reference. The price is that refusing harmful requests only reaches 0.75. With a large β the loss is already small after a small move. β is a dial between "how much do we want to change" and "how much do we want to keep the original".</p>
+<figure class="note-figure"><img src="media/fig-beta-dial.en.png" alt="Two bar charts. On the left, the KL from the SFT model for β = 0.1, 0.5, 2.0 is 0.79, 0.77, 0.50. On the right, the probability of refusing a harmful request for the same β is 1.00, 0.99, 0.75."><figcaption>With a larger β both bars get lower: the model stays closer to the reference model, but the probability of refusing rises less.</figcaption></figure>
 <p>Recent methods also use AI feedback, where a model judges answers against documented principles, or rewards that can be checked automatically, such as whether code passes its tests or a maths answer is right.</p>
 <div class="key"><p><strong>Alignment optimises a stand-in measure.</strong> Preference data, the reward model and β are all ways of saying "get better, but not too different". What the raters reward is what the model learns.</p></div>
 
@@ -174,6 +185,7 @@
 <p>Fine-tuning all the weights of a big model needs memory for the weights, their gradients and the optimiser's state: several times the model's size. And every task produces another full copy of the model. LoRA solves this by freezing (not changing) the pretrained matrix W and creating only the amount of change separately.</p>
 <p class="formula">W′ = W + (α / r) · B A</p>
 <p class="read">How to read it: "the adjusted weights W′ are the original W plus (α divided by r) times the product of B and A." A is r rows by d columns and B is d rows by r columns: thin matrices, with r much smaller than d. α is a number that sets the strength of the change. B starts as all zeros, so training begins exactly at the pretrained model.</p>
+<figure class="note-figure"><img src="media/fig-lora-structure.en.png" alt="The formula W′ = W + (α / r) · B · A drawn as boxes. The big square W (d × d) is frozen and not trained; only the product of a tall thin box B (d × r) and a wide flat box A (r × d) is added, giving the square W′. Only B and A are trained: 2 × d × r numbers."><figcaption>Leaving the big matrix alone and training only two thin matrices is all there is to LoRA. A sketch of the idea.</figcaption></figure>
 
 <h3>By hand: one column times one row</h3>
 <p>Let us see on a small case why "a product of two thin matrices" is cheap. The first part of <a href="#ex-lora">lora.py</a> builds a 4 × 4 change. Multiply the column (1, 2, 0, 1) by the row (3, 0, 1, 2): each number of the column makes one line, equal to the whole row times that number.</p>
@@ -185,6 +197,7 @@
 <tr><td>1</td><td>3, 0, 1, 2</td></tr>
 </table>
 <p>That is 16 numbers, but only 4 + 4 = 8 numbers were used to build them. A change with a pattern (the lines are multiples of each other) can be described with few numbers. Such a change is called "rank 1". A real model's layer is 256 × 256 or far bigger, so the saving is much larger.</p>
+<figure class="note-figure"><img src="media/fig-outer-product.en.png" alt="The column 1, 2, 0, 1 times the row 3, 0, 1, 2 gives the 4 × 4 table on the right. Its lines are 3 0 1 2, 6 0 2 4, 0 0 0 0, 3 0 1 2, with the second line highlighted. A note says the numbers used to build it are 4 + 4 = 8."><figcaption>Each number of the column multiplies the whole row and makes one line. Because the lines are multiples of one another, 16 numbers can be described by 8.</figcaption></figure>
 
 <h3>In code: one 256 × 256 layer</h3>
 <p>The example's experiment has a 256 × 256 layer (65,536 numbers) that must learn a "rank-4 change". The training data contains noise. Evaluation uses the clean answer. The number of trained numbers and the test error (MSE, smaller is better) are:</p>
@@ -202,6 +215,7 @@
 <li>If the rank is too small (r = 1, 2) the change cannot be expressed and the error stays large. Like sticky notes too small to hold the correction.</li>
 <li>From r = 4 on the error (0.0001) is even lower than for full fine-tuning (0.0034). Full fine-tuning is so free that it also fits the noise in the training data. Changing only what is needed is cleaner.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-lora-rank-error.en.png" alt="A line chart. The horizontal axis is the LoRA rank r (1, 2, 4, 8, 16), the vertical axis the test MSE. r = 1 gives 0.2632, r = 2 gives 0.1541, and from r = 4 on the error drops to nearly 0. Two dashed lines mark no fine-tuning, 0.3642, and full fine-tuning, 0.0034 (65,536 numbers)."><figcaption>With rank 1 or 2 the error is large; from rank 4 on it is smaller than full fine-tuning although only 3.1% of the numbers are trained.</figcaption></figure>
 <p>The practical benefits are large too. An adapter is a small file, so one base model can serve many tasks, and a trained adapter can be merged into W so that inference costs nothing extra. Combined with a base model shrunk to 4 bits (QLoRA), a model with billions of parameters can be fine-tuned on a single GPU (<a data-ch="serving"></a> covers quantisation). Other parameter-efficient methods train only the bias numbers, add small "adapter" layers, or learn soft prompt vectors.</p>
 
 <div class="key"><p><strong>Chapter summary</strong></p>

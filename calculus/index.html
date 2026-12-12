@@ -120,22 +120,25 @@
 <p><strong>What this chapter does:</strong> it teaches the <em>derivative</em>, a way of measuring "how steep is this curve" as a number, and then runs <em>gradient descent</em> yourself: following that number down into the lowest point of a valley. This is not a chapter for memorising formulas. You measure slopes by hand, then check the same values on a computer.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Imagine you are lost on a mountain in thick fog. You cannot see, so you do not know where the village is. All you can feel is which way the ground tilts under your feet. Even so, you can get down: step in the downhill direction, feel the ground again, step again. That is <strong>gradient descent</strong>, and the tool that measures the tilt under your feet is the <strong>derivative</strong>.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Achilles and the tortoise (around the 5th century BC)</h3>
 <p>The ancient Greek philosopher Zeno of Elea (born around 490 BC) is famous for a puzzle. The swift hero Achilles races a slow tortoise, and the tortoise gets a head start. When Achilles reaches the spot where the tortoise started, the tortoise has moved a little further. When Achilles reaches that spot, the tortoise has moved on again. If this goes on, Achilles never catches the tortoise. We know the argument because Aristotle recorded it in his <em>Physics</em>.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-story-chase.en.png" alt="Four horizontal rows. In each row a blue A (Achilles) and an orange T (tortoise) are joined by a red bracket. The gaps above the brackets are 1, 1/2, 1/4 and 1/8, and both creep toward a dashed line marked 2."><figcaption>Each time Achilles reaches the tortoise's last position, the gap between them halves. They meet at 2. A sketch of the idea.</figcaption></figure>
 <p>In real life, of course, Achilles passes the tortoise. But explaining what is wrong with the argument took a very long time. The key idea is that adding up endlessly many pieces can still give a fixed total. Say Achilles is twice as fast and the tortoise starts 1 unit ahead. The gaps to close are 1, 1/2, 1/4 and so on, each half of the one before, and their sum gets closer and closer to 2. That value the sum closes in on is called a <strong>limit</strong>. Mathematicians such as Weierstrass and Cauchy polished the definition of a limit in the 19th century.</p>
-<figure class="story-figure"><img src="../content/calculus/media/story.en.png" alt="Left: a bar chart of eight bars, each half as tall as the one before: 1, 1/2, 1/4 and so on. Right: a line chart of the running total of those bars, 1, 1.5, 1.75 and so on, rising toward a dashed line at 2."><figcaption>On the left, each gap is half the last. On the right, the total keeps growing but never passes 2; it creeps toward it. (The numbers are an assumed example for illustration.)</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/story.en.png" alt="Left: a bar chart of eight bars, each half as tall as the one before: 1, 1/2, 1/4 and so on. Right: a line chart of the running total of those bars, 1, 1.5, 1.75 and so on, rising toward a dashed line at 2."><figcaption>On the left, each gap is half the last. On the right, the total keeps growing but never passes 2; it creeps toward it. (The numbers are an assumed example for illustration.)</figcaption></figure>
 <p>The derivative in this chapter stands on the same idea. Shrink the gap between two points again and again, and the slope settles toward one value. That value is the slope at a single point, the derivative. Zeno's story is the first taste of a limit: you can cut things into endlessly small pieces and still get a definite answer.</p>
 <p class="story-source">Sources: <a href="https://plato.stanford.edu/entries/zeno-elea/">Stanford Encyclopedia of Philosophy — Zeno of Elea</a> · <a href="https://en.wikipedia.org/wiki/Zeno%27s_paradoxes">Wikipedia — Zeno's paradoxes</a></p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-fog-hill.en.png" alt="A cross-section of a hill that flattens toward the right, with four red dots. A short orange line at each dot shows the slope there, and green arrows lead from dot 1 to dot 4, downhill."><figcaption>In the fog, knowing only the slope under your feet is enough to walk down one step at a time. The slope gets gentler as you descend. A sketch of the idea.</figcaption></figure>
 <p>An AI model starts out giving poor answers. So we measure how wrong it is as a single number (the <em>loss</em>) and nudge the numbers inside the model a little in the direction that makes the loss smaller. The derivative answers "which way should I nudge to make the loss smaller?", and repeating the small nudge is gradient descent.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-training-loop.en.png" alt="A loop of four boxes joined by arrows: the model's numbers, loss (how wrong), derivative (which way is down), nudge them. A green arrow returns from the last box to the first, labelled repeat = gradient descent."><figcaption>The derivative says which way to change the numbers, and gradient descent repeats this loop. A sketch of the idea.</figcaption></figure>
 <p>Most models in this course learn this way: linear regression (<a class="xref" href="../supervised-1/" title="Supervised Learning I: Regression and Classification">Chapter 16</a>), neural networks (<a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>), and even giant language models such as ChatGPT (<a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a>). So this chapter is the foundation of almost every "learning" you will meet.</p>
 
-<h2>1. Functions and graphs: a machine that turns a number into a number</h2>
+<h2 id="s1-en">1. Functions and graphs: a machine that turns a number into a number</h2>
 <div class="intuition">
 <p>Think of a vending machine. You press a button (the input) and a fixed drink comes out (the output). The same button always gives the same drink. A <strong>function</strong> is like that: put in a number and it hands back one number, calculated by a fixed rule.</p>
 </div>
@@ -147,15 +150,17 @@
 <p>The function we use throughout this chapter is:</p>
 <p class="formula">f(x) = (x − 3)² + 1</p>
 <p class="read">How to read it: "take x, subtract 3, square the result, then add 1." For example, if x = 0 then (0 − 3)² + 1 = 9 + 1 = 10.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-function-machine.en.png" alt="An arrow runs from a circle holding 0 through a middle box (x − 3)² + 1 to a green circle holding 10. Below, the sum (0 − 3)² + 1 = 9 + 1 = 10 is written out."><figcaption>A function is a machine that calculates one output from an input by a rule. Put in x = 0 and 10 comes out. A sketch of the idea.</figcaption></figure>
 <p>The first part of <a href="#ex-slope_and_derivative">slope_and_derivative.py</a> computes the values from x = 0 to 6 and shows them as a table.</p>
 <table>
 <tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
 <tr><th>f(x)</th><td>10</td><td>5</td><td>2</td><td>1</td><td>2</td><td>5</td><td>10</td></tr>
 </table>
 <p>The values fall from 10 to 1 and then climb back to 10. Drawn as a graph, that is a <strong>valley</strong>, and its lowest point is at x = 3, height 1. The black curve in the example picture <code>secants.png</code> is this valley.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-valley-points.en.png" alt="A U-shaped curve with seven dots from x = 0 to 6. The heights are 10, 5, 2, 1, 2, 5 and 10, and the lowest dot at x = 3 is marked in orange."><figcaption>Joining the seven values of the table gives a valley. The lowest point is at x = 3, height 1.</figcaption></figure>
 <p>In code we write <code>(x - 3) ** 2 + 1</code>; <code>**</code> means "to the power of". From now on, think of this valley as the "loss". Setting the model's number x to 3 makes the loss smallest, but the model does not know that and has to find it.</p>
 
-<h2>2. Slope: how steep is it between two points?</h2>
+<h2 id="s2-en">2. Slope: how steep is it between two points?</h2>
 <div class="intuition">
 <p>How hard a hill is to cycle up depends on how high you climb compared with how far you travel forward. A road sign saying "10% grade" means that 100 m of road rises 10 m. That ratio is the <strong>slope</strong>.</p>
 </div>
@@ -172,11 +177,13 @@
 <tr><td>difference</td><td>distance travelled 2</td><td>height gained 4</td></tr>
 </table>
 <p>The slope is 4 ÷ 2 = 2. The example prints <code>slope from x=3 to x=5: 2.0</code> too.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-rise-run.en.png" alt="A red straight line joins two points on the valley curve, (3, 1) and (5, 5). A blue dashed line marks the run of 2 and a green dashed line the rise of 4, with slope = 4 ÷ 2 = 2 written beside it."><figcaption>Slope is the rise divided by the run. This line shows the average slope between the two points.</figcaption></figure>
 <p class="formula">slope = (f(x<sub>2</sub>) − f(x<sub>1</sub>)) / (x<sub>2</sub> − x<sub>1</sub>)</p>
 <p class="read">How to read it: "the height of the second point minus the height of the first point, divided by the second x minus the first x." The small subscripts <sub>1</sub> and <sub>2</sub> mean "first point" and "second point".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-slope-signs.en.png" alt="Three lines: a green one rising to the right (uphill, slope &gt; 0), a flat grey one (flat, slope = 0) and a red one falling to the right (downhill, slope &lt; 0)."><figcaption>The sign of the slope alone tells you uphill from downhill. A sketch of the idea.</figcaption></figure>
 <p>But a curve is not equally steep everywhere. Near x = 3 it is almost flat, and near x = 5 it is quite steep. The slope 2 from 3 to 5 is only an <em>average</em> over that stretch. What we really want is the steepness "right here, where I am standing".</p>
 
-<h2>3. The derivative: the slope at a single point</h2>
+<h2 id="s3-en">3. The derivative: the slope at a single point</h2>
 <div class="intuition">
 <p>The Earth is round, yet a sports field looks flat. A small enough piece of anything round looks almost flat. Curves are the same: over a very short stretch a curve is almost a straight line, and the slope of that short stretch is "the slope at that point".</p>
 </div>
@@ -190,6 +197,8 @@
 <tr><td>0.001</td><td>x = 5.001</td><td>4.0010</td></tr>
 </table>
 <p>As h shrinks, the slope closes in on 4. That number 4 is <strong>the derivative at x = 5</strong>, written f′(5) = 4. In the picture <code>secants.png</code> you can see the blue lines (h = 2, 1, 0.5) turning towards the dashed red line as h gets smaller. The red dashed line is the <strong>tangent</strong>, which just touches the curve at x = 5, and its slope is 4.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-shrinking-h.en.png" alt="A line chart with h = 2, 1, 0.1, 0.01, 0.001 along the bottom and the slope up the side. The values 6, 5, 4.1, 4.01 and 4.001 fall toward a green dashed line at 4."><figcaption>As h shrinks, the slope gets closer and closer to 4. That 4 is the derivative at x = 5.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-zoom-in.en.png" alt="Three views of the same curve around x = 5, each narrower than the last: plus or minus 3, 1 and 0.2. The narrower the window, the straighter the curve looks."><figcaption>Look at a very short stretch and even a curve is almost a straight line. So the slope of that stretch becomes the slope at a point.</figcaption></figure>
 <div class="terms"><dl>
 <dt>derivative</dt><dd>the slope at one point: the value the slope approaches as the distance h between two points is shrunk towards 0. Written f′(x) and read "f prime of x"</dd>
 <dt>tangent line</dt><dd>the straight line that just touches a curve at one point. Its slope equals the derivative at that point</dd>
@@ -200,10 +209,11 @@
 <p>A computer usually does not step to one side only. It takes a tiny step (h = 0.0001) to <strong>both sides</strong>. This is called the <em>central difference</em>, and it is much more accurate for the same h.</p>
 <p class="formula">f′(x) ≈ (f(x + h) − f(x − h)) / (2h)</p>
 <p class="read">How to read it: "the height h to the right minus the height h to the left, divided by the distance between those two points, 2h."</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-central-difference.en.png" alt="A curve with three dots at x = 4, 5 and 6. A blue line from 5 to 6 has slope 5, a green line from 4 to 6 has slope 4, and a red dotted line shows the true slope 4 at x = 5."><figcaption>Stepping one step to each side gives exactly the true slope 4; stepping to one side only gives 5. The picture uses h = 1 to keep it easy to see.</figcaption></figure>
 <p>The <code>numerical_derivative</code> function in the example is exactly this formula. The big advantage of a numerical derivative is that you can compute it without knowing any formula. That is why it is used to <strong>check</strong> a derivative worked out by hand, or one that a deep-learning program computed automatically (the "gradient check" in <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>).</p>
 <p><strong>Going further (optional):</strong> would an endlessly small h be even more accurate? A computer stores numbers with only about 16 digits. If h is too small, we subtract two almost identical numbers and rounding errors become large. Try it yourself in exercise 4.</p>
 
-<h2>4. Derivative rules: so we need not measure tiny steps every time</h2>
+<h2 id="s4-en">4. Derivative rules: so we need not measure tiny steps every time</h2>
 <div class="intuition">
 <p>When you multiply, you use the times table instead of repeating additions. In the same way, for functions of common shapes we use <strong>rules</strong> that list the derivative in advance. If a rule ever looks suspicious, you can always check it with the tiny steps of section 3.</p>
 </div>
@@ -235,9 +245,10 @@
 <tr><td>5</td><td>4.0000</td><td>4.0000</td><td>going right, it rises</td></tr>
 </table>
 <p>Remember that the derivative is 0 at x = 3. <strong>At the lowest point (or the highest point) the ground is flat, so the slope is 0.</strong> Finding where the slope is 0 is the key to finding a minimum.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-slope-curve.en.png" alt="On the left is the valley f(x); on the right, the straight line of its derivative f′(x) = 2(x − 3). At x = 0, 3 and 5 the slopes are −6, 0 and 4, and the point with slope 0 is the bottom of the valley."><figcaption>Collecting the slope at every point of the left curve gives the line on the right. At the bottom (x = 3) the line crosses 0.</figcaption></figure>
 <p>Look at the last checks in the example too. The derivative of x³ at x = 2 is 3 × 2² = 12 by the rule, and 12.0000 by tiny steps. The derivative of e<sup>x</sup> at x = 1 is 2.7183 both ways.</p>
 
-<h2>5. The chain rule: join machines and the slopes multiply</h2>
+<h2 id="s5-en">5. The chain rule: join machines and the slopes multiply</h2>
 <div class="intuition">
 <p>Suppose three gears mesh together. When the first gear turns once, the second turns 2 times; when the second turns once, the third turns 3 times. So when the first turns once, the third turns 2 × 3 = 6 times. In a chain of machines, <strong>multiplying the ratio of each stage</strong> gives the ratio of the whole. Slopes work the same way.</p>
 </div>
@@ -253,11 +264,12 @@
 <tr><td colspan="3"><strong>whole = product</strong></td><td><strong>6 × 2 = 12</strong></td></tr>
 </table>
 <p>The example measures 12.0000 with tiny steps as well.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-chain-machines.en.png" alt="x = 1 passes through the inner machine u = 2x + 1 (slope 2) to become u = 3, then through the outer machine u² (slope 2u = 6) to give 9. At the bottom: whole slope = 2 × 6 = 12."><figcaption>In joined machines, multiplying each machine's slope gives the whole slope. A sketch of the idea.</figcaption></figure>
 <p class="formula">(f(g(x)))′ = f′(g(x)) · g′(x)</p>
 <p class="read">How to read it: "the derivative of the outer function f with the inner function g put inside it is the outer function's derivative (measured at the inner value g(x)) times the inner function's derivative."</p>
 <p>A neural network is a huge composite function, dozens or hundreds of machines joined in a row. Its learning method, <strong>backpropagation</strong>, is nothing more than applying this chain rule one stage at a time from the end (<a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>).</p>
 
-<h2>6. Gradients: slopes in many directions</h2>
+<h2 id="s6-en">6. Gradients: slopes in many directions</h2>
 <div class="intuition">
 <p>Standing on a mountainside, the slope going east can differ from the slope going north. Measure the slope in each direction separately and bundle them into one arrow: that is the <strong>gradient</strong>. The arrow points in the direction of the steepest <em>climb</em>.</p>
 </div>
@@ -272,8 +284,9 @@
 <p class="formula">∇f(x, y) = (∂f/∂x, ∂f/∂y) = (2x, 20y)</p>
 <p class="read">How to read it: "the gradient of f is the vector made of the partial derivative in the x direction and the partial derivative in the y direction." The symbol ∂ ("curly d" or "partial") marks a partial derivative: "hold the others fixed, change only this one".</p>
 <p>In <a href="#ex-gradient_descent">gradient_descent.py</a>, take the point (4, 1.5). Its height is 4² + 10 × 1.5² = 16 + 22.5 = 38.5, and its gradient is (2 × 4, 20 × 1.5) = (8, 30). That matches the example output <code>gradient at (4, 1.5): [ 8. 30.]</code>. The slope in the y direction (30) is much bigger than in the x direction (8). This bowl is much steeper in the y direction, which will matter in section 8.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-bowl-gradient.en.png" alt="Contour lines of the bowl x² + 10y² form wide ovals, with the bottom (0, 0) as a green dot. At the point (4, 1.5), blue arrows for x: 8 and y: 30 and a red arrow combining them (the gradient) point upward."><figcaption>The gradient points along the steepest way up. The y slope (30) is larger than the x slope (8), so the arrow leans strongly upward. The arrows are drawn shortened to fit.</figcaption></figure>
 
-<h2>7. Gradient descent: one step at a time against the slope</h2>
+<h2 id="s7-en">7. Gradient descent: one step at a time against the slope</h2>
 <div class="intuition">
 <p>Back on the foggy mountain. Feel the slope under your feet, take one step in the <strong>opposite direction to uphill</strong>, feel again, step again. We choose the size of the step. That size is called the <strong>learning rate</strong>.</p>
 </div>
@@ -292,12 +305,14 @@
 <tr><td>2</td><td>0.6</td><td>−4.8</td><td>0.6 − 0.1 × (−4.8) = 1.08</td></tr>
 </table>
 <p>The example prints <code>slope at x=0: -6.0 -&gt; new x: 0.6</code> and <code>slope at x=0.6: -4.8 -&gt; new x: 1.08</code> as well. Notice something nice: the closer we get to the bottom (x = 3), the smaller the slope, so the steps shrink by themselves.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-two-steps.en.png" alt="Dots at x = 0, 0.6 and 1.08 on the valley curve are joined by green arrows. The slope at x = 0 is −6 and at x = 0.6 is −4.8, and a note says a negative slope means subtracting moves you right."><figcaption>Where the slope is negative, subtracting it moves you right and downhill. Nearer the bottom the slope is smaller, so the steps get smaller.</figcaption></figure>
 <p>With several inputs the rule is the same, with the gradient in place of the slope.</p>
 <p class="formula">w ← w − η · ∇L(w)</p>
 <p class="read">How to read it: "replace the model's numbers w by the current w minus the learning rate times the gradient of the loss L." This single line is the heart of almost all the learning in this course.</p>
 <p>On the bowl x² + 10y², one step from (4, 1.5) with learning rate 0.09 goes to (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2), and the height falls from 38.5 to 25.1584.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-bowl-step.en.png" alt="On the bowl's contour lines, a green arrow shows one step from (4, 1.5) (height 38.5) to (3.28, −1.2) (height 25.1584). The sum (4, 1.5) − 0.09 × (8, 30) is written above."><figcaption>One step lowers the height from 38.5 to 25.1584, because we moved against the gradient.</figcaption></figure>
 
-<h2>8. The learning rate: too small, just right, too big</h2>
+<h2 id="s8-en">8. The learning rate: too small, just right, too big</h2>
 <div class="intuition">
 <p>If your steps are too small, you will not get down the mountain before sunset. If they are too big, you jump over the valley and land on the opposite slope. If they are even bigger, each jump lands you higher than before, and you are eventually thrown off the mountain.</p>
 </div>
@@ -310,6 +325,7 @@
 <tr><td>1.1</td><td>6.60, −1.32, 8.18, −3.22, …, −9.90</td><td>farther away with every jump: <strong>divergence</strong></td></tr>
 </table>
 <p>In the picture <code>learning_rates.png</code> you can see the four runs drawn on the curve. The numbers 0, 1, 2, 3 show the order of the steps.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-lr-paths.en.png" alt="Four lines show x over steps 0 to 8 for learning rates 0.1, 0.5, 0.9 and 1.1. The 0.1 line climbs slowly to 2.50, 0.5 reaches 3 in one step, 0.9 swings around 3 and ends at 2.50, and 1.1 swings wider and wider to −9.90."><figcaption>The green dashed line (x = 3) is the bottom. A suitable rate closes in on it, while 1.1 moves further away with every crossing.</figcaption></figure>
 <p>A simple calculation explains why. Let d = x − 3 be the distance to the bottom. After one step the distance is d − η × 2d = (1 − 2η) × d. So every step multiplies the distance by (1 − 2η).</p>
 <table>
 <tr><th>η</th><th>the multiplier 1 − 2η</th><th>result</th></tr>
@@ -317,12 +333,13 @@
 <tr><td>0.5</td><td>0</td><td>the distance is 0 at once</td></tr>
 <tr><td>0.9</td><td>−0.8</td><td>the sign flips (we jump to the other side) and the distance shrinks to 80%</td></tr>
 <tr><td>1.1</td><td>−1.2</td><td>the sign flips and the distance grows to 120%: divergence</td></tr>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-factor-line.en.png" alt="On a number line, coloured dots mark the multipliers −1.2, −0.8, 0 and 0.8 for η = 1.1, 0.9, 0.5 and 0.1. The stretch between −1 and 1 is green, and the part below −1 is red."><figcaption>If the size of the multiplier 1 − 2η is below 1, the distance shrinks; above 1, it grows. A negative sign means jumping to the other side.</figcaption></figure>
 </table>
 <div class="terms"><dl>
 <dt>convergence</dt><dd>getting closer and closer to one value (here, the bottom) as the steps go on</dd>
 <dt>divergence</dt><dd>getting farther and farther away as the steps go on</dd>
 </dl></div>
-<h3>The problem of a long, narrow valley</h3>
+<h3 id="s8-1-en">The problem of a long, narrow valley</h3>
 <p>With several inputs it gets trickier. The bowl x² + 10y² is 10 times steeper in the y direction than in the x direction. Here is what 30 steps with learning rate 0.09 look like.</p>
 <table>
 <tr><th>step</th><th>x</th><th>y</th><th>height</th></tr>
@@ -334,8 +351,9 @@
 <tr><td>30</td><td>0.0104</td><td>0.0019</td><td>0.0001</td></tr>
 </table>
 <p>y keeps jumping across the bottom as +, −, +, − (the direction is steep, so the step is too big), while x creeps along slowly (the direction is gentle, so the step is too small). The zigzag path in the picture <code>gd_path.png</code> is exactly this. If you raise the learning rate to make x go faster, y diverges (exercise 5), and if you lower it, x gets even slower. One learning rate cannot please both directions. <em>Optimizers</em> such as momentum and Adam were invented to solve exactly this problem (<a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-height-drop.en.png" alt="A curve of the height (loss) from step 0 to step 30. It starts at 38.5 and 25.1584, falls to 0.5617 at step 10 and 0.0001 at step 30, steep at first and almost flat later."><figcaption>On the bowl x² + 10y² with learning rate 0.09, 30 steps bring the height almost to 0. It drops a lot at first and only a little near the bottom.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li><strong>Slope</strong> is height gained ÷ distance travelled. The slope between two points, squeezed ever closer together, is the <strong>derivative</strong> at one point.</li>
@@ -346,7 +364,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> For f(x) = x², compute the slope between x = 3 and x = 4, and the slope between x = 3 and x = 3.1. How do they compare with the derivative from the rule, f′(3) = 2 × 3? <em>Hint: f(4) = 16 and f(3.1) = 9.61.</em></li>
@@ -363,22 +381,25 @@
 <p><strong>이 장에서 하는 일:</strong> "곡선이 얼마나 가파른가"를 숫자로 재는 <em>미분</em>을 배우고, 그 숫자를 따라 골짜기의 가장 낮은 곳을 찾아가는 <em>경사하강법</em>을 직접 돌려 봅니다. 공식을 외우는 장이 아닙니다. 기울기를 손으로 재고, 컴퓨터로 같은 값을 확인하는 장입니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>안개가 짙게 낀 산에서 길을 잃었다고 상상해 보세요. 앞이 보이지 않아 마을이 어디 있는지 모릅니다. 느낄 수 있는 것은 발밑이 어느 쪽으로 기울어 있는지뿐입니다. 그래도 내려갈 수는 있습니다. 발밑이 내려가는 쪽으로 한 걸음 옮기고, 다시 발밑을 느끼고, 또 한 걸음. 이것이 <strong>경사하강법</strong>이고, 발밑의 기울기를 재는 도구가 <strong>미분</strong>입니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>아킬레우스와 거북이 (기원전 5세기 무렵)</h3>
 <p>고대 그리스의 철학자 엘레아의 제논(기원전 490년 무렵 출생)은 이런 수수께끼로 유명합니다. 발 빠른 영웅 아킬레우스가 느림보 거북이와 달리기를 하는데, 거북이가 조금 앞에서 출발합니다. 아킬레우스가 거북이의 출발점에 닿으면 그사이 거북이는 조금 더 가 있습니다. 그곳에 닿으면 거북이는 또 조금 더 가 있습니다. 이런 식이라면 아킬레우스는 영원히 거북이를 따라잡지 못합니다. 아리스토텔레스의 《자연학》에 이 논증이 실려 있어서 우리가 알게 되었습니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-story-chase.ko.png" alt="네 개의 가로 줄. 줄마다 파란 A(아킬레우스)와 주황 T(거북이)가 있고 둘 사이를 빨간 괄호가 잇는다. 괄호 위의 거리는 1, 1/2, 1/4, 1/8이고, 점선으로 표시된 2를 향해 점점 다가간다."><figcaption>아킬레우스가 거북이의 출발점에 닿을 때마다 둘 사이의 거리는 절반이 됩니다. 두 점은 2에서 만납니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>물론 실제로는 아킬레우스가 거북이를 앞지릅니다. 그런데 어디가 틀렸는지 설명하는 데는 아주 오랜 세월이 걸렸습니다. 열쇠는 "끝없이 많은 조각을 더해도 합이 정해진 값이 될 수 있다"는 생각입니다. 예를 들어 아킬레우스가 두 배 빠르고 거북이가 1만큼 앞에서 출발하면, 줄여야 할 거리는 1, 1/2, 1/4, ...로 매번 절반이 되고, 이 거리들의 합은 2에 한없이 가까워집니다. 이 "한없이 가까워지는 값"이 <strong>극한</strong>입니다. 극한의 정의는 19세기에 바이어슈트라스와 코시 같은 수학자들이 다듬었습니다.</p>
-<figure class="story-figure"><img src="../content/calculus/media/story.ko.png" alt="왼쪽은 막대 여덟 개가 1, 1/2, 1/4 순서로 절반씩 짧아지는 막대그래프. 오른쪽은 그 막대들을 차례로 더한 합이 1, 1.5, 1.75로 커지다가 점선으로 표시된 2에 가까워지는 선그래프."><figcaption>왼쪽의 거리는 매번 절반으로 줄어듭니다. 오른쪽의 합은 계속 늘어나지만 2를 넘지 않고 2에 다가갑니다. (숫자는 설명을 위해 가정한 예입니다.)</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/story.ko.png" alt="왼쪽은 막대 여덟 개가 1, 1/2, 1/4 순서로 절반씩 짧아지는 막대그래프. 오른쪽은 그 막대들을 차례로 더한 합이 1, 1.5, 1.75로 커지다가 점선으로 표시된 2에 가까워지는 선그래프."><figcaption>왼쪽의 거리는 매번 절반으로 줄어듭니다. 오른쪽의 합은 계속 늘어나지만 2를 넘지 않고 2에 다가갑니다. (숫자는 설명을 위해 가정한 예입니다.)</figcaption></figure>
 <p>이 장의 미분도 같은 생각 위에 서 있습니다. 두 점 사이의 간격을 점점 줄여 가다 보면 기울기가 어떤 값에 한없이 가까워지는데, 그 값이 한 점에서의 기울기, 곧 미분입니다. 제논의 이야기는 "무한히 작게 쪼개도 답은 정해질 수 있다"는 극한의 첫인상입니다.</p>
 <p class="story-source">출처: <a href="https://plato.stanford.edu/entries/zeno-elea/">Stanford Encyclopedia of Philosophy — Zeno of Elea</a> · <a href="https://en.wikipedia.org/wiki/Zeno%27s_paradoxes">Wikipedia — Zeno's paradoxes</a></p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-fog-hill.ko.png" alt="아래로 완만해지는 언덕의 단면에 빨간 점 네 개가 있고, 점마다 주황색 짧은 선이 그 자리의 기울기를 보여 준다. 초록 화살표가 번호 1부터 4까지 점을 따라 내리막으로 이어진다."><figcaption>안개 속에서는 발밑의 기울기만 알 수 있어도 한 걸음씩 내려갈 수 있습니다. 내려갈수록 기울기가 완만해집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>AI 모델은 처음에는 엉터리 답을 냅니다. 그래서 모델이 얼마나 틀렸는지를 숫자 하나(<em>손실</em>)로 재고, 그 숫자가 줄어드는 쪽으로 모델 안의 숫자들을 조금씩 고칩니다. "어느 쪽으로 고치면 손실이 줄어드나?"에 답하는 것이 미분이고, "조금씩 고치기"를 되풀이하는 것이 경사하강법입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-training-loop.ko.png" alt="네 개의 상자가 화살표로 이어진 순환 그림: 모델의 숫자들, 손실(얼마나 틀렸나), 미분(어느 쪽이 내리막), 조금 고친다. 마지막 상자에서 첫 상자로 초록 화살표가 되돌아가며 되풀이 = 경사하강법이라고 적혀 있다."><figcaption>미분은 어느 쪽으로 고칠지를 알려 주고, 경사하강법은 이 순환을 되풀이합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 과목에서 만날 모델 대부분이 이렇게 배웁니다. 선형 회귀(<a class="xref" href="../supervised-1/" title="지도학습 I: 회귀와 분류">16장</a>), 신경망(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>), 그리고 ChatGPT 같은 거대 언어 모델(<a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a>)까지 모두 그렇습니다. 그러니 이 장은 앞으로 나올 거의 모든 "학습"의 바탕입니다.</p>
 
-<h2>1. 함수와 그래프: 숫자를 넣으면 숫자가 나오는 기계</h2>
+<h2 id="s1-ko">1. 함수와 그래프: 숫자를 넣으면 숫자가 나오는 기계</h2>
 <div class="intuition">
 <p>자판기를 떠올려 보세요. 버튼을 누르면(입력) 정해진 음료가 나옵니다(출력). 같은 버튼을 누르면 언제나 같은 음료가 나오죠. <strong>함수</strong>도 그렇습니다. 숫자를 하나 넣으면, 정해진 규칙대로 계산한 숫자 하나를 돌려줍니다.</p>
 </div>
@@ -390,15 +411,17 @@
 <p>이 장 내내 쓸 함수는 이것입니다.</p>
 <p class="formula">f(x) = (x − 3)² + 1</p>
 <p class="read">읽는 법: "x에서 3을 빼고, 그것을 제곱하고, 1을 더한다." 예를 들어 x = 0이면 (0 − 3)² + 1 = 9 + 1 = 10입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-function-machine.ko.png" alt="왼쪽의 동그라미 0에서 가운데 상자 (x − 3)² + 1을 거쳐 오른쪽 초록 동그라미 10으로 가는 화살표. 아래에 (0 − 3)² + 1 = 9 + 1 = 10이 적혀 있다."><figcaption>함수는 입력을 규칙대로 계산해 출력 하나를 돌려주는 기계입니다. x = 0을 넣으면 10이 나옵니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p><a href="#ex-slope_and_derivative">slope_and_derivative.py</a>의 첫 부분이 x = 0부터 6까지 값을 계산해 표로 보여 줍니다.</p>
 <table>
 <tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
 <tr><th>f(x)</th><td>10</td><td>5</td><td>2</td><td>1</td><td>2</td><td>5</td><td>10</td></tr>
 </table>
 <p>값이 10에서 1까지 내려갔다가 다시 10으로 올라갑니다. 그래프로 그리면 <strong>골짜기</strong> 모양이고, 가장 낮은 점은 x = 3, 높이 1입니다. 예제 그림 <code>secants.png</code>의 검은 곡선이 이 골짜기입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-valley-points.ko.png" alt="x = 0부터 6까지 일곱 점이 있는 U자 곡선. 높이는 10, 5, 2, 1, 2, 5, 10이고, x = 3의 가장 낮은 점이 주황색으로 표시되어 있다."><figcaption>표의 일곱 값을 이으면 골짜기가 됩니다. 가장 낮은 점은 x = 3, 높이 1입니다.</figcaption></figure>
 <p>코드에서는 <code>(x - 3) ** 2 + 1</code>이라고 씁니다. <code>**</code>가 거듭제곱입니다. 앞으로 이 골짜기를 "손실"이라고 생각하세요. 모델의 숫자 x를 3으로 맞추면 손실이 가장 작아지는데, 모델은 그 사실을 모르고 찾아가야 합니다.</p>
 
-<h2>2. 기울기: 두 점 사이에서 얼마나 가파른가</h2>
+<h2 id="s2-ko">2. 기울기: 두 점 사이에서 얼마나 가파른가</h2>
 <div class="intuition">
 <p>자전거로 언덕을 오를 때 힘든 정도는 "앞으로 간 거리에 비해 얼마나 높이 올라갔나"로 정해집니다. 도로 표지판의 "경사 10%"는 100 m 갈 때 10 m 올라간다는 뜻입니다. 이 비율이 <strong>기울기</strong>입니다.</p>
 </div>
@@ -415,11 +438,13 @@
 <tr><td>차이</td><td>간 거리 2</td><td>올라간 높이 4</td></tr>
 </table>
 <p>기울기 = 4 ÷ 2 = 2입니다. 예제도 <code>slope from x=3 to x=5: 2.0</code>을 출력합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-rise-run.ko.png" alt="골짜기 곡선 위의 두 점 (3, 1)과 (5, 5)를 빨간 직선이 잇는다. 파란 점선은 가로로 간 거리 2, 초록 점선은 세로로 올라간 높이 4를 나타내고, 기울기 = 4 ÷ 2 = 2라고 적혀 있다."><figcaption>기울기는 올라간 높이를 간 거리로 나눈 값입니다. 이 직선이 두 점 사이의 평균 기울기를 보여 줍니다.</figcaption></figure>
 <p class="formula">기울기 = (f(x<sub>2</sub>) − f(x<sub>1</sub>)) / (x<sub>2</sub> − x<sub>1</sub>)</p>
 <p class="read">읽는 법: "두 번째 점의 높이에서 첫 번째 점의 높이를 뺀 것을, 두 번째 x에서 첫 번째 x를 뺀 것으로 나눈다." 아래 첨자 <sub>1</sub>, <sub>2</sub>는 첫 번째 점, 두 번째 점이라는 표시입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-slope-signs.ko.png" alt="세 개의 선: 오른쪽 위로 가는 초록 선(오르막, 기울기 &gt; 0), 수평의 회색 선(평평, 기울기 = 0), 오른쪽 아래로 가는 빨간 선(내리막, 기울기 &lt; 0)."><figcaption>기울기의 부호만 봐도 오르막인지 내리막인지 압니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>그런데 곡선은 곳곳마다 가파름이 다릅니다. x = 3 근처는 거의 평평하고, x = 5 근처는 꽤 가파릅니다. 3에서 5까지의 기울기 2는 그 사이를 뭉뚱그린 <em>평균</em>일 뿐입니다. 우리가 정말 알고 싶은 것은 "지금 서 있는 바로 이 점"의 가파름입니다.</p>
 
-<h2>3. 미분: 한 점에서의 기울기</h2>
+<h2 id="s3-ko">3. 미분: 한 점에서의 기울기</h2>
 <div class="intuition">
 <p>지구는 둥글지만 운동장은 평평해 보입니다. 아주 좁은 부분만 보면 둥근 것도 거의 평평하기 때문입니다. 곡선도 그렇습니다. 아주 짧은 구간만 보면 거의 직선이라서, 그 짧은 구간의 기울기가 곧 "그 점에서의 기울기"가 됩니다.</p>
 </div>
@@ -433,6 +458,8 @@
 <tr><td>0.001</td><td>x = 5.001</td><td>4.0010</td></tr>
 </table>
 <p>h를 줄일수록 기울기가 4에 바짝 다가갑니다. 이 숫자 4가 <strong>x = 5에서의 미분</strong>이고, f′(5) = 4라고 씁니다. 그림 <code>secants.png</code>에서 파란 직선들(h = 2, 1, 0.5)이 h가 줄수록 빨간 점선 쪽으로 돌아가는 것이 보입니다. 빨간 점선이 x = 5에서 곡선에 살짝 닿기만 하는 <strong>접선</strong>이고, 그 기울기가 4입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-shrinking-h.ko.png" alt="가로축은 h = 2, 1, 0.1, 0.01, 0.001이고 세로축은 기울기인 꺾은선. 값은 6, 5, 4.1, 4.01, 4.001로 줄어들며 4를 나타내는 초록 점선에 다가간다."><figcaption>h가 줄어들수록 기울기는 4에 한없이 가까워집니다. 이 4가 x = 5에서의 미분입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-zoom-in.ko.png" alt="같은 곡선을 x = 5 둘레에서 점점 좁게 본 세 그림. 구간이 ±3, ±1, ±0.2로 줄어들수록 곡선이 점점 곧은 선처럼 보인다."><figcaption>아주 좁은 구간만 보면 곡선도 거의 직선입니다. 그래서 그 구간의 기울기가 한 점의 기울기가 됩니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>미분 (derivative)</dt><dd>한 점에서의 기울기. 두 점 사이 거리 h를 0에 한없이 가깝게 줄였을 때 기울기가 다가가는 값. f′(x)라고 쓰고 "에프 프라임 엑스"라고 읽습니다</dd>
 <dt>접선 (tangent line)</dt><dd>곡선의 한 점에 살짝 닿기만 하는 직선. 기울기가 그 점의 미분과 같습니다</dd>
@@ -443,10 +470,11 @@
 <p>컴퓨터는 보통 한쪽으로만 가지 않고, <strong>양쪽으로</strong> 아주 작게(h = 0.0001) 한 걸음씩 가 봅니다. 이것을 <em>중앙 차분</em>이라고 하며, 같은 h로도 훨씬 정확합니다.</p>
 <p class="formula">f′(x) ≈ (f(x + h) − f(x − h)) / (2h)</p>
 <p class="read">읽는 법: "오른쪽으로 h 간 곳과 왼쪽으로 h 간 곳의 높이 차이를, 두 점 사이 거리 2h로 나눈다."</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-central-difference.ko.png" alt="x = 4, 5, 6의 세 점이 있는 곡선. 5에서 6까지의 파란 선은 기울기 5, 4에서 6까지의 초록 선은 기울기 4이고, 빨간 점선은 x = 5의 진짜 기울기 4를 나타낸다."><figcaption>양쪽으로 한 걸음씩 가면 진짜 기울기 4가 정확히 나옵니다. 한쪽으로만 가면 5가 나옵니다. 여기서는 보기 쉽게 h = 1을 썼습니다.</figcaption></figure>
 <p>예제의 <code>numerical_derivative</code> 함수가 바로 이 식입니다. 수치 미분은 공식을 하나도 몰라도 계산할 수 있다는 것이 큰 장점입니다. 그래서 손으로 구한 미분이나, 딥러닝 프로그램이 자동으로 계산한 미분이 맞는지 <strong>검사</strong>하는 데 씁니다(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>의 "기울기 확인").</p>
 <p><strong>더 알아보기 (선택):</strong> h를 끝없이 작게 하면 더 정확해질까요? 컴퓨터는 숫자를 약 16자리까지만 기억하기 때문에, h가 너무 작으면 거의 같은 두 숫자를 빼다가 반올림 오차가 커집니다. 연습 문제 4에서 직접 확인해 보세요.</p>
 
-<h2>4. 미분 공식: 매번 작은 걸음을 재지 않아도 되도록</h2>
+<h2 id="s4-ko">4. 미분 공식: 매번 작은 걸음을 재지 않아도 되도록</h2>
 <div class="intuition">
 <p>곱셈을 할 때마다 덧셈을 되풀이하지 않고 구구단을 쓰듯이, 자주 나오는 모양의 함수는 미분 결과를 미리 정리해 둔 <strong>공식</strong>을 씁니다. 공식이 맞는지 의심스러우면 언제든 3절의 작은 걸음으로 확인하면 됩니다.</p>
 </div>
@@ -478,9 +506,10 @@
 <tr><td>5</td><td>4.0000</td><td>4.0000</td><td>오른쪽으로 가면 올라간다</td></tr>
 </table>
 <p>x = 3에서 미분이 0이라는 점을 기억하세요. <strong>가장 낮은 점(또는 가장 높은 점)에서는 바닥이 평평해서 기울기가 0</strong>입니다. 기울기가 0인 곳을 찾는 것이 최솟값을 찾는 열쇠입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-slope-curve.ko.png" alt="왼쪽에는 골짜기 f(x)가, 오른쪽에는 그 도함수 f′(x) = 2(x − 3)의 직선이 있다. x = 0, 3, 5의 점에서 기울기는 −6, 0, 4이고, 기울기가 0인 점이 골짜기 바닥이다."><figcaption>왼쪽 곡선의 각 점의 기울기를 모으면 오른쪽 직선이 됩니다. 바닥(x = 3)에서 이 직선이 0을 지납니다.</figcaption></figure>
 <p>예제의 마지막 확인도 보세요. x³의 x = 2에서의 미분은 공식으로 3 × 2² = 12이고, 작은 걸음으로도 12.0000입니다. e<sup>x</sup>의 x = 1에서의 미분은 둘 다 2.7183입니다.</p>
 
-<h2>5. 연쇄 법칙: 기계를 이어 붙이면 기울기는 곱해진다</h2>
+<h2 id="s5-ko">5. 연쇄 법칙: 기계를 이어 붙이면 기울기는 곱해진다</h2>
 <div class="intuition">
 <p>톱니바퀴 세 개가 맞물려 있다고 합시다. 첫째 바퀴가 한 바퀴 돌 때 둘째는 2바퀴, 둘째가 한 바퀴 돌 때 셋째는 3바퀴 돕니다. 그러면 첫째가 한 바퀴 돌 때 셋째는 2 × 3 = 6바퀴 돕니다. 이어 붙인 기계에서는 <strong>각 단계의 비율을 곱하면</strong> 전체 비율이 나옵니다. 기울기도 똑같습니다.</p>
 </div>
@@ -496,11 +525,12 @@
 <tr><td colspan="3"><strong>전체 = 곱</strong></td><td><strong>6 × 2 = 12</strong></td></tr>
 </table>
 <p>예제가 작은 걸음으로 재도 12.0000이 나옵니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-chain-machines.ko.png" alt="x = 1에서 안쪽 기계 u = 2x + 1(기울기 2)을 지나 u = 3이 되고, 바깥쪽 기계 u²(기울기 2u = 6)를 지나 9가 되는 그림. 아래에 전체 기울기 = 2 × 6 = 12가 적혀 있다."><figcaption>이어 붙인 기계에서는 각 기계의 기울기를 곱하면 전체 기울기가 나옵니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p class="formula">(f(g(x)))′ = f′(g(x)) · g′(x)</p>
 <p class="read">읽는 법: "바깥 함수 f 안에 안쪽 함수 g를 넣은 것의 미분은, 바깥 함수의 미분(안쪽 값 g(x)에서 잰 것) 곱하기 안쪽 함수의 미분."</p>
 <p>신경망은 수십, 수백 개의 기계를 줄줄이 이어 붙인 거대한 합성 함수입니다. 신경망의 학습 방법인 <strong>역전파</strong>는 이 연쇄 법칙을 끝에서부터 차례로 적용하는 것일 뿐입니다(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>).</p>
 
-<h2>6. 그래디언트: 여러 방향의 기울기</h2>
+<h2 id="s6-ko">6. 그래디언트: 여러 방향의 기울기</h2>
 <div class="intuition">
 <p>산비탈에 서 있으면 동쪽으로 갈 때의 경사와 북쪽으로 갈 때의 경사가 다를 수 있습니다. 두 방향의 경사를 따로 재서 화살표 하나로 묶은 것이 <strong>그래디언트</strong>입니다. 이 화살표는 가장 가파르게 <em>올라가는</em> 방향을 가리킵니다.</p>
 </div>
@@ -515,8 +545,9 @@
 <p class="formula">∇f(x, y) = (∂f/∂x, ∂f/∂y) = (2x, 20y)</p>
 <p class="read">읽는 법: "f의 그래디언트는 x 방향 편미분과 y 방향 편미분을 묶은 벡터다." 기호 ∂("라운드 디")는 "다른 것은 고정하고 이것만"이라는 편미분 표시입니다.</p>
 <p><a href="#ex-gradient_descent">gradient_descent.py</a>에서 점 (4, 1.5)를 계산해 보면, 높이는 4² + 10 × 1.5² = 16 + 22.5 = 38.5이고 그래디언트는 (2 × 4, 20 × 1.5) = (8, 30)입니다. 예제 출력 <code>gradient at (4, 1.5): [ 8. 30.]</code>과 같습니다. y 방향 기울기(30)가 x 방향(8)보다 훨씬 큽니다. 이 그릇은 y 방향으로 훨씬 가파르다는 뜻이고, 8절에서 중요해집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-bowl-gradient.ko.png" alt="그릇 x² + 10y²의 등고선이 가로로 길쭉한 타원으로 그려져 있고 바닥 (0, 0)이 초록 점이다. 점 (4, 1.5)에서 x 방향 8, y 방향 30의 파란 화살표와 이 둘을 합친 빨간 화살표(그래디언트)가 위쪽을 향한다."><figcaption>그래디언트는 가장 가파른 오르막을 가리킵니다. y 방향 기울기(30)가 x 방향(8)보다 커서 화살표가 위쪽으로 많이 기웁니다. 화살표는 보기 쉽게 줄여서 그렸습니다.</figcaption></figure>
 
-<h2>7. 경사하강법: 기울기의 반대쪽으로 한 걸음씩</h2>
+<h2 id="s7-ko">7. 경사하강법: 기울기의 반대쪽으로 한 걸음씩</h2>
 <div class="intuition">
 <p>다시 안개 낀 산입니다. 발밑의 기울기를 느끼고, <strong>오르막의 반대쪽</strong>으로 한 걸음, 다시 느끼고 한 걸음. 걸음의 크기는 우리가 정합니다. 이 크기를 <strong>학습률</strong>이라고 부릅니다.</p>
 </div>
@@ -535,12 +566,14 @@
 <tr><td>2</td><td>0.6</td><td>−4.8</td><td>0.6 − 0.1 × (−4.8) = 1.08</td></tr>
 </table>
 <p>예제도 <code>slope at x=0: -6.0 -&gt; new x: 0.6</code>, <code>slope at x=0.6: -4.8 -&gt; new x: 1.08</code>을 출력합니다. 바닥(x = 3)에 가까워질수록 기울기가 작아져서 걸음도 저절로 작아진다는 점이 재미있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-two-steps.ko.png" alt="골짜기 곡선 위의 점 x = 0, 0.6, 1.08이 초록 화살표로 이어진다. x = 0의 기울기는 −6, x = 0.6의 기울기는 −4.8이고, 기울기가 음수이면 빼서 오른쪽으로 간다고 적혀 있다."><figcaption>기울기가 음수인 곳에서는 기울기를 빼면 오른쪽 내리막으로 갑니다. 바닥에 가까워질수록 기울기가 작아져 걸음도 작아집니다.</figcaption></figure>
 <p>입력이 여러 개여도 규칙은 같습니다. 기울기 대신 그래디언트를 씁니다.</p>
 <p class="formula">w ← w − η · ∇L(w)</p>
 <p class="read">읽는 법: "모델의 숫자들 w를, 지금 w에서 학습률 곱하기 손실 L의 그래디언트를 뺀 값으로 바꾼다." 이 한 줄이 이 과목에 나오는 거의 모든 학습의 핵심입니다.</p>
 <p>그릇 x² + 10y²의 점 (4, 1.5)에서 학습률 0.09로 한 걸음 가면 (4, 1.5) − 0.09 × (8, 30) = (3.28, −1.2)이고, 높이는 38.5에서 25.1584로 내려갑니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-bowl-step.ko.png" alt="그릇의 등고선 위에서 점 (4, 1.5)(높이 38.5)에서 점 (3.28, −1.2)(높이 25.1584)로 초록 화살표가 한 걸음을 보여 준다. 위에 (4, 1.5) − 0.09 × (8, 30)이 적혀 있다."><figcaption>한 걸음으로 높이가 38.5에서 25.1584로 내려갑니다. 그래디언트의 반대쪽으로 갔기 때문입니다.</figcaption></figure>
 
-<h2>8. 학습률: 너무 작게, 알맞게, 너무 크게</h2>
+<h2 id="s8-ko">8. 학습률: 너무 작게, 알맞게, 너무 크게</h2>
 <div class="intuition">
 <p>걸음이 너무 작으면 해가 질 때까지 산을 못 내려갑니다. 너무 크면 골짜기를 건너뛰어 반대편 비탈에 떨어집니다. 그보다 더 크면 건너뛸 때마다 더 높이 올라가 결국 산 밖으로 튕겨 나갑니다.</p>
 </div>
@@ -553,6 +586,7 @@
 <tr><td>1.1</td><td>6.60, −1.32, 8.18, −3.22, …, −9.90</td><td>넘나들 때마다 더 멀어진다: <strong>발산</strong></td></tr>
 </table>
 <p>그림 <code>learning_rates.png</code>에서 네 경우를 곡선 위에 그린 모습을 보세요. 숫자 0, 1, 2, 3은 걸음 순서입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-lr-paths.ko.png" alt="걸음 수 0부터 8까지 x의 값을 학습률 0.1, 0.5, 0.9, 1.1로 그린 네 개의 꺾은선. 0.1은 천천히 올라 2.50, 0.5는 한 걸음에 3, 0.9는 3 둘레를 오가며 2.50, 1.1은 점점 크게 흔들려 −9.90이 된다."><figcaption>초록 점선(x = 3)이 바닥입니다. 학습률이 알맞으면 바닥에 다가가고, 1.1이면 넘나들 때마다 멀어집니다.</figcaption></figure>
 <p>이유는 간단한 계산으로 알 수 있습니다. 바닥까지의 거리를 d = x − 3이라고 하면, 한 걸음 뒤의 거리는 d − η × 2d = (1 − 2η) × d입니다. 즉 걸음마다 거리에 (1 − 2η)가 곱해집니다.</p>
 <table>
 <tr><th>η</th><th>곱해지는 수 1 − 2η</th><th>결과</th></tr>
@@ -560,12 +594,13 @@
 <tr><td>0.5</td><td>0</td><td>거리가 바로 0</td></tr>
 <tr><td>0.9</td><td>−0.8</td><td>부호가 바뀌며(반대편으로 건너뜀) 80%로 줄어든다</td></tr>
 <tr><td>1.1</td><td>−1.2</td><td>부호가 바뀌며 120%로 커진다: 발산</td></tr>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-factor-line.ko.png" alt="수직선 위에 η = 1.1, 0.9, 0.5, 0.1에 해당하는 곱셈 인수 −1.2, −0.8, 0, 0.8이 색 점으로 있다. −1과 1 사이는 초록, −1보다 작은 곳은 빨강으로 칠해져 있다."><figcaption>곱해지는 수 1 − 2η의 크기가 1보다 작으면 거리가 줄어들고, 1보다 크면 늘어납니다. 음수는 반대편으로 건넌다는 뜻입니다.</figcaption></figure>
 </table>
 <div class="terms"><dl>
 <dt>수렴 (convergence)</dt><dd>걸음을 거듭할수록 한 값(여기서는 바닥)에 점점 가까워지는 것</dd>
 <dt>발산 (divergence)</dt><dd>걸음을 거듭할수록 점점 멀어지는 것</dd>
 </dl></div>
-<h3>좁고 긴 골짜기의 문제</h3>
+<h3 id="s8-1-ko">좁고 긴 골짜기의 문제</h3>
 <p>입력이 여러 개이면 더 까다롭습니다. 그릇 x² + 10y²는 y 방향이 x 방향보다 10배 가파릅니다. 학습률 0.09로 30걸음 가면 이렇게 됩니다.</p>
 <table>
 <tr><th>걸음</th><th>x</th><th>y</th><th>높이</th></tr>
@@ -577,8 +612,9 @@
 <tr><td>30</td><td>0.0104</td><td>0.0019</td><td>0.0001</td></tr>
 </table>
 <p>y는 +, −, +, −로 바닥을 넘나들며(가파른 방향이라 걸음이 너무 큽니다) x는 천천히 기어갑니다(완만한 방향이라 걸음이 너무 작습니다). 그림 <code>gd_path.png</code>의 지그재그 경로가 바로 이것입니다. 학습률을 키워 x를 빨리 가게 하면 y가 발산하고(연습 문제 5), 줄이면 x가 더 느려집니다. 하나의 학습률로는 두 방향을 모두 만족시킬 수 없습니다. 모멘텀과 Adam 같은 <em>옵티마이저</em>는 바로 이 문제를 풀려고 만들어졌습니다(<a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/calculus/media/fig-height-drop.ko.png" alt="걸음 0부터 30까지 높이(손실)를 이은 곡선. 38.5, 25.1584에서 시작해 걸음 10에서 0.5617, 걸음 30에서 0.0001로 내려가며, 처음에는 가파르고 뒤에는 거의 평평하다."><figcaption>그릇 x² + 10y²에서 학습률 0.09로 30걸음을 가면 높이가 거의 0이 됩니다. 처음에는 많이, 바닥 근처에서는 조금씩 내려갑니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>기울기</strong>는 올라간 높이 ÷ 간 거리입니다. 두 점 사이를 한없이 좁힌 기울기가 한 점에서의 <strong>미분</strong>입니다.</li>
@@ -589,7 +625,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> f(x) = x²에서 x = 3과 x = 4 사이의 기울기, x = 3과 x = 3.1 사이의 기울기를 계산하세요. 공식으로 구한 미분 f′(3) = 2 × 3과 비교하면 어떤가요? <em>힌트: f(4) = 16, f(3.1) = 9.61입니다.</em></li>
@@ -1136,9 +1172,13 @@ step 30: x =  0.0104   y =  0.0019   height   0.0001</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/07-calculus.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/07-calculus.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-slope_and_derivative"><span lang="en">Slopes and derivatives</span><span lang="ko">기울기와 미분</span></a></li><li><a href="#ex-gradient_descent"><span lang="en">Gradient descent: walking downhill</span><span lang="ko">경사하강법: 내리막으로 걷기</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Achilles and the tortoise (around the 5th century BC)</a></li></ul></li><li><a href="#s1-en">1. Functions and graphs: a machine that turns a number into a number</a></li><li><a href="#s2-en">2. Slope: how steep is it between two points?</a></li><li><a href="#s3-en">3. The derivative: the slope at a single point</a></li><li><a href="#s4-en">4. Derivative rules: so we need not measure tiny steps every time</a></li><li><a href="#s5-en">5. The chain rule: join machines and the slopes multiply</a></li><li><a href="#s6-en">6. Gradients: slopes in many directions</a></li><li><a href="#s7-en">7. Gradient descent: one step at a time against the slope</a></li><li><a href="#s8-en">8. The learning rate: too small, just right, too big</a><ul><li><a href="#s8-1-en">The problem of a long, narrow valley</a></li></ul></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>아킬레우스와 거북이 (기원전 5세기 무렵)</a></li></ul></li><li><a href="#s1-ko">1. 함수와 그래프: 숫자를 넣으면 숫자가 나오는 기계</a></li><li><a href="#s2-ko">2. 기울기: 두 점 사이에서 얼마나 가파른가</a></li><li><a href="#s3-ko">3. 미분: 한 점에서의 기울기</a></li><li><a href="#s4-ko">4. 미분 공식: 매번 작은 걸음을 재지 않아도 되도록</a></li><li><a href="#s5-ko">5. 연쇄 법칙: 기계를 이어 붙이면 기울기는 곱해진다</a></li><li><a href="#s6-ko">6. 그래디언트: 여러 방향의 기울기</a></li><li><a href="#s7-ko">7. 경사하강법: 기울기의 반대쪽으로 한 걸음씩</a></li><li><a href="#s8-ko">8. 학습률: 너무 작게, 알맞게, 너무 크게</a><ul><li><a href="#s8-1-ko">좁고 긴 골짜기의 문제</a></li></ul></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-slope_and_derivative"><span lang="en">Slopes and derivatives</span><span lang="ko">기울기와 미분</span></a></li><li><a href="#ex-gradient_descent"><span lang="en">Gradient descent: walking downhill</span><span lang="ko">경사하강법: 내리막으로 걷기</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

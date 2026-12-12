@@ -11,12 +11,14 @@
 <div class="story">
 <h3>The robot Shakey and the birth of A* search (1968)</h3>
 <p>In the mid-1960s, researchers at Stanford Research Institute (SRI) in the United States were building a wheeled robot that could decide for itself what to do. They called it Shakey, because it shook as it moved. Its world held rooms, corridors, doors and light switches. Given a command such as "push the block off the platform", Shakey could break the job into steps by itself. Finding a way around obstacles in a room was one of those steps.</p>
+<figure class="story-figure"><img src="media/fig-story-shakey-world.en.png" alt="On the left, a floor plan with two rooms and a corridor: the robot Shakey in the left room, a box in the right room, a light switch on the wall between the rooms, and a dashed route that goes round an obstacle in the corridor to the box. On the right, three boxes: the command 'push the box up there', 'split the job into steps', and 'one step: find a way around obstacles', with the note 'this is where A* is used'."><figcaption>In Shakey's world one command is split into steps, and one of those steps was finding a way around obstacles. A sketch of the idea.</figcaption></figure>
 <p>If path finding is slow, the robot has to think for a long time before every move. So Peter Hart, Nils Nilsson and Bertram Raphael worked out a way to look at the places that seem closest to the goal first, instead of sweeping over every route, and published it in a 1968 paper. You add the distance travelled so far to an estimate of the distance still to go, and always look at the smallest total first. This is <strong>A*</strong>, and as long as the estimate is never too big, it is guaranteed to find a shortest path.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Two copies of the same grid map. Both show the same red shortest path from a start on the left to a goal on the right, around two walls. In the left map, 203 cells explored without a heuristic fill most of the map in orange. In the right map, the 95 cells explored by A* form a band between start and goal."><figcaption>On the same map, both methods find a shortest path of 23 steps. But without a heuristic the search looks at 203 cells, while A* looks at only 95. The counts come from the program.</figcaption></figure>
 <p>The A* search in this chapter is exactly this story. Thanks to the <strong>heuristic</strong>, the estimate of the distance to the goal, the search does not spread in every direction but heads toward the goal. A* is still used today in navigation apps and in path finding in games.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/A*_search_algorithm">Wikipedia — A* search algorithm</a> · <a href="https://en.wikipedia.org/wiki/Shakey_the_robot">Wikipedia — Shakey the robot</a></p>
 </div>
 <p>Navigation apps, path finding for characters in video games and the routes of warehouse robots all use A* search or a variant of it. Uniform-cost search from the previous chapter also finds the shortest path, but it spreads out in every direction like a ripple, so on a big map it is far too slow. One good estimate can cut the number of places to look at by a large factor.</p>
+<figure class="note-figure"><img src="media/fig-blind-vs-guided.en.png" alt="On the left, three concentric rings spread in every direction around the start S while the goal G lies outside them. On the right, only a narrow oval band from S to G is shaded."><figcaption>Without a hint the area searched grows like a ripple in every direction; with a hint it shrinks to a narrow band toward the goal. A sketch of the idea.</figcaption></figure>
 <p>The second topic is <strong>games</strong>. In path finding the world stands still, but in Go or chess an opponent makes moves to ruin your plan. Minimax turns the thought "if I play here, my opponent will play the move that hurts most, and then I will…" into an exact calculation. Deep Blue, which beat the world chess champion in 1997, and AlphaGo, which beat Lee Sedol in 2016, both stand on the ideas of this chapter.</p>
 
 <h2>1. Heuristics: estimating the distance left</h2>
@@ -37,6 +39,7 @@
 <tr><td>left (1, 12)</td><td>|1 − 9| = 8</td><td>|12 − 16| = 4</td><td>12</td></tr>
 </table>
 <p>The cell to the right of the start is a wall, so it is not a neighbour. The first lines of the example's output say the same as this table: <code>h(start) = 11</code>, and the three neighbours have h of 12, 10 and 12.</p>
+<figure class="note-figure"><img src="media/fig-manhattan-grid.en.png" alt="A grid with rows 0 to 10 and columns 11 to 19. Column 14 is a grey wall from row 1 to row 10; the start S is at (1, 13) and the goal G at (9, 16). A dashed line goes 8 cells down from S and then 3 cells right, and the box on the right reads h = |1 − 9| + |13 − 16| = 8 + 3 = 11."><figcaption>Manhattan distance is 8 cells down plus 3 cells across, which is 11, and the dashed line passes straight through the wall. The real path has to go round the wall, so 11 is only an estimate.</figcaption></figure>
 <p class="formula">h(n) = |r − r<sub>goal</sub>| + |c − c<sub>goal</sub>|</p>
 <p class="read">How to read it: "the heuristic of cell n is the absolute value of the row number r of n minus the row number of the goal, plus the absolute value of the column number c of n minus the column number of the goal." The subscript <sub>goal</sub> means "of the goal".</p>
 <h3>A trick for making good heuristics: make the problem easier</h3>
@@ -61,7 +64,9 @@
 <tr><td>4</td><td>(2, 0) → (1, 0)</td><td>1</td></tr>
 <tr><td colspan="2"><strong>h<sub>1</sub> = number of tiles = 3, h<sub>2</sub> = sum of distances</strong></td><td><strong>4</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-tile-heuristics.en.png" alt="On the left, the goal 8-puzzle board 1 2 3 / 4 5 6 / 7 8 _ and the current board 1 2 3 / 5 7 6 / 4 8 _, with the cells holding 5, 7 and 4 shaded yellow. On the right, tile 5 has distance 1, tile 7 has 1 + 1 = 2 and tile 4 has 1, with boxes below reading h1 = 3 tiles and h2 = 4."><figcaption>Three tiles are out of place, so h1 = 3; adding the distances 1, 2 and 1 gives h2 = 4.</figcaption></figure>
 <p>This state really needs 6 moves to solve. Both h<sub>1</sub> = 3 and h<sub>2</sub> = 4 are smaller than 6, so both estimates fall short, and h<sub>2</sub> is closer to the true value. In fact h<sub>2</sub> ≥ h<sub>1</sub> in every state, because a tile that is out of place is at least one square away from home. When this happens we say that h<sub>2</sub> <strong>dominates</strong> h<sub>1</sub>, and the search that uses the dominating heuristic does less work.</p>
+<figure class="note-figure"><img src="media/fig-h-vs-true.en.png" alt="A number line marked from 0 to 7. h1 = 3 sits at 3, h2 = 4 at 4 and 'really 6 moves' at 6, and the stretch from 0 to 6 is shaded light green."><figcaption>Both h1 and h2 are below the true value 6, and h2 is closer to it.</figcaption></figure>
 
 <h2>2. Three ways to choose the next cell</h2>
 <div class="intuition">
@@ -82,6 +87,7 @@
 <tr><td><strong>A*</strong></td><td>g(n) + h(n)</td><td>the estimated cost of the whole path through n; guaranteed shortest if the heuristic is good</td></tr>
 <tr><td>weighted A*</td><td>g(n) + w·h(n), w &gt; 1</td><td>faster, but the cost can be up to w times the shortest</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-frontier-queue.en.png" alt="The top row shows the cells waiting in the frontier: up (0, 13) f = 13, down (2, 13) f = 11 and left (1, 12) f = 13. The bottom row shows the order they come out, with down (2, 13) f = 11 first and marked 1. Arrows join the top cells to their places below."><figcaption>A priority queue hands out the cell with the smallest f first, whatever order the cells arrived in; here that is the cell below.</figcaption></figure>
 <p>For A*, the priority is written as a formula.</p>
 <p class="formula">f(n) = g(n) + h(n)</p>
 <p class="read">How to read it: "the priority f of cell n is the cost g actually paid from the start to n, plus the estimate h from n to the goal." In other words, "if I go through n, about how much will the whole trip cost?"</p>
@@ -93,6 +99,7 @@
 <tr><td>left (1, 12)</td><td>1</td><td>12</td><td>1</td><td>12</td><td>13</td></tr>
 </table>
 <p>For UCS the three cells are equal (f = 1), so it spreads in every direction. Greedy search and A* both give the lowest f to the cell below, so both look there first. The difference shows up a few steps later.</p>
+<figure class="note-figure"><img src="media/fig-f-bars.en.png" alt="Three bars for each neighbour, up (0, 13), down (2, 13) and left (1, 12). UCS g is 1 for all three, greedy h is 12, 10 and 12, and A* g + h is 13, 11 and 13."><figcaption>The cell below has the smallest value under greedy (10) and A* (11), while UCS gives all three cells the same 1 and cannot tell which to take first.</figcaption></figure>
 
 <h2>3. The same map, four results</h2>
 <div class="intuition">
@@ -106,12 +113,14 @@
 <tr><td><strong>A*</strong></td><td><strong>13</strong></td><td><strong>41</strong></td></tr>
 <tr><td>weighted A* (w = 3)</td><td>15</td><td>21</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-cells-expanded.en.png" alt="Four horizontal bars: UCS 178 cells and 13 steps, greedy 20 cells and 15 steps, A* 41 cells and 13 steps, weighted A* 21 cells and 15 steps. The 13-step bars are indigo, the 15-step bars are red, and a dashed line marks the whole grid of 312 cells."><figcaption>A* finds the same 13-step path as UCS while expanding only 41 cells. The two methods that look at even fewer cells end up on a 15-step path.</figcaption></figure>
 <p>In the maps the example prints, <code>*</code> is the path found and <code>+</code> is a cell that was examined but is not on the path.</p>
 <ul>
 <li>The map of <strong>UCS</strong> is almost full of <code>+</code>. It spreads from the start like a ripple, then finds the 13-step path over the gap at the top. The answer is right, but it examined 178 cells.</li>
 <li><strong>Greedy search</strong> looks only at h. As it walks down along the wall h keeps falling, so it goes all the way down and round through the gap at the bottom. It examined only 20 cells, but its path is 15 steps, 2 steps longer.</li>
 <li><strong>A*</strong> also starts by going down along the wall, because each step down adds 1 to g and takes 1 off h, so f stays at 11. But at the end of the wall (row 10) h goes up again, so f becomes 13, and going round through the gap at the bottom raises f to 15. Meanwhile the path over the top, with f = 13, looks cheaper, so A* switches to it and finds the 13-step shortest path. It examined 41 cells, less than a quarter of UCS.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-f-along-wall.en.png" alt="A line chart of g, h and f for rows 1 to 11 walking down column 13 beside the wall. g rises from 0 to 10, h falls from 11 to 3 and then rises to 5, and f is flat at 11 until row 9, then becomes 13 at row 10 and 15 at row 11. A dotted line marks 13."><figcaption>While walking down the wall, g goes up 1 as h goes down 1, so f stays the same. When f climbs to 13 and then 15 at the end of the wall, A* switches to the way over the top, where f is 13.</figcaption></figure>
 <p>Weighted A* counts h three times, behaves like greedy search, and returns the same 15-step path. It is fast but not shortest.</p>
 
 <h2>4. When is A* guaranteed to find the shortest path?</h2>
@@ -125,9 +134,11 @@
 </dl></div>
 <p>Manhattan distance ignores walls, so it can never be longer than the real distance, because a wall only lengthens the way and never shortens it. At the start h = 11, while the true shortest path is 13 steps. 11 ≤ 13, so it falls short, which means it is admissible.</p>
 <p>Weighted A*'s 3h, on the other hand, is 3 × 11 = 33 at the start. That is far above the true cost left, 13, so it is not admissible. Therefore the shortest-path guarantee is gone, and indeed it returned a 15-step path.</p>
+<figure class="note-figure"><img src="media/fig-admissible-line.en.png" alt="A number line of cost left with marks at 0, 11, 13 and 33. The part from 0 to 13 is green and the part beyond 13 is red. h = 11 lies in the green part, labelled '11 ≤ 13: admissible', and 3h = 33 lies in the red part, labelled '33 &gt; 13: not admissible'."><figcaption>An estimate that does not exceed the true minimum cost of 13 is admissible; one that does is not.</figcaption></figure>
 <p class="formula">h(n) ≤ h*(n)</p>
 <p class="read">How to read it: "the estimate h(n) for cell n is less than or equal to h*(n) (h-star), the true minimum cost from n to the goal." If this holds in every cell, the heuristic is admissible.</p>
 <p>Consistency can also be checked with numbers. Going from the start (h = 11) one step (cost 1) to the cell below (h = 10), 11 ≤ 1 + 10 holds. It means that one step does not reduce the estimate by more than the cost of the step. On a four-direction grid one step changes the Manhattan distance by at most 1, so Manhattan distance is always consistent.</p>
+<figure class="note-figure"><img src="media/fig-consistency-step.en.png" alt="At the top, an arrow 'one step, cost 1' from the start (1, 13) with h = 11 to the cell below (2, 13) with h = 10. Below, a bar of length 11 for h(n) and a bar of the same length split into 1 and 10 for 'cost + h(n′)', with '11 ≤ 1 + 10'."><figcaption>The step cost 1 plus the neighbour's estimate 10 makes 11, which is not smaller than the start's estimate of 11.</figcaption></figure>
 <p class="formula">h(n) ≤ cost(n, n′) + h(n′)</p>
 <p class="read">How to read it: "the estimate for cell n is not larger than the cost of one step from n to a neighbour n′ (n-prime) plus the estimate for n′." It resembles the fact that one side of a triangle can never be longer than the other two sides added together.</p>
 <p>To sum up: if the heuristic is admissible, then the first time A* takes the goal out of the queue, its path is a shortest path. If it is even consistent, a cell that was examined never needs to be re-opened. If you want to give up a little optimality for speed, inflate h as weighted A* does. This trade is common in games, robot motion planning and map apps.</p>
@@ -152,6 +163,7 @@
 <tr><td>c</td><td>14, 5, 2</td><td>2</td></tr>
 </table>
 <p>Under move c there is a big score, 14, which looks tempting. But MIN will never choose the reply that gives 14. MIN will choose 2, so the true value of move c is 2. By the same reasoning, a is worth 3 and b is worth 2. MAX takes the largest of the three, 3, which is move a. The output of the example says <code>MAX chooses move a, worth 3</code>.</p>
+<figure class="note-figure"><img src="media/fig-minimax-tree.en.png" alt="At the top, 'MAX to move' branches into moves a, b and c. The MIN nodes below have the values 3, 2 and 2, and the leaf scores are 3, 12, 8 under a, 2, 4, 6 under b and 14, 5, 2 under c. A thick green arrow to move a is labelled 'chosen: move a, worth 3'."><figcaption>MIN picks the smallest score under each move (3, 2, 2), so MAX takes the largest of those, 3, which is move a.</figcaption></figure>
 <p class="formula">minimax(s) = utility(s) &nbsp;(when the game is over in s)<br>minimax(s) = the maximum over all moves a of minimax(result(s, a)) &nbsp;(when it is MAX's turn)<br>minimax(s) = the minimum over all moves a of minimax(result(s, a)) &nbsp;(when it is MIN's turn)</p>
 <p class="read">How to read it: "the minimax value of position s is its score if the game is over; if it is MAX's turn, it is the largest of the minimax values of the positions that result from each possible move a; if it is MIN's turn, the smallest of them." The definition uses itself again, so you can fill it in from the finished positions at the bottom and work upwards.</p>
 <h3>Solving the whole of tic-tac-toe</h3>
@@ -159,6 +171,7 @@
 <pre><code> O | X | X
  X | O | O
  O | X | X</code></pre>
+<figure class="note-figure"><img src="media/fig-tictactoe-solved.en.png" alt="An empty tic-tac-toe board labelled '549,946 boards visited', a box 'value 0' in the middle and a full final board O X X / X O O / O X X on the right, joined by arrows."><figcaption>A value of 0 for the empty board means perfect play by both always ends in a draw, and the final board shows that draw.</figcaption></figure>
 
 <h2>6. Alpha-beta pruning: do not look where you need not</h2>
 <div class="intuition">
@@ -176,7 +189,9 @@
 <li><strong>Move c</strong>: look at 14, 5 and 2 in turn. Up to 14 and 5 the scores are above 3, so we cannot tell yet, and only at the last score, 2, does it fall below 3. There is no score left to skip.</li>
 </ol>
 <p>The result is 3, the same as minimax, but only 7 of the 9 scores were looked at (<code>scores looked at: 7 of 9</code>). Alpha-beta <strong>never changes the answer</strong>; it only reduces the work.</p>
+<figure class="note-figure"><img src="media/fig-alpha-beta-tree.en.png" alt="The same game tree: all three scores 3, 12 and 8 under move a are looked at, giving 3; under move b only the first score 2 is looked at, the node is marked '≤ 2' and 4 and 6 are dashed grey boxes that are skipped; all of 14, 5 and 2 under move c are looked at. Labels read 'scores looked at: 7 of 9' and 'after move a: α = 3'."><figcaption>Under move b the first score 2 is already worse than α = 3, so 4 and 6 need not be looked at. The result is 3, the same as minimax.</figcaption></figure>
 <p>On the whole of tic-tac-toe the effect is much bigger. To get the same value 0, minimax visits 549,946 boards and alpha-beta visits 18,297. That is about 30 times fewer. The real code also carries MIN's bound β, and as soon as α ≥ β at some board it skips the remaining moves there, because neither player would let the game reach that board.</p>
+<figure class="note-figure"><img src="media/fig-visited-nodes.en.png" alt="Two horizontal bars: minimax visited 549,946 boards and alpha-beta 18,297, with 'about 1/30' written beside the alpha-beta bar."><figcaption>To get the same value 0, alpha-beta looks at about one thirtieth as many boards as minimax.</figcaption></figure>
 <p><strong>The order of the moves matters.</strong> The sooner a good move is looked at, the sooner α grows, and the more can be cut. It is known that with very good ordering the search can look about twice as deep as minimax in the same time. Try it yourself in the exercises.</p>
 
 <h2>7. How do real game programs do it?</h2>
@@ -188,7 +203,9 @@
 <dt>Monte Carlo tree search (MCTS)</dt><dd>a search that plays many quick games to the end from a position (simulations) and uses the win rate to estimate the value of the position</dd>
 </dl></div>
 <p>Tic-tac-toe has only about 550 thousand boards, so we could solve it to the end. Chess has about 10<sup>40</sup> reachable positions, so that is impossible. A chess program therefore stops searching at a fixed depth and scores the positions there with an evaluation function. The score adds up things such as the value of the pieces left, how many squares the pieces can move to, and the safety of the king. In 1997 Deep Blue combined this method with special hardware and beat the world champion.</p>
+<figure class="note-figure"><img src="media/fig-depth-limit.en.png" alt="A tree that branches three ways and then two ways each stops at a red dashed line, and arrows lead to six boxes labelled 'score' below it. On the right, the things an evaluation function adds up: the value of the pieces left, the squares the pieces can move to, and the king's safety."><figcaption>The program stops reading at a set depth and scores the position there with an evaluation function. A sketch of the idea.</figcaption></figure>
 <p>In Go there are on average about 250 places to play on each move, which is far larger than chess, and a good evaluation function is hard to write by hand. So Go programs used Monte Carlo tree search, estimating the value of a position from the results of many games played to the end. In 2016 AlphaGo added neural networks to this. It <em>learned</em>, from human game records and from games against itself, which moves look promising and how good a position is. This story continues in <a data-ch="deep-rl"></a>.</p>
+<figure class="note-figure"><img src="media/fig-three-approaches.en.png" alt="Three columns. Tic-tac-toe has about 550,000 boards and is searched to the end (minimax, alpha-beta); chess has about 10 to the power 40 positions and uses a search to a set depth plus an evaluation function; Go has about 250 moves per turn and uses Monte Carlo tree search plus neural networks."><figcaption>The bigger the game, the less it can be read to the end, so programs add evaluation functions, simulations and learned neural networks.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary</strong></p>

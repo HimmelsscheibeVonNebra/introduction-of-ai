@@ -13,10 +13,12 @@
 <p>In October 1998, NASA launched a probe called Deep Space 1. On board was an AI program named Remote Agent. People on the ground would give it only big goals, such as "take pictures". The software was meant to plan the order of actions itself, carry them out, and, if something broke, find the cause and fix the plan. It was a test of letting software fly a spacecraft by itself.</p>
 <p>The experiment began on 17 May 1999. Before a day had passed, a problem appeared. The software switched the ion engine on but did not switch it off, and the plan stopped at about 70 percent of its goals. The ground team found a timing error at the moment when two parts of the program exchanged information. It had never shown up in about 3,000 test runs on Earth. The team worked around it for the time being and asked Remote Agent to make a new plan. On 21 May it flew the spacecraft on its own again for six hours, and the experiment was reported to have met all its objectives.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A sketch in time order. The top row shows three steps of plan 1 (take pictures, ion engine on, ion engine off); the last step is dashed and marked as never run. Below it are the problem, a timing error, and the ground team's check. At lower right a green row is the new plan 2."><figcaption>This is a sketch of the story's flow, not the real schedule. When one step of a plan does not run, a new plan is made for the goals that remain.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-numbers.en.png" alt="A timeline with three dots: October 1998 launch, 17 May 1999 experiment starts, 21 May 1999 six hours in control again. Below left, a bar is filled to about 70 percent of the goal; below right, the number of times the error showed up in about 3,000 ground runs is 0."><figcaption>The dates and numbers of the story in one place. An error that never showed up in ground tests stopped the plan in space. The timeline is not drawn to scale.</figcaption></figure>
 <p>The story shows both themes of this chapter. One is <strong>planning</strong>: taking a goal and working out the order of actions yourself. The other is <strong>replanning</strong>: making a new plan when the world does not follow the old one. It also reminds us that the software that makes plans is itself a program written by people, and can have bugs.</p>
 <p class="story-source">Sources: <a href="https://www.jpl.nasa.gov/news/remote-agent-experiment-meets-all-objectives/">NASA JPL — Remote Agent Experiment Meets All Objectives</a> · <a href="https://en.wikipedia.org/wiki/Remote_Agent">Wikipedia — Remote Agent</a></p>
 </div>
 <p>A navigation app plans a route, a delivery robot plans the order in which to move goods in a warehouse, a factory plans the order in which machines work, and a space probe, whose radio link to Earth is slow, has its commands planned and sent ahead. Nowadays LLM agents also make plans like "first search, then summarise, and finally write the mail". But plans do not always run as made. A road gets blocked, or a door closes. So this chapter covers both <em>how to make a plan</em> and <em>how to make it again when it goes wrong</em>.</p>
+<figure class="note-figure"><img src="media/fig-order-matters.en.png" alt="Two rows of three boxes joined by arrows. The green top row is prepare, stir-fry, plate; the red bottom row is plate, stir-fry, prepare. The labels on the right say right order and wrong order."><figcaption>The same three actions give different results in different orders. Planning means finding the order of the actions, not just the actions. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Writing states and actions as facts: STRIPS and PDDL</h2>
 <div class="intuition">
@@ -32,6 +34,7 @@
 <dt>set</dt><dd>a collection of items with no order and no repeats. Written with <code>{ }</code> in Python</dd>
 </dl></div>
 <p>The example <a href="#ex-strips_by_hand">strips_by_hand.py</a> puts this idea into code. In a world with three blocks (A, B, C) the start state is: C is on A, A and B are on the table, and the tops of C and B are free. That is {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}. The goal is "A on B, and B on C".</p>
+<figure class="note-figure"><img src="media/fig-blocks-start-goal.en.png" alt="On the left, blocks on a table: C sits on A and B stands alone, with the fact list {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}. On the right, a tower with B on C and A on top of B, with the goal {on(A,B), on(B,C)}; the arrow between them says which actions?"><figcaption>A state is the picture of the blocks written down as a list of facts. The goal lists only the two facts we want, not every fact. A sketch of the idea.</figcaption></figure>
 <p>Look at one action. <code>unstack(C,A)</code> (lift C off A and put it on the table) is defined like this.</p>
 <table>
 <tr><th>Part</th><th>Content</th></tr>
@@ -43,6 +46,7 @@
 <p class="formula">new state = (state − delete list) ∪ add list</p>
 <p class="read">How to read it: "The new state is the current state with the facts of the delete list removed, joined with the facts of the add list." − means removing from a set, and ∪ is the union (collecting the items of both sets).</p>
 <p>Applied to the start state, on(C,A) disappears and ontable(C) and clear(A) appear. The remaining facts (ontable(A), ontable(B), clear(B), clear(C)) were not mentioned but <em>stay as they are</em>. That is the big advantage of STRIPS: we do not have to write down everything that an action does <em>not</em> change. (Having to write all that down is called the <em>frame problem</em>.)</p>
+<figure class="note-figure"><img src="media/fig-unstack-effect.en.png" alt="The left column lists the five facts of the start state, with only on(C,A) in red. In the middle are unstack(C,A), a box to take away the delete list on(C,A) and a box to add ontable(C) and clear(A). The right column lists six facts, with only clear(A) and ontable(C) in green."><figcaption>One red fact leaves and two green facts arrive; every other fact stays. This is new state = (state − delete list) ∪ add list in action.</figcaption></figure>
 <p>This is what the example prints when it runs a plan of three steps all the way.</p>
 <table>
 <tr><th>Step</th><th>Action</th><th>Preconditions hold?</th><th>Facts true after the action</th></tr>
@@ -52,6 +56,7 @@
 <tr><td>3</td><td>stack(A,B)</td><td>True</td><td>clear(A), on(A,B), on(B,C), ontable(C)</td></tr>
 </table>
 <p>The last state contains both goal facts, on(A,B) and on(B,C), so we get <code>goal reached: True</code>. In the language of sets: "the goal set is a subset of the state set" (<code>goal &lt;= state</code>).</p>
+<figure class="note-figure"><img src="media/fig-plan-three-steps.en.png" alt="Four pictures of blocks from left to right. At the start C is on A and B stands alone; after unstack(C,A) all three blocks are on the table; after stack(B,C) B is on C; after stack(A,B) the tower C, B, A is built and the label says goal reached."><figcaption>Follow the three steps of the table as pictures. Each action changes the world a little, and the last picture matches the goal.</figcaption></figure>
 <p>See what the preconditions do. If we try <code>stack(A,B)</code> straight away in the start state, the precondition clear(A) is missing, because C is on A. The example prints <code>applicable = False</code> and <code>missing preconditions: ['clear(A)']</code>. A planner makes such checks at every step.</p>
 <h3>PDDL: a common language for planning problems</h3>
 <p>This way of writing began with the STRIPS planner in 1971, and today it continues in the planning domain definition language <strong>PDDL</strong>. One action is written like this.</p>
@@ -60,6 +65,7 @@
   :precondition (and (clear ?x) (clear ?y) (ontable ?x))
   :effect (and (on ?x ?y) (not (clear ?y)) (not (ontable ?x))))</code></pre>
 <p>How to read it: <code>?x</code> and <code>?y</code> are places (variables) where any block may go, <code>precondition</code> holds the preconditions, and in <code>effect</code> the items with <code>not</code> are the delete list and the others the add list. In PDDL the <em>domain file</em> holds such action rules, and the <em>problem file</em> holds the block names, the start state and the goal. So the same domain file serves 3 blocks or 300.</p>
+<figure class="note-figure"><img src="media/fig-domain-and-problem.en.png" alt="On the left are two problem files (3 blocks and 300 blocks); in the middle is a domain file box with the action rules stack, unstack and move. Arrows from each problem file and from the domain file go into a planner, and the planner produces a plan."><figcaption>The action rules are written once in the domain file; only the problem file changes. So the same domain file serves 3 blocks or 300. A sketch of the idea.</figcaption></figure>
 
 <h2>2. Searching for a plan</h2>
 <div class="intuition">
@@ -81,11 +87,14 @@
 <tr><td>3</td><td>stack(A,B)</td></tr>
 </table>
 <p>It is the same plan as the one we ran by hand in the previous section. The example replays the plan and checks <code>goal reached: True</code> at the end. This problem is a famous one, called the <strong>Sussman anomaly</strong>. If you try to achieve "A on B" first, you must undo it later in order to put B on C. If you achieve "B on C" first, A is buried under B and C. The goals cannot be finished one at a time; they must be interleaved. A planner that searches over whole states does this naturally.</p>
+<figure class="note-figure"><img src="media/fig-sussman-anomaly.en.png" alt="On the left is the start state (C on A, B alone) with two arrows branching out. The upper picture shows A put on B first, and says that putting B on C afterwards means undoing it. The lower picture shows B put on C first, giving a tower A, C, B in which A is buried."><figcaption>Finishing one goal first means undoing it to reach the other. That is why the earlier three-step plan has to interleave the two goals.</figcaption></figure>
 <h3>Backward planning</h3>
 <p>Start from the goal and ask backwards: which action could achieve part of the goal, and what must hold before that action? Backward planning considers only actions that are relevant to the goal, so it helps when many actions are possible but few matter for the goal.</p>
+<figure class="note-figure"><img src="media/fig-forward-backward.en.png" alt="The top row is forward planning: start state, applicable actions, new state and goal joined by arrows pointing right. The bottom row is backward planning: goal, an action that achieves it, its preconditions and start state joined by arrows pointing left."><figcaption>The two methods follow the same problem from opposite ends. Backward planning looks only at actions that matter for the goal. A sketch of the idea.</figcaption></figure>
 <h3>Domain-independent heuristics</h3>
 <p>The real strength of writing states as facts is that the planner can <em>relax</em> the problem and compute heuristics automatically (<a data-ch="heuristic-search"></a>). The classic way is to <strong>ignore the delete lists</strong>. A fact that has become true stays true, and we count how many actions this easier problem needs. That number cannot be more than the number of actions really needed, so it is a usable estimate for A*. Modern planners combine such heuristics with A* or greedy search and solve problems with hundreds of objects.</p>
 <p>To get a feeling for how fast states multiply: with 3 blocks there are 18 actions, but with 4 blocks there are 12 stack, 12 unstack and 24 move actions, 48 in all. When objects increase, actions and states explode, so real problems need heuristics.</p>
+<figure class="note-figure"><img src="media/fig-action-growth.en.png" alt="The table on the left shows 3 blocks giving stack 6, unstack 6, move 6, total 18, and 4 blocks giving 12, 12, 24, total 48. The bar chart on the right shows the number of ground actions growing quickly with 2 to 7 blocks: 4, 18, 48, 100, 180, 294."><figcaption>Each extra block adds more actions than the last one. The bars other than 3 and 4 blocks come from the same counting formula.</figcaption></figure>
 
 <h2>3. Hierarchical planning</h2>
 <div class="intuition">
@@ -96,6 +105,7 @@
 <dt>method</dt><dd>a rule saying "this high-level task can be done by doing these lower-level tasks in order"</dd>
 </dl></div>
 <p>A <strong>hierarchical task network</strong> (HTN) plans with high-level actions such as "travel to Busan" and, using a <em>library of methods</em>, makes them concrete step by step down to primitive actions. For example, if the method library holds "travel = go to the station, take the KTX, take a taxi" and "travel = drive", the planner picks the method that fits the situation. Hierarchy greatly cuts the number of cases to search. It also matches the way organisations, games and robots actually structure their tasks.</p>
+<figure class="note-figure"><img src="media/fig-htn-decomposition.en.png" alt="From the top box, business trip to Busan, arrows go down to three boxes: travel to Busan, check in, attend meeting. Two dashed arrows leave travel to Busan: method 1 is a chain go to the station, take the KTX, take a taxi, and method 2 is a single box, drive."><figcaption>Big steps come first, then a method is chosen and split into basic actions. One high-level task can have more than one method. A sketch of the idea.</figcaption></figure>
 
 <h2>4. Planning and acting in the real world: monitoring and replanning</h2>
 <div class="intuition">
@@ -114,6 +124,7 @@
 <tr><td>Conditional planning</td><td>plan the branches in advance: "if the door is closed, take the other corridor"</td></tr>
 <tr><td>Continuous planning</td><td>keep planning while acting; the goals may change at any time</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-plan-monitor-replan.en.png" alt="An arrow goes from make a plan to the monitor box. If the check says yes, the robot acts and comes back to the monitor before the next act. If it says no, a red arrow goes down to the replan box, and from there back to a new plan."><figcaption>Planning is not done once: it is a loop that checks before every action. When a check fails, the planner plans again from the current state. A sketch of the idea.</figcaption></figure>
 <p>In the example <a href="#ex-replanning">replanning.py</a> a delivery robot does plan–act–monitor–replan. In the floor plan <code>#</code> is a wall, <code>R</code> the robot, <code>G</code> the goal and <code>D</code> the door. In the robot's model the door is open, so A* plans an <strong>18-step</strong> route (<code>*</code>) through the door.</p>
 <pre>
 #############
@@ -135,6 +146,7 @@
 #############
 </pre>
 <p>The <code>X</code> in the picture is the closed door. The robot goes round to the left, along the bottom corridor to the right, up into the room on the other side of the door, and through the top corridor to the goal. In the end it reaches the goal at time 30 (the first 6 steps plus the 24 steps of the new plan) (<code>goal reached: True</code>).</p>
+<figure class="note-figure"><img src="media/fig-replan-floor.en.png" alt="Two floor plans side by side. On the left, at t=0, an 18-step path from the robot R through the door D to the goal G is shaded. On the right, at t=6, the robot stands in front of the closed door X, and a 24-step new path around through the lower corridor is shaded."><figcaption>These are the two floor plans printed by the example. Same robot, same goal: once the door closes, the plan changes from 18 steps to 24.</figcaption></figure>
 <p>The robot in this example checks only the <em>next</em> step. If it had re-checked the whole remaining plan whenever it perceived something new, it would have noticed the closed door sooner. And if there were no way round, the robot would print "no route left" and stop. In real life such a case needs a plan for telling a person or changing the goal. The <em>Try</em> cell of the example lets you test this yourself.</p>
 <div class="key"><p><strong>Plan, act, monitor, replan</strong> &mdash; the same loop runs inside today's LLM agents (<a data-ch="llm-agents"></a>), delivery robots (<a data-ch="robot-control"></a>), and navigation apps that re-route around a traffic jam.</p></div>
 
@@ -150,6 +162,7 @@
 <tr><td>Weakness</td><td>someone has to write the model</td><td>does not check validity by itself</td></tr>
 </table>
 <p>A productive combination is this: let the LLM translate the request into PDDL or propose a plan, and let a classical planner or a validator check it before anything is executed. Checking the preconditions step by step, like the <code>applicable</code> function in the example, is the heart of a validator.</p>
+<figure class="note-figure"><img src="media/fig-llm-proposes-planner-checks.en.png" alt="A plain-language request goes to an LLM box, which proposes a plan or PDDL and passes it to a planner / validator box. If the plan is valid a green arrow leads to run it; if a precondition is violated a red arrow leads to do not run."><figcaption>The LLM proposes from its broad knowledge, and the validator checks the proposal against the rules. Only a checked plan is run. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary of this chapter</strong></p>

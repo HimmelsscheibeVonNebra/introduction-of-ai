@@ -12,12 +12,14 @@
 <h3>Finding the owner of an "anonymous" health record (1997)</h3>
 <p>The US state of Massachusetts released health records for 135,000 state employees and their families for research. Obvious identifiers such as names had been removed, so the data was thought to be safe. But the ZIP code, birth date and sex were left in.</p>
 <p>The computer scientist Latanya Sweeney noticed that those same three facts also appear in another public list: the voter registration rolls. Matching the two lists on those three items picked out the records of the then-governor, William Weld (1997). Sweeney went on to estimate that about 87% of Americans can be singled out by ZIP code, birth date and sex alone.</p>
+<figure class="story-figure"><img src="media/fig-story-linkage.en.png" alt="Two tables side by side: health records with the columns ZIP, birth date, sex and health data, and a voter list with the columns name, ZIP, birth date and sex. The three shared columns are shaded yellow, and arrows from both tables meet in a box that reads: same three values = one person's record."><figcaption>Matching a table without names to a table with names on the three shared columns picks out one person's record. The cell values are shown as dots, not real data.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="A horizontal bar chart. A made-up town of 20,000 people in one ZIP code shrinks to about 10,000 when sex is added, about 126 when birth year is added, and an average of 1.3 when the full birth date is added; 71% of people are the only one with their facts."><figcaption>This is our own small simulation of a made-up town, not real people. Each added fact removes most of the people who could be you, until almost nobody else is left.</figcaption></figure>
 <p>This is the second message of this chapter. Removing the name does not make data anonymous. Several facts that each look common can together point to a single person. So when handling personal data, ask not only "what did we delete?" but "what would be revealed if this were joined with another dataset?"</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Latanya_Sweeney">Wikipedia — Latanya Sweeney</a> · <a href="https://www.johndcook.com/blog/?p=37675">John D. Cook (blog) — post on ZIP code, birth date and sex re-identification</a></p>
 </div>
 <p>There are two main messages. First, <strong>fairness is not a single number.</strong> There are several reasonable measures, and often they cannot all be satisfied at once. So "which measure to use" is not a calculation; it is a human decision. Second, <strong>removing the obvious identifier (the name) does not hide a person.</strong> A few ordinary facts combined can single someone out. Once you have computed both yourself, you will know what to ask when the news talks about "AI bias" or "anonymised data".</p>
 <p>All data in this chapter is <strong>synthetic</strong> (made up). No real people or groups appear. The calculations are still the same as those used in real audits.</p>
+<figure class="note-figure"><img src="media/fig-two-harms.en.png" alt="Left: people from group A and group B go into a résumé AI; A comes out as pass and B as reject. Right: a table with no names (ZIP, born, sex) is examined with a magnifying glass and a person named Kim is revealed."><figcaption>The two harms of this chapter. On the left, unfairness: results differ by group. On the right, a privacy breach: a person shows up in a table without names. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Where does bias come from?</h2>
 <div class="intuition">
@@ -38,7 +40,9 @@
 <tr><td>Measurement bias</td><td>the same ruler works differently for different groups</td><td>a test score in a format that one group is less used to</td></tr>
 <tr><td>Deployment bias</td><td>the people it was built for differ from the people it is used on</td><td>a diagnosis model built on patients of one country is used in a hospital in another</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-bias-paths.en.png" alt="Five steps joined by arrows: measure (tests, scores), collect (data), label the answers, model, use (real world). Red boxes hang under four of them: measurement bias under measure, representation bias under collect, historical bias under label, deployment bias under use."><figcaption>The four kinds of bias enter at different steps on the way to an AI. They come from what the model is shown and where it is used, not from the model itself. A sketch of the idea.</figcaption></figure>
 <p>The example <a href="#ex-fairness_metrics">fairness_metrics.py</a> builds a made-up hiring dataset with the first and third kinds: historical bias and measurement bias. There are about 10,000 applicants in each of groups A and B. B had fewer chances to build skill, the test is slightly unfair to B, and in the past B's qualified people were hired less often than A's. As a result the historical hire rate is 0.35 for A and 0.14 for B. But the share who are truly qualified is 0.40 for A and 0.26 for B, a much smaller gap. The model learns from the "hired" records, so it learns the big gap too.</p>
+<figure class="note-figure"><img src="media/fig-hire-gap.en.png" alt="A bar chart. The historical hire rate is 0.35 for A and 0.14 for B; the share of truly qualified people is 0.40 for A and 0.26 for B."><figcaption>The gap in past hiring (0.35 against 0.14) is much larger than the gap in qualified people (0.40 against 0.26). The model learns this larger gap too.</figcaption></figure>
 
 <h2>2. Three fairness measures, worked by hand</h2>
 <div class="intuition">
@@ -56,6 +60,7 @@
 <tr><td>group A</td><td>3</td><td>1</td><td>2</td><td>4</td><td>10</td></tr>
 <tr><td>group B</td><td>1</td><td>1</td><td>2</td><td>6</td><td>10</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-group-dots.en.png" alt="A table of small dots with rows A and B and four columns: selected + qualified, selected + not qualified, not selected + qualified, not selected + not qualified. Row A has 3, 1, 2 and 4 dots; row B has 1, 1, 2 and 6."><figcaption>The table above drawn as dots. One dot is one applicant and the colour shows the kind. The colours mean the same in the next picture.</figcaption></figure>
 <p>Now the three measures. We need two more counts per group. In A, 3 + 1 = 4 people are selected and 3 + 2 = 5 are qualified. In B, 1 + 1 = 2 are selected and 1 + 2 = 3 are qualified.</p>
 <table>
 <tr><th>Measure</th><th>Calculation</th><th>A</th><th>B</th></tr>
@@ -63,6 +68,7 @@
 <tr><td>opportunity</td><td>selected and qualified ÷ all qualified</td><td>3/5 = 0.60</td><td>1/3 = 0.33</td></tr>
 <tr><td>precision</td><td>selected and qualified ÷ all selected</td><td>3/4 = 0.75</td><td>1/2 = 0.50</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-three-yardsticks.en.png" alt="Three rows of ten dots for group A. Selection rate: a dashed box around all ten, 4/10 = 0.40. Opportunity: a box around the five qualified people, 3/5 = 0.60. Precision: a box around the four selected people, 3/4 = 0.75. Dots with a dark ring are the part counted on top."><figcaption>The three measures count the same dots but divide by different groups (the dashed boxes). The tops are almost the same; the bottoms differ.</figcaption></figure>
 <p>The first thing the example prints is exactly this table. B is worse off on all three. But the three measures ask different questions, and it is common for one to show no gap while another shows a big one. The next section shows how the numbers are tied together.</p>
 <p>As formulas:</p>
 <p class="formula">selection rate = selected ÷ group size 　 opportunity = selected qualified ÷ qualified 　 precision = selected qualified ÷ selected</p>
@@ -78,12 +84,14 @@
 <li><strong>base rate × opportunity</strong> = 0.50 × 0.60 = 0.30 (share qualified × share of those who are selected)</li>
 </ul>
 <p>Group B works too: 0.20 × 0.50 = 0.10, and 0.30 × 0.33 ≈ 0.10. This identity holds for any model. The second line of the example's output shows it.</p>
+<figure class="note-figure"><img src="media/fig-same-share.en.png" alt="Two rows, A and B. A left box with selection rate times precision and a right box with base rate times opportunity both point to a middle box, selected and qualified. A: 0.40 × 0.75 and 0.50 × 0.60 both give 0.30. B: 0.20 × 0.50 and 0.30 × 0.33 both give about 0.10."><figcaption>Counting the same share in two ways gives the same result. This equality holds whatever the model is.</figcaption></figure>
 <p>Now force group B to have "the same opportunity and the same precision" as A: opportunity 0.60 and precision 0.75. B's base rate is 0.30, so</p>
 <ol>
 <li>share selected and qualified = base rate × opportunity = 0.30 × 0.60 = 0.18</li>
 <li>selection rate = that share ÷ precision = 0.18 ÷ 0.75 = 0.24</li>
 </ol>
 <p>A's selection rate is 0.40 and B's is 0.24: they are <strong>different</strong>. If opportunity and precision are equal, the selection rates cannot be equal. As long as the base rates differ (0.50 and 0.30) and the model is not perfect, the collision cannot be avoided. It is not a bug in the code; it is arithmetic. Researchers have proved the same result in general (Kleinberg et al.; Chouldechova, 2016–17).</p>
+<figure class="note-figure"><img src="media/fig-conflict-calc.en.png" alt="A calculation from left to right: base rate 0.30 times opportunity 0.60 gives selected and qualified 0.18; divided by precision 0.75 it gives B's selection rate 0.24. Below it sits A's selection rate 0.40 with a not-equal sign between them."><figcaption>Demanding A's opportunity and precision from B gives B a selection rate of 0.24, not A's 0.40. The base rates differ.</figcaption></figure>
 <div class="key"><p><strong>Fairness is not computed; it is chosen.</strong> In hiring, equal opportunity may matter; for risk scores, that a score means the same thing (precision); where access itself is the goal, equal selection rates. Which measure to use must be decided from the setting, the law, and the views of the people affected.</p></div>
 
 <h2>4. Is dropping the sensitive attribute enough? Proxies</h2>
@@ -95,12 +103,14 @@
 <dt>accuracy</dt><dd>the share of the model's decisions that match the right answer</dd>
 </dl></div>
 <p>The idea "just delete the group column" is called <em>fairness through unawareness</em>. The example tests it. We built the data so that the postcode matches the group for 85% of applicants. Then the same model is trained under three conditions.</p>
+<figure class="note-figure"><img src="media/fig-proxy-chain.en.png" alt="A dashed box labelled group column is crossed out in red (removed). A dashed arrow marked agrees 85% goes from it to a postcode box; the postcode feeds the model, which leads to a box reading selection A 0.26 / B 0.08."><figcaption>Even with the group column removed, the postcode, which agrees with the group for 85% of applicants, stays and tells the model the group.</figcaption></figure>
 <table>
 <tr><th>Columns the model uses</th><th>Selection rate A / B</th><th>Opportunity A / B</th><th>Precision A / B</th><th>Accuracy</th></tr>
 <tr><td>with group attribute</td><td>0.29 / 0.05</td><td>0.56 / 0.17</td><td>0.77 / 0.85</td><td>0.767</td></tr>
 <tr><td>group attribute dropped</td><td>0.26 / 0.08</td><td>0.51 / 0.26</td><td>0.78 / 0.82</td><td>0.770</td></tr>
 <tr><td>group and postcode dropped</td><td>0.23 / 0.10</td><td>0.47 / 0.31</td><td>0.81 / 0.81</td><td>0.773</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-drop-columns.en.png" alt="A grouped bar chart of selection rates. With the group column: A 0.29, B 0.05. Group column dropped: A 0.26, B 0.08. Group column and postcode dropped: A 0.23, B 0.10."><figcaption>The gap shrinks as columns are dropped, but it never disappears (0.23 against 0.10).</figcaption></figure>
 <p>Read the table from top to bottom. Dropping the group column raised B's selection rate only from 0.05 to 0.08. Only after the postcode is also dropped does it reach 0.10. And <strong>a gap is still there (0.23 against 0.10)</strong>. There are two reasons: the labels used for learning (past hiring) were already unfavourable to B, and the test score was made slightly unfair to B. Accuracy is almost the same for all three models, 0.767 to 0.773. In this case <strong>improving fairness a little cost almost no accuracy</strong>. It also means you cannot notice this problem by looking at accuracy alone.</p>
 <p>In real data there are many proxies weaker than the postcode: the school attended, hobbies, the words used in a CV. Each is weak, but together they can rebuild a sensitive attribute fairly well. So do not feel safe after deleting the group column; <strong>measure the results by group</strong>. (To measure by group, you must keep the group information for evaluation, even if the model does not use it.)</p>
 
@@ -118,6 +128,7 @@
 <tr><td>equal selection rate</td><td>0.62 / 0.33</td><td>0.17 / 0.17</td><td>0.35 / 0.48</td><td>0.84 / 0.74</td><td>0.767</td></tr>
 <tr><td>equal opportunity</td><td>0.57 / 0.37</td><td>0.20 / 0.14</td><td>0.41 / 0.41</td><td>0.82 / 0.75</td><td>0.771</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-threshold-lines.en.png" alt="Two rows, A and B, on a score axis from 0 to 1. The plain model uses 0.50 for both. For equal selection the thresholds are 0.62 for A and 0.33 for B; for equal opportunity 0.57 for A and 0.37 for B."><figcaption>To match one measure, A's pass mark goes up and B's goes down. Which measure you match decides the pass marks.</figcaption></figure>
 <p>In the second row the selection rate became 0.17 for both. But now qualified people in B are selected more often than qualified people in A (0.48 against 0.35), and precision has drifted apart to 0.84 against 0.74. In the third row opportunity is 0.41 for both, but the selection rates (0.20 against 0.14) and the precision (0.82 against 0.75) still differ. Accuracy hardly moves, from 0.767 to 0.771. The picture <code>fairness.png</code> shows the bars of the three policies side by side. Check that for the measure that was fixed, the two bars are the same height, and for the others they differ.</p>
 <p>To sum up, <strong>models with the same accuracy can have different fairness</strong>, and accuracy does not tell you which to choose. This is the arithmetic of Section 3 showing up in practice.</p>
 <p>One warning. This experiment measured against "qualified", assuming we know who is qualified. A real company does not know that. It only has "was hired in the past", and that record may itself be biased. So measuring fairness cannot be separated from understanding how the data was made. <strong>Going further (optional):</strong> using different thresholds per group works clearly, but some laws forbid applying different rules to different groups. Which methods are allowed differs by country and field.</p>
@@ -142,7 +153,9 @@
 <tr><td>10078</td><td>2001</td><td>M</td><td>no</td><td colspan="4"></td></tr>
 </table>
 <p>For each person in the directory, look for rows of the released table with the same (postcode, birth year, sex). Exactly one row matches Kim, so <strong>Kim has the condition</strong>. One row matches Park too, so Park does not. Two rows match Lee (no, yes), so we cannot tell which is Lee. The example prints these three lines first. The point: <strong>a person whose combination appears only once cannot hide.</strong></p>
+<figure class="note-figure"><img src="media/fig-linkage-match.en.png" alt="On the left a released table of five rows without names (ZIP, born, sex, condition); on the right a list with Kim, Lee and Park. Arrows from Kim and Park each reach exactly one row; the arrows from Lee reach two rows."><figcaption>Kim and Park match one row each, so their condition is revealed. Lee matches two rows and stays hidden.</figcaption></figure>
 <p>Now at a larger scale. The example makes 5,000 synthetic people: 200 postcode areas, birth years 1950 to 2005, and two values of sex. 8% have the sensitive condition. There are 200 × 56 × 2 = 22,400 possible combinations, far more than people, so most people sit alone in their combination. In fact <strong>80%</strong> of the released rows are unique on these three columns. If an attacker knows the three values of 300 people from a directory, the attacker finds <strong>243 of them (81%)</strong> and learns whether they have the condition.</p>
+<figure class="note-figure"><img src="media/fig-combos-vs-people.en.png" alt="On the left, a long bar for 22,400 combinations and a short bar for 5,000 people. On the right, a grid of 100 squares with 80 coloured red and the text 80%."><figcaption>There are far more combinations than people, so most rows have their combination to themselves. 243 of 300 known people (81%) were found.</figcaption></figure>
 <p>This is not just a made-up story. Sweeney's study, computed from the 1990 US census, estimated that postcode, date of birth and sex alone identify about 87% of Americans uniquely.</p>
 
 <h2>7. Defence 1: k-anonymity, blurring until you look alike</h2>
@@ -153,6 +166,7 @@
 <dt>k-anonymity</dt><dd>every row of the table has at least k − 1 other rows with identical quasi-identifiers; so every combination is shared by at least k rows</dd>
 <dt>generalisation</dt><dd>replacing information with a coarser version: postcode 10037 becomes 1003*, the year 1993 becomes "the 1990s"</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-coarsen-example.en.png" alt="On the left, arrows turn the postcode 10037 into 1003* and the year 1993 into the 1990s. On the right, one red person stands alone, next to several people grouped together inside a dashed circle."><figcaption>Coarser values mix one person in with others who share the same value. A sketch of the idea.</figcaption></figure>
 <p>The example makes the postcode and birth year coarser step by step and counts two things: the size of the smallest group (1 means someone is alone) and how many people the attacker finds.</p>
 <table>
 <tr><th>Generalisation</th><th>Smallest group</th><th>Rows in groups of 5 or more</th><th>Re-identified (of 300)</th></tr>
@@ -162,6 +176,7 @@
 <tr><td>10-postcode area, 5-year bins</td><td>1</td><td>97%</td><td>0</td></tr>
 <tr><td>10-postcode area, 10-year bins</td><td>6</td><td>100%</td><td>0</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-reid-by-level.en.png" alt="A horizontal bar chart. People re-identified: 243 with exact postcode and exact year, 101 with exact postcode and 5-year bins, 35 with 10-postcode areas and exact year, and 0 for 10-postcode areas with 5-year bins and with 10-year bins. The smallest group sizes are 1, 1, 1, 1 and 6."><figcaption>The bars shrink as the data gets coarser and reach 0 in the last two rows. Only the last row has a smallest group of 6, so k = 6.</figcaption></figure>
 <p>Going down, the number of people re-identified falls: 243, 101, 35, 0. In the code, <code>postcode // 10</code> merges ten postcodes into one area. In the last row every group has at least 6 rows, so the table is 6-anonymous.</p>
 <p>There is a cost. With coarse bins you can no longer answer fine questions such as "how are cases spread across small neighbourhoods?". And k-anonymity is not complete protection. If everyone in a group has the same condition, the condition is revealed even though you do not know who is who. It is also weak against an attacker with other background knowledge. So a stronger guarantee was needed.</p>
 
@@ -186,9 +201,12 @@
 <tr><td>actual mean absolute error</td><td>82.5</td><td>10.9</td><td>0.8</td><td>0.1</td></tr>
 <tr><td>relative error</td><td>413%</td><td>59%</td><td>5%</td><td>1%</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-noise-error.en.png" alt="A graph with both axes on a log scale. The expected error 1/ε is a straight falling line; the measured mean absolute errors at ε = 0.01, 0.1, 1 and 10 are 82.5, 10.9, 0.8 and 0.1, and the dots lie almost on the line."><figcaption>Each time ε gets ten times smaller, the error grows about ten times. The measured results match 1/ε well.</figcaption></figure>
 <p>With ε = 0.01 the true count is around 20 but the error is more than 80, so the answer is useless. With ε = 1 the error is below 1, which is usable. This is the <strong>privacy–accuracy trade-off</strong>: more privacy (smaller ε) means less accurate answers. Where to stand between protection and usefulness is for society to decide.</p>
 <p>Look at the picture <code>dp_noise.png</code>. The red curve shows how likely each published value is when the true count is 22 (you are in the data), and the dashed blue curve when it is 21 (you are not). At ε = 0.1 the two curves nearly overlap, so you cannot tell which is which. At ε = 10 they are completely apart, so your presence shows. The biggest ratios printed by the example are 1.11 for ε = 0.1, 2.72 for ε = 1 and 22,026.47 for ε = 10, equal to e<sup>ε</sup> each time.</p>
+<figure class="note-figure"><img src="media/fig-epsilon-ratio.en.png" alt="A bar chart on a log scale. At ε = 0.1 the ratio is 1.11, at ε = 1 it is 2.72 and at ε = 10 it is 22,026.47. A dashed line marks the height 1."><figcaption>The larger ε is, the more one person's presence can show in the answer. The vertical axis is logarithmic, so the bars look gentler than they are.</figcaption></figure>
 <p>Last, the <strong>budget</strong>. One answer is safe thanks to the noise, but if you ask the same question 100 times and average, the noise cancels and the true value appears. In the example, averaging 100 answers at ε = 1 gives 25.0, and the true count is 25. Treat each question as spending ε (here a total of ε = 100), and stop answering when the agreed total is used up: that is the privacy budget.</p>
+<figure class="note-figure"><img src="media/fig-query-budget.en.png" alt="A hundred dots scattered around 25. A green line shows the true count 25 and a red dashed line shows the mean of the hundred, 25.0; the two lines almost coincide."><figcaption>A single answer wobbles, but the mean of a hundred is close to the true value. That is why each question spends some ε and the total is capped. The dots are simulated for this picture.</figcaption></figure>
 <p><strong>Going further (optional):</strong> differential privacy is used for national census releases and for usage statistics at technology companies. For model training there is <em>DP-SGD</em>, which adds noise to the gradients and gives the model a privacy guarantee, at some cost in accuracy. Other tools include federated learning (the data stays on the devices), data minimisation (collect only what you need) and tests that check whether a model has memorised personal data. Privacy laws (the EU's GDPR and Korea's Personal Information Protection Act) apply to personal data used for training as well. The problem of a model memorising training data and repeating it continues in <a data-ch="ai-law"></a>.</p>
 
 <h2>9. If you build it yourself: a checklist of questions</h2>
@@ -203,6 +221,7 @@
 <li>For published statistics, <strong>check that nobody's presence shows.</strong> Use generalisation or noise if needed.</li>
 <li><strong>Can the people affected object?</strong> Leave a way for a person to review the final decision (<a data-ch="xai"></a>, <a data-ch="eval-trust"></a>).</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-checklist-flow.en.png" alt="Six boxes in numbered order: 1 who could be harmed (representation bias), 2 where labels come from (historical bias), 3 measure by group in several ways, 4 only the data we need (quasi-identifiers), 5 are published stats safe (generalise, add noise), 6 can people appeal (human review)."><figcaption>The red words show which idea of this chapter each of the six questions comes from. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary of this chapter</strong></p>

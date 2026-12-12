@@ -13,11 +13,13 @@
 <p>There is a puzzle based on the American TV game show <em>Let's Make a Deal</em>. There are three doors. Behind one is a car; behind the other two are goats. You choose a door. The host, who knows what is behind each door, then opens another door that hides a goat and asks: "Do you want to switch?" The statistician Steve Selvin first discussed the problem in a 1975 letter to the journal <em>The American Statistician</em>, and it came to be called the "Monty Hall problem" after the show's host.</p>
 <p>It became famous in September 1990. In her <em>Parade</em> magazine column "Ask Marilyn", Marilyn vos Savant answered a reader's question by saying that switching wins two times out of three. Letters poured in. By her own estimate there were about 10,000, and close to 1,000 of the angry ones carried PhD signatures. Most said she was wrong. In 1991 <em>The New York Times</em> reported on the argument, and Monty Hall himself tried it with cardboard doors and agreed that switching was right.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="On the left, three doors. The one I picked, door 1, has a 1/3 chance of the car, and the other two doors together have 2/3. On the right, a bar chart of a computer simulation of 10,000 games: staying wins about 33 percent, switching about 67 percent."><figcaption>The bars on the right come from a simulation of 10,000 games, run by the script that draws this picture. The first door stays at 1/3; the other 2/3 moves onto the one door left.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="Three dots on a line. 1975: Steve Selvin's letter in The American Statistician. September 1990: the Parade column Ask Marilyn says switching wins two of three. 1991: a New York Times article, and Monty Hall himself tries it with paper doors. Under 1990: about 10,000 letters, close to 1,000 of them signed with a PhD."><figcaption>The problem became a big argument only after almost fifteen years. Letters poured in during 1990, and the next year brought a newspaper article and a test by the host himself.</figcaption></figure>
 <p>Many people got it wrong because they missed that the host's opening a door gave them new information. The <strong>conditional probability and Bayes' rule</strong> in this chapter are about exactly this: how to change a probability when new information arrives. Where intuition is easily fooled, it helps to check with a calculation or a simulation.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Monty_Hall_problem">Wikipedia — Monty Hall problem</a> · <a href="https://www.nytimes.com/1991/07/21/us/behind-monty-hall-s-doors-puzzle-debate-and-answer.html">The New York Times — Behind Monty Hall's Doors: Puzzle, Debate and Answer?</a></p>
 </div>
 <p>A weather forecast says "70% chance of rain tomorrow". It does not say "it will rain". A medical test result, the decision of your mail app to filter a message as spam, a self-driving car guessing how likely the object ahead is a person: all of these are judgments made without 100% certainty. In the real world very little is certain.</p>
 <p>But the logic of <a data-ch="logic"></a> could only say "true" or "false". Real AI needs a way to say "probably, about 80%". This chapter teaches that. The tools reach into spam filters, medical decision support, correcting noisy sensors, and even language models such as ChatGPT ("how likely is each possible next word?").</p>
+<figure class="note-figure"><img src="media/fig-uncertainty-scale.en.png" alt="The top row is logic with only two boxes, false and true. The bottom row is probability: a line from 0 (never) to 1 (certain) with dots at rain tomorrow 0.7 and cavity 0.8."><figcaption>Logic gives one of two answers; probability can give any value between 0 and 1. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Why probability?</h2>
 <div class="intuition">
@@ -25,6 +27,7 @@
 </div>
 <p>Take the logical rule "toothache means cavity". It is wrong, because toothache also comes from gum disease or an abscess. Then should we list all causes: "toothache means cavity or gum problem or abscess or …"? The list never ends, and we do not even know all the causes. The opposite rule "cavity means toothache" is not always true either, because many people with a cavity feel no pain.</p>
 <p>Probability sums up both difficulties in one number. It packs <em>laziness</em> ("there are too many exceptions to list") and <em>ignorance</em> ("we do not know all the exceptions") together, and lets us write: "a patient with a toothache has a cavity with probability 0.8".</p>
+<figure class="note-figure"><img src="media/fig-one-number-for-exceptions.en.png" alt="From a toothache box on the left, arrows fan out to boxes for cavity, gum problem, abscess and an ellipsis. On the right a green box reads chance of cavity 0.8, with the note laziness and ignorance in one number."><figcaption>Instead of listing every cause, probability sums them up in one number. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>uncertainty</dt><dd>not being able to say for sure whether a fact is true or false</dd>
 <dt>degree of belief</dt><dd>how strongly we believe a statement, as a number from 0 (surely not) to 1 (surely yes). That is a probability</dd>
@@ -36,6 +39,7 @@
 <tr><td>Take the umbrella</td><td>−1</td><td>−1</td><td>0.7 × (−1) + 0.3 × (−1) = −1</td></tr>
 <tr><td>Go without</td><td>−10</td><td>0</td><td>0.7 × (−10) + 0.3 × 0 = −7</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-umbrella-tree.en.png" alt="Two action boxes on the left, take the umbrella and go without. Each splits into rain (0.7) and no rain (0.3). With the umbrella both cases score −1 and the expected utility is −1; without it the cases score −10 and 0 and the expected utility is −7."><figcaption>Multiply each outcome by its chance and add: that is the expected utility. −1 is larger than −7, so the umbrella is chosen.</figcaption></figure>
 <p>−1 is larger than −7, so taking the umbrella is better. The "utility-based agent" of <a data-ch="agents"></a> does exactly this kind of calculation, and this chapter is about finding the probabilities that go into it.</p>
 
 <h2>2. The joint table: one table that answers every question</h2>
@@ -54,6 +58,7 @@
 <li>With a cavity the probe catches with probability 0.9; without a cavity, 0.2.</li>
 </ul>
 <p>There are three facts with two values each, so there are 2 × 2 × 2 = 8 possible worlds. The probability of each row is the product of three chances. For example the row "cavity, ache, catch" is 0.2 × 0.6 × 0.9 = 0.108, and the row "none of them" is 0.8 × 0.95 × 0.8 = 0.608. This multiplying is called the <strong>chain rule</strong>: first decide the cavity, then decide ache and catch according to it.</p>
+<figure class="note-figure"><img src="media/fig-chain-rule-paths.en.png" alt="Two chains of boxes. The top one goes cavity yes (0.2), ache yes (0.6), catch yes (0.9) and ends at 0.108. The bottom one goes cavity no (0.8), ache no (0.95), catch no (0.8) and ends at 0.608."><figcaption>The chance of one world is the product of the three numbers on the arrows. Only two of the eight rows are shown.</figcaption></figure>
 <p>The example <a href="#ex-joint_table">joint_table.py</a> builds and prints this table.</p>
 <table>
 <tr><th>cavity</th><th>ache</th><th>catch</th><th>probability</th></tr>
@@ -68,6 +73,7 @@
 </table>
 <p>The eight rows add up to exactly 1.0. We listed every possible world, so of course they sum to 1. Checking this is a good habit: if the sum is not 1, the table was built wrongly.</p>
 <p>Now answer "how likely is a toothache, P(ache)?" Add only the rows where ache is "yes": 0.108 + 0.012 + 0.008 + 0.032 = 0.160. This is <strong>marginalisation</strong>. In the same way P(cavity) = 0.200 and P(catch) = 0.340. As a formula:</p>
+<figure class="note-figure"><img src="media/fig-marginalise-table.en.png" alt="On the left, the eight-row table with columns cavity, ache, catch and probability; the four rows where ache is yes (0.108, 0.012, 0.008, 0.032) are shaded. Arrows from those rows meet in a green box: 0.108 + 0.012 + 0.008 + 0.032 = 0.160."><figcaption>Pick the rows of the fact you care about and add them: that is the probability of that fact. This is marginalisation.</figcaption></figure>
 <p class="formula">P(X) = Σ<sub>y</sub> P(X, y)</p>
 <p class="read">How to read it: "The probability of X is the sum, over every value y of the other fact, of the probability that X and y happen together." Σ (sigma) means "add them all up".</p>
 <p>The example does this in one line, <code>sum(p for ... if ache)</code>, which means "from the rows of the table, pick those with a toothache and add their probabilities".</p>
@@ -83,6 +89,7 @@
 <dt>posterior</dt><dd>the changed belief after seeing the evidence. Here P(cavity | ache)</dd>
 </dl></div>
 <p>Let us do it from the table. There are four rows with a toothache, and their probabilities add up to 0.160. Of these, the rows that also have a cavity add up to 0.108 + 0.012 = 0.120. So among patients with a toothache, the share with a cavity is 0.120 / 0.160 = 0.75. The belief that started at the prior 0.2 rose to 0.75 after seeing the toothache.</p>
+<figure class="note-figure"><img src="media/fig-condition-zoom.en.png" alt="The long bar on top is all patients (sum 1.0); the small amber piece at its left is the ache rows, 0.160. Dashed lines stretch that piece into a full-width bar below, split into cavity 0.120 / 0.160 = 0.75 (blue) and the remaining 0.25 (grey)."><figcaption>Keep only the ache rows and scale them up to sum 1; the cavity share inside is the conditional probability 0.75.</figcaption></figure>
 <p class="formula">P(A | B) = P(A, B) / P(B)</p>
 <p class="read">How to read it: "The probability of A given B is the probability that A and B happen together, divided by the probability of B." Dividing keeps only the rows where B is true and rescales them so that they add up to 1 again.</p>
 <p>In real life, though, we often do not hold the whole table. What we usually know goes <em>from cause to effect</em>: "with a cavity, a toothache comes with probability 0.6". But what we need is the opposite, <em>from effect to cause</em>: "I have a toothache, so how likely is a cavity?" (diagnosis). Bayes' rule connects the two.</p>
@@ -90,6 +97,7 @@
 <p class="read">How to read it: "The probability of the cause given that we saw the effect is the chance of the effect when the cause is present (the likelihood), times the prior probability of the cause, divided by the probability of the effect itself."</p>
 <p>Put in the numbers. The cause is a cavity, the effect is a toothache. P(ache | cavity) = 0.6, P(cavity) = 0.2, P(ache) = 0.160, so 0.6 × 0.2 / 0.160 = 0.75. We got the same answer without looking at the table. The example prints both side by side: one line reads <code>0.120 / 0.160 = 0.750</code> and the other <code>Bayes' rule: 0.6 x 0.2 / 0.160 = 0.750</code>.</p>
 <p>The most common mistake in this calculation is <strong>forgetting the prior</strong>. It is tempting to look at the likelihood 0.6 alone and think "a toothache means a 60% cavity", but if cavities themselves are rare the answer changes a lot. Try the <em>Try</em> cell at the end of the example: lower P(cavity) to 0.05 and calculate again. A small prior gives a small posterior. The stories where "the test came back positive, yet the person is probably not ill" are this effect (it is the same lesson as the Bayes' rule example in <a data-ch="statistics"></a>).</p>
+<figure class="note-figure"><img src="media/fig-prior-matters.en.png" alt="A curve with prior P(cavity) on the horizontal axis and posterior P(cavity | ache) on the vertical axis. It bends upward; dots mark prior 0.2 giving posterior 0.75 and prior 0.05 giving posterior 0.39. A dashed diagonal shows where prior equals posterior."><figcaption>The same evidence gives a smaller posterior when the prior is small. Forgetting the prior leads to big mistakes.</figcaption></figure>
 
 <h2>4. Independence and conditional independence</h2>
 <div class="intuition">
@@ -101,6 +109,7 @@
 </dl></div>
 <p>In the dentist example, are "ache" and "catch" independent? If they were, P(ache and catch) would equal P(ache) × P(catch). The rows of the table where both are "yes" are 0.108 and 0.008, which add up to 0.116. But 0.160 × 0.340 = 0.054 (example output: <code>0.116</code> and <code>0.054</code>). They differ, so the two are not independent. The reason is that both are affected by the cavity. If the probe catches, a cavity becomes more likely, and then a toothache becomes more likely too.</p>
 <p>Now look only at <strong>patients with a cavity</strong>. Then P(ache and catch) = 0.540, and P(ache) × P(catch) = 0.6 × 0.9 = 0.540. They are exactly equal. Once we know whether there is a cavity, ache and catch happen independently of each other. That is conditional independence, and it is the key ingredient of the next two sections (naive Bayes and Bayesian networks).</p>
+<figure class="note-figure"><img src="media/fig-independence-check.en.png" alt="Two graphs. On the left the cavity node is grey (unknown) and a red dashed link joins ache and catch, with 0.116 ≠ 0.160 × 0.340 = 0.054, not independent. On the right the cavity node is amber (known), there is no link between ache and catch, and 0.540 = 0.6 × 0.9 = 0.540, conditionally independent."><figcaption>Without knowing the cavity, ache and catch are clues about each other; once the cavity is known they no longer matter to each other.</figcaption></figure>
 <p>Why does it matter? A joint table doubles in size with every new fact. Look at the last output of the example.</p>
 <table>
 <tr><th>Number of facts</th><th>Rows in the table</th></tr>
@@ -109,6 +118,7 @@
 <tr><td>30</td><td>1,073,741,824</td></tr>
 <tr><td>100</td><td>about 1.27 × 10<sup>30</sup></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-table-explosion.en.png" alt="A bar chart with a logarithmic vertical axis. 3 facts need 8 rows, 10 facts 1,024 rows, 30 facts 1,073,741,824 rows, and 100 facts about 1.27 × 10 to the power 30 rows."><figcaption>Every extra fact doubles the number of rows, so at 100 facts the table is far too large to write down.</figcaption></figure>
 <p>With only 30 facts the table has more than a billion rows, and with 100 facts all the computers in the world could not store it. Writing a number on every row is not an option. The way out is "use conditional independence to cut the table into several small tables". Sections 5 and 6 show how.</p>
 
 <h2>5. Naive Bayes: a spam filter that only counts words</h2>
@@ -123,6 +133,7 @@
 </dl></div>
 <p>The example <a href="#ex-naive_bayes_spam">naive_bayes_spam.py</a> learns from nine messages (4 spam, 5 normal). "Learning" is nothing but counting words. The counts show 22 words in spam and 33 in normal messages, with 39 different words in the vocabulary. "free" appears 4 times in spam and 0 times in normal messages.</p>
 <p><strong>Step 1: probabilities of words.</strong> The probability of "free" in a spam message, P(free | spam), is found from word counts. With smoothing it is (4 + 1) / (22 + 39) = 5/61 ≈ 0.0820. In normal messages it is (0 + 1) / (33 + 39) = 1/72 ≈ 0.0139. Adding 1 to the top is the smoothing; adding the vocabulary size 39 to the bottom keeps the probabilities of all words adding up to 1. Without smoothing, "free" would have probability 0 in normal messages, and any message containing it would get a product of 0.</p>
+<figure class="note-figure"><img src="media/fig-smoothing-counts.en.png" alt="Two calculations. Spam: free 4 times among 22 words gives (4 + 1) / (22 + 39) = 5/61 ≈ 0.0820. Ham: free 0 times among 33 words gives (0 + 1) / (33 + 39) = 1/72 ≈ 0.0139. A note says that without smoothing the ham value would be 0."><figcaption>Adding 1 on top and the vocabulary size 39 at the bottom keeps a never-seen word from getting probability 0.</figcaption></figure>
 <p><strong>Step 2: score one message.</strong> Let us judge "claim your free prize". The priors are spam 4/9 ≈ 0.444 and normal 5/9 ≈ 0.556. Then we multiply by P(word | class) for each word. The example prints this.</p>
 <table>
 <tr><th>Step</th><th>Spam score</th><th>Normal score</th></tr>
@@ -132,11 +143,13 @@
 <tr><td>after "free"</td><td>5.87e-05</td><td>1.49e-06</td></tr>
 <tr><td>after "prize"</td><td>2.89e-06</td><td>2.07e-08</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-running-scores.en.png" alt="A line chart with a logarithmic vertical axis. After multiplying in start, claim, your, free and prize, the spam score (red) and the ham score (blue) both fall. They begin at 0.444 and 0.556 and end at spam 2.89e-06 and ham 2.07e-08, giving a spam probability of 0.993."><figcaption>Both scores shrink, but the spam score shrinks more slowly, so the gap between them widens with each word.</figcaption></figure>
 <p>(<code>2.19e-02</code> means 2.19 × 10<sup>−2</sup> = 0.0219.) The scores are not probabilities yet, so we divide to make them add up to 1: P(spam | message) = 2.89e-06 / (2.89e-06 + 2.07e-08) ≈ 0.993. The message is 99.3% likely spam. As a formula:</p>
 <p class="formula">P(C | w<sub>1</sub>, …, w<sub>n</sub>) ∝ P(C) × P(w<sub>1</sub> | C) × P(w<sub>2</sub> | C) × … × P(w<sub>n</sub> | C)</p>
 <p class="read">How to read it: "The probability that the class is C, having seen words w₁ to wₙ, is <em>proportional to</em> the prior of C times the chance of each word appearing in class C." ∝ means "is proportional to". Compute the score for each class, then divide so they add up to 1, and you have real probabilities.</p>
 <p>We can multiply word by word thanks to the assumption "once the class is known, the words are independent", the conditional independence of section 4. The assumption is clearly false: "free" and "prize" often come together. Yet this classifier works surprisingly well, learns by the simple act of counting, and was the first widely used spam filter.</p>
 <p><strong>Step 3: why logarithms.</strong> A real message has hundreds of words. Multiplying a small number like 0.01 by itself 400 times runs the computer out of digits and the result becomes <code>0.0</code> (just as the example prints). So instead of multiplying we add <strong>logarithms</strong>. A logarithm turns multiplication into addition, so the same 400 steps give a perfectly fine sum of −1842.1. At the end we turn the scores back into probabilities with the exponential function.</p>
+<figure class="note-figure"><img src="media/fig-log-trick.en.png" alt="Two rows. The top row multiplies 0.01 × 0.01 × … (400 times) and gets 0.0, marked red as underflow. The bottom row adds log 0.01 400 times and gets a fine number, −1842.1, marked green."><figcaption>Multiplying makes the number so small it becomes 0, but adding logarithms keeps the same information.</figcaption></figure>
 <p>The finished classifier <code>classify</code> in the example gives:</p>
 <table>
 <tr><th>Message</th><th>Chance of spam</th><th>Verdict</th></tr>
@@ -145,6 +158,7 @@
 <tr><td>free lunch with the team on monday</td><td>5.1%</td><td>normal</td></tr>
 <tr><td>the notes are free to download now</td><td>39.0%</td><td>normal</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-spam-verdicts.en.png" alt="A horizontal bar chart of the spam chance of four messages: claim your free prize 99.3% (red), project meeting on friday 4.1%, free lunch with the team on monday 5.1%, and the notes are free to download now 39.0% (all blue). A dashed line marks 50%."><figcaption>Only one message is judged spam; the last, at 39.0%, is judged ham but is close to the boundary.</figcaption></figure>
 <p>The third message contains "free", but it has more normal words such as "lunch", "team" and "monday", so it is judged normal. The last message, at 39.0%, is close to the border. The model also explains itself. The ratio P(word | spam) ÷ P(word | normal) shows how hard each word pushed the decision. The most spam-like word is "free" (5.9 times), and the most normal-like is "the" (0.24), followed by "meeting", "monday" and "project" (0.39).</p>
 <p><strong>Going further (optional):</strong> Naive Bayes is a "generative model": it imagines that the class is chosen first and the words are drawn from it, and then works backwards to guess the class. There are also methods that learn "words → class" directly (logistic regression, <a data-ch="supervised-1"></a>).</p>
 
@@ -167,9 +181,11 @@
   JohnCalls  MaryCalls
 </pre>
 <p>The example <a href="#ex-bayes_net">bayes_net.py</a> writes the small table of each node as a dictionary (<code>{}</code>). A burglary happens on 1 day in 1000 (0.001), an earthquake with 0.002. The alarm has 0.95, 0.94, 0.29 and 0.001 depending on (burglary, earthquake). John phones with 0.90 when the alarm rings and, by mistake, with 0.05 when it does not. Mary has 0.70 and 0.01. In all we store <strong>10 numbers</strong>. A joint table of five facts would need 2<sup>5</sup> − 1 = <strong>31 numbers</strong>. For big networks the gap is far greater: with 100 facts and at most 3 parents each, about 800 numbers (= 100 × 2<sup>3</sup>) instead of about 10<sup>30</sup>.</p>
+<figure class="note-figure"><img src="media/fig-alarm-network.en.png" alt="Five boxes on the left: arrows go from burglary (P = 0.001) and earthquake (P = 0.002) to alarm, and from alarm to John calls and Mary calls. Two small tables on the right: the alarm is on with chance 0.95, 0.94, 0.29 or 0.001; John and Mary call with 0.90 and 0.70 if the alarm is on, and 0.05 and 0.01 if it is off. The numbers stored are 1 + 1 + 4 + 2 + 2 = 10."><figcaption>Each node stores only one small table given its parents, so 10 numbers are enough instead of 31.</figcaption></figure>
 <p>How do these small tables replace the big one? The probability of one world is found by <strong>multiplying each fact's chance given its parents</strong>. For the world "no burglary, no earthquake, the alarm rings, and both John and Mary phone", by hand:</p>
 <p>0.999 × 0.998 × 0.001 × 0.9 × 0.7 = 0.000628</p>
 <p>(The chance of no burglary is 0.999, of no earthquake 0.998, of the alarm ringing with neither is 0.001, of John phoning when the alarm rings is 0.9, and of Mary phoning is 0.7.) This is the first line of the example's output. The general formula is:</p>
+<figure class="note-figure"><img src="media/fig-world-product.en.png" alt="Five boxes joined by multiplication signs: no burglary 0.999, no quake 0.998, alarm on 0.001, John calls 0.9, Mary calls 0.7. A green box below reads 0.999 × 0.998 × 0.001 × 0.9 × 0.7 = 0.000628."><figcaption>Each number is a fact's chance given its parents; multiplying them all gives the chance of one world.</figcaption></figure>
 <p class="formula">P(x<sub>1</sub>, …, x<sub>n</sub>) = Π<sub>i</sub> P(x<sub>i</sub> | parents(x<sub>i</sub>))</p>
 <p class="read">How to read it: "The probability that all the facts together have the values x₁ to xₙ is found by taking each fact xᵢ's probability given its parents and multiplying them all." Π (pi) is the multiplication version of Σ: it means "multiply them all".</p>
 <p>The arrows that are <em>missing</em> from the graph express conditional independence. Once we know whether the alarm rang, John's call tells us nothing new about a burglary. This is the same structure as "given the cause, the effects are independent of each other" in section 4. In fact naive Bayes is the simplest Bayesian network, where the "class" is the parent of every word.</p>
@@ -199,6 +215,7 @@
 <tr><td>False</td><td>False</td><td>False</td><td>0.0004980</td></tr>
 </table>
 <p>The rows with a burglary (the top four) add up to 0.0005922, and the rows without (the bottom four) add up to 0.0014919. <strong>Normalising</strong> them so that they add up to 1 gives P(burglary | John and Mary phone) = 0.0005922 / (0.0005922 + 0.0014919) = <strong>0.2842</strong>.</p>
+<figure class="note-figure"><img src="media/fig-enumeration-worlds.en.png" alt="A bar chart of eight worlds (the T and F combinations of burglary, quake and alarm). Worlds with a burglary are amber, without are blue. The tallest bar is F F T at 0.0006281. The burglary group sums to 0.0005922 and the other to 0.0014919; the title reads 0.0005922 / (0.0005922 + 0.0014919) = 0.2842."><figcaption>Compare the two group sums and normalise, and you get the chance of a burglary: 0.2842.</figcaption></figure>
 <p>There is an important lesson here. Even when both neighbours phone, the chance of a burglary is only about 28%. Burglaries are rare (prior 0.001), while false alarms and mistakes are not. This is the <strong>importance of the prior (the base rate)</strong> from section 3 appearing again. Ignoring the prior is the most common mistake in reasoning under uncertainty.</p>
 <h3>The rough way: sampling</h3>
 <p>In a network with thousands of variables we cannot list every combination. So we simulate worlds on the computer. The example compares two ways.</p>
@@ -212,6 +229,7 @@
 <tr><td>100,000</td><td>0.2788 (208)</td><td>0.2923</td></tr>
 <tr><td>1,000,000</td><td>0.2617 (2,033)</td><td>0.2825</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-sampling-converges.en.png" alt="A line chart with the number of simulations n (log scale) on the horizontal axis and P(burglary | John and Mary call) on the vertical axis. A green dashed line marks the exact value 0.2842. Rejection sampling (red) gives 0.1250, 0.2788 and 0.2617, with only 24 worlds kept at the first point. Likelihood weighting (blue) gives 0.2194, 0.2923 and 0.2825."><figcaption>Both approach the exact value as n grows, but likelihood weighting settles earlier.</figcaption></figure>
 <p>Compare with the exact value 0.2842. As n grows both come closer, but likelihood weighting settles much sooner. With n = 10,000 rejection sampling kept only 24 worlds and gave the far-off value 0.1250. The point of this table is that, for the same n, likelihood weighting is more reliable.</p>
 <p><strong>Going further (optional):</strong> In the worst case exact inference takes exponentially more computation. So large networks use cleverly ordered exact algorithms that avoid repeated work ("variable elimination"), or sampling methods including Markov chain Monte Carlo.</p>
 
@@ -226,6 +244,7 @@
 <li>Robots track their own position with probabilistic filters amid noisy sensors (<a data-ch="robotics"></a>).</li>
 <li>Reinforcement learning looks for actions with high expected utility in environments whose outcomes are random (<a data-ch="rl"></a>).</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-belief-loop.en.png" alt="At the top, belief (prior), see evidence and new belief (posterior) are joined by arrows, and a lower arrow returns from the new belief to the start. Two example rows below: P(cavity) = 0.2, then ache, gives P(cavity | ache) = 0.75; P(burglary) = 0.001, then John and Mary call, gives P(burglary | both call) = 0.2842."><figcaption>Both examples of this chapter follow the same loop of belief, evidence and new belief. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary of this chapter</strong></p>

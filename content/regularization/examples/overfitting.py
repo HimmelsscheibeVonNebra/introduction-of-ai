@@ -38,7 +38,7 @@ test_x, test_y = tensors(X_test, y_test)
 
 # %%
 # A network that is much too big for 300 pictures: 64 -> 256 -> 256 -> 10 scores.
-# (64*256 + 256) + (256*256 + 256) + (256*10 + 10) = 84,234 numbers to learn.
+# (64*256 + 256) + (256*256 + 256) + (256*10 + 10) = 85,002 numbers to learn.
 # nn.Dropout(p) switches off a random fraction p of the units while training.
 def make_net(dropout):
     return nn.Sequential(

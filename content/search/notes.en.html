@@ -13,10 +13,12 @@
 <p>Greek myth tells this story. King Minos of Crete had a labyrinth built to hold the monster called the Minotaur, a place nobody could leave once inside. When the hero Theseus went in to fight the monster, the king's daughter Ariadne gave him a ball of thread. As the story goes, Theseus tied one end to the entrance, unrolled the thread as he walked in, and after defeating the monster followed it back out.</p>
 <p>The thread is a very good picture of a computer search. It records exactly "the path from the entrance to where you stand now". At a dead end, you wind the thread back to the last fork and try another way. In the 19th century the French telegraph engineer Charles Trémaux is credited with a method that works without any thread: mark the passages you walk through, and never enter a passage already marked twice. It goes down one way as far as it can and turns back when stuck, which is what we now call <strong>depth-first search</strong>.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A grid maze. A red line (the thread) runs from the entrance to the exit, and several orange branches go into dead ends marked with X and come back. On the right: 34 cells visited, thread length 18 steps, 6 dead ends, 15 steps back."><figcaption>A maze made by the computer, walked depth-first. The red line is the thread, orange is where we went in and came back, and X marks a dead end. The numbers were counted by the program.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-tremaux-marks.en.png" alt="Three passages leaving a junction. The first has no mark and says go in, the second has one mark and says walked once, the third has two marks and says do not enter again."><figcaption>The number of marks on a passage decides what to do next. A passage already marked twice is not entered again. A sketch of the idea.</figcaption></figure>
 <p>This is what search in this chapter is: try one possible path at a time, and when stuck, come back and try another. The thread's "path so far" is the path in a search, and remembering the forks to return to is the stack of depth-first search, which you will meet in section 3.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Theseus">Wikipedia — Theseus</a> · <a href="https://en.wikipedia.org/wiki/Maze-solving_algorithm">Wikipedia — Maze-solving algorithm</a></p>
 </div>
 <p>Route finding in a navigation app, the movement of characters in games, solving puzzles and planning robot motions are all search. More broadly, most problems of the kind "find, among many possibilities, one that fits the conditions" can be rewritten as search. The ideas of this chapter are the foundation of the next ones: A* search and games in <a data-ch="heuristic-search"></a>, and planning in <a data-ch="planning"></a>.</p>
+<figure class="note-figure"><img src="media/fig-try-corridors.en.png" alt="A corridor sketch from an entrance to an exit. At two junctions the walker goes into a dead end, comes back along a dashed arrow, and the numbered steps 1 to 5 end at the exit."><figcaption>Reaching a dead end is no problem: go back to the junction and try another corridor. A sketch of the idea.</figcaption></figure>
 <p>One fact matters most in this chapter. <strong>All these search methods use the same loop, and differ only in how they choose the next place to look at.</strong> Once you see that, there is no need to memorise three separate searches.</p>
 
 <h2>1. Defining a search problem</h2>
@@ -40,13 +42,16 @@
 <tr><td>Transition model</td><td>the state that results from an action</td><td>the neighbouring cell</td></tr>
 <tr><td>Goal test and action cost</td><td>when we are done, and what one step costs</td><td>arrive at G; 1 per step, 5 for stepping into mud</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-problem-parts.en.png" alt="A small maze grid with S, G and one mud cell. An orange dot marks the current state and two orange arrows the possible actions. On the right, one line each for state, initial state, action and transition, goal test, and action cost (step 1, mud 5)."><figcaption>Every cell of the maze is a state, and each item of the problem description has one meaning in the maze. A sketch of the idea.</figcaption></figure>
 <p>The maze of <a href="#ex-maze_search">maze_search.py</a> turns into code exactly as this table says. The function <code>actions</code> takes care of "actions and transition model", and the function <code>step_cost</code> of "action cost".</p>
 <p><strong>Abstraction</strong> is also part of writing the problem. A route planner treats "drive from Seoul to Daejeon" as one action; it does not put into the state how many degrees to turn the steering wheel. A good problem definition keeps only what is needed to solve the problem.</p>
 <div class="terms"><dl>
 <dt>state space</dt><dd>the big network (graph) made of the states and the actions between them. The dots are states and the lines are actions</dd>
 </dl></div>
 <p>State spaces are surprisingly big, even for toy problems. The 8-puzzle of <a href="#ex-eight_puzzle">eight_puzzle.py</a> (a puzzle where you slide 8 tiles around on a 3 × 3 board to put them in order) has 181,440 reachable boards. The 15-puzzle has about 10<sup>13</sup>, and chess about 10<sup>40</sup> positions. So we never build the whole state space in advance; we make the states we need as we search.</p>
+<figure class="note-figure"><img src="media/fig-state-space-size.en.png" alt="A horizontal bar chart with three bars: the 8-puzzle with 181,440, the 15-puzzle with 10 to the 13th and chess with 10 to the 40th. The axis is in powers of 10."><figcaption>The numbers of states differ so much that they need a power-of-10 axis. That is why the whole state space is not built in advance.</figcaption></figure>
 <p>The example works out the 8-puzzle's number for you. The ways of lining up 9 tiles (the blank included) are 9 × 8 × 7 × … × 1 = 362,880, and only half of them can reach the goal, so 181,440. The output is <code>9! = 362,880   half of it = 181,440</code>. The first part of the example also shows the four moves possible from one board as pictures. With the blank in the middle, we can go up, down, left and right, and four boards result. That is what "actions and transition model" look like in practice.</p>
+<figure class="note-figure"><img src="media/fig-eight-moves.en.png" alt="One 8-puzzle board with the blank in the middle and four arrows to four boards: the result of moving up, down, left and right. The blank is the yellow cell."><figcaption>From one board there are four possible moves, and each gives a new board (a new state). This is the action and transition model.</figcaption></figure>
 
 <h2>2. The common loop of search: the frontier</h2>
 <div class="intuition">
@@ -68,6 +73,7 @@ while the frontier is not empty:
         if the neighbour is not in reached: add it to reached and to the frontier
 return failure</code></pre>
 <p>Without the "already reached" check the search could go back and forth between two cells for ever. The check makes sure that no place is expanded twice.</p>
+<figure class="note-figure"><img src="media/fig-frontier-loop.en.png" alt="A loop starting at the frontier box: 1 take one out, 2 is it the goal? (yes: return the path, no: 3 expand), 4 add only unseen neighbours, and back to the frontier."><figcaption>The loop that every search follows. It stops when the goal is found or the frontier is empty.</figcaption></figure>
 <p>Let us follow the loop by hand on a small map. In the map of <a href="#ex-search_by_hand">search_by_hand.py</a> the arrows are one-way roads.</p>
 <table>
 <tr><th>Place</th><th>Where you can go</th></tr>
@@ -78,6 +84,7 @@ return failure</code></pre>
 <tr><td>D</td><td>G</td></tr>
 <tr><td>G (goal)</td><td>nowhere</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-small-map.en.png" alt="Dots S, A, B, C, D and G with seven one-way arrows. S goes to B and A, A to C, B to G, C to D, D to G, and an arrow from C back to A makes a cycle."><figcaption>The table above drawn as a map. The two arrows between A and C form the cycle.</figcaption></figure>
 <p>We run the same loop twice and <strong>change only how we take places out</strong>. The frontier is a list in square brackets, with the oldest item on the left and the newest on the right.</p>
 <table>
 <tr><th>Step</th><th>Visit (take out) — oldest first</th><th>Frontier after</th><th>Visit (take out) — newest first</th><th>Frontier after</th></tr>
@@ -88,6 +95,7 @@ return failure</code></pre>
 <tr><td>5</td><td></td><td></td><td>G (arrived)</td><td></td></tr>
 </table>
 <p>The method on the left found S → B → G (2 roads) and the one on the right found S → A → C → D → G (4 roads). Notice that at step 3 in the right-hand method, when C is expanded, its neighbour A was already seen, so it was not put into the frontier. That check stopped the loop. If you run the example you get the same table, for example <code>path found: S -&gt; B -&gt; G (2 roads)</code> and <code>path found: S -&gt; A -&gt; C -&gt; D -&gt; G (4 roads)</code>.</p>
+<figure class="note-figure"><img src="media/fig-hand-trace.en.png" alt="Two columns. On the left, a queue takes out the oldest first: S, B, A, G with frontiers [B, A], [A, G], [G, C]. On the right, a stack takes out the newest first: S, A, C, D, G. They find S → B → G and S → A → C → D → G."><figcaption>Two runs on the same map that differ only in what is taken out. Orange boxes are places on the path that was found.</figcaption></figure>
 
 <h2>3. Three basic searches</h2>
 <div class="intuition">
@@ -105,6 +113,7 @@ return failure</code></pre>
 <p>It keeps following the road it found most recently, and comes back only at a dead end. It only has to remember the road it is on and the side turnings along it, so it uses <strong>very little memory</strong>. In exchange, the path it returns depends on the order in which the neighbours are listed, and can be very long. In the table above it also found the 4-road path.</p>
 <h3>Uniform-cost search (UCS): a priority queue</h3>
 <p>It expands the place with the smallest cost so far g. It is a ripple that spreads by <strong>cost</strong>, not by number of steps. As long as every step cost is positive, it always finds the optimal solution. Dijkstra's algorithm, used by map apps, is the same idea. One thing needs care: test for the goal when a state is <em>taken out</em> of the frontier, not when it is <em>put in</em>. If we test when putting in, we can miss a cheaper path that is found later.</p>
+<figure class="note-figure"><img src="media/fig-queue-stack-pq.en.png" alt="Three kinds of line. In the queue B, A, C stand in a row, leave at the left and join at the right. In the stack B, A, C are piled up and enter and leave at the top. In the priority queue D, A, C leave in order of small path cost g."><figcaption>In the same loop only the kind of frontier changes: a queue, a stack or a priority queue. The letters in the boxes only show the idea.</figcaption></figure>
 <p>Let us compare the three on the same maze. In the maze of <a href="#ex-maze_search">maze_search.py</a>, S is at (3, 1) and G at (3, 11). On the straight way from left to right there are three mud cells (<code>~</code>), and there are also detours above and below.</p>
 <table>
 <tr><th>Search</th><th>Steps</th><th>Cost</th><th>Cells expanded</th><th>Route chosen</th></tr>
@@ -112,7 +121,9 @@ return failure</code></pre>
 <tr><td>DFS</td><td>18</td><td>18</td><td>25</td><td>a long detour down and then back up</td></tr>
 <tr><td>UCS</td><td>14</td><td>14</td><td>34</td><td>a wide loop over the top that avoids the mud</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-maze-three-paths.en.png" alt="The same maze three times with the path chosen by BFS, DFS and UCS in orange. BFS takes 10 steps, cost 22, straight through three mud cells; DFS takes 18 steps, cost 18; UCS takes 14 steps, cost 14, around the top. They expanded 31, 25 and 34 cells."><figcaption>The path with the fewest steps (BFS) is not the cheapest one. UCS takes more steps but avoids the mud, so its cost is lower.</figcaption></figure>
 <p>Let us work out the BFS cost 22 by hand. The path has 10 steps and 3 of them step into mud. The mud steps cost 3 × 5 = 15, the other 7 steps cost 7 × 1 = 7, and the total is 15 + 7 = 22. The UCS path has 14 steps but no mud, so it costs 14 × 1 = 14. <strong>More steps, but cheaper.</strong> That is why we say BFS finds the "shortest" path and UCS the "cheapest" path. At the end the example confirms this calculation with <code>mud steps = 3  normal steps = 7</code>.</p>
+<figure class="note-figure"><img src="media/fig-cost-22-vs-14.en.png" alt="Two rows of squares. The BFS row has 10 squares: three mud squares marked 5 and seven marked 1, so 3 × 5 + 7 × 1 = 22. The UCS row has 14 squares marked 1, so 14 × 1 = 14."><figcaption>Adding up the cost of each step gives 22 and 14. The path with more steps can be cheaper.</figcaption></figure>
 <p>DFS has 18 steps and cost 18, which is more expensive than UCS with cost 14. This path is only a lucky accident: if you change the order in which <code>actions</code> lists the neighbours, another path comes out. BFS and UCS, even if the order is changed, still return an equally good path (the fewest steps for BFS, the lowest cost for UCS).</p>
 <div class="key"><p><strong>Same loop, different frontier.</strong> Queue → BFS. Stack → DFS. Priority queue sorted by the cost g → UCS. In <a data-ch="heuristic-search"></a> we add "the estimate of what is left to the goal" to this priority and get A* search.</p></div>
 
@@ -132,6 +143,7 @@ return failure</code></pre>
 <p>Let us first get a feeling with numbers. If every state has b = 10 neighbours, there are 10 places one step away, 10 × 10 = 100 places two steps away, and 10 × 10 × 10 = 1,000 places three steps away. All places up to three steps add up to 1 + 10 + 100 + 1,000 = 1,111. Every extra level of depth multiplies the number by about 10.</p>
 <p class="formula">1 + b + b<sup>2</sup> + … + b<sup>d</sup> ≈ b<sup>d</sup></p>
 <p class="read">How to read it: "the number of places down to depth d is 1 (the start), plus b (one step away), plus b squared (two steps away), … plus b to the power d (d steps away), and it is roughly the last term, b<sup>d</sup>." b<sup>d</sup> means b multiplied by itself d times.</p>
+<figure class="note-figure"><img src="media/fig-branching-layers.en.png" alt="A start point of 1 place, then three boxes that grow wider: 10 places one step away, 10 × 10 = 100 two steps away and 10 × 10 × 10 = 1,000 three steps away. Below, the total is 1 + 10 + 100 + 1,000 = 1,111 places."><figcaption>Each step deeper multiplies the number of places by about 10.</figcaption></figure>
 <p>This kind of growth is called <strong>exponential growth</strong>, and we write O(b<sup>d</sup>) (a symbol meaning "roughly proportional to b<sup>d</sup>"). Suppose we can look at a million places per second and b = 10.</p>
 <table>
 <tr><th>Depth d</th><th>Number of places ≈ 10<sup>d</sup></th><th>Time</th></tr>
@@ -139,7 +151,9 @@ return failure</code></pre>
 <tr><td>12</td><td>1 trillion (10<sup>12</sup>)</td><td>about 12 days</td></tr>
 <tr><td>16</td><td>10<sup>16</sup></td><td>more than 300 years</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-branching-growth.en.png" alt="A graph of depth d against the number of places (log scale) where 10 to the d rises as a straight line. Marked points: d = 8 takes 100 s, d = 12 about 12 days, d = 16 over 300 years."><figcaption>A few more levels of depth turn seconds into days and years. Note that the vertical axis is a log scale.</figcaption></figure>
 <p>In practice <strong>memory runs out before time does</strong>. In the 8-puzzle example the hardest board needs 31 moves, and BFS reaches 181,440 states, which is every reachable board. The earlier boards reached 14, 16 and 9,021. Check in the output how fast the number of states reached grows as the solution gets deeper.</p>
+<figure class="note-figure"><img src="media/fig-eight-puzzle-reached.en.png" alt="A four-bar graph with a log-scale vertical axis. For the two boards of 2 moves BFS reached 14 and 16 states, for the 14-move board 9,021 and for the 31-move board 181,440."><figcaption>The deeper the solution, the faster the number of states BFS reaches grows. For the 31-move board it is every reachable board.</figcaption></figure>
 <table>
 <tr><th></th><th>BFS</th><th>DFS</th><th>UCS</th></tr>
 <tr><td>Complete? (always finds a solution if one exists?)</td><td>yes (if b is finite)</td><td>no in endless spaces; yes if the states are finite and a reached set is used</td><td>yes (if every step costs at least ε &gt; 0)</td></tr>
@@ -156,6 +170,7 @@ return failure</code></pre>
 <dt>iterative deepening DFS</dt><dd>repeating depth-first search with the depth limit raised to 0, 1, 2, …</dd>
 </dl></div>
 <p>The result has the completeness of BFS and (when every step costs the same) its optimality, and uses as little memory as DFS, O(b·m). It is the default uninformed search when the depth of the solution is not known. You can implement it yourself in the exercises.</p>
+<figure class="note-figure"><img src="media/fig-iterative-deepening.en.png" alt="Three trees. Limit 0 colours only the root, limit 1 the root and two children, limit 2 down to four grandchildren; places beyond the limit are empty circles."><figcaption>Depth-first search is repeated with the limit raised one step at a time. Empty circles are places not visited this time. A sketch of the idea.</figcaption></figure>
 <p>All three methods search without any idea of "roughly where the goal is", so they are called <strong>uninformed search</strong>. Methods that are given a hint about the goal are the subject of <a data-ch="heuristic-search"></a>.</p>
 
 <div class="key">

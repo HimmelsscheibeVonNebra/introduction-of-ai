@@ -118,21 +118,23 @@
 <p><strong>What this chapter does:</strong> you learn the second half of the sense–plan–act loop. You <em>plan a path</em> on the map to where you want to go, <em>follow it with feedback control</em> (P, PI, PID), tie several programs together with <em>ROS 2</em>, see how <em>learning</em> is used in robots, and then look at <em>self-driving cars</em>, where all of this comes together.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>A navigation app decides "which road to take", but it is the driver who turns the wheel and presses the pedal. For a robot too, "which road to take" (planning) and "how to move the motors so as to stay on that road" (control) are different jobs. Both must be done well for the robot to reach its destination.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Watt's flyball governor and Maxwell's "On Governors" (1788, 1868)</h3>
 <p>A steam engine slows down when its work gets heavier and speeds up when it gets lighter, which is a poor way to drive factory machines. In 1788 James Watt fitted a centrifugal governor to his engine to deal with this. A device with the same idea had been used earlier, in the 17th century, to regulate windmills and water wheels. The governor is two balls hung on a spindle that the engine turns. When the engine speeds up, the balls swing outward and upward, and that motion closes the steam valve, which slows the engine. When the engine slows down, the balls drop and the valve opens. Nobody has to hold the valve; the engine keeps its own speed.</p>
 <p>But as engines got faster, governors began to cause trouble. They could over-correct, the valve opening and closing again and again, and the engine ran roughly. In 1868 the physicist James Clerk Maxwell took on the problem with mathematics in his paper "On Governors". He wrote the governor's motion as equations and showed that it is stable only if wobbles die away instead of growing. The paper is now counted as a classic of control theory.</p>
-<figure class="story-figure"><img src="../content/robot-control/media/story.en.png" alt="Left: a sketch of a governor with two balls hung by arms from a spinning spindle, a sleeve that slides up and down, and a steam valve joined to the sleeve. Right: the same thing as a feedback loop of boxes and arrows: wanted speed, error, valve setting, engine and actual speed, and an arrow that measures the speed and feeds it back to the error."><figcaption>The governor on the left is a simplified sketch that shows the principle, not its real size or shape. The right side redraws the same device as a loop of "measure and feed back".</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-story-governor-timeline.en.png" alt="A horizontal timeline with three dots. 17th century: a device with the same principle regulates windmills and water mills. 1788: Watt fits a centrifugal governor to a steam engine. 1868: Maxwell, On Governors, stable means the wobble dies down."><figcaption>Three scenes of the governor story in order. The device came first; the mathematics of its motion came in 1868.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/story.en.png" alt="Left: a sketch of a governor with two balls hung by arms from a spinning spindle, a sleeve that slides up and down, and a steam valve joined to the sleeve. Right: the same thing as a feedback loop of boxes and arrows: wanted speed, error, valve setting, engine and actual speed, and an arrow that measures the speed and feeds it back to the error."><figcaption>The governor on the left is a simplified sketch that shows the principle, not its real size or shape. The right side redraws the same device as a loop of "measure and feed back".</figcaption></figure>
 <p>The governor is where this chapter's <strong>feedback control</strong> first shows itself. It measures the result (speed), compares it with the wanted value, and uses the error to decide the next action (the valve). Controlling a robot's wheel speed or arm joint with P, PI or PID has the same structure. And as Maxwell showed, if the correction is too strong the system only wobbles, so the settings must be chosen with care.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Centrifugal_governor">Wikipedia — Centrifugal governor</a> · <a href="https://www.ee.cityu.edu.hk/~gchen/pdf/JCMaxwell.pdf">Chen — J. C. Maxwell and "On Governors" (City University of Hong Kong)</a></p>
 </div>
 <p>In the last chapter the robot estimated its position and built a map. A map alone cannot yet move anything. The robot must find a way, follow that way accurately, and dozens of programs must run without getting in each other's way. A vacuum robot sweeping a room around the furniture, a drone hovering in one spot, a self-driving car keeping to the middle of its lane: all of them are built from this chapter's contents.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-plan-vs-control.en.png" alt="Left: on a map with two walls, a blue route from start S to goal G. Right: a robot trying to follow a blue line while a red dashed path wobbles around it. The arrow between them is labelled route."><figcaption>Planning chooses the route; control keeps correcting the motors to stay on it. The result of planning (the route) is the input of control. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Path planning</h2>
+<h2 id="s1-en">1. Path planning</h2>
 <div class="intuition">
 <p>Enter a start and a destination in a map app and it weighs the possible roads and tells you the shortest or fastest one. A robot's path planning is the same. Take the map (a grid), connect the cells that are not blocked, and find the shortest route from the start to the goal.</p>
 </div>
@@ -142,9 +144,10 @@
 <dt>inflation</dt><dd>making every obstacle fatter by the robot's radius. Then we may plan as if the robot were a point and its body still never touches a wall</dd>
 <dt>A*</dt><dd>a search that expands first the cell with the smallest "cost so far g + estimated distance still to go h". As long as h never exceeds the real remaining distance, it finds the shortest path (<a class="xref" href="../heuristic-search/" title="Search II: Heuristics and Games">Chapter 10</a>)</dd>
 </dl></div>
-<h3>Inflation: a round robot becomes a point</h3>
+<h3 id="s1-1-en">Inflation: a round robot becomes a point</h3>
 <p>If the robot has a round body of radius 0.3 m, its centre can never come within 0.3 m of a wall. So if we make the walls 0.3 m fatter, we can plan as if the robot's centre were a point. In the example <a href="#ex-map_plan_follow">map_plan_follow.py</a> a cell is 0.2 m, so 0.3 m is 2 cells. The blocked cells (blocked or unknown) were 403 and grow to 1104 after inflation. We deliberately treat "unknown" cells as blocked too. It is the cautious choice: do not drive into places you have not seen.</p>
-<h3>Following A* by hand</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-inflation.en.png" alt="Left: a round robot of radius 0.3 m touching a wall. Right: the wall grown by 0.3 m and the robot's centre drawn as a single point. Text below: one cell is 0.2 m, blocked cells grow from 403 to 1104."><figcaption>Grow the wall by the robot's radius and the robot can be treated as a point without its body touching the wall. In this example that took the blocked cells from 403 to 1104.</figcaption></figure>
+<h3 id="s1-2-en">Following A* by hand</h3>
 <p>In a small grid of 5 columns by 3 rows, the start (S) is (1,0), the goal (G) is (1,4), and (1,2) is a wall (#). We move only up, down, left and right, at cost 1 per step. Rows and columns are counted from 0.</p>
 <pre><code>. . . . .
 S . # . G
@@ -158,13 +161,15 @@ S . # . G
 <tr><td rowspan="2">(1,1) (smallest f = 4.00)</td><td>(0,1)</td><td>2</td><td>√10 ≈ 3.16</td><td>5.16</td></tr>
 <tr><td>(2,1)</td><td>2</td><td>3.16</td><td>5.16</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-astar-grid.en.png" alt="A grid of 5 columns by 3 rows. Start S is at (1,0), goal G at (1,4), the wall at (1,2). Cell (1,1) shows 4.00 and the other neighbours show 5.12 or 5.16. Three numbered boxes on the right give the order of steps."><figcaption>Cell (1,1) has the smallest f, 4.00, so it is expanded first. Then the wall raises the candidates' f and the search looks around the wall.</figcaption></figure>
 <p>After the start, the cell towards the goal, (1,1), has f = 4.00 and is the most promising, so it is expanded first. But the cell after that, (1,2), is a wall. So the new candidates have f up to 5.16, and now A* looks at the ways round the wall. This is the character of A*: it heads straight for the goal, and when blocked the scores rise and it turns to another way. The example moves in 8 directions, adding four diagonals to up, down, left and right, and a diagonal step costs √2 ≈ 1.41.</p>
-<h3>The example's result</h3>
+<h3 id="s1-3-en">The example's result</h3>
 <p>The example world is a 10 m × 10 m room with two long walls. One rises from the bottom and has a gap at the top; the other comes down from the top and has a gap at the bottom. From the start (1, 1) to the goal (9, 1) the straight-line distance is 8.0 m, but the walls force two trips through gaps. The path A* found has 62 cells and a length of <strong>15.27 m</strong>, and 691 cells were expanded. The blue line in <code>map_plan_follow.png</code> is that path.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-astar-result.en.png" alt="Two bar charts. Left, length: straight line 8.0 m, A* path 15.27 m. Right, cells: 62 on the path, 691 expanded."><figcaption>Because of the walls the real route is nearly twice the straight-line distance, and finding it took looking at 691 cells, far more than the 62 on the path.</figcaption></figure>
 <p>First a map has to be made. The example builds the 50 × 50 map the same way as the occupancy grid of the previous chapter, by scanning from 9 places with a simulated 120-beam LiDAR: 2097 free, 346 occupied and 57 unknown cells (mostly the inside of a box that no beam can reach), and 99.9% of the cells the map has an opinion on agree with the real world. In this example the scan positions are assumed known. In reality we need SLAM, doing localization and mapping together (<a class="xref" href="../robotics/" title="Robots: Localization and Mapping">Chapter 46</a>).</p>
 <p><strong>Going further (optional):</strong> the configuration space of a robot arm with many joints has far too many dimensions for a grid. For such cases we use <em>sampling-based</em> planners such as RRT or PRM, which draw many collision-free poses at random and try to connect them.</p>
 
-<h2>2. Feedback control: P, PI, PID</h2>
+<h2 id="s2-en">2. Feedback control: P, PI, PID</h2>
 <div class="intuition">
 <p>Think of setting the temperature of a shower. If the water is too cold you turn it towards hot, and if it is too hot you turn it back. Looking at how wrong it is (the error), turning the opposite way by that much, and checking again is <strong>feedback control</strong>. If it is very wrong you turn a lot; if only a little wrong, a little. That is P control.</p>
 </div>
@@ -187,9 +192,10 @@ S . # . G
 <tr><td>D</td><td>3 × (−0.2)</td><td>−0.6</td></tr>
 <tr><td><strong>motor command</strong></td><td>5.0 + 1.6 + (−0.6)</td><td><strong>6.0</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-pid-calc.en.png" alt="Three input boxes on the left (error now 0.5, summed error 0.8, error's rate of change −0.2) lead to boxes P: 10 × 0.5, I: 2 × 0.8, D: 3 × (−0.2). The values 5.0, 1.6 and −0.6 flow into a motor command box that reads 6.0."><figcaption>Work out the three parts separately, then just add them to get the motor command 6.0. This is the table above drawn as a picture.</figcaption></figure>
 <p class="formula">command = K<sub>p</sub> · e + K<sub>i</sub> · Σ(e · Δt) + K<sub>d</sub> · (Δe / Δt)</p>
 <p class="read">How to read it: "the command is the sum of three terms. The proportional term is the gain K<sub>p</sub> times the present error e. The integral term is the gain K<sub>i</sub> times (all the past errors e, each multiplied by a short time Δt, added up; Σ means a sum). The derivative term is the gain K<sub>d</sub> times (the change of the error Δe divided by the time Δt, that is, how fast the error is changing)."</p>
-<h3>Comparing the three controllers</h3>
+<h3 id="s2-1-en">Comparing the three controllers</h3>
 <p>The example sends a cart of mass 1 to the target position 1.0 m. Friction slows the cart, and a constant force of 0.5 (a slope, or wind) works against the motor. The P gain is the same, 10, and I and D are added one at a time.</p>
 <table>
 <tr><th>controller</th><th>gains (Kp, Ki, Kd)</th><th>overshoot</th><th>error at the end</th><th>within 2% of the target for good after</th></tr>
@@ -197,15 +203,17 @@ S . # . G
 <tr><td>PI</td><td>(10, 2, 0)</td><td>0.369 m</td><td>+0.001 m</td><td>4.49 s</td></tr>
 <tr><td>PID</td><td>(10, 2, 3)</td><td>0.063 m</td><td>−0.005 m</td><td>5.71 s</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-pid-compare.en.png" alt="Three bar charts. Overshoot: P 0.281, PI 0.369, PID 0.063 m. Error at the end: P +0.050, PI +0.001, PID −0.005 m. Time within 2% of target for good: P never, PI 4.49 s, PID 5.71 s."><figcaption>PI has almost no final error but the largest overshoot, and PID has the smallest overshoot. The numbers of the table are compared as bars.</figcaption></figure>
 <p>Let us read each controller's "typical character" from the picture <code>pid_control.png</code>.</p>
 <ul>
 <li><strong>P</strong> (blue): it overshoots the target (to 1.28 m), wobbles and settles, but it stops at <strong>0.95 m</strong>, not at 1.0. An error of 0.05 m is left. The reason is simple. The slope pushes the cart back with a constant force of 0.5, and a P controller only pushes when there is an error. For the cart to stand still the motor command must be 0.5, and a P command is 10 × error, so it balances when the error = 0.5 / 10 = 0.05. That is exactly the +0.050 in the output.</li>
 <li><strong>PI</strong> (orange): the I term keeps collecting the leftover error, and finally drives it to zero (+0.001 m). But undoing what it collected makes it overshoot the target even more (overshoot 0.369 m, up to about 1.37 m), so it wobbles for a while.</li>
 <li><strong>PID</strong> (green): the D term notices "we are rushing towards the target too fast" and brakes, so the overshoot falls sharply to 0.063 m and there is hardly any wobble. The final error is near 0 as well. In exchange, D holds the speed down, so it starts a little slower (0.550 m at 0.5 s, against 0.750 m for P).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-p-steady-error.en.png" alt="A graph of remaining error (horizontal) against motor command strength (vertical). A rising blue line is 10 × error; a red dashed horizontal line is the slope pushing back, 0.5. An amber dot marks where they meet, at an error of 0.05 m."><figcaption>A P controller only pushes while there is an error, so it stops at 0.05 m, where its command equals the constant force 0.5.</figcaption></figure>
 <p>In short: P "reacts fast but falls short against a constant disturbance"; I "removes that leftover error but increases the overshoot"; D "damps the overshoot but makes the reaction a little slower". Changing the gains changes the balance between these three characters, so in practice one adjusts the gains bit by bit (tuning) to find the wanted behaviour. This is why PID is used almost everywhere, from motor speed to a drone's attitude.</p>
 
-<h2>3. Following the path: pure pursuit and MPC</h2>
+<h2 id="s3-en">3. Following the path: pure pursuit and MPC</h2>
 <div class="intuition">
 <p>Ride a bicycle and look at one point ahead, steering towards it. If you look only just in front of the wheel you keep jerking the handlebars, and if you look too far you cut the corners of the road. When following a path too, "how far ahead to look" matters.</p>
 </div>
@@ -215,9 +223,11 @@ S . # . G
 <dt>model predictive control (MPC)</dt><dd>simulate the commands for the next few seconds in advance with a model and optimise them, execute only the first command, then plan again</dd>
 </dl></div>
 <p>Pure pursuit repeats 20 times a second (the example's time step is 0.05 s). Each time it picks the point 0.5 m ahead on the path, finds the difference between the robot's heading and the direction of that point, and decides a suitable turning rate. We deliberately put a 5% random error into the motor speed. In this run the robot reached the goal in <strong>30.0 s</strong>, stayed on average 8.1 cm (at most 21.3 cm) from the planned path, and never touched a real wall (0 collisions). In the picture the red dashed line (the route actually driven) lies almost on top of the blue line (the planned route) and cuts corners only a little. The clearance gained from inflation absorbs this corner-cutting.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-look-ahead.en.png" alt="Three panels. Left: a dashed circle around the robot and the route point picked ahead. Middle: with a short look-ahead the red dashed path keeps wobbling around the blue route. Right: with a long one the red dashed path smoothly cuts the corner."><figcaption>How far ahead you look decides between wobbling and cutting the corner. A sketch of the idea.</figcaption></figure>
 <p>To summarise the loop: on the map A* lays out a route (<em>plan</em>), pure pursuit decides the turning rate that follows it (<em>control</em>), the motors move (<em>act</em>), the sensors measure the position again (<em>sense</em>), and it repeats. This flow is the basic structure of mobile robots, from vacuum robots to delivery robots.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-plan-follow-loop.en.png" alt="Four boxes joined by clockwise arrows in a loop. 1 plan: A* plans a route on the map. 2 control: pure pursuit sets the turning speed. 3 act: the motors move. 4 sense: sensors measure the position again. The word repeat is in the middle."><figcaption>The sense-plan-act loop and where this chapter's tools fit into it. A sketch of the idea.</figcaption></figure>
 
-<h2>4. ROS 2: how robot software is wired together</h2>
+<h2 id="s4-en">4. ROS 2: how robot software is wired together</h2>
 <div class="intuition">
 <p>Think of the kitchen of a large restaurant. The person taking orders, the one cooking and the one serving each do only their own job. They do not talk to each other directly: order slips are pinned on a board and whoever needs one takes it. In a real robot too, dozens of programs such as drivers, perception, localization, planning and control run at the same time, and ROS 2 is the tool that lets them exchange messages through such "boards".</p>
 </div>
@@ -254,9 +264,11 @@ class SafetyStop(Node):
 rclpy.init()
 rclpy.spin(SafetyStop())</code></pre>
 <p>Let us read this code slowly. <code>SafetyStop</code> is one node. <code>create_subscription(LaserScan, "/scan", self.on_scan, …)</code> is a request: "whenever a new message arrives on the <code>/scan</code> topic, call the function <code>on_scan</code>". <code>on_scan</code> finds the distance to the nearest object in the scan (<code>nearest</code>); if that distance is less than 0.5 m (<code>min_distance</code>) it sets the forward speed to 0, otherwise to 0.3 m/s, and publishes that on the <code>/cmd_vel</code> topic. The sensor stream is received best-effort (<code>qos_profile_sensor_data</code>) and the velocity command is sent reliably (the default setting).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-pubsub.en.png" alt="A LiDAR driver node publishes to the /scan (LaserScan) topic, and the SafetyStop node subscribes to it. SafetyStop publishes to the /cmd_vel (Twist) topic, and a motors node subscribes. /scan is marked QoS best effort and /cmd_vel QoS reliable."><figcaption>Nodes never talk to each other directly; they post to and pick up from topics. The different QoS for the sensor stream and the speed command matches the code. A sketch of the idea.</figcaption></figure>
 <p>Around this core there is an ecosystem: <strong>Nav2</strong> (map server, AMCL particle-filter localization, planner and controller servers, behaviour trees), <strong>slam_toolbox</strong> for 2-D SLAM, <strong>MoveIt</strong> for robot-arm motion planning, <strong>RViz</strong> for visualisation, <strong>rosbag</strong> for recording and replaying data, and simulators such as Gazebo. The particle-filter example of the previous chapter corresponds to AMCL, and this chapter's map → planner → controller example corresponds to the same pipeline in Nav2.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-nav2-mapping.en.png" alt="Four double-headed arrows join two columns. The occupancy-grid map (map_plan_follow.py) matches the map server, particle-filter localization (last chapter) matches AMCL, A* route planning matches the planner server, and pure pursuit matches the controller server."><figcaption>The examples of this and the last chapter pair up with the parts of Nav2.</figcaption></figure>
 
-<h2>5. Learning in robotics</h2>
+<h2 id="s5-en">5. Learning in robotics</h2>
 <div class="intuition">
 <p>So far people have designed the rules of planning and control one by one. But some jobs are hard to write as rules. How to grasp a cup when cups come in all shapes, or how to walk on a slippery floor, are easier to learn by practice than to write down as rules. Learning comes into robots too.</p>
 </div>
@@ -273,8 +285,9 @@ rclpy.spin(SafetyStop())</code></pre>
 <li><strong>Imitation learning</strong> learns from human demonstrations.</li>
 <li>Most recently, <strong>vision-language-action models</strong> extend large multimodal models (<a class="xref" href="../multimodal/" title="Multimodal AI">Chapter 36</a>) to output robot actions, so that a single model can follow instructions such as "put the cup in the sink" across many tasks. This is promising, but still much less reliable than the language models it builds on.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-sim-to-real.en.png" alt="On the left, three blue boxes: vary the friction, vary the mass, vary the lighting (domain randomization). An arrow leads to a learned-policy robot icon, then a red dashed arrow labelled cross the gap leads to a box for the real robot."><figcaption>A policy learned in the simulator while conditions are varied then has to cross the sim-to-real gap to be used on the real robot. A sketch of the idea.</figcaption></figure>
 
-<h2>6. Self-driving cars</h2>
+<h2 id="s6-en">6. Self-driving cars</h2>
 <div class="intuition">
 <p>A self-driving car is a robot that runs everything in this chapter and the last one at motorway speed. It looks at its surroundings (sense), knows where it is (localization), expects how other cars will move (prediction), decides which road to take (planning), and moves the wheel and pedals (control).</p>
 </div>
@@ -284,8 +297,10 @@ rclpy.spin(SafetyStop())</code></pre>
 <dt>long tail</dt><dd>the long list of unusual situations that happen rarely and are therefore hard to practise</dd>
 </dl></div>
 <p>The self-driving stack mirrors this chapter. Sensor fusion of camera, LiDAR and radar; recognising lanes, vehicles, pedestrians and signs; localization against a high-definition map; <em>prediction</em> of what every other road user will do; behaviour planning and motion planning; and steering, acceleration and braking control. Robotaxi services operate at level 4 in some cities. The hardest part is the <em>long tail</em> of rare situations: unusual vehicles, construction zones, people behaving unexpectedly. That is why safety arguments, simulation of millions of scenarios, redundancy and remote assistance matter as much as the models. Building and running AI systems in practice continues in <a class="xref" href="../ai-systems/" title="AI Systems and Hardware">Chapter 48</a>, and evaluation and trust in <a class="xref" href="../eval-trust/" title="Trustworthy Evaluation">Chapter 49</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-driving-stack.en.png" alt="A flow chart of six boxes joined by arrows: 1 sensor fusion, 2 perception, 3 localization, 4 prediction, 5 planning, 6 control (a green box)."><figcaption>The self-driving stack follows the steps of this and the last chapter, from sensing to control. A sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-long-tail.en.png" alt="A bar chart. Five tall blue bars on the left are common situations; many low amber bars stretch to the right as the long tail (unusual vehicles, work zones, unexpected people)."><figcaption>Common situations get plenty of practice, but rare ones are many and each is hard to practise. The bar heights are made up to show the idea. A sketch of the idea.</figcaption></figure>
 
-<div class="key"><p><strong>Summary of this chapter</strong></p>
+<div class="key" id="summary-en"><p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>Path planning is search on a map. Inflating obstacles by the robot's radius lets us plan for a point, and A* expands the cell with the smallest g + h first and finds the shortest path (in the example: 62 cells, 15.27 m).</li>
 <li>Feedback control turns the error into a motor command. P reacts to the present error, I to the accumulated error, D to the speed of change of the error.</li>
@@ -295,7 +310,7 @@ rclpy.spin(SafetyStop())</code></pre>
 <li>Learning is used in robots too, but real trial and error is dangerous, so simulation and imitation learning matter. A self-driving car is the sum of all this, and the hardest part is the rare situations.</li>
 </ul></div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li>(By hand) Compute a PID command. The gains are Kp = 8, Ki = 2, Kd = 3; the error is 0.2, the accumulated past error 0.5, and the speed of change of the error −0.1. What are the P, I and D parts and the total? <em>Hint: each part is gain × its value: 8 × 0.2, 2 × 0.5, 3 × (−0.1).</em></li>
@@ -313,21 +328,23 @@ rclpy.spin(SafetyStop())</code></pre>
 <p><strong>이 장에서 하는 일:</strong> 감지–계획–행동 순환의 뒤쪽 절반을 배웁니다. 지도에서 가고 싶은 곳까지 <em>경로를 계획</em>하고, 그 경로를 <em>피드백 제어</em>(P, PI, PID)로 따라가고, 여러 프로그램을 <em>ROS 2</em>로 엮고, 로봇에서 <em>학습</em>이 어떻게 쓰이는지 보고, 이 모두가 모인 <em>자율주행</em>을 봅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>내비게이션 앱은 "어느 길로 갈까"를 정해 주지만, 핸들을 돌리고 가속 페달을 밟는 것은 운전자입니다. 로봇도 마찬가지로 "어느 길로 갈까"(계획)와 "그 길을 벗어나지 않게 모터를 어떻게 움직일까"(제어)가 서로 다른 일입니다. 둘 다 잘해야 로봇이 목적지에 도착합니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>와트의 원심 조속기와 맥스웰의 「조속기에 관하여」 (1788년, 1868년)</h3>
 <p>증기 기관은 일이 많아지면 느려지고 적어지면 빨라져서, 공장 기계를 돌리기에는 속도가 들쭉날쭉했습니다. 1788년 제임스 와트는 이 문제를 풀려고 기관에 원심 조속기를 달았습니다. 같은 원리의 장치는 앞서 17세기에 풍차와 물레방아를 조절하는 데 쓰였다고 합니다. 조속기는 기관이 돌리는 축에 공 두 개를 매단 모양입니다. 기관이 빨라지면 공이 바깥으로 올라가고, 그 움직임이 증기 밸브를 닫아서 기관을 늦춥니다. 반대로 느려지면 공이 내려와 밸브가 열립니다. 사람이 밸브를 잡고 있지 않아도 기관이 스스로 속도를 지킵니다.</p>
 <p>그런데 기관이 빨라지자 조속기가 말썽을 부렸습니다. 지나치게 고치려다 밸브가 열렸다 닫혔다 하며 기관이 덜컹거리기도 했습니다. 1868년 물리학자 제임스 클러크 맥스웰은 「조속기에 관하여」라는 논문에서 이 문제를 수학으로 따졌습니다. 조속기의 움직임을 식으로 쓰고, 흔들림이 점점 커지지 않고 잦아들어야 안정이라는 것을 보였습니다. 오늘날 제어 이론의 고전으로 꼽히는 논문입니다.</p>
-<figure class="story-figure"><img src="../content/robot-control/media/story.ko.png" alt="왼쪽은 회전하는 축에 팔 두 개로 매달린 공 두 개와 위아래로 움직이는 고리, 고리에 연결된 증기 밸브를 그린 조속기 스케치. 오른쪽은 같은 일을 네모 상자와 화살표로 그린 피드백 고리: 원하는 속도, 오차, 밸브 조절, 엔진과 실제 속도, 그리고 속도를 재서 오차로 되돌아가는 화살표."><figcaption>왼쪽 조속기 스케치는 실제 크기나 모양이 아니라 원리를 보이려고 단순하게 그렸습니다. 오른쪽은 같은 장치를 "재서 되돌리는" 고리로 다시 그린 것입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-story-governor-timeline.ko.png" alt="가로 시간선 위의 점 셋. 17세기: 풍차와 물레방아를 조절하는 같은 원리의 장치. 1788년: 와트가 증기 기관에 원심 조속기를 달았다. 1868년: 맥스웰의 「조속기에 관하여」, 흔들림이 잦아들어야 안정."><figcaption>조속기 이야기의 세 장면을 시간 순서로 놓았습니다. 장치가 먼저 나왔고, 그 움직임을 수학으로 따진 것은 1868년이었습니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/story.ko.png" alt="왼쪽은 회전하는 축에 팔 두 개로 매달린 공 두 개와 위아래로 움직이는 고리, 고리에 연결된 증기 밸브를 그린 조속기 스케치. 오른쪽은 같은 일을 네모 상자와 화살표로 그린 피드백 고리: 원하는 속도, 오차, 밸브 조절, 엔진과 실제 속도, 그리고 속도를 재서 오차로 되돌아가는 화살표."><figcaption>왼쪽 조속기 스케치는 실제 크기나 모양이 아니라 원리를 보이려고 단순하게 그렸습니다. 오른쪽은 같은 장치를 "재서 되돌리는" 고리로 다시 그린 것입니다.</figcaption></figure>
 <p>조속기는 이 장의 <strong>피드백 제어</strong>가 처음 모습을 드러낸 곳입니다. 결과(속도)를 재서 원하는 값과 비교하고, 그 오차로 다음 행동(밸브)을 정합니다. 로봇의 바퀴 속도나 팔 관절을 P, PI, PID로 제어하는 일도 같은 구조입니다. 또 맥스웰이 가르쳐 주었듯 되돌리는 정도가 너무 세면 흔들리기만 하므로 값을 잘 맞추어야 합니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Centrifugal_governor">Wikipedia — Centrifugal governor</a> · <a href="https://www.ee.cityu.edu.hk/~gchen/pdf/JCMaxwell.pdf">Chen — J. C. Maxwell and "On Governors" (City University of Hong Kong)</a></p>
 </div>
 <p>앞 장에서 로봇은 자기 위치를 추정하고 지도를 만들었습니다. 그 지도만으로는 아직 움직일 수 없습니다. 길을 찾고, 그 길을 따라 정확히 움직이고, 수십 개의 프로그램이 서로 어긋나지 않게 돌아가야 합니다. 청소 로봇이 가구를 피해 방을 훑고, 드론이 한 자리에 가만히 떠 있고, 자율주행차가 차선 가운데를 달리는 일이 모두 이 장의 내용으로 이루어집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-plan-vs-control.ko.png" alt="왼쪽은 벽 두 개가 있는 지도에서 출발점 S에서 목표 G까지 파란 경로를 찾은 그림. 오른쪽은 파란 선 위를 가려는 로봇이 빨간 점선으로 조금씩 흔들리며 가는 모습. 가운데 화살표에 경로라고 적혀 있다."><figcaption>계획은 길을 정하고, 제어는 그 길에서 벗어나지 않게 모터를 고칩니다. 두 일이 서로 다르고, 계획의 결과(경로)가 제어의 입력이 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 경로 계획</h2>
+<h2 id="s1-ko">1. 경로 계획</h2>
 <div class="intuition">
 <p>지도 앱에서 출발지와 도착지를 넣으면 앱은 가능한 길들을 따져 보고 가장 짧거나 빠른 길을 알려 줍니다. 로봇의 경로 계획도 같습니다. 지도(격자)를 놓고, 막히지 않은 칸을 이어서 출발점에서 목표까지 이르는 가장 짧은 길을 찾습니다.</p>
 </div>
@@ -337,9 +354,10 @@ rclpy.spin(SafetyStop())</code></pre>
 <dt>팽창 (inflation)</dt><dd>모든 장애물을 로봇 반지름만큼 뚱뚱하게 만드는 것. 그러면 로봇을 점으로 보고 계획해도 몸체가 벽에 닿지 않는다</dd>
 <dt>A*</dt><dd>"지금까지 온 비용 g + 목표까지 남은 거리의 추정 h"가 가장 작은 칸부터 펼쳐 나가는 탐색. h가 실제 남은 거리를 넘지 않는 한 최단 경로를 찾는다 (<a class="xref" href="../heuristic-search/" title="탐색 II: 휴리스틱과 게임">10장</a>)</dd>
 </dl></div>
-<h3>팽창: 둥근 로봇을 점으로</h3>
+<h3 id="s1-1-ko">팽창: 둥근 로봇을 점으로</h3>
 <p>로봇이 반지름 0.3 m의 둥근 몸체라면, 벽에서 0.3 m 안쪽으로는 중심이 갈 수 없습니다. 그러니 벽을 0.3 m만큼 뚱뚱하게 만들면, 로봇의 중심은 점이라고 생각하고 길을 계획해도 됩니다. 예제 <a href="#ex-map_plan_follow">map_plan_follow.py</a>에서 칸 하나는 0.2 m이므로 0.3 m는 칸 2개입니다. 막힌 칸(막혔거나 모르는 칸)은 403개였는데 팽창하면 1104개로 늘어납니다. 일부러 "모르는 칸"도 막힌 것으로 칩니다. 본 적 없는 곳으로는 가지 않는 조심스러운 선택입니다.</p>
-<h3>A*를 손으로 따라가기</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-inflation.ko.png" alt="왼쪽은 반지름 0.3 m의 둥근 로봇이 벽에 닿아 있는 그림. 오른쪽은 벽이 0.3 m만큼 두꺼워지고 로봇의 중심이 점 하나로 그려진 그림. 아래에 칸 하나 0.2 m, 막힌 칸 403개가 1104개로 늘어난다고 적혀 있다."><figcaption>벽을 로봇 반지름만큼 키우면 로봇은 점으로 생각해도 몸체가 벽에 닿지 않습니다. 이 예제에서는 이렇게 해서 막힌 칸이 403개에서 1104개로 늘었습니다.</figcaption></figure>
+<h3 id="s1-2-ko">A*를 손으로 따라가기</h3>
 <p>5칸 × 3칸의 작은 격자에서 출발(S)은 (1,0), 목표(G)는 (1,4)이고, (1,2)가 벽(#)입니다. 위, 아래, 왼쪽, 오른쪽으로만 가고 한 걸음 비용은 1입니다. 행과 열은 0부터 셉니다.</p>
 <pre><code>. . . . .
 S . # . G
@@ -353,13 +371,15 @@ S . # . G
 <tr><td rowspan="2">(1,1) (가장 작은 f = 4.00)</td><td>(0,1)</td><td>2</td><td>√10 ≈ 3.16</td><td>5.16</td></tr>
 <tr><td>(2,1)</td><td>2</td><td>3.16</td><td>5.16</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-astar-grid.ko.png" alt="5칸 × 3칸 격자. 출발 S는 (1,0), 목표 G는 (1,4), 벽은 (1,2). (1,1)에는 4.00, 나머지 이웃 칸에는 5.12 또는 5.16이 적혀 있다. 오른쪽에 번호 붙은 상자 세 개가 순서를 설명한다."><figcaption>(1,1)의 f가 4.00으로 가장 작아서 먼저 펼쳐집니다. 그다음 벽을 만나면 후보의 f가 올라가 벽을 돌아가는 쪽을 살펴봅니다.</figcaption></figure>
 <p>출발점 다음에는 목표 쪽 칸 (1,1)이 f = 4.00으로 가장 유망하므로 먼저 펼칩니다. 그런데 그다음 칸 (1,2)는 벽입니다. 그래서 새로 얻은 후보들의 f는 5.16까지 올라가고, 이제 A*는 벽을 돌아가는 쪽을 살펴봅니다. 이것이 A*의 모양입니다. 목표 쪽으로 곧장 가 보다가 막히면 점수가 올라가면서 다른 길로 방향을 바꿉니다. 예제는 위·아래·왼쪽·오른쪽에 대각선 4방향을 더해 8방향으로 움직이고, 대각선 한 걸음의 비용은 √2 ≈ 1.41입니다.</p>
-<h3>예제의 결과</h3>
+<h3 id="s1-3-ko">예제의 결과</h3>
 <p>예제의 세계는 10 m × 10 m 방이고, 두 개의 긴 벽이 있습니다. 한 벽은 아래에서 올라오며 위쪽에 틈이 있고, 다른 벽은 위에서 내려오며 아래쪽에 틈이 있습니다. 출발점 (1, 1)에서 목표 (9, 1)까지 직선 거리는 8.0 m이지만 벽 때문에 틈을 두 번 지나야 합니다. A*가 찾은 경로는 62칸, 길이 <strong>15.27 m</strong>이고 칸 691개를 펼쳤습니다. 그림 <code>map_plan_follow.png</code>의 파란 선이 그 경로입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-astar-result.ko.png" alt="막대 그래프 두 개. 왼쪽은 길이: 직선 거리 8.0 m, A* 경로 15.27 m. 오른쪽은 칸 수: 경로의 칸 62, 펼친 칸 691."><figcaption>벽 때문에 실제 길은 직선 거리의 두 배 가까이 되고, 그 길을 찾으려고 62칸보다 훨씬 많은 691칸을 살펴보았습니다.</figcaption></figure>
 <p>먼저 지도도 만들어야 합니다. 이 예제는 앞 장의 점유 격자와 같은 방법으로, 120개 빔의 시뮬레이션 LiDAR를 9곳에서 스캔해서 50 × 50 지도를 만듭니다. 비어 있음 2097칸, 막힘 346칸, 모름 57칸(대부분 어떤 빔도 닿을 수 없는 상자 안쪽)이고, 지도가 판단을 내린 칸의 99.9%가 실제 세계와 일치합니다. 이 예제에서는 스캔 위치를 알고 있다고 가정합니다. 실제로는 위치 추정과 지도 작성을 함께 하는 SLAM이 필요합니다(<a class="xref" href="../robotics/" title="로봇: 위치 추정과 지도">46장</a>).</p>
 <p><strong>더 알아보기 (선택):</strong> 관절이 많은 로봇 팔의 형상 공간은 차원이 너무 커서 격자를 쓸 수 없습니다. 그런 경우에는 RRT나 PRM처럼 무작위로 충돌 없는 자세를 많이 뽑아 서로 이어 보는 <em>표본 기반</em> 계획기를 씁니다.</p>
 
-<h2>2. 피드백 제어: P, PI, PID</h2>
+<h2 id="s2-ko">2. 피드백 제어: P, PI, PID</h2>
 <div class="intuition">
 <p>샤워기 물 온도를 맞추는 일을 떠올려 보세요. 물이 너무 차면 뜨거운 쪽으로 돌리고, 너무 뜨거우면 되돌립니다. 얼마나 틀렸는지 보고(오차), 그만큼 반대로 조절하고, 다시 확인하는 것이 <strong>피드백 제어</strong>입니다. 많이 틀렸으면 많이 돌리고 조금 틀렸으면 조금 돌립니다. 이것이 P 제어입니다.</p>
 </div>
@@ -382,9 +402,10 @@ S . # . G
 <tr><td>D</td><td>3 × (−0.2)</td><td>−0.6</td></tr>
 <tr><td><strong>모터 명령</strong></td><td>5.0 + 1.6 + (−0.6)</td><td><strong>6.0</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-pid-calc.ko.png" alt="왼쪽 입력 상자 셋(지금 오차 0.5, 쌓인 오차 0.8, 오차의 변화 속도 −0.2)이 각각 P: 10 × 0.5, I: 2 × 0.8, D: 3 × (−0.2) 상자로 이어지고, 값 5.0, 1.6, −0.6이 오른쪽 모터 명령 6.0 상자로 모인다."><figcaption>세 부분을 따로 계산한 뒤 더하기만 하면 모터 명령 6.0이 됩니다. 위 표를 그림으로 그린 것입니다.</figcaption></figure>
 <p class="formula">명령 = K<sub>p</sub> · e + K<sub>i</sub> · Σ(e · Δt) + K<sub>d</sub> · (Δe / Δt)</p>
 <p class="read">읽는 법: "명령은 세 항의 합입니다. 비례항은 이득 K<sub>p</sub> 곱하기 지금의 오차 e. 적분항은 이득 K<sub>i</sub> 곱하기 (지나간 모든 오차 e에 짧은 시간 Δt를 곱해 더한 값, Σ는 합). 미분항은 이득 K<sub>d</sub> 곱하기 (오차의 변화 Δe를 시간 Δt로 나눈 것, 곧 오차의 변하는 속도)."</p>
-<h3>세 제어기 비교</h3>
+<h3 id="s2-1-ko">세 제어기 비교</h3>
 <p>예제는 질량 1의 수레를 목표 위치 1.0 m까지 보냅니다. 마찰이 수레를 늦추고, 모터에 맞서는 일정한 힘 0.5(경사면이나 바람)가 있습니다. P 이득은 10으로 같게 두고 I와 D를 하나씩 더합니다.</p>
 <table>
 <tr><th>제어기</th><th>이득 (Kp, Ki, Kd)</th><th>오버슈트</th><th>끝의 오차</th><th>목표의 2% 안에 계속 머문 시점</th></tr>
@@ -392,15 +413,17 @@ S . # . G
 <tr><td>PI</td><td>(10, 2, 0)</td><td>0.369 m</td><td>+0.001 m</td><td>4.49초</td></tr>
 <tr><td>PID</td><td>(10, 2, 3)</td><td>0.063 m</td><td>−0.005 m</td><td>5.71초</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-pid-compare.ko.png" alt="막대 그래프 세 개. 오버슈트: P 0.281, PI 0.369, PID 0.063 m. 끝의 오차: P +0.050, PI +0.001, PID −0.005 m. 목표의 2% 안에 계속 머문 시점: P는 끝내 안 들어옴, PI 4.49초, PID 5.71초."><figcaption>PI는 끝의 오차가 가장 작지만 오버슈트가 가장 크고, PID는 오버슈트가 가장 작습니다. 표의 숫자를 막대로 비교한 것입니다.</figcaption></figure>
 <p>그림 <code>pid_control.png</code>를 보면서 세 제어기의 "전형적인 성격"을 읽어 봅시다.</p>
 <ul>
 <li><strong>P</strong>(파랑): 목표를 지나쳤다가(1.28 m) 흔들리며 자리를 잡는데, 목표 1.0이 아니라 <strong>0.95 m</strong>에서 멈춥니다. 오차가 0.05 m 남습니다. 이유는 간단합니다. 경사가 일정한 힘 0.5로 수레를 뒤로 미는데, P 제어기는 오차가 있을 때만 밉니다. 수레가 멈춰 있으려면 모터 명령이 0.5여야 하고, P 제어기의 명령은 10 × 오차이므로 오차 = 0.5 / 10 = 0.05가 되어야 균형이 잡힙니다. 정확히 출력의 +0.050입니다.</li>
 <li><strong>PI</strong>(주황): I 항이 남은 오차를 계속 쌓아 모아서 결국 오차를 0으로 만듭니다(+0.001 m). 하지만 쌓인 값을 되돌리느라 목표를 더 많이 지나칩니다(오버슈트 0.369 m, 최대 약 1.37 m). 그래서 한동안 흔들립니다.</li>
 <li><strong>PID</strong>(초록): D 항이 "너무 빨리 목표로 달려간다"를 알아채고 브레이크를 걸어서 오버슈트가 0.063 m로 확 줄고 거의 흔들리지 않습니다. 끝의 오차도 0에 가깝습니다. 대신 D가 속도를 누르는 만큼 처음에 조금 느리게 출발합니다(0.5초 때 0.550 m, P는 0.750 m).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-p-steady-error.ko.png" alt="가로축 남은 오차, 세로축 모터 명령의 세기 그래프. 오른쪽 위로 올라가는 파란 직선은 10 × 오차, 빨간 점선 수평선은 경사가 뒤로 미는 힘 0.5. 두 선이 만나는 오차 0.05 m에 주황 점이 있다."><figcaption>P 제어기는 오차가 있어야만 밀기 때문에, 명령이 일정한 힘 0.5와 같아지는 오차 0.05 m에서 멈춥니다.</figcaption></figure>
 <p>정리하면 P는 "빠르게 반응하지만 일정한 방해에는 못 미치고", I는 "그 남은 오차를 없애지만 오버슈트를 키우고", D는 "그 오버슈트를 누르지만 반응을 조금 느리게 합니다." 이득을 바꾸면 세 성격의 균형이 달라지므로, 실제로는 이득을 조금씩 고쳐 가며(튜닝) 원하는 모습을 찾습니다. 모터 속도부터 드론의 자세까지 거의 모든 곳에 쓰이는 이유입니다.</p>
 
-<h2>3. 경로 따라가기: 순수 추종과 MPC</h2>
+<h2 id="s3-ko">3. 경로 따라가기: 순수 추종과 MPC</h2>
 <div class="intuition">
 <p>자전거를 타고 앞의 한 점을 바라보며 그쪽으로 핸들을 꺾어 보세요. 바로 발밑만 보면 계속 핸들을 흔들게 되고, 너무 먼 곳을 보면 길의 모퉁이를 가로질러 갑니다. 경로를 따라갈 때도 "얼마나 앞을 볼 것인가"가 중요합니다.</p>
 </div>
@@ -410,9 +433,11 @@ S . # . G
 <dt>모델 예측 제어 (model predictive control, MPC)</dt><dd>앞으로 몇 초 동안의 명령을 모델로 미리 시뮬레이션해서 최적화하고, 첫 명령만 실행한 뒤 다시 계획하는 방법</dd>
 </dl></div>
 <p>순수 추종은 1초에 20번(예제의 시간 단계 0.05초) 반복합니다. 매번 경로에서 0.5 m 앞의 점을 고르고, 로봇의 방향과 그 점의 방향 차이를 구해서 알맞은 회전 속도를 정합니다. 모터 속도에는 5%의 무작위 오차를 일부러 넣었습니다. 이렇게 돌린 결과 로봇은 <strong>30.0초</strong> 만에 목표에 도달했고, 계획된 경로에서 평균 8.1 cm(최대 21.3 cm) 떨어졌으며, 진짜 벽에 닿은 적이 한 번도 없습니다(충돌 0). 그림에서 빨간 점선(실제로 달린 길)이 파란 선(계획한 길)에 거의 겹쳐 있고, 모퉁이에서만 조금 가로지릅니다. 팽창으로 확보한 여유가 이 가로지르기를 흡수합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-look-ahead.ko.png" alt="세 칸 그림. 왼쪽: 로봇 둘레의 점선 원과 경로 위에서 고른 앞의 점. 가운데: 전방 주시가 짧으면 빨간 점선이 파란 경로 둘레에서 계속 흔들린다. 오른쪽: 길면 빨간 점선이 모퉁이를 가로질러 부드럽게 간다."><figcaption>앞을 얼마나 보느냐에 따라 흔들리거나 모퉁이를 가로지릅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 순환을 정리하면 이렇습니다. 지도에서 A*가 길을 짜고(<em>계획</em>), 순수 추종이 그 길로 가도록 회전 속도를 정하고(<em>제어</em>), 모터가 움직이고(<em>행동</em>), 센서로 다시 위치를 재서 이를 되풀이합니다(<em>감지</em>). 이 흐름이 로봇 청소기부터 배달 로봇까지 이동 로봇의 기본 구조입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-plan-follow-loop.ko.png" alt="네모 넷이 시계 방향 화살표로 이어진 고리. 1 계획: A*가 지도에서 길을 짠다, 2 제어: 순수 추종이 회전 속도를 정한다, 3 행동: 모터가 움직인다, 4 감지: 센서로 다시 위치를 잰다. 가운데에 되풀이라고 적혀 있다."><figcaption>감지–계획–행동의 순환이 이 장의 도구들과 어떻게 맞물리는지 보여 줍니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. ROS 2: 로봇 소프트웨어를 엮는 방법</h2>
+<h2 id="s4-ko">4. ROS 2: 로봇 소프트웨어를 엮는 방법</h2>
 <div class="intuition">
 <p>큰 식당의 주방을 생각해 보세요. 주문을 받는 사람, 굽는 사람, 서빙하는 사람이 각자 자기 일만 합니다. 서로 직접 말을 걸지 않고, 게시판에 "주문서"를 붙이고 필요한 사람이 가져갑니다. 실제 로봇도 드라이버, 인식, 위치 추정, 계획, 제어 같은 수십 개의 프로그램이 동시에 돌아가며, 이것들이 "게시판"으로 서로 메시지를 주고받게 해 주는 도구가 ROS 2입니다.</p>
 </div>
@@ -449,9 +474,11 @@ class SafetyStop(Node):
 rclpy.init()
 rclpy.spin(SafetyStop())</code></pre>
 <p>이 코드를 천천히 읽어 봅시다. <code>SafetyStop</code>은 노드 하나입니다. <code>create_subscription(LaserScan, "/scan", self.on_scan, …)</code>은 "<code>/scan</code> 토픽에 새 메시지가 오면 <code>on_scan</code> 함수를 불러 달라"는 신청입니다. <code>on_scan</code>은 스캔에서 가장 가까운 물체까지의 거리를 구하고(<code>nearest</code>), 그 거리가 0.5 m(<code>min_distance</code>)보다 작으면 앞으로 가는 속도를 0으로, 아니면 0.3 m/s로 정해서 <code>/cmd_vel</code> 토픽에 발행합니다. 센서 흐름은 최선 노력(<code>qos_profile_sensor_data</code>), 속도 명령은 신뢰성(기본 설정)으로 받습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-pubsub.ko.png" alt="LiDAR 드라이버(노드)가 /scan(LaserScan) 토픽에 발행하고, SafetyStop 노드가 이를 구독한다. SafetyStop은 /cmd_vel(Twist) 토픽에 발행하고 모터 노드가 구독한다. /scan은 QoS 최선 노력, /cmd_vel은 신뢰성이라고 적혀 있다."><figcaption>노드는 서로 직접 말하지 않고 토픽에 붙이고 가져갑니다. 센서 흐름과 속도 명령의 QoS가 다른 것도 코드와 같습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 핵심 주위에 생태계가 있습니다. <strong>Nav2</strong>(지도 서버, AMCL 파티클 필터 위치 추정, 계획기 서버와 제어기 서버, 행동 트리), 2차원 SLAM을 위한 <strong>slam_toolbox</strong>, 로봇 팔 동작 계획을 위한 <strong>MoveIt</strong>, 시각화를 위한 <strong>RViz</strong>, 데이터 기록과 재생을 위한 <strong>rosbag</strong>, 그리고 Gazebo 같은 시뮬레이터입니다. 앞 장의 파티클 필터 예제는 AMCL에, 이 장의 지도 → 계획기 → 제어기 예제는 Nav2의 같은 파이프라인에 대응합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-nav2-mapping.ko.png" alt="두 열을 잇는 양방향 화살표 네 줄. 점유 격자 지도(map_plan_follow.py)는 지도 서버, 파티클 필터 위치 추정(앞 장)은 AMCL, A* 경로 계획은 계획기 서버, 순수 추종은 제어기 서버에 대응한다."><figcaption>이 장과 앞 장의 예제가 Nav2의 각 부분과 같은 짝을 이룹니다.</figcaption></figure>
 
-<h2>5. 로보틱스에서의 학습</h2>
+<h2 id="s5-ko">5. 로보틱스에서의 학습</h2>
 <div class="intuition">
 <p>지금까지는 사람이 계획과 제어의 규칙을 하나하나 설계했습니다. 그런데 사람이 규칙으로 쓰기 어려운 일이 있습니다. 컵의 모양이 제각각일 때 어떻게 잡을지, 미끄러운 바닥에서 어떻게 걸을지는 규칙보다 연습으로 배우는 편이 쉽습니다. 로봇에도 학습이 들어옵니다.</p>
 </div>
@@ -468,8 +495,9 @@ rclpy.spin(SafetyStop())</code></pre>
 <li><strong>모방 학습</strong>은 사람의 시연으로 배웁니다.</li>
 <li>가장 최근에는 <strong>비전-언어-행동 모델</strong>이 대규모 멀티모달 모델(<a class="xref" href="../multimodal/" title="멀티모달 AI">36장</a>)을 확장해 로봇 행동을 출력하게 하여, 하나의 모델이 "컵을 싱크대에 넣어"와 같은 지시를 여러 작업에 걸쳐 따를 수 있게 합니다. 유망하지만, 그 바탕이 된 언어 모델보다 아직 훨씬 덜 믿을 만합니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-sim-to-real.ko.png" alt="왼쪽에 마찰, 질량, 조명을 바꿔 가며라고 적힌 파란 상자 셋(도메인 무작위화). 화살표가 학습된 정책 로봇 아이콘으로, 빨간 점선 화살표 격차를 건넘이 현실의 로봇 상자로 이어진다."><figcaption>시뮬레이터에서 조건을 바꿔 가며 배운 정책이 시뮬레이션과 현실의 격차를 건너 현실 로봇에서 쓰입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>6. 자율주행</h2>
+<h2 id="s6-ko">6. 자율주행</h2>
 <div class="intuition">
 <p>자율주행차는 이 장과 앞 장의 모든 것을 고속도로 속도로 돌리는 로봇입니다. 주변을 보고(감지), 내 위치를 알고(위치 추정), 다른 차가 어떻게 움직일지 예상하고(예측), 어느 길로 갈지 정하고(계획), 핸들과 페달을 움직입니다(제어).</p>
 </div>
@@ -479,8 +507,10 @@ rclpy.spin(SafetyStop())</code></pre>
 <dt>긴 꼬리 (long tail)</dt><dd>드물게 일어나서 연습하기 어려운 특이한 상황들의 긴 목록</dd>
 </dl></div>
 <p>자율주행 스택은 이 장을 그대로 비춥니다. 카메라·LiDAR·레이더의 센서 융합, 차선·차량·보행자·표지판 인식, 고정밀 지도에 대한 위치 추정, 다른 모든 도로 이용자가 무엇을 할지에 대한 <em>예측</em>, 행동 계획과 동작 계획, 그리고 조향·가속·제동 제어입니다. 로보택시 서비스는 일부 도시에서 레벨 4로 운행합니다. 가장 어려운 부분은 드문 상황의 <em>긴 꼬리</em>입니다. 특이한 차량, 공사 구역, 예상 밖으로 행동하는 사람들이 그렇습니다. 그래서 안전성 논증, 수백만 개 시나리오의 시뮬레이션, 이중화, 원격 지원이 모델만큼 중요합니다. AI 시스템을 실제로 만들고 운영하는 이야기는 <a class="xref" href="../ai-systems/" title="AI 시스템과 하드웨어">48장</a>, 평가와 신뢰는 <a class="xref" href="../eval-trust/" title="평가의 신뢰성">49장</a>에서 이어집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-driving-stack.ko.png" alt="여섯 상자가 화살표로 이어진 순서도. 1 센서 융합, 2 인식, 3 위치 추정, 4 예측, 5 계획, 6 제어(초록 상자)."><figcaption>자율주행 스택은 감지에서 제어까지 이 장과 앞 장의 단계를 그대로 따릅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/robot-control/media/fig-long-tail.ko.png" alt="막대 그래프. 왼쪽 파란 막대 다섯 개는 높고(흔한 상황), 오른쪽 주황 막대들은 낮고 길게 이어진다(긴 꼬리: 특이한 차량, 공사 구역, 예상 밖의 사람들)."><figcaption>흔한 상황은 연습할 기회가 많지만, 드문 상황은 종류가 많고 하나하나 연습하기 어렵습니다. 막대의 높이는 개념을 보여 주려고 꾸민 것입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key"><p><strong>이 장의 요약</strong></p>
+<div class="key" id="summary-ko"><p><strong>이 장의 요약</strong></p>
 <ul>
 <li>경로 계획은 지도 위의 탐색입니다. 장애물을 로봇 반지름만큼 팽창시키면 점 하나로 계획할 수 있고, A*는 g + h가 가장 작은 칸부터 펼쳐 최단 경로를 찾습니다(예제: 62칸, 15.27 m).</li>
 <li>피드백 제어는 오차를 모터 명령으로 바꿉니다. P는 지금 오차, I는 쌓인 오차, D는 오차의 변화 속도에 반응합니다.</li>
@@ -490,7 +520,7 @@ rclpy.spin(SafetyStop())</code></pre>
 <li>로봇에서도 학습이 쓰이지만 실제 시행착오는 위험해서 시뮬레이션과 모방 학습이 중요하고, 자율주행은 이 모든 것의 총합이며 가장 어려운 것은 드문 상황들입니다.</li>
 </ul></div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li>(손으로) PID 명령을 계산하세요. 이득이 Kp = 8, Ki = 2, Kd = 3이고, 오차 0.2, 과거 오차의 누적 0.5, 오차의 변화 속도 −0.1입니다. P, I, D 각 부분과 합계는? <em>힌트: 각 부분은 이득 × 해당 값입니다. 8 × 0.2, 2 × 0.5, 3 × (−0.1).</em></li>
@@ -1152,9 +1182,13 @@ pure pursuit: reached the goal in 30.0 s, mean distance from the path 8.1 cm, ma
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/47-robot-control.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/47-robot-control.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-pid_control"><span lang="en">P, PI and PID: following a target</span><span lang="ko">P, PI, PID: 목표 따라가기</span></a></li><li><a href="#ex-map_plan_follow"><span lang="en">Map, plan, follow: grid + A* + pure pursuit</span><span lang="ko">지도, 계획, 추종: 격자 + A* + 순수 추종</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Watt's flyball governor and Maxwell's &quot;On Governors&quot; (1788, 1868)</a></li></ul></li><li><a href="#s1-en">1. Path planning</a><ul><li><a href="#s1-1-en">Inflation: a round robot becomes a point</a></li><li><a href="#s1-2-en">Following A* by hand</a></li><li><a href="#s1-3-en">The example's result</a></li></ul></li><li><a href="#s2-en">2. Feedback control: P, PI, PID</a><ul><li><a href="#s2-1-en">Comparing the three controllers</a></li></ul></li><li><a href="#s3-en">3. Following the path: pure pursuit and MPC</a></li><li><a href="#s4-en">4. ROS 2: how robot software is wired together</a></li><li><a href="#s5-en">5. Learning in robotics</a></li><li><a href="#s6-en">6. Self-driving cars</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>와트의 원심 조속기와 맥스웰의 「조속기에 관하여」 (1788년, 1868년)</a></li></ul></li><li><a href="#s1-ko">1. 경로 계획</a><ul><li><a href="#s1-1-ko">팽창: 둥근 로봇을 점으로</a></li><li><a href="#s1-2-ko">A*를 손으로 따라가기</a></li><li><a href="#s1-3-ko">예제의 결과</a></li></ul></li><li><a href="#s2-ko">2. 피드백 제어: P, PI, PID</a><ul><li><a href="#s2-1-ko">세 제어기 비교</a></li></ul></li><li><a href="#s3-ko">3. 경로 따라가기: 순수 추종과 MPC</a></li><li><a href="#s4-ko">4. ROS 2: 로봇 소프트웨어를 엮는 방법</a></li><li><a href="#s5-ko">5. 로보틱스에서의 학습</a></li><li><a href="#s6-ko">6. 자율주행</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-pid_control"><span lang="en">P, PI and PID: following a target</span><span lang="ko">P, PI, PID: 목표 따라가기</span></a></li><li><a href="#ex-map_plan_follow"><span lang="en">Map, plan, follow: grid + A* + pure pursuit</span><span lang="ko">지도, 계획, 추종: 격자 + A* + 순수 추종</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

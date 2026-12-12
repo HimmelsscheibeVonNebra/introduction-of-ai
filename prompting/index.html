@@ -122,27 +122,30 @@
 <p><strong>What this chapter does:</strong> it teaches how to write the text you give a language model, the <strong>prompt</strong>. (1) What the model actually receives (the chat template). (2) How to use instructions, examples and step-by-step thinking. (3) How to get answers in a form a program can use (JSON). (4) How to manage the context when a conversation grows. No real LLM is called; small examples that run offline show the principles.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Imagine handing a job to a capable new colleague. If you just say "do that thing", you get something odd. If you say who it is for, what shape it should take, and show one example, the result is much better. A language model is the same. It cannot read your mind; it reads only the text you give it. That text is everything it knows about your job.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-vague-vs-clear.en.png" alt="The top row is a vague request and the bottom row a complete one. In each row an arrow runs from a person shape through a speech bubble and a cook box to a result. The top row goes from Make something tasty to an off-target dish; the bottom row goes from For 4, nothing spicy, within 30 minutes, like this to the dish you wanted."><figcaption>The same cook gets a different result depending on how much the request says. For a model, too, the text we write is all it knows. A sketch of the idea.</figcaption></figure>
 <p>"Prompt engineering" sounds like a bag of tricks, but most of it follows from a few facts. The model predicts the next token (<a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a>). It was fine-tuned on a particular conversation format (<a class="xref" href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment">Chapter 38</a>). Its context is finite and costs memory (<a class="xref" href="../serving/" title="LLM Inference and Serving">Chapter 39</a>). Knowing these facts, you can understand why something works and fix it yourself.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-three-facts.en.png" alt="Three blue boxes read: the model predicts the next token; it was fine-tuned for a chat format; context is finite and uses memory. Arrows lead down to green boxes: examples and steps guide what comes next; we match the chat template; we manage the context."><figcaption>The habits of prompt writing follow from these three facts, and the sections of this chapter take them in turn. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>prompt</dt><dd>the whole input text given to a model: instructions, examples, the question and any reference material</dd>
 <dt>context</dt><dd>the tokens the model can see at one time: the prompt plus the answer written so far</dd>
 <dt>context window</dt><dd>the limit on how many tokens can be seen at one time</dd>
 <dt>token</dt><dd>the unit in which a model reads text: a word or a piece of a word (<a class="xref" href="../nlp/" title="Natural Language Processing Basics">Chapter 30</a>)</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Commedia dell'arte: improvising from an outline (16th-century Italy)</h3>
 <p>In 16th-century Italy there was a kind of theatre called commedia dell'arte. Travelling troupes played in squares and courts, and it stayed popular across Europe into the 17th and 18th centuries. The plays had no full script. Instead there was a short outline, called a scenario, that said who comes on stage and what happens, but not what anyone says. In 1611 Flaminio Scala published fifty such scenarios in a book.</p>
 <p>Actors played stock roles: Arlecchino the quick servant, Pantalone the stingy old man, Colombina the clever maid. Masks and costumes told the audience at once who was who. An actor went on stage knowing only the outline and the character, and made up the words for that night's audience. So the same plot came out differently in every show.</p>
-<figure class="story-figure"><img src="../content/prompting/media/story.en.png" alt="From left to right, joined by arrows: a short scenario card, three role cards (Arlecchino, Pantalone, Colombina), and two scenes, a Monday show and a Friday show, with different lines from the same plot."><figcaption>Given a scenario card and roles, every show comes out differently. This is a sketch of the story, and the lines are made-up examples.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/story.en.png" alt="From left to right, joined by arrows: a short scenario card, three role cards (Arlecchino, Pantalone, Colombina), and two scenes, a Monday show and a Friday show, with different lines from the same plot."><figcaption>Given a scenario card and roles, every show comes out differently. This is a sketch of the story, and the lines are made-up examples.</figcaption></figure>
 <p>A prompt is much like this. The prompt you write is not a script but a scenario card. Tell the model its role, the situation and the shape of the answer you want, and it makes up the words inside that frame. The clearer the outline, the less the improvising wanders. Prompt design, the subject of this chapter, is the craft of writing a good scenario card.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-story-card-to-prompt.en.png" alt="Three boxes on the left for commedia dell'arte are paired by double arrows with three boxes on the right for a prompt. The scenario card matches the situation and the shape wanted, the role matches the role, and the lines improvised differently in each show match the model's answer."><figcaption>The scenario card and the role correspond to the situation and the role in a prompt, and the lines made up inside that frame correspond to the model's answer. A sketch of the idea.</figcaption></figure>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Commedia_dell%27arte">Wikipedia — Commedia dell'arte</a> · <a href="https://en.wikipedia.org/wiki/Flaminio_Scala">Wikipedia — Flaminio Scala</a></p>
 </div>
 
-<h2>1. Chat templates and system prompts: the text the model really receives</h2>
+<h2 id="s1-en">1. Chat templates and system prompts: the text the model really receives</h2>
 <div class="intuition">
 <p>In a messaging app a conversation shows up as "my bubble" and "their bubble". The model knows nothing of bubbles. What it reads is one long line of text. So <strong>markers</strong> that tell who spoke are put into the text, and the conversation is laid out as that single line. The rule for laying it out is the chat template.</p>
 </div>
@@ -161,11 +164,13 @@ What is a KV cache?&lt;|im_end|&gt;
 ...
 &lt;|im_start|&gt;assistant
 </code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-chat-flatten.en.png" alt="On the left are four message boxes labelled system, user, assistant and user. Arrows lead to boxes of the same colours on the right, each with &lt;|im_start|&gt; and the role name before the text and &lt;|im_end|&gt; after it. At the bottom a red-outlined &lt;|im_start|&gt;assistant box is marked as the generation prompt."><figcaption>The list of messages is laid out as one line of text with marker tokens inserted. The model continues from the generation prompt at the end. Long texts are shortened with an ellipsis.</figcaption></figure>
 <p>The final line is the <em>generation prompt</em>. The model continues from there and stops when it writes the end marker. Every model family defines its own template; feeding a model the wrong one, or forgetting the generation prompt when calling a raw model, noticeably degrades its answers.</p>
 <p>Let us count tokens by hand. The example counts every word, punctuation mark, marker and line break as one token (a real tokenizer splits words into pieces further). "What is a KV cache?" is What, is, a, KV, cache, ? — 6 tokens. The whole conversation is 75 tokens, 9 of them special markers, and the system message alone is 20. The system message goes into every request, so the longer it is, the more it costs every time.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-token-count.en.png" alt="At the top are six token boxes: What, is, a, KV, cache and a question mark, labelled = 6 tokens. Below are two bars for the whole 75-token conversation; one is filled for the 20 tokens of the system message and the other for the 9 special tokens."><figcaption>The question is 6 tokens; of the 75 tokens in the whole conversation, 20 are the system message and 9 are special markers. The system message goes in again with every request.</figcaption></figure>
 <p>The <strong>system prompt</strong> sets the role, rules and background for the whole conversation: audience, tone, format, what to do when unsure. It is ordinary text with a privileged position, not a security boundary. Instructions in it can be contradicted by later messages or by text the model reads from documents (prompt injection, <a class="xref" href="../llm-agents/" title="LLM Agents">Chapter 42</a>).</p>
 
-<h2>2. Instructions, examples and step-by-step thinking</h2>
+<h2 id="s2-en">2. Instructions, examples and step-by-step thinking</h2>
 <div class="intuition">
 <p>Telling the same cook "make something tasty" or "four portions, no spicy food, within 30 minutes, something like this" gives very different results. Most of the art of prompting is "say everything you want". On top of that, when it is hard to explain in words, <strong>show an example</strong>, and for hard problems let the model <strong>write out its working</strong>.</p>
 </div>
@@ -185,8 +190,9 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>Decomposition</td><td>split a big task into several calls, each with its own prompt</td><td>long or mixed tasks; easier to check each part</td></tr>
 </table>
 
-<h3>Few-shot: examples are powerful and dangerous</h3>
+<h3 id="s2-1-en">Few-shot: examples are powerful and dangerous</h3>
 <p>The example <a href="#ex-few_shot">few_shot.py</a> labels a student's question as "logistics" (dates, rooms, grades), "concept" or "code". First it assembles the prompt by hand: an instruction, then each example as "Question: … / Label: …", then the new question with the label left blank. The model's job is to fill in the blank. The prompt with no examples has 16 words and with three examples it has 41. More examples mean more tokens to read, so more cost.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-few-shot-prompt.en.png" alt="On the left, a zero-shot prompt (16 words) has only an instruction box and a new question box with an empty label. On the right, a three-shot prompt (41 words) stacks the instruction, three examples and the new question with an empty label. Both new questions show an empty blank after Label."><figcaption>Few-shot puts question-and-label examples in front of the same question. Either way, the model's job is to fill the blank.</figcaption></figure>
 <p>There is no real LLM here. Instead there is a <strong>copycat stand-in</strong>: a scripted model that gives a new question the label of the example sharing the most words with it. A real LLM is much more flexible, but this stand-in lets us see repeatably how examples change the answer. Accuracy on 12 new questions:</p>
 <table>
 <tr><th>Condition</th><th>Accuracy</th></tr>
@@ -197,9 +203,10 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>9 examples, one with a wrong label</td><td>0.83</td></tr>
 <tr><td>the same 9 examples in reverse order</td><td>1.00</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-few-shot-accuracy.en.png" alt="A bar chart with six horizontal bars. Accuracy is 0.00 with 0 examples, 0.50 with 3, 0.83 with 6 and 0.92 with 9. With one wrong label among the 9 it is 0.83 (red bar), and with the same 9 in reverse order it is 1.00 (amber bar)."><figcaption>Accuracy rose as examples were added, fell with one wrong label, and changed just by reordering. All values are from the table above.</figcaption></figure>
 <p>Three things can be read off. First, accuracy rose as examples were added. Second, when one example's label was wrong, accuracy fell from 0.92 to 0.83, and "which room is the lab session in" changed from logistics to code. The copycat copies mistakes faithfully. Third, just changing the <strong>order</strong> of the same examples changed the result (0.92 to 1.00). Real models also tend to resemble their examples' length, wording, mistakes and order, so choose correct, varied examples and test on questions the prompt has not seen.</p>
 
-<h3>Chain of thought: thinking while writing</h3>
+<h3 id="s2-2-en">Chain of thought: thinking while writing</h3>
 <p>An example. "Three apples cost 1,200 won, and a pear costs 100 won more than one apple. How much do two pears cost?" Writing the answer in one go needs several steps done at once in your head. Writing the steps makes it easy.</p>
 <table>
 <tr><th>Step</th><th>Calculation</th><th>Result</th></tr>
@@ -207,10 +214,11 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>2. Price of one pear</td><td>400 + 100</td><td>500 won</td></tr>
 <tr><td>3. Price of two pears</td><td>500 × 2</td><td>1,000 won</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-chain-of-thought.en.png" alt="From a problem box at the top an arrow leads to three step boxes: step 1, 1,200 ÷ 3 = 400, so 400 won; step 2, 400 + 100 = 500, so 500 won; step 3, 500 × 2 = 1,000, so 1,000 won. The last box is green."><figcaption>When the steps are written out, each result becomes context for the next step.</figcaption></figure>
 <p>This works because a model generates one token at a time with a fixed amount of computation per token. Writing intermediate steps gives it more tokens, hence more computation, and a place to keep partial results. Models trained to reason produce such steps on their own, so an explicit "think step by step" matters less for them than for older models.</p>
 <div class="key"><p><strong>Treat a prompt like code.</strong> Keep prompts in version control, test them on a fixed set of inputs, and change one thing at a time: the evaluation habits of <a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>, applied to text.</p></div>
 
-<h2>3. Structured output: answers a program can read</h2>
+<h2 id="s3-en">3. Structured output: answers a program can read</h2>
 <div class="intuition">
 <p>A person understands "it is a medium-difficulty lesson of about 45 minutes", but a program can read only <strong>fixed boxes</strong> with fixed types, such as "45 in the minutes box". It is like a bank form where the name goes in the name box and the amount in the number box. The method of this section is to check whether the model kept to the boxes and, if not, to say exactly what was wrong and have it write again.</p>
 </div>
@@ -221,22 +229,26 @@ What is a KV cache?&lt;|im_end|&gt;
 <dt>validation</dt><dd>checking whether data obeys the schema</dd>
 </dl></div>
 <p>Models usually comply, but not always: extra sentences around the JSON, a trailing comma, a number written as a word like "forty-five", a value outside the allowed set (such as "Medium"), a missing field. <a href="#ex-structured_output">structured_output.py</a> runs the robust pattern against a <em>scripted stand-in</em> for a model (no real LLM is called):</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-slots.en.png" alt="On the left, a speech box holds a sentence a person understands: a medium-level class, about 45 minutes. On the right is a table with three slots, title, difficulty and minutes, holding Gradient descent, medium and 45, with the minutes row highlighted."><figcaption>A program reads named slots with fixed types, not a manner of speaking. The minutes slot must hold a number, not a word.</figcaption></figure>
 <ol>
 <li>parse the reply;</li>
 <li>validate it against a schema (fields, types, allowed values);</li>
 <li>on failure, send back the <strong>exact error message</strong> and ask for a corrected answer;</li>
 <li>stop after a fixed number of attempts and report a clear failure.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-validate-retry.en.png" alt="A flow chart. The model's answer goes to a parse-and-validate box. If it passes, the result is valid; if it fails, it goes to a box that sends back the exact error and asks for a fix. From there an arrow returns to the model's answer, and when the limit is reached an arrow goes to a red box that reports a clear failure. Step numbers 1 to 4 are marked."><figcaption>The loop repeats the fix but has a limit, so the outcome is either correct or a clear failure. The numbers follow the list above.</figcaption></figure>
 <p>The example first runs the validator on six kinds of wrong answers and lets you read the error messages, for instance "Field 'minutes' must be of type int, got str." or "Missing field 'difficulty'." These messages are the hints we send back to the model. The stand-in is right 60% of the time at first and 85% of the time after hearing an error. Over 1000 requests, the results by number of attempts allowed:</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-error-messages.en.png" alt="Five red boxes on the left show what the model got wrong; arrows lead to yellow boxes on the right with what the validator says. Prose instead of JSON gives No JSON object found; an extra comma gives Invalid JSON: Illegal trailing comma; a number written as a word gives Field minutes must be of type int; a disallowed value gives invalid value: Medium; a missing field gives Missing field difficulty."><figcaption>The exact error message tells the model what to fix. The messages are the example's output.</figcaption></figure>
 <table>
 <tr><th>Attempts allowed</th><th>Valid results</th><th>Model calls per request</th></tr>
 <tr><td>1</td><td>66.7%</td><td>1.00</td></tr>
 <tr><td>2</td><td>95.7%</td><td>1.32</td></tr>
 <tr><td>3</td><td>99.4%</td><td>1.38</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-attempts.en.png" alt="Two bar charts. On the left, valid results are 66.7%, 95.7% and 99.4% with 1, 2 and 3 attempts allowed. On the right, model calls per request average 1.00, 1.32 and 1.38."><figcaption>One more allowed attempt raises the valid share a lot while adding only a few calls. The values match the table above.</figcaption></figure>
 <p>For 0.32 extra calls on average, the valid share rose from 66.7% to 95.7%. Validation turns "usually right" into "right, or a clear failure". Many APIs can also <em>constrain decoding</em> to a JSON schema, masking every token that would break it (<a class="xref" href="../serving/" title="LLM Inference and Serving">Chapter 39</a>). That removes syntax errors, but not wrong values, so validate anyway.</p>
 
-<h2>4. Context windows, compression and memory</h2>
+<h2 id="s4-en">4. Context windows, compression and memory</h2>
 <div class="intuition">
 <p>Say your desk holds only a fixed number of sheets. To put a new sheet down you must remove an old one. What was on the removed sheet no longer exists for the model from that moment. The context window is this desk.</p>
 </div>
@@ -253,6 +265,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>1,000</td><td>42</td><td>941</td><td>Question 11</td></tr>
 <tr><td>400</td><td>15</td><td>344</td><td>Question 24</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-context-budget.en.png" alt="Three rows for budgets 4,000, 1,000 and 400 each show 61 small cells. The first cell is the system message (amber). As the budget shrinks, more grey (dropped) cells appear and fewer dark blue (kept) ones, leaving 61, 42 and 15. At the right are the token counts 1,356, 941 and 344 and the first question still seen: Question 1, 11 and 24."><figcaption>The smaller the budget, the more of the oldest messages disappear, so the first questions can no longer be seen. The system message stays.</figcaption></figure>
 <p>With a 400-token budget the model cannot truthfully answer "which topic did I ask about first?" — and may still answer confidently. Common strategies:</p>
 <ul>
 <li><strong>Truncation</strong>: drop the oldest turns (cheap; loses information).</li>
@@ -260,9 +273,10 @@ What is a KV cache?&lt;|im_end|&gt;
 <li><strong>Retrieval</strong>: store documents or past facts outside the context and insert only the relevant pieces when needed (RAG, <a class="xref" href="../rag/" title="Retrieval-Augmented Generation">Chapter 41</a>).</li>
 <li><strong>Memory</strong>: let the application save durable facts ("the user prefers Korean") and add them to future prompts.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-four-remedies.en.png" alt="Four cards. Truncation drops three grey cells and keeps three dark blue ones. Summarisation shrinks four grey cells into one amber cell. Retrieval brings only the one needed piece from a store into the context. Memory adds the fact user prefers Korean to the end of the prompt."><figcaption>The four methods differ in what they keep in the context and what they leave outside. A sketch of the idea.</figcaption></figure>
 <p>Even when everything fits, more is not always better: models use information in very long contexts unevenly, and irrelevant text can distract them. Put the most important instructions and evidence where they cannot be missed, and keep the context as small as the task allows.</p>
 
-<div class="key"><p><strong>Chapter summary</strong></p>
+<div class="key" id="summary-en"><p><strong>Chapter summary</strong></p>
 <ul>
 <li>The model reads one line of tokens, not chat bubbles. A chat template lays out messages with roles by inserting marker tokens, and adds the generation prompt at the end.</li>
 <li>The system prompt sets rules and background but is not a security boundary. The example conversation is 75 tokens, 9 of them special markers.</li>
@@ -271,7 +285,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <li>The context window is finite. Manage it with truncation, summarisation, retrieval and memory, and keep the context as large as needed and no larger.</li>
 </ul></div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li>(By hand) How many tokens is "Why does it use so much memory?" by the example's counting (each word, punctuation mark and line break is one token)? <em>Hint: there are 7 words and the question mark is one more.</em></li>
@@ -289,27 +303,30 @@ What is a KV cache?&lt;|im_end|&gt;
 <p><strong>이 장에서 하는 일:</strong> 언어 모델에게 일을 시키는 글, 즉 <strong>프롬프트</strong>를 잘 쓰는 법을 배웁니다. ① 모델이 실제로 받는 글이 어떻게 생겼는지(채팅 템플릿), ② 지시, 예시, 단계별 생각을 어떻게 쓰는지, ③ 프로그램이 쓸 수 있는 형태(JSON)로 답을 받는 법, ④ 대화가 길어질 때 문맥을 관리하는 법. 실제 LLM은 부르지 않고, 인터넷 없이 실행되는 작은 예제로 원리를 확인합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>유능한 새 직원에게 일을 맡긴다고 생각해 보세요. "그거 좀 해 줘"라고만 하면 엉뚱한 결과가 나옵니다. 누구를 위한 것인지, 어떤 모양으로 내야 하는지, 예를 하나 보여 주면 훨씬 좋은 결과가 나옵니다. 언어 모델도 같습니다. 모델은 우리의 마음을 읽지 못하고, 우리가 준 글만 읽습니다. 그 글이 곧 모델이 우리의 일에 대해 아는 전부입니다.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-vague-vs-clear.ko.png" alt="위 줄은 막연한 부탁, 아래 줄은 빠짐없는 부탁입니다. 사람 모양에서 말풍선, 요리사 상자를 거쳐 결과로 화살표가 이어집니다. 위 줄은 "맛있는 거 해 줘"가 "엉뚱한 결과"로, 아래 줄은 "4인분, 매운 것은 빼고, 30분 안에, 이런 느낌으로"가 "원하는 결과"로 이어집니다."><figcaption>같은 요리사에게 같은 일을 시켜도 부탁에 담은 정보에 따라 결과가 달라집니다. 모델에게도 우리가 쓴 글이 아는 전부입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>"프롬프트 엔지니어링"은 요령 모음처럼 들리지만, 대부분은 몇 가지 사실에서 저절로 나옵니다. 모델은 다음 토큰을 예측한다(<a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a>). 특정한 대화 형식으로 파인튜닝되었다(<a class="xref" href="../alignment/" title="LLM 만들기 II: 파인튜닝과 정렬">38장</a>). 문맥은 유한하고 메모리를 먹는다(<a class="xref" href="../serving/" title="LLM 추론과 서빙">39장</a>). 이 사실들을 알면 "왜 이렇게 쓰면 잘되는지"를 이해하고 스스로 고칠 수 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-three-facts.ko.png" alt="세 개의 파란 상자에 각각 모델은 다음 토큰을 예측한다, 특정한 대화 형식으로 파인튜닝되었다, 문맥은 유한하고 메모리를 먹는다가 적혀 있고, 아래쪽 초록 상자로 화살표가 이어져 예시와 단계가 이어 쓸 글을 이끈다, 채팅 템플릿에 맞춰 준다, 문맥을 관리한다가 적혀 있다."><figcaption>프롬프트 요령은 이 세 가지 사실에서 나옵니다. 이 장의 절들이 차례로 이 요령을 다룹니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>프롬프트 (prompt)</dt><dd>모델에게 주는 입력 글 전체. 지시, 예시, 질문, 참고 자료를 모두 포함함</dd>
 <dt>문맥 (context)</dt><dd>모델이 한 번에 볼 수 있는 토큰들. 프롬프트와 지금까지 쓴 답을 합친 것</dd>
 <dt>문맥 창 (context window)</dt><dd>한 번에 볼 수 있는 토큰 수의 한도</dd>
 <dt>토큰 (token)</dt><dd>모델이 글을 읽는 단위. 단어나 단어 조각 (<a class="xref" href="../nlp/" title="자연어처리 기초">30장</a>)</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>코메디아 델라르테: 줄거리만 보고 하는 즉흥극 (16세기 이탈리아)</h3>
 <p>16세기 이탈리아에는 코메디아 델라르테라는 연극이 있었습니다. 떠돌이 극단이 광장이나 궁정에서 공연했고, 17~18세기까지 유럽 곳곳에서 인기를 끌었습니다. 이 연극에는 대본이 없었습니다. 대신 "스케나리오"라고 부르는 짧은 줄거리가 있었습니다. 누가 언제 등장하고 무슨 일이 벌어지는지만 적혀 있고, 대사는 적혀 있지 않았습니다. 1611년에 플라미니오 스칼라가 이런 줄거리 쉰 편을 책으로 펴냈습니다.</p>
 <p>배우들은 정해진 배역을 맡았습니다. 재빠른 하인 아를레키노, 깐깐한 노인 판탈로네, 영리한 하녀 콜롬비나 같은 인물입니다. 가면과 의상만 보아도 어떤 인물인지 관객이 바로 알았습니다. 배우는 줄거리와 배역의 성격만 알고 무대에 올라, 그날의 관객에 맞춰 말을 지어냈습니다. 그래서 같은 줄거리인데도 공연마다 대사가 달랐습니다.</p>
-<figure class="story-figure"><img src="../content/prompting/media/story.ko.png" alt="왼쪽에는 짧은 줄거리 카드, 가운데에는 아를레키노, 판탈로네, 콜롬비나 세 배역 카드, 오른쪽에는 같은 줄거리에서 서로 다른 대사가 나온 월요일과 금요일 공연 장면이 화살표로 이어져 있다."><figcaption>줄거리 카드와 배역이 주어지면 공연마다 다른 장면이 나옵니다. 이야기를 줄여 그린 스케치이며 대사는 지어낸 예입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/story.ko.png" alt="왼쪽에는 짧은 줄거리 카드, 가운데에는 아를레키노, 판탈로네, 콜롬비나 세 배역 카드, 오른쪽에는 같은 줄거리에서 서로 다른 대사가 나온 월요일과 금요일 공연 장면이 화살표로 이어져 있다."><figcaption>줄거리 카드와 배역이 주어지면 공연마다 다른 장면이 나옵니다. 이야기를 줄여 그린 스케치이며 대사는 지어낸 예입니다.</figcaption></figure>
 <p>프롬프트도 이와 닮았습니다. 우리가 쓰는 프롬프트는 대본이 아니라 줄거리 카드입니다. 모델에게 역할(배역)과 상황, 원하는 모양을 알려 주면 모델이 그 틀 안에서 말을 지어냅니다. 줄거리가 분명할수록 즉흥도 흐트러지지 않습니다. 이 장에서 배우는 프롬프트 설계가 바로 이 줄거리 카드를 잘 쓰는 일입니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-story-card-to-prompt.ko.png" alt="왼쪽 열의 코메디아 델라르테 상자 셋이 양방향 화살표로 오른쪽 열의 프롬프트 상자 셋과 짝지어져 있다. 줄거리 카드는 상황과 원하는 모양, 배역은 역할, 공연마다 다른 즉흥 대사는 모델의 답에 해당한다."><figcaption>줄거리 카드와 배역이 프롬프트의 상황과 역할에 해당하고, 그 틀 안에서 지어내는 대사가 모델의 답입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Commedia_dell%27arte">Wikipedia — Commedia dell'arte</a> · <a href="https://en.wikipedia.org/wiki/Flaminio_Scala">Wikipedia — Flaminio Scala</a></p>
 </div>
 
-<h2>1. 채팅 템플릿과 시스템 프롬프트: 모델이 실제로 받는 글</h2>
+<h2 id="s1-ko">1. 채팅 템플릿과 시스템 프롬프트: 모델이 실제로 받는 글</h2>
 <div class="intuition">
 <p>메신저 앱에서는 대화가 "내 말풍선", "상대 말풍선"으로 나뉘어 보입니다. 하지만 모델은 말풍선을 모릅니다. 모델이 읽는 것은 긴 글 한 줄뿐입니다. 그래서 누가 말했는지를 알려 주는 <strong>표지</strong>를 글 속에 끼워 넣어 한 줄로 펼칩니다. 이 펼치는 규칙이 채팅 템플릿입니다.</p>
 </div>
@@ -328,11 +345,13 @@ What is a KV cache?&lt;|im_end|&gt;
 ...
 &lt;|im_start|&gt;assistant
 </code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-chat-flatten.ko.png" alt="왼쪽에는 system, user, assistant, user 역할이 붙은 메시지 상자 네 개가 있고, 화살표가 오른쪽의 같은 색 상자로 이어진다. 오른쪽 상자마다 &lt;|im_start|&gt;와 역할 이름이 앞에, &lt;|im_end|&gt;가 뒤에 붙어 있다. 맨 아래에는 빨간 테두리의 &lt;|im_start|&gt;assistant 상자가 생성 프롬프트로 표시되어 있다."><figcaption>메시지 목록이 표지 토큰이 끼어든 글 한 줄로 펼쳐집니다. 끝의 생성 프롬프트에서부터 모델이 이어 씁니다. 긴 글은 …로 줄여 그렸습니다.</figcaption></figure>
 <p>마지막 줄이 <em>생성 프롬프트</em>입니다. 모델은 여기서부터 이어 쓰고, 끝 표지를 쓰면 멈춥니다. 모델 계열마다 자기 템플릿이 있어서, 엉뚱한 템플릿을 쓰거나 날것 모델을 부르면서 생성 프롬프트를 빼먹으면 답이 눈에 띄게 나빠집니다.</p>
 <p>토큰 수를 손으로 세어 봅시다. 예제는 단어, 문장부호, 표지, 줄바꿈을 각각 토큰 하나로 칩니다(진짜 토크나이저는 단어를 조각으로 더 쪼갭니다). "What is a KV cache?"는 What, is, a, KV, cache, ? 이므로 6토큰입니다. 대화 전체는 75토큰이고 그중 9개가 특수 표지이며, 시스템 메시지만으로 20토큰입니다. 시스템 메시지는 매 요청마다 반복해서 들어가므로 길수록 매번 비용이 듭니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-token-count.ko.png" alt="위에는 What, is, a, KV, cache, ? 여섯 개의 토큰 상자가 있고 = 6토큰이라고 적혀 있다. 아래에는 75토큰짜리 막대 두 개가 있어, 하나는 시스템 메시지 20토큰, 다른 하나는 특수 표지 9토큰만큼 칠해져 있다."><figcaption>질문 하나는 6토큰이고, 대화 전체 75토큰 중 시스템 메시지가 20토큰, 특수 표지가 9토큰입니다. 시스템 메시지는 매 요청마다 반복해서 들어갑니다.</figcaption></figure>
 <p><strong>시스템 프롬프트</strong>는 대화 전체에 적용되는 역할, 규칙, 배경(독자, 말투, 형식, 모를 때 할 일)을 적습니다. 특별한 위치에 있는 평범한 글일 뿐이고, 보안 경계가 아닙니다. 뒤에 오는 메시지나 모델이 문서에서 읽은 글이 그 지시를 뒤집을 수 있습니다(프롬프트 주입, <a class="xref" href="../llm-agents/" title="LLM 에이전트">42장</a>).</p>
 
-<h2>2. 지시, 예시, 단계별 생각</h2>
+<h2 id="s2-ko">2. 지시, 예시, 단계별 생각</h2>
 <div class="intuition">
 <p>같은 요리사에게 "맛있는 거 해 줘"라고 하는 것과 "4인분, 매운 것은 빼고, 30분 안에, 이런 느낌으로"라고 하는 것은 결과가 전혀 다릅니다. 프롬프트의 기술은 거의 "무엇을 원하는지 빠짐없이 말하기"입니다. 거기에 더해, 말로 설명하기 어려우면 <strong>예를 보여 주고</strong>, 어려운 문제는 <strong>풀이 과정을 쓰게</strong> 하면 됩니다.</p>
 </div>
@@ -352,8 +371,9 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>분해</td><td>큰 과제를 여러 번의 호출로 쪼갠다</td><td>길거나 섞인 과제. 각 부분을 따로 확인하기 쉽다</td></tr>
 </table>
 
-<h3>퓨샷: 예시는 강력하고 위험하다</h3>
+<h3 id="s2-1-ko">퓨샷: 예시는 강력하고 위험하다</h3>
 <p>예제 <a href="#ex-few_shot">few_shot.py</a>는 학생의 질문에 "logistics"(일정, 강의실, 성적), "concept"(개념), "code"(프로그램) 중 하나의 라벨을 붙이는 과제를 다룹니다. 먼저 프롬프트를 손으로 조립해 봅니다. 지시문, 예시마다 "Question: … / Label: …", 그리고 라벨을 빈칸으로 둔 새 질문을 이어 붙입니다. 모델의 일은 빈칸을 채우는 것입니다. 예시 없는 프롬프트는 16단어이고 예시 3개를 붙이면 41단어입니다. 예시가 늘면 읽을 토큰이 늘어 비용도 늡니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-few-shot-prompt.ko.png" alt="왼쪽은 지시문 상자와 라벨이 빈 새 질문 상자만 있는 제로샷 프롬프트(16단어), 오른쪽은 지시문과 예시 세 개, 라벨이 빈 새 질문이 차례로 쌓인 퓨샷 프롬프트(41단어)이다. 두 새 질문 상자의 Label 옆에는 빈 칸이 그려져 있다."><figcaption>퓨샷은 같은 질문 앞에 "질문 → 라벨" 예시를 붙입니다. 모델의 일은 어느 쪽에서든 빈칸 채우기입니다.</figcaption></figure>
 <p>여기에는 진짜 LLM이 없습니다. 대신 <strong>따라쟁이 대역</strong>을 씁니다. 새 질문을 가장 많은 단어가 겹치는 예시와 같은 라벨로 분류하는 대본 있는 모델입니다. 진짜 LLM은 훨씬 유연하지만, 이 대역으로도 예시가 답을 어떻게 바꾸는지 되풀이해서 볼 수 있습니다. 새 질문 12개로 정확도를 재면 이렇습니다.</p>
 <table>
 <tr><th>조건</th><th>정확도</th></tr>
@@ -364,9 +384,10 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>예시 9개, 그중 하나의 라벨이 틀림</td><td>0.83</td></tr>
 <tr><td>같은 예시 9개를 거꾸로 놓음</td><td>1.00</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-few-shot-accuracy.ko.png" alt="가로 막대 여섯 개의 그래프. 정확도는 예시 0개 0.00, 3개 0.50, 6개 0.83, 9개 0.92이고, 9개 중 하나의 라벨이 틀리면 0.83(빨강), 같은 9개를 거꾸로 놓으면 1.00(노랑)이다."><figcaption>예시가 늘수록 올랐고, 틀린 라벨 하나로 내려갔으며, 순서만 바꿔도 달라졌습니다. 모두 위 표의 값입니다.</figcaption></figure>
 <p>세 가지를 읽을 수 있습니다. 첫째, 예시가 늘수록 정확도가 올랐습니다. 둘째, 예시 하나의 라벨이 틀리자 정확도가 0.92에서 0.83으로 떨어졌고, "which room is the lab session in"이 logistics에서 code로 바뀌었습니다. 따라쟁이는 실수도 충실히 따라 합니다. 셋째, 같은 예시의 <strong>순서</strong>만 바꿔도 결과가 달랐습니다(0.92에서 1.00). 진짜 모델도 예시의 길이, 말투, 실수, 순서를 닮는 경향이 있으므로, 올바르고 다양한 예시를 고르고 처음 보는 질문으로 시험해야 합니다.</p>
 
-<h3>사고의 연쇄: 쓰면서 생각하기</h3>
+<h3 id="s2-2-ko">사고의 연쇄: 쓰면서 생각하기</h3>
 <p>예를 들어 봅시다. "사과 3개는 1,200원이고, 배는 사과 1개보다 100원 비쌉니다. 배 2개는 얼마입니까?" 한 번에 답을 쓰려면 머릿속에서 여러 단계를 한꺼번에 해야 합니다. 단계를 쓰면 쉬워집니다.</p>
 <table>
 <tr><th>단계</th><th>계산</th><th>결과</th></tr>
@@ -374,10 +395,11 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>2. 배 1개의 값</td><td>400 + 100</td><td>500원</td></tr>
 <tr><td>3. 배 2개의 값</td><td>500 × 2</td><td>1,000원</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-chain-of-thought.ko.png" alt="맨 위의 문제 상자에서 화살표가 세 단계 상자로 이어진다. 1단계 1,200 ÷ 3 = 400 → 400원, 2단계 400 + 100 = 500 → 500원, 3단계 500 × 2 = 1,000 → 1,000원이며 마지막 상자는 초록색이다."><figcaption>단계를 글로 쓰면 앞 단계의 결과가 다음 단계의 문맥이 됩니다.</figcaption></figure>
 <p>이것이 효과가 있는 이유는 모델이 토큰 하나를 만들 때 쓰는 계산량이 정해져 있기 때문입니다. 중간 단계를 글로 쓰면 토큰이 늘어 계산도 늘고, 부분 결과를 적어 둘 자리도 생깁니다. 추론하도록 훈련된 모델은 이런 단계를 스스로 쓰므로, "단계별로 생각해"라는 지시가 옛 모델만큼 중요하지 않습니다.</p>
 <div class="key"><p><strong>프롬프트를 코드처럼 다루세요.</strong> 프롬프트를 버전 관리에 넣고, 고정된 입력 묶음으로 시험하고, 한 번에 하나씩만 바꿉니다. <a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>의 평가 습관을 글에 적용하는 것입니다.</p></div>
 
-<h2>3. 구조화된 출력: 프로그램이 읽을 수 있는 답</h2>
+<h2 id="s3-ko">3. 구조화된 출력: 프로그램이 읽을 수 있는 답</h2>
 <div class="intuition">
 <p>사람은 "대략 45분쯤 걸리는 중간 난이도 수업이에요"라는 말을 이해하지만, 프로그램은 "minutes 칸에 45"처럼 <strong>정해진 칸</strong>에 정해진 자료형이 와야 읽을 수 있습니다. 은행 창구 서류에서 이름은 이름 칸에, 금액은 숫자 칸에 써야 하는 것과 같습니다. 모델이 칸을 지켰는지 검사하고, 어겼으면 어디가 틀렸는지 알려 주며 다시 쓰게 하는 것이 이 절의 방법입니다.</p>
 </div>
@@ -388,22 +410,26 @@ What is a KV cache?&lt;|im_end|&gt;
 <dt>검증 (validation)</dt><dd>데이터가 스키마를 지켰는지 검사하는 것</dd>
 </dl></div>
 <p>모델은 대체로 따르지만 항상은 아닙니다. JSON 앞뒤에 군더더기 문장을 붙이고, 끝에 쉼표를 하나 더 찍고, 숫자를 "forty-five"처럼 글자로 쓰고, 허용되지 않은 값(예: "Medium")을 쓰고, 필드를 빼먹습니다. <a href="#ex-structured_output">structured_output.py</a>는 믿을 만한 방법을, 진짜 LLM 대신 <em>대본 있는 대역 모델</em>에 적용해 보여 줍니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-slots.ko.png" alt="왼쪽의 말풍선 상자에는 사람이 이해하는 말, 대략 45분쯤 걸리는 중간 난이도 수업이에요가 적혀 있다. 오른쪽에는 title, difficulty, minutes 세 칸의 표가 있고 값은 Gradient descent, medium, 45이며 minutes 칸이 강조되어 있다."><figcaption>프로그램은 말투가 아니라 정해진 이름의 칸과 자료형을 읽습니다. minutes 칸에는 글자가 아닌 숫자가 와야 합니다.</figcaption></figure>
 <ol>
 <li>답을 파싱한다.</li>
 <li>스키마로 검증한다(필드, 자료형, 허용 값).</li>
 <li>실패하면 <strong>정확한 오류 메시지</strong>를 되돌려 주고 고쳐 달라고 한다.</li>
 <li>정해진 횟수가 지나면 멈추고 분명한 실패로 보고한다.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-validate-retry.ko.png" alt="순서도. 모델의 답이 파싱과 스키마 검증 상자로 가고, 통과하면 올바른 결과, 실패하면 정확한 오류 메시지와 함께 고쳐 달라고 요청하는 상자로 간다. 이 상자에서 화살표가 모델의 답으로 되돌아가고, 횟수 한도에 이르면 분명한 실패로 보고하는 빨간 상자로 간다. 단계 번호 1부터 4가 붙어 있다."><figcaption>고쳐 쓰기를 되풀이하되 횟수 한도를 두어, 결과가 맞거나 분명한 실패가 되게 합니다. 번호는 위 목록의 순서입니다.</figcaption></figure>
 <p>예제는 먼저 틀린 답 여섯 가지에 검증기를 돌려 오류 메시지를 읽어 봅니다. 예를 들어 "Field 'minutes' must be of type int, got str."이나 "Missing field 'difficulty'."입니다. 이 메시지가 모델에게 되돌려 줄 단서입니다. 이 대역은 처음에 60%만 맞고, 오류를 들으면 85%가 맞습니다. 1000개 요청에서 허용 시도 횟수에 따라 결과가 이렇게 달라집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-error-messages.ko.png" alt="왼쪽의 빨간 상자 다섯 개는 모델이 틀린 모양이고, 화살표로 이어진 오른쪽 노란 상자는 검증기가 돌려주는 말이다. 설명 글만 씀은 No JSON object found, 쉼표 하나 더는 Invalid JSON: Illegal trailing comma, 숫자를 글자로 씀은 Field minutes must be of type int, 허용되지 않은 값은 invalid value: Medium, 필드를 빼먹음은 Missing field difficulty이다."><figcaption>정확한 오류 메시지는 모델이 무엇을 고쳐야 하는지 알려 주는 단서가 됩니다. 메시지는 예제의 출력입니다.</figcaption></figure>
 <table>
 <tr><th>허용 시도 횟수</th><th>올바른 결과</th><th>요청당 모델 호출</th></tr>
 <tr><td>1</td><td>66.7%</td><td>1.00</td></tr>
 <tr><td>2</td><td>95.7%</td><td>1.32</td></tr>
 <tr><td>3</td><td>99.4%</td><td>1.38</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-attempts.ko.png" alt="막대그래프 두 개. 왼쪽은 허용 시도 1, 2, 3회에서 올바른 결과가 66.7%, 95.7%, 99.4%이고, 오른쪽은 요청당 모델 호출이 평균 1.00, 1.32, 1.38이다."><figcaption>시도를 한 번 더 허용하면 올바른 비율이 크게 오르지만 호출은 조금만 늘어납니다. 수치는 위 표와 같습니다.</figcaption></figure>
 <p>호출을 평균 0.32번 더 쓰는 대가로 올바른 비율이 66.7%에서 95.7%로 올랐습니다. 검증은 "대체로 맞음"을 "맞거나, 분명한 실패"로 바꿔 줍니다. 많은 API는 디코딩을 JSON 스키마에 <em>제약</em>해서, 형식을 깨뜨릴 토큰을 모두 가리기도 합니다(<a class="xref" href="../serving/" title="LLM 추론과 서빙">39장</a>). 문법 오류는 사라지지만 틀린 값은 막지 못하므로, 그래도 검증해야 합니다.</p>
 
-<h2>4. 문맥 창, 압축, 기억</h2>
+<h2 id="s4-ko">4. 문맥 창, 압축, 기억</h2>
 <div class="intuition">
 <p>책상에 놓을 수 있는 종이 수가 정해져 있다고 합시다. 새 종이를 올리려면 오래된 종이를 치워야 합니다. 치운 종이에 있던 내용은 그 순간부터 모델에게 존재하지 않습니다. 문맥 창은 이 책상입니다.</p>
 </div>
@@ -420,6 +446,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>1,000</td><td>42</td><td>941</td><td>Question 11</td></tr>
 <tr><td>400</td><td>15</td><td>344</td><td>Question 24</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-context-budget.ko.png" alt="예산 4,000, 1,000, 400 세 줄에 61개의 작은 칸이 놓여 있다. 맨 앞 칸은 시스템 메시지(노랑)이다. 예산이 줄수록 회색(버려짐) 칸이 늘고 남색(남음) 칸이 줄어, 61개, 42개, 15개가 남는다. 오른쪽에 토큰 수 1,356, 941, 344와 보이는 첫 질문 Question 1, 11, 24가 적혀 있다."><figcaption>예산이 작을수록 오래된 메시지부터 사라져 첫 질문이 보이지 않게 됩니다. 시스템 메시지는 남습니다.</figcaption></figure>
 <p>예산이 400토큰이면 모델은 "내가 맨 처음 무슨 주제를 물었지?"에 정직하게 답할 수 없습니다. 그런데도 자신 있게 답할 수 있습니다. 흔한 대책은 다음과 같습니다.</p>
 <ul>
 <li><strong>잘라 내기</strong>: 가장 오래된 차례를 버립니다(싸지만 정보를 잃음).</li>
@@ -427,9 +454,10 @@ What is a KV cache?&lt;|im_end|&gt;
 <li><strong>검색</strong>: 문서나 지난 사실을 문맥 밖에 저장해 두고, 필요할 때 관련 있는 조각만 넣습니다(RAG, <a class="xref" href="../rag/" title="RAG와 검색">41장</a>).</li>
 <li><strong>기억</strong>: 애플리케이션이 오래 남길 사실("사용자는 한국어를 선호함")을 저장해 두고 이후 프롬프트에 덧붙입니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/prompting/media/fig-four-remedies.ko.png" alt="네 개의 카드. 잘라 내기는 회색 칸 셋을 버리고 남색 칸 셋을 남긴다. 요약은 회색 칸 넷이 노란 칸 하나로 줄어든다. 검색은 저장소에서 필요한 조각 하나만 문맥으로 가져온다. 기억은 사용자는 한국어를 선호함이라는 사실을 프롬프트 끝에 덧붙인다."><figcaption>네 방법은 문맥에 무엇을 남기고 무엇을 밖에 둘지를 다르게 정합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>전부 들어간다고 해서 많을수록 좋은 것도 아닙니다. 모델은 아주 긴 문맥 속 정보를 고르지 않게 쓰고, 관련 없는 글이 주의를 흐릴 수 있습니다. 가장 중요한 지시와 근거는 놓칠 수 없는 곳에 두고, 문맥은 과제가 허락하는 한 작게 유지하세요.</p>
 
-<div class="key"><p><strong>이 장의 요약</strong></p>
+<div class="key" id="summary-ko"><p><strong>이 장의 요약</strong></p>
 <ul>
 <li>모델은 말풍선이 아니라 토큰 한 줄을 읽습니다. 채팅 템플릿이 역할이 붙은 메시지를 표지 토큰을 넣어 한 줄로 펼치고, 끝에 생성 프롬프트를 붙입니다.</li>
 <li>시스템 프롬프트는 규칙과 배경을 정하지만 보안 경계는 아닙니다. 예제의 대화는 75토큰이고 그중 9개가 특수 표지입니다.</li>
@@ -438,7 +466,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <li>문맥 창은 유한합니다. 잘라 내기, 요약, 검색, 기억으로 관리하고, 문맥은 필요한 만큼만 크게 유지합니다.</li>
 </ul></div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li>(손으로) "Why does it use so much memory?"를 예제 방식(단어, 문장부호, 줄바꿈이 각각 토큰 하나)으로 세면 몇 토큰인가요? <em>힌트: 단어가 7개이고, 끝의 물음표가 따로 하나입니다.</em></li>
@@ -1248,9 +1276,13 @@ up to 3 attempt(s): 99.4% valid, 1.38 model calls per request on average</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/40-prompting.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/40-prompting.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-chat_template"><span lang="en">What the model actually sees</span><span lang="ko">모델이 실제로 보는 것</span></a></li><li><a href="#ex-few_shot"><span lang="en">Few-shot prompts: a model that copies the pattern</span><span lang="ko">퓨샷 프롬프트: 패턴을 따라 하는 모델</span></a></li><li><a href="#ex-structured_output"><span lang="en">Structured output: validate, then repair</span><span lang="ko">구조화된 출력: 검증하고, 고치기</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Commedia dell'arte: improvising from an outline (16th-century Italy)</a></li></ul></li><li><a href="#s1-en">1. Chat templates and system prompts: the text the model really receives</a></li><li><a href="#s2-en">2. Instructions, examples and step-by-step thinking</a><ul><li><a href="#s2-1-en">Few-shot: examples are powerful and dangerous</a></li><li><a href="#s2-2-en">Chain of thought: thinking while writing</a></li></ul></li><li><a href="#s3-en">3. Structured output: answers a program can read</a></li><li><a href="#s4-en">4. Context windows, compression and memory</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>코메디아 델라르테: 줄거리만 보고 하는 즉흥극 (16세기 이탈리아)</a></li></ul></li><li><a href="#s1-ko">1. 채팅 템플릿과 시스템 프롬프트: 모델이 실제로 받는 글</a></li><li><a href="#s2-ko">2. 지시, 예시, 단계별 생각</a><ul><li><a href="#s2-1-ko">퓨샷: 예시는 강력하고 위험하다</a></li><li><a href="#s2-2-ko">사고의 연쇄: 쓰면서 생각하기</a></li></ul></li><li><a href="#s3-ko">3. 구조화된 출력: 프로그램이 읽을 수 있는 답</a></li><li><a href="#s4-ko">4. 문맥 창, 압축, 기억</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-chat_template"><span lang="en">What the model actually sees</span><span lang="ko">모델이 실제로 보는 것</span></a></li><li><a href="#ex-few_shot"><span lang="en">Few-shot prompts: a model that copies the pattern</span><span lang="ko">퓨샷 프롬프트: 패턴을 따라 하는 모델</span></a></li><li><a href="#ex-structured_output"><span lang="en">Structured output: validate, then repair</span><span lang="ko">구조화된 출력: 검증하고, 고치기</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

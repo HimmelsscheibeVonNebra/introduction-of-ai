@@ -125,21 +125,23 @@
 <p><strong>What this chapter does:</strong> it shows how CNNs are used in practice. First you understand four famous CNN designs as "ideas" (VGG's stack of small filters and ResNet's skip connections are checked with numbers). Then you run your own experiment with <em>transfer learning</em>, reusing what one network has learned for a new task. Finally you go beyond "what is in the picture" to "where is it": object detection and segmentation, and you do the core calculations of detection, IoU and non-maximum suppression, by hand.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Suppose you want to build an AI that spots skin cancer in photos. Labelling the patients' photos (benign or malignant) must be done by a specialist, so it is expensive and you can gather only a few hundred. But a CNN normally needs millions of pictures to learn well. The usual remedy is to "take a network that has already learned to see from some other large dataset and adjust it a little". A person who can ride a bicycle learns to ride a motorbike much faster, too.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-reuse-idea.en.png" alt="A data drum on the left sends an arrow (pretrain) to a blue box, a network that learned to see. Below, a few hundred skin photos with benign / malignant labels send an arrow (adjust a little) into the same box, and an arrow leads from it to a box, skin-cancer AI."><figcaption>A network pretrained on big data is brought over and adjusted a little with a few labelled photos. A sketch of the idea.</figcaption></figure>
+<div class="story" id="story-en">
 <h3>ImageNet 2012: the year the error fell off a cliff</h3>
 <p>The ImageNet challenge was held every year. A program learned from about 1.28 million photos and was then tested on naming the object in a photo from 1,000 possible names. The score was the "top-5 error": the program names five candidates, and if the true name is not among them, the answer counts as wrong.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-story-top5.en.png" alt="Under the title five candidates out of 1,000 names are two rows. In photo 1, guess 3 of guesses 1 to 5 is green (the true name) and the verdict is correct; in photo 2 all five guesses are white and the verdict is wrong."><figcaption>The rule of the top-5 error. If the true name is among the five candidates the answer is correct, otherwise it is wrong. A sketch of the idea.</figcaption></figure>
 <p>The winners of 2010 and 2011 used features designed by hand, and their errors were 28.2% and 25.8%, an improvement of a few percent per year. Then in 2012 AlexNet, a convolutional network by Krizhevsky, Sutskever and Hinton, won with an error of 16.4%. The runner-up (26.2%) was almost ten percentage points behind. The secret was to let the network learn how to look at pictures from the data itself, and to train that large network on GPUs. After that a CNN won every year, and in 2015 ResNet brought the error down to 3.57%.</p>
-<figure class="story-figure"><img src="../content/vision-apps/media/story.en.png" alt="A bar chart of the winning top-5 error of the ImageNet challenge from 2010 to 2015: 28.2%, 25.8%, 16.4%, 11.7%, 6.7% and 3.57%. The 2012 AlexNet bar is highlighted in red."><figcaption>The error falls most steeply from 2011 to 2012. The red bar is AlexNet. The values come from the challenge report and the ResNet paper.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/story.en.png" alt="A bar chart of the winning top-5 error of the ImageNet challenge from 2010 to 2015: 28.2%, 25.8%, 16.4%, 11.7%, 6.7% and 3.57%. The 2012 AlexNet bar is highlighted in red."><figcaption>The error falls most steeply from 2011 to 2012. The red bar is AlexNet. The values come from the challenge report and the ResNet paper.</figcaption></figure>
 <p>The transfer learning in this chapter is the next scene of this story. A network that learned to see on ImageNet can be taken to another task and adjusted a little, and it still works well. Today it is the starting point of many vision applications.</p>
 <p class="story-source">Sources: <a href="https://arxiv.org/abs/1409.0575">Russakovsky et al. — ImageNet Large Scale Visual Recognition Challenge (arXiv)</a> · <a href="https://arxiv.org/abs/1512.03385">He et al. — Deep Residual Learning for Image Recognition (arXiv)</a> · <a href="https://en.wikipedia.org/wiki/ImageNet">Wikipedia — ImageNet</a></p>
 </div>
 <p>Also, in real applications a single answer such as "this picture is a cat" is often not enough. A self-driving car must know <em>where</em> the pedestrian is, and a doctor wants to see <em>which pixels</em> are the tumour. This chapter introduces the tools for such jobs.</p>
 
-<h2>1. Four famous CNN designs as ideas</h2>
+<h2 id="s1-en">1. Four famous CNN designs as ideas</h2>
 <div class="intuition">
 <p>The history of CNNs is the history of "what problem had to be solved to stack more layers". You do not need to memorise each design; just remember <em>which problem each one solved and with which idea</em>.</p>
 </div>
@@ -150,9 +152,11 @@
 <tr><td>VGG</td><td>2014</td><td>depth from many small 3×3 filters stacked in a simple, regular design</td></tr>
 <tr><td>ResNet</td><td>2015</td><td><strong>residual (skip) connections</strong>, output = x + F(x); gradients stay alive and 100+ layers can be trained</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-architecture-timeline.en.png" alt="Four blue header boxes joined by arrows in time order: 1998 LeNet-5 (convolution, pooling, fully connected), 2012 AlexNet (deep CNN on GPU, ReLU, dropout), 2014 VGG (stack small 3×3 filters), 2015 ResNet (skip connection x + F(x))."><figcaption>Remember only one key idea per architecture. Each one works on a limit of the one before.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-lenet-frame.en.png" alt="Five boxes in a row joined by arrows: a picture of a handwritten digit, convolution, pooling, fully connected layer, and a green box, the digit read."><figcaption>The basic frame of LeNet-5, the first row of the table. Most later CNNs build on this frame.</figcaption></figure>
 <p>Since 2020, <em>vision transformers</em>, which cut a picture into patches and apply attention, compete with CNNs, especially when trained on very large datasets (<a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>). In this section we check two of the ideas (VGG and ResNet) with numbers. The example is <a href="#ex-architecture_ideas">architecture_ideas.py</a>.</p>
 
-<h2>2. VGG's idea: stacking small filters</h2>
+<h2 id="s2-en">2. VGG's idea: stacking small filters</h2>
 <div class="intuition">
 <p>Instead of one big filter that looks at a wide area, you can use a small filter twice in a row and see the same area, with fewer weights. It is like saying two small magnifying glasses stacked are cheaper than one big one.</p>
 </div>
@@ -165,9 +169,11 @@
 <tr><td>one 5×5 layer</td><td>5 × 5 × 32 × 32</td><td>25,600</td></tr>
 <tr><td>two 3×3 layers</td><td>2 × (3 × 3 × 32 × 32)</td><td>18,432 (72% of the 5×5 layer)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-weights-count.en.png" alt="Two horizontal bars: one 5×5 layer has 25,600 weights, two 3×3 layers have 18,432 (72%)."><figcaption>Two 3×3 layers need fewer weights for the same 5×5 view. The bar length is the number of weights.</figcaption></figure>
 <p>PyTorch counts 25,600 and 18,432 too. But do two 3×3 layers see as wide an area as one 5×5 layer? Let us check. Start backpropagation from one output pixel; the input pixels with a non-zero gradient are exactly those that output "saw". In the example both versions give 25 pixels (a 5×5 square). A 3×3 filter used once sees 3×3; used twice, one output of the first layer sees 3×3 and the second layer looks at 3×3 neighbouring outputs, so together they see 5×5. And since there are two layers, an extra ReLU sits in between, so more complicated patterns can be expressed. That is why VGG used only 3×3 filters, stacked deeply.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-receptive-field.en.png" alt="Three 5×5 grids joined by 3×3 filter arrows. In the input all 25 cells are orange, in the first layer output the middle 3×3 nine cells are blue, in the second layer output the middle cell is green."><figcaption>One output pixel looks at a 3×3 patch of the first layer, and that patch looks at a 5×5 patch of the input. So two 3×3 filters see as wide as one 5×5.</figcaption></figure>
 
-<h2>3. ResNet's idea: skip connections</h2>
+<h2 id="s3-en">3. ResNet's idea: skip connections</h2>
 <div class="intuition">
 <p>If you stack layers very deep, training actually gets harder, because the vanishing gradient from <a class="xref" href="../sequences/" title="RNNs and LSTMs">Chapter 28</a> appears here too. ResNet gave each layer a "side road". If the layer's input is <em>added</em> to its output, the gradient can go straight back along the side road without passing through the layer.</p>
 </div>
@@ -175,6 +181,7 @@
 <dt>skip connection (residual connection)</dt><dd>a structure that adds the layer's input x to the layer's result F(x) and outputs x + F(x)</dd>
 </dl></div>
 <p>The example stacks layers that handle 16 numbers and compares how much the output changes when the input is changed a tiny bit (the size of the gradient), averaged over 20 random networks. The plain version is x → tanh(Wx) at every layer and the skip version is x → x + tanh(Wx).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-skip-connection.en.png" alt="Two flow charts. In the plain one, x goes through tanh(Wx) to the output tanh(Wx). In the skip one, x goes through tanh(Wx) to a plus sign, and an orange shortcut from x also enters the plus sign, giving x + tanh(Wx)."><figcaption>A skip connection is a shortcut that adds x as it is beside the layer. The gradient can run back along it too. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>layers</th><th>plain</th><th>with skip</th></tr>
 <tr><td>2</td><td>2.2e-01</td><td>1.0e+00</td></tr>
@@ -182,9 +189,10 @@
 <tr><td>30</td><td>1.1e-08</td><td>3.5e+00</td></tr>
 <tr><td>60</td><td>2.8e-16</td><td>8.5e+00</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-gradient-depth.en.png" alt="A line chart with the number of layers 2, 10, 30, 60 on the horizontal axis and the size of the gradient (log scale) on the vertical axis. The plain network falls from 2.2e-01 to 2.8e-16, the skip network rises slightly from 1.0 to 8.5."><figcaption>The numbers of the table drawn as lines. The gradient of the plain network vanishes as layers pile up, the skip network keeps it.</figcaption></figure>
 <p>(<code>e-16</code> means "times 10<sup>−16</sup>".) The plain network's gradient vanishes as layers pile up and is practically 0 at 60 layers. The skip version has a direct "plus 1" path to the input, so the gradient does not vanish; it even grows a little. Real ResNets add normalisation layers to tame that growth. The same "add and let it flow" idea was in the LSTM's cell state, and it returns in transformers.</p>
 
-<h2>4. Transfer learning: reusing what was learned for a new task</h2>
+<h2 id="s4-en">4. Transfer learning: reusing what was learned for a new task</h2>
 <div class="intuition">
 <p>Much of how to look at pictures is the same whatever the task. The ability to recognise lines, corners, textures and shapes is used both for finding cats and for looking at skin photos. So take the front part (the filters) of a network that has already learned this from large data, and train only a new last layer that fits the new task: then you can learn with few labels.</p>
 </div>
@@ -196,6 +204,7 @@
 <dt>freeze</dt><dd>making sure the weights do not change during training</dd>
 </dl></div>
 <p>In practice you do this: (1) take a network pretrained on large data; (2) replace its last layer with a new one that has as many outputs as your classes; (3) train only the new layer (feature extraction), or also the later layers with a small learning rate (fine-tuning). With a few hundred labelled pictures per class this is often better than training from scratch.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-transfer-recipe.en.png" alt="A four-row diagram. 1 pretrained filters and the old last layer; 2 the same filters and a new last layer; 3 feature extraction, filters frozen and new layer trained, 645 of 5,445 numbers; 3 fine-tuning, filters and new layer both trained, all 5,445 numbers."><figcaption>The steps of transfer learning. After swapping the last layer, train only the new layer (feature extraction) or the filters too with a small learning rate (fine-tuning).</figcaption></figure>
 <p>This course does not download pretrained weights from the internet; everything runs inside your computer. So <a href="#ex-transfer_digits">transfer_digits.py</a> imitates the same thing on a tiny scale.</p>
 <ul>
 <li><strong>The old task:</strong> learn the handwritten digits 0 to 4 from 630 pictures (some randomly moved by up to one pixel). Accuracy 0.996.</li>
@@ -216,6 +225,7 @@
 <tr><td>5</td><td>0.604</td><td>0.526</td><td>0.695</td><td>0.655</td></tr>
 <tr><td>10</td><td>0.651</td><td>0.605</td><td>0.724</td><td>0.708</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-offcentre-gain.en.png" alt="Two bar charts of accuracy with 5 labelled pictures per digit. Centred test pictures: from scratch 0.919, random filters frozen 0.817, pretrained frozen 0.894, fine-tuned 0.903. Off-centre: 0.604, 0.526, 0.695, 0.655, with the pretrained frozen bar outlined in orange."><figcaption>On centred pictures the from-scratch bar is highest, but on off-centre pictures the pretrained frozen bar (orange outline) is highest.</figcaption></figure>
 <p>The picture <code>transfer.png</code> draws the same table as lines. Let us read the result honestly.</p>
 <ul>
 <li><strong>On centred pictures transfer learning brings no advantage.</strong> The network trained from scratch is even slightly better (0.764 vs 0.714 and so on). 8×8 digits are an easy task: a few pictures are enough for a small CNN to learn well by itself. The first version of this example (tested on centred pictures only) gave the same result, so we do not hide it but show it here.</li>
@@ -226,7 +236,7 @@
 </ul>
 <p>In summary, <strong>transfer learning is not magic.</strong> If the new task is easy and labels are enough, there is no advantage; it helps when (1) labels are very scarce and (2) the old task taught something useful for the new one (here, a way of looking that is robust to moving). In a real service you also have to check "how similar are the old and the new data?". The same pattern, "pretrain on large general data, adapt to a small special task", is exactly how large language models are used (<a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a>).</p>
 
-<h2>5. Object detection: finding "what is where"</h2>
+<h2 id="s5-en">5. Object detection: finding "what is where"</h2>
 <div class="intuition">
 <p>Classification puts one label on a whole picture. Detection draws a <strong>box</strong> around every object in the picture and labels it. It is like circling every person in a newspaper photo and writing a name next to each.</p>
 </div>
@@ -237,6 +247,7 @@
 <tr><td>Semantic segmentation</td><td>a label for every pixel</td><td>road vs. sidewalk vs. building (U-Net)</td></tr>
 <tr><td>Instance segmentation</td><td>a separate mask for each object</td><td>counting individual cells in a microscope image</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-task-ladder.en.png" alt="The same scene drawn four times: classification with grey shapes, object detection with a dashed box around each shape, semantic segmentation with both cats in the same blue, instance segmentation with the cats in blue and indigo."><figcaption>The same photo gives a different answer for each task: one label, boxes, a label per pixel, a mask per object.</figcaption></figure>
 <div class="terms"><dl>
 <dt>bounding box</dt><dd>a rectangle around an object, written as four coordinates (left, top, right, bottom)</dd>
 <dt>confidence score</dt><dd>how strongly the detector believes "there really is an object in this box"; 0 to 1</dd>
@@ -247,6 +258,8 @@
 <p class="formula">IoU = overlap area / (area of A + area of B − overlap area)</p>
 <p class="read">How to read it: "IoU is the area where the two boxes overlap, divided by the area covered by at least one of the two boxes." The denominator (A + B − overlap) is that "covered area"; the overlap was added twice, so we subtract it once.</p>
 <p>In this example it is 4 / (16 + 16 − 4) = 4 / 28 = 0.1429. A box with itself has IoU 1.0, and with a box far away 0.0. A detector is often said to be "right" if the IoU with the true box is 0.5 or more.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-iou-example.en.png" alt="On the left boxes A = (0, 0, 4, 4) and B = (2, 2, 6, 6) overlap, the overlap is orange. On the right, from top to bottom: overlap area 2 × 2 = 4, areas of A and B 16 and 16, union 16 + 16 − 4 = 28, IoU 4 / 28 = 0.1429."><figcaption>IoU is the overlap area divided by the union area. The overlap is subtracted once so it is not counted twice.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-iou-scale.en.png" alt="Four pairs of boxes with their IoU: boxes far apart 0.0, A and B with a little overlap 0.1429, the true cat box and guess 0 at 0.86, a box with itself 1.0."><figcaption>The more the boxes overlap, the closer IoU gets to 1. A detector usually counts a box as correct at an IoU of 0.5 or more.</figcaption></figure>
 <p>Now suppose there are true boxes for two objects (a cat and a dog) and the detector has drawn six boxes. The IoUs the example computes are:</p>
 <table>
 <tr><th>guess</th><th>score</th><th>IoU with the cat</th><th>IoU with the dog</th></tr>
@@ -267,17 +280,20 @@
 <tr><td>5</td><td>2 (0.60)</td><td>drop</td><td>IoU 0.74 with a kept box</td></tr>
 <tr><td>6</td><td>5 (0.30)</td><td>keep</td><td>overlaps nothing</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-nms-order.en.png" alt="Six guesses in score order. 0 (0.95), 3 (0.90) and 5 (0.30) are green and kept; 1 (0.80), 4 (0.70) and 2 (0.60) are red and dropped, with IoU 0.68, 0.63 and 0.74. The final result 0, 3 is written below."><figcaption>Going through the guesses from the highest score, a box that overlaps a kept box a lot is dropped. Guess 5 with score 0.30 disappears last, through the score threshold.</figcaption></figure>
 <p>The last guess, 5, overlaps no box, so it passed NMS. Its score of 0.30 is low, so a score threshold ("drop scores below 0.5") removes it. Real detectors also drop low scores first and then run NMS. The final result is guesses 0 and 3, with IoUs of 0.86 with the cat and 0.83 with the dog, so both are "correct". In the picture <code>boxes.png</code> the left panel shows all guesses (red) and the true boxes (green dashed), and the right panel the cleaned result.</p>
 <p>To evaluate a detector, IoU decides which boxes are "correct", and the <strong>mean average precision (mAP)</strong>, which summarises precision and recall in order of score, is used (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>).</p>
 
-<h2>6. Segmentation and the eyes of vision</h2>
+<h2 id="s6-en">6. Segmentation and the eyes of vision</h2>
 <div class="intuition">
 <p>Segmentation asks for a finer answer than a box. A box is a rough rectangle, but segmentation labels every pixel <em>following the outline</em> of the object. It is like colouring in a drawing without going outside the lines.</p>
 </div>
 <p><strong>Semantic segmentation</strong> gives every pixel a label such as "road, sidewalk, building, sky"; objects of the same kind are painted as one. <strong>Instance segmentation</strong> paints each object separately even when they are of the same kind, so that you can count "12 cells". Segmentation networks (U-Net and others) often use a CNN to shrink the picture while extracting features, and then grow it again to give an answer for every pixel. Detection and segmentation are also the eyes of robots (<a class="xref" href="../robotics/" title="Robots: Localization and Mapping">Chapter 46</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-pixel-labels.en.png" alt="Two cell grids. In semantic segmentation on the left both cats are the same blue and the dog is orange. In instance segmentation on the right one cat is blue, the other indigo, and the dog orange."><figcaption>Semantic segmentation paints by kind, instance segmentation paints by object, so only the latter can count the cats. A sketch of the idea.</figcaption></figure>
 <p>The most important message of this chapter is that all three tasks sit on the same frame. The front part of a pretrained CNN takes care of "how to look at pictures", and only the back part is swapped for the purpose: classification, detection or segmentation. The transfer learning of section 4 is the way to make that swap cheap.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-shared-backbone.en.png" alt="A photo on the left enters a blue box, the front part of a pretrained CNN (how to see), and arrows lead to three orange boxes: classification, detection and segmentation, with one label, a box per object and a label per pixel."><figcaption>The front part is reused as it is, only the back part is swapped to fit the goal. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>LeNet brought the basic frame convolution-pooling-fully connected, AlexNet the deep-learning boom with GPUs and ReLU, VGG stacking small 3×3 filters, and ResNet the skip connection x + F(x).</li>
@@ -288,7 +304,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Compute the IoU of the boxes A = (0, 0, 2, 2) and B = (1, 1, 3, 3). <em>Hint: the overlap runs from (1, 1) to (2, 2); its area is 1 and each box has area 4.</em></li>
@@ -306,21 +322,23 @@
 <p><strong>이 장에서 하는 일:</strong> CNN이 실제로 쓰이는 방식을 배웁니다. 먼저 유명한 CNN 구조 네 개를 "아이디어"로 이해하고(작은 필터를 쌓는 VGG, 건너뛰기 연결을 쓰는 ResNet은 숫자로 확인합니다), 한 신경망이 배운 것을 새 과제에 다시 쓰는 <em>전이 학습</em>을 직접 실험합니다. 마지막으로 "사진에 무엇이 있나"를 넘어 "어디에 있나"를 찾는 객체 탐지와 분할을 배우고, 탐지의 핵심 계산인 IoU와 비최댓값 억제를 손으로 해 봅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>피부 사진으로 피부암을 가려내는 AI를 만든다고 해 봅시다. 환자 사진에 이름표(양성/악성)를 붙이는 일은 전문의가 해야 해서 비싸고, 모을 수 있는 사진은 몇백 장입니다. 그런데 CNN은 보통 사진이 수백만 장 있어야 잘 배웁니다. 이때 쓰는 방법이 "이미 다른 큰 데이터로 사진 보는 법을 배운 신경망을 가져와서 조금만 고쳐 쓰는 것"입니다. 사람도 자전거를 탈 줄 알면 오토바이를 훨씬 빨리 배웁니다.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-reuse-idea.ko.png" alt="왼쪽의 큰 데이터 통이 파란 상자(사진 보는 법을 배운 신경망)로 화살표(미리 학습)를 보낸다. 아래의 피부 사진 몇백 장(양성/악성 이름표)이 같은 상자로 화살표(조금 고침)를 보내고, 상자에서 피부암을 가려내는 AI 상자로 화살표가 간다."><figcaption>큰 데이터로 미리 배운 신경망을 가져와 적은 이름표 데이터로 조금만 고치면 새 AI가 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<div class="story" id="story-ko">
 <h3>ImageNet 2012: 오류율이 뚝 떨어진 해</h3>
 <p>ImageNet 대회는 해마다 열렸습니다. 사진 약 128만 장으로 배운 프로그램이 1,000가지 물체 이름 중 사진 속 물체를 맞히는 시험입니다. 점수는 "top-5 오류율"로 매겼습니다. 프로그램이 정답 후보 다섯 개를 대는데, 그 안에 진짜 이름이 없으면 틀린 것으로 칩니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-story-top5.ko.png" alt="1,000가지 이름 중 후보 다섯 개를 댄다는 제목 아래 사진 두 장의 줄이 있다. 사진 1은 후보 1~5 중 후보 3이 초록색(진짜 이름)이고 "맞음", 사진 2는 후보 다섯 개 모두 흰색이고 "틀림"이다."><figcaption>top-5 오류율의 규칙입니다. 다섯 후보 안에 진짜 이름이 하나라도 있으면 맞고, 없으면 틀립니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>2010년과 2011년의 1위는 사람이 손으로 설계한 특징을 쓰는 방법이었고, 오류율은 각각 28.2%, 25.8%였습니다. 한 해에 몇 퍼센트씩 조금씩 나아지는 정도였습니다. 그런데 2012년에 크리제프스키, 수츠케버, 힌턴의 합성곱 신경망 AlexNet이 오류율 16.4%로 1위에 올랐습니다. 2위(26.2%)와는 열 퍼센트포인트 가까이 차이가 났고, 비결은 사진을 보는 방법 자체를 데이터로부터 배우게 한 것, 그리고 그 큰 신경망을 GPU로 훈련한 것이었습니다. 이후 1위는 해마다 CNN이 차지했고 2015년에는 ResNet이 3.57%까지 낮췄습니다.</p>
-<figure class="story-figure"><img src="../content/vision-apps/media/story.ko.png" alt="2010년부터 2015년까지 ImageNet 대회 1위 팀의 top-5 오류율을 나타낸 막대그래프. 28.2%, 25.8%, 16.4%, 11.7%, 6.7%, 3.57%로 줄어들며 2012년 AlexNet 막대가 붉은색으로 강조되어 있다."><figcaption>2011년에서 2012년으로 넘어갈 때 오류율이 가장 크게 떨어집니다. 붉은 막대가 AlexNet입니다. 막대 값은 대회 보고서와 ResNet 논문에서 확인한 수치입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/story.ko.png" alt="2010년부터 2015년까지 ImageNet 대회 1위 팀의 top-5 오류율을 나타낸 막대그래프. 28.2%, 25.8%, 16.4%, 11.7%, 6.7%, 3.57%로 줄어들며 2012년 AlexNet 막대가 붉은색으로 강조되어 있다."><figcaption>2011년에서 2012년으로 넘어갈 때 오류율이 가장 크게 떨어집니다. 붉은 막대가 AlexNet입니다. 막대 값은 대회 보고서와 ResNet 논문에서 확인한 수치입니다.</figcaption></figure>
 <p>이 장의 전이 학습은 이 이야기의 다음 장면입니다. ImageNet으로 사진 보는 법을 배운 신경망은 다른 과제로 가져가 조금만 고쳐 써도 잘 동작하고, 오늘날 많은 비전 응용의 출발점이 되었습니다.</p>
 <p class="story-source">출처: <a href="https://arxiv.org/abs/1409.0575">Russakovsky 외 — ImageNet Large Scale Visual Recognition Challenge (arXiv)</a> · <a href="https://arxiv.org/abs/1512.03385">He 외 — Deep Residual Learning for Image Recognition (arXiv)</a> · <a href="https://en.wikipedia.org/wiki/ImageNet">Wikipedia — ImageNet</a></p>
 </div>
 <p>또 실제 응용에서는 "이 사진은 고양이"라고 한 마디 답하는 것으로 부족한 경우가 많습니다. 자율주행차는 보행자가 <em>어디에</em> 있는지 알아야 하고, 의사는 종양이 <em>어느 픽셀들</em>인지 보고 싶어 합니다. 이 장은 그런 일에 쓰는 도구를 소개합니다.</p>
 
-<h2>1. 유명한 CNN 구조 네 개를 아이디어로 이해하기</h2>
+<h2 id="s1-ko">1. 유명한 CNN 구조 네 개를 아이디어로 이해하기</h2>
 <div class="intuition">
 <p>CNN의 역사는 "층을 더 깊게 쌓으려면 어떤 문제를 풀어야 했는가"의 역사입니다. 구조 하나하나를 외울 필요는 없고, 각각이 <em>무슨 문제를 어떤 아이디어로 풀었는지</em>만 기억하면 됩니다.</p>
 </div>
@@ -331,9 +349,11 @@
 <tr><td>VGG</td><td>2014</td><td>작은 3×3 필터를 여러 겹 쌓아 깊이를 얻는 단순하고 규칙적인 설계</td></tr>
 <tr><td>ResNet</td><td>2015</td><td><strong>잔차(건너뛰기) 연결</strong> 출력 = x + F(x). 100층이 넘어도 기울기가 살아서 학습된다</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-architecture-timeline.ko.png" alt="네 개의 파란 머리 상자가 시간 순서로 화살표로 이어져 있다. 1998 LeNet-5(합성곱, 풀링, 완전 연결), 2012 AlexNet(GPU로 학습한 깊은 CNN, ReLU, 드롭아웃), 2014 VGG(작은 3×3 필터 쌓기), 2015 ResNet(건너뛰기 연결 x + F(x))."><figcaption>구조마다 핵심 아이디어 한 가지만 기억하면 됩니다. 앞 구조의 한계를 다음 구조가 풀어 가는 순서입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-lenet-frame.ko.png" alt="상자 다섯 개가 화살표로 한 줄로 이어진다. 손글씨 숫자 그림, 합성곱, 풀링, 완전 연결 층, 마지막의 초록 상자 읽은 숫자."><figcaption>표의 첫 줄인 LeNet-5의 기본 틀입니다. 뒤의 CNN들도 대부분 이 틀을 바탕으로 합니다.</figcaption></figure>
 <p>2020년 이후에는 사진을 조각으로 잘라 어텐션을 적용하는 <em>비전 트랜스포머</em>가 CNN과 경쟁합니다. 특히 아주 큰 데이터로 학습할 때 그렇습니다 (<a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>). 이 절에서는 두 아이디어(VGG와 ResNet)를 숫자로 확인합니다. 예제는 <a href="#ex-architecture_ideas">architecture_ideas.py</a>입니다.</p>
 
-<h2>2. VGG의 아이디어: 작은 필터를 쌓기</h2>
+<h2 id="s2-ko">2. VGG의 아이디어: 작은 필터를 쌓기</h2>
 <div class="intuition">
 <p>큰 필터 하나로 넓은 영역을 보는 대신, 작은 필터를 두 번 연속으로 쓰면 같은 영역을 볼 수 있습니다. 게다가 가중치가 더 적게 듭니다. 돋보기 하나를 크게 만드는 것보다 작은 돋보기 두 개를 겹쳐 쓰는 편이 싸다는 이야기입니다.</p>
 </div>
@@ -346,9 +366,11 @@
 <tr><td>5×5 층 하나</td><td>5 × 5 × 32 × 32</td><td>25,600</td></tr>
 <tr><td>3×3 층 두 개</td><td>2 × (3 × 3 × 32 × 32)</td><td>18,432 (5×5 층의 72%)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-weights-count.ko.png" alt="가로 막대 두 개. 5×5 층 하나는 25,600, 3×3 층 두 개는 18,432(72%)이다."><figcaption>같은 5×5 영역을 보면서도 3×3 층 두 개가 가중치가 더 적습니다. 막대 길이가 곧 가중치의 개수입니다.</figcaption></figure>
 <p>PyTorch가 센 개수도 25,600과 18,432입니다. 그렇다면 3×3 층 두 개는 5×5 층 하나만큼 넓게 볼까요? 한 번 확인해 봅시다. 출력 픽셀 하나에서 역전파를 시작하면, 기울기가 0이 아닌 입력 픽셀이 곧 그 출력이 "본" 픽셀입니다. 예제에서 두 경우 모두 25개(5×5 정사각형)입니다. 3×3 필터는 한 번 쓰면 3×3, 두 번 쓰면 첫 층 출력 하나가 3×3을 보고 둘째 층이 이웃한 3×3개의 출력을 보므로 5×5를 봅니다. 게다가 층이 둘이라 중간에 ReLU가 한 번 더 들어가서 더 복잡한 무늬를 나타낼 수 있습니다. 그래서 VGG는 3×3 필터만 깊게 쌓는 설계를 썼습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-receptive-field.ko.png" alt="5×5 칸 격자 세 개가 3×3 필터 화살표로 이어져 있다. 입력은 25칸 모두 주황, 첫 층의 출력은 가운데 3×3 아홉 칸이 파랑, 둘째 층의 출력은 가운데 한 칸이 초록이다."><figcaption>출력 픽셀 하나는 첫 층의 3×3을 보고, 그 3×3은 다시 입력의 5×5를 봅니다. 그래서 3×3 필터 두 번이 5×5 하나만큼 넓게 봅니다.</figcaption></figure>
 
-<h2>3. ResNet의 아이디어: 건너뛰기 연결</h2>
+<h2 id="s3-ko">3. ResNet의 아이디어: 건너뛰기 연결</h2>
 <div class="intuition">
 <p>층을 아주 깊게 쌓으면 학습이 오히려 어려워집니다. <a class="xref" href="../sequences/" title="RNN과 LSTM">28장</a>에서 본 기울기 소실이 여기서도 일어나기 때문입니다. ResNet은 각 층에 "샛길"을 놓았습니다. 층의 입력을 출력에 그대로 <em>더해</em> 주면, 기울기가 층을 거치지 않고 샛길로 곧장 거슬러 갈 수 있습니다.</p>
 </div>
@@ -356,6 +378,7 @@
 <dt>건너뛰기 연결 (skip connection, 잔차 연결 residual connection)</dt><dd>층의 입력 x를 층의 계산 결과 F(x)에 더해서 x + F(x)를 출력하는 구조</dd>
 </dl></div>
 <p>예제는 16개 숫자를 다루는 층을 깊게 쌓고, 입력을 아주 조금 바꿨을 때 출력이 얼마나 바뀌는지(기울기의 크기)를 무작위 신경망 20개에 대해 평균해서 비교합니다. 기본형은 층마다 x → tanh(Wx)이고, 건너뛰기형은 x → x + tanh(Wx)입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-skip-connection.ko.png" alt="두 줄의 흐름도. 위의 기본형은 x에서 tanh(Wx)를 거쳐 출력 tanh(Wx)로 간다. 아래의 건너뛰기형은 x에서 tanh(Wx)를 거쳐 + 표시로 가고, x에서 나온 주황색 샛길도 + 표시로 들어가 x + tanh(Wx)가 된다."><figcaption>건너뛰기 연결은 층 옆에 x를 그대로 더하는 샛길입니다. 기울기도 이 샛길로 거슬러 갈 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <table>
 <tr><th>층 수</th><th>기본형</th><th>건너뛰기형</th></tr>
 <tr><td>2</td><td>2.2e-01</td><td>1.0e+00</td></tr>
@@ -363,9 +386,10 @@
 <tr><td>30</td><td>1.1e-08</td><td>3.5e+00</td></tr>
 <tr><td>60</td><td>2.8e-16</td><td>8.5e+00</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-gradient-depth.ko.png" alt="가로축은 층 수 2, 10, 30, 60, 세로축은 기울기 크기(로그 눈금)인 선그래프. 기본형은 2.2e-01에서 2.8e-16까지 떨어지고, 건너뛰기형은 1.0에서 8.5까지 조금 올라간다."><figcaption>표의 숫자를 선으로 그린 것입니다. 기본형은 층이 쌓일수록 기울기가 사라지지만 건너뛰기형은 사라지지 않습니다.</figcaption></figure>
 <p>(<code>e-16</code>은 10<sup>−16</sup>을 곱한다는 뜻입니다.) 기본형의 기울기는 층이 쌓일수록 사라져서 60층에서는 0과 다름없습니다. 건너뛰기형은 입력까지 "더하기 1"로 가는 직통 길이 있어서 기울기가 사라지지 않고, 오히려 조금 커집니다. 실제 ResNet은 정규화 층을 함께 써서 이 커짐을 다스립니다. 같은 "더해서 흘려보내기" 생각이 LSTM의 셀 상태에도 있었고, 트랜스포머에도 다시 나옵니다.</p>
 
-<h2>4. 전이 학습: 배운 것을 새 과제에 다시 쓰기</h2>
+<h2 id="s4-ko">4. 전이 학습: 배운 것을 새 과제에 다시 쓰기</h2>
 <div class="intuition">
 <p>사진을 보는 법은 과제가 달라도 많은 부분이 같습니다. 선, 모서리, 질감, 모양을 알아보는 능력은 고양이를 찾을 때도 피부 사진을 볼 때도 쓰입니다. 그래서 큰 데이터로 이런 능력을 이미 배운 신경망의 앞부분(필터들)을 가져와, 새 과제에 맞는 마지막 층만 새로 학습하면 이름표가 적어도 배울 수 있습니다.</p>
 </div>
@@ -377,6 +401,7 @@
 <dt>고정 (freeze)</dt><dd>학습하는 동안 그 가중치가 바뀌지 않게 하는 것</dd>
 </dl></div>
 <p>실제로는 다음 순서로 합니다. ① 큰 데이터로 사전 학습된 신경망을 가져옵니다. ② 마지막 층을 내 클래스 개수에 맞는 새 층으로 바꿉니다. ③ 새 층만 학습하거나(특징 추출), 뒤쪽 층까지 작은 학습률로 학습합니다(미세 조정). 이름표가 클래스마다 몇백 장 있을 때 처음부터 학습하는 것보다 나은 경우가 많습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-transfer-recipe.ko.png" alt="네 줄의 도식. 1 사전 학습된 필터와 옛 마지막 층, 2 같은 필터와 새 마지막 층, 3 특징 추출은 필터 고정과 새 층 학습으로 5,445개 중 645개만 학습, 3 미세 조정은 필터와 새 층 모두 학습으로 5,445개 학습."><figcaption>전이 학습의 순서입니다. 마지막 층을 새 층으로 바꾼 뒤, 새 층만 학습하거나(특징 추출) 필터까지 작은 학습률로 함께 학습합니다(미세 조정).</figcaption></figure>
 <p>이 과목은 인터넷에서 사전 학습된 가중치를 내려받지 않고 모두 컴퓨터 안에서 돌립니다. 그래서 <a href="#ex-transfer_digits">transfer_digits.py</a>는 아주 작은 규모로 같은 일을 흉내 냅니다.</p>
 <ul>
 <li><strong>옛 과제:</strong> 손글씨 숫자 0~4를 630개로 배웁니다(무작위로 한 픽셀까지 옮긴 그림도 섞어서). 정확도는 0.996입니다.</li>
@@ -397,6 +422,7 @@
 <tr><td>5</td><td>0.604</td><td>0.526</td><td>0.695</td><td>0.655</td></tr>
 <tr><td>10</td><td>0.651</td><td>0.605</td><td>0.724</td><td>0.708</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-offcentre-gain.ko.png" alt="막대그래프 두 개. 숫자마다 이름표 그림 5개일 때 정확도로, 가운데 놓인 시험 그림은 처음부터 0.919, 무작위 필터 고정 0.817, 사전 학습 고정 0.894, 미세 조정 0.903이다. 벗어난 그림은 0.604, 0.526, 0.695, 0.655이고 사전 학습 고정 막대가 주황 테두리로 강조되어 있다."><figcaption>가운데 그림에서는 처음부터 학습한 막대가 가장 높지만, 벗어난 그림에서는 사전 학습한 필터를 고정한 막대(주황 테두리)가 가장 높습니다.</figcaption></figure>
 <p>그림 <code>transfer.png</code>는 같은 표를 선으로 그린 것입니다. 결과를 정직하게 읽어 봅시다.</p>
 <ul>
 <li><strong>가운데 놓인 그림에서는 전이 학습의 이점이 없습니다.</strong> 처음부터 학습한 신경망이 오히려 조금 더 낫습니다(0.764 대 0.714 등). 8×8 숫자는 쉬운 과제여서, 그림 몇 장만 있어도 작은 CNN이 스스로 충분히 잘 배우기 때문입니다. 이 예제의 첫 버전(가운데 그림만 시험)도 같은 결과였기 때문에, 그것을 숨기지 않고 이렇게 보여 줍니다.</li>
@@ -407,7 +433,7 @@
 </ul>
 <p>정리하면, <strong>전이 학습은 만능이 아닙니다.</strong> 새 과제가 쉽고 이름표가 충분하면 이점이 없고, (1) 이름표가 아주 적고 (2) 옛 과제가 새 과제에 도움이 되는 것(예: 변화에 둔감한 보는 법)을 가르쳐 주었을 때 도움이 됩니다. 실제 서비스에서도 "옛 데이터와 새 데이터가 얼마나 닮았는가"를 확인해야 합니다. 같은 패턴, 곧 "크고 일반적인 데이터로 사전 학습하고 작은 특수 과제에 맞춘다"는 방식은 대형 언어 모델에도 그대로 쓰입니다 (<a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a>).</p>
 
-<h2>5. 객체 탐지: "어디에 무엇이" 찾기</h2>
+<h2 id="s5-ko">5. 객체 탐지: "어디에 무엇이" 찾기</h2>
 <div class="intuition">
 <p>분류는 사진 한 장에 이름표 하나를 붙입니다. 탐지는 사진 속 물체마다 <strong>상자</strong>를 그리고 이름표를 붙입니다. 신문 사진에서 사람마다 동그라미를 치고 이름을 적는 일과 같습니다.</p>
 </div>
@@ -418,6 +444,7 @@
 <tr><td>의미 분할</td><td>픽셀마다 이름표</td><td>도로, 인도, 건물 구분 (U-Net)</td></tr>
 <tr><td>인스턴스 분할</td><td>물체마다 따로 된 마스크</td><td>현미경 사진에서 세포를 하나씩 세기</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-task-ladder.ko.png" alt="같은 장면을 네 번 그린 그림. 회색 도형이 있는 분류, 도형마다 점선 상자가 있는 객체 탐지, 고양이 둘이 같은 파랑으로 칠해진 의미 분할, 고양이 둘이 파랑과 남색으로 따로 칠해진 인스턴스 분할."><figcaption>같은 사진에서 과제마다 얻는 답이 다릅니다. 분류는 이름표 하나, 탐지는 상자, 의미 분할은 픽셀 이름표, 인스턴스 분할은 물체마다 마스크입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>상자 (bounding box)</dt><dd>물체를 둘러싼 직사각형. (왼쪽, 위, 오른쪽, 아래) 좌표 네 개로 나타낸다</dd>
 <dt>확신 점수 (confidence score)</dt><dd>탐지기가 "이 상자 안에 정말 물체가 있다"고 믿는 정도. 0~1</dd>
@@ -428,6 +455,8 @@
 <p class="formula">IoU = 겹친 넓이 / (A의 넓이 + B의 넓이 − 겹친 넓이)</p>
 <p class="read">읽는 법: "IoU는, 두 상자가 겹친 넓이를, 두 상자 중 적어도 한쪽이 덮는 넓이로 나눈 것." 분모의 (A + B − 겹침)이 그 "덮는 넓이"입니다. 겹친 부분을 두 번 더했기 때문에 한 번 뺍니다.</p>
 <p>이 예에서는 4 / (16 + 16 − 4) = 4 / 28 = 0.1429입니다. 자기 자신과의 IoU는 1.0, 멀리 떨어진 상자와는 0.0입니다. 탐지기는 정답 상자와의 IoU가 0.5 이상이면 "맞았다"고 보는 경우가 많습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-iou-example.ko.png" alt="왼쪽에 상자 A = (0, 0, 4, 4)와 B = (2, 2, 6, 6)이 겹쳐 있고 겹친 부분이 주황색이다. 오른쪽에는 겹친 넓이 2 × 2 = 4, A와 B의 넓이 16과 16, 합집합 16 + 16 − 4 = 28, IoU 4 / 28 = 0.1429가 위에서 아래로 적혀 있다."><figcaption>겹친 넓이를 합집합 넓이로 나눈 값이 IoU입니다. 겹친 부분을 두 번 세지 않도록 한 번 뺍니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-iou-scale.ko.png" alt="상자 쌍 네 개와 IoU 값. 멀리 떨어진 상자 0.0, 조금 겹친 A와 B 0.1429, 고양이 정답 상자와 추측 0은 0.86, 자기 자신 1.0이다."><figcaption>많이 겹칠수록 IoU가 1에 가까워집니다. 탐지기는 정답 상자와의 IoU가 0.5 이상이면 보통 맞았다고 봅니다.</figcaption></figure>
 <p>이제 두 물체(고양이와 개)의 정답 상자가 있고, 탐지기가 상자 여섯 개를 그렸다고 합시다. 예제가 계산한 IoU는 다음과 같습니다.</p>
 <table>
 <tr><th>추측</th><th>점수</th><th>고양이와의 IoU</th><th>개와의 IoU</th></tr>
@@ -448,17 +477,20 @@
 <tr><td>5</td><td>2 (0.60)</td><td>버림</td><td>남긴 상자와 IoU 0.74</td></tr>
 <tr><td>6</td><td>5 (0.30)</td><td>남김</td><td>아무것과도 겹치지 않음</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-nms-order.ko.png" alt="추측 여섯 개가 점수 순서로 놓여 있다. 0 (0.95), 3 (0.90), 5 (0.30)은 초록 남김, 1 (0.80), 4 (0.70), 2 (0.60)은 빨강 버림이고, 버린 이유는 IoU 0.68, 0.63, 0.74이다. 아래에 최종 결과 0, 3이 적혀 있다."><figcaption>점수가 높은 순서로 보면서 남긴 상자와 많이 겹치는 상자를 버립니다. 점수 0.30인 5번은 점수 기준으로 마지막에 사라집니다.</figcaption></figure>
 <p>마지막 추측 5는 어떤 상자와도 겹치지 않아서 NMS를 통과했습니다. 점수가 0.30으로 낮으니 "점수 0.5 미만은 버린다"는 점수 기준을 함께 쓰면 사라집니다. 실제 탐지기도 낮은 점수를 먼저 버리고 NMS를 합니다. 최종 결과는 추측 0과 3, 고양이와 개에 대한 IoU가 각각 0.86과 0.83이라 둘 다 "맞음"입니다. 그림 <code>boxes.png</code>의 왼쪽은 추측 전체(빨강)와 정답(초록 점선), 오른쪽은 정리된 결과입니다.</p>
 <p>탐지기를 평가할 때는 이 IoU로 "맞은 상자"를 정하고, 점수 순서에 따른 정밀도와 재현율을 요약한 <strong>평균 정밀도(mAP)</strong>를 씁니다 (<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>).</p>
 
-<h2>6. 분할과 비전의 눈</h2>
+<h2 id="s6-ko">6. 분할과 비전의 눈</h2>
 <div class="intuition">
 <p>분할은 상자보다 더 촘촘한 답을 요구합니다. 상자는 대충 사각형이지만, 분할은 물체의 <em>윤곽 그대로</em> 픽셀 하나하나에 이름표를 붙입니다. 색칠 공부에서 선 안쪽을 빠짐없이 칠하는 것과 비슷합니다.</p>
 </div>
 <p><strong>의미 분할</strong>은 모든 픽셀에 "도로, 인도, 건물, 하늘" 같은 이름표를 붙입니다. 같은 종류의 물체는 하나로 칠해집니다. <strong>인스턴스 분할</strong>은 같은 종류라도 물체마다 따로 칠해서 "세포 12개"처럼 하나씩 셀 수 있게 합니다. 분할 신경망(U-Net 등)은 CNN으로 그림을 줄이며 특징을 뽑은 다음, 다시 키우며 픽셀마다 답을 내는 구조를 흔히 씁니다. 탐지와 분할은 로봇의 눈이기도 합니다 (<a class="xref" href="../robotics/" title="로봇: 위치 추정과 지도">46장</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-pixel-labels.ko.png" alt="칸 격자 두 개. 왼쪽 의미 분할에서는 고양이 두 마리가 같은 파랑, 개가 주황이다. 오른쪽 인스턴스 분할에서는 고양이 한 마리는 파랑, 다른 한 마리는 남색, 개는 주황이다."><figcaption>의미 분할은 종류별로 칠하고 인스턴스 분할은 물체별로 칠합니다. 그래서 인스턴스 분할만 고양이가 몇 마리인지 셀 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>세 과제가 모두 같은 틀 위에 있다는 점이 이 장의 가장 중요한 메시지입니다. 사전 학습된 CNN의 앞부분이 "그림 보는 법"을 맡고, 뒷부분만 분류, 탐지, 분할이라는 목적에 맞게 갈아 끼웁니다. 4절의 전이 학습이 바로 그 갈아 끼우기를 싸게 만드는 방법입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision-apps/media/fig-shared-backbone.ko.png" alt="왼쪽의 사진이 파란 상자(사전 학습된 CNN의 앞부분, 그림 보는 법)로 들어가고, 거기서 주황 상자 세 개 분류, 탐지, 분할로 화살표가 나간다. 각각 이름표 하나, 물체마다 상자, 픽셀마다 이름표가 적혀 있다."><figcaption>앞부분은 그대로 다시 쓰고 뒷부분만 목적에 맞게 갈아 끼웁니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>LeNet은 합성곱-풀링-완전 연결의 기본 틀, AlexNet은 GPU와 ReLU로 딥러닝 붐, VGG는 작은 3×3 필터 쌓기, ResNet은 건너뛰기 연결 x + F(x)를 도입했습니다.</li>
@@ -469,7 +501,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 상자 A = (0, 0, 2, 2)와 B = (1, 1, 3, 3)의 IoU를 계산하세요. <em>힌트: 겹친 부분은 (1, 1)에서 (2, 2)까지입니다. 넓이는 1이고, 각 상자의 넓이는 4입니다.</em></li>
@@ -1367,9 +1399,13 @@ after also dropping scores below 0.5: [0, 3]
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/27-vision-apps.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/27-vision-apps.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-architecture_ideas"><span lang="en">Two ideas behind famous CNNs</span><span lang="ko">유명한 CNN의 두 가지 아이디어</span></a></li><li><a href="#ex-transfer_digits"><span lang="en">Transfer learning on digits</span><span lang="ko">숫자로 해 보는 전이 학습</span></a></li><li><a href="#ex-boxes_iou"><span lang="en">Detection boxes: IoU and non-maximum suppression</span><span lang="ko">탐지 상자: IoU와 비최댓값 억제</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>ImageNet 2012: the year the error fell off a cliff</a></li></ul></li><li><a href="#s1-en">1. Four famous CNN designs as ideas</a></li><li><a href="#s2-en">2. VGG's idea: stacking small filters</a></li><li><a href="#s3-en">3. ResNet's idea: skip connections</a></li><li><a href="#s4-en">4. Transfer learning: reusing what was learned for a new task</a></li><li><a href="#s5-en">5. Object detection: finding &quot;what is where&quot;</a></li><li><a href="#s6-en">6. Segmentation and the eyes of vision</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>ImageNet 2012: 오류율이 뚝 떨어진 해</a></li></ul></li><li><a href="#s1-ko">1. 유명한 CNN 구조 네 개를 아이디어로 이해하기</a></li><li><a href="#s2-ko">2. VGG의 아이디어: 작은 필터를 쌓기</a></li><li><a href="#s3-ko">3. ResNet의 아이디어: 건너뛰기 연결</a></li><li><a href="#s4-ko">4. 전이 학습: 배운 것을 새 과제에 다시 쓰기</a></li><li><a href="#s5-ko">5. 객체 탐지: &quot;어디에 무엇이&quot; 찾기</a></li><li><a href="#s6-ko">6. 분할과 비전의 눈</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-architecture_ideas"><span lang="en">Two ideas behind famous CNNs</span><span lang="ko">유명한 CNN의 두 가지 아이디어</span></a></li><li><a href="#ex-transfer_digits"><span lang="en">Transfer learning on digits</span><span lang="ko">숫자로 해 보는 전이 학습</span></a></li><li><a href="#ex-boxes_iou"><span lang="en">Detection boxes: IoU and non-maximum suppression</span><span lang="ko">탐지 상자: IoU와 비최댓값 억제</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

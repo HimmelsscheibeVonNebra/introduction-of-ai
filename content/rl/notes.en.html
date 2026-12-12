@@ -12,11 +12,13 @@
 <h3>MENACE, the learning machine made of matchboxes (1961)</h3>
 <p>In 1961 the British scientist Donald Michie built a machine that learned, using matchboxes instead of a computer. It played noughts and crosses (tic-tac-toe, the game of O's and X's on a 3 by 3 board). For every board position the machine could meet there was one matchbox; once mirrored and rotated boards were counted as the same, about 300 boxes were needed. Inside each box were coloured beads, and each colour stood for one move: "play on this square".</p>
 <p>The machine chose its moves simply. It opened the box that matched the board, pulled out one bead at random, and played on that bead's square. When the game was over, every box that had been used was told the result. After a win, three more beads of the same colour went in; after a draw, one more; after a loss, the bead that was drawn was not put back. No teacher told the machine the "right move". There was only the result. Even so, good moves gained beads game after game, and the story goes that after about twenty games against Michie it began to draw. The machine was called MENACE, for Matchbox Educable Noughts and Crosses Engine.</p>
+<figure class="story-figure"><img src="media/fig-story-bead-rules.en.png" alt="On the left is a matchbox holding beads of different colours, with one bead drawn from it. On the right are three boxes, win, draw and loss, with the rules: add three more beads of that colour, add one more, or do not put the drawn bead back."><figcaption>After a game the result changes the bead counts, so beads of good moves become more common. A sketch of the idea.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: three matchboxes, each showing a noughts-and-crosses board and the three moves that hold the most beads. Right: a graph in which the share of wins slowly rises and the share of losses falls as more games are played."><figcaption>This is a small simulation made for this page, not Michie's own record (one box per board, and a random opponent). Watch the share of wins rise as beads pile up.</figcaption></figure>
 <p>This is the chapter's <strong>reinforcement learning</strong>. The machine is not shown answers. It tries, receives a result (a reward), and does the actions that worked more often. Adding and removing beads changes how likely each action is according to the reward, and drawing a bead at random keeps some exploration in the game.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Matchbox_Educable_Noughts_and_Crosses_Engine">Wikipedia — Matchbox Educable Noughts and Crosses Engine</a> · <a href="https://people.csail.mit.edu/brooks/idocs/matchbox.pdf">Michie — Experiments on the mechanization of game-learning (MIT archive copy)</a></p>
 </div>
 <p>Supervised learning, which you have already seen, hands over many "question and answer" pairs and asks the computer to find the rule. But many jobs have no answer sheet. In Go, you only learn whether a move was good when the game ends. When a robot walks, nobody knows the "correct joint angle" for every instant. In such jobs the only way is to <strong>try, look at the result, and slowly get better</strong>.</p>
+<figure class="note-figure"><img src="media/fig-teacher-or-result.en.png" alt="On the left, four boxes, move 1 to move 4, each have an answer tick under them. On the right the four moves are joined by arrows to a result box; each move has only a question mark under it and the result says win or lose."><figcaption>In supervised learning every move comes with an answer; in reinforcement learning only the final result is known. A sketch of the idea.</figcaption></figure>
 <p>Reinforcement learning is used for game-playing AI in Go and video games, for robots that walk and grasp, for controlling data-centre cooling, and even for polishing chat assistants towards what people prefer. This chapter teaches the smallest ideas behind all of that, and you will compute them yourself with a few numbers. The next chapter (<a data-ch="deep-rl"></a>) adds neural networks on top.</p>
 
 <h2>1. The agent–environment loop</h2>
@@ -34,6 +36,7 @@
 </dl></div>
 <p>The loop looks like this.</p>
 <pre><code>state → the agent picks an action → the environment returns a reward and the next state → back to the start</code></pre>
+<figure class="note-figure"><img src="media/fig-agent-loop.en.png" alt="An arrow goes from the agent (the puppy) box on the left to the environment box on the right (1. action: sit). Two arrows come back from the environment to the agent (2. reward: treat +1, 2. next state)."><figcaption>The action goes one way, and the reward and the next state come back. The loop then repeats. A sketch of the idea.</figcaption></figure>
 <p>There are two differences from supervised learning. First, <strong>there is no answer.</strong> The agent is never told "this action is correct"; it only learns "after this action the reward was +1". Second, <strong>rewards can come late.</strong> An early chess move is judged only when the game is won or lost. So the agent must think about all the rewards to come, not only the one right now.</p>
 <h3>Return and discounting</h3>
 <p>The sum of all the rewards still to come is called the <strong>return</strong>. But given 10 euros today or 10 euros in a year, most people prefer today, because the far future is uncertain. So every step further away, we shrink the reward by multiplying with the same number γ (gamma, between 0 and 1). This γ is the <strong>discount rate</strong>.</p>
@@ -48,6 +51,7 @@
 <tr><td>power of γ multiplied in</td><td>1</td><td>0.9</td><td>0.81</td><td>0.729</td><td>0.6561</td></tr>
 <tr><td>discounted reward</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.6561</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-discount-steps.en.png" alt="Five bars for step 1 to step 5 have heights 1, 0.9, 0.81, 0.729 and 0.6561. The fifth bar is green and labelled as where the +1 reward arrives."><figcaption>The multiplier shrinks by a factor of 0.9 each step, so the +1 received at step 5 is worth 0.6561.</figcaption></figure>
 <p>As a formula:</p>
 <p class="formula">G = r<sub>1</sub> + γ·r<sub>2</sub> + γ²·r<sub>3</sub> + γ³·r<sub>4</sub> + …</p>
 <p class="read">How to read it: "the return G is the first reward r<sub>1</sub>, plus the second reward r<sub>2</sub> times γ, plus the third reward r<sub>3</sub> times γ twice (γ²), and so on." The small number below each r says which step's reward it is.</p>
@@ -72,6 +76,7 @@
 <p>First, how do we estimate an arm's value? If one pull gives reward 1.82, the estimate is 1.82. If the second pull gives 1.36, the estimate becomes the average (1.82 + 1.36) / 2 = 1.59. A third pull of 0.52 gives (1.82 + 1.36 + 0.52) / 3 ≈ 1.23. There is a formula that gives the same numbers without storing all the rewards: move <strong>1/n of the way</strong> towards the new reward.</p>
 <p class="formula">Q ← Q + (r − Q) / n</p>
 <p class="read">How to read it: "the new estimate Q equals the old estimate Q plus (the reward r we just got minus the old estimate Q) divided by n, the number of pulls." The arrow ← means "calculate the right side and store it as the new value on the left". Check: old estimate 1.82, new reward 1.36, n = 2 gives 1.82 + (1.36 − 1.82) / 2 = 1.59, the same as the plain average.</p>
+<figure class="note-figure"><img src="media/fig-running-average.en.png" alt="The horizontal axis is pull 1, 2 and 3. The rewards received are orange dots at 1.82, 1.36 and 0.52; the estimate Q, a blue line, is 1.82, 1.59 and 1.23. The formula 1.82 + (1.36 − 1.82) / 2 = 1.59 points at the second point."><figcaption>Each time a lower reward arrives, the estimate Q is pulled a little towards it. It equals the mean recomputed every time.</figcaption></figure>
 <p>The first part of <a href="#ex-bandit">bandit.py</a> pulls a 3-armed machine 10 times. The hidden true averages are 1.0, 2.0 and 1.5, so arm 1 is the best, but the agent does not know. The printout begins like this.</p>
 <table>
 <tr><th>pull</th><th>how chosen</th><th>arm</th><th>reward</th><th>estimates (arm 0, 1, 2)</th></tr>
@@ -81,6 +86,7 @@
 <tr><td>10</td><td>explore</td><td>0</td><td>0.72</td><td>1.11, 0.00, 1.32</td></tr>
 </table>
 <p>The last line says the pulls per arm were [4, 0, 6]. The agent <strong>never pulled the best arm, arm 1, even once.</strong> All estimates started at 0, the first arms pulled (0 and 2) earned positive rewards and rose above 0, so arm 1's 0 always looked "worse". Only 3 of 10 pulls were exploration, and it was unlucky. That is why exploration is needed.</p>
+<figure class="note-figure"><img src="media/fig-bandit-arms.en.png" alt="Three boxes show arm 0, arm 1 and arm 2. The pulls are 4, 0 and 6, the estimates 1.11, 0.00 and 1.32, and the hidden true means 1.0, 2.0 and 1.5. The 0 pulls of arm 1 is highlighted in red."><figcaption>The truly best arm, arm 1, was never pulled, so its estimate stays at 0.00.</figcaption></figure>
 <p>The main experiment plays 500 ten-armed machines, 1000 pulls each, and averages them (averaging over 500 machines cancels out luck). Here is the average reward per pull over the last 100 pulls. Someone who knew every arm's true average would earn 1.536.</p>
 <table>
 <tr><th>strategy</th><th>average reward per pull (last 100 pulls)</th></tr>
@@ -89,6 +95,7 @@
 <tr><td>ε = 0.1</td><td>1.374</td></tr>
 <tr><td>UCB, c = 2</td><td>1.483</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-strategy-bars.en.png" alt="Four horizontal bars: greedy 1.030, ε = 0.01 at 1.298, ε = 0.1 at 1.374 and UCB at 1.483. A vertical dashed line on the right marks the best possible average, 1.536."><figcaption>The better a strategy explores, the closer it gets to the best possible value, 1.536.</figcaption></figure>
 <p>In the picture <code>bandit.png</code> the blue line (greedy) goes flat early and is stuck near 1.0: it settles on an ordinary arm because of luck in its first few pulls. Green (ε = 0.1) and orange (ε = 0.01) climb slowly, and the red UCB line gets closest to the dashed line (the best possible, 1.536). The UCB bonus is c·√(ln t / N), larger when N (the number of pulls of that arm) is small, so exploration aims at "arms we do not know yet" instead of "any arm".</p>
 <p>The same problem is everywhere. A shop choosing which advertisement to show, or a hospital choosing which treatment to test more, is balancing exploration and exploitation.</p>
 
@@ -104,6 +111,7 @@
 <pre><code>  .   .   .  +1
   .   #   .  -1
   S   .   .   .</code></pre>
+<figure class="note-figure"><img src="media/fig-grid-world.en.png" alt="A grid with 3 rows and 4 columns. The apple is at the top right (0,3), the bomb below it at (1,3), a wall at (1,1) and the start S at the bottom left (2,0). The legend says apple +1 (ends), bomb −1 (ends), the wall cannot be entered, every other step gives reward 0, and γ = 0.9."><figcaption>Rows and columns are counted from 0, so the start is (2,0) and the apple is (0,3). The following calculations all use this grid.</figcaption></figure>
 <h3>Solving it by hand</h3>
 <p>The value of a square is "for the best action: (reward of that step) + γ × (value of the square we arrive at)". From (0,2), just left of the apple, going right reaches the apple, gives +1 and ends. So the value of that square is 1 + 0.9 × 0 = <strong>1.0</strong>. Now take the square below it, (1,2). Check all four actions. Note that this square is just left of the bomb.</p>
 <table>
@@ -113,6 +121,7 @@
 <tr><td>down</td><td>(2,2), value 0.81</td><td>0</td><td>0 + 0.9 × 0.81 = 0.729</td></tr>
 <tr><td>left</td><td>wall, stay put</td><td>0</td><td>0.9 × (this square's own value)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-bellman-choices.en.png" alt="In the grid on the left, arrows leave square (1,2) up, right, down and left. The boxes on the right read up 0 + 0.9 × 1.0 = 0.9, right −1 + 0.9 × 0 = −1.0, down 0 + 0.9 × 0.81 = 0.729 and left (wall) 0.9 × (this square's value); up is highlighted in green."><figcaption>Working out all four actions and taking the largest (up, 0.9) is one step of the Bellman equation.</figcaption></figure>
 <p>The biggest number is 0.9 for "up", so the value of (1,2) is 0.9 and the best action is up. This calculation is the <strong>Bellman equation</strong>.</p>
 <p class="formula">V*(s) = max<sub>a</sub> [ r(s, a) + γ · V*(s′) ]</p>
 <p class="read">How to read it: "the best value V*(s) of state s is the biggest, over all possible actions a (max<sub>a</sub>), of this: the reward r(s, a) of that action plus γ times the best value V*(s′) of the next state s′." The star * means "best possible". This is the form for a world like our grid where each action has a fixed result; if results are random you average over the possible results.</p>
@@ -136,14 +145,17 @@
 <tr><td>after 3</td><td>0.810, 0.900, 1.000, +1</td><td>0.729, wall, 0.900, −1</td><td>0.656, 0.729, 0.810, 0.729</td></tr>
 <tr><td>after 4</td><td colspan="3">the same as after 3 (biggest change 0.000): converged after 4 sweeps</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-value-sweeps.en.png" alt="Three copies of the 3-by-4 grid side by side show the values after sweep 1, 2 and 3. After sweep 1 the square next to the apple holds 1.000; after sweep 3 the values reach 0.810 at the top left and 0.656 at the bottom left. Larger values are a darker green."><figcaption>The high value starts next to the apple and spreads outwards by a step or two with every sweep.</figcaption></figure>
 <p>(Several squares already fill in during the first sweep because the squares are updated one after another, from the top, and each update uses the newest values straight away.)</p>
 <p>Follow the numbers and the story appears. The square next to the apple is 1.000, one step further is 0.900, then 0.810, 0.729, and finally the start square is 0.656. Each step away multiplies by 0.9. From the start (2,0) the apple is 5 moves away and the only reward comes at the end, so the value is 0.9 × 0.9 × 0.9 × 0.9 = 0.6561, i.e. 0.656, which matches the "return" calculation earlier exactly.</p>
 <p>Reading the best action in each square is easy: go towards the neighbour with the biggest "reward + 0.9 × value". The arrow grid the example prints is:</p>
 <pre><code> &gt; 0.810 | &gt; 0.900 | &gt; 1.000 |   +1
  ^ 0.729 |  ####   | ^ 0.900 |   -1
  ^ 0.656 | &gt; 0.729 | ^ 0.810 | &lt; 0.729</code></pre>
+<figure class="note-figure"><img src="media/fig-policy-arrows.en.png" alt="A 3-by-4 grid with the converged values and the best-action arrows. The route from the start (0.656) up, up and then right three times is shaded yellow, and the arrow in the bottom right square (0.729) points left. The text on the right says 5 steps and 0.9 × 0.9 × 0.9 × 0.9 = 0.6561."><figcaption>Following the arrows from the start reaches the apple in 5 steps, and the value 0.656 matches the earlier return calculation.</figcaption></figure>
 <p>The bottom-right square (2,3) is just below the bomb, and its arrow is "&lt;" (left). Going up would hit the bomb and give −1, so the agent has found the detour by itself.</p>
 <p><strong>Policy iteration</strong> arrives at the same place by another road. It starts from a silly policy, "always go up", and alternates evaluation and improvement. The example prints how many squares changed their action at each improvement step: 2, 2, 2, 1, 0. At the fifth step nothing changes and it stops. The policy is exactly the one value iteration found (<code>same policy: True</code>).</p>
+<figure class="note-figure"><img src="media/fig-policy-iteration-steps.en.png" alt="Five bars show the squares whose action changed in improvement steps 1 to 5: 2, 2, 2, 1 and 0. The last bar is green with a note that nothing changed, so it stops."><figcaption>The number of changed squares shrinks to 0 and then it stops; that policy is the same as the one value iteration found.</figcaption></figure>
 <p>Dynamic programming needs to know the rules of the world completely, and in real life we often do not. From the next section on, we have no rules, only experience.</p>
 
 <h2>5. Monte Carlo: play to the end, then look back</h2>
@@ -154,6 +166,7 @@
 <dt>Monte Carlo method</dt><dd>wait until the episode is over, then correct the value estimates with the return that was actually obtained</dd>
 </dl></div>
 <p>Say a game gave rewards −1, −1, −1 and γ = 1 (no discounting). Work backwards from the end. The last step's return is −1, the one before is −1 + (−1) = −2, and the first step's is −3. Monte Carlo mixes these returns, as averages, into the estimate of each (state, action). It is the formula Q ← Q + (r − Q)/n with the return G in place of the reward r. In the example, <code>reversed(trace)</code> is exactly "walk through the record from the end backwards".</p>
+<figure class="note-figure"><img src="media/fig-monte-carlo-backwards.en.png" alt="Boxes step 1, 2 and 3 on the bottom row each have reward −1. On the top row the boxes G = −3, G = −2 and G = −1 are joined by arrows pointing right to left, labelled −1 + (−1) and −1 + (−2)."><figcaption>The returns are added up one by one from the end backwards, so they can only be worked out once the episode is over.</figcaption></figure>
 <p>The advantages: the rules need not be known, and the estimates are not biased. The disadvantage: <strong>it can only learn when an episode ends.</strong> That hurts when games never end or take very long.</p>
 
 <h2>6. Temporal-difference learning: learn at every step, SARSA and Q-learning</h2>
@@ -171,13 +184,16 @@
 <li>target = −1 + 1 × (−10) = <strong>−11</strong> (a better guess after taking one real step)</li>
 <li>new Q = 0 + 0.5 × (−11 − 0) = <strong>−5.5</strong> (half of the way towards the target)</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-td-update-line.en.png" alt="On a number line from −12 to 0 are a blue dot, current Q = 0, a green dot, target = −11, and an orange dot, new Q = −5.5. An arrow from 0 to −5.5 is labelled α = 0.5: half of the way, and the two calculations are written below."><figcaption>The new Q lies exactly halfway from the current value towards the target.</figcaption></figure>
 <p class="formula">Q(s, a) ← Q(s, a) + α · [ r + γ · Q(s′, a′) − Q(s, a) ]</p>
 <p class="read">How to read it: "change the estimate Q(s, a) for action a in state s by α times the difference in the brackets. The bracket is (the target r + γ·Q(s′, a′)) minus (the current estimate Q(s, a)), which says 'how different was the new information from what I expected'." s′ is the next state and a′ the action after that.</p>
+<figure class="note-figure"><img src="media/fig-td-vs-monte-carlo.en.png" alt="Two rows each show steps 1 to 5 and an end box joined by arrows. In the Monte Carlo row only the end box has an orange dot below it; in the temporal difference row every box has one."><figcaption>Monte Carlo corrects its estimate once, at the end; temporal difference corrects it at every step. A sketch of the idea.</figcaption></figure>
 <p>How we choose the next action a′ in that formula splits it into two methods.</p>
 <ul>
 <li><strong>SARSA</strong> (on-policy) uses the value Q(s′, a′) of the action a′ the agent will <em>really</em> take next, including the mistakes it makes when exploring. The name comes from the sequence (State, Action, Reward, State, Action).</li>
 <li><strong>Q-learning</strong> (off-policy) uses the value of the <em>best</em> possible next action, max Q(s′, ·). It assumes "from now on I will play perfectly", even though in reality it still slips.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-sarsa-or-q-learning.en.png" alt="From the next state s′ arrows lead to two boxes, the best action and the action a′ picked by exploring. The best action leads to a box saying Q-learning uses max Q(s′, ·), and the explored action to a box saying SARSA uses Q(s′, a′)."><figcaption>Q-learning puts the best next action into its target, while SARSA uses the action actually taken. A sketch of the idea.</figcaption></figure>
 <h3>Cliff walking</h3>
 <p>The example's world is a grid of 4 rows and 12 columns. The bottom-left is the start (S), the bottom-right is the goal (G), and the bottom row between them is a cliff (C). Every step costs −1; falling off the cliff costs −100 and sends you back to the start. Both methods explore with ε = 0.1, meaning 10% of the time they walk in a random direction. They learn for 500 episodes, repeated 30 times (10 times for Monte Carlo) and averaged.</p>
 <table>
@@ -191,6 +207,7 @@
 ............
 ************
 SCCCCCCCCCCG</code></pre>
+<figure class="note-figure"><img src="media/fig-cliff-routes.en.png" alt="Two 4-by-12 grids. The top one shows the 17-step SARSA route in blue, going round the top, with reward while learning −26.2. The bottom one shows the 13-step Q-learning route in orange, along the row just above the cliff, with reward while learning −52.1. The bottom row holds S, ten cliff squares and G."><figcaption>After learning, the Q-learning route is shorter, but SARSA earns more reward while it is learning.</figcaption></figure>
 <p>Why does Q-learning score worse yet find the better route? Separating these two things is the point of this section.</p>
 <ul>
 <li>What Q-learning <strong>learns</strong> is "the value if I walk perfectly", so it concludes that the shortest way, right above the cliff, is best.</li>

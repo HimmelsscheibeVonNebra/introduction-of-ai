@@ -118,21 +118,23 @@
 <p><strong>What this chapter does:</strong> it looks at DQN (the Q table of the last chapter replaced by a neural network), policy gradients (REINFORCE: learn the probabilities of actions directly instead of values), actor-critic (the two combined), and modern methods such as PPO as <em>ideas</em>. At the end: where reinforcement learning works and where it struggles, and the fact that RLHF, used to polish chat assistants, is reinforcement learning.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>The last chapter learned with a table holding "one number per square". For a 12-square grid, that was fine. But think of a video-game screen, a Go board, or the joint angles of a robot arm. There are more possible situations than atoms in the universe, so the table can neither be built nor filled.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>TD-Gammon, the neural network that taught itself backgammon (early 1990s)</h3>
 <p>Backgammon is an old board game in which you roll dice and move your checkers. In the early 1990s Gerald Tesauro at IBM's research lab was building a neural network to play it. Earlier he had shown a network the moves of strong players and asked it to copy them, but his new experiment was different: the network played against itself. When a game ended, it was told only whether it had won or lost, and it nudged its own "chance of winning" guesses a little for each position.</p>
 <p>The basic experiment began with no backgammon knowledge at all. Even so, basic tactics are reported to have appeared within a few thousand games and more refined ideas after tens of thousands. Later versions added hand-made helper information and trained for longer (one version on about one and a half million games of self-play). In 1993 it played 40 games against the top player Bill Robertie and lost by a single point. Something else surprised people. For about 30 years experts had played the same move with certain dice rolls, but TD-Gammon preferred a different one. After Robertie wrote about the analysis, top players began copying it, and the move soon became the standard.</p>
-<figure class="story-figure"><img src="../content/deep-rl/media/story.en.png" alt="Left: a sketch of the self-play loop. The neural network guesses the chance of winning, picks the move that looks best, plays a whole game against itself, receives the result, nudges its guesses, and goes round again. Right: a bar chart of net points lost to top human players by three versions in 1991, 1992 and 1993, falling from 13 to 7 to 1."><figcaption>The left side is a sketch of the idea. The right side uses numbers from Tesauro's article: as the versions improved, they lost fewer points to top humans (the number of games is written above each bar).</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/story.en.png" alt="Left: a sketch of the self-play loop. The neural network guesses the chance of winning, picks the move that looks best, plays a whole game against itself, receives the result, nudges its guesses, and goes round again. Right: a bar chart of net points lost to top human players by three versions in 1991, 1992 and 1993, falling from 13 to 7 to 1."><figcaption>The left side is a sketch of the idea. The right side uses numbers from Tesauro's article: as the versions improved, they lost fewer points to top humans (the number of games is written above each bar).</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-story-games.en.png" alt="Three dots on a line: a few thousand games bring basic tactics, tens of thousands bring subtler ideas, and about 1.5 million games belong to one version that lost by 1 point over 40 games to the top player in 1993."><figcaption>The more self-play games piled up, the more the network came to know. A sketch of the idea. The spacing is not to scale.</figcaption></figure>
 <p>This is the chapter's <strong>deep reinforcement learning</strong>. Instead of the last chapter's table, a neural network guesses "how good is this situation", and the result (the reward) corrects that guess. It is also an early forerunner of the Go AIs: with no answers given, playing itself was enough to find moves that people had not known.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/TD-Gammon">Wikipedia — TD-Gammon</a> · <a href="https://www.bkgm.com/articles/tesauro/tdl.html">Tesauro — Temporal Difference Learning and TD-Gammon (Communications of the ACM, 1995)</a></p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-table-too-big.en.png" alt="On the left, a 3-by-4 table of 12 squares each marked Q. On the right, three boxes (a video-game screen, a Go board, a robot arm's joint angles), each with a red arrow to the words no table possible."><figcaption>A table is enough for 12 squares, but a game screen or a Go board cannot be written as a table. A sketch of the idea.</figcaption></figure>
 <p>The fix is "learn a rule instead of a table". Similar situations should have similar values, so we use a <strong>neural network</strong> that takes the situation as input and guesses the value. Combining reinforcement learning with deep learning like this is called <strong>deep reinforcement learning</strong>. It lies behind famous results such as AIs that learn video games from nothing but screen pixels, and Go-playing AIs. The same ideas are also used today to polish chat assistants towards what people like.</p>
 
-<h2>1. From a table to a neural network</h2>
+<h2 id="s1-en">1. From a table to a neural network</h2>
 <div class="intuition">
 <p>A student who memorises ten million maths problems cannot solve a new one, but a student who has understood the method can solve problems never seen before. A table is memorising; a neural network is learning the method. What is learned in one situation spreads to similar situations.</p>
 </div>
@@ -141,12 +143,15 @@
 <dt>Q-network</dt><dd>a neural network that takes a state and outputs the Q-value of every action at once</dd>
 <dt>one-hot encoding</dt><dd>writing "which one of several squares" as a list of numbers with a single 1 and 0 everywhere else</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-memorize-vs-rule.en.png" alt="Two graphs with dots and a curve. In the left one (table) only the seen situations have dots and the unseen ones show red crosses. In the right one (network) a smooth green curve through the dots gives values for unseen situations too."><figcaption>A table knows only the squares it has seen, while a network gives similar values to similar situations. A sketch of the idea.</figcaption></figure>
 <p>This chapter's examples use the 3-by-4 grid world of the last chapter again (apple +1, bomb −1, one wall, γ = 0.9). That is deliberate. We already know the right answer from the last chapter, so we can check with numbers that the network learned correctly. The right answer for the start square is 0.656.</p>
 <p>A network reads numbers, so square (2,0) has to become 12 numbers. With one-hot encoding it becomes a list with a 1 at position 8 and 0 everywhere else. This is the first thing <a href="#ex-dqn">dqn.py</a> prints.</p>
 <pre><code>the start square (2,0) as input: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-one-hot.en.png" alt="On the left a 3-by-4 grid numbered 0 to 11 with the start square, number 8, in orange. On the right a row of 12 cells in which only place 8 is 1 and the rest are 0, with [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0] written below."><figcaption>Square (2,0) is number 8, and in one-hot encoding only place 8 becomes 1.</figcaption></figure>
 <p>A small neural network turns these 12 numbers, through 32 hidden units, into 4 outputs (the Q-values of up, down, left, right). It replaces the Q table. Before training it outputs arbitrary numbers: the Q-values of the start square are a jumble, [−0.159, 0.047, −0.026, −0.096].</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-q-network.en.png" alt="Twelve input circles on the left (number 8 in orange), some hidden units in the middle and four green output circles on the right, joined by lines. Beside the outputs: up −0.159, down +0.047, left −0.026, right −0.096."><figcaption>Twelve inputs pass through 32 hidden units to give the Q-values of four actions. Before training the values are a jumble.</figcaption></figure>
 
-<h2>2. DQN: two tricks</h2>
+<h2 id="s2-en">2. DQN: two tricks</h2>
 <div class="intuition">
 <p>Doing Q-learning with a neural network, naively, breaks easily. There are two reasons. One is that consecutive experiences look too much alike: a student who wandered all day in the same room only knows that room. The other is that the target keeps moving: if the target runs away every time you step towards it, you can never catch it. DQN gives one fix for each.</p>
 </div>
@@ -156,25 +161,29 @@
 <dt>target network</dt><dd>a copy of the Q-network that is refreshed only now and then. It is used only to compute targets</dd>
 <dt>loss</dt><dd>a number saying how far the network's guess is from the target. Learning means changing the network to make this number smaller (<a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>)</dd>
 </dl></div>
-<h3>Fix 1: the replay buffer</h3>
+<h3 id="s2-1-en">Fix 1: the replay buffer</h3>
 <p>After every move we put the record in the store, and when learning we draw <strong>64 at random</strong>. Old and new experiences get mixed, so the problem of seeing only look-alikes disappears, and one experience can be used several times. The example remembers the last 2000 moves.</p>
-<h3>Fix 2: the target network</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-replay-buffer.en.png" alt="On the left, red boxes #1 to #4 joined by arrows: only the latest moves used in a row. On the right, a store of the last 2000 moves with some cells in orange, drawn at random: learn from 64 random draws."><figcaption>Used in a row the moves look alike, but drawn at random from the store old and new experiences mix. A sketch of the idea.</figcaption></figure>
+<h3 id="s2-2-en">Fix 2: the target network</h3>
 <p>The TD target of the last chapter was "reward + γ × the best Q-value of the next square". But if we ask that very network we are training for "the next square's Q-value", the target changes every time the network changes. So we ask a frozen copy instead, and refresh the copy only once every 100 learning steps.</p>
-<h3>One learning step by hand</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-target-network.en.png" alt="Four boxes in a loop. An arrow copies the Q-network to the target network once every 100 updates, the target network gives y = r + γ · max Q, then the loss, and an arrow back to the Q-network."><figcaption>The target is computed with a frozen copy, so it does not run away each time the network changes. A sketch of the idea.</figcaption></figure>
+<h3 id="s2-3-en">One learning step by hand</h3>
 <p>Say that from the start square (2,0) we step up and arrive at (1,0). The reward is 0, and the copy says the best Q-value at (1,0) is 0.729. The target is:</p>
 <p class="formula">y = r + γ · max<sub>a′</sub> Q<sub>target</sub>(s′, a′)</p>
 <p class="read">How to read it: "the target y is this step's reward r plus γ times 'the highest Q-value the target network sees among the possible actions a′ in the next state s′'." Here y = 0 + 0.9 × 0.729 = 0.6561. (On a step that ends the game there is no next value, so y = r.)</p>
 <p>If the current Q-network had guessed 0.2 for this action (an assumed number), the gap is 0.6561 − 0.2 = 0.456 and the loss, its square, is about 0.208. Learning means changing the network's numbers a little to make this loss smaller. The example does this as an average over 64 randomly drawn moves, again and again.</p>
-<h3>Looking at the result</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-hand-update.en.png" alt="An arrow from (2,0) up to (1,0) with reward 0. Then three boxes in a column: y = 0 + 0.9 × 0.729 = 0.6561, gap 0.6561 − 0.2 = 0.456, loss 0.456² ≈ 0.208."><figcaption>The hand calculation of the text drawn with the same numbers. The 0.2 is an assumed guess.</figcaption></figure>
+<h3 id="s2-4-en">Looking at the result</h3>
 <p>The example trains for 300 episodes. At first it explores a lot, then the exploring probability falls until episode 150. At episodes 50, 150 and 300 we follow the best-looking action with no exploring, and all three times the agent reaches <strong>the apple in 5 steps</strong>. Five steps is the shortest on this grid. The action chosen in each square after training is:</p>
 <pre><code>&gt;&gt;&gt;+
 ^#^-
 ^&gt;^&lt;</code></pre>
 <p>These are exactly the arrows found by value iteration in the last chapter. The Q-values of the start square are [0.656, 0.59, 0.59, 0.656], in the order up, down, left, right. Up and right are both 0.656 (both are 5-step routes), and down and left are 0.59, which is 0.9 times as much, because staying in place wastes one step. The start square's value equals the exact answer to three decimals.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-dqn-result.en.png" alt="On the left a 3-by-4 grid of the action chosen in each square after training (&gt;&gt;&gt;+ / ^#^- / ^&gt;^&lt;). On the right a bar chart of the start square's Q-values: up 0.656, down 0.59, left 0.59, right 0.656."><figcaption>The chosen actions are those of value iteration in the last chapter, and up and right are highest (both are 5-step routes).</figcaption></figure>
 <pre><code>value of the start square: 0.656   (exact answer: 0.656)</code></pre>
 <p>The network found the same answer without any table. There are refinements: Double DQN (reduces the over-estimation that comes from the max), dueling networks, and prioritised replay (draws surprising experiences more often).</p>
 
-<h2>3. Policy gradients: learning the probabilities of actions directly</h2>
+<h2 id="s3-en">3. Policy gradients: learning the probabilities of actions directly</h2>
 <div class="intuition">
 <p>Instead of the indirect route "learn values, then pick the highest", we can adjust directly the probability of "how often to do which action". On a day when your shot goes in, you use that day's stance a little more often; on a day it misses, a little less. Actions followed by good results become more frequent, those followed by bad results less.</p>
 </div>
@@ -194,11 +203,13 @@
 <tr><td>−1.000 (bad)</td><td>(+0.25, +0.25, +0.25, −0.75)</td><td>0.297, 0.297, 0.297, <strong>0.109</strong></td></tr>
 </table>
 <p>The fourth action, followed by a good return, rose from 0.25 to 0.391; the same action followed by a bad return fell to 0.109. The first part of <a href="#ex-reinforce">reinforce.py</a> prints exactly this table. As a formula:</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-policy-update.en.png" alt="Three bar charts. At first all four actions are 0.250. With return G = +0.656 action 4 rises to 0.391 and the others are 0.203. With G = −1.000 action 4 falls to 0.109 and the others are 0.297."><figcaption>The same fourth action gets more likely after a good return and less likely after a bad one.</figcaption></figure>
 <p class="formula">∇J = E [ Σ<sub>t</sub> ∇ log π(a<sub>t</sub> | s<sub>t</sub>) · G<sub>t</sub> ]</p>
 <p class="read">How to read it: "the direction ∇J (the gradient) that makes the policy's expected return J bigger is this: for each step t of an episode (Σ<sub>t</sub>), take the direction that raises the log-probability of the chosen action a<sub>t</sub>, multiply it by the return G<sub>t</sub> that followed, add up over the steps, and average (E) over many episodes." The calculation in the table above is one term of this formula.</p>
 <p>The example's neural-network policy takes the 12 one-hot inputs, outputs four preferences, softmax turns them into probabilities, and the agent <em>samples</em> its action with those probabilities. After each finished episode it applies the update above.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-policy-network.en.png" alt="Four boxes joined by arrows: state (12 one-hot), neural network, 4 preferences, softmax to probabilities. An arrow goes down to a box: draw an action by chance."><figcaption>This network outputs the chances of actions directly, not values. A sketch of the idea.</figcaption></figure>
 
-<h2>4. Baselines and actor-critic</h2>
+<h2 id="s4-en">4. Baselines and actor-critic</h2>
 <div class="intuition">
 <p>Suppose every mark in a class is at least 60. If we only say "high mark, praise", everyone is praised and nothing is told apart. We must use the average as the reference and praise by "how far above average", so that the good performers show. That average is the <strong>baseline</strong>.</p>
 </div>
@@ -208,6 +219,7 @@
 <dt>advantage</dt><dd>the return obtained minus the baseline. Positive means better than usual, negative worse</dd>
 </dl></div>
 <p>For example, if in some state three episodes had returns 0.66, 0.59 and 0.53 and the usual expectation is 0.59, the advantages are +0.07, 0.00 and −0.06. Without a baseline, the actions of all three episodes are treated as "raise it"; with one, only the first is raised and the third is lowered. The expected update is unchanged, but the jumpiness shrinks.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-baseline-advantage.en.png" alt="Three bars: the returns G of episodes 1, 2 and 3 are 0.66, 0.59 and 0.53. The baseline 0.59 is an orange horizontal line. The advantages are +0.07 (raise), +0.00 (keep) and −0.06 (lower)."><figcaption>With the baseline subtracted, only the first is raised and the third is lowered.</figcaption></figure>
 <p>The example trains REINFORCE without a baseline and with one, each over 5 seeds. Here are the results exactly as printed.</p>
 <table>
 <tr><th>method</th><th>average return over the last 50 episodes</th><th>spread of gradient size</th></tr>
@@ -215,15 +227,17 @@
 <tr><td>with baseline</td><td>0.521</td><td>0.85</td></tr>
 </table>
 <p>The baseline cut the spread of the gradient size from 1.37 to 0.85, so the variance fell as the theory says. Yet in this short experiment (400 episodes) the score is slightly lower. Both are below the best possible 0.656 because the policy still <em>samples</em> its actions as probabilities and so sometimes does something odd. The lesson is: do not assume "less variance means a higher score"; <strong>measure it</strong>. An exercise asks you to run more episodes and see.</p>
-<h3>Actor-critic</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-baseline-results.en.png" alt="Two bar charts. Left: return over the last 50 episodes, 0.616 without a baseline and 0.521 with one, with a dashed line at the best possible 0.656. Right: spread of gradient size, 1.37 and 0.85."><figcaption>The spread shrank, but in this short experiment the average return did not rise.</figcaption></figure>
+<h3 id="s4-1-en">Actor-critic</h3>
 <p>Learning the baseline itself with a neural network is already happening in the example. Giving the roles of the two networks names gives <strong>actor-critic</strong>.</p>
 <div class="terms"><dl>
 <dt>actor</dt><dd>the network that chooses actions; the policy</dd>
 <dt>critic</dt><dd>the network that judges how good the situation is; the value function. It tells the actor "that was better / worse than usual"</dd>
 </dl></div>
 <p>A real actor-critic does not wait for the episode to end; like the TD method of the last chapter it uses the critic's guess at every step to compute the advantage. Picture a player (the actor) running and a coach (the critic) giving feedback straight away.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-actor-critic.en.png" alt="A triangle loop: an action arrow from the actor box (left) to the environment box (bottom), a reward and next state arrow from the environment to the critic box (right), and a better / worse than usual arrow from the critic back to the actor."><figcaption>The player (actor) plays and the coach (critic) rates it straight away. A sketch of the idea.</figcaption></figure>
 
-<h2>5. Modern methods: just the ideas</h2>
+<h2 id="s5-en">5. Modern methods: just the ideas</h2>
 <div class="intuition">
 <p>Changing the policy too much in one go can ruin it, like a person who walks well suddenly changing their gait completely and falling over. Many modern methods are different answers to "how do we keep to small changes?".</p>
 </div>
@@ -234,12 +248,14 @@
 <tr><td>TRPO</td><td>limits how much the policy may change in one update to a small "trust region"</td></tr>
 <tr><td>PPO</td><td>the same thought as TRPO, implemented more simply by clipping (cutting off) how much the policy changes. It is the workhorse of RLHF for language models</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-method-family.en.png" alt="A family tree of boxes and arrows. REINFORCE leads to a baseline and then actor-critic, which splits into A2C / A3C (many envs) and DDPG, SAC (continuous). REINFORCE also leads to TRPO (small policy steps) and then PPO (simpler)."><figcaption>It shows how the methods of the table branch off from REINFORCE. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>PPO (proximal policy optimization)</dt><dd>cut off the update when the new policy would move too far from the old one, so the policy changes only a little at a time. Simple and stable, hence widely used</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-small-steps.en.png" alt="Left: a long red arrow from the old policy to a far-away new policy, labelled falls over. Right: a short arrow from the old to the new policy inside a green dashed circle (the fence)."><figcaption>TRPO and PPO change the policy only inside a fence, never in one big jump. A sketch of the idea.</figcaption></figure>
 <p>All of these can be seen as REINFORCE plus "more stable", "less experience needed" or "continuous actions too". What to remember from this chapter is not the names but one sentence: "change it only a little at a time".</p>
 
-<h2>6. Where RL works and where it struggles</h2>
+<h2 id="s6-en">6. Where RL works and where it struggles</h2>
 <div class="intuition">
 <p>Reinforcement learning shines where "you can practise endlessly and the score is clear". Games are like that. It is hard where "a single mistake is expensive and it is hard to say what is good".</p>
 </div>
@@ -251,10 +267,12 @@
 <li><strong>It optimises the reward exactly as given.</strong> If the reward is badly chosen, the agent collects points in ways nobody intended. This is called <strong>reward hacking</strong>. If a cleaning robot is rewarded for "the amount of dust collected in its bin", it may learn to tip the dust out and suck it up again.</li>
 <li><strong>The gap between simulation and reality.</strong> A simulator is safe and fast, but a policy learned in simulation must also work in the real world (<a class="xref" href="../robot-control/" title="Planning, Control and ROS 2">Chapter 47</a>).</li>
 </ul>
-<h3>RLHF: where chat assistants meet reinforcement learning</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-reward-hacking.en.png" alt="Left: a cleaning robot and the intended picture, dust going into the bin. Right: when the reward is dust in the bin, two red arrows dump it from the bin to the floor and suck it up again; score goes up, room stays dirty."><figcaption>If the reward is badly chosen the agent finds an odd way to raise the score only. A sketch of the idea.</figcaption></figure>
+<h3 id="s6-1-en">RLHF: where chat assistants meet reinforcement learning</h3>
 <p>Reinforcement learning from human feedback (RLHF) is a way to polish a language model so that it writes the answers people prefer. Roughly: make several answers to the same question, let people choose which is better, and train a "reward model" that imitates those preferences. Then run reinforcement learning in which the language model (the agent) writes an answer (the action) and the reward model gives a score (the reward). The algorithm used is the PPO seen above. The danger of reward hacking comes along with it: if the reward model gives generous scores to answers that "look plausible", the model can learn to produce plausible-looking answers instead of correct ones. This problem and other alignment methods are covered in <a class="xref" href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment">Chapter 38</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-rlhf-loop.en.png" alt="Top row, steps 1 to 3: write several answers to one question, a person picks the better one, train a reward model. Bottom row, step 4: the language model sends an answer, the reward model returns a score, and PPO updates the language model."><figcaption>Steps 1 to 3 build the reward model; step 4 runs reinforcement learning with its score as the reward. A sketch of the idea.</figcaption></figure>
 
-<div class="key"><p><strong>Summary of this chapter</strong></p>
+<div class="key" id="summary-en"><p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>When there are too many states, a neural network estimates the values instead of a Q table (function approximation). Done naively it is unstable.</li>
 <li>DQN stabilises it with a replay buffer (learn from a random mix) and a target network (compute targets with a frozen copy). The example network got the start square's value right, 0.656, and found the 5-step shortest route.</li>
@@ -264,7 +282,7 @@
 <li>Reinforcement learning needs much experience and is sensitive to reward design. RLHF polishes language models the same way, but carries the risk of reward hacking.</li>
 </ul></div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li>(By hand) Compute a DQN target. This step's reward is 0, γ = 0.9, and the target network says the best Q-value of the next square is 0.81. What is the target y? If the current Q-network guesses 0.5, what is the loss (the square of the gap)? <em>Hint: y = 0 + 0.9 × 0.81. Then square (y − 0.5).</em></li>
@@ -282,21 +300,23 @@
 <p><strong>이 장에서 하는 일:</strong> 앞 장의 Q 표를 신경망으로 바꾼 DQN, 가치 대신 행동의 확률을 직접 배우는 정책 경사(REINFORCE), 둘을 합친 액터-크리틱, 그리고 PPO 같은 최신 방법을 <em>아이디어</em> 수준에서 봅니다. 끝으로 강화학습이 잘 통하는 곳과 어려운 곳, 그리고 대화형 AI를 다듬는 RLHF가 강화학습이라는 점을 짚습니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>앞 장의 방법은 "칸마다 숫자 하나"를 적어 둔 표로 배웠습니다. 12칸짜리 격자에서는 훌륭했습니다. 그런데 비디오 게임 화면, 바둑판, 로봇 팔의 관절 각도를 생각해 보세요. 가능한 상황이 우주의 원자 수만큼 많아서 표를 만들 수도, 채울 수도 없습니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>스스로 백개먼을 익힌 신경망, TD-개먼 (1990년대 초)</h3>
 <p>백개먼은 주사위를 굴려 말을 움직이는 오래된 보드게임입니다. 1990년대 초 IBM 연구소의 제럴드 테사우로는 이 게임을 두는 신경망을 만들고 있었습니다. 처음에는 사람 고수의 수를 보여 주고 따라 하게 했지만, 그의 새 실험은 방식이 달랐습니다. 신경망이 자기 자신과 게임을 두게 한 것입니다. 한 판이 끝나면 이겼는지 졌는지만 알려 주고, 망이 판마다 내놓는 "이길 확률" 추측을 조금씩 고치게 했습니다.</p>
 <p>기본 실험의 망은 백개먼 지식 없이 시작했습니다. 그런데도 몇천 판 만에 기본 전술이, 수만 판 뒤에는 더 세련된 개념이 나타났다고 합니다. 이후 버전은 사람이 만든 보조 정보를 더하고 더 오래 학습해서(한 버전은 150만 판 가량 자기 대국), 1993년에는 세계 최고수 빌 로버티와 40판을 두어 1점 차이로 졌습니다. 더 놀라운 일도 있었습니다. 고수들은 30년쯤 특정 주사위 눈에서 같은 수만 두어 왔는데, TD-개먼은 다른 수를 더 좋게 보았습니다. 로버티가 이 분석을 글로 소개하자 최고수들이 따라 두기 시작했고, 그 수는 곧 표준이 되었습니다.</p>
-<figure class="story-figure"><img src="../content/deep-rl/media/story.ko.png" alt="왼쪽은 자기 대국 고리를 그린 개념도: 신경망이 이길 확률을 추측하고, 가장 좋아 보이는 수를 고르고, 자기 자신과 한 판을 두고, 결과를 받아 추측을 고친 뒤 다시 처음으로 돌아간다. 오른쪽 막대그래프는 1991, 1992, 1993년 세 버전이 사람 최고수에게 잃은 점수가 13, 7, 1점으로 줄어드는 것을 보여 준다."><figcaption>왼쪽은 아이디어를 그린 개념도입니다. 오른쪽은 테사우로의 논문에 실린 숫자로, 버전이 나아질수록 사람 최고수에게 잃는 점수가 줄었습니다(판 수는 막대 위에 적었습니다).</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/story.ko.png" alt="왼쪽은 자기 대국 고리를 그린 개념도: 신경망이 이길 확률을 추측하고, 가장 좋아 보이는 수를 고르고, 자기 자신과 한 판을 두고, 결과를 받아 추측을 고친 뒤 다시 처음으로 돌아간다. 오른쪽 막대그래프는 1991, 1992, 1993년 세 버전이 사람 최고수에게 잃은 점수가 13, 7, 1점으로 줄어드는 것을 보여 준다."><figcaption>왼쪽은 아이디어를 그린 개념도입니다. 오른쪽은 테사우로의 논문에 실린 숫자로, 버전이 나아질수록 사람 최고수에게 잃는 점수가 줄었습니다(판 수는 막대 위에 적었습니다).</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-story-games.ko.png" alt="수평선 위에 점 세 개: 몇천 판에는 기본 전술, 수만 판에는 더 세련된 개념, 150만 판 가량에는 한 버전이 1993년 최고수와 40판을 두어 1점 차로 졌다고 적혀 있다."><figcaption>자기 대국이 쌓일수록 망이 더 많은 것을 알게 된 과정입니다. 개념을 보여 주는 스케치입니다. 간격은 비례하지 않습니다.</figcaption></figure>
 <p>이 장의 <strong>심층 강화학습</strong>이 바로 이런 모습입니다. 이전 장의 표 대신 신경망이 "이 상황이 얼마나 좋은지"를 추측하고, 결과(보상)로 그 추측을 고쳐 나갑니다. 또 정답 없이 스스로 두는 것만으로도 사람이 몰랐던 수를 찾을 수 있다는 점에서 이후 바둑 AI의 선배라고 할 수 있습니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/TD-Gammon">Wikipedia — TD-Gammon</a> · <a href="https://www.bkgm.com/articles/tesauro/tdl.html">Tesauro — Temporal Difference Learning and TD-Gammon (Communications of the ACM, 1995)</a></p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-table-too-big.ko.png" alt="왼쪽은 칸마다 Q라고 적힌 3행 4열 표 12칸. 오른쪽은 비디오 게임 화면, 바둑판, 로봇 팔의 관절 각도 세 상자에 빨간 화살표와 표를 못 만든다는 글."><figcaption>12칸이면 표 하나로 충분하지만, 게임 화면이나 바둑판은 표로 적을 수 없습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>해결책은 "표 대신 규칙을 배우자"입니다. 비슷한 상황은 비슷한 값을 가질 테니, 상황을 입력받아 값을 추측하는 <strong>신경망</strong>을 쓰는 것입니다. 이렇게 강화학습과 딥러닝을 합친 것이 <strong>심층 강화학습</strong>이고, 화면의 픽셀만 보고 비디오 게임을 배우는 AI와 바둑 AI 같은 유명한 성과의 바탕입니다. 또 오늘날 대화형 AI를 사람이 좋아하는 방향으로 다듬는 데에도 같은 아이디어가 쓰입니다.</p>
 
-<h2>1. 표에서 신경망으로</h2>
+<h2 id="s1-ko">1. 표에서 신경망으로</h2>
 <div class="intuition">
 <p>수학 문제를 천만 개 외우는 학생은 새 문제를 풀 수 없지만, 풀이 요령을 이해한 학생은 처음 보는 문제도 풉니다. 표는 외우기이고, 신경망은 요령을 익히기입니다. 한 상황에서 배운 것이 비슷한 다른 상황에도 퍼져 나갑니다.</p>
 </div>
@@ -305,12 +325,15 @@
 <dt>Q-신경망 (Q-network)</dt><dd>상태를 입력받아 행동마다 Q 값을 한 번에 출력하는 신경망</dd>
 <dt>원-핫 코딩 (one-hot encoding)</dt><dd>여러 칸 중 어느 칸인지를 "한 자리만 1이고 나머지는 0"인 숫자 목록으로 나타내는 방법</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-memorize-vs-rule.ko.png" alt="점과 곡선을 그린 그래프 두 개. 왼쪽 표는 본 상황에만 점이 있고 못 본 상황에는 빨간 x만 있다. 오른쪽 신경망은 점들을 지나는 부드러운 초록 곡선으로 못 본 상황의 값도 내놓는다."><figcaption>표는 본 칸만 알지만 신경망은 비슷한 상황에 비슷한 값을 줍니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 장의 예제도 앞 장의 3행 4열 격자 세계(사과 +1, 폭탄 −1, 벽 하나, γ = 0.9)를 씁니다. 일부러 같은 세계를 쓰는 이유가 있습니다. 앞 장에서 이미 정답을 알아 두었으니, 신경망이 옳게 배웠는지 숫자로 확인할 수 있기 때문입니다. 출발 칸의 정답은 0.656입니다.</p>
 <p>신경망은 숫자를 읽으므로 칸 (2,0)을 숫자 12개로 바꿔야 합니다. 원-핫 코딩으로 8번 자리만 1이고 나머지는 0인 목록이 됩니다. 예제 <a href="#ex-dqn">dqn.py</a>가 처음에 출력하는 것이 바로 이것입니다.</p>
 <pre><code>the start square (2,0) as input: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-one-hot.ko.png" alt="왼쪽은 0부터 11까지 번호가 붙은 3행 4열 격자이고 출발 칸 8번이 주황색이다. 오른쪽은 숫자 12개 칸의 줄로, 8번 자리만 1이고 나머지는 0이며 아래에 [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]이 적혀 있다."><figcaption>칸 (2,0)은 8번 칸이고, 원-핫 코딩에서는 8번 자리만 1이 됩니다.</figcaption></figure>
 <p>이 12개 숫자를 은닉 유닛 32개를 거쳐 출력 4개(위, 아래, 왼쪽, 오른쪽의 Q 값)로 바꾸는 작은 신경망이 Q 표를 대신합니다. 학습 전에는 아무 숫자나 내놓습니다. 출발 칸의 Q 값이 [−0.159, 0.047, −0.026, −0.096]으로 뒤죽박죽입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-q-network.ko.png" alt="왼쪽에 입력 원 12개(8번이 주황색), 가운데 은닉 유닛 일부, 오른쪽에 출력 초록 원 4개가 선으로 이어져 있다. 출력 옆에 위 −0.159, 아래 +0.047, 왼쪽 −0.026, 오른쪽 −0.096이 적혀 있다."><figcaption>입력 12개가 은닉 유닛 32개를 거쳐 행동 네 개의 Q 값이 됩니다. 학습 전이라 값이 뒤죽박죽입니다.</figcaption></figure>
 
-<h2>2. DQN: 두 가지 요령</h2>
+<h2 id="s2-ko">2. DQN: 두 가지 요령</h2>
 <div class="intuition">
 <p>신경망으로 Q-learning을 그냥 하면 쉽게 망가집니다. 이유는 둘입니다. 하나는 연속된 경험이 서로 너무 닮았다는 것입니다. 하루 종일 같은 방만 돌아다니다 배운 학생은 그 방밖에 모릅니다. 다른 하나는 목표값이 자꾸 움직인다는 것입니다. 쫓는 표적이 내가 걸음을 옮길 때마다 같이 달아나면 영원히 잡을 수 없습니다. DQN은 이 두 문제에 하나씩 해결책을 줍니다.</p>
 </div>
@@ -320,25 +343,29 @@
 <dt>타깃 네트워크 (target network)</dt><dd>Q-신경망의 복사본으로, 가끔씩만 새로 고친다. 목표값을 계산하는 데만 쓴다</dd>
 <dt>손실 (loss)</dt><dd>신경망의 추측이 목표값에서 얼마나 벗어났는지를 나타내는 숫자. 학습은 이 숫자를 줄이는 방향으로 신경망을 고치는 일이다 (<a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>)</dd>
 </dl></div>
-<h3>해결책 1: 재생 버퍼</h3>
+<h3 id="s2-1-ko">해결책 1: 재생 버퍼</h3>
 <p>움직일 때마다 그 기록을 창고에 넣고, 학습할 때는 창고에서 <strong>무작위로</strong> 64개를 꺼내 배웁니다. 오래된 경험과 새 경험이 섞이니 서로 닮은 자료만 보는 문제가 사라지고, 한 번의 경험을 여러 번 재사용할 수 있습니다. 예제는 최근 2000개의 움직임을 기억합니다.</p>
-<h3>해결책 2: 타깃 네트워크</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-replay-buffer.ko.png" alt="왼쪽은 붉은 상자 #1부터 #4가 화살표로 이어진 모습으로 방금 한 움직임만 연달아 쓰는 경우. 오른쪽은 최근 움직임 2000개를 쌓은 칸들 중 주황색 칸 몇 개를 골라 무작위로 64개를 꺼내 배운다는 그림."><figcaption>연달아 쓰면 서로 닮은 자료만 보지만, 창고에서 무작위로 꺼내면 오래된 경험과 새 경험이 섞입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<h3 id="s2-2-ko">해결책 2: 타깃 네트워크</h3>
 <p>앞 장의 TD 목표값은 "보상 + γ × 다음 칸의 최고 Q 값"이었습니다. 그런데 이 "다음 칸의 Q 값"을 지금 배우고 있는 바로 그 신경망에게 물으면, 신경망이 바뀔 때마다 목표값도 같이 바뀝니다. 그래서 목표값은 얼려 둔 복사본에게 묻고, 복사본은 100번 학습할 때마다 한 번만 새로 고칩니다.</p>
-<h3>손으로 해 본 한 번의 학습</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-target-network.ko.png" alt="네 상자가 고리를 이룬다. Q-신경망에서 타깃 네트워크로 100번 학습마다 한 번 복사하는 화살표, 타깃 네트워크에서 y = r + γ · max Q로, 그다음 손실, 다시 Q-신경망으로 돌아가는 화살표."><figcaption>목표값은 얼려 둔 복사본으로 계산하므로, 신경망이 바뀌어도 목표가 같이 달아나지 않습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<h3 id="s2-3-ko">손으로 해 본 한 번의 학습</h3>
 <p>출발 칸 (2,0)에서 위로 한 걸음 가서 (1,0)에 도착했다고 합시다. 보상은 0이고, 복사본이 (1,0)에서의 최고 Q 값을 0.729라고 말합니다. 목표값은 이렇습니다.</p>
 <p class="formula">y = r + γ · max<sub>a′</sub> Q<sub>타깃</sub>(s′, a′)</p>
 <p class="read">읽는 법: "목표값 y는, 이번 걸음의 보상 r에, 할인율 γ를 곱한 '다음 상태 s′에서 가능한 행동 a′ 중 타깃 네트워크가 보는 최고 Q 값'을 더한 것." 계산하면 y = 0 + 0.9 × 0.729 = 0.6561입니다. (게임이 끝나는 걸음에서는 다음 값이 없으므로 y = r입니다.)</p>
 <p>이때 지금의 Q-신경망이 이 행동의 값을 예컨대 0.2라고 추측했다면(가정한 숫자입니다), 차이는 0.6561 − 0.2 = 0.456이고 손실은 그 제곱인 약 0.208입니다. 학습은 이 손실을 줄이는 쪽으로 신경망의 숫자들을 조금 고치는 일입니다. 예제는 이것을 무작위로 뽑은 64개 움직임에 대해 평균 내어 반복합니다.</p>
-<h3>결과 보기</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-hand-update.ko.png" alt="(2,0)에서 (1,0)으로 위로 가는 화살표(보상 0). 이어서 y = 0 + 0.9 × 0.729 = 0.6561, 차이 0.6561 − 0.2 = 0.456, 손실 0.456² ≈ 0.208이 상자 세 개로 아래로 이어진다."><figcaption>본문의 손 계산을 같은 숫자로 그렸습니다. 0.2는 가정한 추측값입니다.</figcaption></figure>
+<h3 id="s2-4-ko">결과 보기</h3>
 <p>예제는 에피소드 300개를 학습합니다. 처음에는 탐험을 많이 하다가 150번째 에피소드까지 탐험 확률을 줄여 갑니다. 에피소드 50, 150, 300번째에 탐험 없이 가장 좋아 보이는 행동만 따라가 보면 세 번 모두 <strong>5걸음 만에 사과</strong>에 닿습니다. 5걸음은 이 격자의 최단입니다. 학습이 끝난 뒤 칸마다 고른 행동은 이렇습니다.</p>
 <pre><code>&gt;&gt;&gt;+
 ^#^-
 ^&gt;^&lt;</code></pre>
 <p>앞 장의 가치 반복이 찾은 화살표와 똑같습니다. 출발 칸의 Q 값은 [0.656, 0.59, 0.59, 0.656]입니다. 순서는 위, 아래, 왼쪽, 오른쪽입니다. 위와 오른쪽이 0.656으로 같고(둘 다 5걸음 길), 아래와 왼쪽은 제자리에 머무는 한 걸음이 낭비라서 0.9배인 0.59입니다. 출발 칸의 가치는 정답과 소수 셋째 자리까지 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-dqn-result.ko.png" alt="왼쪽은 학습 후 칸마다 고른 행동을 화살표 글자로 적은 3행 4열 격자(&gt;&gt;&gt;+ / ^#^- / ^&gt;^&lt;). 오른쪽은 출발 칸의 Q 값 막대그래프로 위 0.656, 아래 0.59, 왼쪽 0.59, 오른쪽 0.656."><figcaption>고른 행동은 앞 장의 가치 반복과 같고, 위와 오른쪽이 가장 높습니다(둘 다 5걸음 길).</figcaption></figure>
 <pre><code>value of the start square: 0.656   (exact answer: 0.656)</code></pre>
 <p>신경망이 표 없이 같은 답을 찾았습니다. 이 방법을 다듬은 변형들도 있습니다. Double DQN(max에서 생기는 과대 추정을 줄임), 듀얼링 네트워크, 우선순위 재생(놀라운 경험을 더 자주 꺼냄) 등입니다.</p>
 
-<h2>3. 정책 경사: 행동의 확률을 직접 배우기</h2>
+<h2 id="s3-ko">3. 정책 경사: 행동의 확률을 직접 배우기</h2>
 <div class="intuition">
 <p>가치를 배우고 나서 "가장 높은 걸 고른다"는 간접적인 길 대신, 아예 "어떤 행동을 얼마나 자주 할까"의 확률을 직접 고쳐 나가는 길도 있습니다. 슛을 쏴서 들어간 날은 그날의 자세를 조금 더 자주 쓰고, 빗나간 날은 조금 덜 쓰는 것입니다. 좋은 결과가 따라온 행동은 더 자주, 나쁜 결과가 따라온 행동은 덜 자주 하게 만듭니다.</p>
 </div>
@@ -358,11 +385,13 @@
 <tr><td>−1.000 (나쁨)</td><td>(+0.25, +0.25, +0.25, −0.75)</td><td>0.297, 0.297, 0.297, <strong>0.109</strong></td></tr>
 </table>
 <p>좋은 수익이 따라온 네 번째 행동은 0.25에서 0.391로 올랐고, 나쁜 수익이 따라온 같은 행동은 0.109로 떨어졌습니다. 예제 <a href="#ex-reinforce">reinforce.py</a>의 첫 부분이 이 표를 그대로 출력합니다. 이를 식으로 쓰면 다음과 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-policy-update.ko.png" alt="막대그래프 세 개. 처음에는 네 행동 모두 0.250. 수익 G = +0.656이면 4번 행동이 0.391로 오르고 나머지는 0.203. G = −1.000이면 4번이 0.109로 내리고 나머지는 0.297."><figcaption>같은 네 번째 행동이라도 좋은 수익이 따르면 확률이 오르고 나쁜 수익이 따르면 내려갑니다.</figcaption></figure>
 <p class="formula">∇J = E [ Σ<sub>t</sub> ∇ log π(a<sub>t</sub> | s<sub>t</sub>) · G<sub>t</sub> ]</p>
 <p class="read">읽는 법: "정책의 기대 수익 J를 키우는 방향 ∇J(기울기)는, 에피소드의 각 걸음 t에 대해(Σ<sub>t</sub>) 고른 행동 a<sub>t</sub>의 로그 확률을 올리는 방향에 그 뒤의 수익 G<sub>t</sub>를 곱한 것을 모두 더하고, 여러 에피소드에 걸쳐 평균(E)한 것." 위 표의 계산이 이 식의 한 항입니다.</p>
 <p>예제의 신경망 정책은 12개 입력(원-핫)을 받아 행동 네 개의 선호도를 내놓고, 소프트맥스가 확률로 바꾸며, 에이전트는 그 확률대로 행동을 <em>뽑습니다</em>. 에피소드를 하나 끝낼 때마다 위 갱신을 합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-policy-network.ko.png" alt="상자 네 개가 화살표로 이어진다: 상태(원-핫 12개), 신경망, 선호도 4개, 소프트맥스에서 확률로. 마지막 상자에서 확률대로 행동을 뽑는 상자로 화살표가 내려간다."><figcaption>이 신경망은 가치가 아니라 행동의 확률을 직접 냅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 기준선과 액터-크리틱</h2>
+<h2 id="s4-ko">4. 기준선과 액터-크리틱</h2>
 <div class="intuition">
 <p>학급의 모든 시험 점수가 60점 이상이라고 합시다. "점수가 높으면 칭찬"이라고만 하면 모두가 칭찬받아서 아무것도 구분되지 않습니다. 평균 점수를 기준으로 삼아 "평균보다 얼마나 높았는가"로 칭찬해야 잘한 사람이 드러납니다. 이 평균이 <strong>기준선</strong>입니다.</p>
 </div>
@@ -372,6 +401,7 @@
 <dt>어드밴티지 (advantage)</dt><dd>얻은 수익에서 기준선을 뺀 값. 양수면 평소보다 좋았고 음수면 나빴다</dd>
 </dl></div>
 <p>예를 들어 어떤 상태에서 세 에피소드의 수익이 0.66, 0.59, 0.53이었고 평소 기대가 0.59라면 어드밴티지는 +0.07, 0.00, −0.06입니다. 기준선이 없으면 세 에피소드의 행동이 모두 "올려라"로 처리되고, 있으면 첫째만 올리고 셋째는 내립니다. 기댓값은 바뀌지 않으면서 흔들림만 줄어듭니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-baseline-advantage.ko.png" alt="막대 세 개: 에피소드 1, 2, 3의 수익 G = 0.66, 0.59, 0.53. 기준선 0.59가 주황 가로선이다. 어드밴티지는 +0.07(올린다), +0.00(그대로), −0.06(내린다)."><figcaption>기준선을 빼면 첫째만 올리고 셋째는 내리게 됩니다.</figcaption></figure>
 <p>예제는 기준선 없는 REINFORCE와 기준선 있는 REINFORCE를 시드 5개로 각각 학습합니다. 결과를 있는 그대로 적습니다.</p>
 <table>
 <tr><th>방법</th><th>마지막 50 에피소드의 평균 수익</th><th>기울기 크기의 퍼짐</th></tr>
@@ -379,15 +409,17 @@
 <tr><td>기준선 있음</td><td>0.521</td><td>0.85</td></tr>
 </table>
 <p>기준선이 기울기 크기의 퍼짐을 1.37에서 0.85로 줄였습니다. 이론대로 분산이 줄었습니다. 그런데 이 짧은 실험(에피소드 400개)에서는 점수가 오히려 조금 낮습니다. 둘 다 가능한 최댓값 0.656에 못 미치는데, 정책이 여전히 행동을 확률로 <em>뽑기</em> 때문에 가끔 엉뚱한 행동을 하기 때문입니다. "분산이 줄면 점수가 오른다"고 가정하지 말고 <strong>직접 재 보라</strong>는 좋은 교훈입니다. 연습 문제에서 에피소드를 늘려 확인해 보세요.</p>
-<h3>액터-크리틱</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-baseline-results.ko.png" alt="막대그래프 두 개. 왼쪽은 마지막 50 에피소드 평균 수익으로 기준선 없음 0.616, 있음 0.521이고 가능한 최댓값 0.656의 점선이 있다. 오른쪽은 기울기 크기의 퍼짐으로 1.37과 0.85."><figcaption>퍼짐은 줄었지만 이 짧은 실험에서는 평균 수익이 오르지 않았습니다.</figcaption></figure>
+<h3 id="s4-1-ko">액터-크리틱</h3>
 <p>기준선 자체를 신경망으로 배우는 것이 위 예제에서 이미 일어나고 있습니다. 이 두 신경망의 역할을 이름 붙이면 <strong>액터-크리틱</strong>입니다.</p>
 <div class="terms"><dl>
 <dt>액터 (actor)</dt><dd>행동을 고르는 신경망. 곧 정책</dd>
 <dt>크리틱 (critic)</dt><dd>상황이 얼마나 좋은지 평가하는 신경망. 곧 가치 함수. 액터에게 "방금 건 평소보다 좋았다/나빴다"를 알려 준다</dd>
 </dl></div>
 <p>실제 액터-크리틱은 에피소드가 끝나기를 기다리지 않고 앞 장의 TD처럼 한 걸음마다 크리틱의 추측을 써서 어드밴티지를 계산합니다. 선수(액터)가 뛰고 코치(크리틱)가 바로바로 평가하는 모습입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-actor-critic.ko.png" alt="왼쪽 액터 상자에서 아래 환경 상자로 행동 화살표, 환경에서 오른쪽 크리틱 상자로 보상과 다음 상태 화살표, 크리틱에서 액터로 평소보다 좋았다/나빴다 화살표가 도는 삼각형 고리."><figcaption>선수(액터)가 뛰면 코치(크리틱)가 바로 평가해 알려 줍니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>5. 최신 방법들: 아이디어만 훑어보기</h2>
+<h2 id="s5-ko">5. 최신 방법들: 아이디어만 훑어보기</h2>
 <div class="intuition">
 <p>정책을 고칠 때 한 번에 너무 크게 고치면 망합니다. 잘 걷던 사람이 갑자기 걸음걸이를 확 바꾸면 넘어지는 것과 같습니다. 최신 방법의 상당수는 "조금씩만 고치자"를 어떻게 지킬지에 대한 서로 다른 답입니다.</p>
 </div>
@@ -398,12 +430,14 @@
 <tr><td>TRPO</td><td>정책을 한 번에 바꾸는 크기를 작은 "신뢰 영역" 안으로 제한한다</td></tr>
 <tr><td>PPO</td><td>TRPO와 같은 생각을 더 간단하게, 바뀌는 정도를 잘라 내는(클리핑) 방식으로 구현한다. 언어 모델의 RLHF에서 주로 쓰인다</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-method-family.ko.png" alt="상자와 화살표로 그린 계통도. REINFORCE에서 기준선, 액터-크리틱으로 이어지고 거기서 A2C / A3C(여러 환경)와 DDPG, SAC(연속 행동)로 갈라진다. REINFORCE에서 TRPO(정책을 조금씩만), 다시 PPO(더 간단하게)로도 이어진다."><figcaption>표에 나온 방법들이 REINFORCE에서 어떻게 갈라져 나오는지 보여 줍니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>PPO (proximal policy optimization)</dt><dd>새 정책이 옛 정책에서 너무 멀어지면 갱신을 잘라 내어, 한 번에 조금씩만 정책을 고치는 방법. 단순하고 안정적이어서 널리 쓰인다</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-small-steps.ko.png" alt="왼쪽은 옛 정책에서 멀리 떨어진 새 정책으로 큰 빨간 화살표가 가서 넘어진다는 글. 오른쪽은 초록 점선 원(울타리) 안에서 옛 정책에서 새 정책으로 짧은 화살표가 간다."><figcaption>한 번에 크게 고치지 않고 울타리 안에서만 고치는 것이 TRPO와 PPO의 생각입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>모두 이 장의 REINFORCE에 "더 안정적으로", "더 적은 경험으로", "연속 행동도"를 더한 변형이라고 보면 됩니다. 이 장에서 외워야 할 것은 이름이 아니라 "조금씩만 고친다"는 한 문장입니다.</p>
 
-<h2>6. 강화학습이 통하는 곳과 어려운 곳</h2>
+<h2 id="s6-ko">6. 강화학습이 통하는 곳과 어려운 곳</h2>
 <div class="intuition">
 <p>강화학습은 "연습을 수없이 해도 괜찮고, 점수가 분명한" 곳에서 빛납니다. 게임이 그렇습니다. 반대로 "한 번의 실수가 비싸고, 무엇이 좋은지 말하기 어려운" 곳에서는 어렵습니다.</p>
 </div>
@@ -415,10 +449,12 @@
 <li><strong>보상을 있는 그대로 최적화합니다.</strong> 보상을 잘못 정하면 에이전트는 의도와 다른 방법으로 점수를 법니다. 이를 <strong>보상 해킹</strong>(reward hacking)이라고 합니다. 청소 로봇에게 "먼지통에 모은 먼지의 양"을 보상으로 주면, 먼지를 쏟았다가 다시 빨아들이는 로봇이 나올 수 있습니다.</li>
 <li><strong>시뮬레이션과 현실의 차이.</strong> 시뮬레이터는 안전하고 빠르지만, 시뮬레이션에서 배운 정책이 현실에서도 통해야 합니다(<a class="xref" href="../robot-control/" title="계획·제어와 ROS 2">47장</a>).</li>
 </ul>
-<h3>RLHF: 대화형 AI와 강화학습의 만남</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-reward-hacking.ko.png" alt="왼쪽은 청소 로봇 옆에서 먼지가 먼지통으로 가는 의도한 모습. 오른쪽은 먼지통의 먼지 양이 보상일 때 먼지통에서 바닥으로 쏟고 다시 빨아들이는 두 빨간 화살표와, 점수는 오르지만 방은 그대로라는 글."><figcaption>보상을 잘못 정하면 에이전트는 점수만 올리는 엉뚱한 방법을 찾습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<h3 id="s6-1-ko">RLHF: 대화형 AI와 강화학습의 만남</h3>
 <p>사람의 피드백을 이용한 강화학습(RLHF)은 언어 모델을 사람이 선호하는 답을 내도록 다듬는 방법입니다. 대략 이렇게 돌아갑니다. 같은 질문에 대한 답을 여러 개 만들고, 사람이 어느 쪽이 더 좋은지 고르게 해서, 그 선호를 흉내 내는 "보상 모델"을 학습합니다. 그다음 언어 모델(에이전트)이 답(행동)을 쓰고 보상 모델이 점수(보상)를 주는 강화학습을 합니다. 여기서 쓰이는 알고리즘이 앞에서 본 PPO입니다. 보상 해킹의 위험도 그대로 따라옵니다. 보상 모델이 "그럴듯해 보이는 답"에 점수를 후하게 준다면, 모델은 옳은 답이 아니라 그럴듯해 보이는 답을 내도록 배울 수 있습니다. 이 문제와 다른 정렬 방법은 <a class="xref" href="../alignment/" title="LLM 만들기 II: 파인튜닝과 정렬">38장</a>에서 다룹니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/deep-rl/media/fig-rlhf-loop.ko.png" alt="위 줄은 번호 1에서 3: 같은 질문에 답을 여러 개 만들고, 사람이 더 좋은 쪽을 고르고, 보상 모델을 학습한다. 아래 줄은 번호 4: 언어 모델이 답을 보내면 보상 모델이 점수를 돌려주고, PPO로 언어 모델을 고친다."><figcaption>1부터 3까지로 보상 모델을 만든 뒤, 4에서 보상 모델의 점수를 보상으로 강화학습을 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key"><p><strong>이 장의 요약</strong></p>
+<div class="key" id="summary-ko"><p><strong>이 장의 요약</strong></p>
 <ul>
 <li>상태가 너무 많으면 Q 표 대신 신경망으로 값을 어림합니다(함수 근사). 그냥 하면 불안정합니다.</li>
 <li>DQN은 재생 버퍼(무작위로 섞어 학습)와 타깃 네트워크(얼린 복사본으로 목표값 계산)로 안정화합니다. 예제의 신경망은 출발 칸의 가치를 0.656으로 정확히 맞혔고 5걸음 최단 경로를 찾았습니다.</li>
@@ -428,7 +464,7 @@
 <li>강화학습은 경험이 많이 들고 보상 설계에 민감합니다. RLHF는 같은 방법으로 언어 모델을 다듬지만 보상 해킹의 위험을 안고 있습니다.</li>
 </ul></div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li>(손으로) DQN의 목표값을 계산하세요. 이번 걸음의 보상은 0, γ = 0.9이고 타깃 네트워크가 다음 칸의 최고 Q 값을 0.81이라고 합니다. 목표값 y는? 지금 Q-신경망의 추측이 0.5라면 손실(차이의 제곱)은 얼마인가요? <em>힌트: y = 0 + 0.9 × 0.81. 그다음 (y − 0.5)를 제곱합니다.</em></li>
@@ -1064,9 +1100,13 @@ most likely action in every square (with baseline, last seed):
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/45-deep-rl.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/45-deep-rl.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-dqn"><span lang="en">DQN: a neural network instead of a Q table</span><span lang="ko">DQN: Q 표 대신 신경망</span></a></li><li><a href="#ex-reinforce"><span lang="en">Policy gradients: REINFORCE with and without a baseline</span><span lang="ko">정책 경사: 기준선이 없는 REINFORCE와 있는 REINFORCE</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>TD-Gammon, the neural network that taught itself backgammon (early 1990s)</a></li></ul></li><li><a href="#s1-en">1. From a table to a neural network</a></li><li><a href="#s2-en">2. DQN: two tricks</a><ul><li><a href="#s2-1-en">Fix 1: the replay buffer</a></li><li><a href="#s2-2-en">Fix 2: the target network</a></li><li><a href="#s2-3-en">One learning step by hand</a></li><li><a href="#s2-4-en">Looking at the result</a></li></ul></li><li><a href="#s3-en">3. Policy gradients: learning the probabilities of actions directly</a></li><li><a href="#s4-en">4. Baselines and actor-critic</a><ul><li><a href="#s4-1-en">Actor-critic</a></li></ul></li><li><a href="#s5-en">5. Modern methods: just the ideas</a></li><li><a href="#s6-en">6. Where RL works and where it struggles</a><ul><li><a href="#s6-1-en">RLHF: where chat assistants meet reinforcement learning</a></li></ul></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>스스로 백개먼을 익힌 신경망, TD-개먼 (1990년대 초)</a></li></ul></li><li><a href="#s1-ko">1. 표에서 신경망으로</a></li><li><a href="#s2-ko">2. DQN: 두 가지 요령</a><ul><li><a href="#s2-1-ko">해결책 1: 재생 버퍼</a></li><li><a href="#s2-2-ko">해결책 2: 타깃 네트워크</a></li><li><a href="#s2-3-ko">손으로 해 본 한 번의 학습</a></li><li><a href="#s2-4-ko">결과 보기</a></li></ul></li><li><a href="#s3-ko">3. 정책 경사: 행동의 확률을 직접 배우기</a></li><li><a href="#s4-ko">4. 기준선과 액터-크리틱</a><ul><li><a href="#s4-1-ko">액터-크리틱</a></li></ul></li><li><a href="#s5-ko">5. 최신 방법들: 아이디어만 훑어보기</a></li><li><a href="#s6-ko">6. 강화학습이 통하는 곳과 어려운 곳</a><ul><li><a href="#s6-1-ko">RLHF: 대화형 AI와 강화학습의 만남</a></li></ul></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-dqn"><span lang="en">DQN: a neural network instead of a Q table</span><span lang="ko">DQN: Q 표 대신 신경망</span></a></li><li><a href="#ex-reinforce"><span lang="en">Policy gradients: REINFORCE with and without a baseline</span><span lang="ko">정책 경사: 기준선이 없는 REINFORCE와 있는 REINFORCE</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

@@ -121,13 +121,14 @@
 <p><strong>What this chapter does:</strong> it introduces the two tools used most in AI: <em>NumPy</em>, which handles a whole table of numbers at once, and <em>matplotlib</em>, which turns results into pictures. It also teaches the habit that lets someone else (or you, a week later) repeat an experiment exactly: reproducibility. Every calculation is done once by hand and once with NumPy, and we check that the two agree.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Averaging three scores for each of 5 students can be done by hand. But one photo has hundreds of thousands of numbers, and AI processes tens of thousands of photos. Taking the numbers out one at a time would take hours or months. We need a <strong>tool that does a calculation on a whole table at once</strong>, and that is NumPy. And to check whether a result is right we must look at it, which is what matplotlib is for.</p>
 </div>
 <p>Almost all data in AI is a table of numbers. An image is a grid of pixel brightnesses, a dataset is a table with one example per row, and a neural network's "knowledge" is big tables of numbers (weights). NumPy is the standard tool for such tables, and deep-learning tools that come later, such as PyTorch, speak in almost the same way. So the feel you build in this chapter is used in every later chapter.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-tables-everywhere.en.png" alt="An image as a grid of pixels with different brightness, a dataset as a table with one case per row (case 1, 2, 3), and a big table of numbers for a network's weights."><figcaption>Images, datasets and a network's knowledge are all tables of numbers. A sketch of the idea.</figcaption></figure>
 
-<h2>1. NumPy arrays: lists that know maths</h2>
+<h2 id="s1-en">1. NumPy arrays: lists that know maths</h2>
 <div class="intuition">
 <p>A list is a shelf with boxes in a row. It can hold anything, but it does not know how to follow "double everything on the shelf". An <strong>array</strong> is a shelf that holds only one kind of number but understands maths. You say "double everything" once and it is done.</p>
 </div>
@@ -142,9 +143,10 @@
 <tr><td>array * 2</td><td>[140 160 180]</td><td>every cell was doubled</td></tr>
 <tr><td>array + 5</td><td>[75 85 95]</td><td>5 was added to every cell</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-list-vs-array.en.png" alt="Top: the list 70 80 90 times 2 becomes six boxes 70 80 90 70 80 90. Bottom: the array 70 80 90 times 2 becomes three boxes 140 160 180."><figcaption>The same * 2: a list sticks the same row on twice, an array calculates box by box.</figcaption></figure>
 <p>The same <code>*</code> gives completely different results. For a list, multiplying means "repeat"; for an array it is a calculation on the numbers. So if numbers are what you want, begin by turning the list into an array. You can also tell an array from a list when printed: it has no commas.</p>
 
-<h2>2. Tables and shape: how many rows and columns?</h2>
+<h2 id="s2-en">2. Tables and shape: how many rows and columns?</h2>
 <div class="intuition">
 <p>When you open a spreadsheet, the first thing you look at is "how many rows, how many columns". It is the same with an array. Before you work on the numbers, check the <strong>shape</strong>. Most errors in AI code are caused by shapes that do not fit.</p>
 </div>
@@ -164,10 +166,11 @@
 <tr><td>3</td><td>55</td><td>80</td><td>72</td></tr>
 <tr><td>4</td><td>83</td><td>77</td><td>91</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-table-shape.en.png" alt="A table of scores for 5 students (rows 0 to 4) and 3 assignments (columns 0 to 2), with the 80 in row 3, column 1 highlighted. On the right: 5 rows, 3 columns, shape (5, 3), dtype int64, ndim 2."><figcaption>The shape bundles the number of rows and the number of columns. Both rows and columns are counted from 0.</figcaption></figure>
 <p>The output is <code>shape: (5, 3)  dtype: int64  ndim: 2</code>: 5 rows and 3 columns, whole numbers, 2 dimensions. Numbers count <strong>from 0</strong>, as with lists (section 4 of <a class="xref" href="../python-basics/" title="First Steps in Python">Chapter 3</a>). Notice that the student numbers and assignment numbers in the table start at 0.</p>
 <p>Vectors and matrices (<a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>) are exactly 1-dimensional and 2-dimensional arrays. The basic convention is to lay data out as "one example per row, one feature per column".</p>
 
-<h2>3. Indexing and slicing: taking parts out of a table</h2>
+<h2 id="s3-en">3. Indexing and slicing: taking parts out of a table</h2>
 <div class="intuition">
 <p>On a chessboard, two numbers such as "third row, second square" point at one square. An array also picks a cell with two numbers, <code>[row, column]</code>. If you write just a <strong>colon (:)</strong> in a number's place, it means "everything in that direction".</p>
 </div>
@@ -182,9 +185,11 @@
 <tr><td><code>scores[:, 2]</code></td><td>all rows, column 2 (assignment 2 for every student)</td><td>[92 58 88 72 91]</td></tr>
 <tr><td><code>scores[1:3, :2]</code></td><td>rows 1 to 2, columns 0 to 1</td><td>[[64 70] [90 95]]</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-slicing-four.en.png" alt="Four copies of the score table with the cells chosen by scores[0], scores[3, 1], scores[:, 2] and scores[1:3, :2] painted yellow. Below them the results [78 85 92], 80, [92 58 88 72 91] and [[64 70] [90 95]]."><figcaption>Check with the yellow cells which part of the table each pair of brackets takes out.</figcaption></figure>
 <p>Check the last line against the table yourself. Row 1 is 64, 70, 58 and row 2 is 90, 95, 88. Keeping only columns 0 and 1 leaves (64, 70) and (90, 95). The row range <code>1:3</code> means rows 1 and 2 (the stop number 3 is not included), and the column range <code>:2</code> means from the start up to column 1.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-slice-end.en.png" alt="Left: of the row numbers 0 to 4, 1 and 2 are yellow and 3 is a red dashed box (1:3). Right: of the column numbers 0, 1, 2, only 0 and 1 are yellow and 2 is a red dashed box (:2)."><figcaption>The start number is included, the end number is not. So 1:3 means rows 1 and 2.</figcaption></figure>
 
-<h2>4. Masks: picking only the cells that meet a condition</h2>
+<h2 id="s4-en">4. Masks: picking only the cells that meet a condition</h2>
 <div class="intuition">
 <p>Imagine laying a sheet of paper with holes over the table. You can see only the cells where there is a hole. A <strong>mask</strong> is "a sheet with holes punched where the condition holds".</p>
 </div>
@@ -200,9 +205,10 @@
 <tr><td>3</td><td>False</td><td>False</td><td>False</td></tr>
 <tr><td>4</td><td>False</td><td>False</td><td>True (91)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-mask-flow.en.png" alt="Left, the score table with the cells above 85 in yellow. Middle, the True/False table above of the same shape. Right, the result of scores[above]: [92 90 95 88 91]."><figcaption>The five cells above 85 become True, and only the values in True cells are kept. The number of True cells is above.sum().</figcaption></figure>
 <p>Putting this mask inside the brackets, <code>scores[above]</code> gathers only the values of the True cells and gives <code>[92 90 95 88 91]</code>. <code>above.sum()</code> counts True as 1 and False as 0 and adds them up, so the number of True cells, <code>5</code>, comes out. This is how "how many meet the condition?" is counted in one line. It is the "test and count" of section 6 of <a class="xref" href="../python-basics/" title="First Steps in Python">Chapter 3</a>, done with a loop and <code>if</code> there, but here without any loop.</p>
 
-<h2>5. Summarising along an axis</h2>
+<h2 id="s5-en">5. Summarising along an axis</h2>
 <div class="intuition">
 <p>To get the "average per assignment" from a grade sheet, you go down each column and average it; to get the "average per student", you go along each row to the right and average it. <code>axis</code> decides <strong>which direction to combine along</strong>.</p>
 </div>
@@ -212,14 +218,17 @@
 <dt>argmax</dt><dd>a tool that returns not the largest <em>value</em> but the <em>position</em> where it sits</dd>
 </dl></div>
 <p>Let's get the mean of assignment 0 by hand: (78 + 64 + 90 + 55 + 83) ÷ 5 = 370 ÷ 5 = 74. The example prints <code>assignment 0 by hand: 74.0</code> as well, and <code>scores.mean(axis=0)</code> calculates all three assignments at once.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-mean-by-hand.en.png" alt="The scores of the assignment 0 column, 78, 64, 90, 55 and 83, add up to 370; divided by 5 that is 74.0."><figcaption>The hand result 74.0 equals the example output assignment 0 by hand.</figcaption></figure>
 <table>
 <tr><th>Direction</th><th>Written</th><th>Result (1 decimal)</th><th>Meaning</th></tr>
 <tr><td>combine from top to bottom</td><td><code>scores.mean(axis=0)</code></td><td>[74.0 81.4 80.2]</td><td>mean per assignment (3 results)</td></tr>
 <tr><td>combine from left to right</td><td><code>scores.mean(axis=1)</code></td><td>[85.0 64.0 91.0 69.0 83.7]</td><td>mean per student (5 results)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-axis-directions.en.png" alt="Left, axis=0: the score table is squashed from top to bottom into three means per assignment, 74.0, 81.4 and 80.2. Right, axis=1: squashed from left to right into five means per student, 85.0, 64.0, 91.0, 69.0 and 83.7."><figcaption>The cells are merged along the arrows. With axis=0 there is one result per column, with axis=1 one per row.</figcaption></figure>
 <p>The direction that was combined disappears. Combining a (5, 3) table with <code>axis=0</code> leaves 3 values, and with <code>axis=1</code> leaves 5. If you get confused, remember "the axis is the direction that vanishes". Using <code>argmax()</code> on the per-student means gives the number of the student with the highest mean: <code>2</code> (mean 91.0).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-axis-vanishes.en.png" alt="From shape (5, 3), axis=0 gives (3,) because the 5 disappears, and axis=1 gives (5,) because the 3 disappears."><figcaption>The direction that is squashed disappears and the rest remains. A sketch of the idea.</figcaption></figure>
 
-<h2>6. Broadcasting: stretching the smaller array to fit</h2>
+<h2 id="s6-en">6. Broadcasting: stretching the smaller array to fit</h2>
 <div class="intuition">
 <p>If the teacher says "from every student's score subtract that assignment's mean", you do not carry three means around to each student. You hold the line of means up against every student's line and subtract all at once. NumPy stretches the smaller array across every line of the bigger one by itself. That is <strong>broadcasting</strong>.</p>
 </div>
@@ -229,6 +238,7 @@
 <dt>standardising</dt><dd>subtracting the mean and dividing by the standard deviation. The result has mean 0 and standard deviation 1, so values with different units can be compared</dd>
 </dl></div>
 <p>The rule is this. Compare the two arrays' shapes <strong>starting from the last direction</strong>. If the sizes in each direction are equal, or one of them is 1 or missing, the calculation works. When a (5, 3) table meets a (3,) line, the last sizes, 3 and 3, are equal, so the (3,) line is stretched across all 5 rows.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-broadcast-stretch.en.png" alt="The (3,) mean row 74.0 81.4 80.2 is subtracted from the (5, 3) score table. The mean row is stretched into five rows of shape (5, 3), and the result is the table of differences (first row 4.0 3.6 11.8)."><figcaption>One small mean row is stretched over every row of the table. Positive differences are green, negative ones red.</figcaption></figure>
 <p>Let's calculate the standard deviation by hand for the column of assignment 0. Its mean is 74.</p>
 <table>
 <tr><th>Score</th><th>Difference from the mean (score − 74)</th><th>Square of the difference</th></tr>
@@ -239,14 +249,16 @@
 <tr><td>83</td><td>9</td><td>81</td></tr>
 <tr><td colspan="2"><strong>Sum 814; divided by the count 5 gives 162.8</strong></td><td>√162.8 ≈ 12.76</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-std-by-hand.en.png" alt="A bar chart of how far the assignment 0 scores 78, 64, 90, 55 and 83 of students 0 to 4 lie from the mean 74. The differences are +4, −10, +16, −19 and +9; their squares are 16, 100, 256, 361 and 81."><figcaption>Green means above the mean, red below. Adding the squares gives 814; divided by 5 and square-rooted it is the standard deviation 12.76.</figcaption></figure>
 <p>The first value of the example's <code>std per assignment: [12.76  8.36 13.24]</code> is 12.76, which agrees. Now the standardised score z is found with this formula.</p>
 <p class="formula">z = (score − mean) / standard deviation</p>
 <p class="read">How to read it: "from the score subtract that assignment's mean, then divide by that assignment's standard deviation." For student 0 on assignment 0 it is (78 − 74) ÷ 12.76 ≈ 0.31.</p>
 <p>The example does this in the single line <code>z = (scores - mean) / std</code>. There is no loop. <code>scores</code> has shape (5, 3), <code>mean</code> and <code>std</code> have (3,), and the result z has (5, 3) (the example's <code>shapes:</code> output). The first row of the result is <code>[0.31 0.43 0.89]</code>, and 0.31 agrees with our hand calculation.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-standardise-flow.en.png" alt="A flow from scores (5, 3), minus the mean (3,), divided by the std (3,), to z (5, 3). Example: (78 − 74) ÷ 12.76 ≈ 0.31, and the first row of z is [0.31 0.43 0.89]."><figcaption>Standardising is one line and the shape stays (5, 3). The hand result 0.31 matches the first cell of the output.</figcaption></figure>
 <p>Then it checks. After standardising, each column's mean should be almost 0 and its standard deviation almost 1. <code>np.allclose</code> asks "are they almost equal?", and both answers are <code>True</code>. A computer's decimals are approximate, so asking whether they are almost equal, rather than exactly equal (<code>==</code>), is the correct way. A cell whose score is below the mean has a negative z. Student 1's assignment 2 is −1.68, meaning it is well below the mean.</p>
 <p>This "subtract the mean, divide by the standard deviation" is a preparation step often done on data before it goes into a model in later chapters (<a class="xref" href="../ml-intro/" title="Machine Learning and Data">Chapter 15</a>).</p>
 
-<h2>7. Vectorisation: fast without loops</h2>
+<h2 id="s7-en">7. Vectorisation: fast without loops</h2>
 <div class="intuition">
 <p>Say a post office has 200,000 letters. One clerk carries them to the box one at a time. Another loads them on a cart and pushes them all in at once. The job is the same, but the speed is worlds apart. A loop is the first clerk and NumPy's array calculation is the second. Telling a whole array what to do at once, instead of looping, is called <strong>vectorisation</strong>.</p>
 </div>
@@ -263,11 +275,13 @@
 <tr><td>square of the difference</td><td>0.0188</td><td>0.0529</td></tr>
 </table>
 <p>The sum of the squares is 0.0717 and its square root is about 0.268. The example prints <code>distance of point 0: 0.2679</code> (the hand calculation used rounded numbers, so the last digit differs a little).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-distance-triangle.en.png" alt="In a box from 0 to 1 sit the centre (0.5, 0.5) and point 0; a magnified right triangle shows their distance. dx = 0.137, dy = −0.230, the sum of squares 0.0717, square root about 0.268."><figcaption>The distance is the square root of the squared horizontal difference plus the squared vertical difference. The triangle is enlarged to be readable.</figcaption></figure>
 <p>Now we calculate all 200,000 in two ways.</p>
 <ul>
 <li><strong>A loop</strong>: take out the points one at a time, calculate the distance and append it to a list.</li>
 <li><strong>One NumPy line</strong>: <code>np.sqrt(((points - centre) ** 2).sum(axis=1))</code>. Read from the inside out: subtract the centre from every point (broadcasting), square, add up along each row (<code>axis=1</code>, adding dx² and dy² for each point), and take the square root.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-distance-pipeline.en.png" alt="Five steps: points, subtract the centre, square, add up each row with sum(axis=1), and np.sqrt. The shape goes from (200000, 2) to (200000,) after the sum."><figcaption>The one-line formula is evaluated from the inside out, and at axis=1 the column direction of size 2 disappears.</figcaption></figure>
 <p>The output is below. (The times differ from computer to computer and from run to run.)</p>
 <table>
 <tr><th>Method</th><th>Time taken</th></tr>
@@ -275,12 +289,13 @@
 <tr><td>NumPy</td><td>7.6 ms</td></tr>
 <tr><td>Speed difference</td><td>about 20 times (16 times in this run)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-speed-bars.en.png" alt="A horizontal bar chart comparing the Python loop, 124.8 ms, with NumPy, 7.6 ms. The NumPy bar is much shorter."><figcaption>In this run the difference was about 16 times. Times differ from computer to computer and from run to run.</figcaption></figure>
 <p>And the most important line is <code>same answers: True</code>. Always check that the fast method gives the <strong>same answer</strong> as the slow one. Code that is fast but wrong is useless.</p>
 <p>Why is it fast? In the loop, the Python interpreter handles the 200,000 numbers one at a time, checking the kind and making a box each time. NumPy runs a fast loop written in the C language over the whole array, whose numbers lie side by side in memory. Deep-learning tools take the same idea further with GPUs (<a class="xref" href="../ai-systems/" title="AI Systems and Hardware">Chapter 48</a>). The bigger the data, the wider the gap. In exercise 5, try making the number of points 10 times bigger.</p>
 <p>Finally, <code>argmin</code> gives the <em>position</em> of the smallest value. Using that position to find the point nearest the centre gives <code>[0.4994 0.5001]</code> at distance 0.000571. We found the nearest point without a loop.</p>
 <div class="key"><p><strong>Rule of thumb:</strong> if you are writing a Python <code>for</code> loop over the cells of an array, there is probably a NumPy expression that does it in one line.</p></div>
 
-<h2>8. Drawing graphs with matplotlib</h2>
+<h2 id="s8-en">8. Drawing graphs with matplotlib</h2>
 <div class="intuition">
 <p>If you only look at numbers, you miss mistakes. The same table of numbers, drawn as a picture, makes "hey, this one sticks out" obvious at once. A graph is a <strong>tool for checking calculation results with your eyes</strong>.</p>
 </div>
@@ -290,11 +305,12 @@
 <dt>axes (ax)</dt><dd>one coordinate area inside the picture: one graph box on the paper</dd>
 <dt>activation function</dt><dd>a function that bends the numbers on their way out of one stage of a neural network. Drawing its curve shows its character at a glance. You study it properly in <a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a></dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>John Snow and the Broad Street pump (1854)</h3>
 <p>At the end of August 1854, cholera broke out near Broad Street in Soho, London. Within three days 127 people had died, and after about ten days the dead numbered in the hundreds. Most doctors of the time believed the disease spread through "bad air". The physician John Snow thought otherwise. He suspected contaminated water, and had published that theory in 1849, but the medical profession mostly ignored it.</p>
 <p>Snow collected the addresses of the dead and marked them on a map: one black bar for each death. The bars piled up around the public pump on Broad Street. On 7 September he took the evidence to the parish board, and on 8 September the pump's handle was removed. By then the outbreak was probably already fading, so it is not certain that removing the handle ended it. It was later found that the pump had been contaminated by a leaking sewer, and Snow's map is remembered as a powerful way of making his case.</p>
-<figure class="story-figure"><img src="../content/tools/media/story.en.png" alt="A rough map of a grid of streets with three pumps. Around the central pump, marked with a red dot (the Broad Street pump), many black bars representing deaths are piled up, while near the two distant pumps there are hardly any."><figcaption>This is not Snow's real map but a sketch drawn by the script from invented streets and numbers. The closer to the red pump, the taller the piles.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/tools/media/story.en.png" alt="A rough map of a grid of streets with three pumps. Around the central pump, marked with a red dot (the Broad Street pump), many black bars representing deaths are piled up, while near the two distant pumps there are hardly any."><figcaption>This is not Snow's real map but a sketch drawn by the script from invented streets and numbers. The closer to the red pump, the taller the piles.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-story-timeline.en.png" alt="A line in time order: 1849 the water-borne theory is published, late August 1854 cholera starts in Soho, three days later 127 are dead, 7 September the map is shown to the council, 8 September the pump handle is removed."><figcaption>The order of the dates; the spacing between the dots is not to scale. A sketch of the idea.</figcaption></figure>
 <p>As section 8 of this chapter explains, things you cannot see in a column of numbers jump out when you draw them. A list of addresses was only a table, but once it became a map, the answer to "where is the pump?" was in plain sight. It is an old example of the idea that a graph is a tool for checking results with your eyes.</p>
 <p class="story-source">Sources: <a href="https://www.londonmuseum.org.uk/collections/london-stories/john-snow-cholera-broad-street-pump/">Museum of London — John Snow: Cholera and the Broad Street pump</a> · <a href="https://en.wikipedia.org/wiki/1854_Broad_Street_cholera_outbreak">Wikipedia — 1854 Broad Street cholera outbreak</a></p>
 </div>
@@ -305,10 +321,12 @@
 <li><strong>Label it.</strong> The horizontal axis (<code>set_xlabel</code>), the vertical axis (<code>set_ylabel</code>), the title (<code>set_title</code>).</li>
 <li>Either show it on screen (<code>plt.show()</code>, in a notebook) or save it to a file (<code>fig.savefig("name.png")</code>, for a report).</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-figure-anatomy.en.png" alt="A dashed outer sheet (fig) holds one graph area (ax) with a curve in it, plus a title, an x label and a y label. Arrows show what ax.plot(x, y) and set_title, set_xlabel, set_ylabel refer to."><figcaption>fig is the whole sheet and ax is one graph area on it. The shape of the curve is a sketch of the idea.</figcaption></figure>
 <p>The first picture draws a week of study hours <code>[1.0, 2.5, 2.0, 3.0, 1.5, 4.0, 0.5]</code> by day: the picture <code>study_week.png</code>, with points joined by lines. Saturday is highest at 4 hours and Sunday lowest at 0.5 hours. The total is the output <code>total hours: 14.5</code> (1.0 + 2.5 + 2.0 + 3.0 + 1.5 + 4.0 + 0.5 = 14.5).</p>
 <p>A graph without axis labels cannot be checked by anyone else, nor by you a week later. Make labelling a habit.</p>
-<h3>A smooth curve is very many points</h3>
+<h3 id="s8-1-en">A smooth curve is very many points</h3>
 <p>A curve is very many points joined by short straight lines. <code>np.linspace(-5, 5, 201)</code> makes 201 numbers placed at <strong>equal spacing</strong> from −5 to 5 (the output <code>x has 201 points: [-5.   -4.95 -4.9 ] ... 5.0</code>). The spacing is 10 ÷ 200 = 0.05. Apply a formula to that array once and every point of the curve is calculated at the same time, with no loop (the broadcasting of section 6 and the vectorisation of section 7 at work).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-curve-from-points.en.png" alt="Two plots of the sigmoid curve. Left: 11 points from −5 to 5 with spacing 1, joined into a bent line. Right: 201 points with spacing 0.05, a smooth curve."><figcaption>The more points, the less the bends show and the smoother the curve looks.</figcaption></figure>
 <p>The example draws three activation functions, in the picture <code>activations.png</code>.</p>
 <table>
 <tr><th>Name</th><th>Formula</th><th>x = −5</th><th>x = 0</th><th>x = 5</th><th>Shape</th></tr>
@@ -318,7 +336,7 @@
 </table>
 <p>In the picture, the blue curve (sigmoid) and the orange curve (tanh) flatten out at both ends, and the green line (ReLU) bends at 0 and keeps rising. Match the numbers in the table to the picture. At the middle, x = 0, sigmoid passes through 0.5 while tanh and ReLU pass through 0. Why we need these three curves is the subject of <a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a>; here we only draw them with NumPy and matplotlib.</p>
 
-<h2>9. Reproducibility: so that others can repeat it exactly</h2>
+<h2 id="s9-en">9. Reproducibility: so that others can repeat it exactly</h2>
 <div class="intuition">
 <p>If you boast about your cooking by saying "I just put in a bit of everything", nobody can make the same dish. You have to write "1 teaspoon of salt, medium heat for 4 minutes". Experiments are the same. A result can be trusted only if <strong>someone else, or you a week later, can get the same result</strong>.</p>
 </div>
@@ -333,8 +351,9 @@
 <li><strong>Record versions.</strong> Results can change when a library's version changes. In code, <code>np.__version__</code> shows the NumPy version, and in Colab, writing <code>!pip freeze</code> in a cell shows the versions of everything installed (the ! at the start marks "this is a command to the computer, not Python", and is used only in notebooks).</li>
 <li><strong>Run it again from the start.</strong> Before you trust a result, try <em>Runtime → Restart session and run all</em> once (section 1 of <a class="xref" href="../python-basics/" title="First Steps in Python">Chapter 3</a>). Code that was leaning on traces of a cell you deleted shows up here.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-seed-same-numbers.en.png" alt="With seed 42 the five integers 8 77 65 43 43 are the same in run 1 and run 2; with seed 7 the numbers 94 62 68 89 57 are also the same both times."><figcaption>The same seed gives the same "random" numbers. The seed 7 numbers were computed by the script that draws this picture.</figcaption></figure>
 <p>One more thing. A time measurement, as in section 7, depends on the computer and on what else it is doing, so a seed cannot fix it. Describe such numbers roughly ("about 20 times") and check things that can be fixed, such as whether the answers agree (<code>same answers: True</code>).</p>
-<h3>The lab-report format for this course</h3>
+<h3 id="s9-1-en">The lab-report format for this course</h3>
 <p>When you record an experiment, always write it in four parts.</p>
 <ol>
 <li><strong>Hypothesis</strong>: what do you expect to happen, and why?</li>
@@ -342,8 +361,9 @@
 <li><strong>First mismatch</strong>: the first point where the observation differed from your expectation. Do not skip this; it is where learning happens.</li>
 <li><strong>Conclusion</strong>: what do you now believe, and what experiment could show that you are wrong?</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-report-four-parts.en.png" alt="Four boxes, hypothesis, measurement, first surprise and conclusion, numbered 1 to 4 and joined by arrows, with a question under each. The first surprise is highlighted."><figcaption>Do not skip the first surprise. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li>A NumPy <strong>array</strong> is a list that knows maths. Check its <code>shape</code> and <code>dtype</code> first. Most errors in AI code are shape errors.</li>
@@ -354,7 +374,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Find the mean of the column of assignment 1 and the mean of student 2 (row 2). <em>Hint: assignment 1 is 85, 70, 95, 80, 77, and student 2 is 90, 95, 88. The answers are 81.4 and 91.0, and they should agree with the example's output.</em></li>
@@ -372,13 +392,14 @@
 <p><strong>이 장에서 하는 일:</strong> AI에서 가장 많이 쓰는 두 도구를 익힙니다. 숫자 표를 한꺼번에 다루는 <em>NumPy</em>와 결과를 그림으로 보는 <em>matplotlib</em>입니다. 그리고 실험을 다른 사람이(또는 일주일 뒤의 내가) 똑같이 되풀이할 수 있게 만드는 습관, 즉 재현성을 배웁니다. 모든 계산을 먼저 손으로 한 번 하고, NumPy로 한 번 해서 결과가 같은지 확인합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>학생 5명의 점수 3개씩을 평균 내는 일은 손으로도 할 수 있습니다. 그런데 사진 한 장은 숫자가 수십만 개이고, AI는 그런 사진을 수만 장 처리합니다. 숫자를 하나씩 꺼내서 계산하는 방식으로는 몇 시간, 몇 달이 걸립니다. <strong>표 전체에 한 번에 계산을 시키는 도구</strong>가 필요한데, 그것이 NumPy입니다. 그리고 계산 결과가 맞는지 확인하려면 눈으로 보아야 하는데, 그 도구가 matplotlib입니다.</p>
 </div>
 <p>AI의 데이터는 거의 모두 숫자 표입니다. 이미지는 픽셀 밝기의 격자이고, 데이터셋은 한 줄에 한 사례가 있는 표이고, 신경망의 "지식"은 큰 숫자 표(가중치)입니다. NumPy는 이런 표를 다루는 표준 도구이고, 뒤에 나오는 PyTorch 같은 딥러닝 도구도 NumPy와 거의 같은 방식으로 말합니다. 그러니 이 장에서 익힌 감각이 이후의 모든 장에서 계속 쓰입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-tables-everywhere.ko.png" alt="왼쪽은 칸마다 밝기가 다른 이미지 격자, 가운데는 사례 1, 2, 3이 한 줄씩 놓인 표, 오른쪽은 칸이 이어진 큰 숫자 표(가중치)."><figcaption>이미지도 데이터셋도 신경망의 지식도 결국 숫자 표입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. NumPy 배열: 수학을 아는 리스트</h2>
+<h2 id="s1-ko">1. NumPy 배열: 수학을 아는 리스트</h2>
 <div class="intuition">
 <p>리스트는 상자들이 일렬로 놓인 선반입니다. 무엇이든 담을 수 있지만, 선반 전체에 "모두 2배로"라고 시킬 줄은 모릅니다. <strong>배열</strong>은 같은 종류의 숫자만 담는 대신 수학을 이해하는 선반입니다. "전부 2배로"라고 한 번만 말하면 됩니다.</p>
 </div>
@@ -393,9 +414,10 @@
 <tr><td>배열 * 2</td><td>[140 160 180]</td><td>모든 칸을 2배로 만들었다</td></tr>
 <tr><td>배열 + 5</td><td>[75 85 95]</td><td>모든 칸에 5를 더했다</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-list-vs-array.ko.png" alt="위쪽은 리스트 70 80 90에 2를 곱하면 70 80 90 70 80 90 여섯 칸이 되는 모습, 아래쪽은 배열 70 80 90에 2를 곱하면 140 160 180 세 칸이 되는 모습."><figcaption>같은 * 2인데 리스트는 같은 줄을 이어 붙이고 배열은 칸마다 계산합니다.</figcaption></figure>
 <p>같은 <code>*</code>인데 결과가 전혀 다릅니다. 리스트에게 곱하기는 "반복"이라는 뜻이고, 배열에게는 숫자 계산입니다. 그래서 숫자 계산이 목적이면 리스트를 배열로 바꿔서 시작합니다. 배열은 출력할 때 쉼표가 없다는 점으로도 리스트와 구별됩니다.</p>
 
-<h2>2. 표와 shape: 몇 행 몇 열인가</h2>
+<h2 id="s2-ko">2. 표와 shape: 몇 행 몇 열인가</h2>
 <div class="intuition">
 <p>엑셀 시트를 열면 가장 먼저 "몇 줄, 몇 칸인가"를 봅니다. 배열도 마찬가지입니다. 숫자를 다루기 전에 먼저 <strong>모양(shape)</strong>을 확인하세요. AI 코드의 오류는 대부분 모양이 안 맞아서 생깁니다.</p>
 </div>
@@ -415,10 +437,11 @@
 <tr><td>3</td><td>55</td><td>80</td><td>72</td></tr>
 <tr><td>4</td><td>83</td><td>77</td><td>91</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-table-shape.ko.png" alt="학생 5명(행 0~4)과 과제 3개(열 0~2)의 점수 표. 3번 행 1번 열의 80이 강조되어 있고, 오른쪽에는 행 5개, 열 3개, shape (5, 3), dtype int64, ndim 2가 적혀 있다."><figcaption>행의 수와 열의 수를 순서대로 묶은 것이 shape입니다. 번호는 행도 열도 0부터 시작합니다.</figcaption></figure>
 <p>출력은 <code>shape: (5, 3)  dtype: int64  ndim: 2</code>입니다. 5행 3열, 정수, 2차원이라는 뜻입니다. 번호는 리스트처럼 <strong>0부터</strong> 셉니다(<a class="xref" href="../python-basics/" title="Python 첫걸음">3장</a>의 4절). 표에서 학생 번호와 과제 번호가 0부터 시작한 것을 보세요.</p>
 <p>벡터와 행렬(<a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>)이 바로 1차원 배열과 2차원 배열입니다. 데이터는 "한 줄에 한 사례, 한 칸에 한 특징"으로 놓는 것이 기본 약속입니다.</p>
 
-<h2>3. 인덱싱과 슬라이싱: 표에서 원하는 부분 꺼내기</h2>
+<h2 id="s3-ko">3. 인덱싱과 슬라이싱: 표에서 원하는 부분 꺼내기</h2>
 <div class="intuition">
 <p>바둑판에서 "세 번째 줄 두 번째 칸"처럼 두 개의 번호로 한 칸을 가리킬 수 있습니다. 배열도 <code>[행, 열]</code> 두 개의 번호로 칸을 고릅니다. 번호 자리에 <strong>콜론(:)</strong>만 쓰면 "그 방향 전부"라는 뜻입니다.</p>
 </div>
@@ -433,9 +456,11 @@
 <tr><td><code>scores[:, 2]</code></td><td>모든 행, 2번 열 (과제 2를 모든 학생이)</td><td>[92 58 88 72 91]</td></tr>
 <tr><td><code>scores[1:3, :2]</code></td><td>1~2번 행, 0~1번 열</td><td>[[64 70] [90 95]]</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-slicing-four.ko.png" alt="같은 점수 표 네 개에 scores[0], scores[3, 1], scores[:, 2], scores[1:3, :2]가 고르는 칸이 노랗게 칠해져 있고, 아래에 결과 [78 85 92], 80, [92 58 88 72 91], [[64 70] [90 95]]가 적혀 있다."><figcaption>대괄호 안의 번호와 콜론이 표에서 어느 칸을 꺼내는지 노란 칸으로 확인해 보세요.</figcaption></figure>
 <p>마지막 줄을 표에서 직접 확인해 보세요. 1번 행은 64, 70, 58이고, 2번 행은 90, 95, 88입니다. 0번과 1번 열만 남기면 (64, 70)과 (90, 95)가 됩니다. 행 구간 <code>1:3</code>은 1번, 2번을 뜻하고(끝 번호 3은 포함하지 않습니다), 열 구간 <code>:2</code>는 처음부터 1번까지입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-slice-end.ko.png" alt="왼쪽은 행 번호 0~4 중 1과 2가 노랗게 칠해지고 3은 붉은 점선 상자인 모습(1:3). 오른쪽은 열 번호 0, 1, 2 중 0과 1만 노랗고 2는 붉은 점선 상자인 모습(:2)."><figcaption>시작 번호는 포함하고 끝 번호는 포함하지 않습니다. 그래서 1:3은 1번과 2번입니다.</figcaption></figure>
 
-<h2>4. 마스크: 조건에 맞는 칸만 고르기</h2>
+<h2 id="s4-ko">4. 마스크: 조건에 맞는 칸만 고르기</h2>
 <div class="intuition">
 <p>표 위에 구멍 뚫린 종이를 올려놓았다고 상상해 보세요. 구멍이 뚫린 칸만 보입니다. <strong>마스크</strong>는 "조건을 만족하는 칸에 구멍을 뚫은 종이"입니다.</p>
 </div>
@@ -451,9 +476,10 @@
 <tr><td>3</td><td>False</td><td>False</td><td>False</td></tr>
 <tr><td>4</td><td>False</td><td>False</td><td>True (91)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-mask-flow.ko.png" alt="왼쪽 점수 표에서 85보다 큰 칸이 노랗게 칠해져 있고, 가운데에는 같은 모양의 True/False 표 above가 있으며, 오른쪽에는 scores[above]의 결과 [92 90 95 88 91]이 있다."><figcaption>85보다 큰 칸 5개가 True가 되고, True인 칸의 값만 남습니다. True의 개수가 above.sum()입니다.</figcaption></figure>
 <p>이 마스크를 괄호 안에 넣은 <code>scores[above]</code>는 True인 칸의 값만 모아서 <code>[92 90 95 88 91]</code>을 줍니다. <code>above.sum()</code>은 True를 1, False를 0으로 세어 더하므로 True의 개수 <code>5</code>가 나옵니다. "조건에 맞는 것이 몇 개인가"는 이렇게 한 줄로 셉니다. <a class="xref" href="../python-basics/" title="Python 첫걸음">3장</a>의 6절에서 반복문과 <code>if</code>로 했던 "검사하고 세기"를 반복문 없이 한 것입니다.</p>
 
-<h2>5. 축(axis)을 따라 요약하기</h2>
+<h2 id="s5-ko">5. 축(axis)을 따라 요약하기</h2>
 <div class="intuition">
 <p>성적표에서 "과제별 평균"을 구하려면 열마다 아래로 내려가며 평균을 내고, "학생별 평균"을 구하려면 행마다 오른쪽으로 가며 평균을 냅니다. <strong>어느 방향으로 합칠지</strong>를 <code>axis</code>가 정합니다.</p>
 </div>
@@ -463,14 +489,17 @@
 <dt>argmax</dt><dd>가장 큰 값의 <em>값</em>이 아니라 그 값이 있는 <em>자리 번호</em>를 돌려주는 도구</dd>
 </dl></div>
 <p>과제 0의 평균을 손으로 구해 봅시다. (78 + 64 + 90 + 55 + 83) ÷ 5 = 370 ÷ 5 = 74입니다. 예제도 <code>assignment 0 by hand: 74.0</code>을 출력하고, <code>scores.mean(axis=0)</code>은 세 과제를 한꺼번에 계산합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-mean-by-hand.ko.png" alt="과제 0 열의 점수 78, 64, 90, 55, 83을 더하면 370이 되고, 5로 나누면 74.0이 되는 계산."><figcaption>손으로 구한 74.0이 예제 출력의 assignment 0 by hand와 같습니다.</figcaption></figure>
 <table>
 <tr><th>방향</th><th>쓰는 법</th><th>결과 (소수점 1자리)</th><th>뜻</th></tr>
 <tr><td>위에서 아래로 합친다</td><td><code>scores.mean(axis=0)</code></td><td>[74.0 81.4 80.2]</td><td>과제별 평균 (결과가 3개)</td></tr>
 <tr><td>왼쪽에서 오른쪽으로 합친다</td><td><code>scores.mean(axis=1)</code></td><td>[85.0 64.0 91.0 69.0 83.7]</td><td>학생별 평균 (결과가 5개)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-axis-directions.ko.png" alt="왼쪽은 점수 표를 위에서 아래로 합쳐 과제별 평균 74.0, 81.4, 80.2 세 개를 얻는 axis=0, 오른쪽은 왼쪽에서 오른쪽으로 합쳐 학생별 평균 85.0, 64.0, 91.0, 69.0, 83.7 다섯 개를 얻는 axis=1."><figcaption>화살표 방향으로 칸들이 하나로 합쳐집니다. axis=0이면 결과가 열마다 하나, axis=1이면 행마다 하나입니다.</figcaption></figure>
 <p>합쳐진 방향의 크기는 사라집니다. (5, 3) 표를 <code>axis=0</code>으로 합치면 3개가 남고, <code>axis=1</code>로 합치면 5개가 남습니다. 헷갈리면 "사라지는 방향이 axis"라고 기억하세요. 학생별 평균에서 <code>argmax()</code>를 쓰면 평균이 가장 높은 학생의 번호 <code>2</code>(평균 91.0)가 나옵니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-axis-vanishes.ko.png" alt="shape (5, 3)에서 axis=0으로 합치면 (3,)이 되고 5가 사라지며, axis=1로 합치면 (5,)가 되고 3이 사라진다."><figcaption>합쳐진 방향의 크기가 사라지고 나머지가 남습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>6. 브로드캐스팅: 작은 배열을 늘려서 맞추기</h2>
+<h2 id="s6-ko">6. 브로드캐스팅: 작은 배열을 늘려서 맞추기</h2>
 <div class="intuition">
 <p>선생님이 "모든 학생의 점수에서 그 과제의 평균을 빼 주세요"라고 하면, 학생 한 명마다 평균 3개를 들고 다니며 빼는 대신 "이 평균 줄을 모든 학생 줄 밑에 대고 한꺼번에 빼면" 됩니다. NumPy는 작은 배열을 큰 배열의 모든 줄에 알아서 펼쳐서 계산해 줍니다. 이것이 <strong>브로드캐스팅</strong>입니다.</p>
 </div>
@@ -480,6 +509,7 @@
 <dt>표준화 (standardising)</dt><dd>평균을 빼고 표준편차로 나누는 것. 결과는 평균 0, 표준편차 1이 되어 서로 다른 단위의 값을 비교할 수 있습니다</dd>
 </dl></div>
 <p>규칙은 이렇습니다. 두 배열의 shape를 <strong>맨 뒤 방향부터</strong> 맞춰 보고, 각 방향의 크기가 같거나 한쪽이 1이거나 없으면 계산할 수 있습니다. (5, 3) 표와 (3,) 줄이 만나면, 뒤쪽 3이 서로 같으므로 (3,) 줄이 5개 행 모두에 펼쳐집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-broadcast-stretch.ko.png" alt="(5, 3) 점수 표에서 (3,) 평균 줄 74.0 81.4 80.2를 뺀다. 평균 줄이 다섯 줄로 펼쳐져 (5, 3)이 되고, 결과는 점수와 평균의 차이 표(예: 첫 줄 4.0 3.6 11.8)이다."><figcaption>작은 평균 줄 하나가 모든 행에 펼쳐져 계산됩니다. 양수 차이는 초록, 음수 차이는 빨강입니다.</figcaption></figure>
 <p>표준편차를 과제 0 열로 손으로 계산해 봅시다. 평균은 74입니다.</p>
 <table>
 <tr><th>점수</th><th>평균과의 차이 (점수 − 74)</th><th>차이의 제곱</th></tr>
@@ -490,14 +520,16 @@
 <tr><td>83</td><td>9</td><td>81</td></tr>
 <tr><td colspan="2"><strong>합계 814, 개수 5로 나누면 162.8</strong></td><td>√162.8 ≈ 12.76</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-std-by-hand.ko.png" alt="학생 0~4의 과제 0 점수 78, 64, 90, 55, 83이 평균 74에서 떨어진 정도를 막대로 나타낸 그래프. 차이는 +4, −10, +16, −19, +9이고 제곱은 16, 100, 256, 361, 81이다."><figcaption>평균보다 높으면 초록, 낮으면 빨강입니다. 차이를 제곱해 더한 814를 5로 나눈 뒤 제곱근을 씌우면 표준편차 12.76입니다.</figcaption></figure>
 <p>예제의 <code>std per assignment: [12.76  8.36 13.24]</code>의 첫 값이 12.76으로 일치합니다. 이제 표준화된 점수 z는 이 식으로 구합니다.</p>
 <p class="formula">z = (점수 − 평균) / 표준편차</p>
 <p class="read">읽는 법: "점수에서 그 과제의 평균을 빼고, 그 과제의 표준편차로 나눈다." 학생 0의 과제 0은 (78 − 74) ÷ 12.76 ≈ 0.31입니다.</p>
 <p>예제는 이것을 <code>z = (scores - mean) / std</code> 한 줄로 합니다. 반복문이 없습니다. <code>scores</code>의 shape는 (5, 3)이고 <code>mean</code>과 <code>std</code>는 (3,)이며, 결과 z는 (5, 3)입니다(예제의 <code>shapes:</code> 출력). 결과의 첫 줄은 <code>[0.31 0.43 0.89]</code>로, 손으로 구한 0.31과 맞습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-standardise-flow.ko.png" alt="scores(5, 3)에서 평균 (3,)을 빼고 표준편차 (3,)로 나누면 z(5, 3)이 되는 흐름. 예로 (78 − 74) ÷ 12.76 ≈ 0.31이고 z의 첫 줄은 [0.31 0.43 0.89]."><figcaption>표준화는 한 줄로 쓰고 shape는 (5, 3)이 그대로 유지됩니다. 손으로 구한 0.31이 결과의 첫 칸과 맞습니다.</figcaption></figure>
 <p>그리고 검사를 합니다. 표준화한 뒤에는 각 열의 평균이 거의 0이고 표준편차가 거의 1이어야 합니다. <code>np.allclose</code>가 "거의 같은가"를 확인하고 둘 다 <code>True</code>입니다. 컴퓨터의 소수는 근삿값이라서 정확히 같은지(<code>==</code>)보다 거의 같은지를 묻는 것이 올바른 방법입니다. 점수가 평균보다 낮은 칸은 z가 음수입니다. 학생 1의 과제 2는 −1.68로, 평균보다 꽤 낮다는 뜻입니다.</p>
 <p>이 "평균을 빼고 표준편차로 나누기"는 이후의 장들에서 데이터를 모델에 넣기 전에 자주 하는 준비 작업입니다(<a class="xref" href="../ml-intro/" title="머신러닝 개요와 데이터">15장</a>).</p>
 
-<h2>7. 벡터화: 반복문 없이 빠르게</h2>
+<h2 id="s7-ko">7. 벡터화: 반복문 없이 빠르게</h2>
 <div class="intuition">
 <p>우체국에서 편지 20만 통을 한 통씩 들고 가서 한 통씩 넣는 직원과, 한 수레에 담아 한 번에 밀어 넣는 직원이 있다고 합시다. 하는 일은 같지만 속도는 하늘과 땅입니다. 반복문은 앞의 직원이고, NumPy의 배열 계산은 뒤의 직원입니다. 이렇게 반복문 대신 배열 전체에 한꺼번에 계산을 시키는 것을 <strong>벡터화</strong>라고 합니다.</p>
 </div>
@@ -514,11 +546,13 @@
 <tr><td>차이의 제곱</td><td>0.0188</td><td>0.0529</td></tr>
 </table>
 <p>제곱의 합은 0.0717이고, 제곱근은 약 0.268입니다. 예제는 <code>distance of point 0: 0.2679</code>를 출력합니다(손계산은 반올림한 숫자로 했으므로 끝자리가 조금 다릅니다).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-distance-triangle.ko.png" alt="0과 1 사이의 상자 안에 중심 (0.5, 0.5)와 점 0이 있고, 그 둘 사이의 거리를 직각삼각형으로 확대해 그린 그림. dx = 0.137, dy = −0.230, 제곱의 합 0.0717, 제곱근은 약 0.268."><figcaption>거리는 가로 차이와 세로 차이의 제곱을 더해 제곱근을 씌운 값입니다. 삼각형은 이해를 돕기 위해 확대해 그린 것입니다.</figcaption></figure>
 <p>이제 20만 개를 두 방법으로 계산합니다.</p>
 <ul>
 <li><strong>반복문</strong>: 점을 하나씩 꺼내 거리를 계산하고 리스트에 덧붙입니다.</li>
 <li><strong>NumPy 한 줄</strong>: <code>np.sqrt(((points - centre) ** 2).sum(axis=1))</code>. 안쪽부터 읽으면, 모든 점에서 중심을 빼고(브로드캐스팅), 제곱하고, 행마다 더하고(<code>axis=1</code>, 점마다 dx²과 dy²을 더함), 제곱근을 씌웁니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-distance-pipeline.ko.png" alt="points에서 중심을 빼고, 제곱하고, sum(axis=1)로 행마다 더하고, np.sqrt를 씌우는 다섯 단계. shape는 (200000, 2)에서 합친 뒤 (200000,)이 된다."><figcaption>한 줄의 식이 안쪽부터 차례로 계산되며, axis=1에서 열 방향 크기 2가 사라집니다.</figcaption></figure>
 <p>출력은 이렇습니다. (시간은 컴퓨터마다, 실행할 때마다 다릅니다.)</p>
 <table>
 <tr><th>방법</th><th>걸린 시간</th></tr>
@@ -526,12 +560,13 @@
 <tr><td>NumPy</td><td>7.6 ms</td></tr>
 <tr><td>속도 차이</td><td>약 20배 (이번 실행에서는 16배)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-speed-bars.ko.png" alt="Python 반복문 124.8 ms와 NumPy 7.6 ms를 비교한 가로 막대 그래프. NumPy 막대가 훨씬 짧다."><figcaption>이번 실행에서는 약 16배 차이였습니다. 시간은 컴퓨터마다, 실행할 때마다 다릅니다.</figcaption></figure>
 <p>그리고 가장 중요한 줄이 <code>same answers: True</code>입니다. 빠른 방법이 느린 방법과 <strong>같은 답</strong>을 주는지 반드시 확인하세요. 빠르기만 하고 틀린 코드는 쓸모가 없습니다.</p>
 <p>왜 빠를까요? 반복문에서는 Python 인터프리터가 숫자 20만 개를 하나씩 처리하며 매번 종류를 확인하고 상자를 만듭니다. NumPy는 숫자가 메모리에 나란히 놓인 배열에 대해, C 언어로 쓴 빠른 반복문을 통째로 돌립니다. 딥러닝 도구들은 같은 발상을 GPU로 더 밀고 나갑니다(<a class="xref" href="../ai-systems/" title="AI 시스템과 하드웨어">48장</a>). 데이터가 클수록 차이는 더 벌어집니다. 연습 문제 5에서 점을 10배로 늘려 확인해 보세요.</p>
 <p>마지막으로 <code>argmin</code>은 가장 작은 값의 <em>자리 번호</em>를 줍니다. 그 번호로 중심에 가장 가까운 점을 찾으면 <code>[0.4994 0.5001]</code>이고 거리는 0.000571입니다. 반복문 없이 최근접 점을 찾은 것입니다.</p>
 <div class="key"><p><strong>경험 법칙:</strong> 배열의 칸마다 Python <code>for</code> 반복문을 쓰고 있다면, 그것을 한 줄로 해 주는 NumPy 표현이 있을 가능성이 큽니다.</p></div>
 
-<h2>8. matplotlib로 그래프 그리기</h2>
+<h2 id="s8-ko">8. matplotlib로 그래프 그리기</h2>
 <div class="intuition">
 <p>숫자만 보면 실수를 놓칩니다. 같은 숫자 표라도 그림으로 그리면 "어, 여기가 튀네"가 바로 보입니다. 그래프는 계산 결과를 <strong>눈으로 검사하는 도구</strong>입니다.</p>
 </div>
@@ -541,11 +576,12 @@
 <dt>axes (ax)</dt><dd>그림 속의 좌표 영역 하나. 도화지 위의 그래프 한 칸</dd>
 <dt>활성화 함수 (activation function)</dt><dd>신경망의 한 단계에서 숫자를 구부려 내보내는 함수. 곡선 모양을 그려 보면 성질이 한눈에 보입니다. 자세한 것은 <a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>에서 배웁니다</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>존 스노와 브로드 가의 우물 (1854년)</h3>
 <p>1854년 8월 말, 런던 소호의 브로드 가 근처에서 콜레라가 퍼지기 시작했습니다. 사흘 만에 127명이 목숨을 잃었고, 열흘쯤 지나자 사망자는 수백 명에 이르렀습니다. 당시 의사들은 대부분 병이 "나쁜 공기"를 타고 퍼진다고 믿었습니다. 의사 존 스노는 달리 생각했습니다. 그는 오염된 물이 병을 옮긴다고 의심했고, 1849년에 이미 그런 이론을 발표했지만 의학계는 대체로 귀담아듣지 않았습니다.</p>
 <p>스노는 사망자가 나온 집의 주소를 하나하나 모아 지도 위에 표시했습니다. 사망자 한 명에 검은 막대 하나였습니다. 막대는 브로드 가의 공동 우물 둘레에 수북이 쌓였습니다. 그는 이 지도를 들고 9월 7일 교구 위원회를 찾아갔고, 이튿날인 9월 8일 우물 손잡이가 떼어졌습니다. 다만 그때는 이미 유행이 잦아들던 중이어서 손잡이를 뗀 것이 유행을 끝냈는지는 확실하지 않습니다. 훗날 우물이 새는 하수구 때문에 오염되었다는 것이 밝혀졌고, 스노의 지도는 그의 생각을 설득하는 데 큰 몫을 했다고 전해집니다.</p>
-<figure class="story-figure"><img src="../content/tools/media/story.ko.png" alt="격자 모양의 거리와 우물 세 곳을 그린 개략적인 지도. 가운데 빨간 점으로 표시한 브로드 가 우물 둘레에 사망 건수를 나타내는 검은 막대가 많이 쌓여 있고, 멀리 있는 우물 두 곳 근처에는 막대가 거의 없다."><figcaption>스노의 실제 지도가 아니라, 이 스크립트가 가상의 거리와 숫자로 그린 스케치입니다. 빨간 우물에 가까울수록 막대가 높이 쌓입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/tools/media/story.ko.png" alt="격자 모양의 거리와 우물 세 곳을 그린 개략적인 지도. 가운데 빨간 점으로 표시한 브로드 가 우물 둘레에 사망 건수를 나타내는 검은 막대가 많이 쌓여 있고, 멀리 있는 우물 두 곳 근처에는 막대가 거의 없다."><figcaption>스노의 실제 지도가 아니라, 이 스크립트가 가상의 거리와 숫자로 그린 스케치입니다. 빨간 우물에 가까울수록 막대가 높이 쌓입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-story-timeline.ko.png" alt="시간 순서로 늘어놓은 선. 1849년 오염된 물 이론 발표, 1854년 8월 말 소호에서 콜레라 시작, 사흘 뒤 127명 사망, 9월 7일 지도를 들고 위원회 방문, 9월 8일 우물 손잡이 제거."><figcaption>날짜의 순서를 보여 주며, 점 사이의 간격은 실제 시간의 비율이 아닙니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 장의 8절에서 배우는 것처럼, 숫자만 줄줄이 보면 보이지 않던 것이 그림으로 그리면 한눈에 드러납니다. 주소 목록은 그저 표였지만 지도가 되자 "우물이 어디인가"라는 답이 눈에 들어왔습니다. 그래프는 계산 결과를 눈으로 확인하는 도구라는 말의 오래된 예입니다.</p>
 <p class="story-source">출처: <a href="https://www.londonmuseum.org.uk/collections/london-stories/john-snow-cholera-broad-street-pump/">Museum of London — John Snow: Cholera and the Broad Street pump</a> · <a href="https://en.wikipedia.org/wiki/1854_Broad_Street_cholera_outbreak">Wikipedia — 1854 Broad Street cholera outbreak</a></p>
 </div>
@@ -556,10 +592,12 @@
 <li><strong>이름을 붙입니다.</strong> 가로축(<code>set_xlabel</code>), 세로축(<code>set_ylabel</code>), 제목(<code>set_title</code>).</li>
 <li>화면에 보이거나(<code>plt.show()</code>, 노트북에서) 파일로 저장합니다(<code>fig.savefig("이름.png")</code>, 보고서용).</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-figure-anatomy.ko.png" alt="점선 테두리의 도화지(fig) 안에 그래프 한 칸(ax)이 있고, 그 안에 곡선이 그려져 있다. 제목, 가로축 이름, 세로축 이름이 붙어 있고, ax.plot(x, y)와 set_title, set_xlabel, set_ylabel이 각각 무엇을 가리키는지 화살표로 표시되어 있다."><figcaption>fig는 도화지 전체, ax는 그 위의 그래프 한 칸입니다. 곡선의 모양은 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>첫 그림은 한 주의 공부 시간 <code>[1.0, 2.5, 2.0, 3.0, 1.5, 4.0, 0.5]</code>를 요일별로 그린 것으로, 점이 선으로 이어진 그림 <code>study_week.png</code>입니다. 토요일이 4시간으로 가장 높고 일요일이 0.5시간으로 가장 낮습니다. 총합은 출력 <code>total hours: 14.5</code>입니다(1.0 + 2.5 + 2.0 + 3.0 + 1.5 + 4.0 + 0.5 = 14.5).</p>
 <p>축 이름 없는 그래프는 다른 사람이, 그리고 일주일 뒤의 나 자신도 검사할 수 없습니다. 이름 붙이기를 습관으로 만드세요.</p>
-<h3>매끄러운 곡선은 아주 많은 점</h3>
+<h3 id="s8-1-ko">매끄러운 곡선은 아주 많은 점</h3>
 <p>곡선은 아주 많은 점을 짧은 직선으로 이은 것입니다. <code>np.linspace(-5, 5, 201)</code>은 −5에서 5까지 <strong>같은 간격</strong>으로 놓은 숫자 201개를 만듭니다(출력 <code>x has 201 points: [-5.   -4.95 -4.9 ] ... 5.0</code>). 간격은 10 ÷ 200 = 0.05입니다. 그 배열에 식을 한 번 적용하면 곡선의 모든 점이 한꺼번에 계산됩니다. 반복문이 필요 없습니다(6절의 브로드캐스팅과 7절의 벡터화가 여기서 쓰입니다).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-curve-from-points.ko.png" alt="sigmoid 곡선을 두 가지로 그린 그래프 두 개. 왼쪽은 −5에서 5까지 간격 1의 점 11개를 이은 꺾인 선, 오른쪽은 간격 0.05의 점 201개로 그린 매끄러운 곡선."><figcaption>점이 많을수록 꺾임이 보이지 않고 매끄러워집니다.</figcaption></figure>
 <p>예제는 세 가지 활성화 함수를 그립니다. 그림 <code>activations.png</code>입니다.</p>
 <table>
 <tr><th>이름</th><th>식</th><th>x = −5</th><th>x = 0</th><th>x = 5</th><th>모양</th></tr>
@@ -569,7 +607,7 @@
 </table>
 <p>그림에서 파란 곡선(sigmoid)과 주황 곡선(tanh)은 양끝에서 평평해지고, 초록 선(ReLU)은 0에서 꺾여 계속 올라갑니다. 표의 숫자와 그림을 맞춰 보세요. 가운데 x = 0에서 sigmoid는 0.5를 지나고 tanh와 ReLU는 0을 지납니다. 세 곡선이 왜 필요한지는 <a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>에서 배우고, 여기서는 NumPy와 matplotlib로 그려 보는 것까지만 합니다.</p>
 
-<h2>9. 재현성: 다른 사람이 똑같이 되풀이할 수 있게</h2>
+<h2 id="s9-ko">9. 재현성: 다른 사람이 똑같이 되풀이할 수 있게</h2>
 <div class="intuition">
 <p>요리 실력을 자랑하려고 "그냥 적당히 넣었어요"라고 하면 아무도 같은 요리를 만들 수 없습니다. "소금 1티스푼, 불은 중불로 4분"처럼 적어야 합니다. 실험도 마찬가지입니다. <strong>다른 사람이, 또는 일주일 뒤의 내가 똑같은 결과를 얻을 수 있어야</strong> 그 결과를 믿을 수 있습니다.</p>
 </div>
@@ -584,8 +622,9 @@
 <li><strong>버전을 기록하세요.</strong> 라이브러리 버전이 바뀌면 결과가 달라질 수 있습니다. 코드에서는 <code>np.__version__</code>으로 NumPy 버전을 볼 수 있고, Colab에서는 셀에 <code>!pip freeze</code>라고 쓰면 설치된 모든 도구의 버전을 볼 수 있습니다(맨 앞의 !는 "이것은 Python이 아니라 컴퓨터에 내리는 명령"이라는 표시로, 노트북에서만 씁니다).</li>
 <li><strong>처음부터 다시 실행하세요.</strong> 결과를 믿기 전에 <em>런타임 → 세션 다시 시작 후 모두 실행</em>(<a class="xref" href="../python-basics/" title="Python 첫걸음">3장</a>의 1절)을 한 번 해 보세요. 이전에 지운 셀의 흔적에 기대고 있던 코드가 여기서 드러납니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-seed-same-numbers.ko.png" alt="시드 42로 만든 정수 5개 8 77 65 43 43이 실행 1과 실행 2에서 같고, 시드 7로 만든 94 62 68 89 57도 두 번 모두 같다."><figcaption>시드가 같으면 "무작위" 수열도 똑같습니다. 시드 7의 숫자는 이 그림을 그리는 스크립트가 계산한 값입니다.</figcaption></figure>
 <p>한 가지 더. 속도 측정(7절)처럼 시간은 컴퓨터와 그때그때의 상황에 따라 달라서 시드로 고정할 수 없습니다. 이런 숫자는 "약 20배"처럼 대략으로 말하고, 같은 답이 나오는지(<code>same answers: True</code>)처럼 고정할 수 있는 것을 검사하세요.</p>
-<h3>이 과목의 실험 보고서 형식</h3>
+<h3 id="s9-1-ko">이 과목의 실험 보고서 형식</h3>
 <p>실험을 기록할 때는 언제나 네 부분으로 씁니다.</p>
 <ol>
 <li><strong>가설</strong>: 무슨 일이 일어날 것으로 예상하는가, 그리고 그 이유는?</li>
@@ -593,8 +632,9 @@
 <li><strong>처음 어긋난 곳</strong>: 관찰이 예상과 처음으로 달랐던 지점. 이 부분을 건너뛰지 마세요. 배움이 일어나는 곳입니다.</li>
 <li><strong>결론</strong>: 이제 무엇을 믿는가, 그리고 어떤 실험이 내 생각이 틀렸음을 보여 줄 수 있는가?</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/tools/media/fig-report-four-parts.ko.png" alt="가설, 측정, 처음 어긋난 곳, 결론 네 상자가 번호 1~4와 화살표로 이어져 있고, 각 상자 아래에 물을 질문이 적혀 있다. 처음 어긋난 곳이 강조되어 있다."><figcaption>처음 어긋난 곳은 건너뛰지 마세요. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>NumPy <strong>배열</strong>은 수학을 아는 리스트입니다. 먼저 <code>shape</code>, <code>dtype</code>을 확인하세요. AI 코드의 오류는 대부분 모양 오류입니다.</li>
@@ -605,7 +645,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 과제 1 열의 평균과 학생 2(2번 행)의 평균을 구하세요. <em>힌트: 과제 1은 85, 70, 95, 80, 77이고, 학생 2는 90, 95, 88입니다. 답은 81.4와 91.0이고, 예제 출력과 맞아야 합니다.</em></li>
@@ -1141,9 +1181,13 @@ ReLU     f(-5)= 0.000  f(0)= 0.000  f(5)= 5.000</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/04-tools.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/04-tools.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-numpy_basics"><span lang="en">NumPy in ten minutes</span><span lang="ko">10분 NumPy</span></a></li><li><a href="#ex-vectorization"><span lang="en">Why vectorised code is faster</span><span lang="ko">벡터화된 코드가 빠른 이유</span></a></li><li><a href="#ex-plotting"><span lang="en">Plotting with matplotlib</span><span lang="ko">matplotlib로 그래프 그리기</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a></li><li><a href="#s1-en">1. NumPy arrays: lists that know maths</a></li><li><a href="#s2-en">2. Tables and shape: how many rows and columns?</a></li><li><a href="#s3-en">3. Indexing and slicing: taking parts out of a table</a></li><li><a href="#s4-en">4. Masks: picking only the cells that meet a condition</a></li><li><a href="#s5-en">5. Summarising along an axis</a></li><li><a href="#s6-en">6. Broadcasting: stretching the smaller array to fit</a></li><li><a href="#s7-en">7. Vectorisation: fast without loops</a></li><li><a href="#s8-en">8. Drawing graphs with matplotlib</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>John Snow and the Broad Street pump (1854)</a></li><li><a href="#s8-1-en">A smooth curve is very many points</a></li></ul></li><li><a href="#s9-en">9. Reproducibility: so that others can repeat it exactly</a><ul><li><a href="#s9-1-en">The lab-report format for this course</a></li></ul></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a></li><li><a href="#s1-ko">1. NumPy 배열: 수학을 아는 리스트</a></li><li><a href="#s2-ko">2. 표와 shape: 몇 행 몇 열인가</a></li><li><a href="#s3-ko">3. 인덱싱과 슬라이싱: 표에서 원하는 부분 꺼내기</a></li><li><a href="#s4-ko">4. 마스크: 조건에 맞는 칸만 고르기</a></li><li><a href="#s5-ko">5. 축(axis)을 따라 요약하기</a></li><li><a href="#s6-ko">6. 브로드캐스팅: 작은 배열을 늘려서 맞추기</a></li><li><a href="#s7-ko">7. 벡터화: 반복문 없이 빠르게</a></li><li><a href="#s8-ko">8. matplotlib로 그래프 그리기</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>존 스노와 브로드 가의 우물 (1854년)</a></li><li><a href="#s8-1-ko">매끄러운 곡선은 아주 많은 점</a></li></ul></li><li><a href="#s9-ko">9. 재현성: 다른 사람이 똑같이 되풀이할 수 있게</a><ul><li><a href="#s9-1-ko">이 과목의 실험 보고서 형식</a></li></ul></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-numpy_basics"><span lang="en">NumPy in ten minutes</span><span lang="ko">10분 NumPy</span></a></li><li><a href="#ex-vectorization"><span lang="en">Why vectorised code is faster</span><span lang="ko">벡터화된 코드가 빠른 이유</span></a></li><li><a href="#ex-plotting"><span lang="en">Plotting with matplotlib</span><span lang="ko">matplotlib로 그래프 그리기</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

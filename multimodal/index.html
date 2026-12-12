@@ -123,21 +123,23 @@
 <p><strong>What this chapter does:</strong> it shows how text, pictures and sound, which are different kinds of data, can be used together inside one AI. The key is to put everything into the same "world of numbers". You will run two examples: a small CLIP that you train yourself, so that you can find pictures with words, and one that turns sound into a picture (a spectrogram).</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>People use eyes, ears and speech together. We look at a photo and say "a dog", and when someone says "dog" a picture of a dog appears in our mind. An AI that knows text, pictures and sound only separately cannot make these links. A multimodal AI is one that has learned them.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>The Rosetta Stone: one document, three scripts (1799)</h3>
 <p>In 1799 French soldiers, who had invaded Egypt, found a dark stone at a fort near Rosetta (Rashid) at the mouth of the Nile. On it was carved a decree issued in 196 BC by the priests of Memphis in honour of Ptolemy V. The same text was written three times, in three scripts. From top to bottom they are Egyptian hieroglyphs, Demotic, and Greek. The surviving lines number 14, 32 and 54.</p>
 <p>People could read Greek, but nobody had been able to read Egyptian hieroglyphs for hundreds of years. With the same message side by side, Greek became the starting point: find a king's name in the Greek, then match the same place in the other scripts. In 1814 Thomas Young read the name "Ptolemy" inside an oval frame in the hieroglyphs. Building on this, Jean-François Champollion announced in Paris on 27 September 1822 that hieroglyphs use signs for sounds, and that opened the way to decipherment.</p>
-<figure class="story-figure"><img src="../content/multimodal/media/story.en.png" alt="Three bands from top to bottom: a made-up hieroglyphic band decorated with shapes, a made-up Demotic band of wavy lines, and a made-up Greek band of upright strokes. Each band has a box labelled Ptolemy, and dashed lines join the boxes."><figcaption>The same name joined across the three bands by dashed lines. The marks in the bands are an invented sketch and not real signs, and the position of the name boxes is only illustrative.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/story.en.png" alt="Three bands from top to bottom: a made-up hieroglyphic band decorated with shapes, a made-up Demotic band of wavy lines, and a made-up Greek band of upright strokes. Each band has a box labelled Ptolemy, and dashed lines join the boxes."><figcaption>The same name joined across the three bands by dashed lines. The marks in the bands are an invented sketch and not real signs, and the position of the name boxes is only illustrative.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-story-timeline.en.png" alt="A horizontal timeline with four dots. 196 BC: priests at Memphis, decree carved in stone. After a break mark, 1799: French soldiers find it near Rosetta. 1814: Thomas Young reads Ptolemy in an oval. 1822: Champollion says hieroglyphs use sound signs."><figcaption>The stone's making and the opening of the decipherment on one line. The years 1799 to 1822 are drawn to scale.</figcaption></figure>
 <p>Pairing up writing in very different shapes by what it means is the idea of this chapter. A multimodal AI sees a huge number of pairs of things with very different shapes, such as text and pictures, and learns to put those with the same meaning close together in the same world of numbers.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Rosetta_Stone">Wikipedia — Rosetta Stone</a> · <a href="https://www.britannica.com/topic/Rosetta-Stone">Britannica — Rosetta Stone</a></p>
 </div>
 <p>Such AIs are why you can type "a dog playing on the beach" to search your photo album, upload a photo of a graph and ask "what does this graph mean?", have speech written down as text, or make a picture from one sentence. This chapter has one central idea: <strong>let the picture of a dog and the words "a dog" sit close together in the same world of numbers.</strong> Then search, classification, description and generation all become "find what is close".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-one-number-world.en.png" alt="On the left are the boxes 'dog photo' and 'the word dog', each passing through a picture encoder or a text encoder into a square on the right. Inside it a blue dot (photo) and a purple dot (word) sit close together in a dashed circle, while dots with other meanings lie far away."><figcaption>A photo and a word, different in shape, end up close together in the one number world when they mean the same. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Everything becomes a list of numbers (a vector)</h2>
+<h2 id="s1-en">1. Everything becomes a list of numbers (a vector)</h2>
 <div class="intuition">
 <p>If nobody speaks both Korean and English, speakers of the two languages cannot talk. But if an interpreter turns both into "the same meaning", they can. In multimodal AI the interpreter is the <strong>encoder</strong>. Whether it is text, a picture or a sound, it turns the input into a list of numbers. Once everything is a list of numbers, we can handle it all in the same way.</p>
 </div>
@@ -155,9 +157,11 @@
 <tr><td>Audio</td><td>waveform</td><td>spectrogram + convolutional network/transformer</td><td>a row of frame vectors</td></tr>
 <tr><td>Video</td><td>frames over time</td><td>image encoder per frame, or space-time patches</td><td>a row of vectors</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-encoders.en.png" alt="Four rows: text (letters), picture (pixel grid), sound (waveform) and video (frames) each pass through an encoder box and become a row of four squares, a row of vectors. Arrows from all four rows meet in one box on the right, the same transformer."><figcaption>However different the data, an encoder turns it into a row of vectors that goes into the same transformer. A sketch of the idea.</figcaption></figure>
 <p>Once everything is a "row of vectors", the same transformer can process it. A <strong>vision transformer</strong> cuts a picture into patches, embeds each patch like a word, and feeds them to an ordinary transformer. A small example: cut an 8×8 handwritten digit (64 pixels) into 4×4 patches. You get 4 patches (arranged 2×2), each a list of 16 pixel values. The picture becomes a row of "4 vectors of length 16", which can be handled exactly as a sentence is handled as a "row of word vectors". Real models cut larger pictures into patches such as 16×16 pixels.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-patches.en.png" alt="An 8×8 picture is split into four 4×4 patches, each with its own colour and a number from 1 to 4. On the right are boxes of the same colours, 'patch 1: 16 numbers' to 'patch 4: 16 numbers', with arrows meeting in a transformer box."><figcaption>The 64 pixels become a row of 4 vectors of length 16 and enter the transformer like a row of word vectors.</figcaption></figure>
 
-<h2>2. Learning from pairs: contrastive learning and CLIP</h2>
+<h2 id="s2-en">2. Learning from pairs: contrastive learning and CLIP</h2>
 <div class="intuition">
 <p>Imagine a game with a pile of photo cards and a pile of description cards, shuffled together, where you must match them. Each photo has exactly one matching description; all the other descriptions are wrong. Play this game enough times and you learn to put things of the same meaning close together and things of different meaning far apart, whether they are photos or words. This is <strong>contrastive learning</strong>.</p>
 </div>
@@ -176,13 +180,16 @@
 <tr><td>picture 1</td><td>0.28</td><td><strong>0.96</strong></td><td>0.80</td></tr>
 <tr><td>picture 2</td><td>0.80</td><td>0.936</td><td><strong>1.00</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-similarity-table.en.png" alt="A table with rows picture 0 to 2 and columns caption 0 to 2 holds 0.96, 0.28, 0.60 / 0.28, 0.96, 0.80 / 0.80, 0.936, 1.00. The three diagonal cells are green and the 0.936 cell (picture 2, caption 1) is orange; a key on the right explains the colours."><figcaption>Training pushes the diagonal of right pairs up and pulls down wrong pairs that look close, like 0.936.</figcaption></figure>
 <p>The bold diagonal holds the matching pairs. Now we make probabilities for each row with softmax: multiply each similarity by the temperature 5, raise e to that power, and divide by the row total. The probability given to the right caption is 0.834 for picture 0, 0.674 for picture 1 and 0.478 for picture 2. Picture 2 finds caption 1 (0.936) almost as close, so its probability is lower. The penalty is the −log of the probability of the right answer.</p>
 <p class="formula">loss = average( −log(probability given to the right caption) )</p>
 <p class="read">How to read it: "for each picture, take the probability it gave its right caption, take the log and put a minus sign in front, and average over all the pictures." A probability near 1 gives a penalty near 0; a small probability gives a large penalty. For the three pictures the −log values are 0.181, 0.395 and 0.738, and their average is 0.438, the value the example prints.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-softmax-loss.en.png" alt="Two bar charts side by side. The left shows the probability of the right caption for pictures 0, 1, 2: 0.834, 0.674, 0.478. The right shows the penalties, −log of those: 0.181, 0.395, 0.738, with a dashed line at their mean, 0.438."><figcaption>The smaller the probability given to the right answer, the bigger the penalty; the mean of the three penalties, 0.438, is the loss.</figcaption></figure>
 <p>CLIP makes this table 128 × 128 in size. With 128 pictures and 128 captions in a batch, it trains the 128 diagonal cells (matching pairs) to be high and all other cells (non-matching pairs) to be low. It reads the table both by rows ("which caption goes with this picture?") and by columns ("which picture goes with this caption?") and averages the two losses.</p>
 <p>The example builds a small CLIP from 1797 handwritten digit pictures, each given a caption made from a template such as "a handwritten seven" or "the digit seven". The pictures are encoded by a small network and the captions as a "bag of words" (a list of 0s and 1s saying which words are present); both end in a vector of 32 numbers. <strong>No digit labels are used at all</strong>, only (picture, caption) pairs. The loss is 5.384 at the first training step, 1.613 at step 500 and 1.284 at step 1500. A model that knows nothing and picks one of 128 captions at random has a loss of about −log(1/128) = ln 128 ≈ 4.85, so the starting 5.384 is close to that, and 1.284 means it has learned a lot.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-loss-curve.en.png" alt="A line chart of contrastive loss against training step. Three points are joined: 5.384 at step 1, 1.613 at step 500, 1.284 at step 1500. A dashed line at 4.85 marks guessing 1 of 128 at random."><figcaption>The loss starts near the level of guessing (about 4.85) and falls to 1.284, showing the model learned to match pairs.</figcaption></figure>
 
-<h2>3. Zero-shot classification and finding pictures with words</h2>
+<h2 id="s3-en">3. Zero-shot classification and finding pictures with words</h2>
 <div class="intuition">
 <p>You are handed a photo of a fruit you have never seen, with only the instruction "pick the 'mango'". If you compare what the word "mango" brings to mind with the photo, you can often choose correctly. Classifying using only a text description, without new training, is <strong>zero-shot</strong>.</p>
 </div>
@@ -197,10 +204,13 @@
 <tr><td>"a photo of the number {n}"</td><td>no</td><td>0.930</td></tr>
 <tr><td>"{n}"</td><td>no</td><td>0.943</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-zero-shot-search.en.png" alt="At top left a test picture (a handwritten digit) goes into a picture encoder; at bottom left the captions 'the digit zero', 'the digit one', ..., 'the digit nine' go into a text encoder. In the square on the right the picture dot is closest to the caption dot 'seven', and the answer is 7."><figcaption>Pick the caption dot nearest to the picture dot and its digit is the answer. The dot positions are a sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-prompt-accuracy.en.png" alt="Three horizontal bars: 'the digit {n}' (the template used in training) 0.867, 'a photo of the number {n}' 0.930, and '{n}' 0.943."><figcaption>Both prompts never used in training score higher than the template that was used.</figcaption></figure>
 <p>Prompts never seen in training work well. The words "photo" and "number" were not used in training and still the accuracy is high, so the model learned the link between the digit-name words and the pictures. We can also search the other way round: embed the query "a handwritten three" and pick the 10 closest test pictures, and all 10 are 3s.</p>
 <p>But the limits of the method show up too. Searching "an odd number" returns [8, 8, 8, 8, 8, 8, 6, 9, 8, 8]. Mostly 8s, with a single odd digit, 9. Whenever a training caption mentioned parity (odd or even), it <em>always named the digit as well</em>, so the model never needed "odd" or "even" to find the right caption. The digit name was enough, so the meaning of odd and even was not learned. We say the model "learned a shortcut". <strong>A contrastive model learns only what helps it match the pairs in its data.</strong> Real CLIP models behave the same way at a larger scale: they are sensitive to the wording of a prompt, weak at counting and spatial relations, and inherit the biases of web captions.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-odd-shortcut.en.png" alt="The left bar chart counts the 10 digits found for 'an odd number': one 6, eight 8s and one 9. On the right, 'digit name in the caption' is a green box marked 'enough on its own' and 'odd / even' is a dashed grey box marked 'never needed to match pairs'."><figcaption>Most results for 'odd' are 8s because the digit name alone was enough to match pairs, so odd and even never had to be learned. The right side is a sketch of the idea.</figcaption></figure>
 
-<h2>4. Vision-language models: giving a language model eyes</h2>
+<h2 id="s4-en">4. Vision-language models: giving a language model eyes</h2>
 <div class="intuition">
 <p>Suppose a person (the language model) can only read text. To show them a picture, we can translate the picture into "letters" they can read. A vision-language model attaches such a translator. The picture becomes word-like "image tokens" that enter together with the text.</p>
 </div>
@@ -214,9 +224,10 @@
 <li>A small <strong>projection</strong> layer moves those vectors into the language model's token-embedding space. They are now "image tokens".</li>
 <li>The <strong>language model</strong> reads the image tokens followed by the question text and writes the answer one word at a time.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-vlm-pipeline.en.png" alt="From left to right: a 'picture' box, 1 image encoder, three blue squares (picture vectors), 2 projection, three orange squares (picture tokens) and 3 language model. An arrow from the question box below also enters the language model, and an arrow leaves it to an 'answer' box."><figcaption>Picture vectors pass through the projection to become picture tokens, and the language model reads them together with the question to write the answer. A sketch of the idea.</figcaption></figure>
 <p>Trained first on picture–caption pairs and then on question–answer data, such a model can describe pictures, read documents and charts, and answer questions about screenshots. The chat assistants that accept pictures work this way.</p>
 
-<h2>5. Sound: seeing it instead of hearing it</h2>
+<h2 id="s5-en">5. Sound: seeing it instead of hearing it</h2>
 <div class="intuition">
 <p>Sheet music is sound written as a picture. Time runs across, pitch runs up and down, and a note means "at this time, this pitch sounds". A spectrogram is sheet music made by a computer: it cuts the sound into short pieces, measures how strongly each pitch is present in each piece, and stacks the results into a picture. Sound problems then become picture problems, and the tools made for pictures can be reused.</p>
 </div>
@@ -228,17 +239,21 @@
 <dt>spectrogram</dt><dd>a picture made by doing a Fourier transform on each short piece of sound and laying the results out in time order. Time runs across, frequency up the side, brightness shows strength.</dd>
 </dl></div>
 <p>The example <a href="#ex-audio_spectrogram">audio_spectrogram.py</a> starts by doing a Fourier transform in miniature. The 8-number "sound" (0, 1, 0, −1, 0, 1, 0, −1) wiggles exactly twice. The answer of the transform is "the strength at 0, 1, 2, 3 and 4 repeats": [0, 0, 16, 0, 0]. The sound repeated twice, so all the energy is in the "2 repeats" slot and the other slots are 0. Real sounds mix many frequencies and change over time, so we do this calculation on each short piece.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-tiny-fourier.en.png" alt="On the left, the eight numbers 0, 1, 0, −1, 0, 1, 0, −1 are plotted as dots; the wave wobbles exactly 2 times. In the bar chart on the right, of the repeat counts 0 to 4 only 2 has a bar, 16, and the rest are 0."><figcaption>The Fourier transform says all the energy of this sound sits in the 'repeats 2 times' bin.</figcaption></figure>
 <p>Next the example makes three kinds of sound "words": a rising chirp, a falling chirp and a two-note beep, each with noise on top. Sliding a 256-sample window forward 128 samples at a time and taking the Fourier transform of each window turns 4000 samples of sound into a picture of 129 frequency bins × 30 time frames. One cell is 31.2 Hz wide and 16 ms long.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-spectrogram-frames.en.png" alt="At the top is a wavy line that speeds up, 'sound: 4000 samples', with small colour-coded windows 1, 2 and 3 sliding below it. The long rectangle underneath, the spectrogram, is divided into 30 time frames, the first three in the colours of the windows; it has 129 frequency bins and one cell is 31.2 Hz × 16 ms."><figcaption>Sliding a 256-sample window by 128 samples and taking a Fourier transform turns the sound into a 129 × 30 picture. The wave shape is a sketch of the idea.</figcaption></figure>
 <p>In the top row of the picture <code>spectrograms.png</code> (waveforms) the three sounds look like the same messy wiggle and cannot be told apart. In the bottom row (spectrograms) they are clear: the rising chirp is a bright line climbing to the upper right, the falling chirp a line sloping to the lower right, and the beep two horizontal lines with a jump in the middle.</p>
 <p>The numbers show the difference too. The same logistic regression (a simple classifier) gets a test accuracy of <strong>1.000</strong> on spectrograms and <strong>0.644</strong> on raw waveforms. Every sound has a slightly different pitch, so individual samples of the waveform do not line up from one example to the next, while the energy pattern of the spectrogram hardly changes. Real systems use <em>log-mel</em> spectrograms, whose frequency bins are spaced the way human hearing perceives them. Speech recognisers such as Whisper are encoder–decoder transformers that read a log-mel spectrogram and write text; text-to-speech models run the other way.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-spectrogram-accuracy.en.png" alt="Two horizontal bars: the same logistic regression has test accuracy 1.000 on spectrograms (green) and 0.644 on raw waveforms (red)."><figcaption>The same classifier does far better once the sound is turned into a picture.</figcaption></figure>
 
-<h2>6. Making pictures and video from words</h2>
+<h2 id="s6-en">6. Making pictures and video from words</h2>
 <div class="intuition">
 <p>So far we have learned "how to turn words into numbers" and "how to make pictures from numbers" separately. Join them and words give pictures. Turning words into numbers is this chapter; making pictures from numbers is the previous one.</p>
 </div>
 <p>A text-to-image system is this chapter and the last put together. A text encoder turns the prompt into vectors, a diffusion model (<a class="xref" href="../diffusion/" title="Diffusion Models">Chapter 35</a>) makes a picture using those vectors as its condition, and guidance sets how strictly the prompt is followed. Video generation extends the same idea along time, which multiplies the cost several times. Some recent models go further and treat text, pictures and sound as a single stream of tokens processed inside one transformer.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-text-to-image.en.png" alt="In the top row a 'prompt' passes through a text encoder and becomes two vector squares (the condition) that enter a diffusion model; a 'guidance' box above steers it, and a 'picture' comes out. In the bottom row, 'video' is four squares in a line along a time arrow."><figcaption>Joining the part that turns words into vectors with the part that makes pictures from vectors gives pictures from words. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Chapter summary</strong></p>
 <ul>
 <li>Text, pictures, sound and video all become <strong>rows of vectors</strong> through encoders, and the same transformer can process them. A vision transformer cuts a picture into patches and uses them like words.</li>
@@ -249,7 +264,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> In the hand example, if picture 0's probability for its right caption is 0.834, what is the penalty −log(0.834)? What if the probability were 0.5? <em>Hint: log is the natural logarithm. With probability 0.5 the penalty is 0.693.</em></li>
@@ -267,21 +282,23 @@
 <p><strong>이 장에서 하는 일:</strong> 글, 그림, 소리가 서로 다른 종류의 데이터인데도 어떻게 한 AI 안에서 함께 쓰이는지 배웁니다. 열쇠는 모든 것을 같은 "숫자의 세계"에 놓는 것입니다. 작은 CLIP을 직접 학습해서 글로 그림을 찾아보고, 소리를 그림(스펙트로그램)으로 바꿔 보는 두 예제를 돌립니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>사람은 눈, 귀, 말을 함께 씁니다. 사진을 보며 "강아지다"라고 말하고, 누가 "강아지"라고 말하면 머릿속에 강아지 모습이 떠오릅니다. 글, 그림, 소리를 따로따로만 아는 AI는 이런 연결을 못 합니다. 멀티모달 AI는 이 연결을 배운 AI입니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>로제타석: 한 문서, 세 가지 글 (1799년)</h3>
 <p>1799년, 이집트를 침공한 프랑스군이 나일강 어귀의 로제타(라시드) 근처 요새에서 검은 돌 하나를 찾아냈습니다. 돌에는 기원전 196년에 멤피스의 사제들이 프톨레마이오스 5세를 기리며 내린 포고문이 새겨져 있었습니다. 같은 내용이 세 가지 글로 적혀 있었습니다. 위에서부터 이집트 신성문자(상형문자), 민중문자(데모틱), 그리스 문자입니다. 남은 줄은 각각 14줄, 32줄, 54줄입니다.</p>
 <p>당시 사람들은 그리스어를 읽을 수 있었지만 이집트 상형문자는 몇백 년째 읽지 못하고 있었습니다. 같은 내용이 나란히 적혀 있으니 그리스어가 출발점이 되었습니다. 그리스어 글에서 왕의 이름을 찾고, 다른 글에서 같은 자리를 짝지어 보면 되기 때문입니다. 1814년 토머스 영은 상형문자 속 타원 테두리 안에서 "프톨레마이오스"라는 이름을 읽어 냈습니다. 이를 이어받은 장프랑수아 샹폴리옹은 1822년 9월 27일 파리에서 상형문자가 소리를 나타내는 글자를 쓴다는 것을 발표하며 해독의 문을 열었습니다.</p>
-<figure class="story-figure"><img src="../content/multimodal/media/story.ko.png" alt="위에서 아래로 세 개의 띠가 있다. 도형으로 꾸며 낸 신성문자 띠, 물결선으로 꾸며 낸 데모틱 띠, 세로 획으로 꾸며 낸 그리스 문자 띠. 세 띠마다 '프톨레마이오스'라는 이름 칸이 있고 점선이 이 칸들을 이어 준다."><figcaption>세 띠의 같은 이름을 점선으로 이은 모습입니다. 띠 안의 표시는 실제 글자가 아니라 꾸며 낸 스케치이고, 이름 칸의 위치도 설명용입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/story.ko.png" alt="위에서 아래로 세 개의 띠가 있다. 도형으로 꾸며 낸 신성문자 띠, 물결선으로 꾸며 낸 데모틱 띠, 세로 획으로 꾸며 낸 그리스 문자 띠. 세 띠마다 '프톨레마이오스'라는 이름 칸이 있고 점선이 이 칸들을 이어 준다."><figcaption>세 띠의 같은 이름을 점선으로 이은 모습입니다. 띠 안의 표시는 실제 글자가 아니라 꾸며 낸 스케치이고, 이름 칸의 위치도 설명용입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-story-timeline.ko.png" alt="왼쪽부터 가로 시간선에 점 네 개가 있다. 기원전 196년은 '멤피스 사제들의 포고문을 돌에 새김', 그 오른쪽 줄임표 뒤의 1799는 '프랑스군이 로제타 근처 요새에서 발견', 1814는 '토머스 영이 타원 안에서 프톨레마이오스를 읽음', 1822는 '샹폴리옹이 상형문자는 소리 글자를 쓴다고 발표'이다."><figcaption>돌이 새겨진 때부터 해독의 문이 열리기까지를 한 줄에 놓은 모습입니다. 1799년부터 1822년까지는 햇수에 맞춰 그렸습니다.</figcaption></figure>
 <p>서로 다른 모양의 글을 같은 뜻으로 짝지어 읽는 것, 이것이 이 장의 생각과 같습니다. 멀티모달 AI는 글과 그림처럼 모양이 전혀 다른 것을 짝지어 놓은 예를 아주 많이 보면서, 같은 뜻이면 같은 숫자의 세계에서 가까이 놓이게 배웁니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Rosetta_Stone">Wikipedia — Rosetta Stone</a> · <a href="https://www.britannica.com/topic/Rosetta-Stone">Britannica — Rosetta Stone</a></p>
 </div>
 <p>이런 AI가 있기 때문에 "해변에서 노는 강아지"라고 써서 내 사진첩을 검색하고, 그래프 사진을 올리고 "이 그래프는 무슨 뜻이야?"라고 묻고, 사람이 말하는 것을 글로 받아 적게 하고, 문장 하나로 그림을 만들 수 있습니다. 이 장의 중심 생각은 하나입니다. <strong>"강아지 사진"과 "강아지"라는 글이 같은 숫자의 세계에서 서로 가까이 놓이게 하자.</strong> 그러면 검색, 분류, 설명, 생성이 모두 "가까운 것 찾기"가 됩니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-one-number-world.ko.png" alt="왼쪽에 '강아지 사진'과 '강아지라는 글' 상자가 있고 각각 그림 인코더와 글 인코더를 거쳐 오른쪽 네모 칸으로 들어간다. 칸 안에서 파란 점(사진)과 보라 점(글)이 점선 원 안에 가깝게 놓여 있고, 다른 뜻의 점들은 멀리 떨어져 있다."><figcaption>모양이 다른 사진과 글이 같은 숫자의 세계에서는 뜻이 같으면 가까이 놓입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 모든 것은 숫자 목록(벡터)이 된다</h2>
+<h2 id="s1-ko">1. 모든 것은 숫자 목록(벡터)이 된다</h2>
 <div class="intuition">
 <p>한국어와 영어를 하는 사람이 없으면 두 언어 사용자는 대화할 수 없습니다. 하지만 통역사가 한국어와 영어를 모두 "같은 뜻"으로 바꿔 준다면 대화할 수 있습니다. 멀티모달 AI에서 통역사에 해당하는 것이 <strong>인코더</strong>입니다. 글이든 그림이든 소리든 숫자 목록으로 바꿔 줍니다. 모두 숫자 목록이 되면 같은 방법으로 다룰 수 있습니다.</p>
 </div>
@@ -299,9 +316,11 @@
 <tr><td>소리</td><td>파형</td><td>스펙트로그램 + 합성곱 신경망/트랜스포머</td><td>프레임 벡터의 줄</td></tr>
 <tr><td>영상</td><td>시간에 따른 프레임</td><td>프레임마다 이미지 인코더, 또는 시공간 패치</td><td>벡터의 줄</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-encoders.ko.png" alt="네 줄이 있다. 글(글자), 그림(픽셀 격자), 소리(파형), 영상(프레임)이 각각 인코더 상자를 지나 네모 네 개로 된 벡터의 줄이 되고, 네 줄 모두 오른쪽의 '같은 트랜스포머' 상자로 화살표가 모인다."><figcaption>데이터의 모양이 달라도 인코더를 거치면 모두 벡터의 줄이 되어 같은 트랜스포머에 들어갑니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>모두 "벡터의 줄"이 되면 같은 트랜스포머로 처리할 수 있습니다. <strong>비전 트랜스포머</strong>는 그림을 패치로 잘라 각 패치를 단어처럼 임베딩해서 평범한 트랜스포머에 넣습니다. 작은 예를 봅시다. 8×8 손글씨 숫자 그림(픽셀 64개)을 4×4 패치로 자르면 패치가 4개(2×2 배치) 나오고, 각 패치는 픽셀 16개짜리 숫자 목록입니다. 이 그림은 "길이 16의 벡터 4개"로 이루어진 줄이 되고, 문장이 "단어 벡터의 줄"인 것과 똑같이 다룰 수 있습니다. 실제 모델은 더 큰 그림을 16×16 픽셀 같은 패치로 자릅니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-patches.ko.png" alt="8×8 칸의 그림이 4×4 칸 패치 네 개로 나뉘어 있고, 패치마다 다른 색과 번호 1부터 4까지가 붙어 있다. 오른쪽에는 같은 색의 상자 '패치 1: 숫자 16개'부터 '패치 4: 숫자 16개'까지 있고 화살표가 트랜스포머 상자로 모인다."><figcaption>픽셀 64개가 길이 16의 벡터 4개로 이루어진 줄이 되어, 단어 벡터의 줄처럼 트랜스포머에 들어갑니다.</figcaption></figure>
 
-<h2>2. 짝으로 배우기: 대조 학습과 CLIP</h2>
+<h2 id="s2-ko">2. 짝으로 배우기: 대조 학습과 CLIP</h2>
 <div class="intuition">
 <p>사진 카드 한 묶음과 설명 카드 한 묶음을 섞어 놓고 짝을 맞히는 게임을 상상해 보세요. 사진 카드 하나에 맞는 설명 카드는 딱 하나이고, 나머지 설명 카드는 모두 오답입니다. 이 게임을 수없이 하면, 사진이든 글이든 "뜻이 같은 것끼리 가까이, 다른 것끼리 멀리" 놓는 법을 배우게 됩니다. 이것이 <strong>대조 학습</strong>입니다.</p>
 </div>
@@ -320,13 +339,16 @@
 <tr><td>그림 1</td><td>0.28</td><td><strong>0.96</strong></td><td>0.80</td></tr>
 <tr><td>그림 2</td><td>0.80</td><td>0.936</td><td><strong>1.00</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-similarity-table.ko.png" alt="그림 0~2 행과 캡션 0~2 열의 표에 0.96, 0.28, 0.60 / 0.28, 0.96, 0.80 / 0.80, 0.936, 1.00이 적혀 있다. 대각선 세 칸은 초록, 그림 2와 캡션 1의 0.936 칸은 주황으로 칠해져 있고 오른쪽에 색의 뜻이 적혀 있다."><figcaption>맞는 짝인 대각선은 높이고, 0.936처럼 틀린 짝인데 가까운 칸은 낮추는 것이 학습의 목표입니다.</figcaption></figure>
 <p>굵은 대각선이 맞는 짝입니다. 이제 소프트맥스로 줄마다 확률을 만듭니다. 온도 5를 써서 각 유사도를 5배 한 뒤 e를 거듭제곱하고, 줄의 합으로 나눕니다. 맞는 캡션이 받은 확률은 그림 0이 0.834, 그림 1이 0.674, 그림 2가 0.478입니다. 그림 2는 캡션 1(0.936)도 거의 비슷하게 가깝다고 느껴서 확률이 낮습니다. 벌점은 정답 확률의 −log입니다.</p>
 <p class="formula">손실 = 평균( −log(정답 캡션이 받은 확률) )</p>
 <p class="read">읽는 법: "그림마다 정답 캡션에 준 확률을 구하고, 그 확률에 log를 취해 마이너스를 붙이고, 모든 그림에 대해 평균 낸 것." 확률이 1에 가까우면 벌점이 0에 가깝고, 확률이 작으면 벌점이 큽니다. 세 그림의 −log는 0.181, 0.395, 0.738이고 평균은 0.438입니다. 예제가 출력하는 값과 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-softmax-loss.ko.png" alt="막대그래프 두 개가 나란히 있다. 왼쪽은 그림 0, 1, 2의 정답 캡션 확률 0.834, 0.674, 0.478이고, 오른쪽은 벌점 −log(확률) 0.181, 0.395, 0.738과 평균 0.438을 나타내는 점선이다."><figcaption>정답에 준 확률이 작을수록 벌점이 크고, 세 벌점의 평균 0.438이 손실입니다.</figcaption></figure>
 <p>CLIP은 이 표를 128 × 128 크기로 만듭니다. 한 배치에 그림 128개와 캡션 128개가 있으니, 표의 대각선(맞는 짝) 128칸은 높이고 나머지 칸들(틀린 짝)은 낮추도록 학습합니다. 표를 줄 방향("이 그림의 캡션은?")과 열 방향("이 캡션의 그림은?")으로 모두 읽어서 두 손실을 평균 냅니다.</p>
 <p>예제는 손글씨 숫자 그림 1797개에 "a handwritten seven", "the digit seven"처럼 틀로 만든 캡션을 붙여서 작은 CLIP을 만듭니다. 그림은 작은 신경망으로, 캡션은 "단어 주머니"(어떤 단어가 들어 있는지 0과 1로 적은 목록)로 인코딩하고, 둘 다 숫자 32개의 벡터로 끝냅니다. <strong>숫자 레이블은 한 번도 쓰지 않고</strong> (그림, 캡션) 짝만 씁니다. 손실은 학습 첫 번째 단계에서 5.384, 500번째에서 1.613, 1500번째에서 1.284입니다. 아무것도 모르고 128개 중 하나를 찍으면 손실이 −log(1/128) = ln 128 ≈ 4.85쯤 되니, 시작 값 5.384는 그와 비슷하고, 1.284는 많이 배웠다는 뜻입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-loss-curve.ko.png" alt="가로는 학습 단계, 세로는 대조 손실인 선 그래프. 1단계 5.384, 500단계 1.613, 1500단계 1.284 세 점이 이어지고, 4.85 높이에 '아무렇게나 128개 중 하나를 찍을 때' 점선이 있다."><figcaption>손실은 찍기 수준(약 4.85)에서 시작해 1.284까지 내려가, 모델이 짝을 맞히는 법을 배웠음을 보여 줍니다.</figcaption></figure>
 
-<h2>3. 제로샷 분류와 글로 그림 찾기</h2>
+<h2 id="s3-ko">3. 제로샷 분류와 글로 그림 찾기</h2>
 <div class="intuition">
 <p>한 번도 본 적 없는 과일 사진을 받았는데, "이 중에서 '망고'를 고르세요"라는 글만 있다고 합시다. "망고"라는 말에서 떠오르는 모습과 사진을 비교하면 어느 정도 고를 수 있습니다. 새로운 학습 없이 글 설명만으로 분류하는 것이 <strong>제로샷</strong>입니다.</p>
 </div>
@@ -341,10 +363,13 @@
 <tr><td>"a photo of the number {n}"</td><td>아니오</td><td>0.930</td></tr>
 <tr><td>"{n}"</td><td>아니오</td><td>0.943</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-zero-shot-search.ko.png" alt="왼쪽 위에 시험 그림(손글씨 숫자)이 그림 인코더로, 왼쪽 아래의 'the digit zero', 'the digit one', …, 'the digit nine' 캡션들이 글 인코더로 들어간다. 오른쪽 네모 칸에서 그림 점이 캡션 점 'seven'과 가장 가깝고, 답은 7이다."><figcaption>그림 점에서 가장 가까운 캡션 점을 고르면 그 캡션의 숫자가 답이 됩니다. 점의 위치는 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-prompt-accuracy.ko.png" alt="가로 막대 세 개. 'the digit {n}'(학습에 쓴 틀)은 0.867, 'a photo of the number {n}'은 0.930, '{n}'은 0.943이다."><figcaption>학습 때 쓰지 않은 두 프롬프트가 학습에 쓴 틀보다 정확도가 높습니다.</figcaption></figure>
 <p>학습 때 본 적 없는 프롬프트도 잘 통합니다. 단어 "photo"나 "number"를 학습 중에는 쓰지 않았는데도 정확도가 높으므로, 모델은 숫자 이름 단어와 그림 사이의 연결을 배운 것입니다. 거꾸로 글로 그림을 찾을 수도 있습니다. 질문 "a handwritten three"를 임베딩하고, 가장 가까운 시험용 그림 10개를 고르면 10개가 모두 3입니다.</p>
 <p>그런데 방법의 한계도 드러납니다. 질문 "an odd number"(홀수)로 찾으면 [8, 8, 8, 8, 8, 8, 6, 9, 8, 8]이 나옵니다. 대부분 8이고 홀수는 9 하나뿐입니다. 학습 캡션은 홀짝을 언급할 때 <em>언제나 숫자 이름도 함께</em> 적었기 때문에, 모델은 정답 캡션을 찾는 데 "odd"나 "even"이 필요하지 않았습니다. 숫자 이름만으로 충분했으니, 홀짝의 뜻은 배우지 않은 것입니다. 이것을 "지름길을 배웠다"고 말합니다. <strong>대조 학습 모델은 데이터 속 짝을 맞히는 데 도움이 되는 것만 배웁니다.</strong> 실제 CLIP도 규모만 클 뿐 같은 성질이 있어서, 프롬프트 표현에 민감하고, 개수 세기나 위치 관계에 약하며, 웹 캡션의 편향을 그대로 물려받습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-odd-shortcut.ko.png" alt="왼쪽 막대그래프는 'an odd number'로 찾은 10개의 숫자를 센 것으로 6이 1개, 8이 8개, 9가 1개이다. 오른쪽에는 '캡션 속 숫자 이름'이 초록 상자로 '이것만으로 충분', 'odd / even'이 점선 회색 상자로 '짝을 맞히는 데 필요 없었음'이라고 적혀 있다."><figcaption>홀수를 찾았는데 대부분 8이 나온 까닭은 숫자 이름만으로 짝이 맞아서 홀짝을 배울 필요가 없었기 때문입니다. 오른쪽은 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 비전-언어 모델: 언어 모델에게 눈을 달아 주기</h2>
+<h2 id="s4-ko">4. 비전-언어 모델: 언어 모델에게 눈을 달아 주기</h2>
 <div class="intuition">
 <p>글만 읽는 사람(언어 모델)이 있습니다. 이 사람에게 그림을 보여 주려면, 그림을 그 사람이 읽을 수 있는 "글자"로 번역해 주면 됩니다. 비전-언어 모델은 이 번역기를 붙인 것입니다. 그림이 "그림 토큰"이라는 단어 비슷한 것으로 번역되어 글과 함께 들어갑니다.</p>
 </div>
@@ -358,9 +383,10 @@
 <li>작은 <strong>투영</strong> 층이 그 벡터들을 언어 모델의 토큰 임베딩 공간으로 옮깁니다. 이제 "그림 토큰"이 됩니다.</li>
 <li><strong>언어 모델</strong>이 그림 토큰 뒤에 질문 글을 이어 읽고, 답을 한 단어씩 만들어 냅니다.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-vlm-pipeline.ko.png" alt="왼쪽에서 오른쪽으로 '그림' 상자, 1번 이미지 인코더, 파란 네모 세 개(그림 벡터), 2번 투영, 주황 네모 세 개(그림 토큰), 3번 언어 모델이 이어진다. 아래의 질문 글 상자에서 나온 화살표도 언어 모델로 들어가고, 언어 모델에서 '답' 상자로 화살표가 나간다."><figcaption>그림 벡터가 투영을 거쳐 그림 토큰이 되고, 언어 모델이 질문 글과 함께 읽어 답을 만듭니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>그림-캡션 쌍으로 먼저 학습하고, 그다음 질문-답 데이터로 학습하면 그림 설명, 문서와 그래프 읽기, 화면 캡처에 대한 질문에 답하는 일을 할 수 있습니다. 그림을 받는 채팅 도우미가 이런 방식으로 동작합니다.</p>
 
-<h2>5. 소리: 귀로 듣는 대신 눈으로 보기</h2>
+<h2 id="s5-ko">5. 소리: 귀로 듣는 대신 눈으로 보기</h2>
 <div class="intuition">
 <p>악보는 소리를 그림으로 적은 것입니다. 가로는 시간, 세로는 음의 높이이고, 음표가 있는 곳이 "그때 그 음이 난다"는 뜻입니다. 스펙트로그램은 컴퓨터가 만든 악보입니다. 소리를 짧은 구간들로 잘라, 구간마다 어떤 높이의 소리가 얼마나 세게 들어 있는지 재서 그림으로 쌓습니다. 그러면 소리 문제가 그림 문제가 되어, 그림에 쓰던 방법을 그대로 쓸 수 있습니다.</p>
 </div>
@@ -372,17 +398,21 @@
 <dt>스펙트로그램 (spectrogram)</dt><dd>짧은 구간마다 푸리에 변환을 해서 시간 순서로 늘어놓은 그림. 가로는 시간, 세로는 주파수, 밝기는 세기입니다.</dd>
 </dl></div>
 <p>예제 <a href="#ex-audio_spectrogram">audio_spectrogram.py</a>는 먼저 푸리에 변환을 아주 작게 해 봅니다. 숫자 8개짜리 "소리"(0, 1, 0, −1, 0, 1, 0, −1)는 정확히 2번 출렁입니다. 푸리에 변환의 답은 "0번, 1번, 2번, 3번, 4번 반복 속도의 세기"로, [0, 0, 16, 0, 0]입니다. 소리가 2번 반복했으니 에너지가 "2번 반복" 칸에 모두 몰렸고, 나머지 칸은 0입니다. 진짜 소리는 여러 주파수가 섞여 있고 시간에 따라 변하므로, 짧은 구간마다 이 계산을 합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-tiny-fourier.ko.png" alt="왼쪽은 숫자 8개 0, 1, 0, −1, 0, 1, 0, −1을 점으로 찍은 그래프로 정확히 2번 출렁인다. 오른쪽 막대그래프는 반복 횟수 0~4 가운데 2번에만 16이 있고 나머지는 0이다."><figcaption>푸리에 변환은 이 소리의 에너지가 모두 '2번 반복' 칸에 있다고 알려 줍니다.</figcaption></figure>
 <p>이어서 세 종류의 소리 "단어"를 만듭니다. 올라가는 칩, 내려가는 칩, 두 음 삑 소리이고, 각각 잡음을 얹습니다. 256샘플 길이의 창을 128샘플씩 밀면서 푸리에 변환을 한 결과, 소리 4000샘플이 주파수 칸 129개 × 시간 틀 30개의 그림이 됩니다. 칸 하나는 주파수로 31.2 Hz, 시간으로 16 ms입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-spectrogram-frames.ko.png" alt="위에 점점 빨라지는 물결선 '소리 4000샘플'이 있고 그 아래에 겹쳐 밀리는 작은 창 1, 2, 3이 색으로 표시되어 있다. 아래의 긴 직사각형 스펙트로그램은 시간 틀 30개로 나뉘고 앞의 세 열이 창과 같은 색이며, 세로로는 주파수 칸 129개, 칸 하나는 31.2 Hz × 16 ms라고 적혀 있다."><figcaption>256샘플의 창을 128샘플씩 밀며 푸리에 변환을 하면 소리가 129 × 30의 그림이 됩니다. 물결선 모양은 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>그림 <code>spectrograms.png</code>의 윗줄(파형)에서는 세 소리가 모두 똑같이 지저분하게 출렁여서 구별이 안 됩니다. 아랫줄(스펙트로그램)에서는 올라가는 칩이 오른쪽 위로 향하는 밝은 선, 내려가는 칩이 오른쪽 아래로 향하는 선, 삑 소리가 가운데에서 한 번 뛰어오르는 두 가닥 가로선으로 뚜렷하게 보입니다.</p>
 <p>이 차이는 숫자로도 드러납니다. 같은 로지스틱 회귀(단순한 분류 모델)를 스펙트로그램에 쓰면 시험 정확도가 <strong>1.000</strong>이고, 원래 파형에 쓰면 <strong>0.644</strong>입니다. 소리마다 음높이가 조금씩 달라서 파형의 개별 샘플은 예제끼리 맞아떨어지지 않지만, 스펙트로그램의 에너지 모양은 거의 변하지 않기 때문입니다. 실제 시스템은 사람의 귀가 느끼는 방식으로 주파수 칸을 배치한 <em>log-mel</em> 스펙트로그램을 씁니다. Whisper 같은 음성 인식기는 log-mel 스펙트로그램을 입력받아 글을 내놓는 인코더-디코더 트랜스포머이고, 글을 음성으로 바꾸는 모델은 반대 방향으로 동작합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-spectrogram-accuracy.ko.png" alt="가로 막대 두 개. 같은 로지스틱 회귀의 시험 정확도가 스펙트로그램에서는 1.000(초록), 원래 파형에서는 0.644(빨강)이다."><figcaption>같은 분류기라도 소리를 그림으로 바꾸어 주면 정확도가 크게 오릅니다.</figcaption></figure>
 
-<h2>6. 글로 그림과 영상 만들기</h2>
+<h2 id="s6-ko">6. 글로 그림과 영상 만들기</h2>
 <div class="intuition">
 <p>지금까지 "글을 숫자로 바꾸는 법"과 "숫자에서 그림을 만드는 법"을 따로 배웠습니다. 둘을 이으면 글에서 그림이 나옵니다. 글을 숫자로 바꾸는 쪽이 이 장이고, 숫자에서 그림을 만드는 쪽이 앞 장입니다.</p>
 </div>
 <p>글-그림 시스템은 이 장과 앞 장을 합친 것입니다. 텍스트 인코더가 프롬프트를 벡터로 바꾸고, 확산 모델(<a class="xref" href="../diffusion/" title="확산 모델">35장</a>)이 그 벡터를 조건으로 삼아 그림을 만들며, 가이던스가 프롬프트를 얼마나 엄격히 따를지 조절합니다. 영상 생성은 같은 생각을 시간 방향으로 넓힌 것이어서 계산 비용이 몇 배로 늘어납니다. 최근에는 글, 그림, 소리를 하나의 토큰 흐름으로 보고 한 트랜스포머 안에서 모두 처리하는 모델도 나오고 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/multimodal/media/fig-text-to-image.ko.png" alt="위쪽 줄에서 '프롬프트'가 텍스트 인코더를 지나 벡터 네모 두 개(조건)가 되어 확산 모델로 들어가고, 위의 '가이던스' 상자가 확산 모델을 조절하며, 확산 모델에서 '그림'이 나온다. 아래 줄에는 네모 네 개가 시간 화살표를 따라 늘어선 '영상'이 있다."><figcaption>글을 벡터로 바꾸는 쪽과 벡터에서 그림을 만드는 쪽을 이으면 글에서 그림이 나옵니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>글, 그림, 소리, 영상은 인코더를 거쳐 모두 <strong>벡터의 줄</strong>이 되고, 같은 트랜스포머로 처리할 수 있습니다. 비전 트랜스포머는 그림을 패치로 잘라 단어처럼 씁니다.</li>
@@ -393,7 +423,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 위의 손계산 예에서 그림 0의 정답 확률이 0.834라면 벌점 −log(0.834)는 얼마인가요? 정답 확률이 0.5이면 얼마인가요? <em>힌트: log는 자연로그입니다. 확률이 0.5라면 벌점은 0.693입니다.</em></li>
@@ -947,9 +977,13 @@ saved spectrograms.png</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/36-multimodal.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/36-multimodal.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-clip_digits"><span lang="en">A tiny CLIP for digits and captions</span><span lang="ko">숫자와 캡션을 위한 작은 CLIP</span></a></li><li><a href="#ex-audio_spectrogram"><span lang="en">Sound as an image: spectrograms</span><span lang="ko">그림이 된 소리: 스펙트로그램</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The Rosetta Stone: one document, three scripts (1799)</a></li></ul></li><li><a href="#s1-en">1. Everything becomes a list of numbers (a vector)</a></li><li><a href="#s2-en">2. Learning from pairs: contrastive learning and CLIP</a></li><li><a href="#s3-en">3. Zero-shot classification and finding pictures with words</a></li><li><a href="#s4-en">4. Vision-language models: giving a language model eyes</a></li><li><a href="#s5-en">5. Sound: seeing it instead of hearing it</a></li><li><a href="#s6-en">6. Making pictures and video from words</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>로제타석: 한 문서, 세 가지 글 (1799년)</a></li></ul></li><li><a href="#s1-ko">1. 모든 것은 숫자 목록(벡터)이 된다</a></li><li><a href="#s2-ko">2. 짝으로 배우기: 대조 학습과 CLIP</a></li><li><a href="#s3-ko">3. 제로샷 분류와 글로 그림 찾기</a></li><li><a href="#s4-ko">4. 비전-언어 모델: 언어 모델에게 눈을 달아 주기</a></li><li><a href="#s5-ko">5. 소리: 귀로 듣는 대신 눈으로 보기</a></li><li><a href="#s6-ko">6. 글로 그림과 영상 만들기</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-clip_digits"><span lang="en">A tiny CLIP for digits and captions</span><span lang="ko">숫자와 캡션을 위한 작은 CLIP</span></a></li><li><a href="#ex-audio_spectrogram"><span lang="en">Sound as an image: spectrograms</span><span lang="ko">그림이 된 소리: 스펙트로그램</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

@@ -118,21 +118,23 @@
 <p><strong>What this chapter does:</strong> Going one step beyond route finding, you learn how to find an <em>order of actions</em>, such as "in what order do I stack the blocks?" You practise the STRIPS way of writing states and actions as sets of facts by hand, let a planner find the order by search, and see how to replan when the world does not follow the plan, and how plans written by LLMs differ.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Cooking has an order, "prepare ingredients → fry → serve", and a wrong order gives a wrong result. <strong>Arranging the order of actions in advance to reach a goal</strong> is planning. People do it all the time, but for a computer to do it, we must state exactly "what can be done, and how the world changes when it is done".</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>A spacecraft that made its own plan (1999)</h3>
 <p>In October 1998, NASA launched a probe called Deep Space 1. On board was an AI program named Remote Agent. People on the ground would give it only big goals, such as "take pictures". The software was meant to plan the order of actions itself, carry them out, and, if something broke, find the cause and fix the plan. It was a test of letting software fly a spacecraft by itself.</p>
 <p>The experiment began on 17 May 1999. Before a day had passed, a problem appeared. The software switched the ion engine on but did not switch it off, and the plan stopped at about 70 percent of its goals. The ground team found a timing error at the moment when two parts of the program exchanged information. It had never shown up in about 3,000 test runs on Earth. The team worked around it for the time being and asked Remote Agent to make a new plan. On 21 May it flew the spacecraft on its own again for six hours, and the experiment was reported to have met all its objectives.</p>
-<figure class="story-figure"><img src="../content/planning/media/story.en.png" alt="A sketch in time order. The top row shows three steps of plan 1 (take pictures, ion engine on, ion engine off); the last step is dashed and marked as never run. Below it are the problem, a timing error, and the ground team's check. At lower right a green row is the new plan 2."><figcaption>This is a sketch of the story's flow, not the real schedule. When one step of a plan does not run, a new plan is made for the goals that remain.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/planning/media/story.en.png" alt="A sketch in time order. The top row shows three steps of plan 1 (take pictures, ion engine on, ion engine off); the last step is dashed and marked as never run. Below it are the problem, a timing error, and the ground team's check. At lower right a green row is the new plan 2."><figcaption>This is a sketch of the story's flow, not the real schedule. When one step of a plan does not run, a new plan is made for the goals that remain.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-story-numbers.en.png" alt="A timeline with three dots: October 1998 launch, 17 May 1999 experiment starts, 21 May 1999 six hours in control again. Below left, a bar is filled to about 70 percent of the goal; below right, the number of times the error showed up in about 3,000 ground runs is 0."><figcaption>The dates and numbers of the story in one place. An error that never showed up in ground tests stopped the plan in space. The timeline is not drawn to scale.</figcaption></figure>
 <p>The story shows both themes of this chapter. One is <strong>planning</strong>: taking a goal and working out the order of actions yourself. The other is <strong>replanning</strong>: making a new plan when the world does not follow the old one. It also reminds us that the software that makes plans is itself a program written by people, and can have bugs.</p>
 <p class="story-source">Sources: <a href="https://www.jpl.nasa.gov/news/remote-agent-experiment-meets-all-objectives/">NASA JPL — Remote Agent Experiment Meets All Objectives</a> · <a href="https://en.wikipedia.org/wiki/Remote_Agent">Wikipedia — Remote Agent</a></p>
 </div>
 <p>A navigation app plans a route, a delivery robot plans the order in which to move goods in a warehouse, a factory plans the order in which machines work, and a space probe, whose radio link to Earth is slow, has its commands planned and sent ahead. Nowadays LLM agents also make plans like "first search, then summarise, and finally write the mail". But plans do not always run as made. A road gets blocked, or a door closes. So this chapter covers both <em>how to make a plan</em> and <em>how to make it again when it goes wrong</em>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-order-matters.en.png" alt="Two rows of three boxes joined by arrows. The green top row is prepare, stir-fry, plate; the red bottom row is plate, stir-fry, prepare. The labels on the right say right order and wrong order."><figcaption>The same three actions give different results in different orders. Planning means finding the order of the actions, not just the actions. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Writing states and actions as facts: STRIPS and PDDL</h2>
+<h2 id="s1-en">1. Writing states and actions as facts: STRIPS and PDDL</h2>
 <div class="intuition">
 <p>Suppose you describe the blocks on a desk to someone over the phone: "C is on A, A and B are on the table, and the tops of C and B are free." That <strong>list of true facts</strong> is a state. An action is a rule: "when these facts are true you may do it, and after it these facts disappear and those facts appear".</p>
 </div>
@@ -146,6 +148,7 @@
 <dt>set</dt><dd>a collection of items with no order and no repeats. Written with <code>{ }</code> in Python</dd>
 </dl></div>
 <p>The example <a href="#ex-strips_by_hand">strips_by_hand.py</a> puts this idea into code. In a world with three blocks (A, B, C) the start state is: C is on A, A and B are on the table, and the tops of C and B are free. That is {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}. The goal is "A on B, and B on C".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-blocks-start-goal.en.png" alt="On the left, blocks on a table: C sits on A and B stands alone, with the fact list {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}. On the right, a tower with B on C and A on top of B, with the goal {on(A,B), on(B,C)}; the arrow between them says which actions?"><figcaption>A state is the picture of the blocks written down as a list of facts. The goal lists only the two facts we want, not every fact. A sketch of the idea.</figcaption></figure>
 <p>Look at one action. <code>unstack(C,A)</code> (lift C off A and put it on the table) is defined like this.</p>
 <table>
 <tr><th>Part</th><th>Content</th></tr>
@@ -157,6 +160,7 @@
 <p class="formula">new state = (state − delete list) ∪ add list</p>
 <p class="read">How to read it: "The new state is the current state with the facts of the delete list removed, joined with the facts of the add list." − means removing from a set, and ∪ is the union (collecting the items of both sets).</p>
 <p>Applied to the start state, on(C,A) disappears and ontable(C) and clear(A) appear. The remaining facts (ontable(A), ontable(B), clear(B), clear(C)) were not mentioned but <em>stay as they are</em>. That is the big advantage of STRIPS: we do not have to write down everything that an action does <em>not</em> change. (Having to write all that down is called the <em>frame problem</em>.)</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-unstack-effect.en.png" alt="The left column lists the five facts of the start state, with only on(C,A) in red. In the middle are unstack(C,A), a box to take away the delete list on(C,A) and a box to add ontable(C) and clear(A). The right column lists six facts, with only clear(A) and ontable(C) in green."><figcaption>One red fact leaves and two green facts arrive; every other fact stays. This is new state = (state − delete list) ∪ add list in action.</figcaption></figure>
 <p>This is what the example prints when it runs a plan of three steps all the way.</p>
 <table>
 <tr><th>Step</th><th>Action</th><th>Preconditions hold?</th><th>Facts true after the action</th></tr>
@@ -166,16 +170,18 @@
 <tr><td>3</td><td>stack(A,B)</td><td>True</td><td>clear(A), on(A,B), on(B,C), ontable(C)</td></tr>
 </table>
 <p>The last state contains both goal facts, on(A,B) and on(B,C), so we get <code>goal reached: True</code>. In the language of sets: "the goal set is a subset of the state set" (<code>goal &lt;= state</code>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-plan-three-steps.en.png" alt="Four pictures of blocks from left to right. At the start C is on A and B stands alone; after unstack(C,A) all three blocks are on the table; after stack(B,C) B is on C; after stack(A,B) the tower C, B, A is built and the label says goal reached."><figcaption>Follow the three steps of the table as pictures. Each action changes the world a little, and the last picture matches the goal.</figcaption></figure>
 <p>See what the preconditions do. If we try <code>stack(A,B)</code> straight away in the start state, the precondition clear(A) is missing, because C is on A. The example prints <code>applicable = False</code> and <code>missing preconditions: ['clear(A)']</code>. A planner makes such checks at every step.</p>
-<h3>PDDL: a common language for planning problems</h3>
+<h3 id="s1-1-en">PDDL: a common language for planning problems</h3>
 <p>This way of writing began with the STRIPS planner in 1971, and today it continues in the planning domain definition language <strong>PDDL</strong>. One action is written like this.</p>
 <pre><code>(:action stack
   :parameters (?x ?y)
   :precondition (and (clear ?x) (clear ?y) (ontable ?x))
   :effect (and (on ?x ?y) (not (clear ?y)) (not (ontable ?x))))</code></pre>
 <p>How to read it: <code>?x</code> and <code>?y</code> are places (variables) where any block may go, <code>precondition</code> holds the preconditions, and in <code>effect</code> the items with <code>not</code> are the delete list and the others the add list. In PDDL the <em>domain file</em> holds such action rules, and the <em>problem file</em> holds the block names, the start state and the goal. So the same domain file serves 3 blocks or 300.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-domain-and-problem.en.png" alt="On the left are two problem files (3 blocks and 300 blocks); in the middle is a domain file box with the action rules stack, unstack and move. Arrows from each problem file and from the domain file go into a planner, and the planner produces a plan."><figcaption>The action rules are written once in the domain file; only the problem file changes. So the same domain file serves 3 blocks or 300. A sketch of the idea.</figcaption></figure>
 
-<h2>2. Searching for a plan</h2>
+<h2 id="s2-en">2. Searching for a plan</h2>
 <div class="intuition">
 <p>Finding a plan is like finding a way through a maze. Try every action you can do in the present state, then from each new state try every action you can do, widening the search until a goal state appears. The only difference from route finding is that the "square" is replaced by a "set of facts" as the state.</p>
 </div>
@@ -185,7 +191,7 @@
 <dt>ground action</dt><dd>an action with real block names put in place of the variables. Example: stack(B,C)</dd>
 <dt>domain-independent heuristic</dt><dd>a heuristic that the planner makes automatically from the action rules alone, without knowing the specific problem</dd>
 </dl></div>
-<h3>Forward planning</h3>
+<h3 id="s2-1-en">Forward planning</h3>
 <p>The example <a href="#ex-strips_blocks">strips_blocks.py</a> generates the rules of the previous section for every pair of blocks, and finds a plan with the breadth-first search of <a class="xref" href="../search/" title="Search I: Problem Solving by Search">Chapter 9</a>. With three blocks there are 18 actions in all: 6 <code>stack</code> actions (moving one block from the table onto another; 6 ordered pairs), 6 <code>unstack</code> actions (putting it back on the table), and 6 <code>move</code> actions (moving a block directly from one block onto another; 6 ordered triples).</p>
 <p>The search puts the start state into a waiting line (a queue), takes out the state that has waited longest, checks whether the goal holds, and if not applies every possible action and puts the new states into the queue. States seen before are skipped. For the Sussman anomaly the planner meets 13 states and finds these three steps.</p>
 <table>
@@ -195,13 +201,16 @@
 <tr><td>3</td><td>stack(A,B)</td></tr>
 </table>
 <p>It is the same plan as the one we ran by hand in the previous section. The example replays the plan and checks <code>goal reached: True</code> at the end. This problem is a famous one, called the <strong>Sussman anomaly</strong>. If you try to achieve "A on B" first, you must undo it later in order to put B on C. If you achieve "B on C" first, A is buried under B and C. The goals cannot be finished one at a time; they must be interleaved. A planner that searches over whole states does this naturally.</p>
-<h3>Backward planning</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-sussman-anomaly.en.png" alt="On the left is the start state (C on A, B alone) with two arrows branching out. The upper picture shows A put on B first, and says that putting B on C afterwards means undoing it. The lower picture shows B put on C first, giving a tower A, C, B in which A is buried."><figcaption>Finishing one goal first means undoing it to reach the other. That is why the earlier three-step plan has to interleave the two goals.</figcaption></figure>
+<h3 id="s2-2-en">Backward planning</h3>
 <p>Start from the goal and ask backwards: which action could achieve part of the goal, and what must hold before that action? Backward planning considers only actions that are relevant to the goal, so it helps when many actions are possible but few matter for the goal.</p>
-<h3>Domain-independent heuristics</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-forward-backward.en.png" alt="The top row is forward planning: start state, applicable actions, new state and goal joined by arrows pointing right. The bottom row is backward planning: goal, an action that achieves it, its preconditions and start state joined by arrows pointing left."><figcaption>The two methods follow the same problem from opposite ends. Backward planning looks only at actions that matter for the goal. A sketch of the idea.</figcaption></figure>
+<h3 id="s2-3-en">Domain-independent heuristics</h3>
 <p>The real strength of writing states as facts is that the planner can <em>relax</em> the problem and compute heuristics automatically (<a class="xref" href="../heuristic-search/" title="Search II: Heuristics and Games">Chapter 10</a>). The classic way is to <strong>ignore the delete lists</strong>. A fact that has become true stays true, and we count how many actions this easier problem needs. That number cannot be more than the number of actions really needed, so it is a usable estimate for A*. Modern planners combine such heuristics with A* or greedy search and solve problems with hundreds of objects.</p>
 <p>To get a feeling for how fast states multiply: with 3 blocks there are 18 actions, but with 4 blocks there are 12 stack, 12 unstack and 24 move actions, 48 in all. When objects increase, actions and states explode, so real problems need heuristics.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-action-growth.en.png" alt="The table on the left shows 3 blocks giving stack 6, unstack 6, move 6, total 18, and 4 blocks giving 12, 12, 24, total 48. The bar chart on the right shows the number of ground actions growing quickly with 2 to 7 blocks: 4, 18, 48, 100, 180, 294."><figcaption>Each extra block adds more actions than the last one. The bars other than 3 and 4 blocks come from the same counting formula.</figcaption></figure>
 
-<h2>3. Hierarchical planning</h2>
+<h2 id="s3-en">3. Hierarchical planning</h2>
 <div class="intuition">
 <p>When going on a business trip to Busan, nobody starts by planning how to move their muscles. We plan in big steps first, "travel to Busan → check in at the hotel → attend the meeting", and fill in the details later. Drawing the big picture first and making it more concrete step by step is hierarchical planning.</p>
 </div>
@@ -210,8 +219,9 @@
 <dt>method</dt><dd>a rule saying "this high-level task can be done by doing these lower-level tasks in order"</dd>
 </dl></div>
 <p>A <strong>hierarchical task network</strong> (HTN) plans with high-level actions such as "travel to Busan" and, using a <em>library of methods</em>, makes them concrete step by step down to primitive actions. For example, if the method library holds "travel = go to the station, take the KTX, take a taxi" and "travel = drive", the planner picks the method that fits the situation. Hierarchy greatly cuts the number of cases to search. It also matches the way organisations, games and robots actually structure their tasks.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-htn-decomposition.en.png" alt="From the top box, business trip to Busan, arrows go down to three boxes: travel to Busan, check in, attend meeting. Two dashed arrows leave travel to Busan: method 1 is a chain go to the station, take the KTX, take a taxi, and method 2 is a single box, drive."><figcaption>Big steps come first, then a method is chosen and split into basic actions. One high-level task can have more than one method. A sketch of the idea.</figcaption></figure>
 
-<h2>4. Planning and acting in the real world: monitoring and replanning</h2>
+<h2 id="s4-en">4. Planning and acting in the real world: monitoring and replanning</h2>
 <div class="intuition">
 <p>A navigation app gives you a route, but if an accident ahead blocks the road, it finds a new one. It <strong>notices</strong> that the first plan has gone wrong and <strong>makes it again</strong> from where you are. A plan is not made once and finished; it is something we keep checking against the world.</p>
 </div>
@@ -228,6 +238,7 @@
 <tr><td>Conditional planning</td><td>plan the branches in advance: "if the door is closed, take the other corridor"</td></tr>
 <tr><td>Continuous planning</td><td>keep planning while acting; the goals may change at any time</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-plan-monitor-replan.en.png" alt="An arrow goes from make a plan to the monitor box. If the check says yes, the robot acts and comes back to the monitor before the next act. If it says no, a red arrow goes down to the replan box, and from there back to a new plan."><figcaption>Planning is not done once: it is a loop that checks before every action. When a check fails, the planner plans again from the current state. A sketch of the idea.</figcaption></figure>
 <p>In the example <a href="#ex-replanning">replanning.py</a> a delivery robot does plan–act–monitor–replan. In the floor plan <code>#</code> is a wall, <code>R</code> the robot, <code>G</code> the goal and <code>D</code> the door. In the robot's model the door is open, so A* plans an <strong>18-step</strong> route (<code>*</code>) through the door.</p>
 <pre>
 #############
@@ -249,10 +260,11 @@
 #############
 </pre>
 <p>The <code>X</code> in the picture is the closed door. The robot goes round to the left, along the bottom corridor to the right, up into the room on the other side of the door, and through the top corridor to the goal. In the end it reaches the goal at time 30 (the first 6 steps plus the 24 steps of the new plan) (<code>goal reached: True</code>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-replan-floor.en.png" alt="Two floor plans side by side. On the left, at t=0, an 18-step path from the robot R through the door D to the goal G is shaded. On the right, at t=6, the robot stands in front of the closed door X, and a 24-step new path around through the lower corridor is shaded."><figcaption>These are the two floor plans printed by the example. Same robot, same goal: once the door closes, the plan changes from 18 steps to 24.</figcaption></figure>
 <p>The robot in this example checks only the <em>next</em> step. If it had re-checked the whole remaining plan whenever it perceived something new, it would have noticed the closed door sooner. And if there were no way round, the robot would print "no route left" and stop. In real life such a case needs a plan for telling a person or changing the goal. The <em>Try</em> cell of the example lets you test this yourself.</p>
 <div class="key"><p><strong>Plan, act, monitor, replan</strong> &mdash; the same loop runs inside today's LLM agents (<a class="xref" href="../llm-agents/" title="LLM Agents">Chapter 42</a>), delivery robots (<a class="xref" href="../robot-control/" title="Planning, Control and ROS 2">Chapter 47</a>), and navigation apps that re-route around a traffic jam.</p></div>
 
-<h2>5. Classical planners and LLM plans</h2>
+<h2 id="s5-en">5. Classical planners and LLM plans</h2>
 <div class="intuition">
 <p>A classical planner is a meticulous accountant who calculates by following the rule book word for word, and an LLM is a smooth-talking adviser who knows a lot about the world. The accountant makes no mistakes but someone must write the rule book; the adviser knows much but sometimes says something plausible and false. Together they can cover each other's weaknesses.</p>
 </div>
@@ -264,8 +276,9 @@
 <tr><td>Weakness</td><td>someone has to write the model</td><td>does not check validity by itself</td></tr>
 </table>
 <p>A productive combination is this: let the LLM translate the request into PDDL or propose a plan, and let a classical planner or a validator check it before anything is executed. Checking the preconditions step by step, like the <code>applicable</code> function in the example, is the heart of a validator.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-llm-proposes-planner-checks.en.png" alt="A plain-language request goes to an LLM box, which proposes a plan or PDDL and passes it to a planner / validator box. If the plan is valid a green arrow leads to run it; if a precondition is violated a red arrow leads to do not run."><figcaption>The LLM proposes from its broad knowledge, and the validator checks the proposal against the rules. Only a checked plan is run. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li><strong>Planning</strong> is finding an order of actions that reaches a goal. A state is a set of true facts, and an action is written with preconditions, an add list and a delete list (STRIPS, PDDL).</li>
@@ -276,7 +289,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Starting from the state after step 2 in the table of section 2, {clear(A), clear(B), on(B,C), ontable(A), ontable(C)}, what is the state after the action <code>unstack(B,C)</code> (lift B off C and put it on the table)? Write its preconditions, add list and delete list first. <em>Hint: the preconditions are clear(B), on(B,C). The delete list is just on(B,C), and the add list is ontable(B), clear(C).</em></li>
@@ -294,21 +307,23 @@
 <p><strong>이 장에서 하는 일:</strong> 길 찾기에서 한 걸음 나아가, "블록을 어떤 순서로 쌓을까"처럼 <em>행동의 순서</em>를 찾는 방법을 배웁니다. 상태와 행동을 사실의 집합으로 적는 STRIPS 표현을 손으로 익히고, 계획기가 그 순서를 탐색으로 찾게 하며, 세계가 계획대로 흘러가지 않을 때 다시 계획하는 방법과 LLM이 쓰는 계획과의 차이를 봅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>요리는 "재료 손질 → 볶기 → 담기"처럼 순서가 있고, 순서가 틀리면 결과도 틀립니다. 이렇게 <strong>목표를 이루려고 행동의 순서를 미리 짜는 것</strong>이 계획입니다. 사람은 이를 늘 하지만, 컴퓨터가 하려면 "무엇을 할 수 있고, 하면 세상이 어떻게 바뀌는지"를 정확히 적어 줘야 합니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>우주선이 스스로 세운 계획 (1999년)</h3>
 <p>1998년 10월 NASA는 딥 스페이스 1호라는 탐사선을 쏘아 올렸습니다. 이 탐사선에는 "리모트 에이전트"라는 인공지능 소프트웨어가 실려 있었습니다. 지상의 사람이 "사진을 찍어라" 같은 큰 목표만 주면, 이 소프트웨어가 스스로 행동의 순서를 계획하고 실행하고, 고장이 나면 원인을 찾아 계획을 고치도록 만들어졌습니다. 소프트웨어가 우주선을 며칠 동안 직접 운전해 보는 실험이었습니다.</p>
 <p>실험은 1999년 5월 17일에 시작되었습니다. 그런데 하루가 지나기 전에 문제가 생겼습니다. 소프트웨어가 이온 엔진을 켰지만 끄지 못했고, 계획은 목표의 약 70퍼센트에서 멈췄습니다. 지상 팀이 조사해 보니 프로그램의 두 부분이 정보를 주고받는 순간의 타이밍 오류였습니다. 지상에서 약 3,000번 돌려 볼 때는 한 번도 나타나지 않던 오류였습니다. 팀은 임시로 이 문제를 피해 가게 하고, 리모트 에이전트에게 새 계획을 세우게 했습니다. 5월 21일에는 6시간 동안 다시 스스로 우주선을 운전했고, 실험은 목표를 모두 달성했다고 발표되었습니다.</p>
-<figure class="story-figure"><img src="../content/planning/media/story.ko.png" alt="시간 순서로 그린 스케치. 위쪽 줄에는 계획 1의 단계 세 개(카메라 촬영, 이온 엔진 켜기, 이온 엔진 끄기)가 있고 마지막 단계가 점선으로 표시되어 실행되지 않았다고 적혀 있다. 그 아래에 타이밍 오류라는 문제와 지상 팀의 점검이 있고, 오른쪽 아래의 초록색 줄이 새로 세운 계획 2다."><figcaption>실제 일정이 아니라 이야기의 흐름을 그린 스케치입니다. 계획의 한 단계가 실행되지 않으면, 남은 목표로 새 계획을 세웁니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/planning/media/story.ko.png" alt="시간 순서로 그린 스케치. 위쪽 줄에는 계획 1의 단계 세 개(카메라 촬영, 이온 엔진 켜기, 이온 엔진 끄기)가 있고 마지막 단계가 점선으로 표시되어 실행되지 않았다고 적혀 있다. 그 아래에 타이밍 오류라는 문제와 지상 팀의 점검이 있고, 오른쪽 아래의 초록색 줄이 새로 세운 계획 2다."><figcaption>실제 일정이 아니라 이야기의 흐름을 그린 스케치입니다. 계획의 한 단계가 실행되지 않으면, 남은 목표로 새 계획을 세웁니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-story-numbers.ko.png" alt="위쪽에는 점이 세 개 찍힌 시간선이 있다: 1998년 10월 발사, 1999년 5월 17일 실험 시작, 1999년 5월 21일 6시간 다시 운전. 아래 왼쪽에는 막대가 목표의 약 70퍼센트까지 채워져 있고, 오른쪽에는 지상에서 약 3,000번 돌려 볼 때 오류가 나타난 횟수가 0이라고 적혀 있다."><figcaption>이야기에 나온 날짜와 숫자를 모았습니다. 지상 시험에서 한 번도 보이지 않던 오류가 우주에서 계획을 멈추게 했습니다. 시간선의 눈금은 비례하지 않습니다.</figcaption></figure>
 <p>이 이야기는 이 장의 두 가지 주제를 함께 보여 줍니다. 하나는 목표를 받아 <strong>행동의 순서를 스스로 짜는 계획</strong>이고, 다른 하나는 세상이 계획대로 움직이지 않을 때 <strong>다시 계획하는 것</strong>입니다. 그리고 계획을 짜는 소프트웨어도 사람이 만든 프로그램이어서 오류가 있을 수 있다는 점도 알려 줍니다.</p>
 <p class="story-source">출처: <a href="https://www.jpl.nasa.gov/news/remote-agent-experiment-meets-all-objectives/">NASA JPL — Remote Agent Experiment Meets All Objectives</a> · <a href="https://en.wikipedia.org/wiki/Remote_Agent">Wikipedia — Remote Agent</a></p>
 </div>
 <p>내비게이션은 경로를 계획하고, 배달 로봇은 창고에서 물건을 옮기는 순서를 계획하며, 공장은 기계가 일하는 순서를 계획하고, 우주 탐사선은 지구와 통신이 느려서 명령을 미리 짜서 보냅니다. 요즘은 LLM 에이전트도 "먼저 검색하고, 그다음 요약하고, 마지막에 메일을 쓴다" 같은 계획을 세웁니다. 그런데 계획은 세운 대로만 흘러가지 않습니다. 길이 막히기도 하고 문이 닫히기도 합니다. 그래서 이 장은 <em>계획을 세우는 법</em>과 <em>계획이 틀어졌을 때 다시 세우는 법</em>을 함께 다룹니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-order-matters.ko.png" alt="상자 세 개가 화살표로 이어진 줄이 두 개 있다. 위쪽 초록 줄은 재료 손질, 볶기, 담기 순서이고, 아래쪽 빨간 줄은 담기, 볶기, 재료 손질 순서다. 각 줄 오른쪽에 맞는 순서와 틀린 순서라고 적혀 있다."><figcaption>같은 세 행동이라도 순서에 따라 결과가 달라집니다. 계획은 행동 자체가 아니라 행동의 순서를 찾는 일입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 상태와 행동을 사실로 쓰기: STRIPS와 PDDL</h2>
+<h2 id="s1-ko">1. 상태와 행동을 사실로 쓰기: STRIPS와 PDDL</h2>
 <div class="intuition">
 <p>책상 위의 블록 배치를 누군가에게 전화로 설명한다고 해 보세요. "C가 A 위에 있고, A와 B는 탁자 위에 있고, C와 B 위는 비어 있어요." 이렇게 <strong>참인 사실을 쭉 나열한 것</strong>이 상태입니다. 행동은 "이 사실들이 참일 때 할 수 있고, 하고 나면 이 사실이 사라지고 저 사실이 생긴다"라는 규칙입니다.</p>
 </div>
@@ -322,6 +337,7 @@
 <dt>집합 (set)</dt><dd>순서도 중복도 없는 항목의 모음. Python에서는 <code>{ }</code>로 쓴다</dd>
 </dl></div>
 <p>예제 <a href="#ex-strips_by_hand">strips_by_hand.py</a>가 이 생각을 코드로 옮깁니다. 블록 세 개(A, B, C)가 있는 세계에서 시작 상태는 이렇습니다. C가 A 위에 있고, A와 B는 탁자 위에 있으며, C와 B 위는 비어 있습니다. 즉 {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}입니다. 목표는 "A가 B 위에, B가 C 위에"입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-blocks-start-goal.ko.png" alt="왼쪽에는 탁자 위에 A 위에 C가 얹히고 B는 따로 놓인 블록들과 사실 목록 {on(C,A), ontable(A), ontable(B), clear(C), clear(B)}가 있다. 오른쪽에는 C 위에 B, 그 위에 A가 쌓인 탑과 목표 {on(A,B), on(B,C)}가 있고, 가운데 화살표에 행동의 순서?라고 적혀 있다."><figcaption>상태는 블록 그림을 사실의 목록으로 옮겨 적은 것입니다. 목표는 모든 사실이 아니라 이루고 싶은 사실 두 개만 적습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>행동 하나를 봅시다. <code>unstack(C,A)</code>(C를 A에서 들어 탁자 위에 내리기)는 다음과 같이 정의합니다.</p>
 <table>
 <tr><th>부분</th><th>내용</th></tr>
@@ -333,6 +349,7 @@
 <p class="formula">새 상태 = (상태 − 삭제 목록) ∪ 추가 목록</p>
 <p class="read">읽는 법: "새 상태는, 현재 상태에서 삭제 목록의 사실을 뺀 집합에 추가 목록의 사실을 합친 것." −는 집합에서 빼기, ∪는 합집합(두 집합의 항목을 모두 모음)입니다.</p>
 <p>시작 상태에 적용하면 on(C,A)가 사라지고 ontable(C)와 clear(A)가 생깁니다. 나머지 사실(ontable(A), ontable(B), clear(B), clear(C))은 언급하지 않았지만 <em>그대로 남습니다</em>. 이것이 STRIPS의 큰 장점입니다. 행동이 바꾸지 <em>않는</em> 모든 것을 일일이 적을 필요가 없습니다. (이렇게 적어야 하는 부담을 <em>프레임 문제</em>라고 부릅니다.)</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-unstack-effect.ko.png" alt="왼쪽 열에는 시작 상태의 사실 다섯 개가 있고 on(C,A)만 빨간색이다. 가운데에는 unstack(C,A)와, 삭제 목록 빼기 on(C,A), 추가 목록 더하기 ontable(C), clear(A) 상자가 있다. 오른쪽 열에는 사실 여섯 개가 있고 clear(A)와 ontable(C)만 초록색이다."><figcaption>빨간 사실 하나가 빠지고 초록 사실 둘이 더해졌을 뿐, 나머지 사실은 그대로입니다. 이것이 새 상태 = (상태 − 삭제 목록) ∪ 추가 목록의 모습입니다.</figcaption></figure>
 <p>세 단계로 이루어진 계획을 예제가 끝까지 실행한 결과입니다.</p>
 <table>
 <tr><th>단계</th><th>행동</th><th>전제 조건 성립?</th><th>행동 후 참인 사실</th></tr>
@@ -342,16 +359,18 @@
 <tr><td>3</td><td>stack(A,B)</td><td>True</td><td>clear(A), on(A,B), on(B,C), ontable(C)</td></tr>
 </table>
 <p>마지막 상태에 목표 사실 on(A,B)와 on(B,C)가 모두 들어 있으므로 <code>goal reached: True</code>입니다. 집합 말로는 "목표 집합이 상태 집합의 부분집합이다"(<code>goal &lt;= state</code>)입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-plan-three-steps.ko.png" alt="블록 그림 네 장이 왼쪽에서 오른쪽으로 놓여 있다. 시작은 A 위에 C, 따로 B이고, unstack(C,A) 뒤에는 세 블록이 모두 탁자 위에 있다. stack(B,C) 뒤에는 C 위에 B가 있고, stack(A,B) 뒤에는 C, B, A 순서로 쌓인 탑이 되어 목표 달성이라고 적혀 있다."><figcaption>표의 세 단계를 블록 그림으로 따라가 보세요. 행동마다 세계가 한 칸씩 바뀌고, 마지막 그림이 목표와 같습니다.</figcaption></figure>
 <p>전제 조건이 하는 일도 봅시다. 시작 상태에서 <code>stack(A,B)</code>를 바로 하려고 하면, 전제 조건 중 clear(A)가 빠져 있습니다. C가 A 위에 있기 때문입니다. 예제 출력은 <code>applicable = False</code>와 <code>missing preconditions: ['clear(A)']</code>를 보여 줍니다. 계획기는 이런 확인을 모든 단계에서 합니다.</p>
-<h3>PDDL: 계획 문제를 쓰는 공통 언어</h3>
+<h3 id="s1-1-ko">PDDL: 계획 문제를 쓰는 공통 언어</h3>
 <p>이 표현은 1971년 STRIPS 계획기에서 시작되었고, 오늘날에는 <strong>PDDL</strong>이라는 계획 영역 정의 언어로 이어졌습니다. 행동 하나는 이렇게 씁니다.</p>
 <pre><code>(:action stack
   :parameters (?x ?y)
   :precondition (and (clear ?x) (clear ?y) (ontable ?x))
   :effect (and (on ?x ?y) (not (clear ?y)) (not (ontable ?x))))</code></pre>
 <p>읽는 법: <code>?x</code>, <code>?y</code>는 아무 블록이나 들어갈 자리(변수)이고, <code>precondition</code>은 전제 조건, <code>effect</code>에서 <code>not</code>이 붙은 것은 삭제 목록, 안 붙은 것은 추가 목록입니다. PDDL에서 <em>도메인 파일</em>은 이런 행동 규칙을, <em>문제 파일</em>은 블록 이름, 시작 상태, 목표를 담습니다. 그래서 같은 도메인 파일이 블록 3개에도 300개에도 쓰입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-domain-and-problem.ko.png" alt="왼쪽에 문제 파일 두 개(블록 3개, 블록 300개)가 있고 가운데에 행동 규칙 stack, unstack, move가 적힌 도메인 파일 상자가 있다. 각 문제 파일과 도메인 파일에서 화살표가 계획기로 가고, 계획기에서 계획으로 이어진다."><figcaption>행동 규칙은 도메인 파일에 한 번만 쓰고, 문제 파일만 바꿔 끼웁니다. 그래서 블록 3개에도 300개에도 같은 도메인 파일을 쓸 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>2. 계획 탐색하기</h2>
+<h2 id="s2-ko">2. 계획 탐색하기</h2>
 <div class="intuition">
 <p>계획 찾기는 미로 찾기와 같습니다. 지금 상태에서 할 수 있는 행동을 모두 해 보고, 그 결과로 생긴 새 상태에서 또 할 수 있는 행동을 해 보면서 목표 상태가 나올 때까지 넓혀 갑니다. 길 찾기와 다른 점은, "칸"이 아니라 "사실의 집합"이 상태라는 것뿐입니다.</p>
 </div>
@@ -361,7 +380,7 @@
 <dt>구체적 행동 (ground action)</dt><dd>변수 자리에 실제 블록 이름을 넣은 행동. 예: stack(B,C)</dd>
 <dt>도메인 독립 휴리스틱</dt><dd>특정 문제를 몰라도 행동 규칙만 보고 계획기가 자동으로 만드는 휴리스틱</dd>
 </dl></div>
-<h3>전방 계획</h3>
+<h3 id="s2-1-ko">전방 계획</h3>
 <p>예제 <a href="#ex-strips_blocks">strips_blocks.py</a>는 앞 절의 규칙을 모든 블록 쌍에 대해 만들어 내고, <a class="xref" href="../search/" title="탐색 I: 탐색을 통한 문제 해결">9장</a>의 너비 우선 탐색으로 계획을 찾습니다. 블록 세 개로 만들 수 있는 행동은 모두 18개입니다. 블록 하나를 탁자에서 다른 블록 위로 옮기는 <code>stack</code> 6개(순서 있는 쌍 6가지), 그것을 탁자로 내리는 <code>unstack</code> 6개, 한 블록 위에서 다른 블록 위로 바로 옮기는 <code>move</code> 6개(순서 있는 세 개 6가지)입니다.</p>
 <p>탐색은 시작 상태에서 시작해 대기열(큐)에 상태를 넣고, 가장 오래 기다린 상태를 꺼내 목표가 이루어졌는지 보고, 아니면 가능한 행동을 모두 적용해 새 상태를 대기열에 넣습니다. 이미 본 상태는 건너뜁니다. 서스먼 변칙 문제에서 계획기는 상태 13개를 만나고 다음 세 단계를 찾아 냅니다.</p>
 <table>
@@ -371,13 +390,16 @@
 <tr><td>3</td><td>stack(A,B)</td></tr>
 </table>
 <p>앞 절에서 손으로 실행한 계획과 같습니다. 예제는 이 계획을 다시 실행해서 마지막에 <code>goal reached: True</code>를 확인합니다. 이 문제는 <strong>서스먼 변칙</strong>이라는 이름이 붙은 유명한 문제입니다. "A를 B 위에"를 먼저 이루려고 하면, 나중에 B를 C 위에 놓으려면 그것을 되돌려야 합니다. "B를 C 위에"를 먼저 이루면 A가 B와 C 밑에 깔립니다. 목표를 하나씩 끝낼 수 없고 둘을 엇갈려 처리해야 합니다. 상태 전체를 탐색하는 계획기는 이것을 자연스럽게 해냅니다.</p>
-<h3>후방 계획</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-sussman-anomaly.ko.png" alt="왼쪽에 시작 상태(A 위에 C, 따로 B)가 있고 화살표 두 개가 갈라진다. 위쪽 그림은 A를 B 위에 먼저 놓은 모습으로, 이어서 B를 C 위에 놓으려면 되돌려야 한다고 적혀 있다. 아래쪽 그림은 B를 C 위에 먼저 놓아 A 위에 C와 B가 쌓이고 A가 깔린 모습이다."><figcaption>한 목표를 먼저 끝내면 다른 목표를 이루려고 그것을 되돌려야 합니다. 그래서 두 목표를 엇갈려 처리하는 앞의 세 단계 계획이 필요합니다.</figcaption></figure>
+<h3 id="s2-2-ko">후방 계획</h3>
 <p>목표에서 시작해, 어떤 행동이 목표의 일부를 이룰 수 있는지, 그 행동 전에는 무엇이 성립해야 하는지를 거꾸로 묻습니다. 후방 계획은 목표와 관련 있는 행동만 고려하므로, 가능한 행동은 많지만 목표에 중요한 행동은 적을 때 유리합니다.</p>
-<h3>도메인 독립 휴리스틱</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-forward-backward.ko.png" alt="위쪽 줄은 전방 계획으로 시작 상태, 적용 가능한 행동, 새 상태, 목표가 오른쪽 화살표로 이어진다. 아래쪽 줄은 후방 계획으로 목표, 목표를 이루는 행동, 그 행동의 전제 조건, 시작 상태가 왼쪽 화살표로 이어진다."><figcaption>두 방법은 같은 문제를 반대 방향에서 따라갑니다. 후방 계획은 목표와 관련 있는 행동만 살펴봅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<h3 id="s2-3-ko">도메인 독립 휴리스틱</h3>
 <p>사실로 쓴 표현의 진짜 힘은 계획기가 문제를 <em>완화</em>해서 휴리스틱을 자동으로 계산할 수 있다는 것입니다 (<a class="xref" href="../heuristic-search/" title="탐색 II: 휴리스틱과 게임">10장</a>). 고전적인 방법은 <strong>삭제 목록을 무시하는</strong> 것입니다. 한번 참이 된 사실은 계속 참으로 두고, 이 쉬운 문제를 풀려면 행동이 몇 개 필요한지 셉니다. 그 수는 실제 필요한 행동 수보다 많을 리 없으니 A*에 쓸 수 있는 어림값이 됩니다. 현대 계획기는 이런 휴리스틱과 A* 또는 탐욕적 탐색을 결합해 객체가 수백 개인 문제도 풉니다.</p>
 <p>상태가 얼마나 빨리 늘어나는지 감을 잡아 봅시다. 블록이 3개면 행동이 18개이지만, 블록이 4개면 stack 12개, unstack 12개, move 24개로 48개가 됩니다. 객체가 늘면 행동과 상태가 폭발적으로 늘어나므로, 실제 문제에서는 휴리스틱이 꼭 필요합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-action-growth.ko.png" alt="왼쪽 표에는 블록 3개일 때 stack 6, unstack 6, move 6, 합계 18과, 블록 4개일 때 12, 12, 24, 합계 48이 적혀 있다. 오른쪽 막대그래프는 블록이 2개에서 7개로 늘 때 구체적 행동의 수가 4, 18, 48, 100, 180, 294로 빠르게 커지는 모습을 보여 준다."><figcaption>블록이 하나 늘 때마다 행동 수가 점점 더 크게 늘어납니다. 막대그래프의 3개와 4개 이외의 값은 같은 계산식으로 구했습니다.</figcaption></figure>
 
-<h2>3. 계층적 계획</h2>
+<h2 id="s3-ko">3. 계층적 계획</h2>
 <div class="intuition">
 <p>부산으로 출장 갈 때 근육을 어떻게 움직일지부터 계획하는 사람은 없습니다. "부산으로 이동 → 숙소 체크인 → 회의 참석"처럼 큰 단계로 먼저 계획하고, 그 안의 세부는 나중에 채웁니다. 큰 그림부터 그리고 점점 구체화하는 이 방식이 계층적 계획입니다.</p>
 </div>
@@ -386,8 +408,9 @@
 <dt>방법 (method)</dt><dd>"이 상위 과업은 이 하위 과업들을 순서대로 하면 된다"는 규칙</dd>
 </dl></div>
 <p><strong>계층적 과업 네트워크</strong>(HTN)는 "부산으로 이동" 같은 상위 행동으로 계획을 세우고, <em>방법 라이브러리</em>를 이용해 단계적으로 기본 행동까지 구체화합니다. 예를 들어 방법 라이브러리에 "이동 = 역으로 가기, KTX 타기, 택시 타기" 그리고 "이동 = 운전"이 들어 있다면, 계획기는 상황에 맞는 방법을 골라 끼웁니다. 계층은 탐색할 경우의 수를 크게 줄여 줍니다. 조직, 게임, 로봇이 실제로 과업을 구성하는 방식과도 잘 맞습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-htn-decomposition.ko.png" alt="맨 위 상자 부산으로 출장에서 화살표가 세 상자(부산으로 이동, 숙소 체크인, 회의 참석)로 내려간다. 부산으로 이동에서는 점선이 두 개 나와, 역으로 가기, KTX 타기, 택시 타기로 이어진 방법 1과 운전 한 상자인 방법 2로 이어진다."><figcaption>큰 단계를 먼저 놓고, 방법을 골라 기본 행동까지 쪼갭니다. 같은 상위 과업에도 방법이 둘 이상 있을 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 실제 세계에서 계획하고 행동하기: 감시와 재계획</h2>
+<h2 id="s4-ko">4. 실제 세계에서 계획하고 행동하기: 감시와 재계획</h2>
 <div class="intuition">
 <p>내비게이션 앱은 경로를 알려 주지만, 앞에 사고가 나서 막히면 새 경로를 찾아 줍니다. 처음 세운 계획이 틀어졌다는 것을 <strong>알아채고</strong>, 지금 있는 곳에서 <strong>다시 세우는</strong> 것입니다. 계획은 한 번 세우고 끝나는 것이 아니라, 세상과 계속 맞춰 보는 일입니다.</p>
 </div>
@@ -404,6 +427,7 @@
 <tr><td>조건부 계획</td><td>갈래를 미리 계획한다: "문이 닫혀 있으면 다른 복도로 간다"</td></tr>
 <tr><td>연속 계획</td><td>행동하는 동안에도 계속 계획한다. 목표는 언제든 바뀔 수 있다</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-plan-monitor-replan.ko.png" alt="계획 세우기에서 감시 상자로 화살표가 가고, 감시에서 맞으면 행동으로 간 뒤 다음 행동 전에 다시 감시로 돌아온다. 감시에서 틀리면 빨간 화살표가 재계획 상자로 내려가고, 재계획에서 새 계획으로 되돌아간다."><figcaption>계획은 한 번 세우고 끝나지 않고, 행동하기 전마다 확인하는 루프입니다. 확인이 틀리면 현재 상태에서 다시 계획합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제 <a href="#ex-replanning">replanning.py</a>에서 배달 로봇이 계획-행동-감시-재계획을 합니다. 평면도에서 <code>#</code>은 벽, <code>R</code>은 로봇, <code>G</code>는 목표, <code>D</code>는 문입니다. 로봇의 모형에서 문은 열려 있어서, A*는 문을 지나는 <strong>18걸음</strong> 경로(<code>*</code>)를 계획합니다.</p>
 <pre>
 #############
@@ -425,10 +449,11 @@
 #############
 </pre>
 <p>그림의 <code>X</code>가 닫힌 문입니다. 로봇은 왼쪽으로 돌아 아래 복도를 따라 오른쪽으로 간 뒤, 문의 반대편으로 올라가 위쪽 복도를 지나 목표로 갑니다. 결국 시간 30(처음 6걸음 + 새 계획 24걸음)에 목표에 도착합니다 (<code>goal reached: True</code>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-replan-floor.ko.png" alt="나란한 평면도 두 장이다. 왼쪽 시간 0에서는 로봇 R에서 목표 G까지 문 D를 지나는 18걸음 길이 색칠되어 있다. 오른쪽 시간 6에서는 로봇이 닫힌 문 X 앞에 있고, 문을 피해 아래 복도로 돌아가는 24걸음 새 길이 색칠되어 있다."><figcaption>예제의 두 평면도를 그린 것입니다. 같은 로봇, 같은 목표인데 문이 닫히자 계획이 18걸음에서 24걸음으로 바뀝니다.</figcaption></figure>
 <p>이 예제의 로봇은 바로 <em>다음</em> 걸음만 확인합니다. 새로 감지한 것이 있을 때 남은 계획 전체를 다시 확인했다면 닫힌 문을 더 일찍 알아챘을 것입니다. 또 돌아갈 길이 없다면 로봇은 "no route left"를 출력하고 멈춥니다. 현실에서는 그때 사람에게 알리거나 목표를 바꾸는 계획이 필요합니다. 예제의 <em>해 보기</em>가 이것을 직접 시험해 보게 합니다.</p>
 <div class="key"><p><strong>계획, 행동, 감시, 재계획</strong> &mdash; 같은 루프가 오늘날의 LLM 에이전트(<a class="xref" href="../llm-agents/" title="LLM 에이전트">42장</a>), 배달 로봇(<a class="xref" href="../robot-control/" title="계획·제어와 ROS 2">47장</a>), 정체를 피해 경로를 다시 잡는 내비게이션 앱 안에서 돌아갑니다.</p></div>
 
-<h2>5. 고전 계획기와 LLM 계획</h2>
+<h2 id="s5-ko">5. 고전 계획기와 LLM 계획</h2>
 <div class="intuition">
 <p>고전 계획기는 규칙서를 한 글자씩 따라 계산하는 꼼꼼한 회계사이고, LLM은 세상 이야기를 많이 아는 말솜씨 좋은 조언자입니다. 회계사는 틀리지 않지만 규칙서를 누가 써 줘야 하고, 조언자는 아는 게 많지만 가끔 그럴듯한 거짓을 말합니다. 둘을 합치면 서로의 약점을 메울 수 있습니다.</p>
 </div>
@@ -440,8 +465,9 @@
 <tr><td>약점</td><td>누군가 모형을 작성해야 한다</td><td>타당성을 스스로 검사하지 않는다</td></tr>
 </table>
 <p>생산적인 조합은 이렇습니다. LLM이 요청을 PDDL로 옮기거나 계획을 제안하게 하고, 무엇이든 실행하기 전에 고전 계획기나 검증기가 그것을 확인하게 합니다. 예제의 <code>applicable</code> 함수처럼 한 단계씩 전제 조건을 검사하는 일이 바로 검증기의 핵심입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/planning/media/fig-llm-proposes-planner-checks.ko.png" alt="자연어 요청에서 LLM 상자로, LLM이 계획이나 PDDL을 제안해 계획기·검증기 상자로 화살표가 이어진다. 검증기에서 타당하면 초록 화살표가 실행으로, 전제 조건을 어기면 빨간 화살표가 실행하지 않음으로 간다."><figcaption>LLM은 폭넓은 지식으로 제안하고, 검증기는 규칙에 비춰 타당성을 확인합니다. 확인을 통과한 계획만 실행합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>계획</strong>은 목표를 이루는 행동의 순서를 찾는 일입니다. 상태는 참인 사실의 집합이고, 행동은 전제 조건, 추가 목록, 삭제 목록으로 씁니다 (STRIPS, PDDL).</li>
@@ -452,7 +478,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 2절 표의 2단계 상태 {clear(A), clear(B), on(B,C), ontable(A), ontable(C)}에서 행동 <code>unstack(B,C)</code>(B를 C에서 들어 탁자 위로 내리기)를 하면 상태가 어떻게 되나요? 전제 조건, 추가 목록, 삭제 목록을 먼저 쓰세요. <em>힌트: 전제 조건은 clear(B), on(B,C)입니다. 삭제 목록은 on(B,C) 하나이고, 추가 목록은 ontable(B), clear(C)입니다.</em></li>
@@ -1160,9 +1186,13 @@ t=30: robot at (5, 11), goal reached: True</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/13-planning.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/13-planning.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-strips_by_hand"><span lang="en">A STRIPS action by hand</span><span lang="ko">STRIPS 행동을 손으로</span></a></li><li><a href="#ex-strips_blocks"><span lang="en">A STRIPS planner for the blocks world</span><span lang="ko">블록 세계를 위한 STRIPS 계획기</span></a></li><li><a href="#ex-replanning"><span lang="en">Execution monitoring and replanning</span><span lang="ko">실행 감시와 재계획</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>A spacecraft that made its own plan (1999)</a></li></ul></li><li><a href="#s1-en">1. Writing states and actions as facts: STRIPS and PDDL</a><ul><li><a href="#s1-1-en">PDDL: a common language for planning problems</a></li></ul></li><li><a href="#s2-en">2. Searching for a plan</a><ul><li><a href="#s2-1-en">Forward planning</a></li><li><a href="#s2-2-en">Backward planning</a></li><li><a href="#s2-3-en">Domain-independent heuristics</a></li></ul></li><li><a href="#s3-en">3. Hierarchical planning</a></li><li><a href="#s4-en">4. Planning and acting in the real world: monitoring and replanning</a></li><li><a href="#s5-en">5. Classical planners and LLM plans</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>우주선이 스스로 세운 계획 (1999년)</a></li></ul></li><li><a href="#s1-ko">1. 상태와 행동을 사실로 쓰기: STRIPS와 PDDL</a><ul><li><a href="#s1-1-ko">PDDL: 계획 문제를 쓰는 공통 언어</a></li></ul></li><li><a href="#s2-ko">2. 계획 탐색하기</a><ul><li><a href="#s2-1-ko">전방 계획</a></li><li><a href="#s2-2-ko">후방 계획</a></li><li><a href="#s2-3-ko">도메인 독립 휴리스틱</a></li></ul></li><li><a href="#s3-ko">3. 계층적 계획</a></li><li><a href="#s4-ko">4. 실제 세계에서 계획하고 행동하기: 감시와 재계획</a></li><li><a href="#s5-ko">5. 고전 계획기와 LLM 계획</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-strips_by_hand"><span lang="en">A STRIPS action by hand</span><span lang="ko">STRIPS 행동을 손으로</span></a></li><li><a href="#ex-strips_blocks"><span lang="en">A STRIPS planner for the blocks world</span><span lang="ko">블록 세계를 위한 STRIPS 계획기</span></a></li><li><a href="#ex-replanning"><span lang="en">Execution monitoring and replanning</span><span lang="ko">실행 감시와 재계획</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

@@ -8,12 +8,14 @@
 <div class="intuition">
 <p>Looking at a picture and saying "that is a cat" is a very different job from drawing a cat. The first is recognising; the second is creating. We are much better at recognising cats than at drawing them, because drawing needs us to know about eyes, ears, whiskers and the grain of the fur. That is why creating is harder, and why a model that can do it must understand more.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-recognise-vs-create.en.png" alt="On the left a picture of a cat leads by an arrow to a speech bubble saying a cat. On the right a speech bubble saying cat leads by an arrow to a picture of a cat."><figcaption>Recognising goes from a picture to a word; creating goes the opposite way, from a word to a picture. A sketch of the idea.</figcaption></figure>
 <div class="story">
 <h3>Composing with dice (1792)</h3>
 <p>In 1792 the music publisher Simrock in Berlin printed an amusing score. It was a "musical dice game" (Musikalisches Würfelspiel): you did not need to know how to compose, only to own two dice, and you could make a waltz. Mozart's name was on the cover. But Mozart had died the year before, and most scholars do not believe he devised the game.</p>
 <p>It works like this. The score holds 176 numbered bars, arranged in two tables. You roll two dice, and the sum picks a row of the table. Reading that row in the first column gives the first bar. You roll again for the next column, and after sixteen bars you have a whole waltz. The bar fragments had been written in advance so that any choice fits together smoothly. Since a sum of 7 is the most common roll, some bars are picked more often than others.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Top left: a bar chart of the chance of each sum of two dice from 2 to 12, highest at 7. Top right: a table of bar numbers with 11 rows and 8 columns, with one cell marked per column in the row given by the dice sum. Bottom: a strip of the sixteen bar numbers picked by sixteen rolls, joined together."><figcaption>The dice sum picks a row of the table, and the chosen bars are joined into a piece. The numbers in the table are a sketch made to show the scheme, and the sixteen rolls are a simulation.</figcaption></figure>
 <p>The game is a very simple picture of a generative model. It draws at random, but not just any sound: it draws from among pieces that belong together. Each time, a new piece comes out. Here, though, a person fixed the probabilities (which bar comes up how often). The VAE and GAN in this chapter learn those probabilities from data on their own.</p>
+<figure class="story-figure"><img src="media/fig-story-who-sets-probability.en.png" alt="On the left a person shape points by an arrow to eleven bars that rise to a peak in the middle; the caption says the person fixed the probabilities. On the right a data drum leads by arrows to a robot-shaped model and then to six bars of different heights; the caption says the probabilities are learned from data."><figcaption>In the dice game a person fixed how often each bar comes up; VAE and GAN learn that from data. The bar heights only show a shape; the left bars count the ways two dice can make each sum. A sketch of the idea.</figcaption></figure>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Musikalisches_W%C3%BCrfelspiel">Wikipedia — Musikalisches Würfelspiel</a> · <a href="https://sciencenews.org/article/mozarts-melody-machine-0">Science News — Mozart's Melody Machine</a></p>
 </div>
 <p>Many of the AI tools people use today create. Chatbots that continue a text, image generators that paint from a description, and tools that synthesise a voice all do. Generative models are also used to propose candidate drug molecules, to make extra practice data when real data are scarce, and to fill in the parts of a photo that were erased. In this chapter you learn the first two ideas, using numbers small enough to calculate by hand.</p>
@@ -28,6 +30,7 @@
 <dt>distribution</dt><dd>how often each value occurs. A die's distribution is 1/6 for each of 1 to 6. The distribution of a dataset says "pictures of this shape are common; pictures of that shape almost never occur".</dd>
 </dl></div>
 <p>What a generative model learns is exactly this <strong>distribution of the data</strong>. Once it has learned the distribution of handwritten digits, "drawing a sample" from it gives a new, realistic-looking digit.</p>
+<figure class="note-figure"><img src="media/fig-discriminative-vs-generative.en.png" alt="On the left a cat picture goes through a discriminative model and comes out as the answer cat 90%. On the right two stars are drawn from an oval of dots, the distribution of the data, to give a new cat picture."><figcaption>A discriminative model gives an answer for an input; a generative model learns the distribution of the data and draws new data from it. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th></th><th>Discriminative</th><th>Generative</th></tr>
 <tr><td>Learns</td><td>the answer given the input</td><td>the shape of the data itself (its distribution)</td></tr>
@@ -53,6 +56,7 @@
 <tr><td>0.9</td><td>0.9<sup>7</sup> × 0.1<sup>3</sup></td><td>0.00048</td></tr>
 </table>
 <p>The likelihood is largest at p = 0.7, which is no surprise since we saw 7 heads in 10. Choosing the setting that makes the observed data most probable is maximum likelihood, and most loss functions used to train networks (cross-entropy, for instance) come from this idea (<a data-ch="supervised-1"></a>).</p>
+<figure class="note-figure"><img src="media/fig-coin-likelihood.en.png" alt="A curve with the assumed chance of heads p on the horizontal axis and the likelihood of 7 heads and 3 tails on the vertical axis. It peaks near p = 0.7, with dots at p = 0.5 (0.00098), p = 0.7 (0.00222) and p = 0.9 (0.00048)."><figcaption>The three values in the table are points on this curve. The top of the curve is the answer of maximum likelihood.</figcaption></figure>
 <p>For a generative model it reads: "choose the model's numbers so that the distribution p(x) of the pictures it makes considers the real pictures most plausible." Here x stands for one picture (64 numbers).</p>
 
 <h3>Adding a hidden variable</h3>
@@ -68,6 +72,7 @@
 <tr><td>coin B</td><td>0.5</td><td>0.2</td><td>0.10</td></tr>
 <tr><td colspan="3"><strong>Chance of heads (sum)</strong></td><td><strong>0.55</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-hidden-coin-box.en.png" alt="A box on the left splits into two branches. Coin A has chance of heads 0.9 and product 0.5 × 0.9 = 0.45; coin B has chance of heads 0.2 and product 0.5 × 0.2 = 0.10. The two products add up to 0.45 + 0.10 = 0.55."><figcaption>Split by the hidden choice of which coin it is, compute each part, and add: that gives the total chance of heads.</figcaption></figure>
 <p class="formula">p(x) = Σ<sub>z</sub> p(z) · p(x | z)</p>
 <p class="read">How to read it: "the probability p(x) of seeing x is, over every possible z, the probability p(z) that z was chosen, times the probability p(x | z) of x given that z, all added up." The vertical bar | reads "given", and Σ (sigma) means "add up all of these".</p>
 <p>If z can be any point of a plane instead of one of two coins, the sum becomes an <strong>integral</strong> (∫, a sum over continuously many values). The shape of the formula stays the same. The Gaussian mixture model of <a data-ch="unsupervised"></a> has exactly this structure: z says "which cluster", and there were few enough clusters to add up every case.</p>
@@ -83,12 +88,14 @@
 <dt>autoencoder</dt><dd>an encoder and a decoder joined together and trained so that the picture coming out equals the picture going in.</dd>
 <dt>reconstruction</dt><dd>the picture rebuilt from the code. How much it differs from the original is the loss.</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-autoencoder.en.png" alt="An 8×8 pixel picture, shaped like a digit 7, goes through the encoder to become a two-number code (1.2, −0.5), then through the decoder to become a slightly blurrier reconstruction."><figcaption>64 numbers shrink to 2 and are rebuilt into 64. How much the rebuilt picture differs from the original is the reconstruction error. A sketch of the idea.</figcaption></figure>
 <p>An ordinary autoencoder has a weakness. Where each picture sits in code space is arbitrary, so if you feed the decoder some random code you get an unrecognisable picture: there are "empty lands" between the digits. To create new pictures we need <em>any code we feed in to give a sensible picture</em>.</p>
 <p>A VAE changes two things.</p>
 <ol>
 <li>The encoder outputs not one point but a <strong>cloud</strong>. For each code number it gives a "mean" and a "spread (variance)", and we draw one random point from that cloud and give it to the decoder.</li>
 <li>Every cloud is penalised for being far from the <strong>standard bell curve</strong> (mean 0, spread 1). The clouds then lie close together around the origin without gaps, so later, a random point near the origin decodes to a sensible picture.</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-code-space-clouds.en.png" alt="In the left panel four groups of dots in different colours lie far apart, with a red x in the middle marked as empty land. In the right panel five overlapping clouds in different colours fill a dashed circle, the standard bell."><figcaption>A plain autoencoder leaves empty land between its codes, but the VAE's clouds overlap, so any point you pick gives a believable picture. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>variance</dt><dd>how widely values are spread around their mean. Its square root is the <strong>standard deviation</strong> (σ). The example works with the logarithm of the variance (logvar) because that is convenient.</dd>
 <dt>reparameterisation trick</dt><dd>instead of "drawing a point from the cloud", write "mean + standard deviation × a standard random number". The randomness now enters from outside the network, so the error can still be sent back through the mean and standard deviation for learning.</dd>
@@ -106,6 +113,7 @@
 <tr><td>KL penalty</td><td>0.5</td><td>0.309</td></tr>
 </table>
 <p>The KL penalties add up to 0.809. With mean 0 and σ = 1 the penalty is exactly 0, and it grows when the mean moves away or the cloud becomes too narrow. The formulas are:</p>
+<figure class="note-figure"><img src="media/fig-reparameterise.en.png" alt="Two bell-shaped graphs. On the left a cloud with mean 1 and spread 1 gives z = 1 + 1 × 0.5 = 1.5, with KL penalty 0.5. On the right a narrower cloud with mean −0.5 and spread 0.607 gives z = −0.5 + 0.607 × (−1) = −1.107, with KL penalty 0.309. The dashed curve is the standard bell."><figcaption>The further or narrower a cloud is compared with the dashed standard bell, the larger its KL penalty. The orange dot is the code z drawn in the table.</figcaption></figure>
 <p class="formula">−ELBO = reconstruction error + KL, with KL for one code number = −½ · (1 + logvar − μ<sup>2</sup> − e<sup>logvar</sup>)</p>
 <p class="read">How to read it: "The loss is a sum of two parts. First, how much the rebuilt picture differs from the original. Second, how much the code cloud differs from the standard bell curve. The second part, for each code number, is minus one half times: one plus logvar minus μ squared minus e to the power logvar; add these up over the code numbers." In the first column of the table: −½ × (1 + 0 − 1 − 1) = 0.5.</p>
 <p>Now we train on real handwritten digits (8×8 pictures, 1797 of them). Watch the loss that <code>vae_digits.py</code> prints.</p>
@@ -117,12 +125,14 @@
 <tr><td>200</td><td>22.01</td><td>2.45</td><td>24.47</td></tr>
 </table>
 <p>−ELBO falls from 33.03 to 24.47. The reconstruction error keeps shrinking, but KL first drops and then rises a little: once the code starts carrying information about the picture, the clouds move away from the standard curve a bit. This tug of war is the heart of the VAE.</p>
+<figure class="note-figure"><img src="media/fig-vae-loss-over-training.en.png" alt="The left graph shows −ELBO falling from 33.03 to 26.72, 25.30 and 24.47 at epochs 1, 10, 50 and 200, and the reconstruction error falling from 31.60 to 26.00, 23.50 and 22.01. The right graph shows KL going 1.44, 0.72, 1.79, 2.45: down, then up."><figcaption>The loss keeps falling, but KL first drops and then rises. This tug of war is the heart of the VAE.</figcaption></figure>
 <p>Look at the picture <code>vae_digits.png</code>.</p>
 <ul>
 <li><strong>Left (code space):</strong> each dot is the code of one picture, coloured by its true digit. The model never saw a digit label, yet pictures of the same digit mostly sit together. For example the average codes of 2, 4 and 7 are (−0.57, −1.42), (1.71, 0.47) and (0.45, 1.52), far from each other. It is not perfectly tidy: some digits such as 1 are split over two places, and digits mix near the centre. With only 2 code numbers that is unavoidable.</li>
 <li><strong>Middle (new digits):</strong> 16 random codes drawn from the standard bell curve and decoded. All of them are <em>new pictures</em> that were not in the training data. They are blurry, though: two numbers cannot hold all the detail, and because the code is drawn from a cloud the model tends to draw an average of several possibilities.</li>
 <li><strong>Right (a walk):</strong> we walk in a straight line from the average code of "0" to that of "7" and decode 8 points. Read it row by row, left to right: the 0 gradually turns into a 7. This shows the code space has been arranged in an orderly way.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-digit-means-walk.en.png" alt="On a plane with code number 1 across and code number 2 up, the mean code of every digit from 0 to 9 is a dot. An orange line from 0 (−0.05, −0.45) to 7 (0.45, 1.52) carries 8 points."><figcaption>Each digit's mean code sits in a different place. Walking in a straight line from 0 to 7 changes the decoded picture step by step.</figcaption></figure>
 <p><strong>Going further (optional):</strong> a single step gives blurry results, so a <em>hierarchical VAE</em> stacks several levels of hidden variables. The first level decides the rough layout (the overall shape of the digit), later levels decide the details (thickness, slant). It is like a painter starting with a sketch, and it gives sharper results.</p>
 
 <h2>4. Generative adversarial networks (GANs)</h2>
@@ -136,6 +146,7 @@
 <dt>binary cross-entropy</dt><dd>the penalty for a yes/no question. If the probability given to the right answer is p, the penalty is −log(p).</dd>
 <dt>mode collapse</dt><dd>a failure in which the generator does not produce variety but keeps making only one or two kinds of result.</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-forger-detective.en.png" alt="Two random numbers enter the generator (the forger) and become a fake point; the fake point and a real point enter the discriminator (the detective), which outputs the chance it is real. A red dashed arrow leads from the discriminator back to the generator. At the lower left the two turns of one round are numbered 1 and 2."><figcaption>Two networks compete with opposite goals. In one round only the detective learns a little first, then only the forger. A sketch of the idea.</figcaption></figure>
 <p>Let us calculate the penalties by hand (the start of <a href="#ex-gan_2d">gan_2d.py</a>). Suppose the detective gives the real point a "probability of being real" of 0.8 and the fake point 0.3.</p>
 <table>
 <tr><th>Item</th><th>Right answer</th><th>Probability the detective gave the right answer</th><th>Penalty −log(probability)</th></tr>
@@ -146,6 +157,7 @@
 <p class="formula">detective's penalty = −log(probability given to the real point) − log(1 − probability given to the fake point),  forger's penalty = −log(probability given to the fake point)</p>
 <p class="read">How to read it: "The detective's penalty is small when it is sure the real point is real and sure the fake point is fake. The forger's penalty is small when the detective is sure that the same fake point is real." The log is nearly 0 when the probability is close to 1 and grows very large when it is close to 0.</p>
 <p>For the same fake point the detective's penalty (0.357) is small and the forger's (1.204) is large. Two players trying to reduce <em>the same number in opposite directions</em> is the GAN. One round of training has two turns: first only the detective learns a little, then only the forger learns a little.</p>
+<figure class="note-figure"><img src="media/fig-gan-penalties.en.png" alt="A falling curve with the probability given to the right answer p on the horizontal axis and the penalty −log(p) on the vertical axis. Dots mark the detective's p = 0.8 on the real point (0.223), p = 0.7 on the fake point (0.357) and the forger's p = 0.3 (1.204)."><figcaption>The larger the probability given to the right answer, the smaller the penalty. For the same fake point the forger's penalty is the largest.</figcaption></figure>
 <p>The example uses 2-D points. The real data are 8 small blobs of points placed on a circle of radius 1.5, like the numbers of a clock face. The generator turns 2 random numbers into one point (x, y); the discriminator gives one score to a point. A fake counts as "inside a blob" if it is closer than 0.3 to a blob's centre.</p>
 <table>
 <tr><th>Training step</th><th>Fakes inside a blob</th><th>Blobs covered</th><th>Average score D gives real / fake</th></tr>
@@ -158,7 +170,9 @@
 <tr><td>1000</td><td>9%</td><td>1/8</td><td>0.50 / 0.51</td></tr>
 <tr><td>3000</td><td>36%</td><td>1/8</td><td>0.50 / 0.49</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-gan-progress.en.png" alt="Two graphs compare the balanced game (solid green) and the lazy detective (dashed red) over training steps. On the left, the share of fake points inside a blob rises from 0% to 90% in the balanced game, while the lazy detective reaches 36% at step 3000. On the right, the balanced game covers 8/8 blobs and the lazy detective 1/8."><figcaption>In the balanced game the fakes gather inside the blobs and cover all 8. With a lazy detective there is hardly any progress.</figcaption></figure>
 <p>In the fair game all 8 blobs are covered around step 1000, and by step 3000 90% of fakes are inside a blob. It is also a good sign that the detective gives almost the same score to real (0.51) and fake (0.46) points: the fakes have become hard to tell apart. With the lazy detective, only 1 of the 8 blobs is covered. Compare the three panels of <code>gan_2d.png</code>. The left panel is the real data, the middle one the fakes of the fair game (a ring that passes through all 8 blobs), the right one the fakes of the lazy detective (a line crowded in one place). In the middle panel some points are scattered between the blobs, which shows the forger is not yet perfect.</p>
+<figure class="note-figure"><img src="media/fig-blobs-covered.en.png" alt="Two pictures show 8 small circles on a larger ring like the numbers on a clock face. In the balanced game all 8 are filled green, 8/8. With the lazy detective only the top one is filled red and the others are empty dashed circles, 1/8."><figcaption>Mode collapse looks like the generator settling on only a few blobs. The dots are placed only to show the idea. A sketch of the idea.</figcaption></figure>
 <p>GANs are unstable because the contest balances on a knife edge. If the detective becomes too strong, the forger gets no hint about what to improve; if it is too weak, the forger settles on one easy spot. The two players must be kept at about the same skill. GANs were the first to produce strikingly realistic face photos, but because they are so touchy, diffusion models, the topic of the next chapter, have replaced them for most image work.</p>
 
 <h2>5. Putting the two methods side by side</h2>
@@ -173,6 +187,7 @@
 <tr><td>Useful latent space</td><td>yes (we could walk from 0 to 7)</td><td>partly</td></tr>
 <tr><td>Typical failure</td><td>a blurry average</td><td>mode collapse</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-trade-off-map.en.png" alt="A chart with training stability across and sharpness of the result up. The GAN box at the upper left says sharp and unstable, with failure mode collapse. The VAE box at the lower right says stable and tends to blur, with failure a blurry average."><figcaption>The two methods sit on opposite sides in stability and sharpness. The positions of the boxes only show the rough order. A sketch of the idea.</figcaption></figure>
 <p>The table that adds diffusion models to this comparison is at the end of <a data-ch="diffusion"></a>. Diffusion models are a completely different method: they learn to remove noise a little at a time. Pictures made this way also raise issues of copyright, consent and misinformation (<a data-ch="ai-law"></a>, <a data-ch="ethics"></a>).</p>
 
 <div class="key">

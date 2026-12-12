@@ -12,11 +12,13 @@
 <h3>The eight queens puzzle (1848 to 1850)</h3>
 <p>In 1848 the German chess composer Max Bezzel posed a puzzle: place eight queens on a chessboard so that no two of them can capture each other. A queen can take any piece in the same row, the same column or the same diagonal, so every queen needs all four of those lines to be free of other queens. In 1850 Franz Nauck published 92 solutions and also stretched the puzzle to boards with more queens. Mathematicians including Gauss are said to have worked on it too.</p>
 <p>What is striking is how many candidates there are. Putting eight queens on 64 squares in any way at all can be done in more than four billion ways. Only 92 of them obey the rules (12 if a rotated or mirrored board counts as the same one). That is far too many for a person to check one by one, and a random placement almost never works.</p>
+<figure class="story-figure"><img src="media/fig-story-funnel.en.png" alt="Four boxes that shrink from top to bottom: over 4 billion, 40,320, 92 and 12, each with a label saying what is counted."><figcaption>The candidates shrink from over 4 billion to 92 solutions. The width of each box follows the number of digits.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: a chessboard with eight queens, each in a different row and column, as one solution. Right: a large number 92 with what the program counted: 40,320 arrangements with one queen per column were checked, and 12 remain if rotations and mirror images count as one."><figcaption>On the left is one solution: no two queens meet along any row, column or diagonal. The numbers on the right were counted by the program.</figcaption></figure>
 <p>This is the kind of problem this chapter is about. The goal is not "the road that leads there" but <strong>the arrangement itself</strong> that satisfies every rule. Eight queens is the main example we will solve later with local search and backtracking.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">Wikipedia — Eight queens puzzle</a> · <a href="https://matemateca.ime.usp.br/acervo/problema_das_rainhas_ingles.html">Matemateca (IME-USP) — The 8 Queens problem</a></p>
 </div>
 <p>Timetables, chip wiring layouts, dispatching delivery vehicles, sharing out radio frequencies and scheduling a factory are all problems of this kind. There are too many candidates (even one timetable has an astronomical number of possibilities) to check them one by one. So we need two clever tricks: improving a candidate step by step (local search), and using the rules to throw out impossible candidates early (constraint satisfaction).</p>
+<figure class="note-figure"><img src="media/fig-path-or-state.en.png" alt="Left: boxes start, A, B, goal joined by arrows as a path. Right: a timetable grid with classes A, B and C placed in rooms and slots."><figcaption>In the earlier chapters the path was the answer; here the finished layout is. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Local search: improving from where you stand</h2>
 <div class="intuition">
@@ -36,6 +38,7 @@
 <tr><th>Spot</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th></tr>
 <tr><td>Height</td><td>2</td><td>4</td><td>6</td><td>5</td><td>3</td><td>3</td><td>3</td><td>4</td><td>7</td><td>9</td><td>8</td><td>5</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-landscape.en.png" alt="Bars for the heights at positions 0 to 11. The bar at 2 (height 6) has a red outline as a local maximum, positions 4 to 6 (3) are a plateau, and the bar at 9 (height 9) is green as the highest point."><figcaption>There are two peaks. Position 2, height 6, is higher than its neighbours but not the highest.</figcaption></figure>
 <p>The rule is simple. Go to the higher of the two neighbours, and stop if no neighbour is higher than the spot you are on. Let us start from a few spots by hand.</p>
 <ul>
 <li><strong>Start at 3</strong> (height 5): the neighbours are spot 2 (6) and spot 4 (3). We go to the higher one, spot 2. The neighbours of spot 2 are spot 1 (4) and spot 3 (5), both lower than 6, so we stop. It is a <strong>local maximum</strong> of height 6.</li>
@@ -49,6 +52,7 @@
 <tr><td>5</td><td>spot 5 (cannot move)</td><td>3 (plateau)</td></tr>
 <tr><td>6, 7, 8, 9, 10, 11</td><td>spot 9</td><td><strong>9 (the top)</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-start-outcomes.en.png" alt="Twelve numbered cells coloured by outcome. Starts 0 to 4 are red (stop at 2), start 5 is grey (plateau), starts 6 to 11 are green (stop at 9). A large 6 / 12 is written below."><figcaption>The start decides the result. Only six of the twelve starts reach the top.</figcaption></figure>
 <p>The last line of the output is <code>6 of 12 starts reach the highest point</code>. <strong>With an unlucky start we never reach the best place.</strong> This is the basic problem of hill climbing, and every improvement below is a way of escaping this trap.</p>
 
 <h2>2. Hill climbing and its fixes</h2>
@@ -64,6 +68,7 @@
 <h3>The 8-queens problem</h3>
 <p>The problem is to place 8 queens on a chessboard so that no two attack each other. A queen attacks pieces in the same row, the same column and on the same diagonals. <a href="#ex-queens_local_search">queens_local_search.py</a> fixes one queen per column and writes the state as "the row number of the queen in each of the 8 columns". The cost is <strong>the number of pairs of queens that attack each other</strong>, and 0 means solved. A neighbour is "a board where one queen has been moved to another row of its own column".</p>
 <p>Let us calculate by hand. In the board (0, 1, 2, 3, 4, 5, 6, 7), with all queens on one diagonal, any two queens attack each other. With 8 queens there are 8 × 7 ÷ 2 = 28 pairs, so the cost is 28. The board (4, 6, 0, 2, 7, 5, 3, 1), which is a solution, has cost 0. A board has 8 queens × 7 other rows each = 56 neighbours. The first three lines of the output agree with these numbers.</p>
+<figure class="note-figure"><img src="media/fig-queens-cost.en.png" alt="Two 8 by 8 chessboards. On the left eight queens stand on one diagonal, cost 28. On the right is a solved board, cost 0."><figcaption>With all queens on one diagonal every one of the 8 × 7 ÷ 2 = 28 pairs attacks. The goal is to bring the cost to 0.</figcaption></figure>
 <h3>Results of three fixes</h3>
 <p>Starting from 200 random boards, the share of runs in which each method found a solution is:</p>
 <table>
@@ -73,6 +78,7 @@
 <tr><td>random restarts</td><td>if stuck, start again from a random board</td><td>100%, about 7.1 starts on average</td></tr>
 <tr><td>simulated annealing</td><td>pick a random neighbour; accept it if it is better, and even if it is worse accept it with probability e<sup>−Δ/T</sup></td><td>about 96% solved</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-method-rates.en.png" alt="Four horizontal bars: plain hill climbing 12%, with sideways moves about 96%, simulated annealing about 96%, random restart 100% (about 7.1 starts on average)."><figcaption>Only plain hill climbing falls far behind. The other three methods get out of the traps.</figcaption></figure>
 <p>Plain hill climbing solves only 12% because most boards stop in a local minimum with one or two attacking pairs left. Sideways moves or restarts get us out of that trap.</p>
 <h3>Reading the probability in simulated annealing</h3>
 <p>The name comes from annealing, where a metal is cooled slowly so that its atoms settle into a stable arrangement. At first the temperature is high and things move around; as it cools, they settle into the most stable place. The search behaves in the same way.</p>
@@ -84,6 +90,7 @@
 <tr><td>cooled, slightly worse move</td><td>1</td><td>0.2</td><td>−5</td><td>about 0.0067</td></tr>
 <tr><td>much worse move</td><td>3</td><td>1</td><td>−3</td><td>about 0.050</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-annealing-curve.en.png" alt="Two curves of the chance e^(−Δ/T) of accepting a bad move against temperature T. Marked points: 0.61 at T = 2 and 0.0067 at T = 0.2 on the Δ = 1 curve, and 0.050 at T = 1 on the Δ = 3 curve."><figcaption>The chance falls as the temperature drops and as the badness Δ grows. The three rows of the table above are points on these curves.</figcaption></figure>
 <p>When it is hot, a slightly worse move is accepted about 6 times in 10, but after cooling it is accepted less than once in 150 times. So early on the search gets out of local minima, and later it becomes careful like hill climbing. In the example the temperature starts at 2.0 and is multiplied by 0.995 at every step.</p>
 <h3>Genetic algorithms</h3>
 <div class="intuition">
@@ -95,6 +102,7 @@
 <dt>mutation</dt><dd>changing a small part of a child at random</dd>
 </dl></div>
 <p>Let us do a crossover by hand with 8-queens. The parents are two solved boards, (4, 6, 0, 2, 7, 5, 3, 1) and (1, 5, 7, 2, 0, 3, 6, 4). Taking the first 4 columns from the first parent and the last 4 from the second gives the child (4, 6, 0, 2, 0, 3, 6, 4). The output of the example is <code>parents: 0 and 0 attacking pairs; child (4, 6, 0, 2, 0, 3, 6, 4) has 5</code>. It shows that two good parents do not always give a good child. That is why the algorithm keeps a whole population and lets only the fitter children survive. Crossover works especially well on problems where good parts of different solutions can be combined independently.</p>
+<figure class="note-figure"><img src="media/fig-crossover.en.png" alt="Three rows of eight numbers. Parent 1 (4, 6, 0, 2, 7, 5, 3, 1) and parent 2 (1, 5, 7, 2, 0, 3, 6, 4) have 0 attacking pairs; the child (4, 6, 0, 2, 0, 3, 6, 4), made of the first 4 and last 4, has 5."><figcaption>Two solved parents were joined, yet the child is not solved. The colour shows which parent each part came from.</figcaption></figure>
 <p><strong>Going further (optional):</strong> gradient descent (<a data-ch="calculus"></a>) is also local search. The difference is that the state is a continuous number, and the slope tells you directly which way is best.</p>
 
 <h2>3. Constraint satisfaction problems (CSPs)</h2>
@@ -114,6 +122,7 @@
 <tr><td>timetable</td><td>each class</td><td>(time, room) pairs</td><td>the same teacher, room and time do not overlap</td></tr>
 </table>
 <p>The first part of <a href="#ex-csp_sudoku">csp_sudoku.py</a> colours the map of Australia. The map has 7 regions, WA, NT, SA, Q, NSW, V and T (the island of Tasmania), and the regions that touch are linked in a dictionary. For example WA touches NT and SA.</p>
+<figure class="note-figure"><img src="media/fig-csp-parts.en.png" alt="The seven regions WA, NT, SA, Q, NSW, V and T as dots with lines between regions that touch. On the right are three boxes: variables, domain and constraint."><figcaption>Each dot is a variable, the colours it may take are the domain, and each line is a constraint.</figcaption></figure>
 
 <h2>4. Solving CSPs: backtracking and pruning</h2>
 <div class="intuition">
@@ -134,7 +143,9 @@
 <tr><td>6</td><td>V</td><td>SA: blue, NSW: green</td><td>red</td></tr>
 <tr><td>7</td><td>T</td><td>no neighbours</td><td>red</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-colouring-steps.en.png" alt="The map graph with the order of painting, 1 to 7, under each name: WA red, NT green, SA blue, Q red, NSW green, V red, T red. A colour key is on the right."><figcaption>The seven rows of the table appear as drawn, and touching regions have different colours.</figcaption></figure>
 <p>This map was solved without ever going back, and the first line of the output matches the table. But what if we give only <strong>two</strong> colours? WA, NT and SA are three regions that all touch each other. Three regions that all touch cannot be given different colours with two colours, so there is no solution. The output of the example is <code>with 2 colours: None</code>. Backtracking either finds a solution or proves that there is none. This is where it differs from local search.</p>
+<figure class="note-figure"><img src="media/fig-two-colours.en.png" alt="Two triangles of WA, NT and SA joined to each other. With SA red it matches WA, with SA green it matches NT, shown by a red dashed line."><figcaption>Whichever colour SA gets, it matches one neighbour. So two colours have no solution.</figcaption></figure>
 <h3>Tricks to make it fast</h3>
 <div class="terms"><dl>
 <dt>minimum remaining values (MRV)</dt><dd>a rule for the next variable to decide: choose the one with the fewest values left. By deciding the place most likely to get stuck first, we find failures early ("fail first")</dd>
@@ -143,8 +154,10 @@
 <dt>arc consistency (AC-3)</dt><dd>going one step further: keep deleting from a domain every value that has no partner value in a neighbour, until nothing changes any more</dd>
 </dl></div>
 <p>Let us do forward checking on the map. At first every region has the domain {red, green, blue}. If WA is set to red, red is deleted from the domains of its neighbours NT and SA, and both become {green, blue}. Then if NT is set to green, its neighbour SA is left with only {blue}, and Q becomes {red, blue}. SA's choice has become forced, so choosing SA, which has only one option, as the next variable is MRV. We have found the place that will get stuck before reaching it.</p>
+<figure class="note-figure"><img src="media/fig-forward-checking.en.png" alt="A table of the domains of WA, NT, SA and Q in three stages. At first all hold red, green, blue; after WA = red, NT and SA hold green, blue; after NT = green, SA holds only blue and Q holds red, blue."><figcaption>SA, with only one value left, is marked in yellow. MRV picks this cell next.</figcaption></figure>
 <h3>The effect on Sudoku</h3>
 <p>The constraint of Sudoku is "in every cell, the digit must differ from the other cells in its row, column and box". The cells that must differ from one cell (its peers) are 8 in the row, 8 in the column and the 4 in the box that are not in the row or column, 20 in all. The output of the example, <code>every cell has 20 peers</code>, agrees with this count.</p>
+<figure class="note-figure"><img src="media/fig-sudoku-peers.en.png" alt="A 9 by 9 Sudoku grid with one centre cell in orange, the 16 cells of its row and column in purple and the other 4 cells of its box in blue. 8 + 8 + 4 = 20 is written on the right."><figcaption>Exactly 20 cells must differ from one cell. Only the 4 box cells not already in its row or column are added.</figcaption></figure>
 <p>The example solves the same puzzle in three ways and counts the digits placed (the assignments).</p>
 <table>
 <tr><th>Way</th><th>Assignments</th></tr>
@@ -152,6 +165,7 @@
 <tr><td>forward checking</td><td>516</td></tr>
 <tr><td>MRV + forward checking</td><td><strong>51</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-sudoku-assignments.en.png" alt="Three horizontal bars: plain backtracking 4,208, forward checking 516, MRV + forward checking 51. It says 4,208 ÷ 51 ≈ 82 times."><figcaption>The same puzzle gives very different search sizes. The bottom bar is strikingly short.</figcaption></figure>
 <p>The answer is the same in all three, but the search became 4,208 ÷ 51 ≈ 82 times smaller. This puzzle has 51 empty cells, so the last way solved it with almost no going back.</p>
 <div class="key"><p><strong>Local search or backtracking, which one?</strong> Backtracking with pruning is <em>complete</em>: it finds a solution or proves that there is none. Local search (for example, fixing a board by moving towards fewer conflicts) is not complete, but can be astonishingly fast on very large problems such as a board of a million queens or large scheduling problems.</p></div>
 

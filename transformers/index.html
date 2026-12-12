@@ -125,21 +125,23 @@
 <p><strong>What this chapter does:</strong> on top of the attention of the previous chapter it adds (1) word-order information, (2) the way to assemble blocks and (3) the mask that hides the future, completing the transformer. At the end you train a small GPT yourself and teach it to add.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>The transformer (Vaswani et al., "Attention Is All You Need", 2017) is the architecture behind GPT, Claude, Gemini, modern translation, image generators and protein-structure prediction. The name may sound unfamiliar, but inside is only one kind of block stacked layer on layer. Understand one kind of toy brick and you can understand a huge model made of dozens of them.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>"Attention Is All You Need" (2017)</h3>
 <p>On 12 June 2017 eight researchers working at Google (Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser and Polosukhin) released a paper. Its title was "Attention Is All You Need". Until then, translation models added attention on top of recurrent networks, which read a text one word after another. This paper removed the recurrent network completely and built the model from attention alone.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-story-before-after.en.png" alt="Left: four word boxes, word 1 to word 4, joined one after another by arrows below an attention box, labelled as a recurrent network reading one word after another. Right: the same four words connected only to the attention box, without arrows, labelled as the recurrent network removed. A line at the bottom gives the results: BLEU just over 28 for English to German, and 8 GPUs for 3.5 days for English to French."><figcaption>What the paper changed was to remove the recurrent network and keep only attention. A sketch of the idea.</figcaption></figure>
 <p>The new model was called the "Transformer". According to Wikipedia, one of the authors, Jakob Uszkoreit, simply liked the sound of the word. The title is said to be a play on the Beatles song "All You Need Is Love". The results were strong too. The paper reports a BLEU score just over 28 on English-to-German translation, more than 2 points above the previous best, and its English-to-French model trained for three and a half days on eight GPUs, a small fraction of the cost of earlier top models.</p>
-<figure class="story-figure"><img src="../content/transformers/media/story.en.png" alt="A horizontal timeline from 2017 to 2023. Marked: the Transformer paper in June 2017, GPT-1 in June 2018, BERT in October 2018, GPT-2 in February 2019, GPT-3 in May 2020, ChatGPT released on 30 November 2022, and GPT-4 in March 2023."><figcaption>A timeline that starts with one paper and, within a few years, reaches GPT-4. The dates are the paper's release date and the announcement dates.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/story.en.png" alt="A horizontal timeline from 2017 to 2023. Marked: the Transformer paper in June 2017, GPT-1 in June 2018, BERT in October 2018, GPT-2 in February 2019, GPT-3 in May 2020, ChatGPT released on 30 November 2022, and GPT-4 in March 2023."><figcaption>A timeline that starts with one paper and, within a few years, reaches GPT-4. The dates are the paper's release date and the announcement dates.</figcaption></figure>
 <p>That paper is the subject of this chapter. The Transformer is attention stacked into blocks, and the GPT models on the timeline are all built on this design. In this chapter we follow one such block by hand and train a small GPT ourselves.</p>
 <p class="story-source">Sources: <a href="https://arxiv.org/abs/1706.03762">arXiv — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">Wikipedia — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Generative_pre-trained_transformer">Wikipedia — Generative pre-trained transformer</a> · <a href="https://arxiv.org/abs/1810.04805">arXiv — BERT</a></p>
 </div>
 <p>In this chapter we follow one block by hand and watch how the numbers change. Then we train a small GPT with 150,000 parameters, so that when it receives the characters "37+48=" it continues with "085". This is the same principle by which a chatbot continues text, only much smaller.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-stacked-blocks.en.png" alt="From bottom to top, arrows join an embedding layer, several transformer blocks (three identical boxes and three dots) and a linear layer. On the right, GPT, Claude, Gemini, modern translation, image generators and protein-structure prediction are listed as things built on this design."><figcaption>At the bottom the characters become numbers, the same block is stacked several times, and at the top every token gets a score. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Attention does not know order, so we add position information</h2>
+<h2 id="s1-en">1. Attention does not know order, so we add position information</h2>
 <div class="intuition">
 <p>Put three cards, "dog", "bites" and "man", into a bag and shake it. The cards lose their order. "The dog bites the man" and "the man bites the dog" use the same three cards but mean opposite things. Attention is like the bag: it looks at all the words at once and does not know who stood first.</p>
 </div>
@@ -148,9 +150,11 @@
 <dt>sine and cosine (sin, cos)</dt><dd>functions whose value rises and falls between −1 and 1 like a wave. Think of the height and the sideways position of a clock hand as it turns</dd>
 </dl></div>
 <p>The second cell of <a href="#ex-positions_and_block">positions_and_block.py</a> checks this directly. Three words, dog, bites and man, get one random vector each; we put "dog bites man" and "man bites dog" through attention and compare the result for "dog". The first four numbers are <code>[-0.014, 0.047, -0.13, -0.182]</code> in both, and <code>identical? True</code> is printed. Attention could not tell the two "dog"s apart: if the set of words is the same, the result is the same whatever the order.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-bag-of-cards.en.png" alt="The sentences dog bites man and man bites dog are drawn as three cards each, with the dog card in orange. Both rows go into an attention box, and the result for dog is [-0.014, 0.047, -0.13, -0.182] in both cases, marked identical? True."><figcaption>Even when the cards come in a different order, attention gives dog exactly the same result. Attention alone cannot tell the order.</figcaption></figure>
 <p>The fix is simple. <strong>Give every place its own list of numbers (a position vector) and add it to the word vector.</strong> Then "dog" at place 0 and "dog" at place 2 are different vectors. The original way to make position vectors is with sine and cosine waves of different speeds.</p>
 <p class="formula">PE(pos, 2i) = sin( pos / 10000<sup>2i/d</sup> ),&nbsp; PE(pos, 2i+1) = cos( pos / 10000<sup>2i/d</sup> )</p>
 <p class="read">How to read it: "in the position vector of place pos, the even entry 2i holds a sine value and the odd entry 2i+1 next to it holds a cosine value. The angle is the place number pos divided by 10000 to the power 2i/d." d is the length of the vector (8 here). The bigger i is, the bigger the divisor and the slower the angle changes, so the first entries behave like the fast minute hand of a clock and the last ones like a very slow hour hand.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-position-waves.en.png" alt="A line chart with the position number 0 to 40 on the horizontal axis and the sin value on the vertical axis. Column 0 swings quickly, column 2 slowly and column 4 very slowly. Red circles mark column 0 at positions 0, 1 and 2: 0.00, 0.84 and 0.91."><figcaption>Each column has a wave of a different speed, so when the position number changes several columns change together, and every position gets its own pattern.</figcaption></figure>
 <p>The first four entries of the position vectors (places 0, 1, 2) printed by the example are:</p>
 <table>
 <tr><th>Place</th><th>Entry 0 (sin, fast)</th><th>Entry 1 (cos)</th><th>Entry 2 (sin)</th><th>Entry 3 (cos)</th></tr>
@@ -159,9 +163,10 @@
 <tr><td>2</td><td>0.91</td><td>−0.42</td><td>0.20</td><td>0.98</td></tr>
 </table>
 <p>The numbers change with the place, and no two places have the same pattern. Add these vectors, run attention again, and the first four numbers for "dog" become <code>[-0.461, -1.783, 0.189, -0.094]</code> in <code>dog bites man</code> but <code>[-0.124, -1.417, 0.055, -0.227]</code> in <code>man bites dog</code>, and <code>identical? False</code> is printed. Now attention knows the order.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-add-position.en.png" alt="Two rows. Top: in dog bites man, dog is at position 0; adding the position vector 0.00, 1.00, 0.00, 1.00 to the dog vector and running attention gives −0.461, −1.783, 0.189, −0.094. Bottom: in man bites dog, dog is at position 2; adding 0.91, −0.42, 0.20, 0.98 gives −0.124, −1.417, 0.055, −0.227. On the right it says identical? False."><figcaption>Even for the same dog, a different position adds a different position vector, so the result of attention differs too.</figcaption></figure>
 <p>There are several ways to inject position. The original paper used the fixed sine functions above; GPT-2 and this chapter's lab use learned position embeddings (a vector per place found by training); and most LLMs today use rotary position embeddings (RoPE), which rotate the queries and keys by an angle set by the position.</p>
 
-<h2>2. The transformer block</h2>
+<h2 id="s2-en">2. The transformer block</h2>
 <div class="intuition">
 <p>Picture an assembly line. At one workbench (attention) the workers talk to each other and exchange information. At the next workbench (the MLP) each worker alone processes what they received. One pair of benches is a block, and chaining blocks makes the line. Before each bench there is an inspection desk that adjusts the size of the material (layer normalization), and the original is sent along on the side so it survives even if a step goes wrong (the residual connection).</p>
 </div>
@@ -175,13 +180,15 @@
 <p>The flow of one block can be written in two lines.</p>
 <pre><code>x = x + MultiHeadAttention(LayerNorm(x))   # tokens exchange information
 x = x + MLP(LayerNorm(x))                  # each token is processed on its own</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-block-flow.en.png" alt="From left to right, arrows join x, layer norm, attention, a plus, layer norm, MLP, a plus and x. Orange shortcut lines run from the first x to the first plus, and from just after the first plus to the second plus. Below, the two lines of code are shown as number 1 and number 2."><figcaption>The block has two parts, an attention part and an MLP part, and both bring the input back along a shortcut and add it to the result. A sketch of the idea.</figcaption></figure>
 <p>Let us do them one at a time by hand.</p>
-<h3>Layer normalization</h3>
+<h3 id="s2-1-en">Layer normalization</h3>
 <p>Say the token's numbers are (2, 4, 6). The average is 4. The differences from it are (−2, 0, 2); the average of their squares is (4 + 0 + 4) ÷ 3 = 8/3, so the spread (standard deviation) is √(8/3) ≈ 1.63. Subtract the average and divide by the spread and you get (−1.22, 0, 1.22): average 0, spread 1.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-layer-norm-example.en.png" alt="Three cells holding 2, 4, 6 become −2, 0, 2 after subtracting the mean 4, and then −1.22, 0, 1.22 after dividing by the spread √(8/3) ≈ 1.63. The last cells are marked mean 0, spread 1."><figcaption>Two steps: subtract the mean to move the centre to 0, then divide by the spread to make the size 1.</figcaption></figure>
 <p class="formula">LayerNorm(x) = (x − average) / (standard deviation + ε)</p>
 <p class="read">How to read it: "from every number of the token subtract that token's average, then divide by that token's standard deviation (plus a tiny number ε)." ε (epsilon) is a tiny number added to avoid dividing by zero (0.00001 in the example). Real layer normalization also has a learned scale and shift, but this is the core.</p>
 <p>In the example, token 0 had average 0.70 and spread 0.82 before normalization, and average −0.00 (in effect 0) and spread 1.00 after. However deep the stack of layers, the numbers do not blow up or vanish.</p>
-<h3>Residual connection</h3>
+<h3 id="s2-2-en">Residual connection</h3>
 <p>The result that attention gives for the token "dog" is <em>added to</em> its input. The first four numbers in the example are:</p>
 <table>
 <tr><th></th><th>four numbers</th></tr>
@@ -189,8 +196,9 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <tr><td>attention result</td><td>−0.78, −1.1, 0.61, −0.72</td></tr>
 <tr><td>sum (residual connection)</td><td>−0.43, 0.72, 0.94, −1.02</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-residual-add.en.png" alt="Three rows of four cells. The input (dog) is 0.35, 1.82, 0.33, −0.3; the attention result is −0.78, −1.1, 0.61, −0.72; the sum is −0.43, 0.72, 0.94, −1.02. The first cell is highlighted in orange with 0.35 + (−0.78) = −0.43."><figcaption>The sum is made cell by cell. The input is not erased; the information attention brought is added on top of it.</figcaption></figure>
 <p>It is added entry by entry: 0.35 + (−0.78) = −0.43. The input is not erased and rewritten; what attention brought is "added on top" of what the token already knew. Thanks to this, the original information and the gradients (<a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>) flow along a shortcut through dozens of layers.</p>
-<h3>MLP</h3>
+<h3 id="s2-3-en">MLP</h3>
 <p>The MLP works on each token separately. It widens 8 numbers to 32 (a matrix multiplication), turns negatives to 0 (ReLU) and narrows back to 8. For instance ReLU turns (−3, 2, −0.5, 4) into (0, 2, 0, 4). This part is believed to hold a large share of the knowledge a model has stored. Adding its result back to the input (the second residual) finishes the block.</p>
 <p>These are the shapes the example prints.</p>
 <table>
@@ -200,6 +208,7 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <tr><td>inside the MLP (widened)</td><td>(3, 32)</td></tr>
 <tr><td>block output</td><td>(3, 8)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-mlp-shapes.en.png" alt="Three grids. The left one has 3 rows and 8 columns, (3, 8); the middle one is much wider, 3 rows and 32 columns, (3, 32); the right one is (3, 8) again. Arrows say widen 8 to 32 and narrow 32 to 8, and a box shows ReLU turning (−3, 2, −0.5, 4) into (0, 2, 0, 4). The bottom line gives the weights: 192 + 512 = 704."><figcaption>The numbers are widened and narrowed again only inside the MLP, so the block's output has the same shape as its input, (3, 8).</figcaption></figure>
 <p>The output has the same shape as the input, so any number of blocks can be stacked. This little block has 704 weights in all (three 8 × 8 matrices for query, key and value make 192; the two MLP matrices 8 × 32 and 32 × 8 make 512).</p>
 <table>
 <tr><th>Part</th><th>Job</th></tr>
@@ -210,7 +219,7 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 </table>
 <p>The whole model is the same block stacked between an embedding layer at the bottom (<a class="xref" href="../nlp/" title="Natural Language Processing Basics">Chapter 30</a>) and a linear layer at the top that scores every token of the vocabulary.</p>
 
-<h2>3. The causal mask: not letting a token see the future</h2>
+<h2 id="s3-en">3. The causal mask: not letting a token see the future</h2>
 <div class="intuition">
 <p>You practise guessing the next letter in a dictation test, but the answer sheet is already in view. Then there is nothing to practise. A model that continues text must predict the next piece from "what has been written so far" only, so every position must be blocked from seeing positions after it. This screen is the <strong>causal mask</strong>.</p>
 </div>
@@ -225,8 +234,10 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <tr><td>bites</td><td>0.30, 0.30, 0.40</td><td>0.50, 0.50, 0</td></tr>
 <tr><td>man</td><td>0.67, 0.12, 0.21</td><td>0.67, 0.12, 0.21</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-causal-mask.en.png" alt="Two 3×3 tables. No mask: dog row 0.46, 0.34, 0.20; bites row 0.30, 0.30, 0.40; man row 0.67, 0.12, 0.21, with the cells above the diagonal shaded red. With the mask: dog row 1.00, 0, 0; bites row 0.50, 0.50, 0; the man row is unchanged; the cells above the diagonal are grey."><figcaption>When the mask turns the future cells into 0, the remaining cells are shared out again so that the row sums to 1. The last token, man, does not change.</figcaption></figure>
 <p>With the mask, the first token "dog" can only see itself, so its weights are (1, 0, 0). "bites" can only see dog and itself, so the weights are redistributed over the two remaining cells so that they add up to 1 (0.50, 0.50). The last token "man" can see everything before it, so the mask changes nothing. Every row still adds up to 1. The picture <code>causal_weights.png</code> of the previous chapter, with its empty upper-right triangle, shows exactly this shape.</p>
 <p>Thanks to the causal mask, when training we can compute <em>all positions</em> of a sentence in parallel without cheating. Each position solves the problem "see up to here and guess the next letter" at the same time.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-parallel-training.en.png" alt="The nine characters of 25+99=124 are laid out in eight rows. The row for position 1 shows only the first character, 2, and the next is 5; position 2 shows 2, 5 and the next is +; and so on, one cell more each time, until position 8 shows 2, 5, +, 9, 9, =, 1, 2 and the next is 4. Cells that have not come yet are grey."><figcaption>Within one sentence, every position solves its own problem, guessing the next character from what it has seen so far, all at once. A sketch of the idea.</figcaption></figure>
 <p>Depending on how the mask is used, the same block makes three families of models.</p>
 <table>
 <tr><th>Family</th><th>Mask</th><th>Used for</th></tr>
@@ -234,9 +245,10 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <tr><td><strong>encoder–decoder</strong> (the original transformer, T5)</td><td>only in the decoder</td><td>translation</td></tr>
 <tr><td><strong>decoder-only</strong> (GPT and nearly every chat model)</td><td>causal mask</td><td>trained by next-token prediction, generates text</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-three-families.en.png" alt="Three columns. Encoder only (BERT): a 5×5 grid all blue, no mask, understanding and embeddings. Encoder–decoder (original transformer, T5): a 4×4 encoder grid all blue and a decoder grid with grey above the diagonal, translation. Decoder only (GPT and nearly all chat models): a 5×5 grid with grey above the diagonal, causal mask, text generation."><figcaption>Depending on whether there is a mask, the same block becomes a model for understanding, for translation or for writing. A sketch of the idea.</figcaption></figure>
 <div class="key"><p><strong>Why transformers won:</strong> every position is connected to every other in one step, and training processes all positions in parallel, a perfect fit for GPUs. An RNN (<a class="xref" href="../sequences/" title="RNNs and LSTMs">Chapter 28</a>) must process tokens one after another.</p></div>
 
-<h2>4. Lab: a tiny GPT that learns to add</h2>
+<h2 id="s4-en">4. Lab: a tiny GPT that learns to add</h2>
 <div class="intuition">
 <p>Suppose we do not teach a pupil the "carrying" rule of addition, but only show thousands of problems with answers and let the pupil guess the answer one character at a time. Given enough examples the pupil may work out the rule, or may simply memorise the problems seen. To find out which, give a test with <em>problems never seen before</em>. This lab does exactly that.</p>
 </div>
@@ -254,6 +266,9 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <li><strong>Training:</strong> 1,500 steps, each on 256 random problems. The loss is computed only on the three answer digits.</li>
 <li><strong>Answering:</strong> like a chat model writing text, feed <code>ab+cd=</code>, pick the most likely next character, append it, and repeat three times (greedy decoding).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-token-ids.en.png" alt="The top row has the characters 0 to 9, + and =, with the IDs 0 to 11 beneath them. The bottom row shows the nine characters of 25+99=124 with the IDs 2, 5, 10, 9, 9, 11, 1, 2, 4 beneath them."><figcaption>The model sees only the number given to each character, not the character itself. A digit's ID is the digit, + is 10 and = is 11.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-data-split-loss.en.png" alt="Top: the 10,000 two-digit addition problems drawn as one long bar; most of it is the 9,000 used for training, and the small cell at the right end is the 1,000 held out and never shown. Bottom: of the nine characters of 37+48=085, the first six are the problem and the last three, 085, are the answer in green; the loss is counted only there."><figcaption>1,000 of the problems are hidden for testing, and during training the error is measured only on the three answer digits.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-greedy-decoding.en.png" alt="Three rows. Step 1: 37+48= goes into the tiny GPT and 0 comes out. Step 2: 37+48=0 goes in and 8 comes out. Step 3: 37+48=08 goes in and 5 comes out, so appended it makes 37+48=085."><figcaption>The model picks one character at a time, appends it to the end of the input and feeds it in again.</figcaption></figure>
 <p>This is how training goes (accuracy measured on the 1,000 held-out problems).</p>
 <table>
 <tr><th>Training step</th><th>Loss</th><th>Accuracy on unseen sums</th></tr>
@@ -265,9 +280,10 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 </table>
 <p>The shape of the curves in <code>tiny_gpt.png</code> is interesting. On the left the loss falls slowly for the first 300 steps or so and then drops steeply; on the right the accuracy is near 0.1 around step 250 and shoots up to almost 1.0 by about step 550. It looks as if the model wandered for a while without much gain and then, at some moment, found something like "the carrying rule". (The exact steps and numbers can differ a little on your computer.)</p>
 <p>After training, we ask eight sums it never saw, and all are right. For example <code>97 + 70 = 167</code>, <code>98 + 78 = 176</code> and <code> 4 + 21 = 025</code>. Nobody told it how carrying works, yet it adds pairs it has not seen. Accuracy on all 1,000 held-out problems is 1.000. It looks as if it learned a procedure rather than a lookup table. But this is a test <em>inside the same range</em>, two-digit sums. Whether it would also work for three-digit sums cannot be told from this experiment.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-unseen-sums.en.png" alt="Two tables list eight additions the model had never seen: 97 + 70 = 167, 36 + 31 = 067, 70 + 59 = 129, 4 + 21 = 025, 98 + 78 = 176, 72 + 13 = 085, 78 + 47 = 125, 93 + 53 = 146, all marked ok. A green circle on the right shows accuracy 1.000 on all 1,000 held-out problems."><figcaption>All eight are right, and the accuracy is 1.000 on all 1,000 held-out problems as well.</figcaption></figure>
 <p>The recipe of this small model is the same as that of modern LLMs: tokens, embeddings, masked attention and a next-token loss. Add more data and layers and make the parameters about a million times more numerous, and you have a modern LLM (<a class="xref" href="../pretraining/" title="Building LLMs I: Data and Pretraining">Chapter 37</a>, <a class="xref" href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment">Chapter 38</a>).</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>Attention alone does not know word order. Position vectors (sine and cosine, learned embeddings, or rotation) are added to the word vectors to tell it.</li>
@@ -278,7 +294,7 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Apply layer normalization to a token with numbers (1, 3, 5). Compute the average, the spread (standard deviation) and the result in turn. <em>Hint: the average is 3, the differences are (−2, 0, 2) and the standard deviation is √(8/3) ≈ 1.63.</em></li>
@@ -296,21 +312,23 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <p><strong>이 장에서 하는 일:</strong> 앞 장의 어텐션 위에 (1) 단어 순서 정보, (2) 블록으로 조립하는 방법, (3) 미래를 가리는 마스크를 더해 트랜스포머를 완성합니다. 마지막에는 직접 작은 GPT를 학습시켜 덧셈을 가르칩니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>트랜스포머(Vaswani 외, "Attention Is All You Need", 2017)는 GPT, Claude, Gemini, 현대 기계 번역, 이미지 생성기, 단백질 구조 예측 뒤에 있는 구조입니다. 이름이 낯설어도 안에 있는 것은 같은 블록을 층층이 쌓은 것뿐입니다. 레고 블록 한 종류를 이해하면, 블록을 수십 개 쌓은 거대한 모델도 이해할 수 있습니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>"Attention Is All You Need" (2017년)</h3>
 <p>2017년 6월 12일, 구글에서 일하던 연구자 여덟 명(Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin)이 논문 한 편을 공개했습니다. 제목은 "Attention Is All You Need", 곧 "어텐션만 있으면 된다"였습니다. 그때까지 번역 모델은 글을 단어 순서대로 하나씩 읽는 순환 신경망 위에 어텐션을 얹어 쓰고 있었습니다. 이 논문은 순환 신경망을 아예 빼고 어텐션만으로 모델을 만들었습니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-story-before-after.ko.png" alt="왼쪽: 어텐션 상자 아래에 단어 1부터 단어 4까지 네 칸이 화살표로 차례로 이어져 있고, 순환 신경망이 단어를 순서대로 하나씩 읽는다고 적혀 있다. 오른쪽: 같은 네 단어가 화살표 없이 어텐션 상자에만 연결되어 있고, 순환 신경망을 뺐다고 적혀 있다. 아래에는 영어에서 독일어로 BLEU 28점 남짓, 영어에서 프랑스어로 GPU 8개와 사흘 반이라는 결과가 적혀 있다."><figcaption>논문이 바꾼 것은 순환 신경망을 빼고 어텐션만 남긴 일입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>새 모델에는 "트랜스포머"라는 이름이 붙었습니다. 위키백과에 따르면 저자 중 야코프 우스코라이트가 이 단어의 어감이 마음에 들어서 골랐다고 합니다. 논문 제목은 비틀스 노래 "All You Need Is Love"를 떠올리게 하는 말장난이라고 합니다. 성적도 좋았습니다. 논문에 따르면 영어를 독일어로 옮기는 시험에서 28점이 조금 넘는 BLEU 점수로 이전 최고 기록을 2점 넘게 앞섰고, 영어를 프랑스어로 옮기는 모델은 GPU 8개로 사흘 반 학습했습니다. 이전의 최고 모델들보다 훨씬 적은 학습 비용입니다.</p>
-<figure class="story-figure"><img src="../content/transformers/media/story.ko.png" alt="2017년부터 2023년까지의 가로 연표. 2017년 6월 트랜스포머 논문, 2018년 6월 GPT-1, 2018년 10월 BERT, 2019년 2월 GPT-2, 2020년 5월 GPT-3, 2022년 11월 30일 ChatGPT 공개, 2023년 3월 GPT-4가 표시되어 있다."><figcaption>논문 한 편에서 시작해 몇 년 사이에 GPT-4까지 이어진 연표입니다. 날짜는 논문 공개일과 발표일입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/story.ko.png" alt="2017년부터 2023년까지의 가로 연표. 2017년 6월 트랜스포머 논문, 2018년 6월 GPT-1, 2018년 10월 BERT, 2019년 2월 GPT-2, 2020년 5월 GPT-3, 2022년 11월 30일 ChatGPT 공개, 2023년 3월 GPT-4가 표시되어 있다."><figcaption>논문 한 편에서 시작해 몇 년 사이에 GPT-4까지 이어진 연표입니다. 날짜는 논문 공개일과 발표일입니다.</figcaption></figure>
 <p>이 논문이 바로 이 장의 주인공입니다. 어텐션을 블록으로 쌓아 올린 구조가 트랜스포머이고, 연표의 GPT 계열 모델도 모두 이 구조를 바탕으로 합니다. 이 장에서는 그 블록 하나를 손으로 따라가 보고 작은 GPT를 직접 학습시킵니다.</p>
 <p class="story-source">출처: <a href="https://arxiv.org/abs/1706.03762">arXiv — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">Wikipedia — Attention Is All You Need</a> · <a href="https://en.wikipedia.org/wiki/Generative_pre-trained_transformer">Wikipedia — Generative pre-trained transformer</a> · <a href="https://arxiv.org/abs/1810.04805">arXiv — BERT</a></p>
 </div>
 <p>이 장에서는 블록 하나를 손으로 따라가며 숫자가 어떻게 변하는지 봅니다. 그리고 매개변수 15만 개짜리 작은 GPT가 "37+48="이라는 글자를 받고 "085"를 이어 쓰게 되는 과정을 직접 학습시킵니다. 챗봇이 글을 이어 쓰는 방식과 원리가 같으며, 규모만 작습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-stacked-blocks.ko.png" alt="아래에서 위로 임베딩 계층, 트랜스포머 블록 여러 개(같은 모양의 상자 세 개와 점 세 개), 선형 계층이 화살표로 이어져 있다. 오른쪽에는 GPT, Claude, Gemini, 현대 기계 번역, 이미지 생성기, 단백질 구조 예측이 이 구조 위에 만들어진 것으로 나열되어 있다."><figcaption>맨 아래에서 글자를 숫자로 바꾸고, 같은 블록을 여러 층 쌓은 뒤, 맨 위에서 모든 토큰에 점수를 매깁니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 순서를 모르는 어텐션과 위치 정보</h2>
+<h2 id="s1-ko">1. 순서를 모르는 어텐션과 위치 정보</h2>
 <div class="intuition">
 <p>카드 세 장 "개", "문다", "사람"을 한 주머니에 넣고 흔들었다고 합시다. 주머니 안의 카드들은 순서를 잃습니다. "개가 사람을 문다"와 "사람이 개를 문다"는 같은 카드 세 장으로 이루어져 있지만 뜻은 정반대입니다. 어텐션은 이 주머니와 같아서, 단어를 한꺼번에 보기만 하고 누가 앞에 있었는지는 모릅니다.</p>
 </div>
@@ -319,9 +337,11 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <dt>사인·코사인 (sin, cos)</dt><dd>값이 −1과 1 사이를 물결처럼 오르내리는 함수. 시계 바늘이 돌 때의 높이와 가로 위치라고 생각하면 됩니다</dd>
 </dl></div>
 <p><a href="#ex-positions_and_block">positions_and_block.py</a>의 두 번째 칸에서 이것을 직접 확인합니다. 단어 세 개 dog, bites, man에 무작위 벡터를 하나씩 주고, "dog bites man"과 "man bites dog"를 각각 어텐션에 넣어 "dog"의 결과를 비교합니다. 두 결과의 앞 숫자 네 개는 둘 다 <code>[-0.014, 0.047, -0.13, -0.182]</code>이고, <code>identical? True</code>가 출력됩니다. 어텐션은 두 문장의 "dog"를 구별하지 못했습니다. 문장 안의 단어 집합이 같으면, 순서가 달라도 결과가 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-bag-of-cards.ko.png" alt="dog bites man과 man bites dog 두 문장이 카드 세 장씩으로 그려져 있고, dog 카드는 주황색이다. 두 줄 모두 어텐션 상자로 들어가고, 나오는 dog의 결과는 둘 다 [-0.014, 0.047, -0.13, -0.182]이며 identical? True라고 적혀 있다."><figcaption>카드 순서가 달라도 어텐션이 내놓는 dog의 결과는 똑같습니다. 어텐션만으로는 순서를 알 수 없다는 뜻입니다.</figcaption></figure>
 <p>해결책은 간단합니다. <strong>자리마다 고유한 숫자 목록(위치 벡터)을 만들어서 단어 벡터에 더합니다.</strong> 그러면 0번 자리의 "dog"와 2번 자리의 "dog"는 서로 다른 벡터가 됩니다. 위치 벡터를 만드는 원래 방법은 속도가 다른 사인·코사인 파동입니다.</p>
 <p class="formula">PE(pos, 2i) = sin( pos / 10000<sup>2i/d</sup> ),&nbsp; PE(pos, 2i+1) = cos( pos / 10000<sup>2i/d</sup> )</p>
 <p class="read">읽는 법: "pos번째 자리의 위치 벡터에서 짝수 번째 칸 2i에는 사인 값, 그 옆 홀수 칸 2i+1에는 코사인 값을 넣는다. 각도는 자리 번호 pos를 10000의 2i/d제곱으로 나눈 것이다." d는 벡터의 길이(여기서는 8)입니다. i가 클수록 분모가 커서 각도가 천천히 변하므로, 앞쪽 칸은 빠르게 도는 시계의 분침, 뒤쪽 칸은 아주 느린 시침 같은 역할을 합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-position-waves.ko.png" alt="가로축은 자리 번호 0부터 40, 세로축은 sin 값인 꺾은선 그래프. 칸 0은 빠르게 오르내리고, 칸 2는 천천히, 칸 4는 아주 느리게 변한다. 자리 0, 1, 2에서 칸 0의 값 0.00, 0.84, 0.91에 빨간 동그라미가 쳐져 있다."><figcaption>칸마다 파동의 속도가 달라서, 자리 번호가 바뀌면 여러 칸의 값이 함께 달라지고 자리마다 고유한 무늬가 생깁니다.</figcaption></figure>
 <p>예제가 출력하는 위치 벡터(자리 0, 1, 2)의 첫 네 칸은 이렇습니다.</p>
 <table>
 <tr><th>자리</th><th>칸 0 (sin, 빠름)</th><th>칸 1 (cos)</th><th>칸 2 (sin)</th><th>칸 3 (cos)</th></tr>
@@ -330,9 +350,10 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <tr><td>2</td><td>0.91</td><td>−0.42</td><td>0.20</td><td>0.98</td></tr>
 </table>
 <p>자리가 바뀌면 숫자가 바뀌고, 어떤 두 자리도 같은 무늬를 갖지 않습니다. 이 벡터를 더한 뒤 어텐션을 다시 돌리면, "dog"의 결과 앞 네 숫자가 <code>dog bites man</code>에서는 <code>[-0.461, -1.783, 0.189, -0.094]</code>, <code>man bites dog</code>에서는 <code>[-0.124, -1.417, 0.055, -0.227]</code>로 달라지고 <code>identical? False</code>가 나옵니다. 이제 어텐션이 순서를 압니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-add-position.ko.png" alt="두 줄. 위: dog bites man에서 dog는 0번 자리, dog 벡터에 위치 벡터 0.00, 1.00, 0.00, 1.00을 더해 어텐션에 넣으면 결과는 −0.461, −1.783, 0.189, −0.094. 아래: man bites dog에서 dog는 2번 자리, 위치 벡터 0.91, −0.42, 0.20, 0.98을 더하면 결과는 −0.124, −1.417, 0.055, −0.227이다. 오른쪽에 identical? False라고 적혀 있다."><figcaption>같은 dog라도 자리가 다르면 더해지는 위치 벡터가 달라서, 어텐션의 결과도 달라집니다.</figcaption></figure>
 <p>위치 정보를 넣는 방법은 몇 가지입니다. 원 논문은 위의 고정된 사인 함수를, GPT-2와 이 장의 실습은 학습되는 위치 임베딩(자리마다 학습으로 얻는 벡터)을, 지금 대부분의 LLM은 위치에 따라 정해지는 각도만큼 질의와 키를 회전시키는 회전 위치 임베딩(RoPE)을 씁니다.</p>
 
-<h2>2. 트랜스포머 블록</h2>
+<h2 id="s2-ko">2. 트랜스포머 블록</h2>
 <div class="intuition">
 <p>공장의 조립 라인을 떠올려 봅시다. 한 작업대(어텐션)에서는 작업자들이 서로 이야기를 나누며 정보를 교환합니다. 다음 작업대(MLP)에서는 각자가 혼자서 받은 정보를 가공합니다. 이 두 작업대 한 쌍이 블록이고, 블록을 여러 개 이어 붙이면 라인이 됩니다. 각 작업대 앞에는 재료의 크기를 맞추는 검수대(층 정규화)가 있고, 작업이 잘못되어도 원본이 남도록 원본을 옆에 같이 보냅니다(잔차 연결).</p>
 </div>
@@ -346,13 +367,15 @@ x = x + MLP(LayerNorm(x))                  # each token is processed on its own<
 <p>블록 하나의 흐름은 두 줄로 쓸 수 있습니다.</p>
 <pre><code>x = x + MultiHeadAttention(LayerNorm(x))   # 토큰끼리 정보를 주고받는다
 x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-block-flow.ko.png" alt="왼쪽에서 오른쪽으로 x, 층 정규화, 어텐션, 더하기, 층 정규화, MLP, 더하기, x가 화살표로 이어져 있다. 주황색 지름길 선이 처음 x에서 첫 번째 더하기로, 첫 번째 더하기 뒤에서 두 번째 더하기로 이어진다. 아래에는 두 줄의 코드가 1번과 2번으로 적혀 있다."><figcaption>블록은 어텐션 쪽과 MLP 쪽 두 부분이고, 둘 다 입력을 지름길로 가져와 결과에 더합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>하나씩 손으로 해 봅시다.</p>
-<h3>층 정규화</h3>
+<h3 id="s2-1-ko">층 정규화</h3>
 <p>토큰의 숫자가 (2, 4, 6)이라고 합시다. 평균은 4입니다. 평균과의 차이는 (−2, 0, 2)이고, 이 차이들을 제곱해 평균 낸 값은 (4 + 0 + 4) ÷ 3 = 8/3이므로, 퍼짐(표준편차)은 √(8/3) ≈ 1.63입니다. 각 숫자에서 평균을 빼고 퍼짐으로 나누면 (−1.22, 0, 1.22)가 되어, 평균이 0이고 퍼짐이 1입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-layer-norm-example.ko.png" alt="숫자 2, 4, 6이 적힌 세 칸에서 평균 4를 빼면 −2, 0, 2가 되고, 퍼짐 √(8/3)≈1.63으로 나누면 −1.22, 0, 1.22가 된다. 마지막 칸에는 평균 0, 퍼짐 1이라고 적혀 있다."><figcaption>평균을 빼서 중심을 0으로 옮기고, 퍼짐으로 나누어 크기를 1로 맞추는 두 단계입니다.</figcaption></figure>
 <p class="formula">LayerNorm(x) = (x − 평균) / (표준편차 + ε)</p>
 <p class="read">읽는 법: "토큰의 각 숫자에서 그 토큰의 평균을 빼고, 그 토큰의 표준편차(에 아주 작은 수 ε을 더한 값)로 나눈다." ε(엡실론)은 0으로 나누는 일을 막으려고 더하는 아주 작은 수입니다(예제에서는 0.00001). 실제 층 정규화는 여기에 학습되는 배율과 이동도 붙지만, 핵심은 이 계산입니다.</p>
 <p>예제에서 토큰 0의 숫자들은 정규화 전에 평균 0.70, 퍼짐 0.82였고, 정규화 후에는 평균 −0.00(사실상 0), 퍼짐 1.00입니다. 층을 아무리 깊이 쌓아도 숫자의 크기가 폭주하거나 사라지지 않게 잡아 주는 장치입니다.</p>
-<h3>잔차 연결</h3>
+<h3 id="s2-2-ko">잔차 연결</h3>
 <p>어텐션이 토큰 "dog"에 대해 내놓은 결과를 입력에 <em>더합니다</em>. 예제의 첫 네 숫자는 이렇습니다.</p>
 <table>
 <tr><th></th><th>숫자 4개</th></tr>
@@ -360,8 +383,9 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 <tr><td>어텐션 결과</td><td>−0.78, −1.1, 0.61, −0.72</td></tr>
 <tr><td>합 (잔차 연결)</td><td>−0.43, 0.72, 0.94, −1.02</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-residual-add.ko.png" alt="네 칸짜리 줄 세 개. 입력(dog)은 0.35, 1.82, 0.33, −0.3, 어텐션 결과는 −0.78, −1.1, 0.61, −0.72, 합은 −0.43, 0.72, 0.94, −1.02이다. 첫 칸이 주황색으로 강조되어 있고 0.35 + (−0.78) = −0.43이라고 적혀 있다."><figcaption>합은 칸마다 더한 값입니다. 입력이 지워지지 않고 그 위에 어텐션이 가져온 정보가 덧붙습니다.</figcaption></figure>
 <p>0.35 + (−0.78) = −0.43처럼 칸마다 더했습니다. 입력을 지우고 새로 쓰는 것이 아니라, 원래 가진 정보 위에 어텐션이 가져온 정보를 "덧붙이는" 것입니다. 이 덕분에 수십 개의 층을 지나도 원래 정보와 기울기(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>)가 지름길로 흐릅니다.</p>
-<h3>MLP</h3>
+<h3 id="s2-3-ko">MLP</h3>
 <p>MLP는 토큰마다 따로 일합니다. 숫자 8개를 32개로 넓히고(행렬 곱), 음수를 0으로 만들고(ReLU), 다시 8개로 좁힙니다. 예: ReLU는 (−3, 2, −0.5, 4)를 (0, 2, 0, 4)로 바꿉니다. 이 부분이 모델이 외운 지식의 상당 부분을 담는 것으로 알려져 있습니다. 결과를 다시 입력에 더하면(두 번째 잔차) 블록이 끝납니다.</p>
 <p>예제가 출력하는 모양입니다.</p>
 <table>
@@ -371,6 +395,7 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 <tr><td>MLP 안쪽 (넓힌 상태)</td><td>(3, 32)</td></tr>
 <tr><td>블록 출력</td><td>(3, 8)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-mlp-shapes.ko.png" alt="격자 세 개. 왼쪽은 3행 8열 (3, 8), 가운데는 3행 32열 (3, 32)로 훨씬 넓고, 오른쪽은 다시 (3, 8)이다. 앞은 넓히기 8에서 32, 뒤는 좁히기 32에서 8 화살표이고, ReLU가 (−3, 2, −0.5, 4)를 (0, 2, 0, 4)로 바꾼다고 적혀 있다. 맨 아래에는 가중치 192 + 512 = 704개가 적혀 있다."><figcaption>MLP 안에서만 숫자가 넓어졌다가 다시 좁아지므로, 블록의 출력 모양은 입력과 같은 (3, 8)입니다.</figcaption></figure>
 <p>출력 모양이 입력과 같으므로 블록을 몇 개든 쌓을 수 있습니다. 이 작은 블록의 가중치는 모두 704개입니다(질의·키·값 행렬 8 × 8이 세 개로 192, MLP의 두 행렬 8 × 32와 32 × 8이 512).</p>
 <table>
 <tr><th>부분</th><th>역할</th></tr>
@@ -381,7 +406,7 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 </table>
 <p>모델 전체는 아래쪽 임베딩 계층(<a class="xref" href="../nlp/" title="자연어처리 기초">30장</a>)과, 어휘의 모든 토큰에 점수를 내는 위쪽 선형 계층 사이에 똑같은 블록을 쌓은 것입니다.</p>
 
-<h2>3. 인과 마스크: 미래를 보지 못하게 하기</h2>
+<h2 id="s3-ko">3. 인과 마스크: 미래를 보지 못하게 하기</h2>
 <div class="intuition">
 <p>받아쓰기 시험에서 다음 글자를 맞히는 연습을 하는데, 답안지가 이미 보이는 상태라면 연습이 안 됩니다. 글을 이어 쓰는 모델은 "지금까지 쓴 부분"만 보고 다음을 예측해야 합니다. 그래서 각 위치가 자기보다 뒤에 있는 위치를 못 보게 가려야 합니다. 이 가림막이 <strong>인과 마스크</strong>입니다.</p>
 </div>
@@ -396,8 +421,10 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 <tr><td>bites</td><td>0.30, 0.30, 0.40</td><td>0.50, 0.50, 0</td></tr>
 <tr><td>man</td><td>0.67, 0.12, 0.21</td><td>0.67, 0.12, 0.21</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-causal-mask.ko.png" alt="3×3 표 두 개. 마스크 없음: dog 행 0.46, 0.34, 0.20, bites 행 0.30, 0.30, 0.40, man 행 0.67, 0.12, 0.21이고 대각선 위쪽 칸은 붉게 칠해져 있다. 마스크 있음: dog 행 1.00, 0, 0, bites 행 0.50, 0.50, 0, man 행은 그대로이며 위쪽 칸은 회색이다."><figcaption>마스크가 미래 칸을 0으로 만들면, 남은 칸이 다시 합 1이 되도록 나뉩니다. 마지막 토큰 man은 달라지지 않습니다.</figcaption></figure>
 <p>마스크가 있으면 첫 토큰 "dog"는 자기 자신만 볼 수 있어서 가중치가 (1, 0, 0)입니다. "bites"는 dog와 자신만 볼 수 있어서, 남은 두 칸의 가중치가 합쳐 1이 되도록 다시 나뉩니다(0.50, 0.50). 마지막 토큰 "man"은 앞의 모든 토큰을 볼 수 있으므로 마스크가 있어도 달라지지 않습니다. 각 행의 합은 여전히 1입니다. 앞 장의 <code>causal_weights.png</code>에서 오른쪽 위 삼각형이 비어 있는 그림이 바로 이 모양입니다.</p>
 <p>인과 마스크 덕분에 학습할 때 문장의 <em>모든 위치</em>를 한 번에 병렬로 계산해도 속임수가 생기지 않습니다. 위치마다 "여기까지 보고 다음 글자를 맞혀라"라는 문제가 동시에 풀리는 셈입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-parallel-training.ko.png" alt="25+99=124의 아홉 글자 칸이 여덟 줄로 놓여 있다. 1번 자리 줄은 첫 글자 2만 보이고 다음은 5, 2번 자리 줄은 2, 5가 보이고 다음은 +, 이런 식으로 한 칸씩 늘어 8번 자리 줄은 2, 5, +, 9, 9, =, 1, 2가 보이고 다음은 4이다. 아직 오지 않은 칸은 회색이다."><figcaption>한 문장 안에서 위치마다 지금까지 본 글자로 다음 글자를 맞히는 문제가 한꺼번에 풀립니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>마스크의 쓰임에 따라 같은 블록으로 세 계열의 모델이 만들어집니다.</p>
 <table>
 <tr><th>계열</th><th>마스크</th><th>쓰임</th></tr>
@@ -405,9 +432,10 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 <tr><td><strong>인코더–디코더</strong> (원래 트랜스포머, T5)</td><td>디코더에만 있음</td><td>번역</td></tr>
 <tr><td><strong>디코더 전용</strong> (GPT와 거의 모든 챗 모델)</td><td>인과 마스크</td><td>다음 토큰 예측으로 학습해 글을 생성</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-three-families.ko.png" alt="세 열. 인코더 전용(BERT): 5×5 칸이 모두 파랗고 마스크 없음, 이해와 임베딩. 인코더–디코더(원래 트랜스포머, T5): 4×4 칸이 모두 파란 인코더와, 대각선 위쪽이 회색인 디코더, 번역. 디코더 전용(GPT와 거의 모든 챗 모델): 대각선 위쪽이 회색인 5×5, 인과 마스크, 글 생성."><figcaption>마스크가 있는지에 따라 같은 블록이 이해용, 번역용, 글쓰기용 모델이 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="key"><p><strong>트랜스포머가 이긴 이유:</strong> 모든 위치가 한 단계 만에 다른 모든 위치와 연결되고, 학습할 때 모든 위치를 병렬로 처리합니다. GPU에 딱 맞습니다. RNN(<a class="xref" href="../sequences/" title="RNN과 LSTM">28장</a>)은 토큰을 하나씩 차례로 처리해야 합니다.</p></div>
 
-<h2>4. 실습: 덧셈을 배우는 작은 GPT</h2>
+<h2 id="s4-ko">4. 실습: 덧셈을 배우는 작은 GPT</h2>
 <div class="intuition">
 <p>초등학생에게 덧셈의 "받아올림" 규칙을 가르치지 않고 문제와 답을 수천 개만 보여 주면서, 답의 한 글자씩 맞히게 한다고 해 봅시다. 충분히 보여 주면 학생이 스스로 규칙을 알아낼 수도 있고, 본 문제만 외울 수도 있습니다. 어느 쪽인지 알아보려면 <em>본 적 없는 문제</em>로 시험을 보면 됩니다. 이 실습이 바로 그렇게 합니다.</p>
 </div>
@@ -425,6 +453,9 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 <li><strong>학습:</strong> 무작위 문제 256개씩 1,500걸음. 손실은 답의 세 자리에서만 계산합니다.</li>
 <li><strong>답하는 방법:</strong> 챗 모델이 글을 쓰듯, <code>ab+cd=</code>를 넣고 가장 그럴듯한 다음 글자를 골라 이어 붙이기를 세 번 합니다(탐욕 디코딩).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-token-ids.ko.png" alt="위쪽 줄에 글자 0부터 9, +, =가 있고 그 아래에 ID 0부터 11이 있다. 아래쪽에는 25+99=124의 아홉 글자 아래에 ID 2, 5, 10, 9, 9, 11, 1, 2, 4가 적혀 있다."><figcaption>모델은 글자 자체가 아니라 글자에 붙은 번호만 봅니다. 숫자 글자는 자기 숫자가 ID이고, +는 10, =는 11입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-data-split-loss.ko.png" alt="위쪽: 두 자리 덧셈 문제 10,000개가 긴 막대 하나로 그려져 있고, 대부분은 학습에 쓰는 9,000개, 오른쪽 끝의 작은 칸은 한 번도 보여 주지 않고 떼어 둔 1,000개이다. 아래쪽: 37+48=085의 아홉 글자 중 앞 여섯 글자는 문제, 마지막 세 글자 085는 초록색 답이며, 손실은 여기서만 계산한다고 적혀 있다."><figcaption>문제 중 1,000개는 시험용으로 숨겨 두고, 학습할 때는 답의 세 자리에서만 틀린 정도를 잽니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-greedy-decoding.ko.png" alt="세 줄. 1번: 37+48=을 작은 GPT에 넣으면 0이 나온다. 2번: 37+48=0을 넣으면 8이 나온다. 3번: 37+48=08을 넣으면 5가 나오고, 이어 붙이면 37+48=085가 된다."><figcaption>모델은 한 번에 한 글자씩 고르고, 고른 글자를 입력 끝에 붙여 다시 모델에 넣습니다.</figcaption></figure>
 <p>학습이 진행되는 모습입니다(떼어 둔 1,000문제로 잰 정확도).</p>
 <table>
 <tr><th>학습 단계</th><th>손실</th><th>처음 보는 덧셈의 정확도</th></tr>
@@ -436,9 +467,10 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 </table>
 <p>그림 <code>tiny_gpt.png</code>를 보면 곡선의 모양이 흥미롭습니다. 왼쪽의 손실은 처음 300걸음쯤은 천천히 내려가다가 그 뒤로 가파르게 떨어지고, 오른쪽의 정확도는 250걸음 무렵 0.1 근처였다가 550걸음쯤에는 거의 1.0까지 단숨에 뜁니다. 모델이 한동안 별 소득 없이 헤매다가, 어느 순간 "받아올림 규칙" 같은 것을 알아낸 모습처럼 보입니다. (정확한 걸음 수와 숫자는 컴퓨터마다 조금 다를 수 있습니다.)</p>
 <p>끝난 뒤 처음 보는 덧셈 여덟 개를 물어보면 모두 맞습니다. 예: <code>97 + 70 = 167</code>, <code>98 + 78 = 176</code>, <code> 4 + 21 = 025</code>. 받아올림을 어떻게 하는지 한 번도 알려 주지 않았는데, 모델은 본 적 없는 쌍을 더합니다. 떼어 둔 1,000개 문제 전체에서 정확도 1.000입니다. 조회 표처럼 외운 것이 아니라 절차를 배운 것으로 보입니다. 다만 이것은 <em>두 자리 덧셈</em>이라는 같은 범위 안에서의 시험입니다. 세 자리 덧셈에서도 통할지는 이 실험으로는 알 수 없습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/transformers/media/fig-unseen-sums.ko.png" alt="표 두 개에 처음 보는 덧셈 여덟 개가 적혀 있다. 97 + 70 = 167, 36 + 31 = 067, 70 + 59 = 129, 4 + 21 = 025, 98 + 78 = 176, 72 + 13 = 085, 78 + 47 = 125, 93 + 53 = 146이고 모두 ok이다. 오른쪽 초록 원에는 떼어 둔 1,000문제 전체의 정확도 1.000이 적혀 있다."><figcaption>여덟 개를 모두 맞혔고, 떼어 둔 1,000문제 전체에서도 정확도가 1.000입니다.</figcaption></figure>
 <p>이 작은 모델이 쓰는 처방은 현대 LLM과 같습니다. 토큰, 임베딩, 마스크된 어텐션, 다음 토큰 손실입니다. 데이터와 층을 늘리고 매개변수를 약 백만 배로 키우면 현대 LLM이 됩니다 (<a class="xref" href="../pretraining/" title="LLM 만들기 I: 데이터와 사전학습">37장</a>, <a class="xref" href="../alignment/" title="LLM 만들기 II: 파인튜닝과 정렬">38장</a>).</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>어텐션만으로는 단어 순서를 모릅니다. 위치 벡터(사인·코사인, 학습되는 임베딩, 회전 방식)를 단어 벡터에 더해서 순서를 알려 줍니다.</li>
@@ -449,7 +481,7 @@ x = x + MLP(LayerNorm(x))                  # 각 토큰을 따로 처리한다</
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 토큰의 숫자가 (1, 3, 5)일 때 층 정규화한 결과를 구하세요. 평균, 퍼짐(표준편차), 결과를 차례로 계산하세요. <em>힌트: 평균은 3, 차이는 (−2, 0, 2)이고 표준편차는 √(8/3) ≈ 1.63입니다.</em></li>
@@ -1179,9 +1211,13 @@ step 1500  loss 0.000  held-out accuracy 1.000
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/32-transformers.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/32-transformers.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-positions_and_block"><span lang="en">Positions and one transformer block, step by step</span><span lang="ko">위치 정보와 트랜스포머 블록 하나, 한 단계씩</span></a></li><li><a href="#ex-tiny_gpt"><span lang="en">Train a tiny GPT to do addition</span><span lang="ko">덧셈을 배우는 작은 GPT</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>&quot;Attention Is All You Need&quot; (2017)</a></li></ul></li><li><a href="#s1-en">1. Attention does not know order, so we add position information</a></li><li><a href="#s2-en">2. The transformer block</a><ul><li><a href="#s2-1-en">Layer normalization</a></li><li><a href="#s2-2-en">Residual connection</a></li><li><a href="#s2-3-en">MLP</a></li></ul></li><li><a href="#s3-en">3. The causal mask: not letting a token see the future</a></li><li><a href="#s4-en">4. Lab: a tiny GPT that learns to add</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>&quot;Attention Is All You Need&quot; (2017년)</a></li></ul></li><li><a href="#s1-ko">1. 순서를 모르는 어텐션과 위치 정보</a></li><li><a href="#s2-ko">2. 트랜스포머 블록</a><ul><li><a href="#s2-1-ko">층 정규화</a></li><li><a href="#s2-2-ko">잔차 연결</a></li><li><a href="#s2-3-ko">MLP</a></li></ul></li><li><a href="#s3-ko">3. 인과 마스크: 미래를 보지 못하게 하기</a></li><li><a href="#s4-ko">4. 실습: 덧셈을 배우는 작은 GPT</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-positions_and_block"><span lang="en">Positions and one transformer block, step by step</span><span lang="ko">위치 정보와 트랜스포머 블록 하나, 한 단계씩</span></a></li><li><a href="#ex-tiny_gpt"><span lang="en">Train a tiny GPT to do addition</span><span lang="ko">덧셈을 배우는 작은 GPT</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

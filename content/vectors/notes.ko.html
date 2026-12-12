@@ -9,6 +9,8 @@
 <p>컴퓨터는 사진도, 단어도, 사람도 직접 이해하지 못합니다. 이해하는 것은 숫자뿐입니다. 그래서 AI는 무엇이든 먼저 <strong>숫자 목록</strong>으로 바꿉니다. 이 숫자 목록이 <strong>벡터</strong>이고, 벡터 여러 개를 표처럼 쌓은 것이 <strong>행렬</strong>입니다. 엑셀 시트 한 줄이 벡터, 시트 전체가 행렬이라고 생각하면 됩니다.</p>
 </div>
 <p>이 과목에서 만날 거의 모든 것이 이 둘로 이루어져 있습니다. 사진 한 장은 픽셀 밝기의 행렬이고, ChatGPT 같은 언어 모델 안에서 단어 하나는 숫자 수천 개짜리 벡터이며, 신경망의 "지식"은 거대한 행렬 안의 숫자들입니다. 이 장의 내용은 계산 몇 가지뿐이지만, 이 계산들이 나머지 모든 장의 바탕이 됩니다.</p>
+<figure class="note-figure"><img src="media/fig-sheet-and-row.ko.png" alt="왼쪽은 칸 세 개짜리 한 줄(7, 3, 1), 오른쪽은 세 줄이 쌓인 3×3 표(7 3 1 / 5 6 3 / 8 2 0). 첫 줄이 두 그림에서 같은 색으로 칠해져 있고, 가운데 화살표에 '줄을 쌓으면'이라고 쓰여 있다."><figcaption>한 줄이 벡터이고, 줄을 쌓은 표 전체가 행렬입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-everything-to-numbers.ko.png" alt="세 칸으로 나뉜 그림. 사진은 밝기가 다른 3×3 칸, 단어 king은 화살표를 거쳐 (0.9, 0.8, 0.1, 0.0), 학생은 화살표를 거쳐 [7, 3, 1]이 된다."><figcaption>사진, 단어, 사람이 모두 숫자 목록이나 숫자 표로 바뀝니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>1. 벡터: 순서가 있는 숫자 목록</h2>
 <div class="intuition">
@@ -20,12 +22,14 @@
 <dt>차원 (dimension)</dt><dd>성분의 개수. (7, 3, 1)은 3차원 벡터</dd>
 <dt>특징 (feature)</dt><dd>각 성분이 나타내는 성질. 여기서는 잠, 공부, 커피</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-student-vector.ko.png" alt="왼쪽의 사람 모양에서 화살표가 나와, 칸 세 개 7, 3, 1로 이어진다. 칸 위에는 잠 (시간), 공부 (시간), 커피 (잔), 아래에는 1번째, 2번째, 3번째 성분이라고 적혀 있다."><figcaption>앨리스의 하루가 칸 세 개짜리 벡터가 됩니다. 칸의 순서는 늘 같습니다.</figcaption></figure>
 <div class="story">
 <h3>브룸 다리의 낙서와 벡터의 탄생 (1843년)</h3>
 <p>1843년 10월 16일 월요일, 아일랜드의 수학자 윌리엄 로언 해밀턴은 아내와 함께 더블린의 왕립 운하 길을 걸어 왕립 아일랜드 학술원 회의에 가고 있었습니다. 해밀턴은 오랫동안 한 문제에 매달려 있었습니다. 평면의 점을 다루는 복소수처럼, 3차원 공간의 점을 다룰 수 있는 새로운 수를 찾는 문제였습니다. 그는 그 문제가 적어도 15년 동안 자기를 괴롭혔다고 훗날 적었습니다.</p>
 <p>그날 다리에 이르렀을 때 해답이 번개처럼 떠올랐다고 합니다. 해밀턴은 불꽃이 튀는 것 같았다고 표현했습니다. 그는 서둘러 공식 i² = j² = k² = ijk = −1을 다리의 돌에 새겼습니다. 새로 찾은 수 사원수는 보통 수 하나에 i, j, k라는 세 가지 방향의 부분이 붙은 것이었습니다. 돌의 글씨는 오래전에 닳아 없어졌지만, 1989년부터는 해마다 사람들이 그 길을 함께 걷는 행사가 열립니다.</p>
 <figure class="story-figure"><img src="media/story.ko.png" alt="왼쪽은 운하 위의 돌다리를 단순하게 그린 그림으로, 난간의 돌 위에 i² = j² = k² = ijk = −1이라는 식이 쓰여 있다. 오른쪽은 한 점에서 서로 직각으로 뻗은 세 화살표 i, j, k이다."><figcaption>다리는 상상으로 그린 스케치이고 실제 모습이 아닙니다. 오른쪽의 세 화살표 i, j, k는 서로 직각인 공간의 세 방향을 나타냅니다.</figcaption></figure>
 <p>사원수는 오늘날 주로 3차원 회전을 계산하는 데 쓰입니다. 1880년대 중반부터는 깁스와 헤비사이드 같은 물리학자들이 사원수에서 아이디어와 용어를 가져와 더 간단하고 깔끔하게 다듬은 벡터 해석이 사원수를 밀어내기 시작했습니다. 숫자 몇 개를 순서대로 묶어 화살표 하나로 다루는 이 장의 벡터는 그 후손입니다.</p>
+<figure class="story-figure"><img src="media/fig-story-timeline.ko.png" alt="가로 시간선 위의 점 네 개: 1843년, 1880년대 중반, 1989년, 오늘. 각각 브룸 다리에서 사원수를 찾아 식을 새김, 깁스와 헤비사이드가 벡터 해석으로 다듬음, 해마다 그 길을 걷는 행사 시작, 이 장의 벡터와 3차원 회전의 사원수라고 적혀 있다."><figcaption>사원수에서 이 장의 벡터까지의 흐름을 연도순으로 놓았습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p class="story-source">출처: <a href="https://www.maths.tcd.ie/pub/HistMath/People/Hamilton/Letters/BroomeBridge.html">Trinity College Dublin — Hamilton's letter on the discovery of quaternions</a> · <a href="https://en.wikipedia.org/wiki/History_of_quaternions">Wikipedia — History of quaternions</a> · <a href="https://en.wikipedia.org/wiki/Quaternion">Wikipedia — Quaternion</a></p>
 </div>
 <p>핵심은 <strong>순서</strong>입니다. 첫째 칸은 언제나 잠잔 시간, 둘째 칸은 언제나 공부한 시간입니다. 그래서 두 학생의 벡터를 나란히 놓으면 칸끼리 비교할 수 있습니다.</p>
@@ -34,8 +38,10 @@
 <tr><td>앨리스</td><td>7</td><td>3</td><td>1</td><td>(7, 3, 1)</td></tr>
 <tr><td>밥</td><td>5</td><td>6</td><td>3</td><td>(5, 6, 3)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-two-students.ko.png" alt="막대그래프. 잠, 공부, 커피 세 칸마다 앨리스(7, 3, 1)와 밥(5, 6, 3)의 막대가 나란히 있고 막대 위에 값이 적혀 있다."><figcaption>같은 칸끼리 나란히 놓으면 두 사람을 비교할 수 있습니다. 잠은 앨리스가, 공부와 커피는 밥이 더 큽니다.</figcaption></figure>
 <p>AI 곳곳에서 같은 방식을 씁니다. 집은 (면적, 방 수, 연식), 색깔 있는 픽셀 하나는 (빨강, 초록, 파랑) 밝기, 단어는 학습으로 얻은 숫자 수백 개로 나타냅니다.</p>
 <p>2차원 벡터는 그림으로 그릴 수 있습니다. (3, 1)은 원점 (0, 0)에서 출발해 오른쪽으로 3, 위로 1 가는 <strong>화살표</strong>입니다. 3차원 이상은 그릴 수 없지만 계산 방법은 똑같습니다. 그래서 2차원 그림으로 감을 잡고, 계산은 몇 차원이든 그대로 씁니다.</p>
+<figure class="note-figure"><img src="media/fig-arrow-2d.ko.png" alt="좌표 평면에 원점 (0, 0)에서 점 (3, 1)로 가는 화살표. 점선으로 오른쪽으로 3, 위로 1이라고 표시되어 있다."><figcaption>2차원 벡터 (3, 1)은 원점에서 오른쪽 3, 위로 1 가는 화살표입니다.</figcaption></figure>
 
 <h2>2. 벡터 계산 두 가지: 더하기와 숫자 곱하기</h2>
 <div class="intuition">
@@ -45,6 +51,9 @@
 <li><strong>더하기</strong>: 같은 칸끼리 더합니다. 앨리스 + 밥 = (7+5, 3+6, 1+3) = (12, 9, 4). 화살표로 보면 한 화살표의 끝에 다른 화살표를 이어 붙인 것입니다. 예제 그림 <code>vectors.png</code>에서 (3, 1)에 (1, 2)를 이으면 (4, 3)에 도착합니다.</li>
 <li><strong>숫자 곱하기 (스칼라배)</strong>: 모든 칸에 같은 숫자를 곱합니다. 2 × 앨리스 = (14, 6, 2). 화살표의 방향은 그대로이고 길이만 두 배가 됩니다.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-cellwise-add.ko.png" alt="표 두 개. 왼쪽은 앨리스 7 3 1, 밥 5 6 3, 합 12 9 4이고 아래에 7+5=12, 3+6=9, 1+3=4가 적혀 있다. 오른쪽은 앨리스 7 3 1과 2 × 앨리스 14 6 2이다."><figcaption>더하기도 숫자 곱하기도 칸마다 따로 계산합니다. 칸이 섞이지 않습니다.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-add-arrows.ko.png" alt="좌표 평면에서 원점에서 (3, 1)로 가는 파란 화살표의 끝에 (1, 2) 화살표가 이어지고, 도착점 (4, 3)에서 원점으로 돌아가는 초록 점선 화살표가 합 (4, 3)이라고 표시되어 있다."><figcaption>화살표를 끝에서 끝으로 이어 붙인 도착점이 합입니다.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-scale-arrow.ko.png" alt="좌표 평면에서 같은 방향의 화살표 두 개. 짧은 것은 (3, 1), 긴 것은 2 × (3, 1) = (6, 2)이다."><figcaption>숫자 2를 곱하면 방향은 그대로이고 길이만 두 배가 됩니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>스칼라 (scalar)</dt><dd>벡터가 아닌 숫자 하나. "크기만 있는 값"이라는 뜻</dd>
 </dl></div>
@@ -61,10 +70,12 @@
 <tr><td>커피</td><td>1</td><td>3</td><td>3</td></tr>
 <tr><td colspan="3"><strong>합계 = 내적</strong></td><td><strong>56</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-dot-product.ko.png" alt="위에 (7, 3, 1) · (5, 6, 3). 잠, 공부, 커피마다 7×5, 3×6, 1×3 상자가 있고 화살표로 곱 35, 18, 3에 이어진다. 35 + 18 + 3 = 56이다."><figcaption>칸마다 곱한 값 35, 18, 3을 모두 더하면 내적 56 하나가 나옵니다.</figcaption></figure>
 <p>수식으로는 이렇게 씁니다.</p>
 <p class="formula">x · y = x<sub>1</sub>y<sub>1</sub> + x<sub>2</sub>y<sub>2</sub> + … + x<sub>n</sub>y<sub>n</sub></p>
 <p class="read">읽는 법: "x 내적 y는, x의 1번 칸 곱하기 y의 1번 칸, 더하기 2번 칸끼리의 곱, … 마지막 n번 칸끼리의 곱까지 더한 것." 아래 첨자 <sub>1</sub>, <sub>2</sub>는 칸 번호입니다.</p>
 <p>예제 <a href="#ex-vector_basics">vector_basics.py</a>는 이것을 <code>for</code> 반복문으로 한 번, NumPy의 <code>A @ B</code>로 한 번 계산합니다. 둘 다 56이 나옵니다. 이렇게 <strong>두 가지 방법으로 계산해서 맞춰 보는 습관</strong>은 이 과목 내내 쓸모가 있습니다.</p>
+<figure class="note-figure"><img src="media/fig-dot-parts.ko.png" alt="가로로 이어진 막대 하나가 세 조각으로 나뉘어 있다. 잠 35(가장 길다), 공부 18, 커피 3이고, 아래에 합계 = 내적 56이라고 적혀 있다."><figcaption>내적 56이 세 칸의 곱으로 이루어져 있습니다. 잠 칸의 곱이 가장 큽니다.</figcaption></figure>
 <p>내적은 앞으로 자주 나옵니다. 신경망의 뉴런 하나가 하는 일이 바로 "입력 벡터와 가중치 벡터의 내적"입니다 (<a data-ch="neural-nets"></a>).</p>
 
 <h2>4. 길이와 코사인 유사도: 얼마나 비슷한가?</h2>
@@ -75,6 +86,7 @@
 <p class="formula">‖x‖ = √(x<sub>1</sub>² + x<sub>2</sub>² + … + x<sub>n</sub>²) = √(x · x)</p>
 <p class="read">읽는 법: "x의 길이(노름)는 각 칸 제곱의 합의 제곱근." 이 합은 자기 자신과의 내적과 같습니다.</p>
 <p>앨리스의 길이는 √(49 + 9 + 1) = √59 ≈ 7.681입니다. 예제에서 손계산과 <code>np.linalg.norm</code>이 같은 값을 냅니다.</p>
+<figure class="note-figure"><img src="media/fig-length-345.ko.png" alt="직각삼각형. 원점에서 (3, 4)까지 화살표, 밑변 3, 높이 4, 직각 표시. 위쪽에 길이 = √(3² + 4²) = √25 = 5라고 적혀 있다."><figcaption>피타고라스 정리가 벡터의 길이를 줍니다. 가로 3, 세로 4인 화살표의 길이는 5입니다.</figcaption></figure>
 <h3>코사인 유사도</h3>
 <div class="intuition">
 <p>두 화살표가 <strong>같은 쪽을 가리키는지</strong>만 보고 싶을 때가 있습니다. 길이는 상관없이요. 그럴 때 내적을 두 길이로 나누면, 길이의 영향이 사라지고 방향만 남습니다. 이 값이 코사인 유사도입니다.</p>
@@ -87,7 +99,9 @@
 <tr><td>0</td><td>아무 관련 없음</td><td>직각</td></tr>
 <tr><td>−1</td><td>정반대 방향</td><td>서로 반대쪽</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-cosine-cases.ko.png" alt="세 칸. 왼쪽은 길이가 다르지만 같은 쪽을 가리키는 화살표 둘(cos θ = 1), 가운데는 서로 직각인 화살표 둘(cos θ = 0), 오른쪽은 서로 반대쪽을 가리키는 화살표 둘(cos θ = −1)이다."><figcaption>코사인 유사도는 두 화살표의 방향 관계를 1, 0, −1로 나타냅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제에서 앨리스와 밥의 유사도는 0.871로 꽤 비슷합니다. 캐롤은 앨리스의 모든 숫자를 두 배로 한 학생인데, 유사도가 정확히 1.0입니다. 화살표 길이는 두 배지만 방향이 똑같기 때문입니다.</p>
+<figure class="note-figure"><img src="media/fig-alice-bob-carol.ko.png" alt="왼쪽 상자 앨리스 (7, 3, 1)에서 화살표 둘이 나간다. 위쪽 화살표는 밥 (5, 6, 3)으로 가며 cos = 0.871 꽤 비슷함, 아래쪽 화살표는 캐롤 = 2 × 앨리스 (14, 6, 2)로 가며 cos = 1.0 방향이 똑같음이다."><figcaption>캐롤은 길이가 두 배여도 앨리스와 방향이 같아 유사도가 정확히 1.0입니다.</figcaption></figure>
 <p>검색 엔진과 챗봇이 "의미가 비슷한 문서"를 찾을 때 쓰는 것이 바로 이 계산입니다 (<a data-ch="rag"></a>).</p>
 
 <h2>5. 단어도 벡터가 될 수 있다</h2>
@@ -95,6 +109,7 @@
 <p>단어마다 "얼마나 왕족 같은가, 얼마나 남성적인가, …" 같은 점수를 매기면 단어도 벡터가 됩니다. 그러면 단어끼리의 비슷함을 코사인 유사도로 잴 수 있습니다.</p>
 </div>
 <p><a href="#ex-word_vectors">word_vectors.py</a>는 다섯 단어에 특징 네 개(왕족, 남성, 여성, 동물)를 손으로 매깁니다. 결과는 이렇습니다.</p>
+<figure class="note-figure"><img src="media/fig-word-features.ko.png" alt="행이 king, queen, man, woman, cat이고 열이 왕족, 남성, 여성, 동물인 표. king 줄은 0.9, 0.8, 0.1, 0이고 cat 줄은 0, 0.3, 0.3, 0.9이다. 0.7 이상인 칸은 주황색이다."><figcaption>단어 하나가 숫자 네 개짜리 벡터가 됩니다. 이 점수는 손으로 매긴 값입니다.</figcaption></figure>
 <table>
 <tr><th>king과 비교</th><th>코사인 유사도</th></tr>
 <tr><td>man</td><td>0.745</td></tr>
@@ -102,8 +117,10 @@
 <tr><td>woman</td><td>0.236</td></tr>
 <tr><td>cat</td><td>0.225</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-king-similarity.ko.png" alt="가로 막대그래프. king과의 코사인 유사도가 man 0.745, queen 0.664, woman 0.236, cat 0.225이다. man 막대만 주황색이다."><figcaption>king은 queen보다 man과 더 비슷하게 나옵니다. '남성' 칸 하나가 크게 작용한 결과입니다.</figcaption></figure>
 <p>재미있게도 king은 queen보다 man과 더 비슷하게 나옵니다. 특징 네 개 중 "남성" 칸 하나가 크게 작용했기 때문입니다. <strong>유사도는 우리가 고른 특징만큼만 의미가 있다</strong>는 좋은 교훈입니다.</p>
 <p>벡터 산수도 할 수 있습니다. king − man + woman을 계산하면 "왕족"은 남고 "남성"이 "여성"으로 바뀐 벡터가 나오는데, 이것과 가장 가까운 단어는 queen입니다(유사도 0.995). 실제 언어 모델은 이런 특징 수백 개를 글을 읽으며 스스로 배웁니다 (<a data-ch="nlp"></a>).</p>
+<figure class="note-figure"><img src="media/fig-word-arithmetic.ko.png" alt="왼쪽 표는 king 0.9 0.8 0.1 0, − man 0.1 0.9 0.1 0, + woman 0.1 0.1 0.9 0이고 결과는 0.9 0 0.9 0이다. 오른쪽에는 가장 가까운 단어 queen 0.995, woman 0.776, king 0.585가 있다."><figcaption>'남성'이 빠지고 '여성'이 더해진 벡터에 가장 가까운 단어는 queen입니다.</figcaption></figure>
 
 <h2>6. 행렬 ①: 데이터를 담은 표</h2>
 <div class="intuition">
@@ -116,6 +133,7 @@
 <dt>shape</dt><dd>(행의 수, 열의 수). 학생 3명 × 특징 3개면 (3, 3)</dd>
 </dl></div>
 <p><a href="#ex-matrices">matrices.py</a>의 첫 부분은 학생 세 명의 데이터를 3 × 3 행렬에 담습니다. <code>data[1]</code>은 1번 행(밥)이고, <code>data[:, 1]</code>은 모든 학생의 1번 열(공부 시간)입니다. Python은 번호를 <strong>0부터</strong> 센다는 점에 주의하세요. 0번이 앨리스, 1번이 밥입니다.</p>
+<figure class="note-figure"><img src="media/fig-data-matrix.ko.png" alt="3×3 표. 행은 0 앨리스 7 3 1, 1 밥 5 6 3, 2 학생 3 8 2 0이고 열은 0 잠, 1 공부, 2 커피이다. 밥의 행과 공부 열이 색칠되어 있고 오른쪽에 shape = (3, 3), data[1] = [5 6 3], data[:, 1] = [3 6 2]가 적혀 있다."><figcaption>data[1]은 한 행(밥)을, data[:, 1]은 한 열(공부 시간)을 꺼냅니다. 번호는 0부터 셉니다.</figcaption></figure>
 <p>머신러닝에서 데이터셋은 거의 언제나 이런 행렬입니다. 행 하나가 예제 하나, 열 하나가 특징 하나입니다 (<a data-ch="ml-intro"></a>).</p>
 
 <h2>7. 행렬 ②: 점을 옮기는 기계</h2>
@@ -128,6 +146,7 @@
 <li>새 y = 둘째 행 (0, 1) · (3, 4) = 0×3 + 1×4 = <strong>4</strong></li>
 </ul>
 <p>점 (3, 4)가 (6, 4)로 옮겨졌습니다. x만 두 배가 됐으니, 이 행렬은 "가로로 두 배 늘리기" 기계입니다. 예제는 이것을 손으로 한 번, <code>M @ p</code>로 한 번 계산해서 맞춰 봅니다.</p>
+<figure class="note-figure"><img src="media/fig-matrix-machine.ko.png" alt="점 (3, 4)가 행렬 [[2, 0], [0, 1]]이 든 상자 'M'을 지나 점 (6, 4)가 된다. 아래에 새 x = 2×3 + 0×4 = 6, 새 y = 0×3 + 1×4 = 4 계산이 적혀 있다."><figcaption>행렬은 점을 넣으면 다른 점이 나오는 기계입니다. 행마다 내적을 하면 새 좌표가 나옵니다.</figcaption></figure>
 <p>예제는 기계 세 개로 작은 집 그림을 바꿔 봅니다(<code>matrices.png</code>, 회색이 원래 집, 파란색이 바뀐 집, 빨간 점이 지붕 꼭대기).</p>
 <table>
 <tr><th>기계</th><th>행렬</th><th>하는 일</th></tr>
@@ -136,13 +155,16 @@
 <tr><td>기울이기 (shear)</td><td>[[1, 1], [0, 1]]</td><td>높이 있는 점일수록 오른쪽으로 밀기</td></tr>
 </table>
 <p><strong>행렬을 읽는 요령:</strong> 2 × 2 행렬의 첫째 열은 점 (1, 0)이 가는 곳, 둘째 열은 점 (0, 1)이 가는 곳입니다. 돌리기 행렬의 첫째 열 (0, 1)을 보면 "오른쪽을 가리키던 화살표가 위쪽을 가리키게 된다", 즉 90° 회전이라는 것을 알 수 있습니다.</p>
+<figure class="note-figure"><img src="media/fig-matrix-columns.ko.png" alt="왼쪽에 돌리기 행렬 [[0, −1], [1, 0]]이 있고 첫째 열 (0, 1), 둘째 열 (−1, 0)이 색으로 구분되어 있다. 오른쪽 좌표 평면에는 점선 화살표 (1, 0), 위로 향한 화살표 (1, 0) → (0, 1), 왼쪽으로 향한 화살표 (0, 1) → (−1, 0)이 있다."><figcaption>행렬의 첫째 열은 (1, 0)이 가는 곳, 둘째 열은 (0, 1)이 가는 곳입니다.</figcaption></figure>
 
 <h2>8. 순서가 중요하다</h2>
 <div class="intuition">
 <p>양말을 신고 신발을 신는 것과, 신발을 신고 양말을 신는 것은 결과가 다릅니다. 기계 두 개를 차례로 쓸 때도 그렇습니다.</p>
 </div>
 <p>기계 두 개를 연달아 쓰는 것은 두 행렬을 곱하는 것과 같습니다. <code>stretch @ rotate</code>는 <strong>오른쪽부터</strong> 읽어서 "먼저 돌리고, 그다음 늘리기"입니다. 점에 더 가까이 있는 행렬이 먼저 작동한다고 기억하세요.</p>
+<figure class="note-figure"><img src="media/fig-order-matrices.ko.png" alt="왼쪽에 stretch @ rotate = [[0, −2], [0.5, 0]], 오른쪽에 rotate @ stretch = [[0, −0.5], [2, 0]]가 있고 가운데에 같지 않음 기호 ≠가 있다."><figcaption>두 행렬은 서로 다릅니다. 순서를 바꾸면 다른 기계가 됩니다.</figcaption></figure>
 <p>예제 그림의 아랫줄 두 칸을 비교해 보세요. "돌린 다음 늘리기"는 집이 가로로 길게 누웠고, "늘린 다음 돌리기"는 세로로 길쭉하게 섰습니다. 코드도 <code>same machine? False</code>라고 답합니다. 일반적으로 <strong>AB ≠ BA</strong>입니다. 보통 숫자의 곱셈(2 × 3 = 3 × 2)과 다른, 행렬의 중요한 성질입니다.</p>
+<figure class="note-figure"><img src="media/fig-order-paths.ko.png" alt="좌표 평면에서 출발점 (2, 2)에서 두 경로가 나간다. 돌린 다음 늘리기는 (−2, 2)를 거쳐 (−4, 1)에, 늘린 다음 돌리기는 (4, 1)을 거쳐 (−1, 4)에 도착한다."><figcaption>같은 점을 같은 두 기계에 넣어도 순서가 다르면 도착점이 다릅니다.</figcaption></figure>
 <p>신경망의 층 하나는 "행렬 곱하기 + 간단한 함수"이고, 층을 쌓는 것은 기계를 차례로 연결하는 것입니다 (<a data-ch="neural-nets"></a>). 그래서 층의 순서를 바꾸면 다른 신경망이 됩니다.</p>
 
 <div class="key">

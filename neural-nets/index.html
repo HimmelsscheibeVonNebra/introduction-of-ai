@@ -124,21 +124,24 @@
 <p><strong>What this chapter does:</strong> You will check by hand that a <em>neuron</em>, the smallest part of a neural network, is a "weighted vote", and build logic gates out of neurons. You will see a problem that one neuron cannot solve (XOR) and learn why neurons must be stacked in <em>layers</em>. Finally you will follow numbers as they flow forward through the layers (the forward pass), once by hand and once with NumPy. Nothing is "learned" in this chapter: every number is chosen by a person. Learning starts in <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Every day we weigh several reasons and decide yes or no. If the weather is nice, we have time and friends are coming, we go on a picnic. But the reasons are not equally important: if it rains, we may not want to go even when everything else is perfect. <strong>Multiply each reason by its importance, add the scores, and say "yes" if the total passes a threshold.</strong> That is all a neuron in a neural network does.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-decide-by-points.en.png" alt="On the left are four reasons (the weather is nice, I have time, friends come, it rains), each with a bar of a different length. The rain bar is red and the longest. The bars feed a box that weighs the reasons and adds them up, and below it a box says yes when the total is over the line."><figcaption>The different bar lengths are the importance (the weight) of each reason. The red bar is a reason that pushes against going. A sketch of the idea.</figcaption></figure>
+<div class="story" id="story-en">
 <h3>McCulloch, Pitts and the first artificial neuron (1943)</h3>
 <p>In the early 1940s a poor young man named Walter Pitts was living in Chicago. Born in Detroit in 1923, he had taught himself Greek, Latin, logic and mathematics in the library. At fifteen he left home for Chicago and sat in on lectures without being registered as a student. As the story is usually told, at twelve he read Russell's Principia Mathematica, found mistakes and wrote to him. When he was about eighteen, a friend introduced him to the neuroscientist Warren McCulloch, then 42. McCulloch took the homeless Pitts into his own family's home.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-story-timeline.en.png" alt="A horizontal timeline with five dots: 1923 born in Detroit; age 12, said to have written to Russell; age 15, left home for Chicago; about 18, met McCulloch (42); 1943, the paper (AND, OR, NOT)."><figcaption>Pitts's story in order of age. The spacing of the dots is proportional to age, and the last green dot is the 1943 paper.</figcaption></figure>
 <p>Together they worked on one question: how can the nerve cells of the brain compute thoughts? In 1943 they published the paper "A Logical Calculus of the Ideas Immanent in Nervous Activity". They treated a nerve cell as a simple device that is either on or off, and said it fires only when enough incoming signals reach a threshold. By changing the threshold, such a neuron can do logic: AND, OR and NOT. The paper's claim was that by connecting such neurons you can build any logical operation.</p>
-<figure class="story-figure"><img src="../content/neural-nets/media/story.en.png" alt="Two drawings of a neuron, each with inputs x1 and x2, weights of 1 and a threshold. On the left the threshold is 2 and it acts as AND: the output is 1 only when both inputs are 1. On the right the threshold is 1 and it acts as OR: the output is 1 when at least one input is 1."><figcaption>Change only the threshold from 2 to 1 and the same neuron turns from AND into OR. It is drawn with weights, as in this chapter, and the truth tables are computed.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/story.en.png" alt="Two drawings of a neuron, each with inputs x1 and x2, weights of 1 and a threshold. On the left the threshold is 2 and it acts as AND: the output is 1 only when both inputs are 1. On the right the threshold is 1 and it acts as OR: the output is 1 when at least one input is 1."><figcaption>Change only the threshold from 2 to 1 and the same neuron turns from AND into OR. It is drawn with weights, as in this chapter, and the truth tables are computed.</figcaption></figure>
 <p>The neuron you build in this chapter is its descendant: multiply the inputs by weights, add them, and output 1 if the sum passes the threshold, a "weighted vote". Here too, every number is chosen by a person. How the machine can tune the numbers itself starts in <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Walter_Pitts">Wikipedia — Walter Pitts</a> · <a href="https://en.wikipedia.org/wiki/Artificial_neuron">Wikipedia — Artificial neuron</a> · <a href="https://nautil.us/issue/21/information/the-man-who-tried-to-redeem-the-world-with-logic">Nautilus — The Man Who Tried to Redeem the World with Logic</a></p>
 </div>
 <p>Giant models like ChatGPT and apps that find faces in photos are, inside, huge piles of these small voters. One part is very simple, but stacked in layers the parts do surprisingly complicated work. This chapter's goal is to understand that one part completely. Once you do, the remaining chapters are only about how to stack many of them and how to tune their numbers.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-stack-of-voters.en.png" alt="On the left is one large circle labelled voter. To the right of an arrow, small circles stand in four columns of 2, 3, 3 and 2, joined by lines into a network. At the far right are the words ChatGPT and face finding."><figcaption>One part is very simple, but stacked in layers the parts do complex work. A sketch of the idea.</figcaption></figure>
 
-<h2>1. One neuron: a weighted vote</h2>
+<h2 id="s1-en">1. One neuron: a weighted vote</h2>
 <div class="intuition">
 <p>Imagine a friend deciding whether to go on a picnic. The friend gives "nice weather" 3 votes, "free time" 2 votes and "friends are coming" 1 vote — and will only move if the total beats 4 votes. This friend is a neuron.</p>
 </div>
@@ -157,13 +160,15 @@
 <tr><td colspan="3">Bias</td><td>−4.0</td></tr>
 <tr><td colspan="3"><strong>Total</strong></td><td><strong>+1.0</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-picnic-neuron.en.png" alt="Three input boxes for Saturday (sunny 1, free time 1, friends come 0) send arrows to a big circle labelled total +1.0. The arrows carry the weights 3.0, 2.0 and 1.0, and the bias −4.0 comes in from above. An arrow from the circle leads to a box that says above 0, go."><figcaption>This draws the table's calculation. The weighted votes and the bias meet at one point and become the total.</figcaption></figure>
 <p>The total is above 0, so the answer is "go". On Sunday it is cloudy (0), we have time (2.0) and friends come (1.0). The total is 0 + 2.0 + 1.0 − 4.0 = −1.0, so the answer is "stay home". The program prints <code>Saturday: total = +1.0 -> go</code> and <code>Sunday: total = -1.0 -> stay home</code>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-picnic-waterfall.en.png" alt="Two bar charts. On Saturday sunny +3.0, time +2.0, friends 0.0 and bias −4.0 are stacked one after another to a total of +1.0 (green). On Sunday sunny 0.0, time +2.0, friends +1.0 and bias −4.0 stack to a total of −1.0 (red)."><figcaption>The votes are stacked one by one. After the bias pulls the score down, a total above 0 means go and a total below 0 means stay home.</figcaption></figure>
 <p>As a formula:</p>
 <p class="formula">total = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w<sub>n</sub>x<sub>n</sub> + b</p>
 <p class="read">How to read it: "The total is input x₁ times weight w₁, plus input 2 times weight 2, and so on up to input n, and finally plus the bias b." The small numbers <sub>1</sub>, <sub>2</sub> are just labels.</p>
 <p>Remember the dot product from <a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>? The first part of the formula is the <strong>dot product</strong> of the input vector x and the weight vector w. So a neuron is briefly "the dot product of inputs and weights, plus a bias".</p>
 
-<h2>2. The perceptron and logic gates</h2>
+<h2 id="s2-en">2. The perceptron and logic gates</h2>
 <div class="intuition">
 <p>After the vote we still have to give a final answer, yes or no. If we add the rule "answer 1 when the total is above 0, otherwise 0", one neuron is complete. The oldest neuron model built this way is the <strong>perceptron</strong>.</p>
 </div>
@@ -179,11 +184,13 @@
 <tr><td>OR</td><td>0.5</td><td>0.5</td><td>−0.2</td><td>+0.8 → 1</td><td>+0.3 → 1</td></tr>
 <tr><td>NAND</td><td>−0.5</td><td>−0.5</td><td>0.7</td><td>−0.3 → 0</td><td>+0.2 → 1</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-perceptron-pipeline.en.png" alt="Inputs x1=1 and x2=1 send arrows with weights w1=0.5 and w2=0.5 into a weighted-sum box that reads 0.5×1 + 0.5×1 − 0.7 = 0.3; a bias box b=−0.7 joins it from above. To its right is a step-function box (above 0: 1, otherwise 0), and the output is 1."><figcaption>The flow of the AND gate given the input (1, 1). The step function turns the weighted sum into 0 or 1 after it is computed.</figcaption></figure>
 <p>Let us check AND by hand. For input (1, 1): 0.5×1 + 0.5×1 − 0.7 = 0.3, above 0, so the answer is 1. For input (0, 1): 0.5×0 + 0.5×1 − 0.7 = −0.2, below 0, so the answer is 0. The bias −0.7 acts as a threshold, "the votes must reach 1.4", and only both inputs being 1 gets over it. OR just lowers the threshold by using a bias of −0.2. NAND flips the signs of the weights and the bias.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-bias-moves-threshold.en.png" alt="A picture whose horizontal axis is the weighted sum. Left of 0 is grey (answer 0), right of 0 is green (answer 1). On the AND row (0, 0) sits at −0.7, (0, 1) and (1, 0) at −0.2 and (1, 1) at +0.3; on the OR row (0, 0) is at −0.2, (0, 1) and (1, 0) at +0.3 and (1, 1) at +0.8."><figcaption>With the same weights, changing the bias from −0.7 to −0.2 slides every point 0.5 to the right, so the number of inputs past 0 grows from one to three.</figcaption></figure>
 <p>A picture makes this easy to see. What a perceptron does is draw <strong>one straight line</strong> on the plane: one side answers 1, the other side answers 0. The line is where the total is exactly 0, and the weights and bias set its position and tilt. In <code>gates.png</code>, which the example saves, the first three panels are AND, OR and NAND. Filled dots are inputs that must answer 1, hollow dots must answer 0, and the orange line separates them.</p>
 <p>The <code>perceptron</code> function in <a href="#ex-perceptron_gates">perceptron_gates.py</a> is the whole implementation: compute the weighted sum, return 1 if it is above 0. The output lists the total and the answer of every gate for all four inputs.</p>
 
-<h2>3. XOR: a problem one line cannot solve, and layers</h2>
+<h2 id="s3-en">3. XOR: a problem one line cannot solve, and layers</h2>
 <div class="intuition">
 <p>Four dots lie on a table. Two dots on one diagonal are blue and the two dots on the other diagonal are white. Try to separate them with one stick (one straight line). It is impossible. You need two sticks, or you must sort once and then sort again. That is the XOR problem.</p>
 </div>
@@ -202,6 +209,7 @@
 <tr><td>XOR</td><td><strong>0</strong></td></tr>
 </table>
 <p>AND, OR and NAND have hundreds of solutions, but XOR has none. That is what "a single perceptron cannot learn XOR" means. Trying finer steps would not help, because the problem is the shape itself: one straight line.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-xor-search-counts.en.png" alt="A bar chart of the number of perceptrons that get all four inputs right: AND 224, OR 385, NAND 159 and XOR 0, out of 9,261."><figcaption>AND, OR and NAND each have hundreds of answers, but XOR has none.</figcaption></figure>
 <p>The solution is <strong>stacking layers</strong>. XOR can be rewritten as "at least one is on (OR), but not both (NAND)". Combine the two with AND.</p>
 <table>
 <tr><th>x₁</th><th>x₂</th><th>NAND</th><th>OR</th><th>AND of both = XOR</th></tr>
@@ -211,9 +219,10 @@
 <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
 </table>
 <p>The last calculation in the example prints exactly this table. In layer 1, a NAND perceptron and an OR perceptron receive the same input and answer side by side. In layer 2, an AND perceptron receives their two answers and gives the conclusion. The fourth panel of <code>gates.png</code> has two lines, and the points in the band between the lines answer 1. What a layer does is "draw several lines, then combine the results".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-xor-two-layers.en.png" alt="Two network drawings. For the input (1, 0), layer 1 gives NAND = 1 and OR = 1 and layer 2 gives AND = 1, so XOR = 1 (green). For the input (1, 1), NAND = 0, OR = 1 and AND = 0, so XOR = 0 (grey)."><figcaption>NAND and OR in layer 1 receive the same inputs and answer side by side; the AND in layer 2 combines the two answers.</figcaption></figure>
 <p>This idea is much more general. A multi-layer perceptron with one hidden layer can imitate any continuous function as closely as you like, if it has enough hidden units. This is called the <em>universal approximation theorem</em>. The next section shows with a picture why that is possible.</p>
 
-<h2>4. Activation functions: why a network needs a "bend"</h2>
+<h2 id="s4-en">4. Activation functions: why a network needs a "bend"</h2>
 <div class="intuition">
 <p>However long you join garden hoses together, a straight hose stays straight. You cannot make a curved road by only joining straight pieces. To make curves you need <strong>parts that bend</strong>. In a neural network those bending parts are the activation functions.</p>
 </div>
@@ -225,6 +234,7 @@
 </dl></div>
 <p>First let us see what happens without a bend. If layer 1 is "multiply by 3" and layer 2 is "multiply by 2", together they are just "multiply by 6". In <a href="#ex-activations">activations.py</a>, the input (1, 2, 5) gives [6, 12, 30] through the two layers and [6, 12, 30] through the single layer. Matrices behave the same way. With W₁ = [[1, 2], [0, 1]], W₂ = [[2, 0], [1, 3]] and v = (1, −1), W₂(W₁v) = (−2, −4) and (W₂W₁)v is also (−2, −4). However many layers you stack, they equal a single layer, so stacking would be pointless.</p>
 <p>But put a ReLU between the two layers and this shortcut is blocked. With the same numbers, W₂ · ReLU(W₁v) is computed from W₁v = (−1, −1), which ReLU turns into (0, 0), and the result is (0, 0), completely different.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-no-bend-collapse.en.png" alt="The top row takes v = (1, −1) through W1 to (−1, −1) and through W2 to (−2, −4), with a note that this equals one layer. The bottom row takes the same v through W1 to (−1, −1), through ReLU to (0, 0) and through W2 to (0, 0)."><figcaption>With the same numbers, putting one ReLU in between changes the result from (−2, −4) to (0, 0).</figcaption></figure>
 <p>These are the common activation functions. The example applies each to the same inputs −2, −1, 0, 1, 2.</p>
 <table>
 <tr><th>Function</th><th>What it does</th><th>z = −2</th><th>z = −1</th><th>z = 0</th><th>z = 1</th><th>z = 2</th></tr>
@@ -238,6 +248,7 @@
 <p class="formula">sigmoid(z) = 1 / (1 + e<sup>−z</sup>)  ,  ReLU(z) = max(0, z)</p>
 <p class="read">How to read it: "Sigmoid of z is 1 divided by (1 plus e to the power minus z)." Here e is a constant, about 2.718. When z is very large, e<sup>−z</sup> is close to 0 and the result is close to 1; when z is very negative, e<sup>−z</sup> is huge and the result is close to 0. "ReLU of z is the larger of 0 and z": 0 for a negative z, and z itself for a positive z.</p>
 <p>It is worth knowing each function's character. The step function is flat almost everywhere, so you cannot tell "how much does the result change if I change the input a little". That makes it useless for the gradient-based learning in the coming chapters, and real networks use smooth functions. Sigmoid and tanh are smooth but <strong>saturate</strong> at both ends: for very large or very small inputs the slope is nearly 0 and learning slows down. ReLU is very cheap to compute and does not saturate on the positive side, so it is the default in most networks. GELU is a smoothed ReLU that dips to about −0.17 on the negative side before rising, and it is used in the Transformer models of <a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-activation-curves.en.png" alt="Five small graphs: step, sigmoid, tanh, ReLU and GELU. The step jumps from 0 to 1; sigmoid and tanh are S curves with flat ends marked as saturated; ReLU is flat up to 0 and then rises; GELU dips slightly on the negative side and then rises. Dots mark z = −2, −1, 0, 1 and 2."><figcaption>The table's values joined into curves. The dots are the table's five z values, and the red arrows point at the flat, saturated ends.</figcaption></figure>
 <p>What shape do bends make together? The second part of the example builds a very small network (1 input → 3 ReLU hidden units → 1 output). One ReLU unit is a "hinge": flat, then rising from some point. The three hinges sit at x = −2, 0 and 1.5, and the output weights are +1, −2 and +2. Their weighted sum works out like this.</p>
 <table>
 <tr><th>x</th><th>Outputs of the three hidden units</th><th>Network output</th></tr>
@@ -248,9 +259,10 @@
 <tr><td>1.5</td><td>3.5, 1.5, 0</td><td>0.50</td></tr>
 <tr><td>3.0</td><td>5, 3, 1.5</td><td>2.00</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-relu-network-sum.en.png" alt="From the input x = 1.0, arrows go to three hidden units: ReLU(x + 2) = 3, ReLU(x) = 1 and ReLU(x − 1.5) = 0. The three values are multiplied by the weights 1, −2 and 2 and meet in an output box, 3×1 + 1×(−2) + 0×2 = 1.00."><figcaption>This draws the x = 1.0 row of the table as a calculation. Each unit bends at a different place, and weighting and adding their outputs gives 1.00.</figcaption></figure>
 <p>The right-hand picture in <code>relu_pieces.png</code> is this output. It is flat, rises, falls, then rises again: a line shaped a little like a "W", made with three bends. With more hinges in the right places you can imitate any curve. That is what the universal approximation theorem says.</p>
 
-<h2>5. Stacking layers and passing numbers through: the forward pass</h2>
+<h2 id="s5-en">5. Stacking layers and passing numbers through: the forward pass</h2>
 <div class="intuition">
 <p>Think of an assembly line. The material (input) passes the first workbench (layer 1) and becomes a half-finished part (hidden values), then passes the second workbench (layer 2) and becomes the finished product (output scores). The numbers only move in one direction, so this is called the <strong>forward pass</strong>.</p>
 </div>
@@ -267,11 +279,14 @@
 <tr><td>3</td><td>1.0×0.3 + 2.0×0.6 + 0.2</td><td>1.70</td><td>1.70</td></tr>
 </table>
 <p>Hidden unit 2 had a negative total, so ReLU switched it off to 0. In matrix form the whole step is one line. Collect the weights in a matrix W₁ (rows are inputs, columns are hidden units); the calculation is <code>x @ W1 + b1</code>, and applying ReLU gives the hidden values (1.0, 0.0, 1.7). The example prints the loop result and the NumPy result so you can see they agree.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-one-hidden-unit.en.png" alt="Two drawings of hidden units 1 and 2. Unit 1 computes 1.0×0.5 + 2.0×0.2 + 0.1, a total of 1.00, and ReLU keeps it as 1.00. Unit 2 computes 1.0×(−1.0) + 2.0×0.4 + 0.0, a total of −0.20, and ReLU turns it into 0.00."><figcaption>The same input gives each unit a different total, and ReLU switches a negative total off to 0.</figcaption></figure>
 <p>Layer 2 works the same way. Multiply the hidden values (1.0, 0.0, 1.7) by the layer-2 weights. The first score is 1.0×1.0 + 0.0×0.5 + 1.7×(−0.4) + 0.0 = 0.32 and the second is 1.0×(−1.0) + 0.0×0.8 + 1.7×0.3 + 0.1 = −0.39. This matches the printed <code>scores: [ 0.32 -0.39]</code>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-forward-pass-network.en.png" alt="A network drawn with circles. The inputs 1.0 and 2.0, the hidden values 1.00, 0.00 (grey) and 1.70, and the scores 0.32 and −0.39 are all joined by lines."><figcaption>The numbers flow one way, from the input through the hidden layer to the scores. The grey circle is hidden unit 2, which ReLU switched off to 0.</figcaption></figure>
 <p>Note that every layer is the same recipe repeated: "matrix multiply + add bias + activation function". That is why <a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a> said that one layer of a neural network is a matrix multiplication plus a simple function.</p>
 <p>A real-sized network is the same. The last part of the example takes 8×8 pictures of handwritten digits (64 pixels), passes them through 50 hidden units and produces 10 scores (for the digits 0 to 9). The numbers to learn (weights and biases) are 64×50 + 50 + 50×10 + 10 = 3,760. It has not learned anything and its weights are random, so its accuracy is 0.090, about the same as blind guessing at 0.100. For the first picture, which shows a 0, the network gives its highest probability, 0.21, to the digit 3. How the network actually learns is the subject of the next chapters.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-digit-network-size.en.png" alt="An 8×8 pixel sheet coloured in a zero shape sends an arrow to a box of 50 hidden units and then to a box of 10 scores (0 to 9). The arrows read 3,200 + 50 and 500 + 10, and a box below reads numbers to learn: 3,250 + 510 = 3,760, accuracy before learning 0.090."><figcaption>Counting the weights and biases layer by layer gives 3,760 numbers. The pixel sheet is a sketch of the idea.</figcaption></figure>
 
-<h2>6. Softmax: turning scores into probabilities</h2>
+<h2 id="s6-en">6. Softmax: turning scores into probabilities</h2>
 <div class="intuition">
 <p>Scores like (0.32, −0.39) are awkward to read. We want to know "what is the chance that it is the first one?" If we <strong>make every score positive and divide so the total is 1</strong>, we get probabilities. Softmax does that.</p>
 </div>
@@ -281,12 +296,14 @@
 <dt>overflow</dt><dd>when a number gets bigger than the computer can hold, and the calculation breaks</dd>
 </dl></div>
 <p>Take the scores (0.32, −0.39). First apply exp to each: e<sup>0.32</sup> = 1.377 and e<sup>−0.39</sup> = 0.677. Their total is 2.054. Divide each by the total: 1.377 / 2.054 = 0.67 and 0.677 / 2.054 = 0.33. The two probabilities add to 1.0, and the higher score has the higher probability.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-softmax-steps.en.png" alt="Three groups of bars. The scores are +0.32 and −0.39; after exp they are 1.377 and 0.677 (sum 2.054); divided by the sum they are 0.67 and 0.33."><figcaption>After the scores are made positive and divided by their sum, they become probabilities that add up to 1.0.</figcaption></figure>
 <p class="formula">p<sub>k</sub> = e<sup>s<sub>k</sub></sup> / (e<sup>s<sub>1</sub></sup> + e<sup>s<sub>2</sub></sup> + … + e<sup>s<sub>n</sub></sup>)</p>
 <p class="read">How to read it: "The k-th probability p is e to the power of the k-th score s, divided by the sum of e to the power of every score." The denominator is the same total for every class, so the probabilities always add up to 1.</p>
 <p>There is a trap on a computer. If a score is large, such as 1000, then e<sup>1000</sup> is beyond what the computer can represent (overflow) and the result is <code>nan</code> (not a number). In the example, a naive softmax of the scores (1000, 999) prints <code>[nan nan]</code>. The fix is to <strong>subtract the largest score from every score</strong>. This multiplies the top and the bottom by the same number, so the result does not change, but the largest exponent becomes e⁰ = 1 and nothing overflows. The safe version gives <code>[0.731 0.269]</code> for the same scores. That equals the softmax of (1, 0), because only the <em>difference</em> between the scores matters.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-softmax-overflow.en.png" alt="The top row applies exp to the scores (1000, 999): e^1000 is too big, so it overflows and gives [nan nan]. The bottom row subtracts 1000 to get (0, −1), and softmax then gives [0.731 0.269]."><figcaption>Subtracting the largest score first keeps the result the same and avoids the overflow.</figcaption></figure>
 <p><strong>Going further (optional):</strong> the softmax output can be read as "the probability of being the right answer". How to measure how close that probability is to the truth (the cross-entropy loss), and how to send the blame for a wrong answer backwards, are taught in <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>.</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>A <strong>neuron</strong> is a weighted sum: every input times its weight, all added up, plus a bias. Weights are importance, the bias is a threshold.</li>
@@ -297,7 +314,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> In the picnic example, change the weight of "friends come" from 1.0 to 3.0. What is Sunday's total (cloudy, free time, friends come) and what is the decision? <em>Hint: compute 0 + 2.0 + (3.0 × 1) + (−4.0).</em></li>
@@ -314,21 +331,24 @@
 <p><strong>이 장에서 하는 일:</strong> 신경망의 가장 작은 부품인 <em>뉴런</em>이 "가중치를 준 투표"라는 것을 손으로 확인하고, 뉴런으로 논리 게이트를 만들어 봅니다. 뉴런 하나로는 풀 수 없는 문제(XOR)를 보고, 왜 뉴런을 <em>층</em>으로 쌓아야 하는지 알아봅니다. 마지막으로 숫자가 층을 지나 앞으로 흐르는 과정(순전파)을 손으로 한 번, NumPy로 한 번 계산합니다. 이 장에서는 아직 아무것도 "학습"하지 않습니다. 숫자는 모두 사람이 고른 것입니다. 학습은 <a class="xref" href="../backprop/" title="손실과 역전파">23장</a>에서 시작합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>우리는 하루에도 수십 번 "여러 이유를 따져서 예/아니오를 정"합니다. 날씨가 좋고, 시간이 있고, 친구가 오면 소풍을 갑니다. 그런데 이유마다 중요도가 다릅니다. 비가 오면 다른 조건이 다 좋아도 가기 싫을 수 있지요. 이렇게 <strong>중요도를 곱해서 점수를 합친 다음, 기준을 넘으면 "예"라고 하는 것</strong>이 신경망 뉴런이 하는 일의 전부입니다.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-decide-by-points.ko.png" alt="왼쪽에 이유 네 개(날씨가 좋다, 시간이 있다, 친구들이 온다, 비가 온다)가 있고 각각 길이가 다른 막대가 붙어 있다. 비가 온다는 가장 긴 빨간 막대다. 막대들이 중요도를 곱해 점수를 합치는 상자로 모이고, 그 아래에 기준을 넘으면 예라고 하는 상자가 있다."><figcaption>이유마다 막대 길이가 다른 것이 중요도(가중치)입니다. 빨간 막대는 가고 싶지 않게 만드는 이유입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<div class="story" id="story-ko">
 <h3>맥컬록과 피츠의 첫 인공 뉴런 (1943년)</h3>
 <p>1940년대 초 시카고에 월터 피츠라는 가난한 청년이 있었습니다. 1923년 디트로이트에서 태어난 그는 도서관에서 혼자 그리스어, 라틴어, 논리학, 수학을 익혔습니다. 열다섯 살에 집을 나와 시카고로 갔고, 대학에 정식으로 등록하지 않은 채 강의를 듣고 다녔습니다. 전해지는 이야기로는 열두 살 때 러셀의 《수학 원리》를 읽고 오류를 찾아 편지를 썼다고 합니다. 열여덟 살쯤 되었을 때 친구의 소개로 신경과학자 워런 맥컬록(당시 42세)을 만났습니다. 맥컬록은 집 없이 지내던 피츠를 자기 가족의 집에 머물게 했습니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-story-timeline.ko.png" alt="가로 시간선에 점 다섯 개. 1923년 태어남(디트로이트), 열두 살에 러셀의 책에 편지를 썼다고 전해짐, 열다섯 살에 집을 나와 시카고로 감, 열여덟 살쯤 맥컬록(42세)을 만남, 1943년 논문 발표(AND, OR, NOT)."><figcaption>피츠의 이야기를 나이 순서로 놓았습니다. 점 사이의 간격은 나이에 비례하고, 마지막 초록 점이 1943년의 논문입니다.</figcaption></figure>
 <p>두 사람은 함께 한 가지 질문을 풀었습니다. "뇌의 신경세포는 어떻게 생각을 계산할까?" 1943년 두 사람은 논문 〈신경 활동에 내재한 관념들의 논리 계산〉을 발표했습니다. 신경세포를 켜짐과 꺼짐, 둘 중 하나인 단순한 장치로 보고, 들어오는 신호가 문턱에 닿을 때만 발화한다고 했습니다. 문턱을 바꾸면 이 뉴런은 'AND', 'OR', 'NOT' 같은 논리 연산을 합니다. 이런 뉴런을 이으면 어떤 논리 연산도 만들 수 있다는 것이 논문의 주장이었습니다.</p>
-<figure class="story-figure"><img src="../content/neural-nets/media/story.ko.png" alt="뉴런 그림 두 개. 둘 다 입력 x1, x2와 가중치 1, 문턱이 있다. 왼쪽은 문턱 2로 AND이며 입력이 둘 다 1일 때만 출력이 1이다. 오른쪽은 문턱 1로 OR이며 입력이 하나라도 1이면 출력이 1이다."><figcaption>같은 뉴런에서 문턱만 2에서 1로 바꾸면 AND가 OR이 됩니다. 이 장에서 배우는 가중치 방식으로 그렸고, 진리표는 계산한 값입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/story.ko.png" alt="뉴런 그림 두 개. 둘 다 입력 x1, x2와 가중치 1, 문턱이 있다. 왼쪽은 문턱 2로 AND이며 입력이 둘 다 1일 때만 출력이 1이다. 오른쪽은 문턱 1로 OR이며 입력이 하나라도 1이면 출력이 1이다."><figcaption>같은 뉴런에서 문턱만 2에서 1로 바꾸면 AND가 OR이 됩니다. 이 장에서 배우는 가중치 방식으로 그렸고, 진리표는 계산한 값입니다.</figcaption></figure>
 <p>이 장에서 만드는 뉴런이 바로 이것의 후손입니다. 입력에 가중치를 곱해 더하고, 문턱을 넘으면 1을 내는 '가중 투표'입니다. 이 장에서도 숫자는 모두 사람이 정합니다. 숫자를 스스로 맞추는 방법은 <a class="xref" href="../backprop/" title="손실과 역전파">23장</a>에서 시작합니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Walter_Pitts">Wikipedia — Walter Pitts</a> · <a href="https://en.wikipedia.org/wiki/Artificial_neuron">Wikipedia — Artificial neuron</a> · <a href="https://nautil.us/issue/21/information/the-man-who-tried-to-redeem-the-world-with-logic">Nautilus — The Man Who Tried to Redeem the World with Logic</a></p>
 </div>
 <p>ChatGPT 같은 거대한 모델도, 사진 속 얼굴을 찾는 앱도 속을 들여다보면 이런 작은 투표자를 수없이 쌓은 것입니다. 부품 하나는 아주 단순하지만, 층층이 쌓으면 놀라울 만큼 복잡한 일을 합니다. 이 장에서는 그 부품 하나를 완전히 이해하는 것을 목표로 합니다. 부품을 이해하면 나머지 장은 "이 부품을 어떻게 많이 쌓고, 어떻게 좋은 숫자로 맞추는가"의 이야기일 뿐입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-stack-of-voters.ko.png" alt="왼쪽에 투표자라고 적힌 큰 원 하나, 화살표 오른쪽에는 작은 원들이 2개, 3개, 3개, 2개의 네 줄로 늘어서 서로 선으로 이어진 그물이 있다. 오른쪽 끝에 ChatGPT, 얼굴 찾기라는 글이 있다."><figcaption>부품 하나는 아주 단순하지만 층층이 쌓으면 복잡한 일을 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 뉴런 하나: 가중치를 준 투표</h2>
+<h2 id="s1-ko">1. 뉴런 하나: 가중치를 준 투표</h2>
 <div class="intuition">
 <p>소풍을 갈지 정하는 친구를 상상해 보세요. 이 친구는 "맑은 날씨"에 3표, "시간 여유"에 2표, "친구들이 오는 것"에 1표를 줍니다. 그리고 합계가 4표는 넘어야 움직입니다. 이 친구가 뉴런입니다.</p>
 </div>
@@ -347,13 +367,15 @@
 <tr><td colspan="3">편향</td><td>−4.0</td></tr>
 <tr><td colspan="3"><strong>합계</strong></td><td><strong>+1.0</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-picnic-neuron.ko.png" alt="토요일의 입력 상자 셋(맑음 1, 시간 여유 1, 친구가 옴 0)에서 화살표가 합계 +1.0이라고 적힌 큰 원으로 간다. 화살표 위에 가중치 3.0, 2.0, 1.0이 적혀 있고, 위에서 편향 −4.0이 들어온다. 원에서 나온 화살표는 0보다 크다, 간다 상자로 이어진다."><figcaption>표의 계산을 그림으로 그린 것입니다. 입력에 가중치를 곱한 표와 편향이 한 점에 모여 합계가 됩니다.</figcaption></figure>
 <p>합계가 0보다 크므로 "간다"입니다. 일요일은 흐리고(0) 시간은 있고(2.0) 친구는 옵니다(1.0). 합계는 0 + 2.0 + 1.0 − 4.0 = −1.0이므로 "집에 있는다"입니다. 예제의 출력도 <code>Saturday: total = +1.0 -> go</code>, <code>Sunday: total = -1.0 -> stay home</code>입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-picnic-waterfall.ko.png" alt="막대그래프 두 개. 토요일은 맑음 +3.0, 시간 +2.0, 친구 0.0, 편향 −4.0이 차례로 쌓여 합계 +1.0(초록)이 된다. 일요일은 맑음 0.0, 시간 +2.0, 친구 +1.0, 편향 −4.0이 쌓여 합계 −1.0(빨강)이 된다."><figcaption>표를 하나씩 쌓아 올린 그림입니다. 편향이 점수를 끌어내린 뒤 0보다 위에 남으면 간다, 아래이면 집에 있는다입니다.</figcaption></figure>
 <p>이것을 식으로 쓰면 다음과 같습니다.</p>
 <p class="formula">합계 = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w<sub>n</sub>x<sub>n</sub> + b</p>
 <p class="read">읽는 법: "합계는, 1번 입력 x₁에 1번 가중치 w₁을 곱한 것, 더하기 2번 입력과 2번 가중치의 곱, … 마지막 n번까지 더하고, 마지막으로 편향 b를 더한 것." 아래 첨자 <sub>1</sub>, <sub>2</sub>는 번호입니다.</p>
 <p><a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>의 내적을 기억하나요? 위 식의 앞부분은 입력 벡터 x와 가중치 벡터 w의 <strong>내적</strong>입니다. 그래서 뉴런은 "입력과 가중치의 내적에 편향을 더한 것"이라고 짧게 말할 수 있습니다.</p>
 
-<h2>2. 퍼셉트론과 논리 게이트</h2>
+<h2 id="s2-ko">2. 퍼셉트론과 논리 게이트</h2>
 <div class="intuition">
 <p>투표를 하고 나면 마지막에 "그래서 결론은 예냐 아니오냐"를 정해야 합니다. 합계가 0보다 크면 1, 아니면 0이라고 답하는 규칙을 붙이면 뉴런 하나가 완성됩니다. 이렇게 만든 가장 오래된 뉴런 모델이 <strong>퍼셉트론</strong>입니다.</p>
 </div>
@@ -369,11 +391,13 @@
 <tr><td>OR</td><td>0.5</td><td>0.5</td><td>−0.2</td><td>+0.8 → 1</td><td>+0.3 → 1</td></tr>
 <tr><td>NAND</td><td>−0.5</td><td>−0.5</td><td>0.7</td><td>−0.3 → 0</td><td>+0.2 → 1</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-perceptron-pipeline.ko.png" alt="왼쪽의 입력 x1=1, x2=1에서 가중치 w1=0.5, w2=0.5 화살표가 가중합 상자로 간다. 상자에는 0.5×1 + 0.5×1 − 0.7 = 0.3이 적혀 있고, 편향 b=−0.7 상자가 위에서 연결된다. 그 오른쪽은 0보다 크면 1, 아니면 0이라는 계단 함수 상자이고 출력은 1이다."><figcaption>AND 게이트에 입력 (1, 1)을 넣는 계산의 흐름입니다. 가중합을 구한 뒤 계단 함수가 0 또는 1로 바꿉니다.</figcaption></figure>
 <p>AND를 직접 확인해 봅시다. 입력 (1, 1)이면 0.5×1 + 0.5×1 − 0.7 = 0.3으로 0보다 크니 1입니다. 입력 (0, 1)이면 0.5×0 + 0.5×1 − 0.7 = −0.2로 0보다 작으니 0입니다. 편향 −0.7이 "표가 1.4 이상 모여야 한다"는 문턱 역할을 하므로, 둘 다 1일 때만 넘습니다. OR는 편향을 −0.2로 바꿔 문턱을 낮추었을 뿐입니다. NAND는 가중치와 편향의 부호를 뒤집으면 됩니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-bias-moves-threshold.ko.png" alt="가로축이 가중합인 그림. 0의 왼쪽은 회색(답 0), 오른쪽은 초록(답 1)이다. AND 줄에는 (0, 0)이 −0.7, (0, 1)과 (1, 0)이 −0.2, (1, 1)이 +0.3에 있고, OR 줄에는 (0, 0)이 −0.2, (0, 1)과 (1, 0)이 +0.3, (1, 1)이 +0.8에 있다."><figcaption>같은 가중치에서 편향을 −0.7에서 −0.2로 바꾸면 점들이 모두 0.5만큼 오른쪽으로 옮겨 가서, 0을 넘는 입력이 하나에서 셋으로 늘어납니다.</figcaption></figure>
 <p>이것을 그림으로 보면 이해가 쉽습니다. 퍼셉트론이 하는 일은 평면에 <strong>직선 하나</strong>를 긋고, 직선의 한쪽은 1, 반대쪽은 0이라고 하는 것입니다. 합계가 정확히 0인 자리가 직선이고, 가중치와 편향이 그 직선의 위치와 기울기를 정합니다. 예제가 저장하는 <code>gates.png</code>의 앞 세 칸이 AND, OR, NAND입니다. 속이 찬 점은 1, 빈 점은 0이어야 하는 입력이고, 주황 직선이 둘을 갈라 줍니다.</p>
 <p><a href="#ex-perceptron_gates">perceptron_gates.py</a>의 <code>perceptron</code> 함수가 이 모든 것의 구현입니다. 가중합을 구하고, 0보다 크면 1을 돌려줍니다. 출력에서 게이트마다 네 가지 입력의 합계와 답을 표로 확인할 수 있습니다.</p>
 
-<h2>3. XOR: 직선 하나로는 안 되는 문제, 그리고 층</h2>
+<h2 id="s3-ko">3. XOR: 직선 하나로는 안 되는 문제, 그리고 층</h2>
 <div class="intuition">
 <p>탁자 위에 점 네 개가 있습니다. 그중 "대각선 방향의 두 점"은 파란색이고 나머지 "반대쪽 대각선의 두 점"은 흰색입니다. 이 둘을 막대기 하나(직선 하나)로 갈라 보세요. 불가능합니다. 막대기를 두 개 쓰거나, 먼저 한 번 걸러 낸 다음 또 걸러야 합니다. 이것이 XOR 문제입니다.</p>
 </div>
@@ -392,6 +416,7 @@
 <tr><td>XOR</td><td><strong>0</strong></td></tr>
 </table>
 <p>AND, OR, NAND는 답이 수백 개나 되지만 XOR은 하나도 없습니다. 이것이 "퍼셉트론 하나로는 XOR을 배울 수 없다"는 말의 뜻입니다. 숫자를 더 촘촘하게 시도해도 마찬가지입니다. 직선 하나라는 모양 자체가 문제이기 때문입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-xor-search-counts.ko.png" alt="막대그래프. 네 입력을 모두 맞힌 퍼셉트론 수는 AND 224, OR 385, NAND 159이고 XOR은 0이다. 전체는 9,261개다."><figcaption>AND, OR, NAND에는 답이 수백 개 있지만 XOR에는 하나도 없습니다.</figcaption></figure>
 <p>해결책은 <strong>층을 쌓는 것</strong>입니다. XOR은 "둘 중 하나라도 켜졌지만(OR), 둘 다 켜지지는 않았다(NAND)"로 풀어 쓸 수 있습니다. 이 둘을 AND로 합치면 됩니다.</p>
 <table>
 <tr><th>x₁</th><th>x₂</th><th>NAND</th><th>OR</th><th>둘을 AND = XOR</th></tr>
@@ -401,9 +426,10 @@
 <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
 </table>
 <p>예제의 마지막 계산이 정확히 이 표를 만듭니다. 1층에서는 NAND 퍼셉트론과 OR 퍼셉트론이 같은 입력을 받아 나란히 답하고, 2층에서는 AND 퍼셉트론이 그 두 답을 받아 결론을 냅니다. <code>gates.png</code>의 네 번째 그림에는 직선이 두 개 있습니다. 두 직선 사이의 띠에 들어온 점이 1입니다. 층이 하는 일은 "직선을 여러 개 긋고 그 결과를 다시 조합하는 것"입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-xor-two-layers.ko.png" alt="신경망 그림 두 개. 입력 (1, 0)에서는 1층의 NAND가 1, OR가 1이고 2층의 AND가 1이라서 XOR = 1(초록)이다. 입력 (1, 1)에서는 NAND가 0, OR가 1이고 AND가 0이라서 XOR = 0(회색)이다."><figcaption>1층의 NAND와 OR가 같은 입력을 받아 나란히 답하고, 2층의 AND가 그 둘을 합쳐 결론을 냅니다.</figcaption></figure>
 <p>이 아이디어는 훨씬 일반적입니다. 은닉층이 하나 있는 다층 퍼셉트론은 은닉 단위가 충분하면 어떤 연속적인 함수든 원하는 만큼 비슷하게 흉내 낼 수 있습니다. 이를 <em>보편 근사 정리</em>라고 합니다. 다음 절에서 이것이 왜 가능한지 그림으로 봅니다.</p>
 
-<h2>4. 활성화 함수: 신경망에 "꺾임"이 필요한 이유</h2>
+<h2 id="s4-ko">4. 활성화 함수: 신경망에 "꺾임"이 필요한 이유</h2>
 <div class="intuition">
 <p>고무 호스를 아무리 길게 이어 붙여도 곧은 호스는 곧은 호스입니다. 곧은 선을 이어 붙이기만 해서는 굽은 길을 만들 수 없습니다. 곡선을 만들려면 중간중간 <strong>꺾는 부품</strong>이 필요합니다. 신경망에서 그 꺾는 부품이 활성화 함수입니다.</p>
 </div>
@@ -415,6 +441,7 @@
 </dl></div>
 <p>먼저 꺾임이 없으면 어떻게 되는지 확인합시다. 1층이 "3을 곱하기"이고 2층이 "2를 곱하기"라면 합친 결과는 그냥 "6을 곱하기"입니다. 예제 <a href="#ex-activations">activations.py</a>에서 입력 (1, 2, 5)로 계산하면 두 층의 결과와 한 층의 결과가 둘 다 [6, 12, 30]으로 똑같습니다. 행렬로 해도 같습니다. W₁ = [[1, 2], [0, 1]], W₂ = [[2, 0], [1, 3]], v = (1, −1)이면 W₂(W₁v) = (−2, −4)이고 (W₂W₁)v도 (−2, −4)입니다. 층을 아무리 쌓아도 결국 한 층과 같다는 뜻이고, 그러면 층을 쌓는 의미가 없습니다.</p>
 <p>그런데 두 층 사이에 ReLU를 하나 끼우면 이 지름길이 막힙니다. 같은 숫자로 W₂ · ReLU(W₁v)를 계산하면 W₁v = (−1, −1)이 ReLU를 지나며 (0, 0)이 되어, 결과는 (0, 0)으로 완전히 달라집니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-no-bend-collapse.ko.png" alt="위쪽 줄은 v = (1, −1)이 W1을 지나 (−1, −1), W2를 지나 (−2, −4)가 되고, 한 층과 같다는 설명이 붙어 있다. 아래 줄은 같은 v가 W1을 지나 (−1, −1), ReLU를 지나 (0, 0), W2를 지나 (0, 0)이 된다."><figcaption>같은 숫자에서 ReLU 하나를 끼우면 결과가 (−2, −4)에서 (0, 0)으로 달라집니다.</figcaption></figure>
 <p>자주 쓰는 활성화 함수는 다음과 같습니다. 예제는 같은 입력 −2, −1, 0, 1, 2에 모두 적용해 비교합니다.</p>
 <table>
 <tr><th>함수</th><th>하는 일</th><th>z = −2</th><th>z = −1</th><th>z = 0</th><th>z = 1</th><th>z = 2</th></tr>
@@ -428,6 +455,7 @@
 <p class="formula">sigmoid(z) = 1 / (1 + e<sup>−z</sup>)  ,  ReLU(z) = max(0, z)</p>
 <p class="read">읽는 법: "시그모이드 z는 1 나누기 (1 더하기 e의 마이너스 z승)." e는 약 2.718인 상수입니다. z가 아주 크면 e<sup>−z</sup>가 0에 가까워져 결과가 1에 가까워지고, z가 아주 작으면(큰 음수) e<sup>−z</sup>가 엄청 커져서 결과가 0에 가까워집니다. "ReLU z는 0과 z 중 큰 쪽." z가 음수이면 0, 양수이면 z 자신입니다.</p>
 <p>각 함수의 성격도 알아 둘 만합니다. 계단 함수는 거의 모든 곳에서 평평해서 "조금 바꾸면 결과가 얼마나 변하나"를 알 수 없습니다. 그래서 다음 장에서 배울 기울기 기반 학습에 쓸 수 없고, 실제 신경망은 매끄러운 함수를 씁니다. 시그모이드와 tanh는 매끄럽지만 양쪽 끝이 평평하게 <strong>포화</strong>되어, 입력이 아주 크거나 작으면 기울기가 거의 0이 되고 학습이 느려집니다. ReLU는 계산이 아주 싸고 양수 쪽에서는 포화되지 않아서 대부분의 신경망에서 기본값입니다. GELU는 ReLU를 부드럽게 만든 함수로, 음수 쪽에서 약 −0.17까지 살짝 내려갔다가 올라오며, <a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>의 트랜스포머 모델에서 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-activation-curves.ko.png" alt="작은 그래프 다섯 개: 계단, sigmoid, tanh, ReLU, GELU. 계단은 0에서 1로 뛰고, sigmoid와 tanh는 양 끝이 평평한 S자이며 평평한 끝에 포화라고 표시되어 있다. ReLU는 0까지 평평하다가 올라가고, GELU는 음수 쪽에서 살짝 내려갔다가 올라간다. z = −2, −1, 0, 1, 2에 점이 찍혀 있다."><figcaption>표의 값을 곡선으로 이은 것입니다. 점은 표의 z 값 다섯 개이고, 빨간 화살표가 포화되는 평평한 끝을 가리킵니다.</figcaption></figure>
 <p>꺾임이 모이면 어떤 모양이 나올까요? 예제의 두 번째 부분은 아주 작은 신경망(입력 1개 → ReLU 은닉 단위 3개 → 출력 1개)을 만듭니다. ReLU 단위 하나는 평평하게 가다가 어느 지점에서 올라가기 시작하는 "경첩" 모양입니다. 세 단위의 경첩은 x = −2, 0, 1.5에 있고, 출력 가중치는 +1, −2, +2입니다. 그 가중합을 계산하면 이렇게 됩니다.</p>
 <table>
 <tr><th>x</th><th>은닉 단위 세 개의 출력</th><th>신경망의 출력</th></tr>
@@ -438,9 +466,10 @@
 <tr><td>1.5</td><td>3.5, 1.5, 0</td><td>0.50</td></tr>
 <tr><td>3.0</td><td>5, 3, 1.5</td><td>2.00</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-relu-network-sum.ko.png" alt="입력 x = 1.0에서 은닉 단위 세 개로 화살표가 간다. ReLU(x + 2) = 3, ReLU(x) = 1, ReLU(x − 1.5) = 0이다. 세 값이 가중치 1, −2, 2를 곱해져 출력 상자 3×1 + 1×(−2) + 0×2 = 1.00으로 모인다."><figcaption>표의 x = 1.0 줄을 계산 그림으로 그린 것입니다. 단위마다 꺾이는 위치가 다르고, 출력 가중치를 곱해 더하면 1.00이 됩니다.</figcaption></figure>
 <p><code>relu_pieces.png</code>의 오른쪽 그림이 이 출력입니다. 평평하다가 올라가고, 다시 내려가다가, 또 올라갑니다. 꺾임 세 개로 만든 "W"를 닮은 선입니다. 경첩을 더 많이, 알맞은 위치에 놓으면 어떤 곡선이든 흉내 낼 수 있습니다. 보편 근사 정리가 말하는 것이 바로 이것입니다.</p>
 
-<h2>5. 층을 쌓고 숫자를 흘리기: 순전파</h2>
+<h2 id="s5-ko">5. 층을 쌓고 숫자를 흘리기: 순전파</h2>
 <div class="intuition">
 <p>공장의 조립 라인을 떠올려 보세요. 재료(입력)가 첫 번째 작업대(1층)를 지나 반제품(은닉 값)이 되고, 두 번째 작업대(2층)를 지나 완제품(출력 점수)이 됩니다. 숫자가 한 방향으로만 흘러가므로 이를 <strong>순전파</strong>(앞으로 흘리기)라고 합니다.</p>
 </div>
@@ -457,11 +486,14 @@
 <tr><td>3</td><td>1.0×0.3 + 2.0×0.6 + 0.2</td><td>1.70</td><td>1.70</td></tr>
 </table>
 <p>은닉 단위 2는 합계가 음수라서 ReLU가 0으로 꺼 버렸습니다. 이 과정을 행렬로 쓰면 한 줄입니다. 가중치를 행렬 W₁에 모으면(행은 입력, 열은 은닉 단위) 계산은 <code>x @ W1 + b1</code>이고, 그 결과에 ReLU를 씌우면 은닉 값 (1.0, 0.0, 1.7)이 나옵니다. 반복문으로 한 결과와 NumPy로 한 결과가 같다는 것을 예제가 출력으로 보여 줍니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-one-hidden-unit.ko.png" alt="은닉 단위 1과 2의 계산 그림 두 개. 단위 1은 1.0×0.5 + 2.0×0.2 + 0.1의 합계 1.00이 ReLU를 지나 1.00이 된다. 단위 2는 1.0×(−1.0) + 2.0×0.4 + 0.0의 합계 −0.20이 ReLU를 지나 0.00이 된다."><figcaption>같은 입력이 단위마다 다른 합계를 만들고, 음수 합계는 ReLU가 0으로 꺼 버립니다.</figcaption></figure>
 <p>2층도 같은 방식입니다. 은닉 값 (1.0, 0.0, 1.7)에 2층 가중치를 곱합니다. 첫 번째 점수는 1.0×1.0 + 0.0×0.5 + 1.7×(−0.4) + 0.0 = 0.32, 두 번째 점수는 1.0×(−1.0) + 0.0×0.8 + 1.7×0.3 + 0.1 = −0.39입니다. 예제의 출력 <code>scores: [ 0.32 -0.39]</code>와 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-forward-pass-network.ko.png" alt="원으로 그린 신경망. 입력 1.0과 2.0, 은닉 값 1.00, 0.00(회색), 1.70, 점수 0.32와 −0.39가 선으로 모두 이어져 있다."><figcaption>숫자가 입력에서 은닉층을 거쳐 점수까지 한 방향으로 흐릅니다. 회색 원이 ReLU가 0으로 꺼 버린 은닉 단위 2입니다.</figcaption></figure>
 <p>이렇게 같은 계산을 "행렬 곱하기 + 편향 더하기 + 활성화 함수"의 반복으로 쓸 수 있다는 점이 중요합니다. 이것이 <a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>에서 "신경망의 층 하나는 행렬 곱하기와 간단한 함수"라고 말한 이유입니다.</p>
 <p>실제 크기의 신경망도 똑같습니다. 예제의 마지막 부분은 8×8 손글씨 숫자 그림(픽셀 64개)을 받아 은닉 단위 50개를 거쳐 점수 10개(0~9)를 내놓는 신경망을 만듭니다. 학습해야 할 숫자(가중치와 편향)는 64×50 + 50 + 50×10 + 10 = 3,760개입니다. 아직 학습하지 않았고 가중치는 무작위라서 정확도는 0.090으로, 그냥 찍는 정확도 0.100과 비슷합니다. 첫 그림은 숫자 0인데 신경망은 숫자 3에 가장 높은 확률 0.21을 줍니다. 이 신경망이 실제로 배우는 과정이 다음 장들의 주제입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-digit-network-size.ko.png" alt="8×8 칸에 0 모양으로 칠한 픽셀 그림에서 화살표가 은닉 단위 50개 상자로, 다시 점수 10개(0~9) 상자로 간다. 화살표에는 3,200 + 50과 500 + 10이 적혀 있고, 아래 상자에는 배울 숫자 3,250 + 510 = 3,760개와 학습 전 정확도 0.090이 적혀 있다."><figcaption>곱해야 할 가중치와 더해야 할 편향을 층마다 세면 3,760개입니다. 픽셀 그림은 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>6. softmax: 점수를 확률로 바꾸기</h2>
+<h2 id="s6-ko">6. softmax: 점수를 확률로 바꾸기</h2>
 <div class="intuition">
 <p>점수 (0.32, −0.39)는 사람이 읽기 불편합니다. "첫 번째일 가능성이 몇 %인가?"를 알고 싶지요. 점수를 <strong>모두 양수로 만들고, 합이 1이 되도록 나누면</strong> 확률이 됩니다. 그 일을 하는 것이 softmax입니다.</p>
 </div>
@@ -471,12 +503,14 @@
 <dt>오버플로 (overflow)</dt><dd>컴퓨터가 다룰 수 있는 가장 큰 수를 넘어서서 계산이 망가지는 것</dd>
 </dl></div>
 <p>점수 (0.32, −0.39)로 해 봅시다. 먼저 각 점수에 exp를 합니다. e<sup>0.32</sup> = 1.377, e<sup>−0.39</sup> = 0.677입니다. 둘의 합은 2.054입니다. 각각 합으로 나누면 1.377 / 2.054 = 0.67, 0.677 / 2.054 = 0.33입니다. 두 확률의 합은 1.0입니다. 점수가 더 높은 쪽이 확률도 더 높습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-softmax-steps.ko.png" alt="막대 세 묶음. 점수는 +0.32와 −0.39, exp를 하면 1.377과 0.677(합 2.054), 합으로 나누면 0.67과 0.33이다."><figcaption>점수를 모두 양수로 만든 뒤 합으로 나누면 합이 1.0인 확률이 됩니다.</figcaption></figure>
 <p class="formula">p<sub>k</sub> = e<sup>s<sub>k</sub></sup> / (e<sup>s<sub>1</sub></sup> + e<sup>s<sub>2</sub></sup> + … + e<sup>s<sub>n</sub></sup>)</p>
 <p class="read">읽는 법: "k번째 확률 p는, k번째 점수 s의 지수 e<sup>s</sup>를 모든 점수의 지수의 합으로 나눈 것." 분모는 모든 클래스에서 똑같은 합계이므로 확률을 모두 더하면 항상 1입니다.</p>
 <p>컴퓨터에서는 함정이 하나 있습니다. 점수가 1000처럼 크면 e<sup>1000</sup>이 컴퓨터가 표현할 수 있는 수를 넘어서(오버플로) 결과가 <code>nan</code>(숫자가 아님)이 됩니다. 예제에서 점수 (1000, 999)에 단순하게 softmax를 하면 <code>[nan nan]</code>이 나옵니다. 해결책은 <strong>가장 큰 점수를 모든 점수에서 빼는 것</strong>입니다. 분자와 분모에 같은 수를 곱하는 셈이라 결과가 바뀌지 않지만, 가장 큰 지수가 e⁰ = 1이 되어 넘치지 않습니다. 같은 점수에서 안전한 버전은 <code>[0.731 0.269]</code>를 돌려줍니다. 이 값은 점수 (1, 0)의 softmax와 같습니다. 두 점수의 <em>차이</em>만 중요하기 때문입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/neural-nets/media/fig-softmax-overflow.ko.png" alt="위쪽 줄은 점수 (1000, 999)에 exp를 하면 e^1000이 너무 커서 오버플로가 나고 [nan nan]이 된다. 아래쪽 줄은 1000을 빼서 (0, −1)로 만든 뒤 softmax를 하면 [0.731 0.269]가 된다."><figcaption>가장 큰 점수를 먼저 빼도 결과는 같고 넘치지 않습니다.</figcaption></figure>
 <p><strong>더 알아보기 (선택):</strong> softmax의 출력은 "정답일 확률"로 읽을 수 있습니다. 그 확률이 정답에 얼마나 가까운지를 재는 방법(교차 엔트로피 손실)과, 점수가 틀렸을 때 그 틀림을 거꾸로 전달하는 방법은 <a class="xref" href="../backprop/" title="손실과 역전파">23장</a>에서 배웁니다.</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>뉴런</strong>은 "입력 × 가중치를 모두 더하고 편향을 더한" 가중합입니다. 가중치는 중요도, 편향은 문턱입니다.</li>
@@ -487,7 +521,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 소풍 예제에서 "친구가 옴"의 가중치를 1.0에서 3.0으로 바꾸면 일요일(흐림, 시간 있음, 친구 옴)의 합계는 얼마이고, 결정은 어떻게 되나요? <em>힌트: 0 + 2.0 + (3.0 × 1) + (−4.0)을 계산하세요.</em></li>
@@ -1219,9 +1253,13 @@ accuracy before any learning: 0.090   (blind guessing: 0.100)</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/22-neural-nets.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/22-neural-nets.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-perceptron_gates"><span lang="en">Perceptrons as logic gates</span><span lang="ko">퍼셉트론으로 만드는 논리 게이트</span></a></li><li><a href="#ex-activations"><span lang="en">Activation functions: why a network needs a bend</span><span lang="ko">활성화 함수: 신경망에 왜 &quot;꺾임&quot;이 필요한가</span></a></li><li><a href="#ex-forward_pass"><span lang="en">A forward pass, step by step</span><span lang="ko">순전파를 한 단계씩</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>McCulloch, Pitts and the first artificial neuron (1943)</a></li></ul></li><li><a href="#s1-en">1. One neuron: a weighted vote</a></li><li><a href="#s2-en">2. The perceptron and logic gates</a></li><li><a href="#s3-en">3. XOR: a problem one line cannot solve, and layers</a></li><li><a href="#s4-en">4. Activation functions: why a network needs a &quot;bend&quot;</a></li><li><a href="#s5-en">5. Stacking layers and passing numbers through: the forward pass</a></li><li><a href="#s6-en">6. Softmax: turning scores into probabilities</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>맥컬록과 피츠의 첫 인공 뉴런 (1943년)</a></li></ul></li><li><a href="#s1-ko">1. 뉴런 하나: 가중치를 준 투표</a></li><li><a href="#s2-ko">2. 퍼셉트론과 논리 게이트</a></li><li><a href="#s3-ko">3. XOR: 직선 하나로는 안 되는 문제, 그리고 층</a></li><li><a href="#s4-ko">4. 활성화 함수: 신경망에 &quot;꺾임&quot;이 필요한 이유</a></li><li><a href="#s5-ko">5. 층을 쌓고 숫자를 흘리기: 순전파</a></li><li><a href="#s6-ko">6. softmax: 점수를 확률로 바꾸기</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-perceptron_gates"><span lang="en">Perceptrons as logic gates</span><span lang="ko">퍼셉트론으로 만드는 논리 게이트</span></a></li><li><a href="#ex-activations"><span lang="en">Activation functions: why a network needs a bend</span><span lang="ko">활성화 함수: 신경망에 왜 &quot;꺾임&quot;이 필요한가</span></a></li><li><a href="#ex-forward_pass"><span lang="en">A forward pass, step by step</span><span lang="ko">순전파를 한 단계씩</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

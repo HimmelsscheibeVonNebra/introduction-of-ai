@@ -119,21 +119,23 @@
 <p><strong>What this chapter does:</strong> it teaches the principles of the <em>recommender systems</em> that choose the next video, the products on a shopping page and the songs in a playlist. We work the two classic methods (content-based and collaborative filtering) and the matrix factorisation behind modern recommenders on small numbers by hand, check them with code, and look at the side effects recommendations have on society.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>The AI we meet most often every day is not a chatbot but a recommender system. It does for millions of people at once what a bookshop owner does when saying, "You liked that novel last time, didn't you? You will like this one too."</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>The Netflix Prize (2006-2009)</h3>
 <p>The story of recommenders starts in 1992 with Tapestry, an experimental system at Xerox PARC. E-mail and news articles were pouring in all the time, so the researchers let people use each other's reactions to what they had read (interesting, not interesting) as a filter. You could ask, for instance, "show me only the articles Smith marked as good." That idea was named collaborative filtering.</p>
 <p>Fourteen years later, in October 2006, Netflix opened a contest. It released over 100 million movie ratings and promised $1 million to the team whose predictions had 10% less error than its own system, Cinematch. By late 2007 the leading team was in the 8% range, and after that progress got slower and slower. On 26 June 2009 the team BellKor's Pragmatic Chaos passed 10%. Then a rival team, The Ensemble, closed in, and by the closing day in July the two scores were almost the same. The scores on the hidden test set tied, and under the rule that the earlier submission wins, BellKor's team, which had submitted 20 minutes earlier, got the prize.</p>
-<figure class="story-figure"><img src="../content/recommender/media/story.en.png" alt="Line chart of improvement over Netflix's system: 0% at the start in 2006, about 8.4% in 2007, about 9.4% in 2008, about 10.05% in June 2009 and 10.10% on the closing day. A red dashed line marks the 10% goal."><figcaption>Most of the gain came in the first year; getting from 8% to 10% took another year and a half. The steps are not to a time scale. The improvements are computed from the published error values.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-story-timeline.en.png" alt="A horizontal timeline. 1992: Tapestry at Xerox PARC, the start of collaborative filtering. 14 years later, October 2006: the Netflix Prize starts, with 100 million ratings and a $1 million prize. 26 June 2009: BellKor's Pragmatic Chaos passes 10%. July 2009 deadline: the two teams' scores are almost equal and the team that submitted 20 minutes earlier wins."><figcaption>The story laid out in date order. The gaps between the dots are not to a time scale. A sketch of the idea.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/story.en.png" alt="Line chart of improvement over Netflix's system: 0% at the start in 2006, about 8.4% in 2007, about 9.4% in 2008, about 10.05% in June 2009 and 10.10% on the closing day. A red dashed line marks the 10% goal."><figcaption>Most of the gain came in the first year; getting from 8% to 10% took another year and a half. The steps are not to a time scale. The improvements are computed from the published error values.</figcaption></figure>
 <p>This story shows the two faces of this chapter. On one side is collaborative filtering, filling my blanks with other people's scores. On the other is the modelling race to shave a little more off the prediction error. The leading teams raised their scores by blending dozens of prediction methods.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Netflix_Prize">Wikipedia — Netflix Prize</a> · <a href="https://en.wikipedia.org/wiki/Recommender_system">Wikipedia — Recommender system</a> · <a href="https://www.computerhistory.org/collections/catalog/102804040">Computer History Museum — Using Collaborative Filtering to Weave an Information Tapestry (1992)</a> · <a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/parc/techReports/CSL-92-10_Using_Collaborative_Filtering_to_Weave_an_Information_Tapestry.pdf">Xerox PARC report CSL-92-10</a></p>
 </div>
 <p>Recommenders are everywhere: video, music, shopping, news, finding friends. And choosing what to show one person is also choosing what millions of people read, watch and buy. So this chapter covers the technique (how to predict) together with a social question (what the goal should be).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-bookshop-to-millions.en.png" alt="On the left, a bookshop owner tells one customer You will like this book too. On the right, a robot-shaped recommender system sends arrows to many people at once."><figcaption>The recommender does for millions at once what the bookshop owner does for one person. A sketch of the idea.</figcaption></figure>
 
-<h2>1. The problem: filling in the blanks of a score table</h2>
+<h2 id="s1-en">1. The problem: filling in the blanks of a score table</h2>
 <div class="intuition">
 <p>Imagine a spreadsheet with users down the side and films across the top, where a user's star rating is written only for films they have watched. Most cells are empty, because one person has seen only a tiny part of tens of thousands of films. Recommending means filling in the blanks plausibly, and putting first the unseen films that are expected to score high.</p>
 </div>
@@ -152,8 +154,10 @@
 <tr><td>Leo</td><td>1</td><td>2</td><td>?</td><td>1</td><td>1</td><td>5</td><td>5</td><td>2</td></tr>
 </table>
 <p>(Only four of the students are copied here, and ? marks a blank. The full table is in the example code.) The goal is to predict what Mina, who has not taken Deep Learning, would give it.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-ratings-matrix.en.png" alt="A score table with four rows (Mina, Joon, Hana, Leo) and eight course columns from Python to Statistics. Cells with no score show a grey ?, and the cell for Mina and Deep Learning is highlighted in orange."><figcaption>Several cells are empty, and the one to fill is Mina's Deep Learning. The scores in the other cells are the clues.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-feedback-kinds.en.png" alt="Two cards. Explicit feedback on the left: star rating and like. Implicit feedback on the right: click, purchase and watch time, with a red question mark reading no click = not interested? not seen?."><figcaption>Ratings people state themselves are clear but rare; signals read from behaviour are plentiful but ambiguous. A sketch of the idea.</figcaption></figure>
 
-<h2>2. Content-based recommendation: more like what you liked</h2>
+<h2 id="s2-en">2. Content-based recommendation: more like what you liked</h2>
 <div class="intuition">
 <p>"Recommend another detective story to a reader who likes detective stories." This method writes down the <strong>content</strong> of each item (genre, keywords, features) as numbers, and looks for items whose content is close to the items the user liked.</p>
 </div>
@@ -163,6 +167,7 @@
 </dl></div>
 <p><a href="#ex-content_based">content_based.py</a> scores every course on four features, [technical, creative, maths-heavy, business], from 0 to 1. For example Python is [0.9, 0.2, 0.4, 0.0] and Robotics is [0.8, 0.5, 0.6, 0.0]. If a student liked both, the profile is their average.</p>
 <p>(0.9 + 0.8) ÷ 2 = 0.85, (0.2 + 0.5) ÷ 2 = 0.35, (0.4 + 0.6) ÷ 2 = 0.5 and (0.0 + 0.0) ÷ 2 = 0.0, so the profile is [0.85, 0.35, 0.5, 0.0]. Now rank the courses not yet taken by their cosine similarity to the profile (<a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-taste-profile.en.png" alt="Under the rows for Python [0.9, 0.2, 0.4, 0.0] and Robotics [0.8, 0.5, 0.6, 0.0] sits a green profile row [0.85, 0.35, 0.5, 0.0]. On the right are four calculations such as (0.9 + 0.8) ÷ 2 = 0.85."><figcaption>The profile is the column-by-column average of the feature vectors of the liked courses. The numbers are the same as in the text.</figcaption></figure>
 <table>
 <tr><th>Course</th><th>similarity to the profile</th></tr>
 <tr><td>AI</td><td>0.965</td></tr>
@@ -171,13 +176,14 @@
 <tr><td>Design</td><td>0.406</td></tr>
 <tr><td>Marketing</td><td>0.192</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-content-ranking.en.png" alt="A horizontal bar chart of cosine similarity to the profile: Deep Learning (new course) 0.978, AI 0.965, Databases 0.876, Statistics 0.742, Design 0.406, Marketing 0.192, getting shorter down the list."><figcaption>Technical and mathematical courses get long bars; creative or business-heavy ones get short bars. The new course is ranked even without any ratings.</figcaption></figure>
 <p>For this technical, mathematical student, AI, Databases and Statistics rise to the top, and the creative and business courses sink. There is one more advantage: a <strong>brand-new course</strong> that nobody has rated can be scored at once, because we only need its features. The example's new course (say, Deep Learning) lands at the top with 0.978. The drawback is that you only get "more of the same". A design course this student might unexpectedly love scores low and can never rise. And you need good item features.</p>
 <ul>
 <li>Strengths: a new item can be recommended as soon as it has features, and reasons are easy to give: "because you liked robotics".</li>
 <li>Weaknesses: it never surprises, and you must build good features.</li>
 </ul>
 
-<h2>3. Collaborative filtering: use the scores of people with similar taste</h2>
+<h2 id="s3-en">3. Collaborative filtering: use the scores of people with similar taste</h2>
 <div class="intuition">
 <p>It does not look at what an item <em>is</em> at all, only at <strong>who liked what</strong>. If a friend whose film taste matches mine gave five stars to a film, I will probably like it. The assumption is "people who agreed with me in the past will agree with me in the future".</p>
 </div>
@@ -185,7 +191,7 @@
 <dt>collaborative filtering</dt><dd>predict using only the pattern of users' scores, never the content of the items, by finding similar users or similar items</dd>
 <dt>neighbour</dt><dd>a user whose scoring pattern is most like mine. The people we consult for a prediction</dd>
 </dl></div>
-<h3>User-based: average the scores of similar people</h3>
+<h3 id="s3-1-en">User-based: average the scores of similar people</h3>
 <p>We predict the score Mina would give Deep Learning in three steps.</p>
 <p><strong>Step 1. Subtract the average, to turn scores into "how far from usual".</strong> Some people score generously, others strictly. So we use not the score itself but <em>how far above or below that person's own average it is</em>. Mina's rated courses got 5, 4, 5, 4, 1, 4, so her average is 23 ÷ 6 ≈ 3.83. In the same way Hana's average is about 3.67 and she gave Deep Learning a 4, so +0.33 above usual. Sara's average is about 3.67 and she gave a 5, so +1.33.</p>
 <p><strong>Step 2. Measure how similar each student is to Mina.</strong> On the courses that <em>both</em> students rated, compute the cosine similarity between the average-subtracted score vectors. Six students rated Deep Learning.</p>
@@ -199,20 +205,24 @@
 <tr><td>Tom</td><td>−0.87</td><td>+0.00</td></tr>
 </table>
 <p>Hana (0.96) and Sara (0.94) score very much like Mina. Leo (−0.91) is almost the opposite. We take the three most similar, Hana, Sara and Joon, as the neighbours.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-neighbour-similarity.en.png" alt="Bars of six students' similarity to Mina. Hana 0.96, Sara 0.94 and Joon 0.14 extend to the right inside a dashed box; Omar −0.77, Tom −0.87 and Leo −0.91 have red bars to the left. A right-hand column lists the Deep Learning relative scores."><figcaption>The three students in the dashed box are the neighbours. Students with negative similarity have the opposite taste and are not chosen.</figcaption></figure>
 <p><strong>Step 3. Take the similarity-weighted average of the neighbours' relative scores and add it to Mina's average.</strong></p>
 <p class="formula">prediction = Mina's average + Σ (similarity × relative score) / Σ |similarity|</p>
 <p class="read">How to read it: "the prediction is Mina's own average plus the neighbours' relative scores, each weighted by its similarity and added up, divided by the total size of the similarities." Σ (sigma) means "add up all of these", and |similarity| is the similarity with its sign removed.</p>
 <p>The top is 0.96 × 0.33 + 0.94 × 1.33 + 0.14 × 1.00 ≈ 1.71 and the bottom is 0.96 + 0.94 + 0.14 = 2.04, so 1.71 ÷ 2.04 ≈ 0.84. The prediction is 3.83 + 0.84 = <strong>4.67</strong>. The example prints <code>Predicted rating of Mina for Deep Learning: 4.67</code>.</p>
-<h3>Item-based: use the scores of similar courses</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-user-based-steps.en.png" alt="Three numbered boxes joined by arrows. 1 subtract the mean (Mina's mean 23 ÷ 6 ≈ 3.83, Hana +0.33, Sara +1.33). 2 measure similarity (Hana 0.96, Sara 0.94, Joon 0.14). 3 weighted average (top ≈ 1.71, bottom 2.04, 0.84, 3.83 + 0.84). A green box below shows the prediction 4.67."><figcaption>Three steps lead to the prediction 4.67 for Mina and Deep Learning. The numbers are the same as in the text.</figcaption></figure>
+<h3 id="s3-2-en">Item-based: use the scores of similar courses</h3>
 <p>Let us turn this around. Instead of users, measure how similar <strong>courses</strong> are to each other. Find the courses whose pattern of scores across all students is closest to Deep Learning's, and use Mina's own scores for them. The most similar courses are Databases (0.91), Robotics (0.89) and Statistics (0.85), and the prediction is <strong>4.00</strong>. That differs from the user-based 4.67: the two methods need not agree. Similarities between items change slowly and there are often fewer items than users, so they can be computed in advance, an advantage; Amazon described this approach in 2003.</p>
-<h3>Making a ranking, and cold start</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-item-based.en.png" alt="Arrows run from three boxes, Databases, Robotics and Statistics (Mina's score 4 each), to a Deep Learning box, labelled similar 0.91, 0.89 and 0.85. A further arrow leads from Deep Learning to a green circle, 4.00 (the prediction)."><figcaption>Item-based filtering uses how alike the courses are, but the scores are Mina's own. The prediction is 4.00, different from the user-based 4.67.</figcaption></figure>
+<h3 id="s3-3-en">Making a ranking, and cold start</h3>
 <p>Predict every course not yet taken and put the highest first, and you have a recommendation list. For Mina it is Deep Learning (4.7) then Marketing (1.2); for Yuna, Python (1.4) then Deep Learning (1.3); for Tom, Marketing (4.3) then Databases (1.0). Collaborative filtering finds surprising links that no feature describes. But it has a weakness.</p>
 <div class="terms"><dl>
 <dt>cold-start problem</dt><dd>a new user has no scores, so there is nobody to compare with; a new item has no scores, so it cannot be compared with others</dd>
 </dl></div>
 <p>So real services show a new user popular items first or ask a few questions, and mix in content-based methods for new items.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-cold-start.en.png" alt="Two score tables. In the left one the bottom row is red: a new user with no scores. In the right one the right-hand column is red: a new item with no scores. Three remedies are listed below."><figcaption>A new user has no neighbours to compare with, and a new item cannot be compared. A sketch of the idea.</figcaption></figure>
 
-<h2>4. Matrix factorisation: learn the hidden tastes by itself</h2>
+<h2 id="s4-en">4. Matrix factorisation: learn the hidden tastes by itself</h2>
 <div class="intuition">
 <p>Suppose each person has "hidden tastes" for films (how much do they like serious ones, how much do they like action?) and each film has "hidden properties" (how serious is it, how much action does it have?). When taste and property match well, the score is high. Nobody has named these hidden factors; the model works them out for itself, just from the table of scores.</p>
 </div>
@@ -230,8 +240,10 @@
 <li>with overall average μ = 3.2, user bias b<sub>u</sub> = 0.3 and item bias b<sub>i</sub> = −0.1, the prediction is 3.2 + 0.3 − 0.1 + 0.6 = <strong>4.0</strong></li>
 <li>if the user really gave 4.5, the error is 4.5 − 4.0 = 0.5</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-dot-product-prediction.en.png" alt="At the top are the user taste p = (1.0, −0.5) and the item property q = (0.8, 0.4), and a box giving p · q = 1.0×0.8 + (−0.5)×0.4 = 0.6. Below, μ 3.2 + b_u 0.3 + b_i −0.1 + p · q 0.6 = 4.0, with a note that a real rating of 4.5 gives an error of 0.5."><figcaption>The prediction is the sum of the mean, the two biases and the dot product of taste and property. The numbers are the same as in the text.</figcaption></figure>
 <p>SGD changes the numbers one step to reduce this error. With learning rate 0.1 and regularisation 0.05, p becomes (1.035, −0.478) and q becomes (0.846, 0.373). The error is positive, so p and q move towards each other and their dot product grows. As the example prints, the new prediction is <strong>4.197</strong>, closer to 4.5. Repeating this step over thousands of scores for 150 passes (epochs) is the training. This approach was a core technique of the winning teams of the Netflix Prize (2006–2009).</p>
-<h3>Testing it in a simulated world</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-sgd-step.en.png" alt="Two rows, before and after. Before: p (1.0, −0.5), q (0.8, 0.4), prediction 4.00. After: p (1.035, −0.478), q (0.846, 0.373), prediction 4.197. A number line on the right marks 4.00, 4.197 and the real 4.5."><figcaption>After one small correction the prediction moves from 4.00 to 4.197, closer to the real rating of 4.5.</figcaption></figure>
+<h3 id="s4-1-en">Testing it in a simulated world</h3>
 <p>The example builds an imaginary world with 300 users, 120 items and 3 true hidden factors, and reveals only 14.9% of the scores (5365 of them). Popular items get rated more often. It trains on 80% of these and tests on the other 20%.</p>
 <table>
 <tr><th>Model</th><th>train RMSE</th><th>test RMSE</th></tr>
@@ -242,9 +254,10 @@
 <tr><td>matrix factorisation, k = 10</td><td>0.192</td><td>0.501</td></tr>
 <tr><td>matrix factorisation, k = 30</td><td>0.155</td><td>0.527</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-rmse-bars.en.png" alt="Horizontal bars of test RMSE: global mean 0.986, item average 0.920, k = 1 0.835, k = 3 0.431 (green), k = 10 0.501, k = 30 0.527."><figcaption>Shorter is better. The bar is shortest when k, the number of hidden factors, equals the true number, 3.</figcaption></figure>
 <p>Three things can be read from this. First, matrix factorisation beats both simple baselines by a wide margin. Second, <strong>the best k is 3, the true number of factors</strong>. Third, if k grows larger, the training error keeps falling (0.269 → 0.155) but the test error actually rises (0.431 → 0.527). That is memorising, that is overfitting. In <code>matrix_factorization.png</code> see how the two curves spread apart after k = 3. Modern systems use neural networks instead of the dot product and add context such as time and device, and content features, but the core, learning embeddings (vectors) of users and items, is the same. The same idea comes back for word vectors (<a class="xref" href="../nlp/" title="Natural Language Processing Basics">Chapter 30</a>).</p>
 
-<h2>5. Evaluation and side effects</h2>
+<h2 id="s5-en">5. Evaluation and side effects</h2>
 <div class="intuition">
 <p>A low RMSE does not mean users are satisfied. What a user experiences is not "an error in a score" but "do I like the ten things at the top of the screen?" So recommenders are also judged on the quality of the ranking, and finally checked against real user behaviour.</p>
 </div>
@@ -254,6 +267,8 @@
 <dt>NDCG</dt><dd>a ranking measure that gives more credit the higher up the list the liked items appear</dd>
 <dt>A/B test</dt><dd>split users at random into two groups, show them different recommendations, and compare real behaviour (do they find what they want, do they come back?) (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>)</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-precision-at-k.en.png" alt="Recommendation lists A and B with five slots each. In list A, slots 1 and 3 are green (liked); in list B, slots 4 and 5. Both show 2 ÷ 5 = 0.4."><figcaption>With the same number of liked items, precision@5 is equal, but list A, with liked items higher up, scores better on NDCG. A sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-ab-test.en.png" alt="Eight users are split at random into group A (method 1) and group B (method 2), and arrows from both groups meet in a box, compare real reactions."><figcaption>An A/B test compares the real reactions of two randomly split groups. A sketch of the idea.</figcaption></figure>
 <p>Recommendation is more than a technical problem. Remember four side effects.</p>
 <ul>
 <li><strong>Popularity bias.</strong> Popular items have many scores, so the model learns them better and recommends them more, and so they become still more popular: the rich get richer. In the example, the share of each user's top-10 recommendations that come from the 20% most popular items is 50%. If popularity played no role it would be about 20%.</li>
@@ -261,8 +276,10 @@
 <li><strong>Optimising the wrong goal.</strong> A system that maximises watch time can push content that is gripping but harmful. What to maximise is a value judgement (the performance measure in <a class="xref" href="../agents/" title="Intelligent Agents">Chapter 2</a>).</li>
 <li><strong>Privacy.</strong> Ratings and clicks reveal a great deal about a person (<a class="xref" href="../ethics/" title="Fairness and Privacy">Chapter 52</a>).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-popularity-loop.en.png" alt="Four boxes in a loop: popular items get many ratings, the model learns them better, they are recommended more often, they become even more popular, and back to the start. Bars on the right show that the share of top-10 picks from the 20% most popular items is 50% in the example, against about 20% if popularity were ignored."><figcaption>Popularity bias is a self-reinforcing loop. The 50% and 20% come from the example's output.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-filter-bubble.en.png" alt="A small orange circle, what I see, sits inside a large grey circle. After an arrow labelled repeat, the orange circle on the right is smaller still. The title reads filter bubble."><figcaption>When only what fits past behaviour is shown, again and again, the world I see keeps shrinking. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Chapter summary</strong></p>
 <ul>
 <li>Recommending means predicting the blanks of a <strong>mostly empty ratings matrix</strong> and ranking the items a user has not seen. Feedback is explicit (stars) or implicit (clicks).</li>
@@ -273,7 +290,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Two courses have the features [technical, creative] = (0.6, 0.8) and (0.3, 0.4). What is their cosine similarity? Why is it that value even though the lengths differ? <em>Hint: the lengths are √(0.36 + 0.64) = 1 and √(0.09 + 0.16) = 0.5. Work out the dot product and divide by the two lengths.</em></li>
@@ -291,21 +308,23 @@
 <p><strong>이 장에서 하는 일:</strong> 다음에 볼 영상, 쇼핑 화면의 상품, 재생 목록의 노래를 고르는 <em>추천 시스템</em>의 원리를 배웁니다. 고전적인 두 방법(콘텐츠 기반, 협업 필터링)과 현대 추천의 바탕이 된 행렬 분해를 작은 숫자로 손계산한 다음 코드로 확인하고, 추천이 사회에 미치는 부작용도 살펴봅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>우리가 하루에 가장 자주 만나는 AI는 챗봇이 아니라 추천 시스템입니다. 동네 책방 주인이 "지난번에 그 소설 좋아하셨죠? 이 책도 좋아하실 거예요" 하고 권해 주는 일을, 컴퓨터가 수백만 명에게 동시에 해 주는 것입니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>넷플릭스 프라이즈 (2006~2009년)</h3>
 <p>추천 시스템 이야기는 1992년 제록스 파크(PARC)의 실험 시스템 '태피스트리'에서 시작됩니다. 이메일과 뉴스 글이 쉴 새 없이 쏟아지자, 연구자들은 사람들이 읽고 남긴 반응(관심 있음, 없음)을 서로 걸러 내는 데 쓰자고 했습니다. 예를 들어 "김 씨가 좋다고 표시한 글만 보여 줘"라고 요청할 수 있었습니다. 이 방식에 붙은 이름이 협업 필터링입니다.</p>
 <p>그로부터 14년 뒤인 2006년 10월, 넷플릭스는 대회를 열었습니다. 1억 건이 넘는 영화 평점을 공개하고, 자사 추천 시스템 '시네매치'보다 예측 오차를 10% 줄이는 팀에게 상금 100만 달러를 주겠다고 했습니다. 2007년 말 선두 팀은 8%대까지 따라붙었고, 이후의 진전은 점점 느려졌습니다. 2009년 6월 26일에 BellKor's Pragmatic Chaos 팀이 10%를 넘겼습니다. 그러자 경쟁 팀 '앙상블'이 바짝 따라붙어 7월 마감일에는 두 팀의 점수가 거의 같아졌습니다. 시험용 점수가 같았기 때문에 더 먼저 제출한 팀이 이긴다는 규칙에 따라, 20분 먼저 제출한 BellKor 팀이 상금을 받았습니다.</p>
-<figure class="story-figure"><img src="../content/recommender/media/story.ko.png" alt="꺾은선그래프. 넷플릭스 시스템 대비 개선율이 2006년 시작 때 0%에서 2007년 약 8.4%, 2008년 약 9.4%, 2009년 6월 약 10.05%로 오르고, 마감일에는 10.10%에 이른다. 10% 목표선이 붉은 점선으로 그려져 있다."><figcaption>첫 해에 대부분을 해냈고, 8%에서 10%까지는 1년 반이 더 걸렸습니다. 간격은 시간에 비례하지 않습니다. 개선율은 공개된 오차값으로 계산했습니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-story-timeline.ko.png" alt="가로 시간선. 1992년 제록스 PARC의 태피스트리(협업 필터링의 시작), 14년 뒤인 2006년 10월 넷플릭스 대회 시작(평점 1억 건 공개, 상금 100만 달러), 2009년 6월 26일 BellKor's Pragmatic Chaos가 10%를 넘김, 2009년 7월 마감에서 두 팀의 점수가 거의 같아 20분 먼저 낸 팀이 승리."><figcaption>이야기를 날짜순으로 늘어놓았습니다. 점 사이의 간격은 시간에 비례하지 않습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/story.ko.png" alt="꺾은선그래프. 넷플릭스 시스템 대비 개선율이 2006년 시작 때 0%에서 2007년 약 8.4%, 2008년 약 9.4%, 2009년 6월 약 10.05%로 오르고, 마감일에는 10.10%에 이른다. 10% 목표선이 붉은 점선으로 그려져 있다."><figcaption>첫 해에 대부분을 해냈고, 8%에서 10%까지는 1년 반이 더 걸렸습니다. 간격은 시간에 비례하지 않습니다. 개선율은 공개된 오차값으로 계산했습니다.</figcaption></figure>
 <p>이 이야기는 이 장의 두 얼굴을 보여 줍니다. 한쪽에는 '남들의 점수로 내 빈칸을 채운다'는 협업 필터링이 있고, 다른 쪽에는 예측 오차를 조금이라도 더 줄이려는 모델링 경쟁이 있습니다. 대회에서 앞선 팀들은 수십 가지 예측 방법을 섞어서 점수를 올렸습니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Netflix_Prize">Wikipedia — Netflix Prize</a> · <a href="https://en.wikipedia.org/wiki/Recommender_system">Wikipedia — Recommender system</a> · <a href="https://www.computerhistory.org/collections/catalog/102804040">Computer History Museum — Using Collaborative Filtering to Weave an Information Tapestry (1992)</a> · <a href="https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/xerox/parc/techReports/CSL-92-10_Using_Collaborative_Filtering_to_Weave_an_Information_Tapestry.pdf">Xerox PARC report CSL-92-10</a></p>
 </div>
 <p>추천 시스템은 영상, 음악, 쇼핑, 뉴스, 친구 찾기 어디에나 있습니다. 그리고 한 사람에게 보여 줄 것을 고르는 일은, 수백만 명이 무엇을 읽고 보고 사는지를 정하는 일이기도 합니다. 그래서 이 장은 기술(어떻게 예측하나)과 함께 사회적 문제(무엇을 목표로 삼아야 하나)도 다룹니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-bookshop-to-millions.ko.png" alt="왼쪽에는 책방 주인이 손님 한 명에게 이 책도 좋아하실 거예요라고 말하는 장면, 오른쪽에는 로봇 모양의 추천 시스템이 수많은 사람에게 동시에 화살표를 보내는 장면이 있다."><figcaption>동네 책방 주인이 한 사람에게 하던 일을 추천 시스템은 수백만 명에게 한꺼번에 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 문제: 점수표의 빈칸 채우기</h2>
+<h2 id="s1-ko">1. 문제: 점수표의 빈칸 채우기</h2>
 <div class="intuition">
 <p>엑셀 표를 상상해 보세요. 세로로는 사용자가, 가로로는 영화가 있고, 사용자가 본 영화에만 별점이 적혀 있습니다. 대부분의 칸은 비어 있습니다. 한 사람이 수만 편 중에서 본 것은 극히 일부이기 때문입니다. 추천은 이 빈칸을 그럴듯하게 채워서, 사용자가 아직 안 본 것 중 높은 점수가 예상되는 것을 앞에 놓는 일입니다.</p>
 </div>
@@ -324,8 +343,10 @@
 <tr><td>Leo</td><td>1</td><td>2</td><td>?</td><td>1</td><td>1</td><td>5</td><td>5</td><td>2</td></tr>
 </table>
 <p>(표에는 네 명만 옮겼고 ?는 빈칸입니다. 전체는 예제 코드에 있습니다.) 목표는 Mina가 아직 듣지 않은 Deep Learning에 몇 점을 줄지 예측하는 것입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-ratings-matrix.ko.png" alt="학생 Mina, Joon, Hana, Leo 네 행과 Python부터 Statistics까지 강의 여덟 열의 점수표. 점수가 없는 칸은 ?로 회색이고, Mina와 Deep Learning 칸은 주황색으로 강조되어 있다."><figcaption>표의 여러 칸이 비어 있고, 우리가 채울 칸은 Mina의 Deep Learning입니다. 나머지 칸의 점수가 단서가 됩니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-feedback-kinds.ko.png" alt="두 개의 카드. 왼쪽 명시적 피드백에는 별점과 좋아요, 오른쪽 암묵적 피드백에는 클릭, 구매, 시청 시간이 있고, 빨간 물음표로 클릭 안 함 = 관심 없음? 못 봤음?이 적혀 있다."><figcaption>직접 밝힌 평가는 분명하지만 드물고, 행동에서 읽는 신호는 많지만 뜻이 모호합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>2. 콘텐츠 기반 추천: 좋아한 것과 비슷한 것</h2>
+<h2 id="s2-ko">2. 콘텐츠 기반 추천: 좋아한 것과 비슷한 것</h2>
 <div class="intuition">
 <p>"추리 소설을 좋아하는 사람에게는 다른 추리 소설을 권한다." 항목의 <strong>내용</strong>(장르, 키워드, 특징)을 숫자로 나타내 두고, 사용자가 좋아한 항목들과 내용이 비슷한 항목을 찾는 방법입니다.</p>
 </div>
@@ -335,6 +356,7 @@
 </dl></div>
 <p><a href="#ex-content_based">content_based.py</a>는 강의마다 [기술적, 창의적, 수학 비중, 경영] 네 특징을 0~1로 매깁니다. 예를 들어 Python은 [0.9, 0.2, 0.4, 0.0]이고 Robotics는 [0.8, 0.5, 0.6, 0.0]입니다. 학생이 이 둘을 좋아했다면 프로필은 평균입니다.</p>
 <p>(0.9 + 0.8) ÷ 2 = 0.85, (0.2 + 0.5) ÷ 2 = 0.35, (0.4 + 0.6) ÷ 2 = 0.5, (0.0 + 0.0) ÷ 2 = 0.0이므로 프로필은 [0.85, 0.35, 0.5, 0.0]입니다. 이제 아직 듣지 않은 강의를 프로필과의 코사인 유사도(<a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>)로 줄 세웁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-taste-profile.ko.png" alt="Python [0.9, 0.2, 0.4, 0.0]과 Robotics [0.8, 0.5, 0.6, 0.0] 두 행 아래에 평균인 프로필 [0.85, 0.35, 0.5, 0.0] 행이 초록색으로 있고, 오른쪽에 칸마다 (0.9 + 0.8) ÷ 2 = 0.85 같은 계산 네 줄이 적혀 있다."><figcaption>프로필은 좋아한 강의의 특징 벡터를 칸마다 평균한 것입니다. 숫자는 본문의 계산과 같습니다.</figcaption></figure>
 <table>
 <tr><th>강의</th><th>프로필과의 유사도</th></tr>
 <tr><td>AI</td><td>0.965</td></tr>
@@ -343,13 +365,14 @@
 <tr><td>Design</td><td>0.406</td></tr>
 <tr><td>Marketing</td><td>0.192</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-content-ranking.ko.png" alt="가로 막대그래프. 프로필과의 코사인 유사도가 Deep Learning(새 강의) 0.978, AI 0.965, Databases 0.876, Statistics 0.742, Design 0.406, Marketing 0.192 순으로 줄어든다."><figcaption>기술적이고 수학적인 강의는 긴 막대, 창의적이거나 경영 중심인 강의는 짧은 막대입니다. 새 강의도 점수 없이 순위에 오릅니다.</figcaption></figure>
 <p>기술적이고 수학적인 학생에게 AI, Databases, Statistics가 위로 올라오고, 창의적이거나 경영 중심인 강의는 아래로 내려갑니다. 장점이 하나 더 있습니다. 아무도 점수를 준 적 없는 <strong>새 강의</strong>도 특징만 알면 곧바로 점수를 매길 수 있습니다. 예제의 새 강의(예: Deep Learning)는 0.978로 목록 맨 위에 옵니다. 반면 단점은 "비슷한 것만 나온다"는 것입니다. 이 학생이 뜻밖에 좋아할 디자인 강의는 점수가 낮아서 절대 위로 올라오지 못합니다. 또 항목의 특징을 잘 만들어야 합니다.</p>
 <ul>
 <li>장점: 새 항목도 특징만 있으면 추천할 수 있고, "로봇 강의를 좋아하셔서"처럼 이유를 설명하기 쉽습니다.</li>
 <li>단점: 놀라움이 없고, 좋은 특징을 만들어야 합니다.</li>
 </ul>
 
-<h2>3. 협업 필터링: 취향이 비슷한 사람들의 점수 쓰기</h2>
+<h2 id="s3-ko">3. 협업 필터링: 취향이 비슷한 사람들의 점수 쓰기</h2>
 <div class="intuition">
 <p>항목이 무엇인지는 아예 보지 않고, <strong>누가 무엇을 좋아했는지</strong>만 봅니다. 나와 영화 취향이 비슷한 친구가 어떤 영화에 별 다섯 개를 줬다면, 나도 좋아할 가능성이 큽니다. "과거에 나와 의견이 같았던 사람은 앞으로도 같을 것이다"라는 가정입니다.</p>
 </div>
@@ -357,7 +380,7 @@
 <dt>협업 필터링 (collaborative filtering)</dt><dd>항목의 내용은 쓰지 않고 사용자들의 점수 패턴만으로, 비슷한 사용자나 비슷한 항목을 찾아 예측하는 방법</dd>
 <dt>이웃 (neighbour)</dt><dd>나와 점수 패턴이 가장 비슷한 사용자. 예측에 참고하는 사람들</dd>
 </dl></div>
-<h3>사용자 기반: 비슷한 사람의 점수를 평균</h3>
+<h3 id="s3-1-ko">사용자 기반: 비슷한 사람의 점수를 평균</h3>
 <p>Mina가 Deep Learning에 줄 점수를 세 단계로 예측합니다.</p>
 <p><strong>1단계. 평균을 빼서 "평소보다 얼마나"로 바꿉니다.</strong> 어떤 사람은 후하게, 어떤 사람은 짜게 점수를 줍니다. 그래서 점수 자체가 아니라 <em>그 사람의 평균보다 얼마나 높거나 낮은지</em>를 씁니다. Mina가 점수를 준 강의는 5, 4, 5, 4, 1, 4점이므로 평균은 23 ÷ 6 ≈ 3.83입니다. 같은 방식으로 Hana는 평균 약 3.67이고 Deep Learning에 4점을 줬으므로 평소보다 +0.33입니다. Sara는 평균 약 3.67에 5점이므로 +1.33입니다.</p>
 <p><strong>2단계. Mina와 얼마나 비슷한지 잽니다.</strong> 두 학생이 <em>모두</em> 점수를 준 강의들에서, 평균을 뺀 점수 벡터끼리 코사인 유사도를 계산합니다. Deep Learning에 점수를 준 학생은 여섯 명입니다.</p>
@@ -371,20 +394,24 @@
 <tr><td>Tom</td><td>−0.87</td><td>+0.00</td></tr>
 </table>
 <p>Hana(0.96)와 Sara(0.94)는 Mina와 매우 비슷하게 점수를 줍니다. Leo(−0.91)는 거의 정반대입니다. 가장 비슷한 세 명(Hana, Sara, Joon)을 이웃으로 삼습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-neighbour-similarity.ko.png" alt="여섯 학생의 Mina와의 유사도 막대. Hana 0.96, Sara 0.94, Joon 0.14는 오른쪽으로 점선 상자 안에 있고, Omar −0.77, Tom −0.87, Leo −0.91은 빨간 막대가 왼쪽으로 뻗는다. 오른쪽 열에는 Deep Learning 상대 점수가 적혀 있다."><figcaption>점선 안의 세 명이 이웃입니다. 유사도가 음수인 학생은 취향이 정반대라서 이웃이 되지 못합니다.</figcaption></figure>
 <p><strong>3단계. 이웃의 상대 점수를 유사도로 가중 평균해서 Mina의 평균에 더합니다.</strong></p>
 <p class="formula">예측 = Mina의 평균 + Σ (유사도 × 상대 점수) / Σ |유사도|</p>
 <p class="read">읽는 법: "예측은, Mina 자신의 평균에, 이웃들의 상대 점수를 유사도만큼 가중해 더한 값을 유사도의 크기 합으로 나눈 것을 더한 것." Σ(시그마)는 "모두 더한다", |유사도|는 부호를 뗀 크기입니다.</p>
 <p>분자는 0.96 × 0.33 + 0.94 × 1.33 + 0.14 × 1.00 ≈ 1.71, 분모는 0.96 + 0.94 + 0.14 = 2.04이므로 1.71 ÷ 2.04 ≈ 0.84입니다. 예측은 3.83 + 0.84 = <strong>4.67</strong>입니다. 예제의 출력이 <code>Predicted rating of Mina for Deep Learning: 4.67</code>입니다.</p>
-<h3>항목 기반: 비슷한 강의의 점수를 쓰기</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-user-based-steps.ko.png" alt="번호 1, 2, 3이 붙은 상자 세 개가 화살표로 이어진다. 1 평균 빼기(Mina 평균 23 ÷ 6 ≈ 3.83, Hana +0.33, Sara +1.33), 2 유사도 재기(Hana 0.96, Sara 0.94, Joon 0.14), 3 가중 평균(분자 ≈ 1.71, 분모 2.04, 0.84, 3.83 + 0.84). 아래 초록 상자에 예측 4.67이 있다."><figcaption>세 단계를 거치면 Mina의 Deep Learning 예측 4.67이 나옵니다. 숫자는 본문과 같습니다.</figcaption></figure>
+<h3 id="s3-2-ko">항목 기반: 비슷한 강의의 점수를 쓰기</h3>
 <p>방향을 뒤집어 봅시다. 사용자 대신 <strong>강의</strong>끼리 비슷한 정도를 잽니다. 학생들 전체에서 Deep Learning과 비슷한 패턴으로 점수가 매겨진 강의를 찾고, 그 강의들에 Mina 본인이 준 점수를 씁니다. 가장 비슷한 강의는 Databases(0.91), Robotics(0.89), Statistics(0.85)이고, 예측은 <strong>4.00</strong>입니다. 사용자 기반(4.67)과 다르죠. 두 방법이 항상 같지는 않습니다. 항목 사이의 유사도는 천천히 바뀌고 항목 수가 사용자 수보다 적은 경우가 많아서 미리 계산해 둘 수 있는 장점이 있고, 아마존이 2003년에 이 방식을 소개했습니다.</p>
-<h3>추천 순위 만들기와 콜드 스타트</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-item-based.ko.png" alt="Databases, Robotics, Statistics 세 상자(각각 Mina의 점수 4)에서 Deep Learning 상자로 화살표가 가고, 화살표에 비슷함 0.91, 0.89, 0.85가 적혀 있다. Deep Learning에서 초록 원 4.00(예측)으로 화살표가 이어진다."><figcaption>항목 기반은 강의 사이의 닮은 정도를 쓰지만 점수는 Mina 본인이 준 것을 씁니다. 그래서 예측은 4.00이고, 사용자 기반의 4.67과 다릅니다.</figcaption></figure>
+<h3 id="s3-3-ko">추천 순위 만들기와 콜드 스타트</h3>
 <p>아직 듣지 않은 강의를 모두 예측해서 높은 순으로 놓으면 추천 목록이 됩니다. Mina에게는 Deep Learning(4.7)과 Marketing(1.2), Yuna에게는 Python(1.4)과 Deep Learning(1.3), Tom에게는 Marketing(4.3)과 Databases(1.0) 순서입니다. 협업 필터링은 어떤 특징으로도 설명되지 않는 뜻밖의 연결을 찾아냅니다. 그러나 약점이 있습니다.</p>
 <div class="terms"><dl>
 <dt>콜드 스타트 문제 (cold-start problem)</dt><dd>새 사용자는 점수가 없어서 비교할 이웃이 없고, 새 항목은 점수가 없어서 비교될 수 없는 문제</dd>
 </dl></div>
 <p>그래서 실제 서비스는 새 사용자에게 인기 있는 항목을 먼저 보여 주거나 몇 가지를 물어보고, 새 항목에는 콘텐츠 기반 방법을 섞어 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-cold-start.ko.png" alt="점수표 두 개. 왼쪽 표는 맨 아래 행이 빨간색으로 새 사용자: 점수가 한 칸도 없음, 오른쪽 표는 맨 오른쪽 열이 빨간색으로 새 항목: 점수가 한 칸도 없음이다. 아래에 대책 세 가지가 적혀 있다."><figcaption>새 사용자는 비교할 이웃이 없고, 새 항목은 비교될 수 없습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 행렬 분해: 숨은 취향을 스스로 배우기</h2>
+<h2 id="s4-ko">4. 행렬 분해: 숨은 취향을 스스로 배우기</h2>
 <div class="intuition">
 <p>사람마다 영화에 대한 "숨은 취향"(예: 얼마나 진지한 걸 좋아하나, 얼마나 액션을 좋아하나)이 있고, 영화마다 "숨은 성질"(얼마나 진지한가, 얼마나 액션이 많은가)이 있다고 합시다. 취향과 성질이 잘 맞으면 점수가 높습니다. 누구도 이 숨은 요인에 이름을 붙여 주지 않았는데, 모델이 점수 표만 보고 스스로 알아냅니다.</p>
 </div>
@@ -402,8 +429,10 @@
 <li>전체 평균 μ = 3.2, 사용자 편향 b<sub>u</sub> = 0.3, 항목 편향 b<sub>i</sub> = −0.1이면 예측 = 3.2 + 0.3 − 0.1 + 0.6 = <strong>4.0</strong></li>
 <li>사용자가 실제로 준 점수가 4.5라면 오차 = 4.5 − 4.0 = 0.5</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-dot-product-prediction.ko.png" alt="위쪽에 사용자 취향 p = (1.0, −0.5)와 항목 성질 q = (0.8, 0.4)가 있고, 오른쪽 상자에 p · q = 1.0×0.8 + (−0.5)×0.4 = 0.6이 적혀 있다. 아래에는 μ 3.2 + b_u 0.3 + b_i −0.1 + p · q 0.6 = 4.0이 있고, 실제 점수 4.5면 오차 0.5라고 적혀 있다."><figcaption>예측은 평균, 두 편향, 취향과 성질의 내적을 더한 값입니다. 숫자는 본문과 같습니다.</figcaption></figure>
 <p>이 오차를 줄이도록 SGD가 숫자를 한 걸음 고칩니다. 학습률 0.1, 규제 0.05로 하면, p는 (1.035, −0.478)로, q는 (0.846, 0.373)으로 바뀝니다. 오차가 양수이므로 p와 q가 서로 가까워지는 쪽으로 움직여 내적이 커집니다. 예제의 출력대로 새 예측은 <strong>4.197</strong>이 되어 4.5에 가까워집니다. 이 걸음을 수천 개의 점수에 대해 150바퀴(에포크) 반복하는 것이 학습입니다. 이 방식은 넷플릭스 프라이즈(2006~2009)의 우승 팀들의 핵심 기법이었습니다.</p>
-<h3>모의 세계에서 시험하기</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-sgd-step.ko.png" alt="전과 후 두 줄. 전: p (1.0, −0.5), q (0.8, 0.4), 예측 4.00. 후: p (1.035, −0.478), q (0.846, 0.373), 예측 4.197. 오른쪽 수직선에 4.00, 4.197, 실제 4.5가 점으로 찍혀 있다."><figcaption>한 걸음 고치면 예측이 4.00에서 4.197로 실제 점수 4.5에 가까워집니다.</figcaption></figure>
+<h3 id="s4-1-ko">모의 세계에서 시험하기</h3>
 <p>예제는 사용자 300명, 항목 120개, 진짜 숨은 요인이 3개인 가상 세계를 만들고, 점수의 14.9%(5365개)만 공개합니다. 인기 있는 항목은 더 자주 평가받습니다. 그중 80%로 학습하고 20%로 시험합니다.</p>
 <table>
 <tr><th>모델</th><th>학습 RMSE</th><th>시험 RMSE</th></tr>
@@ -414,9 +443,10 @@
 <tr><td>행렬 분해, k = 10</td><td>0.192</td><td>0.501</td></tr>
 <tr><td>행렬 분해, k = 30</td><td>0.155</td><td>0.527</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-rmse-bars.ko.png" alt="시험 RMSE 가로 막대. 전체 평균 0.986, 항목별 평균 0.920, k = 1 0.835, k = 3 0.431(초록), k = 10 0.501, k = 30 0.527."><figcaption>막대가 짧을수록 좋습니다. 숨은 요인의 수 k가 진짜 요인 수인 3일 때 가장 짧습니다.</figcaption></figure>
 <p>세 가지를 읽을 수 있습니다. 첫째, 행렬 분해는 단순한 기준선 두 개를 모두 크게 이깁니다. 둘째, <strong>가장 좋은 k는 진짜 요인의 수와 같은 3</strong>입니다. 셋째, k를 더 키우면 학습 오차는 계속 줄지만(0.269 → 0.155) 시험 오차는 오히려 늘어납니다(0.431 → 0.527). 외우기, 즉 과적합입니다. 그림 <code>matrix_factorization.png</code>에서 두 곡선이 k = 3 뒤로 벌어지는 모습을 보세요. 현대 시스템은 내적 대신 신경망을 쓰고 시간, 기기 같은 문맥과 콘텐츠 특징도 더하지만, 사용자와 항목의 임베딩(벡터)을 배운다는 핵심은 같습니다. 이 생각은 단어 벡터에서도 다시 나옵니다 (<a class="xref" href="../nlp/" title="자연어처리 기초">30장</a>).</p>
 
-<h2>5. 평가와 부작용</h2>
+<h2 id="s5-ko">5. 평가와 부작용</h2>
 <div class="intuition">
 <p>RMSE가 낮다고 해서 사용자가 만족하는 것은 아닙니다. 사용자는 "점수의 오차"가 아니라 "화면 맨 위에 나온 열 개가 마음에 드는가"를 경험합니다. 그래서 추천은 순위의 품질로도 평가하고, 마지막에는 실제 사용자 반응으로 확인합니다.</p>
 </div>
@@ -426,6 +456,8 @@
 <dt>NDCG</dt><dd>좋아한 항목이 목록의 위쪽에 있을수록 점수를 더 주는 순위 평가 지표</dd>
 <dt>A/B 테스트 (A/B test)</dt><dd>사용자를 무작위로 두 그룹으로 나눠 서로 다른 추천을 보여 주고, 실제 반응(찾고 싶은 것을 찾는지, 다시 오는지)을 비교하는 실험 (<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>)</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-precision-at-k.ko.png" alt="추천 목록 A와 B, 각각 칸 다섯 개. 목록 A는 1번과 3번, 목록 B는 4번과 5번이 초록색(좋아한 것)이며 둘 다 2 ÷ 5 = 0.4가 적혀 있다."><figcaption>좋아한 개수가 같으면 precision@5는 같지만, 좋아한 것이 위에 있는 목록 A가 NDCG에서 더 높게 평가됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-ab-test.ko.png" alt="사용자 여덟 명이 무작위로 그룹 A(추천 방법 1)와 그룹 B(추천 방법 2)로 나뉘고, 두 그룹에서 나온 화살표가 실제 반응 비교 상자로 모인다."><figcaption>A/B 테스트는 무작위로 나눈 두 그룹의 실제 반응을 비교합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>추천은 기술 문제 이상입니다. 네 가지 부작용을 기억하세요.</p>
 <ul>
 <li><strong>인기 편향.</strong> 인기 있는 항목은 점수가 많아 모델이 더 잘 배우고, 더 자주 추천되고, 그래서 더 인기가 높아집니다. "부익부"입니다. 예제에서 사용자마다 상위 10개 추천 중 가장 인기 있는 20%의 항목에서 나온 비율은 50%입니다. 인기를 무시한다면 20% 정도일 것입니다.</li>
@@ -433,8 +465,10 @@
 <li><strong>잘못된 목표의 최적화.</strong> 시청 시간을 최대화하는 시스템은 자극적이지만 해로운 콘텐츠를 밀어줄 수 있습니다. 무엇을 최대화할지는 가치 판단입니다 (<a class="xref" href="../agents/" title="지능형 에이전트">2장</a>의 성능 척도).</li>
 <li><strong>프라이버시.</strong> 평점과 클릭은 그 사람에 대해 많은 것을 드러냅니다 (<a class="xref" href="../ethics/" title="공정성과 프라이버시">52장</a>).</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-popularity-loop.ko.png" alt="네 상자가 순환한다. 인기 항목은 점수가 많음, 모델이 더 잘 배움, 더 자주 추천됨, 더 인기가 높아짐, 다시 처음으로. 오른쪽 막대는 상위 10개 추천 중 가장 인기 있는 20% 항목의 비율이 예제에서는 50%, 인기를 무시하면 약 20%임을 보여 준다."><figcaption>인기 편향은 스스로 강해지는 고리입니다. 막대의 50%와 20%는 예제의 출력에서 왔습니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/recommender/media/fig-filter-bubble.ko.png" alt="큰 회색 원 안에 내가 보는 것이라는 주황색 작은 원이 있고, 화살표(반복) 뒤 오른쪽에서는 같은 주황색 원이 더 작아진다. 필터 버블이라는 제목이 있다."><figcaption>지난 행동과 맞는 것만 보여 주는 일이 반복되면 보는 세상이 점점 좁아집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>추천은 <strong>대부분 비어 있는 평점 행렬</strong>의 빈칸을 예측해, 안 본 항목의 순위를 매기는 일입니다. 피드백은 명시적(별점)이거나 암묵적(클릭)입니다.</li>
@@ -445,7 +479,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 두 강의의 특징이 [기술적, 창의적] = (0.6, 0.8)과 (0.3, 0.4)입니다. 코사인 유사도는 얼마일까요? 길이가 다른데도 그 값이 되는 이유는 무엇인가요? <em>힌트: 두 벡터의 길이는 각각 √(0.36 + 0.64) = 1과 √(0.09 + 0.16) = 0.5입니다. 내적을 계산해서 두 길이로 나누세요.</em></li>
@@ -1175,9 +1209,13 @@ share of top-10 recommendations from the 20% most popular items: 50%
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/20-recommender.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/20-recommender.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-content_based"><span lang="en">Content-based recommendation</span><span lang="ko">콘텐츠 기반 추천</span></a></li><li><a href="#ex-collaborative_filtering"><span lang="en">Collaborative filtering</span><span lang="ko">협업 필터링</span></a></li><li><a href="#ex-matrix_factorization"><span lang="en">Matrix factorisation: learning hidden tastes</span><span lang="ko">행렬 분해: 숨은 취향 배우기</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The Netflix Prize (2006-2009)</a></li></ul></li><li><a href="#s1-en">1. The problem: filling in the blanks of a score table</a></li><li><a href="#s2-en">2. Content-based recommendation: more like what you liked</a></li><li><a href="#s3-en">3. Collaborative filtering: use the scores of people with similar taste</a><ul><li><a href="#s3-1-en">User-based: average the scores of similar people</a></li><li><a href="#s3-2-en">Item-based: use the scores of similar courses</a></li><li><a href="#s3-3-en">Making a ranking, and cold start</a></li></ul></li><li><a href="#s4-en">4. Matrix factorisation: learn the hidden tastes by itself</a><ul><li><a href="#s4-1-en">Testing it in a simulated world</a></li></ul></li><li><a href="#s5-en">5. Evaluation and side effects</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>넷플릭스 프라이즈 (2006~2009년)</a></li></ul></li><li><a href="#s1-ko">1. 문제: 점수표의 빈칸 채우기</a></li><li><a href="#s2-ko">2. 콘텐츠 기반 추천: 좋아한 것과 비슷한 것</a></li><li><a href="#s3-ko">3. 협업 필터링: 취향이 비슷한 사람들의 점수 쓰기</a><ul><li><a href="#s3-1-ko">사용자 기반: 비슷한 사람의 점수를 평균</a></li><li><a href="#s3-2-ko">항목 기반: 비슷한 강의의 점수를 쓰기</a></li><li><a href="#s3-3-ko">추천 순위 만들기와 콜드 스타트</a></li></ul></li><li><a href="#s4-ko">4. 행렬 분해: 숨은 취향을 스스로 배우기</a><ul><li><a href="#s4-1-ko">모의 세계에서 시험하기</a></li></ul></li><li><a href="#s5-ko">5. 평가와 부작용</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-content_based"><span lang="en">Content-based recommendation</span><span lang="ko">콘텐츠 기반 추천</span></a></li><li><a href="#ex-collaborative_filtering"><span lang="en">Collaborative filtering</span><span lang="ko">협업 필터링</span></a></li><li><a href="#ex-matrix_factorization"><span lang="en">Matrix factorisation: learning hidden tastes</span><span lang="ko">행렬 분해: 숨은 취향 배우기</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

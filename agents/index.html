@@ -120,16 +120,18 @@
 <p><strong>What this chapter does:</strong> it defines, one by one, the terms of the rational-agent view chosen in <a class="xref" href="../what-is-ai/" title="What Is Artificial Intelligence?">Chapter 1</a>: agent, environment, performance measure and rationality. Then it sorts agents into five designs and runs two agents in a tiny "vacuum world". You will meet every one of these designs again later in the course.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>A robot vacuum, the spam filter in your mail, a navigation app and a chatbot look nothing alike. Yet all of them do the same thing: look around, decide what to do, and do it. Once this common pattern has a name, we can <strong>compare very different systems in one frame</strong>.</p>
 </div>
 <p>With this frame you can ask three questions of any new AI. What does it see? What can it do? How do we know it did well? This chapter teaches the exact words for those three questions. Most of the rest of the course is about making some part of an agent better.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-see-decide-do.en.png" alt="On the left are a robot vacuum, a spam filter, a navigation app and a chatbot. On the right, three boxes joined by arrows read looks around, decides what to do, does it. Below them are three question boxes: what does it see, what can it do, how do we know it did well."><figcaption>Systems that look nothing alike go through the same three steps, so the same three questions fit any new AI. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Agents and environments</h2>
+<h2 id="s1-en">1. Agents and environments</h2>
 <div class="intuition">
 <p>Think of a room thermostat. It <em>looks</em> at a thermometer to see how warm the room is, and if it is too cold it <em>switches the heating on</em>. Seeing, doing, and a little "judgement" in between: that is all. "Agent" is the general word for this structure.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-thermostat.en.png" alt="A cloud for the room leads by arrows to a thermometer box saying room: 17 degrees, then to a box if too cold, turn on, then to a heating on box. A red arrow returns from the heating to the room. Labels above the boxes read percept, decision, action."><figcaption>Seeing, deciding and acting do not stop after one round: the loop passes through the room and comes back. This is the percept-action loop. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>agent</dt><dd>anything that perceives its surroundings through sensors and acts on them through actuators.</dd>
 <dt>environment</dt><dd>the outside world the agent lives in. The agent's actions change it, and the changed environment becomes the agent's next perception.</dd>
@@ -137,11 +139,12 @@
 <dt>actuator</dt><dd>a device that affects the environment: wheels, a robot arm, text on a screen, editing a file.</dd>
 <dt>percept</dt><dd>what the sensors deliver at one moment. Example: "I am on square A, and it is dirty".</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Grey Walter's electronic tortoises (late 1940s)</h3>
 <p>In the late 1940s, at the Burden Neurological Institute in Bristol, England, the neurophysiologist William Grey Walter built small three-wheeled robots. A hard shell and a neck that stuck out made him call them "tortoises", and two of them, named Elmer and Elsie, became famous. Walter said the robot's "brain" was just two vacuum tubes, the equivalent of two neurons.</p>
 <p>The tortoise had two senses. A photocell turning on top of its neck looked for light, and a touch sensor in the shell told it when it had bumped into something. In the dark it wandered about; when it saw light it moved toward it. If it hit an obstacle it backed up and changed direction, and when its battery ran low it went home to a recharging hutch. With no plan and no map, only a few simple reactions, it behaved in a way that onlookers found "lifelike". The tortoises were also shown at the Festival of Britain in 1951.</p>
-<figure class="story-figure"><img src="../content/agents/media/story.en.png" alt="A simulation of a tortoise's path from a start point on the left to a lamp on the right. An obstacle stands upright in the middle. The tortoise bumps into it twice, backs up and turns each time, and finally goes around the top of the obstacle to reach the lamp."><figcaption>This is not an exact copy of Walter's robots, only a simple simulation of two rules (go toward the light; if you bump, back up and turn). The red X marks show the bumps.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/agents/media/story.en.png" alt="A simulation of a tortoise's path from a start point on the left to a lamp on the right. An obstacle stands upright in the middle. The tortoise bumps into it twice, backs up and turns each time, and finally goes around the top of the obstacle to reach the lamp."><figcaption>This is not an exact copy of Walter's robots, only a simple simulation of two rules (go toward the light; if you bump, back up and turn). The red X marks show the bumps.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-story-tortoise-rules.en.png" alt="A three-column picture. On the left are a light sensor, a touch sensor and a dashed box for the brain of two vacuum tubes. In the middle are four rules: light seen, approach it; dark, wander; bump, back up and turn; battery low, go home. All of them lead to a wheels box on the right."><figcaption>The tortoise's behaviour is just two sensors and a handful of simple rules, with no plan and no map. A sketch of the idea.</figcaption></figure>
 <p>Walter's tortoises are about the simplest agents imaginable. They sense the environment with sensors, decide with very simple rules, and act with wheels. The loop of "perceive, decide, act" that this chapter teaches was already inside a little robot in the late 1940s.</p>
 <p class="story-source">Sources: <a href="https://spectrum.ieee.org/meet-roombas-ancestor-cybernetic-tortoise">IEEE Spectrum — Meet Roomba's Ancestor: The Cybernetic Tortoise</a> · <a href="https://en.wikipedia.org/wiki/William_Grey_Walter">Wikipedia — William Grey Walter</a></p>
 </div>
@@ -186,8 +189,9 @@
 <tr><td>(square B, clean)</td><td>move left</td></tr>
 </table>
 <p>Real percept sequences grow endlessly long, so we cannot write the whole table. Instead we write an agent program that produces the same pairing from a few short <em>rules</em>. The agent function is "what should be done"; the agent program is "how we build it".</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-table-vs-rule.en.png" alt="On the left is a table with percept and action columns: the four vacuum-world rows (for example A, dirty: suck) and a row of dots meaning it never ends. On the right is a short rule box, if dirty: suck, otherwise: go to the other square, with an arrow from the table to the box."><figcaption>A long table and a short rule can produce the same pairs. The table says what to do; the rule says how to build it.</figcaption></figure>
 
-<h2>2. Performance measures and rationality</h2>
+<h2 id="s2-en">2. Performance measures and rationality</h2>
 <div class="intuition">
 <p>To say "did well" you need a <em>scoring sheet</em>. A badly made sheet breeds agents that play tricks. If you rate students only by exam score, some will cheat instead of studying. So the sheet must capture exactly what you want.</p>
 </div>
@@ -198,6 +202,7 @@
 <dt>omniscient</dt><dd>knowing the future and every outcome in advance. No agent is omniscient.</dd>
 </dl></div>
 <p>Suppose a vacuum is scored by "amount of dirt sucked up". A clever agent could dump dirt and suck it up again to raise its score. A better measure is "time the floor is clean". The principle: <em>measure what you want in the environment, not how you think the agent should behave.</em></p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-measure-trap.en.png" alt="On the left is a bad measure, amount of dust sucked up: spills dust, sucks it up again, score goes up, joined in a circle. On the right is a better measure, time the floor is clean, with one arrow to the score."><figcaption>With the dust-amount measure, spilling and re-sucking works as a trick. The measure should capture the result we actually want. A sketch of the idea.</figcaption></figure>
 <div class="key">
 <p><strong>Rational agent.</strong> For every possible percept sequence, a rational agent chooses the action that is <em>expected</em> to maximise its performance measure, given the evidence in the percept sequence and whatever built-in knowledge it has.</p>
 </div>
@@ -208,6 +213,7 @@
 <tr><td>Leave it</td><td>−10</td><td>0</td><td>30% × (−10) + 70% × 0 = −3</td></tr>
 </table>
 <p>The higher expected score, −1, belongs to taking the umbrella. As a formula:</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-umbrella-tree.en.png" alt="A tree diagram. Take the umbrella leads to rain 30%: −1 and dry 70%: −1, giving expected score −1 in a green box. Leave it at home leads to rain 30%: −10 and dry 70%: 0, giving expected score −3 in a red box."><figcaption>With the same chance of rain, the expected score of the two choices compares as −1 against −3, so taking the umbrella is better.</figcaption></figure>
 <p class="formula">expected value = p<sub>1</sub> · s<sub>1</sub> + p<sub>2</sub> · s<sub>2</sub> + … + p<sub>n</sub> · s<sub>n</sub></p>
 <p class="read">How to read it: "the expected value is the probability of the first outcome times its score, plus the probability of the second outcome times its score, and so on up to the last outcome." p stands for probability, s for score, and the small number says which outcome.</p>
 <p>Three consequences follow.</p>
@@ -217,7 +223,7 @@
 <li><strong>Rational agents gather information and learn.</strong> Looking before crossing, or exploring an unknown map, is part of acting rationally. With too little information you are likely to choose badly.</li>
 </ul>
 
-<h2>3. Describing a task: PEAS</h2>
+<h2 id="s3-en">3. Describing a task: PEAS</h2>
 <div class="intuition">
 <p>When you look for a flat, it helps to write down "budget, location, rooms, transport" first. Before building an agent we do the same: four lines saying what the goal is, in which world, what moves it and what it sees with.</p>
 </div>
@@ -231,12 +237,15 @@
 <tr><td>Spam filter</td><td>few missed spam, very few lost real emails</td><td>a user's mailbox, senders</td><td>label, move to folder</td><td>email text, headers, sender history</td></tr>
 <tr><td>LLM coding agent</td><td>tests pass, request met, nothing unsafe done</td><td>a code repository, a shell, a user</td><td>edit files, run commands, ask the user</td><td>file contents, command output, user messages</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-peas-vacuum.en.png" alt="A robot drawing in the middle is labelled robot vacuum, joined by lines to four corner boxes. P Performance: clean floor, little energy, no collisions. E Environment: room, furniture, people, pets. A Actuators: wheels, brush, suction. S Sensors: bump, cliff and dirt sensors, camera."><figcaption>The robot vacuum row of the table is placed around the agent, so the four PEAS items can be seen at a glance.</figcaption></figure>
 <p>When you read the table, notice the spam filter's performance column. It does not say only "catch lots of spam"; it also says "do not lose real emails". With only the first, an agent that labels every email as spam would get full marks. It is the same trap as "amount of dirt sucked up" in the previous section.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-spam-all.en.png" alt="Six documents, red for spam and blue for normal mail, pass through a box that marks every mail as spam and all end up in the spam folder. Below, green text says catches lots of spam: top score, and red text says every normal mail is lost too."><figcaption>If only catching spam is scored, an agent that sends every mail to the spam folder gets the top score. The measure must also include not losing normal mail. A sketch of the idea.</figcaption></figure>
 
-<h2>4. Properties of environments</h2>
+<h2 id="s4-en">4. Properties of environments</h2>
 <div class="intuition">
 <p>Playing noughts and crosses is a very different kind of difficulty from finding a friend in a crowded market. In the game you see the whole board, there is one opponent, and nothing moves by itself. In the market people block your view, everyone moves and things keep changing. You have to know what kind of environment you are in before you can design a suitable agent.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-two-environments.en.png" alt="On the left is a tic-tac-toe board with X and O, labelled in green: the whole board is visible, one opponent, pieces do not move on their own. On the right is a market with stalls, moving people and a friend marked with a question mark, labelled in red: people are hidden from view, everyone is moving, keeps changing."><figcaption>The same task is very different in difficulty depending on the environment. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>fully / partially observable</dt><dd>do the sensors show everything needed for the decision, or only part of it?</dd>
 <dt>single / multi-agent</dt><dd>am I the only agent, or are there other agents that cooperate or compete?</dd>
@@ -258,8 +267,9 @@
 <tr><td>Rules</td><td>known</td><td>unknown (must be learned)</td><td>a new video game</td></tr>
 </table>
 <p>The real world is the hard case on every line. Much of AI is about which simplifications are safe to make. The vacuum world below is a toy that deliberately makes almost every line easy. Only one thing is hard: the agent sees just its own square (partial observability). In section 6 we also let the dirt come back, which adds a stochastic and dynamic property.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-seven-questions.en.png" alt="A seven-row table giving the easy and hard side of each property. The partially observable cell and the single agent, deterministic, episodic, static, discrete and known cells are orange; the stochastic and dynamic cells are blue. Below, text says the real world is on the hard side in every row."><figcaption>In the vacuum world only observability is on the hard side; setting 3 of section 6 adds the stochastic and dynamic properties. The real world is on the hard side in every row.</figcaption></figure>
 
-<h2>5. Five agent designs</h2>
+<h2 id="s5-en">5. Five agent designs</h2>
 <div class="intuition">
 <p>Give the same job to different people and they go about it differently. One reacts at once to whatever catches the eye. Another keeps notes about what they have seen. A third sets a goal and pictures what lies ahead. A fourth weighs gains against losses. A fifth learns from mistakes. Agent designs fall into the same five kinds, and the further down the list, the smarter and the more expensive.</p>
 </div>
@@ -268,7 +278,7 @@
 <dt>internal state</dt><dd>a model that the agent keeps of the parts of the world it cannot see right now.</dd>
 <dt>utility</dt><dd>a score for how good a state is. A goal only says whether it was reached; utility says how well.</dd>
 </dl></div>
-<h3>Simple reflex agents</h3>
+<h3 id="s5-1-en">Simple reflex agents</h3>
 <p>Act on the <em>current percept only</em>, with condition–action rules: if dirty then suck. Fast and simple, but they fail when the right action depends on something not visible right now. Here is a 6-step run of the reflex agent in the example <a href="#ex-vacuum_world">vacuum_world.py</a>, written as a table. Both squares start dirty and the agent starts at A.</p>
 <table>
 <tr><th>Step</th><th>Percept</th><th>Action</th><th>World after the action</th><th>Agent at</th></tr>
@@ -280,7 +290,7 @@
 <tr><td>6</td><td>(B, Clean)</td><td>Left</td><td>A and B both clean</td><td>A</td></tr>
 </table>
 <p>The job was done at step 3. But from step 4 the reflex agent shuttles between the two squares for ever, to no purpose. From the single percept "clean" it cannot tell that the other square is already clean.</p>
-<h3>Model-based reflex agents</h3>
+<h3 id="s5-2-en">Model-based reflex agents</h3>
 <p>Keep an <strong>internal state</strong> — a model of the parts of the world they cannot currently see — and update it with each percept. The second agent in the same example remembers the status it last saw on each square. Run for the same 6 steps, it behaves differently from step 4.</p>
 <table>
 <tr><th>Step</th><th>Percept</th><th>Action</th><th>Why</th></tr>
@@ -288,6 +298,7 @@
 <tr><td>4</td><td>(B, Clean)</td><td>NoOp (rest)</td><td>It remembers A as clean, and B is clean here, so it believes the job is done.</td></tr>
 <tr><td>5, 6</td><td>(B, Clean)</td><td>NoOp (rest)</td><td>The same reason, so it keeps resting.</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-vacuum-trace.en.png" alt="Two rows of pictures, each with start and steps 1 to 6 of the two squares A and B. In the upper row, the reflex agent goes Left, Right, Left from step 4 on (red borders); in the lower row the model-based agent stays in B doing NoOp from step 4 (green borders). Steps 1 to 3 are the same: Suck, Right, Suck."><figcaption>After the job is done at step 3 the reflex agent keeps moving, while the model-based agent rests because it remembers both squares are clean.</figcaption></figure>
 <p>It has a weakness too: the model can go <em>stale</em>. In a world where dirt regrows, the memory "A is clean" soon becomes wrong. Section 6 checks this.</p>
 <p>The general blueprint of a model-based agent looks like this. The code below is not a program you can run but a <strong>design sketch (pseudocode)</strong>. Just read the order of the steps.</p>
 <pre><code>def model_based_agent(percept):
@@ -296,11 +307,13 @@
     action = rule.action
     return action</code></pre>
 <p>In words, line by line: (1) receive the new percept; (2) update the remembered state, using the last action, the new percept and how the world works (<code>model</code>); (3) find the rule that fits the updated state; (4) output that rule's action. The only difference from a simple reflex agent is line (2).</p>
-<h3>Goal-based agents</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-model-based-flow.en.png" alt="Four boxes in a row joined by arrows: 1 new percept, 2 update the state (update_state), 3 find the rule (match(state, rules)), 4 action. Arrows rise into the update box from three boxes below: state, last_action and model; the one with state points both ways."><figcaption>A model-based agent updates its state using not only the new percept but also the remembered state, the last action and how the world works. That one step is the difference from a simple reflex agent.</figcaption></figure>
+<h3 id="s5-3-en">Goal-based agents</h3>
 <p>Know what state they want to reach (the goal) and consider the <em>future</em> consequences of actions: "if I turn left, where will I be? Will that bring me closer to the goal?" A navigation app planning a route to your destination does this. It requires <strong>search</strong> and <strong>planning</strong> (<a class="xref" href="../search/" title="Search I: Problem Solving by Search">Chapter 9</a> to <a class="xref" href="../planning/" title="Automated Planning">Chapter 13</a>).</p>
-<h3>Utility-based agents</h3>
+<h3 id="s5-4-en">Utility-based agents</h3>
 <p>Goals are yes/no. "Arrive at the destination" cannot tell a slow safe road from a fast risky one. A <strong>utility function</strong> says <em>how good</em> a state is, so the agent can trade off speed against safety, or choose under uncertainty by maximising <em>expected</em> utility. For example, if one road takes 20 minutes but with a 20% chance of a jam it takes 40, and another always takes 25, the expected times are 80% × 20 + 20% × 40 = 24 minutes and 25 minutes. By expected utility the first road is slightly better. Learning from probabilities and rewards continues in <a class="xref" href="../probability/" title="Uncertainty and Probabilistic Reasoning">Chapter 14</a> and <a class="xref" href="../rl/" title="Reinforcement Learning Basics">Chapter 44</a>.</p>
-<h3>Learning agents</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-route-utility.en.png" alt="Route 1 splits into 20 min (80%) and 40 min (20%, jam), giving an expected time of 24 min (80% × 20 + 20% × 40). Route 2 is always 25 min, so its expected time is 25 min. A line in the middle says a goal alone sees both as arrive."><figcaption>A goal only says whether we arrive, but utility (here the expected time) shows the difference: 24 minutes is shorter than 25, so route 1 is slightly better.</figcaption></figure>
+<h3 id="s5-5-en">Learning agents</h3>
 <p>Any of the above can be made to improve with experience. A learning agent has four parts.</p>
 <div class="terms"><dl>
 <dt>performance element</dt><dd>the part that chooses actions with what it knows now. It is one of the four designs above.</dd>
@@ -309,29 +322,33 @@
 <dt>problem generator</dt><dd>the part that suggests exploratory actions from which something new can be learned.</dd>
 </dl></div>
 <p>As a student: the performance element is you taking an exam, the critic is the marked paper, the learning element is revising the questions you got wrong, and the problem generator is deliberately trying a type of problem you have not solved before. Parts 3–6 of the course are about learning elements.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-learning-agent.en.png" alt="The performance element (me taking the exam) is joined to the world by percept and action arrows. The world feeds the critic (the grading), the critic sends feedback to the learning element (review wrong answers), and that improves the performance element. The problem generator (try unseen types) suggests exploration to the performance element."><figcaption>The four parts of a learning agent and how they work together, compared with a student. A sketch of the idea.</figcaption></figure>
 
-<h2>6. An experiment: rationality depends on the performance measure</h2>
+<h2 id="s6-en">6. An experiment: rationality depends on the performance measure</h2>
 <div class="intuition">
 <p>The same runner needs a different strategy under "who finishes first?" than under "who finishes using the least energy?". When the scoring sheet changes, the "best" changes too. Let us test three vacuum agents under three scoring sheets.</p>
 </div>
 <p>The example <a href="#ex-agent_comparison">agent_comparison.py</a> runs each of three agents from all 8 possible starting situations, 200 times each, for 20 steps. The three agents are <strong>random</strong>, which picks any action; <strong>reflex</strong>, which sucks if dirty and otherwise moves to the other square; and <strong>model-based</strong>, which remembers what it has seen and rests when all is clean.</p>
 <p>The performance measure is this. After each step, every clean square scores +1, and every move costs <code>move_cost</code> points. If both squares stay clean, the best possible score over 20 steps is 2 × 20 = 40. There are three settings: (1) moving is free (<code>move_cost</code> = 0) and dirt never returns; (2) each move costs 1 point, dirt never returns; (3) each move costs 1 point, and each clean square turns dirty again with 10% chance per step.</p>
 <p><strong>Predict by hand.</strong> In a world that is already clean, the reflex agent moves every step, so each step scores 2 − 1 = +1, about 20 points over 20 steps. The model-based agent rests, scoring +2 per step, about 40 points. The run gives almost exactly these values.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-hand-prediction.en.png" alt="A by-hand calculation for 20 steps in a world where both squares are already clean and moves cost 1. The reflex agent gets +1 in each box, about 20 in total; the model-based agent gets +2 in each box, about 40 in total."><figcaption>In the same world, moving every step gives 2 − 1 = +1 while resting gives +2, and the gap adds up over 20 steps.</figcaption></figure>
 <table>
 <tr><th>Setting</th><th>random</th><th>reflex</th><th>model-based</th></tr>
 <tr><td>(1) no regrowth, moves free</td><td>32.3</td><td>39.2</td><td>39.2</td></tr>
 <tr><td>(2) no regrowth, moves cost 1</td><td>22.3</td><td>20.2</td><td>38.2</td></tr>
 <tr><td>(3) dirt regrows 10%, moves cost 1</td><td>11.6</td><td>21.4</td><td>27.4</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-score-bars.en.png" alt="A bar chart. For settings 1, 2 and 3 there are bars of average score for random, reflex and model-based: 32.3, 39.2, 39.2 for setting 1; 22.3, 20.2, 38.2 for setting 2; 11.6, 21.4, 27.4 for setting 3. A dashed line marks the best possible score, 40."><figcaption>The reflex bar is among the tallest in setting 1 but lower than random in setting 2. The agent is the same; only the scoring changed.</figcaption></figure>
 <p>Read the table setting by setting.</p>
 <ul>
 <li><strong>(1)</strong> When moving is free, reflex and model-based tie at 39.2. Extra moves cost nothing, so there is no need to know when to rest.</li>
 <li><strong>(2)</strong> When moving costs energy, the reflex agent's endless shuttling drops it to 20.2, below even the random agent (22.3). The model-based agent wins with 38.2 by resting.</li>
 <li><strong>(3)</strong> When dirt regrows, the belief "the other square is still clean" goes out of date. The model-based score falls to 27.4 and its lead over reflex (21.4) shrinks, because it rests instead of going to check its belief again.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-stale-model.en.png" alt="On the left is the belief: square A is clean and the vacuum is in B. On the right is the real world: dirt has grown back in A. A red arrow between them says each step: 10% chance of getting dirty again, and a box below says the model-based score falls from 38.2 to 27.4."><figcaption>In memory, A is clean, but in reality A is dirty again. Because of the out-of-date model the model-based agent rests, and its score drops. A sketch of the idea.</figcaption></figure>
 <p>The same reflex agent is best in (1) and near the bottom in (2). Not one line of its code changed; <strong>only the scoring sheet did</strong>. That is what "rationality depends on the performance measure" means.</p>
 
-<h2>7. Where agents appear later</h2>
+<h2 id="s7-en">7. Where agents appear later</h2>
 <div class="intuition">
 <p>The terms in this chapter are not for using once and throwing away. The rest of the course is, in effect, a list of ways to make each part of an agent better. The table below is a signpost: where each design returns.</p>
 </div>
@@ -343,9 +360,10 @@
 <tr><td>LLM agents with tools</td><td><a class="xref" href="../llm-agents/" title="LLM Agents">Chapter 42</a>, <a class="xref" href="../multi-agent/" title="Multi-Agent Systems and Agent Operations">Chapter 43</a></td></tr>
 <tr><td>Embodied agents</td><td><a class="xref" href="../robotics/" title="Robots: Localization and Mapping">Chapter 46</a> (robotics)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-agent-map.en.png" alt="Inside a large dashed agent box are a body (sensors and actuators, the robots chapter) and four boxes: goal-based (Search I, Automated Planning), utility-based (probabilistic reasoning, RL basics), learning agent (Machine Learning and Data through Fine-tuning and Alignment) and LLM agents that use tools (LLM Agents, Multi-Agent Systems). Percept and action arrows join the agent to the world on the right."><figcaption>The designs of this chapter, placed on the agent picture to show which chapters of the course return to them. A sketch of the idea.</figcaption></figure>
 <p>In the next chapter, <a class="xref" href="../python-basics/" title="First Steps in Python">Chapter 3</a>, you will learn to write the Python code that you only read here. Open this chapter's examples again afterwards and they will read much more easily.</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>An <strong>agent</strong> is anything that perceives through sensors and acts through actuators, and the perceive–act loop keeps going round.</li>
@@ -357,7 +375,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Write a PEAS description for an exam-proctoring camera system and for a music recommendation app. <em>Hint: in the performance column write both the good results and the results to avoid, as in the spam filter row.</em></li>
@@ -374,16 +392,18 @@
 <p><strong>이 장에서 하는 일:</strong> <a class="xref" href="../what-is-ai/" title="AI란 무엇인가">1장</a>에서 고른 합리적 에이전트 관점의 용어 — 에이전트, 환경, 성능 척도, 합리성 — 를 하나씩 정의합니다. 그다음 에이전트를 다섯 가지 설계로 분류하고, 아주 작은 "진공청소기 세계"에서 두 에이전트를 실행해 봅니다. 여기 나오는 설계는 모두 과목 뒷부분에서 다시 만납니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>로봇 청소기, 메일의 스팸 필터, 길을 알려 주는 내비게이션, 말을 거는 챗봇은 겉모습이 전혀 다릅니다. 그런데 모두 "주변을 살피고, 무엇을 할지 정하고, 실제로 한다"는 같은 일을 합니다. 이 공통점에 이름을 붙이면 서로 다른 시스템을 <strong>같은 틀로 비교</strong>할 수 있습니다.</p>
 </div>
 <p>이 틀이 있으면 새로운 AI를 만났을 때 세 가지를 물어볼 수 있습니다. 무엇을 보는가? 무엇을 할 수 있는가? 잘했다는 것을 어떻게 아는가? 이 장은 그 세 질문의 정확한 말을 가르쳐 줍니다. 이 과목의 나머지 장은 대부분 "에이전트의 어느 부분을 더 잘 만드는가"에 관한 이야기입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-see-decide-do.ko.png" alt="왼쪽에 로봇 청소기, 스팸 필터, 내비게이션, 챗봇이 세로로 놓여 있고, 오른쪽 위에는 주변을 살핀다, 무엇을 할지 정한다, 실제로 한다가 화살표로 이어져 있다. 그 아래에는 무엇을 보는가, 무엇을 할 수 있는가, 잘했다는 것을 어떻게 아는가라는 세 질문 상자가 있다."><figcaption>겉모습이 다른 시스템도 같은 세 단계를 거치고, 새 AI를 볼 때는 같은 세 질문을 던질 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 에이전트와 환경</h2>
+<h2 id="s1-ko">1. 에이전트와 환경</h2>
 <div class="intuition">
 <p>방의 온도 조절기(서모스탯)를 생각해 봅시다. 온도계로 방이 몇 도인지 <em>보고</em>, 너무 추우면 난방을 <em>켭니다</em>. 보는 것, 하는 것, 그리고 그 사이의 "판단"이 전부입니다. 에이전트는 이 구조를 일반화한 말입니다.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-thermostat.ko.png" alt="방을 나타내는 구름에서 온도계 상자 방 온도 17도, 너무 추우면 켠다 상자, 난방 켜기 상자로 화살표가 이어지고, 난방에서 다시 방으로 돌아오는 빨간 화살표가 있다. 상자 위에는 지각, 판단, 행동이라고 적혀 있다."><figcaption>보기, 판단, 행동이 한 번으로 끝나지 않고 방을 거쳐 다시 돌아옵니다. 이것이 지각–행동 루프입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>에이전트 (agent)</dt><dd>센서로 주변을 지각하고, 액추에이터로 주변에 행동하는 모든 것.</dd>
 <dt>환경 (environment)</dt><dd>에이전트가 놓인 바깥 세계. 에이전트의 행동이 환경을 바꾸고, 바뀐 환경이 다시 에이전트의 지각이 됩니다.</dd>
@@ -391,11 +411,12 @@
 <dt>액추에이터 (actuator)</dt><dd>환경에 영향을 주는 장치. 바퀴, 로봇 팔, 화면 출력, 파일 수정이 그렇습니다.</dd>
 <dt>지각 (percept)</dt><dd>센서가 한순간에 받은 정보 하나. 예: "나는 A칸에 있고, 이 칸은 더럽다".</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>그레이 월터의 전자 거북이 (1940년대 말)</h3>
 <p>1940년대 말 영국 브리스틀의 버든 신경학 연구소에서 신경생리학자 윌리엄 그레이 월터는 바퀴 세 개 달린 작은 로봇을 만들었습니다. 딱딱한 껍데기와 쑥 내민 목 때문에 "거북이"라고 불렀고, 엘머와 엘시라는 이름을 붙인 두 대가 특히 유명합니다. 월터는 이 로봇의 "뇌"가 진공관 두 개뿐이어서 뉴런 두 개에 해당한다고 말했습니다.</p>
 <p>거북이에게는 감각이 두 가지 있었습니다. 목 위에서 빙글빙글 도는 광센서가 빛을 찾았고, 껍데기 안의 접촉 센서가 부딪힘을 알려 주었습니다. 어두우면 정처 없이 돌아다니다가 빛을 보면 그쪽으로 다가갔습니다. 장애물에 부딪히면 뒤로 물러나 방향을 바꿨고, 배터리가 떨어지면 충전기가 있는 집으로 돌아갔습니다. 계획도 지도도 없이 단순한 반응 몇 개만으로 그런 행동이 나왔기 때문에, 구경꾼들은 이 로봇이 "살아 있는 것 같다"고 느꼈습니다. 1951년 영국 박람회(Festival of Britain)에서도 거북이들이 공개되었습니다.</p>
-<figure class="story-figure"><img src="../content/agents/media/story.ko.png" alt="왼쪽 출발점에서 오른쪽의 전등까지 가려는 거북이의 이동 경로를 그린 시뮬레이션. 길 한가운데 세로로 놓인 장애물에 두 번 부딪히고, 그때마다 뒤로 물러나 방향을 틀며, 결국 장애물 위쪽을 돌아 전등에 도착한다."><figcaption>월터의 로봇을 그대로 재현한 것이 아니라, 규칙 두 개(빛 쪽으로 가기, 부딪히면 물러나 틀기)로 만든 간단한 시뮬레이션입니다. 빨간 X가 부딪힌 곳입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/agents/media/story.ko.png" alt="왼쪽 출발점에서 오른쪽의 전등까지 가려는 거북이의 이동 경로를 그린 시뮬레이션. 길 한가운데 세로로 놓인 장애물에 두 번 부딪히고, 그때마다 뒤로 물러나 방향을 틀며, 결국 장애물 위쪽을 돌아 전등에 도착한다."><figcaption>월터의 로봇을 그대로 재현한 것이 아니라, 규칙 두 개(빛 쪽으로 가기, 부딪히면 물러나 틀기)로 만든 간단한 시뮬레이션입니다. 빨간 X가 부딪힌 곳입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-story-tortoise-rules.ko.png" alt="세 열로 된 그림. 왼쪽에는 광센서와 접촉 센서, 그리고 진공관 2개의 뇌를 나타낸 점선 상자가 있다. 가운데에는 빛이 보이면 다가간다, 어두우면 돌아다닌다, 부딪히면 물러나 방향을 바꾼다, 배터리가 떨어지면 집으로 간다는 네 규칙이 있고, 오른쪽의 바퀴 상자로 모인다."><figcaption>거북이의 행동은 센서 두 개와 단순한 규칙 몇 개의 묶음입니다. 계획도 지도도 없습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>월터의 거북이는 에이전트의 가장 소박한 예입니다. 센서로 환경을 감지하고, 아주 단순한 규칙으로 정하고, 바퀴로 행동합니다. 이 장에서 배울 "지각 → 결정 → 행동"의 고리가 이미 1940년대 말의 작은 로봇 안에 있었습니다.</p>
 <p class="story-source">출처: <a href="https://spectrum.ieee.org/meet-roombas-ancestor-cybernetic-tortoise">IEEE Spectrum — Meet Roomba's Ancestor: The Cybernetic Tortoise</a> · <a href="https://en.wikipedia.org/wiki/William_Grey_Walter">Wikipedia — William Grey Walter</a></p>
 </div>
@@ -440,8 +461,9 @@
 <tr><td>(B칸, 깨끗함)</td><td>왼쪽으로 가기</td></tr>
 </table>
 <p>현실의 지각 순서열은 끝없이 길어지므로 이런 표를 다 적을 수는 없습니다. 그래서 짧은 <em>규칙</em>으로 같은 대응을 만들어 내는 에이전트 프로그램을 씁니다. 에이전트 함수는 "무엇을 해야 하는가", 에이전트 프로그램은 "어떻게 만드는가"입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-table-vs-rule.ko.png" alt="왼쪽은 지각과 행동 두 열의 표로, 청소기 세계의 네 줄(A칸 더러움에는 빨아들이기 등)과 끝없음을 뜻하는 줄임표 줄이 있다. 오른쪽은 더러우면 빨아들인다, 아니면 다른 칸으로 간다는 짧은 규칙 상자이고, 표에서 이 상자로 화살표가 간다."><figcaption>긴 표와 짧은 규칙이 같은 대응을 만들 수 있습니다. 표는 무엇을 해야 하는가이고, 규칙은 어떻게 만드는가입니다.</figcaption></figure>
 
-<h2>2. 성능 척도와 합리성</h2>
+<h2 id="s2-ko">2. 성능 척도와 합리성</h2>
 <div class="intuition">
 <p>"잘했다"를 말하려면 <em>점수표</em>가 필요합니다. 점수표를 잘못 만들면 요령을 부리는 에이전트가 나옵니다. 시험 점수로만 학생을 평가하면 공부 대신 커닝을 하는 학생이 생기는 것과 같습니다. 그래서 점수표는 "무엇을 원하는지"를 정확히 담아야 합니다.</p>
 </div>
@@ -452,6 +474,7 @@
 <dt>전지 (omniscient)</dt><dd>미래와 모든 결과를 미리 아는 것. 어떤 에이전트도 전지하지 않습니다.</dd>
 </dl></div>
 <p>청소기를 "빨아들인 먼지의 양"으로 평가한다고 해 봅시다. 영리한 에이전트는 먼지를 쏟았다가 다시 빨아들여 점수를 올릴 수 있습니다. 더 좋은 척도는 "바닥이 깨끗한 시간"입니다. 원칙은 이렇습니다. <em>에이전트가 어떻게 행동해야 한다고 생각하는지가 아니라, 환경에서 원하는 결과를 측정하라.</em></p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-measure-trap.ko.png" alt="왼쪽은 나쁜 척도인 빨아들인 먼지의 양으로, 먼지를 쏟는다, 다시 빨아들인다, 점수가 오른다가 원을 그리며 이어진다. 오른쪽은 더 좋은 척도인 바닥이 깨끗한 시간에서 점수로 가는 화살표 하나다."><figcaption>먼지의 양으로 재면 쏟고 다시 빨아들이는 요령이 통합니다. 원하는 결과를 그대로 재야 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="key">
 <p><strong>합리적 에이전트.</strong> 가능한 모든 지각 순서열에 대해, 합리적 에이전트는 지각 순서열이 주는 증거와 미리 갖춘 지식을 바탕으로 성능 척도를 <em>기대값으로</em> 최대화하는 행동을 고른다.</p>
 </div>
@@ -462,6 +485,7 @@
 <tr><td>안 챙긴다</td><td>−10</td><td>0</td><td>30% × (−10) + 70% × 0 = −3</td></tr>
 </table>
 <p>기대 점수가 더 높은 쪽(−1)은 우산을 챙기는 것입니다. 이것을 식으로 쓰면 이렇습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-umbrella-tree.ko.png" alt="나무 모양 그림. 우산을 챙긴다는 비 30%일 때 −1, 맑음 70%일 때 −1로 이어져 기대 점수 −1(초록 상자)이 된다. 안 챙긴다는 비 30%일 때 −10, 맑음 70%일 때 0으로 이어져 기대 점수 −3(빨간 상자)이 된다."><figcaption>같은 비 확률에서 두 선택의 기대 점수를 비교하면 −1이 −3보다 높습니다. 그래서 우산을 챙깁니다.</figcaption></figure>
 <p class="formula">기대값 = p<sub>1</sub> · s<sub>1</sub> + p<sub>2</sub> · s<sub>2</sub> + … + p<sub>n</sub> · s<sub>n</sub></p>
 <p class="read">읽는 법: "기대값은, 첫째 결과의 확률 곱하기 그 점수, 더하기 둘째 결과의 확률 곱하기 그 점수, … 마지막 결과까지 더한 것." p는 확률(probability), s는 점수(score)이고, 아래 첨자는 결과의 번호입니다.</p>
 <p>이 장의 세 가지 결론이 따라옵니다.</p>
@@ -471,7 +495,7 @@
 <li><strong>합리적 에이전트는 정보를 모으고 학습합니다.</strong> 건너기 전에 살피는 것, 모르는 지도를 탐험하는 것도 합리적 행동의 일부입니다. 정보가 부족하면 잘못 고를 확률이 크기 때문입니다.</li>
 </ul>
 
-<h2>3. 과제 기술하기: PEAS</h2>
+<h2 id="s3-ko">3. 과제 기술하기: PEAS</h2>
 <div class="intuition">
 <p>이사 갈 집을 구할 때 "예산, 위치, 방 개수, 교통"을 먼저 적어 두면 선택이 쉬워집니다. 에이전트를 만들기 전에도 같은 일을 합니다. 무엇을 목표로 하고, 어떤 세계에서, 무엇으로 움직이고, 무엇으로 보는지 네 줄을 먼저 적습니다.</p>
 </div>
@@ -485,12 +509,15 @@
 <tr><td>스팸 필터</td><td>놓친 스팸이 적고, 잃어버린 정상 메일이 매우 적음</td><td>사용자의 메일함, 발신자</td><td>분류 표시, 폴더 이동</td><td>메일 본문, 헤더, 발신자 이력</td></tr>
 <tr><td>LLM 코딩 에이전트</td><td>테스트 통과, 요청 충족, 위험한 행동 없음</td><td>코드 저장소, 셸, 사용자</td><td>파일 수정, 명령 실행, 사용자에게 질문</td><td>파일 내용, 명령 출력, 사용자 메시지</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-peas-vacuum.ko.png" alt="가운데에 로봇 그림이 있고 로봇 청소기라고 적혀 있다. 네 모서리 상자가 선으로 이어져 있다. P 성능 척도는 깨끗한 바닥, 적은 에너지, 충돌 없음이고 E 환경은 방, 가구, 사람, 반려동물이다. A 액추에이터는 바퀴, 솔, 흡입이고 S 센서는 충돌·낭떠러지·먼지 센서와 카메라다."><figcaption>표의 로봇 청소기 줄을 에이전트 그림에 옮겨 놓았습니다. 네 항목을 한눈에 볼 수 있습니다.</figcaption></figure>
 <p>표를 읽을 때 스팸 필터의 성능 척도에 주목하세요. "스팸을 많이 잡는다"만 적지 않고 "정상 메일을 잃어버리지 않는다"를 함께 적었습니다. 하나만 적으면 모든 메일을 스팸으로 분류하는 에이전트가 만점을 받기 때문입니다. 앞 절의 "빨아들인 먼지 양"과 같은 문제입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-spam-all.ko.png" alt="빨간 문서(스팸)와 파란 문서(정상 메일) 여섯 장이 모든 메일을 스팸으로 분류하는 상자를 지나 스팸함으로 모두 들어간다. 아래에는 초록 글씨로 스팸을 많이 잡는다: 만점, 빨간 글씨로 정상 메일도 모두 잃는다라고 적혀 있다."><figcaption>스팸을 잡는 것만 점수로 매기면 모든 메일을 스팸으로 보내는 에이전트가 만점을 받습니다. 그래서 척도에 정상 메일을 잃지 않는 것도 넣어야 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 환경의 성질</h2>
+<h2 id="s4-ko">4. 환경의 성질</h2>
 <div class="intuition">
 <p>틱택토를 두는 것과 붐비는 시장에서 친구를 찾는 것은 어려움이 전혀 다릅니다. 틱택토는 판이 다 보이고 상대는 한 명이며 말이 저절로 움직이지 않습니다. 시장은 사람이 가려 보이고, 모두가 움직이고, 계속 변합니다. 환경이 어떤 성격인지 알아야 알맞은 에이전트를 설계할 수 있습니다.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-two-environments.ko.png" alt="왼쪽은 X와 O가 놓인 틱택토 판으로, 판이 다 보인다, 상대는 한 명, 말이 저절로 움직이지 않는다는 초록 글씨가 붙어 있다. 오른쪽은 가판대와 움직이는 사람들, 물음표로 표시된 친구가 있는 시장으로, 사람이 가려 보인다, 모두가 움직인다, 계속 변한다는 빨간 글씨가 붙어 있다."><figcaption>같은 사람이 하는 일이라도 환경이 다르면 어려움이 전혀 다릅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>완전 관측 / 부분 관측 (fully / partially observable)</dt><dd>센서가 결정에 필요한 정보를 모두 보여 주는가, 일부만 보여 주는가.</dd>
 <dt>단일 / 다중 에이전트 (single / multi-agent)</dt><dd>환경에 에이전트가 나 하나뿐인가, 협력하거나 경쟁하는 다른 에이전트가 있는가.</dd>
@@ -512,8 +539,9 @@
 <tr><td>규칙</td><td>알려짐</td><td>모름 (학습해야 함)</td><td>처음 해 보는 비디오 게임</td></tr>
 </table>
 <p>실제 세계는 모든 줄에서 어려운 쪽입니다. AI의 상당 부분은 어떤 단순화를 해도 안전한지를 판단하는 일입니다. 아래의 진공청소기 세계는 일부러 거의 모든 줄을 쉬운 쪽으로 단순화한 장난감입니다. 에이전트가 자기 칸만 볼 수 있다는 점(부분 관측)만 어려운 쪽입니다. 6절에서는 "먼지가 다시 생기게" 해서 확률적, 동적인 성질도 하나 섞어 봅니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-seven-questions.ko.png" alt="일곱 줄짜리 표로, 성질마다 쉬운 쪽과 어려운 쪽이 적혀 있다. 부분 관측 칸과 단일 에이전트, 결정적, 에피소드형, 정적, 이산, 알려짐 칸이 주황색이고, 확률적과 동적 칸은 파란색이다. 아래에 실제 세계는 모든 줄에서 어려운 쪽이라고 적혀 있다."><figcaption>진공청소기 세계는 부분 관측만 어려운 쪽이고, 6절의 ③에서 확률적·동적 성질이 더해집니다. 실제 세계는 모든 줄이 어려운 쪽입니다.</figcaption></figure>
 
-<h2>5. 다섯 가지 에이전트 설계</h2>
+<h2 id="s5-ko">5. 다섯 가지 에이전트 설계</h2>
 <div class="intuition">
 <p>같은 일을 맡겨도 사람마다 방식이 다릅니다. 어떤 사람은 눈에 띄는 대로 즉시 반응하고, 어떤 사람은 본 것을 메모해 두고, 어떤 사람은 목표를 정해 앞날을 그려 보고, 어떤 사람은 득실을 저울질하고, 어떤 사람은 실수에서 배웁니다. 에이전트의 설계도 이 다섯 가지로 나눌 수 있고, 아래로 갈수록 똑똑하지만 비쌉니다.</p>
 </div>
@@ -522,7 +550,7 @@
 <dt>내부 상태 (internal state)</dt><dd>지금은 보이지 않는 세계의 부분을, 에이전트가 기억해 두는 모형.</dd>
 <dt>효용 (utility)</dt><dd>상태가 "얼마나 좋은가"를 나타내는 점수. 목표는 달성했는지 아닌지만 말하지만, 효용은 정도를 말합니다.</dd>
 </dl></div>
-<h3>단순 반사 에이전트</h3>
+<h3 id="s5-1-ko">단순 반사 에이전트</h3>
 <p>조건–행동 규칙으로 <em>현재 지각에만</em> 반응합니다: 더러우면 빨아들인다. 빠르고 단순하지만, 올바른 행동이 지금 보이지 않는 것에 달려 있으면 실패합니다. 예제 <a href="#ex-vacuum_world">vacuum_world.py</a>에서 반사형 에이전트를 6단계 돌린 결과를 표로 옮겨 보면 이렇습니다. 두 칸이 모두 더러운 상태에서 A칸에서 시작합니다.</p>
 <table>
 <tr><th>단계</th><th>지각</th><th>행동</th><th>행동 뒤의 세계</th><th>에이전트 위치</th></tr>
@@ -534,7 +562,7 @@
 <tr><td>6</td><td>(B, Clean)</td><td>Left</td><td>A, B 모두 깨끗</td><td>A</td></tr>
 </table>
 <p>3단계에서 일은 끝났습니다. 그런데 반사형 에이전트는 4단계부터 아무 소용도 없이 두 칸 사이를 영원히 오갑니다. "깨끗함"이라는 지각 하나만 보고는 다른 칸이 이미 깨끗하다는 것을 알 수 없기 때문입니다.</p>
-<h3>모델 기반 반사 에이전트</h3>
+<h3 id="s5-2-ko">모델 기반 반사 에이전트</h3>
 <p>지금 볼 수 없는 세계의 부분을 모형으로 담은 <strong>내부 상태</strong>를 유지하고, 지각할 때마다 갱신합니다. 같은 예제의 두 번째 에이전트는 각 칸을 마지막으로 봤을 때의 상태를 기억합니다. 같은 6단계를 돌리면 4단계부터 다릅니다.</p>
 <table>
 <tr><th>단계</th><th>지각</th><th>행동</th><th>까닭</th></tr>
@@ -542,6 +570,7 @@
 <tr><td>4</td><td>(B, Clean)</td><td>NoOp (쉼)</td><td>A칸이 깨끗하다고 기억하고, 여기 B도 깨끗하니 일이 끝났다고 믿습니다.</td></tr>
 <tr><td>5, 6</td><td>(B, Clean)</td><td>NoOp (쉼)</td><td>같은 이유로 계속 쉽니다.</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-vacuum-trace.ko.png" alt="두 줄의 그림으로, 줄마다 시작과 1단계부터 6단계까지 A칸과 B칸 두 칸을 그렸다. 위쪽 반사형은 4단계부터 Left, Right, Left로 계속 오가고(빨간 테두리), 아래쪽 모델 기반은 4단계부터 NoOp으로 B칸에 머문다(초록 테두리). 1~3단계는 Suck, Right, Suck으로 같다."><figcaption>3단계에서 일이 끝나도 반사형은 계속 움직이고, 모델 기반은 쉽니다. 두 칸이 깨끗하다는 것을 기억하기 때문입니다.</figcaption></figure>
 <p>약점도 있습니다. 모형이 <em>낡을</em> 수 있습니다. 먼지가 다시 생기는 세계라면 "A는 깨끗하다"는 기억이 어느새 틀립니다. 6절에서 직접 확인합니다.</p>
 <p>모델 기반 에이전트의 일반적인 설계도는 이렇게 생겼습니다. 아래 코드는 실행되는 프로그램이 아니라 <strong>설계도(의사코드)</strong>입니다. 순서만 읽어 보세요.</p>
 <pre><code>def model_based_agent(percept):
@@ -550,11 +579,13 @@
     action = rule.action
     return action</code></pre>
 <p>한 줄씩 말로 옮기면 이렇습니다. ① 새 지각을 받는다. ② 기억해 둔 상태를, 마지막 행동, 새 지각, 세계가 움직이는 방식(<code>model</code>)을 이용해 갱신한다. ③ 갱신된 상태에 맞는 규칙을 찾는다. ④ 그 규칙의 행동을 내놓는다. 단순 반사 에이전트와의 차이는 ②번 한 줄입니다.</p>
-<h3>목표 기반 에이전트</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-model-based-flow.ko.png" alt="위쪽에 네 상자가 화살표로 이어져 있다: 새 지각 percept, 상태 갱신 update_state, 규칙 찾기 match(state, rules), 행동 action. 아래의 세 상자 state, last_action, model에서 상태 갱신 상자로 화살표가 올라가고, state와는 양방향 화살표다."><figcaption>모델 기반 에이전트는 새 지각만이 아니라 기억한 상태, 마지막 행동, 세계의 작동 방식을 함께 써서 상태를 갱신합니다. 단순 반사 에이전트와의 차이가 이 한 줄입니다.</figcaption></figure>
+<h3 id="s5-3-ko">목표 기반 에이전트</h3>
 <p>도달하고 싶은 상태(목표)를 알고, 행동이 가져올 <em>미래</em>의 결과를 따집니다: "왼쪽으로 돌면 어디에 있게 될까? 그러면 목표에 가까워질까?" 내비게이션이 목적지까지 가는 길을 짜는 것이 이런 일입니다. 여기에는 <strong>탐색</strong>과 <strong>계획</strong>이 필요합니다 (<a class="xref" href="../search/" title="탐색 I: 탐색을 통한 문제 해결">9장</a>부터 <a class="xref" href="../planning/" title="자동 계획">13장</a>까지).</p>
-<h3>효용 기반 에이전트</h3>
+<h3 id="s5-4-ko">효용 기반 에이전트</h3>
 <p>목표는 예/아니오뿐입니다. "목적지에 도착한다"만으로는 느리지만 안전한 길과 빠르지만 위험한 길을 구별하지 못합니다. <strong>효용 함수</strong>는 상태가 <em>얼마나 좋은지</em>를 점수로 말해 줍니다. 그래서 속도와 안전을 저울질하거나, 결과가 불확실할 때 <em>기대</em> 효용을 최대화해 고를 수 있습니다. 예를 들어 길 하나는 20분이지만 20% 확률로 막혀서 40분이 걸리고, 다른 길은 언제나 25분이라면 기대 시간은 각각 80% × 20 + 20% × 40 = 24분과 25분입니다. 기대 효용으로는 첫째 길이 조금 낫습니다. 확률과 보상에서 배우는 이야기는 <a class="xref" href="../probability/" title="불확실성과 확률적 추론">14장</a>과 <a class="xref" href="../rl/" title="강화학습 기초">44장</a>에서 이어집니다.</p>
-<h3>학습 에이전트</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-route-utility.ko.png" alt="길 1은 20분(확률 80%)과 40분(확률 20%, 막힘) 상자로 갈라져 기대 시간 24분(80% × 20 + 20% × 40)이 되고, 길 2는 언제나 25분이라 기대 시간 25분이 된다. 가운데에는 목표만 보면 둘 다 도착이라 구별할 수 없다는 글이 있다."><figcaption>목표는 도착했는지만 알려 주지만, 효용(여기서는 기대 시간)은 둘의 차이를 보여 줍니다. 24분이 25분보다 짧아 길 1이 조금 낫습니다.</figcaption></figure>
+<h3 id="s5-5-ko">학습 에이전트</h3>
 <p>위의 어떤 설계든 경험으로 나아지게 만들 수 있습니다. 학습 에이전트는 네 부분으로 됩니다.</p>
 <div class="terms"><dl>
 <dt>수행 요소 (performance element)</dt><dd>지금 알고 있는 것으로 행동을 고르는 부분. 위에서 본 네 가지 설계 중 하나입니다.</dd>
@@ -563,29 +594,33 @@
 <dt>문제 생성기 (problem generator)</dt><dd>새로운 것을 배울 수 있는 탐험 행동을 제안하는 부분.</dd>
 </dl></div>
 <p>학생에 비유하면 수행 요소는 시험을 보는 나, 비평가는 채점 결과, 학습 요소는 틀린 문제를 복습하는 일, 문제 생성기는 아직 안 풀어 본 유형을 일부러 풀어 보는 것입니다. 이 과목의 3–6부가 학습 요소에 관한 내용입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-learning-agent.ko.png" alt="수행 요소(시험을 보는 나)가 환경과 지각·행동 화살표로 이어져 있다. 환경에서 비평가(채점 결과)로, 비평가에서 학습 요소(틀린 문제 복습)로 피드백이 가고, 학습 요소가 수행 요소를 고친다. 문제 생성기(안 풀어 본 유형 풀기)는 수행 요소에 탐험을 제안한다."><figcaption>학습 에이전트의 네 부분이 어떻게 돌아가는지 학생에 빗대어 보여 줍니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>6. 실험: 합리성은 성능 척도에 달려 있다</h2>
+<h2 id="s6-ko">6. 실험: 합리성은 성능 척도에 달려 있다</h2>
 <div class="intuition">
 <p>같은 달리기 선수도 "누가 가장 빨리 들어오나"라는 규칙과 "누가 가장 적은 힘으로 들어오나"라는 규칙에서는 다른 전략이 최선입니다. 점수표가 바뀌면 "최선"도 바뀝니다. 진공청소기 세 대를 세 가지 점수표 아래에서 시험해 봅시다.</p>
 </div>
 <p>예제 <a href="#ex-agent_comparison">agent_comparison.py</a>는 에이전트 셋을 가능한 모든 시작 상태(8가지)에서 각각 200번씩, 20단계 동안 돌립니다. 세 에이전트는 무작위로 행동을 고르는 <strong>random</strong>, 더러우면 빨아들이고 아니면 다른 칸으로 가는 <strong>reflex</strong>, 본 것을 기억하고 다 깨끗하면 쉬는 <strong>model-based</strong>입니다.</p>
 <p>성능 척도는 이렇습니다. 매 단계가 끝날 때 깨끗한 칸 하나마다 +1점이고, 이동 한 번마다 <code>move_cost</code>점을 깎습니다. 두 칸이 계속 깨끗하면 20단계에서 받을 수 있는 최고점은 2 × 20 = 40점입니다. 세 가지 설정이 있습니다. ① 이동이 공짜(<code>move_cost</code> = 0), 먼지는 다시 안 생김. ② 이동 한 번에 1점 감점, 먼지는 다시 안 생김. ③ 이동 한 번에 1점 감점이고, 깨끗한 칸이 단계마다 10% 확률로 다시 더러워짐.</p>
 <p><strong>예측을 손으로 해 봅시다.</strong> 두 칸이 이미 깨끗한 세계에서 20단계를 보내면 반사형은 매 단계 이동하므로 단계마다 2 − 1 = +1점, 합해 약 20점입니다. 모델 기반은 쉬므로 단계마다 +2점, 합해 약 40점입니다. 실행 결과는 거의 같은 값입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-hand-prediction.ko.png" alt="두 칸이 이미 깨끗한 세계에서 이동 비용 1, 20단계를 한 손 계산이다. 반사형은 단계마다 +1 상자가 이어져 합해 약 20점이고, 모델 기반은 +2 상자가 이어져 합해 약 40점이다."><figcaption>같은 세계에서도 매 단계 움직이면 2 − 1 = +1, 쉬면 +2입니다. 이 차이가 20단계 동안 쌓입니다.</figcaption></figure>
 <table>
 <tr><th>설정</th><th>random</th><th>reflex</th><th>model-based</th></tr>
 <tr><td>① 먼지 안 생김, 이동 공짜</td><td>32.3</td><td>39.2</td><td>39.2</td></tr>
 <tr><td>② 먼지 안 생김, 이동 비용 1</td><td>22.3</td><td>20.2</td><td>38.2</td></tr>
 <tr><td>③ 먼지 10% 재생, 이동 비용 1</td><td>11.6</td><td>21.4</td><td>27.4</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-score-bars.ko.png" alt="막대그래프. 설정 ①, ②, ③마다 random, reflex, model-based의 평균 점수 막대가 있다. ①은 32.3, 39.2, 39.2, ②는 22.3, 20.2, 38.2, ③은 11.6, 21.4, 27.4이고, 최고점 40에 점선이 그어져 있다."><figcaption>reflex의 막대는 ①에서 가장 높지만 ②에서는 random보다도 낮습니다. 에이전트는 그대로인데 점수표만 바뀌었습니다.</figcaption></figure>
 <p>표를 설정별로 읽어 보세요.</p>
 <ul>
 <li><strong>①</strong> 이동이 공짜일 때는 반사형과 모델 기반이 39.2점으로 비깁니다. 쓸데없이 움직여도 손해가 없으니 쉬는 지혜가 필요 없습니다.</li>
 <li><strong>②</strong> 이동에 에너지가 들면 끝없이 오가는 반사형이 20.2점으로, 무작위 에이전트(22.3점)보다도 낮아집니다. 모델 기반은 쉴 줄 알아서 38.2점으로 이깁니다.</li>
 <li><strong>③</strong> 먼지가 다시 생기면 "다른 칸은 아직 깨끗하다"는 믿음이 낡은 정보가 됩니다. 모델 기반의 점수가 27.4점으로 떨어지고, 반사형(21.4점)과의 차이가 줄어듭니다. 믿음을 새로 확인하러 가지 않고 쉬어 버리기 때문입니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-stale-model.ko.png" alt="왼쪽은 믿음으로, A칸이 깨끗하고 청소기가 B칸에 있다. 오른쪽은 실제 세계로, A칸에 먼지가 다시 생겼다. 둘 사이의 빨간 화살표에 단계마다 10% 확률로 다시 더러워짐이라고 적혀 있고, 아래에는 model-based 점수가 38.2에서 27.4로 떨어진다고 적혀 있다."><figcaption>기억 속의 A는 깨끗한데 실제 A는 더러워졌습니다. 낡은 모형 때문에 모델 기반 에이전트는 쉬어 버리고 점수가 떨어집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>같은 반사형 에이전트가 ①에서는 최고이고 ②에서는 꼴찌권입니다. 에이전트의 코드는 하나도 바뀌지 않았는데 <strong>점수표가 바뀌었을 뿐</strong>입니다. 이것이 "합리성은 성능 척도에 달려 있다"는 말의 뜻입니다.</p>
 
-<h2>7. 에이전트가 다시 나오는 곳</h2>
+<h2 id="s7-ko">7. 에이전트가 다시 나오는 곳</h2>
 <div class="intuition">
 <p>이 장의 용어는 한 번 쓰고 버리는 말이 아닙니다. 과목의 나머지 부분이 사실상 "에이전트의 각 부분을 더 잘 만드는 방법"의 목록입니다. 아래 표는 어느 설계가 어느 장에서 다시 나오는지 알려 주는 안내판입니다.</p>
 </div>
@@ -597,9 +632,10 @@
 <tr><td>도구를 쓰는 LLM 에이전트</td><td><a class="xref" href="../llm-agents/" title="LLM 에이전트">42장</a>, <a class="xref" href="../multi-agent/" title="멀티 에이전트와 에이전트 운영">43장</a></td></tr>
 <tr><td>몸을 가진 에이전트</td><td><a class="xref" href="../robotics/" title="로봇: 위치 추정과 지도">46장</a> (로봇)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/agents/media/fig-agent-map.ko.png" alt="점선으로 된 큰 에이전트 상자 안에 몸(센서와 액추에이터, 로봇 장)과 네 상자가 있다: 목표 기반(탐색 I, 자동 계획), 효용 기반(확률적 추론, 강화학습 기초), 학습 에이전트(머신러닝 개요와 데이터에서 파인튜닝과 정렬까지), 도구를 쓰는 LLM 에이전트(LLM 에이전트, 멀티 에이전트). 오른쪽의 환경과는 지각과 행동 화살표로 이어진다."><figcaption>이 장의 설계가 과목의 어느 장에서 다시 나오는지 에이전트 그림 위에 놓았습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>다음 장 <a class="xref" href="../python-basics/" title="Python 첫걸음">3장</a>에서는 이 장에서 읽기만 한 Python 코드를 직접 쓰는 법을 배웁니다. 그다음에 이 장의 예제를 다시 열어 보면 훨씬 쉽게 읽힐 것입니다.</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>에이전트</strong>는 센서로 지각하고 액추에이터로 행동하는 모든 것이며, 지각–행동 루프가 계속 돕니다.</li>
@@ -611,7 +647,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 시험 감독 카메라 시스템과 음악 추천 앱의 PEAS를 작성하세요. <em>힌트: 성능 척도에는 "좋은 결과"와 "피해야 할 결과"를 둘 다 쓰세요. 스팸 필터의 예를 보세요.</em></li>
@@ -1107,9 +1143,13 @@ dirt regrows 10%, moves cost 1
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/02-agents.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/02-agents.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-vacuum_world"><span lang="en">The vacuum world, step by step</span><span lang="ko">진공청소기 세계, 한 단계씩</span></a></li><li><a href="#ex-agent_comparison"><span lang="en">Which agent is rational?</span><span lang="ko">어느 에이전트가 합리적인가?</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a></li><li><a href="#s1-en">1. Agents and environments</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Grey Walter's electronic tortoises (late 1940s)</a></li></ul></li><li><a href="#s2-en">2. Performance measures and rationality</a></li><li><a href="#s3-en">3. Describing a task: PEAS</a></li><li><a href="#s4-en">4. Properties of environments</a></li><li><a href="#s5-en">5. Five agent designs</a><ul><li><a href="#s5-1-en">Simple reflex agents</a></li><li><a href="#s5-2-en">Model-based reflex agents</a></li><li><a href="#s5-3-en">Goal-based agents</a></li><li><a href="#s5-4-en">Utility-based agents</a></li><li><a href="#s5-5-en">Learning agents</a></li></ul></li><li><a href="#s6-en">6. An experiment: rationality depends on the performance measure</a></li><li><a href="#s7-en">7. Where agents appear later</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a></li><li><a href="#s1-ko">1. 에이전트와 환경</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>그레이 월터의 전자 거북이 (1940년대 말)</a></li></ul></li><li><a href="#s2-ko">2. 성능 척도와 합리성</a></li><li><a href="#s3-ko">3. 과제 기술하기: PEAS</a></li><li><a href="#s4-ko">4. 환경의 성질</a></li><li><a href="#s5-ko">5. 다섯 가지 에이전트 설계</a><ul><li><a href="#s5-1-ko">단순 반사 에이전트</a></li><li><a href="#s5-2-ko">모델 기반 반사 에이전트</a></li><li><a href="#s5-3-ko">목표 기반 에이전트</a></li><li><a href="#s5-4-ko">효용 기반 에이전트</a></li><li><a href="#s5-5-ko">학습 에이전트</a></li></ul></li><li><a href="#s6-ko">6. 실험: 합리성은 성능 척도에 달려 있다</a></li><li><a href="#s7-ko">7. 에이전트가 다시 나오는 곳</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-vacuum_world"><span lang="en">The vacuum world, step by step</span><span lang="ko">진공청소기 세계, 한 단계씩</span></a></li><li><a href="#ex-agent_comparison"><span lang="en">Which agent is rational?</span><span lang="ko">어느 에이전트가 합리적인가?</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

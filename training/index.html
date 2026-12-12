@@ -124,21 +124,23 @@
 <p><strong>What this chapter does:</strong> Once you have the gradient, the next question is "so how far, and how, do I move?" This chapter teaches five rules for moving (<em>optimizers</em>). It shows how to change the step size over time (learning-rate schedules), and uses numbers to show why the place where you start walking (<em>initialization</em>) matters, and why signals and gradients vanish or explode in deep networks. Finally it gives a taste of how GPUs and mixed precision change training.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Imagine walking down a foggy mountain to the bottom of a valley. You can feel the slope under your feet, but you have no map. You know which way to go (the gradient), yet you must still decide the length of your steps, where to start, and how to walk differently on steep and gentle ground. If these choices are bad, you tumble off a cliff, or spend ages on a flat stretch.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Cauchy's way downhill (1847)</h3>
 <p>The method for walking down a foggy mountain came, surprisingly, from astronomy. In October 1847 the French mathematician Augustin-Louis Cauchy submitted a short note to the Academy of Sciences in Paris. To work out the orbit of a heavenly body, one had to solve equations with six unknowns. Instead of eliminating the unknowns one at a time by hard calculation, Cauchy wondered whether they could be found all at once.</p>
 <p>His answer goes like this. If all the equations hold, the sum of the squares of "left side minus right side" is zero. So change the values to make that sum as small as possible. Start from any values, find the direction in which the sum grows fastest where you stand, and walk a little the opposite way. If the step is not too big, the sum goes down, and repeating this brings you close to the bottom. This is the first record of what we now call gradient descent. The follow-up paper Cauchy promised never appeared. Hadamard proposed a similar method in 1907, and Curry studied its convergence in 1944.</p>
-<figure class="story-figure"><img src="../content/training/media/story.en.png" alt="A contour map of an oval valley. A red path of dots starts at the upper left and changes direction a little at each step as it approaches a star at the valley floor in the middle. Distant contour lines are faded by fog."><figcaption>The walker feels only the slope under the feet. The red path is the computed result of nine equal-sized steps; because the valley is long and narrow, it zigzags at first.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/training/media/story.en.png" alt="A contour map of an oval valley. A red path of dots starts at the upper left and changes direction a little at each step as it approaches a star at the valley floor in the middle. Distant contour lines are faded by fog."><figcaption>The walker feels only the slope under the feet. The red path is the computed result of nine equal-sized steps; because the valley is long and narrow, it zigzags at first.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-story-timeline.en.png" alt="A horizontal timeline with three dots. 1847, Cauchy: walk against the slope to shrink the sum of squares. 1907, Hadamard: a similar proposal. 1944, Curry: studied convergence."><figcaption>The three dates of the story, spaced by their years. From the first record to the study of convergence took nearly a hundred years.</figcaption></figure>
 <p>The SGD of this chapter is exactly this step. Look for where the loss is lower and move against the gradient by the step size. If the step is too big you bounce off the opposite wall; if too small it takes forever. Momentum and Adam are ways to walk those steps better.</p>
 <p class="story-source">Sources: <a href="https://ems.press/content/book-chapter-files/27368?nt=1">Lemaréchal — Cauchy and the Gradient Method (EMS Press)</a> · <a href="https://en.wikipedia.org/wiki/Gradient_descent">Wikipedia — Gradient descent</a></p>
 </div>
 <p>Training a neural network is exactly the same. With the same data and the same network, a bad choice of optimizer and starting weights means training does not work at all, or takes days. A good choice finishes in minutes. Even the training of today's large language models uses tools from this chapter, such as AdamW and the cosine schedule, almost unchanged.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-three-choices.en.png" alt="A person shape stands in a fog cloud. One green box says the gradient tells the direction; three orange boxes ask how big a step, where to start, and how to treat steep and gentle ground."><figcaption>The gradient only gives the direction. The step size, the starting point and how to walk on different ground are ours to choose, and they are what this chapter covers. A sketch of the idea.</figcaption></figure>
 
-<h2>1. SGD: one step against the gradient</h2>
+<h2 id="s1-en">1. SGD: one step against the gradient</h2>
 <div class="intuition">
 <p>This is the simplest walking rule. Take one step, as long as your stride, in the direction where the ground falls away most steeply. If the stride is too short, it takes all day; if it is too long, you jump over the valley floor and hit the opposite wall.</p>
 </div>
@@ -151,6 +153,7 @@
 <p>The formula is one line.</p>
 <p class="formula">w ← w − η · g</p>
 <p class="read">How to read it: "The new w is the old w minus the product of the learning rate η (eta) and the gradient g." The arrow ← means "replace with this value". The gradient points uphill, so we subtract to go down.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-step-size.en.png" alt="Three line charts of the position w against the number of steps. Step 0.05 creeps down from 1 to 0.43, step 0.45 reaches almost 0 at once, and step 1.05 overshoots 0, flips sign and grows."><figcaption>The same rule w ← w − η·g walked with three step sizes on f(w) = w². Too small is slow; too big jumps over the floor and ends farther away. The curves were computed in the figure script for illustration.</figcaption></figure>
 <p>The landscape in <a href="#ex-optimizers">optimizers.py</a> is a long, narrow valley, f(x, y) = x²/20 + y². It is very gentle along x and steep along y. Let us do three SGD steps by hand from the start point (−7, 2) with learning rate 0.95. The gradient is (x/10, 2y).</p>
 <table>
 <tr><th>Step</th><th>Gradient (x, y)</th><th>Calculation</th><th>New point</th><th>Height f</th></tr>
@@ -159,8 +162,9 @@
 <tr><td>3</td><td>(−0.573, 3.240)</td><td>(−5.733 + 0.544, 1.62 − 3.078)</td><td>(−5.189, −1.458)</td><td>3.472</td></tr>
 </table>
 <p>The y value swings back and forth: 2 → −1.8 → 1.62 → −1.458. The y direction is steep, so a stride of 0.95 jumps over the valley floor. In the x direction the gradient is small, so x creeps along very slowly: −7 → −6.3 → −5.7. This is the <strong>zig-zag</strong>. A smaller learning rate would remove the zig-zag but make the x direction even slower. The next optimizers were invented to get out of this dilemma.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-zigzag.en.png" alt="Four SGD points joined by lines on oval contours. From the start (−7, 2) the path swings up and down while creeping to the right; the valley floor, marked with a star, is still far away."><figcaption>The three steps of the table, drawn as they are. The path swings back and forth in the steep y direction and gains little in the gentle x direction.</figcaption></figure>
 
-<h2>2. Momentum: a rolling ball</h2>
+<h2 id="s2-en">2. Momentum: a rolling ball</h2>
 <div class="intuition">
 <p>A ball on a slope builds up speed as it rolls. If it keeps being pushed the same way it goes faster and faster; if it is pushed left and right in turn, the pushes cancel and it stays about where it is. Momentum puts this "inertia" into the optimizer.</p>
 </div>
@@ -169,11 +173,12 @@
 <dt>velocity v</dt><dd>the number the optimizer remembers: a fraction of the old velocity plus the push from the new gradient</dd>
 </dl></div>
 <p>Let us check with numbers. Take β = 0.9 and learning rate 0.1, and update the velocity as v ← 0.9v − 0.1g. If the gradient stays g = 1, the velocity grows: −0.1, −0.19, −0.271. If the gradient alternates +1, −1, +1, the velocity is −0.1, +0.01, −0.091, hardly moving at all. Momentum speeds up in a steady direction and damps a zig-zag.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-velocity.en.png" alt="Two bar charts. On the left, with gradient 1 every time, the bars grow: −0.1, −0.19, −0.271. On the right, with gradients +1, −1, +1, the bars stay short: −0.1, 0.01, −0.091."><figcaption>Pushing the same way builds up speed; pushing back and forth cancels out. This is why momentum calms the zigzag.</figcaption></figure>
 <p class="formula">v ← β·v − η·g ,  w ← w + v</p>
 <p class="read">How to read it: "The new velocity is β times the old velocity (usually 0.9), minus learning rate times gradient. Then add the velocity to w." The larger β is, the longer the past is remembered.</p>
 <p>In <code>optimizers.png</code> momentum comes down towards the valley without the zig-zag, but it carries its speed past the bottom, climbs the other side and comes back. After 30 steps it is at (0.896, 0.088) with height f = 0.0479. Because it overshot the floor with speed, its height at this moment is higher than SGD's 0.0133. Still, the benefit of momentum is clear: it advances quickly along x with no zig-zag.</p>
 
-<h2>3. AdaGrad and Adam: a different stride for each coordinate</h2>
+<h2 id="s3-en">3. AdaGrad and Adam: a different stride for each coordinate</h2>
 <div class="intuition">
 <p>Picture a hiker who walks carefully on steep slopes and takes long strides on flat ground. For every weight, remember how large its gradients have been so far. A weight that has seen big gradients takes shorter steps; a weight that has only seen small gradients takes longer steps.</p>
 </div>
@@ -183,9 +188,11 @@
 <dt>bias correction</dt><dd>a division that repairs the small values of the first few steps, which appear because the averages start at 0</dd>
 </dl></div>
 <p>Let us do AdaGrad by hand. If the gradient on the first step is (0.7, 4), then h = (0.49, 16) and the step is learning rate × g/√h. Since 0.7/√0.49 = 1 and 4/√16 = 1, both coordinates move by exactly "learning rate × 1". The gradients differed by more than five times, yet the strides are equal. The steep and the gentle direction now move equally, so it heads straight for the floor of the valley. In the picture AdaGrad takes the straightest road, and after 30 steps it is closest, at f = 0.0007.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-adagrad-step.en.png" alt="Two rows of boxes. The x row: gradient 0.7, h 0.49, 0.7 divided by 0.7 is 1, step is the learning rate times 1. The y row: gradient 4, h 16, 4 divided by 4 is 1, step is the learning rate times 1."><figcaption>Although the gradients differ by more than 5 times, g ÷ √h is 1 for both, so both coordinates move by the same amount.</figcaption></figure>
 <p class="formula">h ← h + g² ,  w ← w − η · g / √h</p>
 <p class="read">How to read it: "Add this gradient squared to h; subtract from w the learning rate times gradient divided by the square root of h." Everything is computed separately for each weight (coordinate). Since h only ever grows, the steps get shorter and shorter.</p>
 <p>Adam combines two ideas. It remembers both an average of the gradients (momentum) m and an average of the squared gradients v, and its stride is learning rate × m/√v. But m and v start at 0, so on the first step they are too small. If the gradient is always 2, then m<sub>1</sub> = 0.1×2 = 0.2, though the true average is 2. <strong>Bias correction</strong> divides 0.2 by (1 − 0.9) and restores 2. In the same way v<sub>1</sub> = 0.001×4 = 0.004 divided by (1 − 0.999) becomes 4. The first step is then learning rate × 2/√4 = learning rate × 1: "one learning rate", whatever the size of the gradient.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-bias-correction.en.png" alt="Two rows of calculation. m1 goes from 0.1 × 2 = 0.2, divided by (1 − 0.9), to 2. v1 goes from 0.001 × 4 = 0.004, divided by (1 − 0.999), to 4. Below: the first step is learning rate × 2 ÷ √4 = learning rate × 1."><figcaption>An average that starts at 0 is too small at first. Bias correction brings it back to the true values 2 and 4.</figcaption></figure>
 <p>Now compare the results after 30 steps. They share the same start point, but each optimizer uses its own hand-picked learning rate.</p>
 <table>
 <tr><th>Optimizer</th><th>Learning rate</th><th>Position after 30 steps</th><th>Height f</th></tr>
@@ -194,9 +201,10 @@
 <tr><td>AdaGrad</td><td>1.5</td><td>(−0.120, 0.000)</td><td>0.0007</td></tr>
 <tr><td>Adam</td><td>0.3</td><td>(0.136, 0.318)</td><td>0.1022</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-optimizer-results.en.png" alt="Four horizontal bars on a logarithmic scale. The height f after 30 steps is 0.0133 for SGD, 0.0479 for Momentum, 0.0007 for AdaGrad and 0.1022 for Adam."><figcaption>The last column of the table as bars. A shorter bar is nearer the floor. This is the result on a toy problem only, not a general law.</figcaption></figure>
 <p>AdaGrad did best on this toy problem, but do not take that as a general law. Adam is still settling in at step 30, and it looks different with 100 steps (the "Try" at the end of the example). No optimizer wins everywhere. For real networks Adam is the most common first choice, and well-tuned SGD with momentum is still used for many image models.</p>
 
-<h2>4. AdamW and weight decay</h2>
+<h2 id="s4-en">4. AdamW and weight decay</h2>
 <div class="intuition">
 <p>If a gardener trims every branch a little each time, no branch grows too big. Weights are the same. If every training step shrinks each weight a tiny bit, only the weights that are really needed stay large and the others hover near 0. This is <strong>weight decay</strong>.</p>
 </div>
@@ -212,10 +220,11 @@
 <tr><td>3</td><td>1.0000</td><td>0.8574</td></tr>
 <tr><td>5</td><td>1.0000</td><td>0.7738</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-weight-decay.en.png" alt="Two line charts from step 0 to 5. The Adam weight stays at 1.0; the AdamW weight shrinks to 0.95, 0.9025, 0.8574, 0.8145 and 0.7738."><figcaption>Even with a gradient of 0, AdamW shrinks the weight by a factor of 0.95 every step. Step 0 is the starting value 1.0.</figcaption></figure>
 <p>Adam does not move when the gradient is 0, but AdamW keeps pulling the weight towards 0. Why weight decay helps neural networks is explained properly in <a class="xref" href="../regularization/" title="Preventing Overfitting">Chapter 25</a>. For now remember only "AdamW = Adam + shrinking the weights at every step".</p>
 <p><strong>Going further (optional):</strong> Newton's method uses not only the gradient but also "how fast the gradient is changing" (the second derivative) to jump straight to the bottom of a valley. For one variable it is x ← x − f′(x)/f″(x). The example mini_autograd.py in <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a> tries Newton's method on f(x) = x⁴ − 2x². For a network with millions of parameters, second derivatives are far too expensive, so first-order methods like Adam are mostly used.</p>
 
-<h2>5. Learning-rate schedules: changing the stride over time</h2>
+<h2 id="s5-en">5. Learning-rate schedules: changing the stride over time</h2>
 <div class="intuition">
 <p>A marathon runner warms up first, runs strongly in the middle, and eases the pace near the finish. It is good to change the learning rate the same way: raise it slowly at first (warm-up), explore with big steps, then make it very small at the end so we settle into a good valley floor.</p>
 </div>
@@ -238,8 +247,9 @@
 <tr><td>1000</td><td>0.000000</td><td>end</td></tr>
 </table>
 <p>Let us check step 550 by hand. The progress is (550 − 100)/(1000 − 100) = 0.5 and cos(π × 0.5) = 0, so the learning rate is 0.001 × 0.5 × (1 + 0) = 0.0005, as in the table.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-lr-schedule.en.png" alt="A learning-rate curve from step 0 to 1000. It rises in a straight line from 0 to 100 and reaches the peak 1 (× 0.001), then falls in a cosine shape to 0.5 at step 550 and 0 at step 1000. Dots also mark steps 50, 325 and 775."><figcaption>The seven points of the table placed on the curve. The first 100 steps are the warm-up, the rest is a smooth cosine decay.</figcaption></figure>
 
-<h2>6. Initialization: a starting point that keeps the signal alive</h2>
+<h2 id="s6-en">6. Initialization: a starting point that keeps the signal alive</h2>
 <div class="intuition">
 <p>Play a game of telephone. Ten people stand in a row and pass on a message. If each person halves the volume, nothing can be heard at the end. If each person doubles it, the last person is nearly deafened. A neural network multiplies by weights layer after layer, so if the size of the weights is slightly off, after ten layers the signal vanishes or explodes.</p>
 </div>
@@ -250,6 +260,7 @@
 <dt>He initialization</dt><dd>choosing the standard deviation as √(2/n). It suits ReLU, which turns half of its inputs into 0</dd>
 </dl></div>
 <p>Start with the simplest picture. The first lines of <a href="#ex-init">init.py</a> multiply by the same number ten times. 0.5 ten times gives 0.000977, 1.0 gives 1 and 2.0 gives 1024. If the factor per layer is only slightly different, after ten layers the results differ a thousand times.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-telephone.en.png" alt="Three rows of ten dots joined by lines. With ×0.5 per person the dots shrink and the result is 0.000977; with ×1.0 they stay equal and the result is 1; with ×2.0 they grow and the result is 1024."><figcaption>The result of multiplying the same number ten times. A slightly different ratio gives a difference of more than a thousand times after ten steps. The dot sizes are a sketch of the idea.</figcaption></figure>
 <p>Now the real experiment. Push 1,000 random inputs through 10 layers of 100 units, and look at the standard deviation of the output after each layer. Ideally it stays near 1. An output of a layer is 100 inputs times weights, added up, so if the weights have standard deviation σ, the spread of the signal is multiplied by about √100 × σ = 10σ in every layer. With σ = 0.01 it shrinks by a factor of 0.1 per layer; with σ = 1.0 it grows by a factor of 10. The table shows the standard deviation after layers 1, 4, 7 and 10.</p>
 <table>
 <tr><th>Weight size</th><th>tanh: layer 1 → 4 → 7 → 10</th><th>ReLU: layer 1 → 4 → 7 → 10</th></tr>
@@ -258,13 +269,16 @@
 <tr><td>Xavier, 1/√n</td><td>0.630 → 0.353 → 0.269 → 0.227</td><td>0.585 → 0.180 → 0.0478 → 0.0172 (slowly vanishes)</td></tr>
 <tr><td>He, √(2/n)</td><td>0.719 → 0.577 → 0.552 → 0.553</td><td>0.825 → 0.958 → 1.40 → 1.41 (stable)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-signal-by-layer.en.png" alt="Two line charts on a log scale, tanh and ReLU. They show the standard deviation of the outputs at layers 1, 4, 7 and 10 for four initializations. Std 0.01 falls to about 10 to the power −10, std 1.0 on ReLU climbs to 2.42e+08, and He stays near 1."><figcaption>The numbers of the table joined by lines. The dashed line is the ideal 1; an initialization that stays near it keeps the signal alive.</figcaption></figure>
 <p>With std 0.01 the signal shrinks to about a tenth per layer in both activation functions, and after ten layers it is nothing. With std 1.0 it explodes in ReLU. But in tanh the output stays calmly near 0.958 and looks healthy. Looking inside shows that this is not true. Tanh squashes its output into −1 to 1, so instead of exploding it <strong>saturates</strong>. After ten layers the example counts the units whose output is beyond ±0.99: a full 78%. The slope of a saturated tanh is nearly 0, so no learning signal can get through.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-tanh-saturation.en.png" alt="On the left is the tanh curve with the bands above 0.99 and below −0.99 shaded red, where the curve is almost flat. On the right is a 10 by 10 grid with 78 red cells: 78 of 100 units are saturated."><figcaption>tanh squeezes large values to near ±1, and on the flat parts the gradient is almost 0. With std 1.0, 78% of the units are in that state.</figcaption></figure>
 <p>The remedy is to choose the weights to match the size of the layer. With n inputs use σ = 1/√n (Xavier) or σ = √(2/n) (He). For n = 100, Xavier gives σ = 0.1, so the signal is multiplied by 10σ = 1 per layer and stays level; He is √2 times larger. ReLU turns half of its inputs (the negative ones) into 0 and loses signal, so He makes up for it. In the table He with ReLU stays steady near 1.40, and Xavier with tanh only shrinks gently instead of vanishing.</p>
 <p class="formula">Xavier: σ = 1/√n ,  He: σ = √(2/n)</p>
 <p class="read">How to read it: "The standard deviation sigma of the weights is, for Xavier, 1 divided by the square root of n; for He, the square root of 2 divided by n." Here n is the number of inputs coming into the layer.</p>
 <p>In short: Xavier for tanh and sigmoid, He for ReLU. Libraries such as PyTorch apply a suitable initialization by default, so you will rarely write it yourself, but remember that you must never start all weights at 0 or at one shared value. In the last experiment of the example, when every weight starts at 0.5, the three hidden units compute the same thing and receive the same gradient. After 500 steps the three columns of <code>W1</code> are all 2.033, and the XOR answers [0.5 0.66 0.66 0.66] are not solved. Making the units differ from each other is another reason to start with random numbers.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-same-weights.en.png" alt="On the left is a network from inputs x1, x2 to hidden units h1, h2, h3, all starting at 0.5. In the middle is the 2 by 3 table of W1 after 500 steps, with all six cells 2.033. The box on the right shows the XOR answers [0.5 0.66 0.66 0.66]."><figcaption>If all weights start at the same value, the three hidden units always move alike and are no better than one.</figcaption></figure>
 
-<h2>7. Vanishing and exploding gradients</h2>
+<h2 id="s7-en">7. Vanishing and exploding gradients</h2>
 <div class="intuition">
 <p>In the last section the signal vanished or exploded as it went forward. The gradient travels the same road <strong>backwards</strong>. Backpropagation multiplies layer by layer, so the same problem appears in reverse. If the gradient that reaches the first layer is far too small, that layer learns practically nothing.</p>
 </div>
@@ -281,10 +295,11 @@
 <tr><td>std 1.0</td><td>4.65e+03</td><td>3.85e+02</td><td>2.99e+01</td><td>2.31</td></tr>
 <tr><td>Xavier</td><td>0.212</td><td>0.412</td><td>0.581</td><td>0.861</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-gradient-by-layer.en.png" alt="A line chart on a log scale. It shows the standard deviation of the gradient arriving at layers 1, 4, 7 and 10 for three initializations. Std 0.01 falls to 8.26e−11 at the first layer, std 1.0 grows to 4,650 there, and Xavier stays between 0.212 and 0.861."><figcaption>The gradient travels from the right end to the left and is multiplied at every layer, so vanishing and exploding show up most at the left end.</figcaption></figure>
 <p>With std 0.01 the gradient at the first layer is 10<sup>−11</sup>: that layer's weights are practically never trained (vanishing). With std 1.0 it is the other way round: the first layer's gradient is 4,650, which flings the weights away in a single step (exploding). Only Xavier keeps the same range of size at every layer.</p>
 <p>The remedies are things you will meet in turn in this course: good initialization (this chapter), ReLU-type activations (<a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a>), normalization that tidies the numbers at every layer (<a class="xref" href="../regularization/" title="Preventing Overfitting">Chapter 25</a>), residual connections (<a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>), LSTMs that control memory with gates (<a class="xref" href="../sequences/" title="RNNs and LSTMs">Chapter 28</a>), and gradient clipping.</p>
 
-<h2>8. GPUs and mixed precision</h2>
+<h2 id="s8-en">8. GPUs and mixed precision</h2>
 <div class="intuition">
 <p>If a bank has one counter, a thousand transactions take a long time. If it has thousands of counters and each takes one, it is over in an instant. A GPU is a chip that does thousands of simple calculations at once, and most of neural-network training is exactly this kind of big matrix multiplication.</p>
 </div>
@@ -293,9 +308,11 @@
 <dt>precision</dt><dd>the number of bits used to store a number. 32 bits (float32) is precise; 16 bits (float16, bfloat16) uses half the memory but is coarse</dd>
 <dt>mixed precision</dt><dd>doing most calculations in 16 bits while keeping the important weights as 32-bit originals</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-many-counters.en.png" alt="On the left, five orange dots queue up to enter one counter. On the right, a green 4 by 12 grid stands for thousands of counters."><figcaption>The bank-counter comparison: doing things one after another at one place versus sharing them out and doing them at the same time. The number of cells is not the real number in a GPU. A sketch of the idea.</figcaption></figure>
 <p>Mixed precision stores and multiplies most numbers in 16 bits instead of 32, which roughly halves the memory and speeds up the calculation. But 16 bits is coarse. In the example, adding 0.0001 to 1.0 gives 1.0001 in float32 but stays 1.0 in float16. In float16 the number right after 1.0 is 1.001, so an update of 0.0001 is rounded away. Training is made of countless additions of tiny updates, and if they vanish like this, learning stops. So a 32-bit original copy of the weights is kept separately and only the calculations run in 16 bits. GPU hardware is covered in more detail in <a class="xref" href="../ai-systems/" title="AI Systems and Hardware">Chapter 48</a>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-float-rounding.en.png" alt="On the float16 number line there are ticks at 1.0 and 1.001. 1.0 + 0.0001 is an empty circle between them, with an arrow back to the nearer tick, 1.0. The box below shows float32: 1.0 + 0.0001 = 1.0001."><figcaption>In float16 the tick after 1.0 is 1.001, so an update of 0.0001 is rounded away. float32 can hold it. The spacing of the ticks is a sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li><strong>SGD</strong> is the simplest rule: step against the gradient by the learning rate, but it zig-zags in a narrow valley.</li>
@@ -307,7 +324,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> In momentum (β = 0.9, learning rate 0.1) the velocity is v ← 0.9v − 0.1g and starts at 0. If the gradient is g = 2 three times in a row, what is the velocity after three steps? <em>Hint: start from v₁ = −0.2 and go one step at a time.</em></li>
@@ -324,21 +341,23 @@
 <p><strong>이 장에서 하는 일:</strong> 기울기를 구했다면 그다음은 "그래서 얼마나, 어떻게 움직일까?"입니다. 이 장은 움직이는 규칙(<em>옵티마이저</em>)을 다섯 가지 배웁니다. 걸음 크기를 시간에 따라 바꾸는 방법(학습률 스케줄)을 보고, 걷기 시작하는 자리(<em>초기화</em>)가 왜 중요한지, 깊은 신경망에서 신호와 기울기가 사라지거나 폭주하는 이유를 숫자로 확인합니다. 마지막으로 GPU와 혼합 정밀도가 학습을 어떻게 바꾸는지 맛봅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>안개가 낀 산에서 골짜기 바닥을 찾아 내려간다고 상상해 보세요. 발밑의 경사는 느껴지지만 지도는 없습니다. 어느 쪽으로 가야 할지(기울기)는 알아도, 보폭을 얼마로 할지, 어디서 출발할지, 가파른 곳과 완만한 곳을 어떻게 다르게 걸을지는 여전히 우리가 정해야 합니다. 이 선택이 엉망이면 같은 산에서도 절벽 아래로 굴러떨어지거나, 평지에서 한 걸음에 한참 걸립니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>코시의 내리막길 (1847년)</h3>
 <p>안개 속에서 산을 내려가는 방법은 놀랍게도 천문학 계산에서 나왔습니다. 1847년 10월, 프랑스의 수학자 오귀스탱 루이 코시는 파리 과학 아카데미에 짧은 글을 냈습니다. 천체의 궤도를 계산하려면 미지수가 여섯 개인 방정식을 풀어야 했습니다. 이때 하나씩 미지수를 소거해 가는 힘든 계산 대신, 한꺼번에 풀 수는 없을까 하는 것이 코시의 고민이었습니다.</p>
 <p>그의 해법은 이렇습니다. 방정식이 모두 맞으면 "(좌변-우변)의 제곱의 합"이 0이 됩니다. 그러니 이 합이 최대한 작아지도록 값을 고치면 됩니다. 아무 값에서 출발해, 지금 선 곳에서 합이 가장 가파르게 커지는 방향을 찾고 그 반대로 조금 걸어갑니다. 걸음을 너무 크게 내딛지 않으면 합은 줄어들고, 이것을 되풀이하면 바닥에 가까워집니다. 이렇게 오늘날 '경사 하강법'이라 부르는 방법의 첫 기록이 남았습니다. 코시가 예고한 후속 논문은 나오지 않았다고 합니다. 이 방법은 1907년 아다마르가 비슷하게 제안했고, 1944년 커리가 수렴을 연구했습니다.</p>
-<figure class="story-figure"><img src="../content/training/media/story.ko.png" alt="등고선이 타원 모양으로 그려진 골짜기 지도. 붉은 점과 선이 왼쪽 위의 출발점에서 시작해 몇 걸음마다 방향을 조금씩 바꾸며 가운데 별 모양의 골짜기 바닥에 다가간다. 멀리 있는 등고선은 안개로 흐려져 있다."><figcaption>걸어가는 사람은 발밑의 기울기만 느낍니다. 붉은 길은 같은 크기의 걸음을 아홉 번 계산한 결과이고, 길쭉한 골짜기라서 처음에는 좌우로 흔들립니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/training/media/story.ko.png" alt="등고선이 타원 모양으로 그려진 골짜기 지도. 붉은 점과 선이 왼쪽 위의 출발점에서 시작해 몇 걸음마다 방향을 조금씩 바꾸며 가운데 별 모양의 골짜기 바닥에 다가간다. 멀리 있는 등고선은 안개로 흐려져 있다."><figcaption>걸어가는 사람은 발밑의 기울기만 느낍니다. 붉은 길은 같은 크기의 걸음을 아홉 번 계산한 결과이고, 길쭉한 골짜기라서 처음에는 좌우로 흔들립니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-story-timeline.ko.png" alt="가로 시간선 위에 점 세 개. 1847년 코시: 방정식의 제곱합을 줄이려 기울기의 반대로 걷는다. 1907년 아다마르: 비슷한 제안. 1944년 커리: 수렴 연구."><figcaption>이야기에 나온 세 시점을 연도 간격에 맞춰 늘어놓았습니다. 첫 기록에서 수렴 연구까지 거의 100년이 걸렸습니다.</figcaption></figure>
 <p>이 장의 SGD가 바로 이 걸음입니다. 손실이 낮은 곳을 찾아, 기울기의 반대 방향으로 걸음 크기만큼 움직입니다. 걸음이 너무 크면 건너편 벽에 부딪히고, 너무 작으면 오래 걸립니다. 모멘텀과 Adam은 이 걸음을 더 잘 걷게 하는 방법들입니다.</p>
 <p class="story-source">출처: <a href="https://ems.press/content/book-chapter-files/27368?nt=1">Lemaréchal — Cauchy and the Gradient Method (EMS Press)</a> · <a href="https://en.wikipedia.org/wiki/Gradient_descent">Wikipedia — Gradient descent</a></p>
 </div>
 <p>신경망 학습도 똑같습니다. 같은 데이터, 같은 신경망이라도 옵티마이저와 시작 가중치를 잘못 고르면 학습이 아예 안 되거나 며칠이 걸립니다. 반대로 좋은 선택을 하면 몇 분 만에 끝납니다. 요즘의 대형 언어 모델 학습도 이 장에서 배우는 AdamW와 코사인 스케줄 같은 도구를 거의 그대로 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-three-choices.ko.png" alt="안개 구름 속에 사람 모양이 서 있다. 초록 상자 하나는 방향은 기울기가 알려 준다고 말하고, 주황 상자 셋은 보폭은 얼마로, 어디서 출발, 가파른 곳과 완만한 곳은 어떻게를 묻는다."><figcaption>기울기는 방향만 알려 줍니다. 보폭, 출발점, 지형에 따른 걸음걸이는 우리가 정해야 하는 것이고, 이 장이 다루는 내용입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. SGD: 기울기의 반대로 한 걸음</h2>
+<h2 id="s1-ko">1. SGD: 기울기의 반대로 한 걸음</h2>
 <div class="intuition">
 <p>가장 단순한 걷기 규칙입니다. 발밑이 가파르게 내려가는 쪽으로, 보폭만큼 한 걸음 갑니다. 보폭이 너무 작으면 하루 종일 걸리고, 너무 크면 골짜기 바닥을 건너뛰어 반대편 벽에 부딪힙니다.</p>
 </div>
@@ -351,6 +370,7 @@
 <p>식은 한 줄입니다.</p>
 <p class="formula">w ← w − η · g</p>
 <p class="read">읽는 법: "새 w는 옛 w에서, 학습률 η(에타)와 기울기 g의 곱을 뺀 것." 화살표 ←는 "이 값으로 바꾼다"는 뜻입니다. 기울기는 손실이 늘어나는 방향이므로 빼야 내려갑니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-step-size.ko.png" alt="걸음 수에 따른 위치 w의 선 그래프 세 개. 보폭 0.05는 1에서 0.43까지 천천히 내려가고, 0.45는 바로 0 근처에 닿고, 1.05는 0을 지나쳐 부호를 바꾸며 점점 커진다."><figcaption>같은 규칙 w ← w − η·g를 f(w) = w²에서 세 가지 보폭으로 걸었습니다. 너무 작으면 느리고, 너무 크면 바닥을 건너뛰어 오히려 멀어집니다. 이 그래프는 설명을 위해 스크립트에서 계산한 것입니다.</figcaption></figure>
 <p>예제 <a href="#ex-optimizers">optimizers.py</a>의 지형은 길고 좁은 골짜기 f(x, y) = x²/20 + y²입니다. 가로(x)로는 아주 완만하고 세로(y)로는 가파릅니다. 출발점 (−7, 2), 학습률 0.95로 SGD 세 걸음을 손으로 해 봅시다. 기울기는 (x/10, 2y)입니다.</p>
 <table>
 <tr><th>걸음</th><th>기울기 (x, y)</th><th>계산</th><th>새 점</th><th>높이 f</th></tr>
@@ -359,8 +379,9 @@
 <tr><td>3</td><td>(−0.573, 3.240)</td><td>(−5.733 + 0.544, 1.62 − 3.078)</td><td>(−5.189, −1.458)</td><td>3.472</td></tr>
 </table>
 <p>y 값이 2 → −1.8 → 1.62 → −1.458로 부호를 바꾸며 왔다 갔다 합니다. 세로 방향은 가파르기 때문에 보폭 0.95가 골짜기 바닥을 건너뛰는 것입니다. 반면 x 방향은 기울기가 작아서 −7 → −6.3 → −5.7로 아주 느리게 다가갑니다. 이것이 <strong>지그재그</strong>입니다. 학습률을 더 줄이면 지그재그는 사라지지만 x 방향이 더 느려집니다. 이 딜레마를 풀려고 다음 옵티마이저들이 나왔습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-zigzag.ko.png" alt="타원형 등고선 위에 SGD 점 네 개가 선으로 이어져 있다. 출발점 (−7, 2)에서 위아래로 번갈아 움직이며 오른쪽으로 조금씩 가고, 별 표시의 골짜기 바닥은 멀리 있다."><figcaption>표의 세 걸음을 그대로 그렸습니다. 가파른 y 방향으로는 왔다 갔다 하고, 완만한 x 방향으로는 조금밖에 나아가지 못합니다.</figcaption></figure>
 
-<h2>2. 모멘텀: 굴러가는 공</h2>
+<h2 id="s2-ko">2. 모멘텀: 굴러가는 공</h2>
 <div class="intuition">
 <p>얼음 위의 공은 경사를 따라 구르며 속도가 붙습니다. 같은 방향으로 계속 밀리면 점점 빨라지고, 이쪽저쪽으로 번갈아 밀리면 힘이 서로 지워져서 제자리 근처에서 움직입니다. 모멘텀은 이 "관성"을 옵티마이저에 넣은 것입니다.</p>
 </div>
@@ -369,11 +390,12 @@
 <dt>속도 (velocity) v</dt><dd>옛 속도의 일부와 새 기울기의 힘을 합친, 옵티마이저가 기억하는 숫자</dd>
 </dl></div>
 <p>숫자로 확인해 봅시다. β = 0.9, 학습률 0.1이라 하고 속도를 v ← 0.9v − 0.1g로 갱신합니다. 기울기가 계속 g = 1이면 속도는 −0.1, −0.19, −0.271로 점점 커집니다. 기울기가 +1, −1, +1로 번갈아 오면 −0.1, +0.01, −0.091로 거의 제자리입니다. 같은 방향으로는 가속하고 지그재그는 눌러 줍니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-velocity.ko.png" alt="막대 그래프 두 개. 왼쪽은 기울기가 계속 1일 때 속도 −0.1, −0.19, −0.271로 막대가 길어진다. 오른쪽은 기울기가 +1, −1, +1로 번갈아 올 때 −0.1, 0.01, −0.091로 막대가 짧다."><figcaption>같은 방향으로 밀면 속도가 쌓이고, 번갈아 밀면 서로 지워집니다. 이것이 모멘텀이 지그재그를 눌러 주는 이유입니다.</figcaption></figure>
 <p class="formula">v ← β·v − η·g ,  w ← w + v</p>
 <p class="read">읽는 법: "새 속도는 옛 속도의 β배(보통 0.9)에서 학습률×기울기를 뺀 것. 그다음 w에 속도를 더한다." β가 클수록 과거를 오래 기억합니다.</p>
 <p>그림 <code>optimizers.png</code>에서 모멘텀은 지그재그 없이 부드럽게 골짜기 쪽으로 내려오지만, 속도가 붙은 채라 바닥을 지나쳐 반대편으로 올라갔다가 돌아옵니다. 30걸음 뒤의 위치는 (0.896, 0.088)이고 높이는 f = 0.0479입니다. 속도가 붙은 채 바닥을 지나쳤기 때문에 이 시점의 높이는 SGD의 0.0133보다 높습니다. 그래도 지그재그 없이 x 방향으로 빠르게 전진했다는 점이 모멘텀의 장점입니다.</p>
 
-<h2>3. AdaGrad와 Adam: 좌표마다 다른 보폭</h2>
+<h2 id="s3-ko">3. AdaGrad와 Adam: 좌표마다 다른 보폭</h2>
 <div class="intuition">
 <p>가파른 비탈에서는 조심조심, 평평한 길에서는 성큼성큼 걷는 등산객을 떠올려 보세요. 가중치마다 지금까지 겪은 기울기의 크기를 기억해 두었다가, 큰 기울기를 많이 겪은 가중치는 보폭을 줄이고 작은 기울기만 겪은 가중치는 보폭을 키웁니다.</p>
 </div>
@@ -383,9 +405,11 @@
 <dt>편향 보정 (bias correction)</dt><dd>평균을 0에서 시작하는 바람에 처음 몇 걸음에서 값이 작게 나오는 것을 바로잡는 나눗셈</dd>
 </dl></div>
 <p>AdaGrad를 손으로 해 봅시다. 첫 걸음에서 기울기가 (0.7, 4)라면 h = (0.49, 16)이고, 걸음은 학습률 × g/√h입니다. 0.7/√0.49 = 1, 4/√16 = 1이므로 두 좌표 모두 정확히 "학습률 × 1"만큼 움직입니다. 기울기가 5배 넘게 달랐는데도 보폭이 같아졌습니다. 가파른 방향과 완만한 방향이 똑같이 움직이게 되어 골짜기에서 곧장 바닥으로 갑니다. 그림에서 AdaGrad는 가장 곧은 길을 갔고, 30걸음 뒤 f = 0.0007로 가장 가깝습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-adagrad-step.ko.png" alt="표 모양의 두 줄. x 줄은 기울기 0.7, h 0.49, 0.7 나누기 0.7은 1, 걸음은 학습률 곱하기 1. y 줄은 기울기 4, h 16, 4 나누기 4는 1, 걸음은 학습률 곱하기 1."><figcaption>기울기가 5배 넘게 달라도 g ÷ √h는 둘 다 1이 되어, 두 좌표가 같은 크기만큼 움직입니다.</figcaption></figure>
 <p class="formula">h ← h + g² ,  w ← w − η · g / √h</p>
 <p class="read">읽는 법: "h에 이번 기울기의 제곱을 더하고, w에서 학습률×기울기를 √h로 나눈 값을 뺀다." 모든 계산은 가중치(좌표)마다 따로 합니다. h는 계속 커지기만 하므로 보폭이 점점 줄어듭니다.</p>
 <p>Adam은 두 아이디어를 합칩니다. 기울기의 평균(모멘텀) m과 기울기 제곱의 평균 v를 모두 기억하고, 보폭은 학습률 × m/√v로 정합니다. 그런데 m과 v를 0에서 시작하므로 첫 걸음에서는 너무 작습니다. 기울기가 계속 2라면 m<sub>1</sub> = 0.1×2 = 0.2이지만 진짜 평균은 2입니다. <strong>편향 보정</strong>은 0.2를 (1 − 0.9)로 나눠 2로 되돌립니다. 같은 방식으로 v<sub>1</sub> = 0.001×4 = 0.004를 (1 − 0.999)로 나누면 4가 됩니다. 그러면 첫 걸음은 학습률 × 2/√4 = 학습률 × 1로, 기울기 크기와 상관없이 "학습률만큼"이 됩니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-bias-correction.ko.png" alt="두 줄의 계산 흐름. m1은 0.1 × 2 = 0.2에서 (1 − 0.9)로 나누어 2가 된다. v1은 0.001 × 4 = 0.004에서 (1 − 0.999)로 나누어 4가 된다. 아래에 첫 걸음은 학습률 × 2 ÷ √4 = 학습률 × 1이라고 적혀 있다."><figcaption>0에서 시작한 평균은 처음에 너무 작습니다. 편향 보정이 진짜 값 2와 4로 되돌려 줍니다.</figcaption></figure>
 <p>30걸음 결과를 비교해 봅시다. 같은 출발점이지만 옵티마이저마다 손으로 고른 학습률을 썼습니다.</p>
 <table>
 <tr><th>옵티마이저</th><th>학습률</th><th>30걸음 뒤 위치</th><th>높이 f</th></tr>
@@ -394,9 +418,10 @@
 <tr><td>AdaGrad</td><td>1.5</td><td>(−0.120, 0.000)</td><td>0.0007</td></tr>
 <tr><td>Adam</td><td>0.3</td><td>(0.136, 0.318)</td><td>0.1022</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-optimizer-results.ko.png" alt="가로 막대 네 개(로그 눈금). 30걸음 뒤 높이 f는 SGD 0.0133, 모멘텀 0.0479, AdaGrad 0.0007, Adam 0.1022이다."><figcaption>표의 마지막 열을 막대로 그렸습니다. 막대가 짧을수록 바닥에 가깝습니다. 이 장난감 문제에서의 결과일 뿐 일반 법칙이 아닙니다.</figcaption></figure>
 <p>이 장난감 문제에서는 AdaGrad가 가장 좋았지만 이것을 일반 법칙으로 받아들이면 안 됩니다. Adam은 30걸음째에도 아직 자리를 잡는 중이고, 100걸음을 주면 다릅니다(예제의 "해 보기"). 모든 문제에서 이기는 옵티마이저는 없습니다. 실제 신경망에서는 Adam이 가장 흔한 첫 선택이고, 잘 조정한 모멘텀 SGD도 많은 이미지 모델에서 여전히 쓰입니다.</p>
 
-<h2>4. AdamW와 가중치 감쇠</h2>
+<h2 id="s4-ko">4. AdamW와 가중치 감쇠</h2>
 <div class="intuition">
 <p>정원사가 모든 가지를 조금씩 매번 쳐내면 어떤 가지도 너무 크게 자라지 못합니다. 가중치도 그렇습니다. 학습할 때마다 가중치를 아주 조금 줄여 주면, 정말 필요한 가중치만 크게 남고 나머지는 0 근처에 머뭅니다. 이것이 <strong>가중치 감쇠</strong>입니다.</p>
 </div>
@@ -412,10 +437,11 @@
 <tr><td>3</td><td>1.0000</td><td>0.8574</td></tr>
 <tr><td>5</td><td>1.0000</td><td>0.7738</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-weight-decay.ko.png" alt="걸음 0부터 5까지의 선 그래프 두 개. Adam의 가중치는 1.0에서 변하지 않고, AdamW의 가중치는 0.95, 0.9025, 0.8574, 0.8145, 0.7738로 줄어든다."><figcaption>기울기가 0이어도 AdamW는 매 걸음 가중치를 0.95배로 줄입니다. 걸음 0은 시작값 1.0입니다.</figcaption></figure>
 <p>Adam은 기울기가 0이면 움직이지 않지만, AdamW는 가중치를 계속 0 쪽으로 당깁니다. 가중치 감쇠가 왜 신경망에 이로운지는 <a class="xref" href="../regularization/" title="과적합 막기">25장</a>에서 자세히 봅니다. 여기서는 "AdamW = Adam + 매 걸음 가중치 줄이기"만 기억하세요.</p>
 <p><strong>더 알아보기 (선택):</strong> 뉴턴 방법은 기울기뿐 아니라 "기울기가 얼마나 빨리 변하는가"(이계도함수)까지 써서 골짜기 바닥으로 곧장 뛰어가는 방법입니다. 한 변수의 경우 x ← x − f′(x)/f″(x)입니다. <a class="xref" href="../backprop/" title="손실과 역전파">23장</a>의 예제 mini_autograd.py가 f(x) = x⁴ − 2x²에서 뉴턴 방법을 시험합니다. 매개변수가 수백만 개인 신경망에서는 이계도함수가 너무 비싸서 Adam 같은 1차 방법이 주로 쓰입니다.</p>
 
-<h2>5. 학습률 스케줄: 보폭을 시간에 따라 바꾸기</h2>
+<h2 id="s5-ko">5. 학습률 스케줄: 보폭을 시간에 따라 바꾸기</h2>
 <div class="intuition">
 <p>마라톤 선수는 처음에 몸을 풀고, 중간에는 힘차게 달리고, 결승선 가까이서는 속도를 조절합니다. 학습률도 그렇게 바꾸면 좋습니다. 처음에는 천천히 올리고(워밍업), 크게 탐색한 다음, 끝에는 아주 작게 줄여서 좋은 바닥에 자리 잡습니다.</p>
 </div>
@@ -438,8 +464,9 @@
 <tr><td>1000</td><td>0.000000</td><td>끝</td></tr>
 </table>
 <p>걸음 550을 손으로 확인해 봅시다. 진행도 = (550 − 100)/(1000 − 100) = 0.5이고 cos(π × 0.5) = 0이므로, 학습률 = 0.001 × 0.5 × (1 + 0) = 0.0005입니다. 표와 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-lr-schedule.ko.png" alt="걸음 0에서 1000까지의 학습률 곡선. 0에서 100까지 직선으로 올라 최고값 1(× 0.001)에 닿고, 그 뒤 코사인 모양으로 내려와 걸음 550에서 0.5, 걸음 1000에서 0이 된다. 걸음 50, 325, 775에도 점이 있다."><figcaption>표의 일곱 점을 곡선 위에 찍었습니다. 앞의 100걸음이 워밍업이고, 뒤는 부드러운 코사인 감소입니다.</figcaption></figure>
 
-<h2>6. 초기화: 신호가 살아남게 하는 출발점</h2>
+<h2 id="s6-ko">6. 초기화: 신호가 살아남게 하는 출발점</h2>
 <div class="intuition">
 <p>전화기 놀이를 해 봅시다. 열 사람이 줄을 서서 말을 전하는데, 사람마다 소리를 절반으로 줄이면 맨 끝에서는 아무 소리도 안 들립니다. 반대로 사람마다 두 배로 키우면 끝에서는 고막이 터질 지경이 됩니다. 신경망도 층마다 가중치를 곱하므로, 가중치의 크기가 조금만 어긋나도 열 층을 지나면 신호가 사라지거나 폭발합니다.</p>
 </div>
@@ -450,6 +477,7 @@
 <dt>He 초기화</dt><dd>표준편차를 √(2/n)으로 정하는 방법. 입력의 절반을 0으로 만드는 ReLU에 맞다</dd>
 </dl></div>
 <p>가장 단순한 모습부터 봅시다. 예제 <a href="#ex-init">init.py</a>의 첫 줄은 같은 수를 열 번 곱합니다. 0.5를 열 번 곱하면 0.000977, 1.0이면 1, 2.0이면 1024입니다. 층마다 신호가 곱해지는 비율이 조금만 달라도 열 층 뒤에는 천 배 차이가 납니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-telephone.ko.png" alt="점 열 개가 선으로 이어진 줄 세 개. 사람마다 ×0.5이면 점이 작아져 결과 0.000977, ×1.0이면 크기가 같아 결과 1, ×2.0이면 점이 커져 결과 1024."><figcaption>같은 수를 열 번 곱한 결과입니다. 비율이 조금만 달라도 열 번 뒤에는 천 배 넘게 차이가 납니다. 점의 크기는 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이제 진짜 실험입니다. 무작위 입력 1,000개를 단위 100개짜리 층 10개에 통과시키고, 각 층 뒤 출력의 표준편차를 봅니다. 이상적으로는 계속 1 근처여야 합니다. 층의 출력 하나는 입력 100개에 가중치를 곱해 더한 것이므로, 가중치의 표준편차가 σ이면 신호의 퍼짐은 층마다 대략 √100 × σ = 10σ배가 됩니다. σ = 0.01이면 층마다 0.1배로 줄고, σ = 1.0이면 10배로 늘어납니다. 아래 표는 1, 4, 7, 10번째 층 뒤의 표준편차입니다.</p>
 <table>
 <tr><th>가중치 크기</th><th>tanh: 1 → 4 → 7 → 10층</th><th>ReLU: 1 → 4 → 7 → 10층</th></tr>
@@ -458,13 +486,16 @@
 <tr><td>Xavier, 1/√n</td><td>0.630 → 0.353 → 0.269 → 0.227</td><td>0.585 → 0.180 → 0.0478 → 0.0172 (천천히 사라짐)</td></tr>
 <tr><td>He, √(2/n)</td><td>0.719 → 0.577 → 0.552 → 0.553</td><td>0.825 → 0.958 → 1.40 → 1.41 (안정)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-signal-by-layer.ko.png" alt="로그 눈금 선 그래프 두 개, tanh와 ReLU. 층 1, 4, 7, 10에서 출력의 표준편차를 네 가지 초기화로 그렸다. 표준편차 0.01은 10의 −10제곱 근처까지 떨어지고, ReLU의 표준편차 1.0은 2.42e+08까지 올라가며, He는 1 근처에 머문다."><figcaption>표의 숫자를 선으로 이은 것입니다. 점선이 이상적인 1이고, 이 선 근처에 머무는 초기화가 신호를 살립니다.</figcaption></figure>
 <p>표준편차 0.01은 두 활성화 함수 모두에서 신호가 층마다 약 1/10로 줄어 열 층 뒤에는 0이 됩니다. 표준편차 1.0은 ReLU에서 폭발합니다. 그런데 tanh에서는 출력이 0.958 근처에 얌전히 머물러서 건강해 보입니다. 속을 보면 사실이 아닙니다. tanh는 출력을 −1과 1 사이로 눌러 버리기 때문에 폭발하는 대신 <strong>포화</strong>됩니다. 예제는 열 층 뒤에 출력이 ±0.99를 넘는 단위의 비율을 세는데, 무려 78%입니다. 포화된 tanh의 기울기는 거의 0이라 학습 신호가 통과하지 못합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-tanh-saturation.ko.png" alt="왼쪽은 tanh 곡선으로, 출력이 ±0.99를 넘는 위아래 띠가 붉게 칠해져 있고 그곳에서 곡선이 거의 평평하다. 오른쪽은 10×10 칸 중 78칸이 붉은 격자로, 단위 100개 중 78개가 포화되었음을 보여 준다."><figcaption>tanh는 큰 값을 ±1 근처로 눌러 버려서 평평한 곳에서는 기울기가 거의 0입니다. 표준편차 1.0에서는 78%가 그 상태입니다.</figcaption></figure>
 <p>해결책은 층의 크기에 맞춰 가중치를 정하는 것입니다. 입력이 n개이면 σ = 1/√n(Xavier)이나 σ = √(2/n)(He)를 씁니다. n = 100에서 Xavier는 σ = 0.1이라 층마다 10σ = 1배로 신호가 유지되고, He는 √2배 큽니다. ReLU가 입력의 절반(음수)을 0으로 만들어 신호를 줄이기 때문에, 그만큼 보충하는 것입니다. 표에서 He + ReLU는 1.40 근처에 안정적으로 머물고, Xavier + tanh는 완만히 줄어들 뿐 사라지지 않습니다.</p>
 <p class="formula">Xavier: σ = 1/√n ,  He: σ = √(2/n)</p>
 <p class="read">읽는 법: "가중치의 표준편차 시그마는, Xavier에서는 1을 n의 제곱근으로 나눈 값, He에서는 2를 n으로 나눈 값의 제곱근." n은 그 층으로 들어오는 입력의 수입니다.</p>
 <p>규칙을 정리하면 tanh와 시그모이드에는 Xavier, ReLU에는 He입니다. 파이토치 같은 라이브러리가 기본으로 알맞은 초기화를 해 주므로 직접 쓸 일은 드물지만, 직접 신경망을 만들 때 가중치를 모두 0이나 같은 값으로 시작하면 안 된다는 것은 꼭 기억하세요. 예제 마지막 실험에서 모든 가중치를 0.5로 시작하면 은닉 단위 세 개가 똑같은 계산을 하고 똑같은 기울기를 받습니다. 500걸음 뒤 <code>W1</code>의 세 열이 모두 2.033으로 같고, XOR 답은 [0.5 0.66 0.66 0.66]으로 풀지 못합니다. 무작위로 시작하는 또 하나의 이유는 단위들이 서로 달라지게 하기 위해서입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-same-weights.ko.png" alt="왼쪽은 입력 x1, x2에서 은닉 단위 h1, h2, h3으로 이어진 신경망으로, 모두 0.5로 시작한다. 가운데는 500걸음 뒤 W1의 2×3 표로 여섯 칸이 모두 2.033이다. 오른쪽 상자에는 XOR 답 [0.5 0.66 0.66 0.66]이 적혀 있다."><figcaption>모든 가중치를 같은 값으로 시작하면 세 은닉 단위가 늘 똑같이 움직여 한 개와 다를 바 없습니다.</figcaption></figure>
 
-<h2>7. 기울기 소실과 폭주</h2>
+<h2 id="s7-ko">7. 기울기 소실과 폭주</h2>
 <div class="intuition">
 <p>앞 절에서 신호가 앞으로 가며 사라지거나 폭발했습니다. 기울기는 같은 길을 <strong>거꾸로</strong> 갑니다. 역전파는 층마다 곱셈을 하기 때문에, 같은 문제가 거꾸로도 생깁니다. 맨 앞 층에 도착한 기울기가 너무 작으면 그 층은 사실상 아무것도 배우지 못합니다.</p>
 </div>
@@ -481,10 +512,11 @@
 <tr><td>표준편차 1.0</td><td>4.65e+03</td><td>3.85e+02</td><td>2.99e+01</td><td>2.31</td></tr>
 <tr><td>Xavier</td><td>0.212</td><td>0.412</td><td>0.581</td><td>0.861</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-gradient-by-layer.ko.png" alt="로그 눈금 선 그래프. 층 1, 4, 7, 10에 도착한 기울기의 표준편차를 세 가지 초기화로 그렸다. 표준편차 0.01은 맨 앞 층에서 8.26e−11로 떨어지고, 표준편차 1.0은 맨 앞 층에서 4,650으로 커지며, Xavier는 0.212에서 0.861 사이에 머문다."><figcaption>기울기는 오른쪽 끝에서 왼쪽으로 가며 층마다 곱해집니다. 그래서 왼쪽 끝에서 소실과 폭주가 가장 크게 드러납니다.</figcaption></figure>
 <p>표준편차 0.01에서는 맨 앞 층의 기울기가 10<sup>−11</sup>입니다. 이 층의 가중치는 사실상 학습되지 않습니다(소실). 표준편차 1.0에서는 거꾸로 맨 앞 층의 기울기가 4,650이나 되어 한 걸음에 가중치를 내동댕이칩니다(폭주). Xavier만 모든 층에서 같은 크기 범위를 유지합니다.</p>
 <p>처방은 이 과목에서 차례로 만날 것들입니다. 적절한 초기화(이 장), ReLU 계열 활성화(<a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>), 층마다 숫자를 다듬는 정규화(<a class="xref" href="../regularization/" title="과적합 막기">25장</a>), 잔차 연결(<a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>), 게이트로 기억을 조절하는 LSTM(<a class="xref" href="../sequences/" title="RNN과 LSTM">28장</a>), 그리고 기울기 클리핑입니다.</p>
 
-<h2>8. GPU와 혼합 정밀도</h2>
+<h2 id="s8-ko">8. GPU와 혼합 정밀도</h2>
 <div class="intuition">
 <p>은행 창구가 한 개인 곳에서 계산 천 건을 처리하면 오래 걸립니다. 창구가 수천 개인 곳에서 한 건씩 나눠 맡으면 순식간입니다. GPU는 단순한 계산을 수천 개씩 동시에 하는 칩이고, 신경망 학습의 대부분이 바로 이런 큰 행렬 곱셈입니다.</p>
 </div>
@@ -493,9 +525,11 @@
 <dt>정밀도 (precision)</dt><dd>숫자를 저장하는 데 쓰는 비트 수. 32비트(float32)는 정밀하고, 16비트(float16, bfloat16)는 절반의 메모리만 쓰지만 거칠다</dd>
 <dt>혼합 정밀도 (mixed precision)</dt><dd>대부분의 계산은 16비트로, 중요한 가중치는 32비트 원본으로 보관하는 방법</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-many-counters.ko.png" alt="왼쪽은 주황 점 다섯 개가 줄을 서서 창구 한 개로 들어가는 모습, 오른쪽은 4×12 칸의 초록 격자로 창구 수천 개를 나타낸다."><figcaption>은행 창구 비유입니다. 한 곳에서 차례로 하는 것과 여러 곳에서 나눠 동시에 하는 것의 차이입니다. 칸의 수는 실제 GPU의 숫자가 아닙니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>혼합 정밀도는 대부분의 숫자를 32비트 대신 16비트로 저장하고 곱해서 메모리를 대략 절반으로 줄이고 계산도 빠르게 합니다. 그런데 16비트는 거칩니다. 예제에서 1.0에 0.0001을 더해 보면 float32는 1.0001이지만 float16은 1.0 그대로입니다. float16에서 1.0 바로 다음 숫자가 1.001이라서 0.0001짜리 갱신은 반올림되어 사라지기 때문입니다. 학습의 갱신은 작은 숫자의 더하기가 수없이 쌓이는 것이므로, 이렇게 사라지면 학습이 멈춥니다. 그래서 가중치는 32비트 원본을 따로 두고, 계산만 16비트로 합니다. GPU 하드웨어는 <a class="xref" href="../ai-systems/" title="AI 시스템과 하드웨어">48장</a>에서 더 자세히 봅니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/training/media/fig-float-rounding.ko.png" alt="float16의 수직선에 눈금 1.0과 1.001이 있고, 1.0 + 0.0001은 두 눈금 사이의 빈 원이며 화살표가 가까운 눈금 1.0으로 되돌아간다. 아래 상자에는 float32가 1.0 + 0.0001 = 1.0001로 적혀 있다."><figcaption>float16에서는 1.0 다음 눈금이 1.001이라서 0.0001짜리 갱신이 반올림으로 사라집니다. float32는 이것을 담을 수 있습니다. 눈금 사이 거리는 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>SGD</strong>는 기울기의 반대로 학습률만큼 가는 가장 단순한 규칙이지만, 좁은 골짜기에서는 지그재그합니다.</li>
@@ -507,7 +541,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 모멘텀(β = 0.9, 학습률 0.1)에서 속도가 v ← 0.9v − 0.1g이고 v의 처음 값이 0입니다. 기울기가 g = 2, 2, 2로 세 번 계속될 때 세 걸음 뒤의 속도를 구하세요. <em>힌트: v₁ = −0.2에서 시작해 한 걸음씩 계산하세요.</em></li>
@@ -1124,9 +1158,13 @@ answers for XOR: [0.5  0.66 0.66 0.66]</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/24-training.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/24-training.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-optimizers"><span lang="en">SGD, Momentum, AdaGrad, Adam and AdamW</span><span lang="ko">SGD, 모멘텀, AdaGrad, Adam, AdamW</span></a></li><li><a href="#ex-init"><span lang="en">Why the starting weights matter</span><span lang="ko">시작 가중치가 중요한 이유</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Cauchy's way downhill (1847)</a></li></ul></li><li><a href="#s1-en">1. SGD: one step against the gradient</a></li><li><a href="#s2-en">2. Momentum: a rolling ball</a></li><li><a href="#s3-en">3. AdaGrad and Adam: a different stride for each coordinate</a></li><li><a href="#s4-en">4. AdamW and weight decay</a></li><li><a href="#s5-en">5. Learning-rate schedules: changing the stride over time</a></li><li><a href="#s6-en">6. Initialization: a starting point that keeps the signal alive</a></li><li><a href="#s7-en">7. Vanishing and exploding gradients</a></li><li><a href="#s8-en">8. GPUs and mixed precision</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>코시의 내리막길 (1847년)</a></li></ul></li><li><a href="#s1-ko">1. SGD: 기울기의 반대로 한 걸음</a></li><li><a href="#s2-ko">2. 모멘텀: 굴러가는 공</a></li><li><a href="#s3-ko">3. AdaGrad와 Adam: 좌표마다 다른 보폭</a></li><li><a href="#s4-ko">4. AdamW와 가중치 감쇠</a></li><li><a href="#s5-ko">5. 학습률 스케줄: 보폭을 시간에 따라 바꾸기</a></li><li><a href="#s6-ko">6. 초기화: 신호가 살아남게 하는 출발점</a></li><li><a href="#s7-ko">7. 기울기 소실과 폭주</a></li><li><a href="#s8-ko">8. GPU와 혼합 정밀도</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-optimizers"><span lang="en">SGD, Momentum, AdaGrad, Adam and AdamW</span><span lang="ko">SGD, 모멘텀, AdaGrad, Adam, AdamW</span></a></li><li><a href="#ex-init"><span lang="en">Why the starting weights matter</span><span lang="ko">시작 가중치가 중요한 이유</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

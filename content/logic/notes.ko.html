@@ -9,6 +9,7 @@
 <p>"모든 포유류는 새끼에게 젖을 먹인다. 고래는 포유류이다. 그러므로 고래는 새끼에게 젖을 먹인다." 이 결론을 끌어내는 데 고래를 직접 본 적이 있을 필요는 없습니다. 앞의 두 문장이 참이기만 하면 결론은 반드시 참입니다. 이렇게 <strong>이미 아는 것에서 반드시 따라 나오는 것을 끌어내는 일</strong>이 논리적 추론입니다.</p>
 </div>
 <p>이 방법에는 학습으로는 얻기 어려운 두 가지 강점이 있습니다. 첫째, 결론이 <strong>틀릴 수 없습니다</strong>. 전제가 참이면 결론도 참입니다. 둘째, 모든 결론에 <strong>이유가 붙습니다</strong>. "이 규칙과 저 사실에서 나왔다"고 설명할 수 있습니다. 병원의 진단 보조, 세금 계산 규칙, 법률 조항 검토, 소프트웨어 검증처럼 틀리면 안 되고 설명이 필요한 곳에서 지금도 규칙과 논리가 쓰입니다. 데이터에서 배우는 AI(3부)가 대세가 된 지금도, 학습된 모델에 명시적인 규칙과 지식을 곁들여 신뢰성과 설명을 얻으려는 시도가 이어지고 있습니다.</p>
+<figure class="note-figure"><img src="media/fig-whale-syllogism.ko.png" alt="왼쪽에 파란 상자 두 개, 모든 포유류는 새끼에게 젖을 먹인다와 고래는 포유류이다. 두 상자에서 화살표가 오른쪽 초록 상자 그러므로 고래는 새끼에게 젖을 먹인다로 향한다."><figcaption>앞의 두 문장이 참이기만 하면 결론은 반드시 참이고, 어느 문장에서 나왔는지 이유도 함께 보입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>1. 지식 기반 에이전트</h2>
 <div class="intuition">
@@ -26,7 +27,9 @@
     행동 = ASK(지식베이스, "지금 무엇을 해야 하지?")
     TELL(지식베이스, 행동을 나타내는 문장)
     return 행동</code></pre>
+<figure class="note-figure"><img src="media/fig-tell-ask-loop.ko.png" alt="왼쪽 지각 상자에서 TELL 화살표가 가운데 지식 베이스 상자로 가고, 지식 베이스에서 ASK 화살표가 오른쪽 행동 상자로 간다. 행동에서 지식 베이스로 점선 TELL 화살표가 되돌아온다."><figcaption>에이전트가 하는 일은 넣기(TELL)와 묻기(ASK) 두 가지뿐입니다. 한 행동도 다시 지식 베이스에 넣습니다.</figcaption></figure>
 <p>이 설계는 <strong>선언적</strong>입니다. 에이전트에게 "무엇이 참인가"를 알려 주기만 하고 "어떻게 행동하라"고는 쓰지 않으며, 일반적인 추론 절차가 결과를 알아서 끌어냅니다. 그래서 프로그램을 고치지 않고 지식을 더하거나 바로잡을 수 있습니다.</p>
+<figure class="note-figure"><img src="media/fig-recipe-vs-knowledge.ko.png" alt="왼쪽은 양파 썰기, 볶기, 줄임표가 화살표로 이어진 순서이고 아래에 바뀌면 순서를 새로 외움이라고 적혀 있다. 오른쪽은 재료와 요리 원리를 아는 지식 상자에서 그때그때 판단으로 가는 화살표이고 아래에 바뀌면 지식만 고침이라고 적혀 있다."><figcaption>순서를 외운 사람은 상황이 바뀌면 처음부터 다시 외워야 하지만, 지식을 가진 사람은 지식만 고치면 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>2. 명제 논리</h2>
 <div class="intuition">
@@ -43,6 +46,7 @@
 <h3>불의 《사고의 법칙》에서 섀넌의 스위치까지 (1854년, 1937년)</h3>
 <p>1854년 영국의 수학자 조지 불은 《사고의 법칙》이라는 책을 냈습니다. 그는 당시 아일랜드 코크의 대학에서 가르치고 있었습니다. 불의 생각은 이랬습니다. "그리고", "또는", "아니다" 같은 말로 하는 추론도 수학의 식처럼 규칙에 따라 계산할 수 있다는 것입니다. 철학의 한 갈래였던 논리가 대수가 되었습니다. 하지만 그때는 이것이 어디에 쓰일지 아는 사람이 별로 없었습니다.</p>
 <p>83년이 지난 1937년, 미국 MIT의 대학원생 클로드 섀넌이 석사 논문 〈계전기와 스위치 회로의 기호 분석〉에서 연결고리를 찾았습니다. 전화 교환기에 쓰는 전기 스위치(계전기) 회로가 불의 논리와 똑같은 규칙을 따른다는 것입니다. 스위치 두 개를 한 줄로 이으면 둘 다 닫혀야 전류가 흐르니 "그리고(AND)"이고, 나란히 이으면 하나만 닫혀도 흐르니 "또는(OR)"입니다. 그러니 논리식을 회로로 만들 수 있고, 거꾸로 복잡한 회로를 논리식으로 간단하게 고칠 수도 있습니다. 이 논문은 디지털 회로 이론의 바탕이 되었다고 평가받습니다.</p>
+<figure class="story-figure"><img src="media/fig-story-boole-to-shannon.ko.png" alt="1854년과 1937년을 점으로 찍은 가로 시간선과 그 사이의 83년 화살표. 1854년 아래에는 불의 《사고의 법칙》, 1937년 아래에는 섀넌의 석사 논문 상자가 있다."><figcaption>불이 논리를 계산할 수 있는 규칙으로 만들고 83년 뒤 섀넌이 스위치 회로가 같은 규칙을 따른다는 것을 보였습니다. 직렬은 AND, 병렬은 OR입니다.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.ko.png" alt="왼쪽은 전지, 스위치 A와 B, 전구를 한 줄로 이은 회로와 진리표로, 둘 다 닫힐 때만 전구가 켜진다. 오른쪽은 스위치 A와 B를 나란히 이은 회로와 진리표로, 하나라도 닫히면 전구가 켜진다."><figcaption>왼쪽은 직렬(AND), 오른쪽은 병렬(OR)입니다. 표의 켜짐과 꺼짐은 회로의 규칙을 프로그램이 계산한 값이며, 이 절에서 배울 진리표와 같은 모양입니다.</figcaption></figure>
 <p>이 절의 명제 논리가 바로 이것입니다. 참과 거짓만 다루는 문장을 ∧, ∨ 같은 연결사로 이어 새 문장을 만들고, 진리표로 그 값을 따집니다. 컴퓨터가 논리 기호를 계산할 수 있는 까닭이 여기에 있습니다. 컴퓨터 안의 수많은 스위치가 바로 이 규칙대로 움직이기 때문입니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Claude_Shannon">Wikipedia — Claude Shannon</a> · <a href="https://en.wikipedia.org/wiki/George_Boole">Wikipedia — George Boole</a></p>
@@ -56,6 +60,7 @@
 <tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
 </table>
 <p>가장 헷갈리는 것은 "이면"(⇒)입니다. "P이면 Q"는 <strong>약속</strong>입니다. "비가 오면 길이 젖는다"고 약속했는데, 비가 왔는데(P 참) 길이 안 젖었다면(Q 거짓) 약속이 깨집니다. 그때만 거짓입니다. 비가 안 왔다면(P 거짓) 약속한 것이 시험받지 않았으니 길이 젖었든 안 젖었든 약속은 지켜진 것입니다. 그래서 표의 3, 4행이 참입니다.</p>
+<figure class="note-figure"><img src="media/fig-implication-promise.ko.png" alt="비가 오면 길이 젖는다는 약속을 네 경우로 나눈 카드 네 장. 1번 P=T, Q=T와 3번 P=F, Q=T와 4번 P=F, Q=F는 초록색으로 약속 지켜짐이고, 2번 P=T, Q=F만 빨간색으로 약속 깨짐이다."><figcaption>약속이 깨지는 것은 비가 왔는데 길이 안 젖은 2번뿐이고, 비가 오지 않은 3, 4번은 약속이 시험받지 않아 참입니다.</figcaption></figure>
 <p>예제 <a href="#ex-truth_tables_by_hand">truth_tables_by_hand.py</a>는 이 표를 직접 출력하고, P ⇒ Q가 "(¬P) ∨ Q"와 모든 줄에서 같다는 것을 확인합니다. 출력의 마지막은 <code>the two columns are identical: True</code>입니다. 표를 보면 둘 다 둘째 줄(P 참, Q 거짓)에서만 거짓입니다. 즉 "P이면 Q"는 "P가 아니거나 Q"와 같은 말입니다.</p>
 <h3>함의: 반드시 따라 나오는 것</h3>
 <div class="terms"><dl>
@@ -70,6 +75,7 @@
 <tr><td>F</td><td>F</td><td>거짓 (P가 거짓)</td></tr>
 </table>
 <p>KB가 참인 모델은 맨 위 하나뿐이고, 거기서 Q는 참입니다. 그러므로 KB는 Q를 함의합니다. 예제의 출력 <code>models where the KB is true: [(True, True)]</code>와 <code>Q is true in all of them, so the KB entails Q: True</code>가 이 표와 같습니다. 이 추론을 <strong>전건 긍정</strong>(modus ponens)이라고 합니다. "α ⇒ β와 α가 있으면 β를 끌어낸다"는 규칙입니다.</p>
+<figure class="note-figure"><img src="media/fig-entailment-models.ko.png" alt="왼쪽은 P, Q 값 네 줄 표로 마지막 열 KB가 맨 윗줄에서만 T이고 나머지는 F이다. 오른쪽은 KB가 참인 모델은 T,T 하나뿐, 그 모델에서 Q는 T, 그러므로 KB가 Q를 함의한다는 화살표 세 칸이다."><figcaption>KB가 참인 모델이 하나뿐이고 거기서 Q가 참이니, KB는 Q를 함의합니다. 표의 마지막 열이 본문의 표와 같습니다.</figcaption></figure>
 <h3>웜퍼스 동굴에서 모델 검사</h3>
 <div class="intuition">
 <p>어두운 동굴에서 구덩이를 피해 걷는 게임입니다. 구덩이는 보이지 않지만, 구덩이 바로 옆 칸에서는 바람이 느껴집니다. "바람이 있다/없다"라는 단서만으로 안전한 칸을 <strong>증명</strong>할 수 있을까요?</p>
@@ -83,6 +89,7 @@
 <li>[2,1]에 바람이 있으니 이웃 중 어딘가에는 구덩이가 있습니다. [1,1]에는 구덩이가 없다고 이미 알려져 있으니(에이전트가 서 있었습니다), 구덩이는 [2,2] 또는 [3,1]에 있습니다.</li>
 <li>둘 중 정확히 어디인지는 알 수 없습니다. 둘 다일 수도 있습니다.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-wumpus-cave.ko.png" alt="동굴 한구석의 칸 다섯 개. 위쪽 줄에 [1,2]는 구덩이 없음, [2,2]는 물음표. 아래쪽 줄에 [1,1]은 바람 없음, [2,1]은 바람 있음, [3,1]은 물음표. 오른쪽에 번호 1, 2, 3의 추론 세 단계가 적혀 있다."><figcaption>바람 없는 [1,1]에서 이웃 두 칸의 안전을, 바람 있는 [2,1]에서 [2,2] 또는 [3,1]의 구덩이를 알아냅니다.</figcaption></figure>
 <p>기호는 모두 6개(P12, P22, P21, P31, B11, B21)이므로 모델은 2<sup>6</sup> = 64개입니다. <a href="#ex-model_checking">model_checking.py</a>는 64개를 하나하나 확인해 KB(규칙과 관찰)가 참인 모델을 모읍니다. 남는 모델은 <strong>3개</strong>입니다. 위의 추론과 똑같이 P22와 P31 가운데 적어도 하나가 참인 경우가 (참, 참), (참, 거짓), (거짓, 참) 세 가지이기 때문입니다.</p>
 <table>
 <tr><th>질문</th><th>KB가 함의하는가?</th><th>이유</th></tr>
@@ -93,7 +100,9 @@
 <tr><td>[2,2] 또는 [3,1]에 구덩이</td><td><strong>예</strong></td><td>세 모델 모두 둘 중 하나는 참</td></tr>
 </table>
 <p>에이전트는 [1,2]와 [2,1]이 안전하다는 것을 <strong>안다</strong>. 그리고 "[2,2]에 구덩이가 있다"도, 그 부정도 함의되지 않으니 그것은 <strong>모른다</strong>는 것을 압니다. 자신이 무엇을 모르는지 아는 것도 지식입니다. 이런 불확실성에 확률로 숫자를 붙이는 방법은 <a data-ch="probability"></a>에서 배웁니다.</p>
+<figure class="note-figure"><img src="media/fig-wumpus-models.ko.png" alt="KB가 참인 세 모델을 나타낸 표. 열은 P12, P22, P21, P31, B11, B21. P12와 P21 열은 세 줄 모두 F이고, P22와 P31 열은 줄마다 T와 F가 섞여 있다. B11은 F, B21은 T이다."><figcaption>P12와 P21은 모든 모델에서 거짓이라 안전하다고 말할 수 있지만, P22와 P31은 적어도 하나가 참이라는 것만 알 수 있습니다.</figcaption></figure>
 <p>모든 모델을 세는 방법은 확실하지만 기호가 n개이면 2<sup>n</sup>개를 확인해야 해서 금방 불가능해집니다. 기호가 30개만 되어도 10억 개가 넘습니다. 그래서 실제 시스템은 <strong>정리 증명</strong>(앞의 전건 긍정 같은 추론 규칙을 문장에 적용)이나 <strong>SAT 풀이기</strong>를 씁니다. SAT 풀이기는 수백만 개의 변수가 든 논리식이 참이 될 수 있는지 판단할 수 있습니다.</p>
+<figure class="note-figure"><img src="media/fig-model-count-growth.ko.png" alt="가로축 기호의 수 1에서 30, 세로축 모델 수 2의 n제곱을 로그 눈금으로 그린 직선. 기호 6개에서 64, 기호 30개에서 10억 개를 넘는 점이 표시되어 있다."><figcaption>기호가 하나 늘 때마다 확인할 모델은 두 배가 되어 금방 감당할 수 없게 됩니다.</figcaption></figure>
 
 <h2>3. 1차 논리</h2>
 <div class="intuition">
@@ -108,7 +117,9 @@
 ∃y  로봇(y) ∧ 안에있다(y, 실험실)
 ∀s  바람(s) ⇔ ∃r 이웃(r, s) ∧ 구덩이(r)</code></pre>
 <p>읽는 법은 이렇습니다. 첫 문장은 "모든 x에 대해, x가 학생이고 AI를 수강하면 x는 실습 보고서를 제출한다". 둘째는 "실험실 안에 있는 로봇이 적어도 하나 있다". 셋째는 웜퍼스 세계의 규칙 전체를 한 문장으로 쓴 것입니다. "어느 칸 s에 바람이 부는 것은, s의 이웃 r에 구덩이가 있을 때, 그때만이다". 명제 논리에서는 칸마다 이 규칙을 따로 써야 했습니다.</p>
+<figure class="note-figure"><img src="media/fig-one-sentence-for-all.ko.png" alt="왼쪽은 학생1 ⇒ 제출1부터 학생1000 ⇒ 제출1000까지 문장 상자가 줄지어 있고, 오른쪽은 모든 x에 대해 학생(x) ⇒ 제출(x)라는 상자 하나. 왼쪽에서 오른쪽으로 화살표가 간다."><figcaption>명제 논리에서는 학생마다 문장이 필요하지만, 1차 논리의 ∀ 하나가 그 천 문장을 대신합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>1차 논리의 추론에는 단일화를 씁니다. "모든 x에 대해 학생(x) ⇒ …"와 "학생(미나)"가 있으면 x에 미나를 대입해서 미나에 대한 결론을 끌어냅니다. 단, 이 추론에는 한계가 있습니다. 결론이 실제로 함의된다면 증명은 언젠가 찾아내지만, 함의되지 않는 결론에 대해서는 탐색이 끝나지 않을 수 있습니다. 이런 성질을 <em>반결정 가능</em>(semi-decidable)이라고 합니다. Prolog 언어와 많은 업무 시스템 안의 규칙 엔진은 이것을 제한해서 효율적으로 만든 부분 집합을 씁니다.</p>
+<figure class="note-figure"><img src="media/fig-unification.ko.png" alt="위에 규칙 상자 ∀x 학생(x) ⇒ …(x), 아래에 사실 상자 학생(미나). 두 상자의 화살표가 가운데 노란 상자 x = 미나로 모이고, 대입 화살표가 오른쪽 초록 상자 …(미나)로 간다."><figcaption>규칙과 사실이 맞도록 x에 미나를 넣으면 미나에 대한 결론이 나옵니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>4. 규칙: 전방 연쇄와 후방 연쇄</h2>
 <div class="intuition">
@@ -136,7 +147,9 @@
 <li>더 발동할 규칙이 없습니다. 끝.</li>
 </ol>
 <p>예제의 출력이 이 세 줄을 그대로 보여 줍니다. <code>fire: has_hair  -&gt;  mammal</code>, <code>fire: has_claws &amp; has_pointed_teeth &amp; mammal  -&gt;  carnivore</code>, <code>fire: black_stripes &amp; carnivore &amp; tawny  -&gt;  tiger</code>, 마지막에 <code>new conclusions: ['carnivore', 'mammal', 'tiger']</code>입니다.</p>
+<figure class="note-figure"><img src="media/fig-forward-chain.ko.png" alt="왼쪽에 아는 사실 다섯 개 has_hair, has_pointed_teeth, has_claws, tawny, black_stripes. 화살표를 따라 1번 mammal, 2번 carnivore, 3번 tiger 초록 상자가 차례로 생긴다."><figcaption>사실에서 출발해 조건이 갖춰진 규칙을 차례로 발동시키면 새 사실 세 개가 나옵니다. 본문의 세 줄과 같은 순서입니다.</figcaption></figure>
 <p><strong>후방 연쇄</strong>로 "이 동물은 치타인가?"를 물으면 거꾸로 따라갑니다. 치타가 되려면 육식동물, 황갈색, 검은 반점이 필요합니다. 육식동물은 ("포유류이고 고기를 먹는다") 또는 ("포유류이고 뾰족한 이빨과 발톱이 있다") 가운데 하나로 증명할 수 있는데, 첫째는 "고기를 먹는다"를 알 수 없어서 실패하고 둘째는 모두 알려진 사실로 성공합니다. 그런데 "검은 반점"은 알려진 사실도 아니고 그것을 결론으로 하는 규칙도 없습니다. 증명할 수 없으니 답은 <code>False</code>입니다. 호랑이를 물으면 조건이 모두 닿으므로 <code>True</code>입니다.</p>
+<figure class="note-figure"><img src="media/fig-backward-chain.ko.png" alt="위의 치타인가 상자에서 carnivore와 dark_spots로 갈라지는 나무. carnivore 아래 규칙 eats_meat와 mammal은 빨간색으로 증명 불가, 규칙 has_claws와 has_pointed_teeth와 mammal은 초록색이고 그 아래 has_hair가 있다. dark_spots는 빨간색이고 답은 False이다."><figcaption>질문에서 거꾸로 내려가며 조건을 하나씩 증명합니다. carnivore는 증명되지만 dark_spots는 증명할 수 없어 답이 False입니다.</figcaption></figure>
 <table>
 <tr><th></th><th>전방 연쇄</th><th>후방 연쇄</th></tr>
 <tr><td>방향</td><td>사실에서 결론으로 (데이터 주도)</td><td>질문에서 사실로 (목표 주도)</td></tr>
@@ -156,8 +169,11 @@
 <dt>온톨로지 (ontology)</dt><dd>한 분야의 개념을 범주와 관계로 정리한 것. 예: 개 ⊂ 포유류 ⊂ 동물, 부분이다(partOf), 위치한다(locatedIn)</dd>
 </dl></div>
 <p>1970~80년대에 전문가 시스템이 만들어졌습니다. MYCIN은 혈액 감염을 진단했고, XCON은 DEC 컴퓨터 주문의 구성을 정해 회사가 해마다 수백만 달러를 아끼도록 했습니다. 이들을 만들려면 지식 공학자가 전문가를 인터뷰해 규칙으로 옮기는 긴 작업이 필요했습니다.</p>
+<figure class="note-figure"><img src="media/fig-expert-system-pipeline.ko.png" alt="왼쪽에서 오른쪽으로 전문가, 지식 공학자, 규칙 문서(수백~수천 개), 추론 엔진 상자, 진단과 판단 상자가 화살표로 이어진다. 전문가와 지식 공학자 사이 화살표에는 인터뷰라고 적혀 있다."><figcaption>지식 공학자가 전문가를 인터뷰해 규칙으로 옮기고, 추론 엔진이 그 규칙으로 진단과 판단을 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>온톨로지는 오늘날 Wikidata 같은 지식 그래프와 검색 엔진 뒤의 스키마로 이어져 쓰입니다. 지식 그래프는 <a data-ch="graphs"></a>에서, 그래프 기반 검색은 <a data-ch="rag"></a>에서 다시 만납니다.</p>
+<figure class="note-figure"><img src="media/fig-ontology-ladder.ko.png" alt="왼쪽은 동물 상자 안에 포유류 상자, 그 안에 개 상자가 겹쳐 있고 위에 개 ⊂ 포유류 ⊂ 동물이라고 적혀 있다. 오른쪽은 A에서 B로 가는 화살표 두 개로 이름이 partOf와 locatedIn이다."><figcaption>온톨로지는 개념을 범주로 묶고 관계로 잇습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="key"><p><strong>열풍이 끝난 이유:</strong> 규칙은 깨지기 쉽습니다. 만든 사람이 생각하지 못한 경우에서는 조용히 실패합니다. 예제도 그렇습니다. 규칙에 없는 동물(돌고래)이나 빠진 관찰(검은 반점)이 있으면 시스템은 답을 못 합니다. 불확실성도 잘 다루지 못하고, 규칙이 늘면 유지 비용이 급격히 커집니다. 데이터에서 배우는 방법(3부)과 확률(<a data-ch="probability"></a>)이 그 대답이었습니다. 그러나 오늘날 LLM 에이전트는 바로 논리가 주는 신뢰성과 설명을 얻으려고 학습된 모델에 명시적 규칙과 지식을 곁들이는 일이 늘고 있습니다. 이 열풍과 AI 역사의 큰 흐름은 <a data-ch="what-is-ai"></a>에서도 만납니다.</p></div>
+<figure class="note-figure"><img src="media/fig-brittle-rules.ko.png" alt="세 칸으로, 각각 입력 상자에서 규칙들 상자를 거쳐 결과 상자로 가는 화살표. 규칙에 있는 경우는 tiger로 초록, 규칙에 없는 동물 돌고래는 답을 못 함, 검은 반점이 빠진 관찰은 증명 못 함 False로 둘 다 빨강이다."><figcaption>규칙이 다룬 경우에서는 답이 나오지만, 규칙에 없는 동물이나 빠진 관찰에서는 시스템이 답을 못 합니다.</figcaption></figure>
 
 <div class="key">
 <p><strong>이 장의 요약</strong></p>

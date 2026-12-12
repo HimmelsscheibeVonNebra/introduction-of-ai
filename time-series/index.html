@@ -125,21 +125,24 @@
 <p><strong>What this chapter does:</strong> it teaches how to predict the next values of a stream of numbers (electricity demand, sales, temperature). The key is <em>honest baselines</em>: before using a complicated model, try very simple forecasts and check whether the model really beats them. Then you build, by hand, the way a sound is turned into numbers a model can read (waveform → spectrogram → features).</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>If you know tomorrow's electricity demand, next month's sales or next week's bed demand in advance, you can prepare power plants, stock and hospital staff. Such forecasting is one of the oldest and most common uses of AI. But there is a trap: surprisingly often a complicated model built with great effort is worse than simply saying "the same as yesterday".</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-forecast-uses.en.png" alt="Three rows of boxes joined by arrows: a blue box with the past we know, an orange box with the future we want to guess, and a green box with the preparation. Past power demand leads to tomorrow's demand and power plants, past sales to next month's sales and stock, past bed demand to next week's beds and hospital staff."><figcaption>Every forecast has the same shape: use the known past to guess the unknown future, then prepare ahead for the answer. A sketch of the idea.</figcaption></figure>
+<div class="story" id="story-en">
 <h3>A forecast worked out by hand, and the "forecast factory" (1922)</h3>
 <p>On 1 August 1861 the British naval officer Robert FitzRoy published the first public weather forecast in The Times. It looked one or two days ahead and was very general, splitting the country into north, south and west.</p>
 <p>About half a century later the British mathematician Lewis Fry Richardson tried another way. He wrote the motion of the atmosphere as equations and used the observations of the morning of 20 May 1910 to calculate by hand the change in pressure six hours later. He did the sums in spare moments while serving with an ambulance unit in France during the First World War, and published the result in his 1922 book <em>Weather Prediction by Numerical Process</em>. The result was a disaster. His calculation said that the pressure would rise by 145 hPa in six hours, but the barometer in fact stayed more or less steady. Years later Peter Lynch showed that if the noise in the starting data is smoothed away before the same method is used, the answer becomes nearly right. Richardson imagined that to do such a big calculation in time, a huge hall would need tens of thousands of human calculators (as the story is told, 64,000), and he called it the "forecast factory".</p>
-<figure class="story-figure"><img src="../content/time-series/media/story.en.png" alt="Left: a bar chart. Richardson's calculated six-hour pressure change is +145 hPa, what actually happened is about 0, and the same method with smoothed data gives -0.9 hPa. Right: a timeline marking 1861, 1910, 1922 and 1950."><figcaption>The red bar on the left is Richardson's forecast. The simplest answer, "no change", was far more accurate than it. The right side shows the dates of the story.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/story.en.png" alt="Left: a bar chart. Richardson's calculated six-hour pressure change is +145 hPa, what actually happened is about 0, and the same method with smoothed data gives -0.9 hPa. Right: a timeline marking 1861, 1910, 1922 and 1950."><figcaption>The red bar on the left is Richardson's forecast. The simplest answer, "no change", was far more accurate than it. The right side shows the dates of the story.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-story-forecast-factory.en.png" alt="From an observations-of-the-morning-of-20-May-1910 box on the left an arrow leads into a dashed frame called the forecast factory, where person-shaped calculators stand in rows; another arrow leads to a pressure-change-6-hours-later box on the right."><figcaption>Richardson, calculating by hand, imagined a huge hall of calculators working in rows. The number of figures drawn is not the real number. A sketch of the idea.</figcaption></figure>
 <p>This story shows why this chapter begins with an honest baseline. Even a very sophisticated calculation can be worse than the simple answer "the same as now", so a forecast must always be compared with what really happened and with a simple baseline.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Lewis_Fry_Richardson">Wikipedia — Lewis Fry Richardson</a> · <a href="https://maths.ucd.ie/~plynch/Talks/RMS-Dream.pdf">Peter Lynch (UCD) — Richardson's dream, lecture slides</a> · <a href="https://www.metoffice.gov.uk/research/library-and-archive/archive-hidden-treasures/robert-fitzroy">Met Office — Robert FitzRoy</a> · <a href="https://en.wikipedia.org/wiki/Numerical_weather_prediction">Wikipedia — Numerical weather prediction</a></p>
 </div>
 <p>So this chapter starts not with models but with <strong>the habit of comparing</strong>. First set up simple baselines, and only call a model useful if it beats them. Sound is a stream of numbers in time order, too; speech recognition and music analysis start from treating sound as such a stream.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-compare-habit.en.png" alt="On the left are boxes for the error of a simple baseline and the error of a complex model; both feed a middle box asking which one is smaller. The green box at upper right says model smaller means useful, the red box at lower right says baseline smaller means not useful."><figcaption>Do not read the model's score alone; put it next to the baseline's score. The model is useful only when it wins. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Time series and honest baselines</h2>
+<h2 id="s1-en">1. Time series and honest baselines</h2>
 <div class="intuition">
 <p>To the question "what will the weather be tomorrow?", the easiest answer is "the same as today". Surprisingly, this answer is right quite often. A complicated forecaster has a reason to exist only if it does better than this easy answer.</p>
 </div>
@@ -162,6 +165,7 @@
 <li><strong>Seasonal naive:</strong> use the value of the same season last year. The period is 4, so we copy year 2. The forecast is 12, 15, 10, 22.</li>
 <li><strong>Moving average:</strong> repeat the average of the last 4 values: (12 + 15 + 10 + 22) ÷ 4 = 14.75. The forecast is 14.75 four times.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-baselines-plot.en.png" alt="A line chart of 12 seasons (spring to winter, three years) against sales. A blue line joins years 1 and 2: 10, 14, 8, 20, 12, 15, 10, 22. In the orange year-3 zone the answers 14, 18, 11, 24 are black dots. Naive is a flat line at 22, the moving average a flat line at 14.75, and seasonal naive joins 12, 15, 10, 22."><figcaption>The seasonal naive forecast (green dashed) stays near the black answer dots, while the naive one (red) misses by a lot except in winter.</figcaption></figure>
 <p>Now measure the errors. First the formula for MAE.</p>
 <p class="formula">MAE = (|forecast<sub>1</sub> − truth<sub>1</sub>| + … + |forecast<sub>n</sub> − truth<sub>n</sub>|) ÷ n</p>
 <p class="read">How to read it: "For every item take the size of (forecast minus truth), where the bars | | drop the sign, add them all up and divide by the number of items n." It says how far off we were on average, in the same unit as the data.</p>
@@ -171,9 +175,11 @@
 <tr><td>moving average (14.75 repeated)</td><td>0.75, 3.25, 3.75, 9.25</td><td>17 ÷ 4 = 4.25</td></tr>
 <tr><td>seasonal naive (12, 15, 10, 22)</td><td>2, 3, 1, 2</td><td>8 ÷ 4 = 2.0</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-mae-by-hand.en.png" alt="Two tables. Left, the naive forecast: answers 14, 18, 11, 24, forecasts 22, 22, 22, 22, mistakes 8, 4, 11, 2, so MAE = (8 + 4 + 11 + 2) ÷ 4 = 6.25. Right, the seasonal naive forecast: forecasts 12, 15, 10, 22, mistakes 2, 3, 1, 2, so MAE = 2.0."><figcaption>In each cell write the size of the difference between forecast and answer; their mean is the MAE. The right-hand table has smaller mistakes, so a smaller MAE.</figcaption></figure>
 <p>This data has a clear seasonal pattern (winter is biggest), so a baseline that knows the season is much better. For data without a pattern, naive or the moving average would be better. Which baseline is strongest depends on the data. <strong>Finding out which baseline is strongest</strong> is the first step of forecasting.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-which-baseline.en.png" alt="Two boxes side by side. The left shows a line that rises and falls in a regular repeating pattern, labelled seasonal naive is strong. The right shows an irregular line, labelled naive or moving average is strong."><figcaption>Which baseline is strongest depends on the data, so check this first. A sketch of the idea.</figcaption></figure>
 
-<h2>2. Splitting by time: do not peek at the future</h2>
+<h2 id="s2-en">2. Splitting by time: do not peek at the future</h2>
 <div class="intuition">
 <p>If you see tomorrow's exam questions beforehand and study them, you score well, but the score is not your ability. The same in time series: if the model peeks at the future while learning, it gets falsely good results.</p>
 </div>
@@ -182,8 +188,10 @@
 <dt>data leakage</dt><dd>information that must not be known at test time slipping into training</dd>
 </dl></div>
 <p>If you shuffle the data and split it at random, the values just before and after a test point have already been seen in training. Predicting today when you know yesterday and tomorrow is far too easy. What we really need is the ability to "predict the future knowing only the past", so the test set must always come <strong>after</strong> the training set (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>). The example above also learned from the first 8 numbers and was tested on the last 4.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-time-split.en.png" alt="Two rows of 12 cells with the numbers 10, 14, 8, 20, 12, 15, 10, 22, 14, 18, 11, 24. In the top row, split at random, the test cells (orange) 8, 15, 22, 11 sit among training cells (blue), labelled falsely good. In the bottom row the first 8 cells are training and the last 4 are test, labelled an honest score."><figcaption>The same twelve numbers make an easy or a fair test depending on how they are split. The top split is just one example. A sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-peek-vs-honest.en.png" alt="On the left, arrows run from the yesterday and tomorrow boxes into a today ? box, labelled knowing both sides is too easy. On the right, 2 days ago and yesterday lead to a tomorrow ? box, labelled we only know the past up to now."><figcaption>Peeking at the future makes the test easy. The skill we actually need is the one on the right. A sketch of the idea.</figcaption></figure>
 
-<h2>3. A learned model: linear autoregression</h2>
+<h2 id="s3-en">3. A learned model: linear autoregression</h2>
 <div class="intuition">
 <p>This is the simplest learned model: predict the next value as a weighted sum of past values, such as "the value is proportional to the value 4 steps earlier, plus a little". It is the same as fitting one straight line through points.</p>
 </div>
@@ -193,9 +201,11 @@
 <dt>least squares</dt><dd>a way to find the weights for which the sum of the squared differences between forecast and truth is smallest</dd>
 </dl></div>
 <p>The training pairs in the example are (value 4 steps earlier, current value). Pairing year 1 with year 2 gives (10, 12), (14, 15), (8, 10), (20, 22). Least squares finds the line that fits these four points best.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-ar-pairs.en.png" alt="A scatter plot of the value 4 steps earlier (x) against the value now (y). The points (10, 12), (14, 15), (8, 10) and (20, 22) lie close to a green straight line, with the formula value = 0.988 × (value 4 steps earlier) + 1.905."><figcaption>One line fits the four points well. This line, slope 0.988 plus 1.905, is what the learning produced.</figcaption></figure>
 <p class="formula">current value = a × (value 4 steps earlier) + b</p>
 <p class="read">How to read it: "The current value is the value 4 steps earlier times a number a, plus a number b." a and b are numbers fixed by learning.</p>
 <p>The example finds a = 0.988 and b = 1.905: roughly "last year's value plus 2". The model has learned the trend of a slow yearly increase. Applying the line to the year-2 values (12, 15, 10, 22) to forecast year 3 gives 13.76, 16.73, 11.79 and 23.64; the mistakes are 0.24, 1.27, 0.79 and 0.36, so the MAE is 0.664.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-ar-forecast.en.png" alt="A table. For each season the input, the year-2 value 12, 15, 10, 22, goes through × 0.988 + 1.905 to give forecasts 13.76, 16.73, 11.79, 23.64; the mistakes against the answers 14, 18, 11, 24 are 0.24, 1.27, 0.79, 0.36. A green box says MAE 0.664, and below it seasonal naive: 2.000."><figcaption>Feeding the year-2 values into the line gives the year-3 forecast. All mistakes are small, so the MAE is 0.664.</figcaption></figure>
 <table>
 <tr><th>model</th><th>MAE</th></tr>
 <tr><td>naive</td><td>6.250</td></tr>
@@ -203,9 +213,10 @@
 <tr><td>seasonal naive</td><td>2.000</td></tr>
 <tr><td>linear autoregression</td><td>0.664</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-ar-ranking.en.png" alt="A horizontal bar chart of MAE: naive 6.250, moving average 4.250, seasonal naive 2.000, linear autoregression 0.664, with only the linear autoregression bar in green."><figcaption>A shorter bar is better. In this small example the learned model even beats the strongest baseline.</figcaption></figure>
 <p>This time the learned model beats the strongest baseline (seasonal naive). Still, with only 12 numbers and 4 training pairs we cannot trust this result much. Now let us check with more data.</p>
 
-<h2>4. A bigger series: how much does a learned model win?</h2>
+<h2 id="s4-en">4. A bigger series: how much does a learned model win?</h2>
 <div class="intuition">
 <p>Hourly electricity demand rises and falls through day and night (a daily cycle), differs between weekdays and weekends (a weekly cycle), and has unpredictable noise on top. A good forecaster gets the regular part right and gives up in front of the noise. So how far can we get?</p>
 </div>
@@ -214,6 +225,8 @@
 <dt>GRU</dt><dd>a kind of recurrent network that is a simplified LSTM (<a class="xref" href="../sequences/" title="RNNs and LSTMs">Chapter 28</a>)</dd>
 </dl></div>
 <p><a href="#ex-forecasting">forecasting.py</a> makes a synthetic series 12 weeks (2,016 hours) long: a level of 10, plus a wave with a 24-hour period (size 3), plus a weaker wave with a 168-hour (one week) period (size 1.5), plus random noise with standard deviation 0.5. A model looks at the last 48 hours and predicts the next hour. We train on the first 80% (1,574 windows) and test on the last 20% (394 windows).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-series-parts.en.png" alt="Four lines over one week (168 hours). The black line on top is everything added together; below it a blue 24-hour wave of size 3, a green 168-hour wave of size 1.5 and a red line of random noise with standard deviation 0.5."><figcaption>The jagged line on top is the sum of the three below. A forecaster can get the two regular waves right and must give up on the noise. The noise here comes from a different random draw than the example's. A sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-window-split.en.png" alt="At the top an arrow labelled predict goes from a last-48-hours box to a next-hour box; sliding one hour at a time gives 1,968 windows. The bar below is split into the first 80 percent, 1,574 training windows (blue), and the last 20 percent, 394 test windows (orange)."><figcaption>The model sees only the last 48 hours and guesses the next hour. The windows are split in time order so the test comes last.</figcaption></figure>
 <table>
 <tr><th>model</th><th>MAE</th></tr>
 <tr><td>moving average (last 24 hours)</td><td>1.986</td></tr>
@@ -224,7 +237,9 @@
 <tr><td>linear autoregression (49 weights)</td><td>0.435</td></tr>
 <tr><td>best possible (noise floor)</td><td>0.399</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-forecast-mae-bars.en.png" alt="A horizontal bar chart of MAE: moving average 1.986, seasonal average 1.159, seasonal naive 0.932, naive 0.745, GRU 0.531, linear autoregression 0.435, noise floor 0.399, with an orange dashed vertical line at 0.399."><figcaption>The dashed line is the floor no forecaster can go below. Linear autoregression comes closest, and the GRU is further away.</figcaption></figure>
 <p>The noise floor is found like this. If the noise has standard deviation 0.5, the average size of a noise value is 0.5 × √(2 ÷ π) = 0.399. Even a forecaster that knew the signal exactly would miss by 0.399 on average. So 0.399 is the lowest score possible in this test.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-noise-floor.en.png" alt="A bell-shaped curve, high in the middle and low at both sides (noise with standard deviation 0.5). Two green dashed vertical lines mark -0.399 and +0.399, with the note average size = 0.5 × √(2 ÷ π) = 0.399."><figcaption>Noise is most often near 0, yet on average it is 0.399 away. Even a forecaster who knows the signal exactly misses by this much.</figcaption></figure>
 <p>Let us read the result.</p>
 <ul>
 <li>On this series <strong>the naive forecast that reuses the last hour (0.745) beats the same hour yesterday (0.932).</strong> The wave is smooth, so it hardly changes within one hour. The same hour yesterday suffers both the change of the weekly wave and noise twice. We must not conclude that "the seasonal baseline is always strong"; as the name says, you have to <em>try both</em>.</li>
@@ -232,10 +247,11 @@
 <li><strong>The linear autoregression (0.435) is the best and is very close to the noise floor of 0.399.</strong> This series is a sum of a few sine waves, which a plain weighted sum can represent almost perfectly.</li>
 <li><strong>The small GRU (0.531) did not beat the linear model.</strong> A complicated model is not always better. The rule of this problem is linear, and the linear model assumes exactly that rule; the GRU has to discover the same rule from data.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-hour-vs-yesterday.en.png" alt="Three dots on a time line. The left dot is the same hour yesterday, the orange dot at the right end is the hour to predict, and the blue dot just before it is the last hour. Yesterday's hour is 24 hours apart, the last hour only 1 hour apart."><figcaption>The nearer in time, the less the value changes, so the last hour is the better guide. The same hour yesterday suffers the change and the noise twice. A sketch of the idea.</figcaption></figure>
 <p>The picture <code>forecast.png</code> shows the last 3 days of the test set. The blue line (linear autoregression) and the green dotted line (GRU) follow the black line (truth) well, while the orange dashed line (seasonal naive) is off in several places because of noise and the weekly change.</p>
 <p>In practice, classical statistical models such as ARIMA and exponential smoothing, and gradient-boosted trees (<a class="xref" href="../supervised-2/" title="Supervised Learning II: Trees, Ensembles and SVMs">Chapter 17</a>) that use past values as features, are strong competitors. Deep models shine when there are very many related series or when other information (weather, holidays) is used together. The order is always the same: <strong>baseline → simple learned model → a complicated model if needed</strong>.</p>
 
-<h2>5. Turning sound into numbers a model can read</h2>
+<h2 id="s5-en">5. Turning sound into numbers a model can read</h2>
 <div class="intuition">
 <p>Sound is a change of air pressure. A microphone measures it thousands of times per second and produces a list of numbers (the waveform). Rather than feeding this list directly to a model, it is much easier to learn from if we first turn it into a picture of "which pitches are present, and how strongly". Like sheet music.</p>
 </div>
@@ -250,6 +266,7 @@
 </dl></div>
 <p>The basic idea of the spectrogram and an example that classifies sounds are in <code>audio_spectrogram.py</code> of <a class="xref" href="../multimodal/" title="Multimodal AI">Chapter 36</a> (telling rising and falling sounds apart). <a href="#ex-speech_features">speech_features.py</a> of this chapter takes up a different problem: <strong>telling vowels apart, regardless of the pitch of the speaker's voice</strong>.</p>
 <p>A vowel sound has two ingredients. (1) The buzz of the vocal cords, the voice's pitch, and its multiples (<strong>harmonics</strong>). (2) The resonance that the shape of the mouth creates, the <strong>formants</strong>. The same mouth shape is the same vowel, and every vowel has its own formants. The example defines five vowels (a, e, i, o, u) by two formants each (for example /a/ has 730 Hz and 1090 Hz, /i/ has 270 Hz and 2290 Hz) and makes sounds for speakers of different pitch. With a pitch of 120 Hz there are harmonics at 120, 240, 360 … Hz, and the harmonics near a formant sound loud. The strong peaks the example finds in one sound are 600, 720, 840, 960 … Hz, multiples of 120 Hz.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-harmonics-formants.en.png" alt="A graph of 0 to 2000 Hz. Blue vertical lines at every multiple of 120 Hz are the harmonics, and an orange dashed curve, the resonance of the mouth, is high around 730 Hz and 1090 Hz. The harmonics' heights follow the curve."><figcaption>A vowel sound is the dense harmonics from the voice pitch under a broad curve shaped by the mouth. A sketch of the idea.</figcaption></figure>
 <p>Now follow the steps.</p>
 <ol>
 <li><strong>Waveform:</strong> 0.3 seconds at 8,000 samples per second = 2,400 numbers.</li>
@@ -257,18 +274,24 @@
 <li><strong>Mel filterbank:</strong> 20 triangles placed evenly on the mel scale group the 101 bins into 20 bands. The edges of the first bands are 100, 170, 247, 330 Hz: fine at low frequencies and wider higher up. The logarithm of each band's energy is the log-mel energy.</li>
 <li><strong>MFCC:</strong> a cosine transform of the log-mel energies, keeping only the first 8 coefficients. The fine comb pattern made by the pitch is thrown away and the large shape made by the formants stays.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-waveform-frames.en.png" alt="Above, an enlarged first 70 ms of a waveform. Below, three orange 25 ms frames start 10 ms apart like stairs. One frame is 200 samples, the whole 0.3 s gives 28 frames, and a Fourier transform per frame gives a 28 × 101 table, the spectrogram."><figcaption>The frames overlap and move on by 10 ms each time; stacked together they form the spectrogram. The waveform is drawn only for its shape. A sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-mel-bands.en.png" alt="Twenty overlapping triangles on a 0 to 4000 Hz axis. Those at the left are narrow and they widen towards the right. The first edges are 100, 170, 247 and 330 Hz."><figcaption>The 20 bands are fine at low frequencies and coarse at high ones, matching how the ear hears pitch.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-speech-pipeline.en.png" alt="Four boxes joined by arrows: 1 waveform, 2,400 numbers; 2 spectrogram, 28 × 101; 3 log mel energies, 20 numbers; 4 MFCC, 8 numbers, with how each is made written below."><figcaption>One sound changes form four times. Towards the end the pitch details are wiped out and only the vowel shape remains.</figcaption></figure>
 <p>The left panel of the picture <code>vowel_features.png</code> shows the spectra of /a/ (blue) and /i/ (red) at pitches of 120 Hz (solid) and 230 Hz (dashed). Even for the same vowel, the positions of the comb (the harmonics) differ with pitch, so the curves look quite different. The right panel shows the mel features of the same sounds. Whatever the pitch, the curves of the same vowel are similar, and /a/ and /i/ are clearly different.</p>
 <p>Does this really help? We test it. We train on speakers with pitch 100 to 140 Hz (low voices) and test on speakers with 200 to 260 Hz (high voices): pitches never seen in training. The way speakers are drawn is changed 5 times and averaged. The classifier is a simple logistic regression (<a class="xref" href="../supervised-1/" title="Supervised Learning I: Regression and Classification">Chapter 16</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-pitch-train-test.en.png" alt="On an Hz axis a blue range 100 to 140 is marked as the low voices used for training, and an orange range 200 to 260 as the high voices used for the test. A red arrow between them says unseen pitches."><figcaption>The test pitches were never seen in training. It is a hard test, so the difference between features shows.</figcaption></figure>
 <table>
 <tr><th>features given as input</th><th>numbers</th><th>average accuracy</th><th>worst round</th><th>best round</th></tr>
 <tr><td>raw spectrum</td><td>101</td><td>0.965</td><td>0.947</td><td>1.000</td></tr>
 <tr><td>log-mel energies</td><td>20</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
 <tr><td>MFCC</td><td>8</td><td>0.983</td><td>0.973</td><td>0.987</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-feature-accuracy.en.png" alt="A dot plot of test accuracy (0.93 to 1.01). The spectrum (101 numbers) has mean 0.965 with a wide bar from 0.947 to 1.000, log mel energies (20) score 1.000, and MFCC (8) has mean 0.983 with a short bar from 0.973 to 0.987."><figcaption>The dot is the mean and the bar runs from worst to best. Mel features are the steadiest, and MFCC is almost as good with only 8 numbers.</figcaption></figure>
 <p>The mel features are the most stable, and the raw spectrum wobbles a little when the pitch changes. But the differences are not large, because these synthetic sounds have almost no noise and clear vowels, so every feature set mostly works. The lesson is not "mel always wins" but that <strong>the same model performs differently depending on which numbers you give it</strong>, and that good features are insensitive to changes that do not matter for the problem (here, pitch). The MFCCs need only 8 numbers and still reach 0.983, so they are very compact.</p>
 <p>A real speech recognition system works in stages. (1) It cuts the sound into frames of about 25 ms and makes a log-mel spectrogram. (2) An acoustic model (once HMMs with Gaussian mixtures, then RNNs and LSTMs, now mostly transformers) maps the frames to characters or word pieces. (3) Because the sound and the text have different lengths and we do not know which sound belongs to which character, training uses a loss called <strong>CTC</strong> (connectionist temporal classification) or an encoder–decoder with attention. (4) A language model helps to choose the fitting sentence among sound-alike candidates ("recognise speech" vs. "wreck a nice beach"). Modern systems such as Whisper (2022) are encoder–decoder transformers trained on hundreds of thousands of hours of speech (<a class="xref" href="../multimodal/" title="Multimodal AI">Chapter 36</a>, <a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-asr-steps.en.png" alt="Four boxes joined by arrows: 1 log-mel spectrogram (cut the sound into frames of about 25 ms), 2 acoustic model (map frames to letters or word pieces), 3 CTC or attention (learn although the lengths differ), 4 language model (choose the fitting sentence among similar sounds). Below are the similar-sounding candidates recognise speech and wreck a nice beach."><figcaption>A real speech recogniser works in these four stages. In the last one the language model picks the fitting sentence among the similar-sounding ones. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>Time-series forecasting starts with <strong>baselines</strong>. Measure naive, seasonal naive and the moving average first; a model is useful only if it beats the strongest baseline.</li>
@@ -279,7 +302,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> The truth is (5, 7, 6) and the forecast (4, 9, 6). Compute the MAE. <em>Hint: the sizes of the mistakes are 1, 2, 0, and the average is 3 ÷ 3.</em></li>
@@ -297,21 +320,24 @@
 <p><strong>이 장에서 하는 일:</strong> 숫자의 흐름(전력 수요, 매출, 기온)의 다음 값을 예측하는 법을 배웁니다. 핵심은 <em>정직한 기준선</em>입니다. 복잡한 모델을 쓰기 전에 아주 단순한 예측부터 해 보고, 모델이 그것을 정말 이기는지 확인합니다. 그다음 소리를 모델이 읽을 수 있는 숫자로 바꾸는 법(파형 → 스펙트로그램 → 특징)을 직접 만들어 봅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>내일 전력 수요, 다음 달 매출, 다음 주 병상 수요를 미리 알면 발전소, 재고, 병원 인력을 준비할 수 있습니다. 이런 예측은 AI의 가장 오래되고 흔한 쓰임새입니다. 그런데 여기에는 함정이 있습니다. 복잡한 모델을 만들어 놓고 정작 "어제와 똑같다고 말하는 것"보다 못한 경우가 놀랄 만큼 많습니다.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-forecast-uses.ko.png" alt="파란 상자의 알고 있는 과거 숫자에서 주황 상자의 맞히고 싶은 미래로, 다시 초록 상자의 준비로 화살표가 이어진 줄이 세 개 있다. 지난 전력 수요는 내일의 전력 수요와 발전소 준비로, 지난 매출은 다음 달 매출과 재고 준비로, 지난 병상 수요는 다음 주 병상 수요와 병원 인력 준비로 이어진다."><figcaption>예측은 늘 같은 모양입니다. 아는 과거로 모르는 미래를 맞히고, 그 답에 맞춰 미리 준비합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<div class="story" id="story-ko">
 <h3>손으로 계산한 일기예보와 "예보 공장" (1922년)</h3>
 <p>1861년 8월 1일 영국의 해군 장교 로버트 피츠로이는 《타임스》에 첫 공개 일기예보를 실었습니다. 앞으로 하루 이틀의 날씨를 북쪽, 남쪽, 서쪽으로 나누어 아주 대략적으로 알려 주는 예보였습니다.</p>
 <p>그로부터 반세기쯤 뒤, 영국의 수학자 루이스 프라이 리처드슨은 다른 길을 시도했습니다. 대기의 움직임을 방정식으로 쓰고, 1910년 5월 20일 아침의 관측값으로 6시간 뒤의 기압 변화를 직접 계산한 것입니다. 제1차 세계대전 때 프랑스에서 구급대원으로 일하는 틈틈이 손으로 계산했고, 결과는 1922년 책 《수치적 방법에 의한 날씨 예측》에 실었습니다. 결과는 참담했습니다. 6시간 동안 기압이 145 hPa나 오른다는 계산이 나왔지만, 실제로 기압계는 거의 움직이지 않았습니다. 훗날 피터 린치가 같은 방법에 쓰기 전 자료의 잡음을 다듬어 주면 결과가 거의 정확해진다는 것을 보였습니다. 리처드슨은 이렇게 큰 계산을 사람이 제때 해내려면 거대한 홀에 계산원이 수만 명(전해지는 이야기로는 64,000명) 필요하다고 상상했고, 이것을 "예보 공장"이라 불렀습니다.</p>
-<figure class="story-figure"><img src="../content/time-series/media/story.ko.png" alt="왼쪽은 막대그래프로, 리처드슨이 계산한 6시간 기압 변화는 +145 hPa, 실제로는 거의 0, 자료를 다듬은 뒤 같은 방법으로는 −0.9 hPa이다. 오른쪽은 1861년, 1910년, 1922년, 1950년을 표시한 연표이다."><figcaption>왼쪽의 붉은 막대가 리처드슨의 예보입니다. "그대로"라는 가장 단순한 답이 이 예보보다 훨씬 정확했습니다. 오른쪽은 이야기의 날짜들입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/story.ko.png" alt="왼쪽은 막대그래프로, 리처드슨이 계산한 6시간 기압 변화는 +145 hPa, 실제로는 거의 0, 자료를 다듬은 뒤 같은 방법으로는 −0.9 hPa이다. 오른쪽은 1861년, 1910년, 1922년, 1950년을 표시한 연표이다."><figcaption>왼쪽의 붉은 막대가 리처드슨의 예보입니다. "그대로"라는 가장 단순한 답이 이 예보보다 훨씬 정확했습니다. 오른쪽은 이야기의 날짜들입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-story-forecast-factory.ko.png" alt="왼쪽의 1910년 5월 20일 아침의 관측값 상자에서 화살표가 점선 틀 안의 '예보 공장'으로 가고, 틀 안에는 사람 모양의 계산원이 줄지어 서 있다. 다시 오른쪽의 6시간 뒤의 기압 변화 상자로 화살표가 이어진다."><figcaption>손으로 계산하던 리처드슨은 계산원이 줄지어 일하는 거대한 홀을 상상했습니다. 그림의 사람 수는 실제 수가 아닙니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 이야기는 이 장이 "정직한 기준선"에서 시작하는 이유를 보여 줍니다. 아무리 정교한 계산도 "지금과 똑같다"는 단순한 답보다 못할 수 있으니, 예측은 언제나 실제로 일어난 일, 그리고 단순한 기준선과 비교해 봐야 합니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Lewis_Fry_Richardson">Wikipedia — Lewis Fry Richardson</a> · <a href="https://maths.ucd.ie/~plynch/Talks/RMS-Dream.pdf">Peter Lynch (UCD) — Richardson's dream, 강연 자료</a> · <a href="https://www.metoffice.gov.uk/research/library-and-archive/archive-hidden-treasures/robert-fitzroy">Met Office — Robert FitzRoy</a> · <a href="https://en.wikipedia.org/wiki/Numerical_weather_prediction">Wikipedia — Numerical weather prediction</a></p>
 </div>
 <p>그래서 이 장은 모델이 아니라 <strong>비교하는 습관</strong>에서 시작합니다. 단순한 기준선을 먼저 세우고, 모델이 그것을 이길 때만 "모델이 쓸모 있다"고 말합니다. 소리도 같은 시간 순서의 숫자입니다. 음성 인식이나 음악 분석은 소리를 숫자 흐름으로 다루는 일에서 출발합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-compare-habit.ko.png" alt="왼쪽에 단순한 기준선의 오차와 복잡한 모델의 오차 상자가 있고, 둘 다 가운데의 어느 쪽이 더 작은가 상자로 들어간다. 오른쪽 위 초록 상자는 모델이 더 작으면 쓸모 있다, 오른쪽 아래 빨간 상자는 기준선이 더 작으면 쓸모없다고 적혀 있다."><figcaption>모델의 점수만 보지 말고 기준선의 점수와 나란히 놓고 비교합니다. 모델이 이길 때만 쓸모가 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 시계열과 정직한 기준선</h2>
+<h2 id="s1-ko">1. 시계열과 정직한 기준선</h2>
 <div class="intuition">
 <p>"내일 날씨는?"이라는 질문에 가장 쉬운 답은 "오늘과 같을 것"입니다. 놀랍게도 이 답이 꽤 자주 맞습니다. 복잡한 예측기는 최소한 이 쉬운 답보다 나아야 존재할 이유가 있습니다.</p>
 </div>
@@ -334,6 +360,7 @@
 <li><strong>계절 단순 예측(seasonal naive):</strong> 작년 같은 계절의 값을 그대로 씁니다. 주기가 4이므로 2년차를 그대로 가져옵니다. 예측은 12, 15, 10, 22.</li>
 <li><strong>이동 평균(moving average):</strong> 최근 4개의 평균을 반복합니다. (12 + 15 + 10 + 22) ÷ 4 = 14.75. 예측은 14.75가 네 번.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-baselines-plot.ko.png" alt="가로는 12개 계절(봄, 여름, 가을, 겨울이 3년), 세로는 매출인 선 그래프. 파란 선이 1~2년차 값 10, 14, 8, 20, 12, 15, 10, 22를 잇고, 주황빛 3년차 구간에 정답 14, 18, 11, 24가 검은 점으로 있다. 단순 예측은 22의 수평선, 이동 평균은 14.75의 수평선, 계절 단순 예측은 12, 15, 10, 22를 잇는 선이다."><figcaption>계절 단순 예측(초록 점선)이 검은 정답 점들 가까이에 있고, 단순 예측(빨강)은 겨울을 빼면 크게 벗어납니다.</figcaption></figure>
 <p>오차를 재 봅시다. 먼저 MAE의 식입니다.</p>
 <p class="formula">MAE = (|예측<sub>1</sub> − 정답<sub>1</sub>| + … + |예측<sub>n</sub> − 정답<sub>n</sub>|) ÷ n</p>
 <p class="read">읽는 법: "항목마다 예측에서 정답을 뺀 값의 크기(절댓값 | |, 부호를 떼는 것)를 구해서, 모두 더하고 항목 수 n으로 나눈 것." 평균적으로 얼마나 빗나갔는지를 정답과 같은 단위로 알려 줍니다.</p>
@@ -343,9 +370,11 @@
 <tr><td>이동 평균 (14.75 반복)</td><td>0.75, 3.25, 3.75, 9.25</td><td>17 ÷ 4 = 4.25</td></tr>
 <tr><td>계절 단순 예측 (12, 15, 10, 22)</td><td>2, 3, 1, 2</td><td>8 ÷ 4 = 2.0</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-mae-by-hand.ko.png" alt="표 두 개. 왼쪽은 단순 예측으로 정답 14, 18, 11, 24와 예측 22, 22, 22, 22, 실수 크기 8, 4, 11, 2이고 MAE = (8 + 4 + 11 + 2) ÷ 4 = 6.25이다. 오른쪽은 계절 단순 예측으로 예측 12, 15, 10, 22, 실수 크기 2, 3, 1, 2이고 MAE = 2.0이다."><figcaption>칸마다 예측과 정답의 차이를 부호 없이 적고, 그 평균을 구하면 MAE입니다. 실수가 작은 오른쪽이 MAE도 작습니다.</figcaption></figure>
 <p>이 데이터에는 계절 무늬(겨울에 가장 크다)가 뚜렷하므로 계절을 아는 기준선이 훨씬 낫습니다. 반대로 무늬가 없는 데이터라면 단순 예측이나 이동 평균이 더 낫습니다. 기준선은 데이터의 성질에 따라 달라집니다. <strong>어느 기준선이 가장 강한지 먼저 확인하는 것</strong>이 시계열 예측의 첫 단계입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-which-baseline.ko.png" alt="나란한 두 상자. 왼쪽은 오르내림이 규칙적으로 되풀이되는 선으로, 계절 단순 예측이 강하다고 적혀 있다. 오른쪽은 불규칙하게 움직이는 선으로, 단순 예측과 이동 평균이 강하다고 적혀 있다."><figcaption>어느 기준선이 강한지는 데이터의 성질에 달려 있습니다. 그래서 먼저 확인합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>2. 시간으로 나누기: 미래를 훔쳐보지 않기</h2>
+<h2 id="s2-ko">2. 시간으로 나누기: 미래를 훔쳐보지 않기</h2>
 <div class="intuition">
 <p>내일 시험 문제를 미리 보고 공부하면 점수가 잘 나옵니다. 하지만 그 점수는 실력이 아닙니다. 시계열에서도 모델이 미래를 슬쩍 보고 학습하면 거짓으로 좋은 결과가 나옵니다.</p>
 </div>
@@ -354,8 +383,10 @@
 <dt>데이터 누수 (data leakage)</dt><dd>시험에서 알아서는 안 되는 정보가 학습에 새어 들어가는 일</dd>
 </dl></div>
 <p>데이터를 무작위로 섞어 나누면 시험 지점의 앞뒤 값을 학습에서 이미 본 셈이 됩니다. 어제와 내일을 알고 오늘을 맞히는 것이라 너무 쉽습니다. 실제로 필요한 것은 "지금까지의 과거만 알고 미래를 맞히는" 능력이므로 시험 집합은 항상 학습 집합보다 <strong>나중</strong>이어야 합니다 (<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>). 위의 예제도 처음 8개로 학습하고 나중 4개로 시험했습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-time-split.ko.png" alt="숫자 12개(10, 14, 8, 20, 12, 15, 10, 22, 14, 18, 11, 24)를 칸으로 늘어놓은 줄이 두 개. 위 줄은 무작위로 섞어 나눈 예로, 시험 칸(주황) 8, 15, 22, 11이 학습 칸(파랑) 사이에 흩어져 있고 거짓으로 좋은 결과라고 적혀 있다. 아래 줄은 앞 8개가 학습, 뒤 4개가 시험이고 정직한 점수라고 적혀 있다."><figcaption>같은 열두 숫자도 어떻게 나누느냐에 따라 시험이 쉬워집니다. 위의 나누기는 한 가지 예입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-peek-vs-honest.ko.png" alt="왼쪽 그림은 어제와 내일 상자에서 오늘 ? 상자로 화살표가 들어가며 앞뒤를 알면 너무 쉽다고 적혀 있다. 오른쪽 그림은 그제, 어제 상자에서 내일 ? 상자로 이어지며 지금까지의 과거만 알고 맞힌다고 적혀 있다."><figcaption>미래를 훔쳐보는 시험은 문제가 쉬워집니다. 실제로 필요한 능력은 오른쪽입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>3. 학습하는 모델: 선형 자기회귀</h2>
+<h2 id="s3-ko">3. 학습하는 모델: 선형 자기회귀</h2>
 <div class="intuition">
 <p>"값은 4단계 전 값에 비례하고 조금 더해진다"처럼, 과거 값들의 가중합으로 다음 값을 예측하는 가장 단순한 학습 모델입니다. 직선 하나를 점들에 맞추는 것과 같습니다.</p>
 </div>
@@ -365,9 +396,11 @@
 <dt>최소제곱법 (least squares)</dt><dd>예측과 정답의 차이를 제곱해서 모두 더한 값이 가장 작아지는 가중치를 찾는 방법</dd>
 </dl></div>
 <p>예제의 학습용 짝은 (4단계 전 값, 지금 값)입니다. 1년차와 2년차를 짝지으면 (10, 12), (14, 15), (8, 10), (20, 22)입니다. 이 네 점에 가장 잘 맞는 직선을 최소제곱법으로 찾으면 다음과 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-ar-pairs.ko.png" alt="가로가 4단계 전 값, 세로가 지금 값인 산점도. 점 (10, 12), (14, 15), (8, 10), (20, 22)와 그 사이를 지나는 초록 직선이 있고, 식 지금 값 = 0.988 × (4단계 전 값) + 1.905가 적혀 있다."><figcaption>직선 하나가 네 점에 잘 맞습니다. 기울기 0.988에 1.905를 더한 이 직선이 학습의 결과입니다.</figcaption></figure>
 <p class="formula">지금 값 = a × (4단계 전 값) + b</p>
 <p class="read">읽는 법: "지금 값은, 4단계 전 값에 숫자 a를 곱하고 숫자 b를 더한 것." a와 b는 학습으로 정해지는 숫자입니다.</p>
 <p>예제가 찾은 값은 a = 0.988, b = 1.905입니다. 거의 "작년 값 + 2"라는 뜻입니다. 매년 조금씩 늘어나는 추세를 배운 것입니다. 이 직선을 2년차 값(12, 15, 10, 22)에 적용해 3년차를 예측하면 13.76, 16.73, 11.79, 23.64이고, 실수는 0.24, 1.27, 0.79, 0.36이라 MAE는 0.664입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-ar-forecast.ko.png" alt="표. 봄~겨울 네 칸마다 입력인 2년차 값 12, 15, 10, 22에 × 0.988 + 1.905를 적용해 예측 13.76, 16.73, 11.79, 23.64를 얻고, 정답 14, 18, 11, 24와의 실수 크기는 0.24, 1.27, 0.79, 0.36이다. 오른쪽 초록 상자에 MAE 0.664, 그 아래에 계절 단순 예측은 2.000이라고 적혀 있다."><figcaption>2년차 값을 직선에 넣으면 3년차 예측이 나옵니다. 실수가 모두 작아 MAE가 0.664입니다.</figcaption></figure>
 <table>
 <tr><th>모델</th><th>MAE</th></tr>
 <tr><td>단순 예측</td><td>6.250</td></tr>
@@ -375,9 +408,10 @@
 <tr><td>계절 단순 예측</td><td>2.000</td></tr>
 <tr><td>선형 자기회귀</td><td>0.664</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-ar-ranking.ko.png" alt="가로 막대그래프. MAE가 단순 예측 6.250, 이동 평균 4.250, 계절 단순 예측 2.000, 선형 자기회귀 0.664이고, 선형 자기회귀 막대만 초록색이다."><figcaption>막대가 짧을수록 좋습니다. 이 작은 예에서는 학습 모델이 가장 강한 기준선도 이깁니다.</figcaption></figure>
 <p>이번에는 학습 모델이 가장 강한 기준선(계절 단순 예측)보다 낫습니다. 그래도 숫자가 12개뿐이고 짝도 4개뿐이어서 이 결과를 크게 믿을 수는 없습니다. 이제 더 큰 데이터로 확인합니다.</p>
 
-<h2>4. 더 큰 시계열: 학습 모델은 얼마나 이길까?</h2>
+<h2 id="s4-ko">4. 더 큰 시계열: 학습 모델은 얼마나 이길까?</h2>
 <div class="intuition">
 <p>시간별 전력 수요는 밤낮으로 오르내리고(하루 주기), 주말과 평일이 다르며(일주일 주기), 거기에 예측할 수 없는 잡음이 얹힙니다. 좋은 예측기는 규칙적인 부분을 맞히고, 잡음 앞에서는 포기합니다. 그러면 어디까지 맞힐 수 있을까요?</p>
 </div>
@@ -386,6 +420,8 @@
 <dt>GRU</dt><dd>LSTM(<a class="xref" href="../sequences/" title="RNN과 LSTM">28장</a>)을 단순하게 만든 순환 신경망의 한 종류</dd>
 </dl></div>
 <p><a href="#ex-forecasting">forecasting.py</a>는 12주(2,016시간) 길이의 가상 시계열을 만듭니다. 수준 10에 24시간 주기의 파동(크기 3), 168시간(일주일) 주기의 약한 파동(크기 1.5), 표준편차 0.5의 무작위 잡음을 더한 것입니다. 모델은 직전 48시간을 보고 다음 한 시간을 예측합니다. 앞 80%(1,574개 구간)로 학습하고 뒤 20%(394개 구간)로 시험합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-series-parts.ko.png" alt="한 주(168시간) 동안의 선 네 줄. 맨 위 검은 선은 전부 더한 것, 그 아래 파란 선은 크기 3인 24시간 파동, 초록 선은 크기 1.5인 168시간 파동, 맨 아래 빨간 선은 표준편차 0.5인 무작위 잡음이다."><figcaption>위의 들쭉날쭉한 선이 아래 세 가지를 더한 모습입니다. 예측기는 규칙적인 두 파동을 맞히고 잡음은 포기합니다. 그림의 잡음은 예제와는 다른 난수로 그렸습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-window-split.ko.png" alt="위쪽에 직전 48시간 상자에서 다음 한 시간 상자로 예측 화살표가 있고, 한 시간씩 밀면 구간이 1,968개라고 적혀 있다. 아래쪽 띠는 앞 80%인 학습 1,574개 구간(파랑)과 뒤 20%인 시험 394개 구간(주황)으로 나뉜다."><figcaption>모델은 직전 48시간만 보고 다음 한 시간을 맞힙니다. 구간을 시간 순서대로 나누어 시험이 가장 나중에 오게 합니다.</figcaption></figure>
 <table>
 <tr><th>모델</th><th>MAE</th></tr>
 <tr><td>이동 평균 (최근 24시간)</td><td>1.986</td></tr>
@@ -396,7 +432,9 @@
 <tr><td>선형 자기회귀 (가중치 49개)</td><td>0.435</td></tr>
 <tr><td>가능한 최선 (잡음 바닥)</td><td>0.399</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-forecast-mae-bars.ko.png" alt="가로 막대그래프. MAE가 이동 평균 1.986, 계절 평균 1.159, 계절 단순 예측 0.932, 단순 예측 0.745, GRU 0.531, 선형 자기회귀 0.435, 잡음 바닥 0.399이다. 0.399에 주황 세로 점선이 있다."><figcaption>점선이 어떤 예측기도 넘을 수 없는 바닥입니다. 선형 자기회귀가 바닥에 가장 가깝고, GRU는 그보다 멉니다.</figcaption></figure>
 <p>잡음 바닥은 이렇게 구합니다. 잡음의 표준편차가 0.5이면 잡음 값의 평균 크기는 0.5 × √(2 ÷ π) = 0.399입니다. 신호를 정확히 아는 예측기도 평균 0.399는 빗나갑니다. 따라서 0.399가 이 시험에서 나올 수 있는 가장 낮은 점수입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-noise-floor.ko.png" alt="가운데가 높고 양쪽으로 낮아지는 종 모양 곡선(표준편차 0.5인 잡음). 초록 세로 점선 두 개가 −0.399와 +0.399에 있고 잡음의 평균 크기 = 0.5 × √(2 ÷ π) = 0.399라고 적혀 있다."><figcaption>잡음은 0 근처에 많지만 평균적으로 0.399만큼은 벗어납니다. 신호를 정확히 알아도 이만큼은 빗나갑니다.</figcaption></figure>
 <p>결과를 읽어 봅시다.</p>
 <ul>
 <li>이 시계열에서는 <strong>바로 전 시간을 그대로 쓰는 단순 예측(0.745)이 어제 같은 시간(0.932)보다 낫습니다.</strong> 파동이 매끄러워서 한 시간 사이에는 별로 안 변하기 때문입니다. 반면 어제 같은 시간은 주간 파동의 변화와 잡음 두 번을 함께 겪습니다. "계절 기준선이 항상 강하다"고 단정하면 안 됩니다. 이름 그대로 <em>둘 다 시험해 봐야</em> 합니다.</li>
@@ -404,10 +442,11 @@
 <li><strong>선형 자기회귀(0.435)가 가장 좋고 잡음 바닥 0.399에 아주 가깝습니다.</strong> 이 시계열은 사인 파동 몇 개의 합이므로 단순한 가중합으로 거의 완벽하게 표현할 수 있습니다.</li>
 <li><strong>작은 GRU(0.531)는 선형 모델을 이기지 못했습니다.</strong> 모델이 복잡하다고 항상 더 낫지는 않습니다. 이 문제의 규칙은 선형이고, 선형 모델은 정확히 그 규칙을 가정하기 때문입니다. GRU는 같은 규칙을 데이터에서 알아내야 합니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-hour-vs-yesterday.ko.png" alt="가로로 놓인 시간 선 위에 점 세 개. 왼쪽 점은 어제 같은 시간, 오른쪽 끝의 주황 점은 맞힐 시간, 그 바로 앞의 파란 점은 바로 전 시간이다. 어제 같은 시간과 맞힐 시간 사이에는 24시간 떨어짐, 바로 전 시간과는 1시간 떨어짐이라고 적혀 있다."><figcaption>가까운 시간일수록 값이 덜 변해서 바로 전 시간이 더 좋은 길잡이가 됩니다. 어제 같은 시간은 변화와 잡음을 두 번 겪습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>그림 <code>forecast.png</code>는 시험 집합의 마지막 3일을 그린 것입니다. 검은 선(정답)을 파란 선(선형 자기회귀)과 초록 점선(GRU)이 잘 따라가고, 주황 점선(계절 단순 예측)은 잡음과 주간 변화 때문에 여러 곳에서 어긋납니다.</p>
 <p>실제 업무에서는 ARIMA, 지수 평활 같은 고전적 통계 모델과, 과거 값들을 특징으로 쓰는 경사 부스팅 트리(<a class="xref" href="../supervised-2/" title="지도학습 II: 트리, 앙상블, SVM">17장</a>)가 강한 경쟁자입니다. 딥러닝 모델은 관련된 시계열이 아주 많거나 다른 정보(날씨, 휴일)를 함께 쓸 때 빛을 냅니다. 순서는 늘 같습니다. <strong>기준선 → 단순한 학습 모델 → 필요하면 복잡한 모델</strong>입니다.</p>
 
-<h2>5. 소리를 모델이 읽을 수 있는 숫자로</h2>
+<h2 id="s5-ko">5. 소리를 모델이 읽을 수 있는 숫자로</h2>
 <div class="intuition">
 <p>소리는 공기가 떨리는 압력의 변화입니다. 마이크는 이것을 1초에 수천 번 재서 숫자 목록(파형)으로 만듭니다. 이 숫자 목록을 그대로 모델에 넣기보다, 먼저 "어떤 높낮이의 소리가 얼마나 세게 들어 있는지"를 보여 주는 그림으로 바꾸면 훨씬 배우기 쉽습니다. 악보처럼 말입니다.</p>
 </div>
@@ -422,6 +461,7 @@
 </dl></div>
 <p>스펙트로그램의 기본 개념과 소리 분류 예제는 <a class="xref" href="../multimodal/" title="멀티모달 AI">36장</a>의 <code>audio_spectrogram.py</code>에 있습니다(위아래로 오르내리는 소리를 구별하는 예입니다). 이 장의 <a href="#ex-speech_features">speech_features.py</a>는 다른 문제를 다룹니다. <strong>모음을 구별하되, 화자의 목소리 높이와는 상관없이</strong> 구별하는 것입니다.</p>
 <p>모음 소리는 두 가지로 이루어집니다. ① 성대의 울림인 목소리 높이(<strong>음높이</strong>, pitch)와 그 배수들(<strong>배음</strong>). ② 입 모양이 만드는 공명(<strong>포먼트</strong>, formant)입니다. 입 모양이 같으면 같은 모음이고, 포먼트는 모음마다 정해져 있습니다. 예제는 모음 다섯 개(a, e, i, o, u)를 포먼트 두 개로 정의하고(예: /a/는 730 Hz와 1090 Hz, /i/는 270 Hz와 2290 Hz), 음높이가 서로 다른 화자의 소리를 만듭니다. 음높이가 120 Hz이면 120, 240, 360 … Hz에 배음이 있고, 포먼트 근처의 배음이 크게 들립니다. 예제가 소리 하나에서 찾은 강한 봉우리는 600, 720, 840, 960 … Hz로, 120 Hz의 배수입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-harmonics-formants.ko.png" alt="가로가 0~2000 Hz인 그래프. 파란 세로선들이 120 Hz의 배수마다 서 있는 배음이고, 주황 점선 곡선은 입 모양이 만든 공명으로 730 Hz와 1090 Hz 근처가 높다. 배음의 높이는 곡선을 따른다."><figcaption>목소리 높이가 만드는 촘촘한 배음 위에, 입 모양이 만든 큰 곡선이 씌워진 것이 모음 소리입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이제 단계를 따라갑시다.</p>
 <ol>
 <li><strong>파형:</strong> 0.3초, 8,000 표본/초 = 숫자 2,400개.</li>
@@ -429,18 +469,24 @@
 <li><strong>멜 필터뱅크:</strong> 멜 척도에서 고르게 놓은 삼각형 20개로 101칸을 20개 대역으로 묶습니다. 첫 대역의 경계는 100, 170, 247, 330 Hz로, 낮은 주파수에서는 촘촘하고 높은 쪽에서는 넓습니다. 각 대역의 에너지에 로그를 씌운 것이 로그 멜 에너지입니다.</li>
 <li><strong>MFCC:</strong> 로그 멜 에너지에 코사인 변환을 해서 처음 8개 계수만 남깁니다. 음높이가 만드는 가는 빗살 무늬는 버려지고 포먼트가 만든 큰 모양이 남습니다.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-waveform-frames.ko.png" alt="위에는 앞 70 ms를 확대한 파형이 있고, 아래에는 25 ms 길이의 주황 구간 세 개가 10 ms씩 어긋나며 계단처럼 놓여 있다. 한 구간은 표본 200개이고 0.3초 전체에서 28개 구간이 나오며, 구간마다 푸리에 변환을 하면 28 × 101 표인 스펙트로그램이 된다고 적혀 있다."><figcaption>구간이 서로 겹치면서 10 ms씩 밀려 갑니다. 이 구간들을 쌓은 것이 스펙트로그램입니다. 그림의 파형은 모양만 보이려고 그렸습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-mel-bands.ko.png" alt="가로가 0~4000 Hz인 그래프에 삼각형 20개가 겹쳐 놓여 있다. 왼쪽의 삼각형은 좁고 오른쪽으로 갈수록 넓어진다. 처음 경계는 100, 170, 247, 330 Hz라고 적혀 있다."><figcaption>같은 20개 대역이라도 낮은 주파수는 촘촘히, 높은 주파수는 듬성하게 나눕니다. 사람의 귀가 느끼는 음높이에 맞춘 것입니다.</figcaption></figure>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-speech-pipeline.ko.png" alt="네 상자가 화살표로 이어진다. 1 파형 숫자 2,400개, 2 스펙트로그램 28 × 101, 3 로그 멜 에너지 숫자 20개, 4 MFCC 숫자 8개이고, 각 상자 아래에 만드는 방법이 적혀 있다."><figcaption>소리 하나가 네 번 모양을 바꿉니다. 끝으로 갈수록 음높이의 세부는 지워지고 모음의 모양만 남습니다.</figcaption></figure>
 <p>그림 <code>vowel_features.png</code>의 왼쪽은 /a/(파랑)와 /i/(빨강)를 음높이 120 Hz(실선)와 230 Hz(점선)로 낸 소리의 스펙트럼입니다. 같은 모음이라도 음높이가 다르면 빗살(배음)의 위치가 달라서 곡선이 많이 다르게 보입니다. 오른쪽은 같은 소리의 멜 특징입니다. 음높이가 달라도 같은 모음의 곡선은 비슷하고, /a/와 /i/는 뚜렷이 다릅니다.</p>
 <p>이것이 정말 도움이 되는지 시험합니다. 음높이 100~140 Hz(낮은 목소리) 화자로 학습하고, 200~260 Hz(높은 목소리) 화자로 시험합니다. 학습 때 본 적 없는 음높이입니다. 화자를 뽑는 방식을 5번 바꿔서 평균을 냅니다. 분류기는 간단한 로지스틱 회귀(<a class="xref" href="../supervised-1/" title="지도학습 I: 회귀와 분류">16장</a>)입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-pitch-train-test.ko.png" alt="Hz 눈금의 수직선 위에 파란 구간 100~140이 학습용 낮은 목소리, 주황 구간 200~260이 시험용 높은 목소리로 표시되어 있다. 둘 사이에 처음 보는 음높이라는 빨간 화살표가 있다."><figcaption>시험의 음높이는 학습 때 한 번도 본 적이 없습니다. 어려운 시험이어서 특징의 차이가 드러납니다.</figcaption></figure>
 <table>
 <tr><th>입력으로 쓴 특징</th><th>숫자 개수</th><th>평균 정확도</th><th>가장 나쁜 때</th><th>가장 좋은 때</th></tr>
 <tr><td>원래 스펙트럼</td><td>101</td><td>0.965</td><td>0.947</td><td>1.000</td></tr>
 <tr><td>로그 멜 에너지</td><td>20</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
 <tr><td>MFCC</td><td>8</td><td>0.983</td><td>0.973</td><td>0.987</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-feature-accuracy.ko.png" alt="가로가 시험 정확도(0.93~1.01)인 점 그래프. 원래 스펙트럼(101개)은 평균 0.965에 0.947~1.000의 넓은 선, 로그 멜 에너지(20개)는 1.000, MFCC(8개)는 평균 0.983에 0.973~0.987의 짧은 선이다."><figcaption>점은 평균, 선은 가장 나쁠 때부터 가장 좋을 때까지입니다. 멜 특징이 가장 안정적이고 MFCC는 숫자 8개로도 거의 같습니다.</figcaption></figure>
 <p>멜 특징이 가장 안정적이고, 원래 스펙트럼은 음높이가 바뀔 때 조금 흔들립니다. 하지만 차이는 크지 않습니다. 이 가상 소리는 잡음이 거의 없고 모음이 뚜렷해서 어느 특징으로도 대체로 잘 풀리기 때문입니다. 이 결과에서 배울 점은 "멜이 항상 이긴다"가 아니라 <strong>어떤 숫자를 모델에 주느냐에 따라 같은 모델의 성능이 달라진다</strong>는 것, 그리고 좋은 특징은 문제와 무관한 변화(여기서는 음높이)에 둔감하다는 것입니다. MFCC는 숫자가 8개뿐인데도 0.983으로 거의 같아서 매우 압축적입니다.</p>
 <p>실제 음성 인식 시스템은 다음 단계로 일합니다. ① 소리를 약 25 ms 구간으로 잘라 로그 멜 스펙트로그램을 만들고, ② 음향 모델(과거에는 HMM과 가우시안 혼합 모델, 그 뒤 RNN과 LSTM, 지금은 주로 트랜스포머)이 구간들을 글자나 단어 조각에 대응시키며, ③ 소리와 글자의 길이가 다르고 어느 소리가 어느 글자인지 모르므로 <strong>CTC</strong>(connectionist temporal classification)라는 손실이나 어텐션이 있는 인코더-디코더로 학습하고, ④ 언어 모델이 소리가 비슷한 후보("recognise speech"와 "wreck a nice beach") 중에서 알맞은 문장을 고르도록 돕습니다. Whisper(2022) 같은 최신 시스템은 수십만 시간의 음성으로 학습한 인코더-디코더 트랜스포머입니다 (<a class="xref" href="../multimodal/" title="멀티모달 AI">36장</a>, <a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/time-series/media/fig-asr-steps.ko.png" alt="네 상자가 화살표로 이어진다. 1 로그 멜 스펙트로그램(소리를 약 25 ms 구간으로 자른다), 2 음향 모델(구간을 글자나 단어 조각에 대응), 3 CTC 또는 어텐션 학습(소리와 글자의 길이가 달라도 학습), 4 언어 모델(비슷한 소리 후보 중 알맞은 문장을 고른다). 아래에 비슷하게 들리는 후보 recognise speech와 wreck a nice beach가 있다."><figcaption>실제 음성 인식은 이 네 단계로 일합니다. 마지막 단계에서 언어 모델이 소리가 비슷한 문장 중 알맞은 것을 고릅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>시계열 예측은 <strong>기준선</strong>부터 시작합니다. 단순 예측, 계절 단순 예측, 이동 평균을 먼저 재고, 모델은 가장 강한 기준선을 이길 때만 쓸모 있습니다.</li>
@@ -451,7 +497,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 정답이 (5, 7, 6)이고 예측이 (4, 9, 6)일 때 MAE를 구하세요. <em>힌트: 실수 크기는 1, 2, 0이고 평균은 3 ÷ 3입니다.</em></li>
@@ -1265,9 +1311,13 @@ test accuracy on the higher-pitched speakers, 5 rounds:
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/29-time-series.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/29-time-series.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-baselines_by_hand"><span lang="en">Forecasting baselines by hand</span><span lang="ko">손으로 해 보는 예측 기준선</span></a></li><li><a href="#ex-forecasting"><span lang="en">Forecasting a seasonal series</span><span lang="ko">계절성 시계열 예측</span></a></li><li><a href="#ex-speech_features"><span lang="en">From a sound wave to features: telling vowels apart</span><span lang="ko">소리 파형에서 특징으로: 모음 구별하기</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>A forecast worked out by hand, and the &quot;forecast factory&quot; (1922)</a></li></ul></li><li><a href="#s1-en">1. Time series and honest baselines</a></li><li><a href="#s2-en">2. Splitting by time: do not peek at the future</a></li><li><a href="#s3-en">3. A learned model: linear autoregression</a></li><li><a href="#s4-en">4. A bigger series: how much does a learned model win?</a></li><li><a href="#s5-en">5. Turning sound into numbers a model can read</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>손으로 계산한 일기예보와 &quot;예보 공장&quot; (1922년)</a></li></ul></li><li><a href="#s1-ko">1. 시계열과 정직한 기준선</a></li><li><a href="#s2-ko">2. 시간으로 나누기: 미래를 훔쳐보지 않기</a></li><li><a href="#s3-ko">3. 학습하는 모델: 선형 자기회귀</a></li><li><a href="#s4-ko">4. 더 큰 시계열: 학습 모델은 얼마나 이길까?</a></li><li><a href="#s5-ko">5. 소리를 모델이 읽을 수 있는 숫자로</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-baselines_by_hand"><span lang="en">Forecasting baselines by hand</span><span lang="ko">손으로 해 보는 예측 기준선</span></a></li><li><a href="#ex-forecasting"><span lang="en">Forecasting a seasonal series</span><span lang="ko">계절성 시계열 예측</span></a></li><li><a href="#ex-speech_features"><span lang="en">From a sound wave to features: telling vowels apart</span><span lang="ko">소리 파형에서 특징으로: 모음 구별하기</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

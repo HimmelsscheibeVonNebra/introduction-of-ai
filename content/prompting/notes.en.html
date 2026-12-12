@@ -8,7 +8,9 @@
 <div class="intuition">
 <p>Imagine handing a job to a capable new colleague. If you just say "do that thing", you get something odd. If you say who it is for, what shape it should take, and show one example, the result is much better. A language model is the same. It cannot read your mind; it reads only the text you give it. That text is everything it knows about your job.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-vague-vs-clear.en.png" alt="The top row is a vague request and the bottom row a complete one. In each row an arrow runs from a person shape through a speech bubble and a cook box to a result. The top row goes from Make something tasty to an off-target dish; the bottom row goes from For 4, nothing spicy, within 30 minutes, like this to the dish you wanted."><figcaption>The same cook gets a different result depending on how much the request says. For a model, too, the text we write is all it knows. A sketch of the idea.</figcaption></figure>
 <p>"Prompt engineering" sounds like a bag of tricks, but most of it follows from a few facts. The model predicts the next token (<a data-ch="pretraining"></a>). It was fine-tuned on a particular conversation format (<a data-ch="alignment"></a>). Its context is finite and costs memory (<a data-ch="serving"></a>). Knowing these facts, you can understand why something works and fix it yourself.</p>
+<figure class="note-figure"><img src="media/fig-three-facts.en.png" alt="Three blue boxes read: the model predicts the next token; it was fine-tuned for a chat format; context is finite and uses memory. Arrows lead down to green boxes: examples and steps guide what comes next; we match the chat template; we manage the context."><figcaption>The habits of prompt writing follow from these three facts, and the sections of this chapter take them in turn. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>prompt</dt><dd>the whole input text given to a model: instructions, examples, the question and any reference material</dd>
 <dt>context</dt><dd>the tokens the model can see at one time: the prompt plus the answer written so far</dd>
@@ -21,6 +23,7 @@
 <p>Actors played stock roles: Arlecchino the quick servant, Pantalone the stingy old man, Colombina the clever maid. Masks and costumes told the audience at once who was who. An actor went on stage knowing only the outline and the character, and made up the words for that night's audience. So the same plot came out differently in every show.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="From left to right, joined by arrows: a short scenario card, three role cards (Arlecchino, Pantalone, Colombina), and two scenes, a Monday show and a Friday show, with different lines from the same plot."><figcaption>Given a scenario card and roles, every show comes out differently. This is a sketch of the story, and the lines are made-up examples.</figcaption></figure>
 <p>A prompt is much like this. The prompt you write is not a script but a scenario card. Tell the model its role, the situation and the shape of the answer you want, and it makes up the words inside that frame. The clearer the outline, the less the improvising wanders. Prompt design, the subject of this chapter, is the craft of writing a good scenario card.</p>
+<figure class="story-figure"><img src="media/fig-story-card-to-prompt.en.png" alt="Three boxes on the left for commedia dell'arte are paired by double arrows with three boxes on the right for a prompt. The scenario card matches the situation and the shape wanted, the role matches the role, and the lines improvised differently in each show match the model's answer."><figcaption>The scenario card and the role correspond to the situation and the role in a prompt, and the lines made up inside that frame correspond to the model's answer. A sketch of the idea.</figcaption></figure>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Commedia_dell%27arte">Wikipedia — Commedia dell'arte</a> · <a href="https://en.wikipedia.org/wiki/Flaminio_Scala">Wikipedia — Flaminio Scala</a></p>
 </div>
 
@@ -43,8 +46,10 @@ What is a KV cache?&lt;|im_end|&gt;
 ...
 &lt;|im_start|&gt;assistant
 </code></pre>
+<figure class="note-figure"><img src="media/fig-chat-flatten.en.png" alt="On the left are four message boxes labelled system, user, assistant and user. Arrows lead to boxes of the same colours on the right, each with &lt;|im_start|&gt; and the role name before the text and &lt;|im_end|&gt; after it. At the bottom a red-outlined &lt;|im_start|&gt;assistant box is marked as the generation prompt."><figcaption>The list of messages is laid out as one line of text with marker tokens inserted. The model continues from the generation prompt at the end. Long texts are shortened with an ellipsis.</figcaption></figure>
 <p>The final line is the <em>generation prompt</em>. The model continues from there and stops when it writes the end marker. Every model family defines its own template; feeding a model the wrong one, or forgetting the generation prompt when calling a raw model, noticeably degrades its answers.</p>
 <p>Let us count tokens by hand. The example counts every word, punctuation mark, marker and line break as one token (a real tokenizer splits words into pieces further). "What is a KV cache?" is What, is, a, KV, cache, ? — 6 tokens. The whole conversation is 75 tokens, 9 of them special markers, and the system message alone is 20. The system message goes into every request, so the longer it is, the more it costs every time.</p>
+<figure class="note-figure"><img src="media/fig-token-count.en.png" alt="At the top are six token boxes: What, is, a, KV, cache and a question mark, labelled = 6 tokens. Below are two bars for the whole 75-token conversation; one is filled for the 20 tokens of the system message and the other for the 9 special tokens."><figcaption>The question is 6 tokens; of the 75 tokens in the whole conversation, 20 are the system message and 9 are special markers. The system message goes in again with every request.</figcaption></figure>
 <p>The <strong>system prompt</strong> sets the role, rules and background for the whole conversation: audience, tone, format, what to do when unsure. It is ordinary text with a privileged position, not a security boundary. Instructions in it can be contradicted by later messages or by text the model reads from documents (prompt injection, <a data-ch="llm-agents"></a>).</p>
 
 <h2>2. Instructions, examples and step-by-step thinking</h2>
@@ -69,6 +74,7 @@ What is a KV cache?&lt;|im_end|&gt;
 
 <h3>Few-shot: examples are powerful and dangerous</h3>
 <p>The example <a href="#ex-few_shot">few_shot.py</a> labels a student's question as "logistics" (dates, rooms, grades), "concept" or "code". First it assembles the prompt by hand: an instruction, then each example as "Question: … / Label: …", then the new question with the label left blank. The model's job is to fill in the blank. The prompt with no examples has 16 words and with three examples it has 41. More examples mean more tokens to read, so more cost.</p>
+<figure class="note-figure"><img src="media/fig-few-shot-prompt.en.png" alt="On the left, a zero-shot prompt (16 words) has only an instruction box and a new question box with an empty label. On the right, a three-shot prompt (41 words) stacks the instruction, three examples and the new question with an empty label. Both new questions show an empty blank after Label."><figcaption>Few-shot puts question-and-label examples in front of the same question. Either way, the model's job is to fill the blank.</figcaption></figure>
 <p>There is no real LLM here. Instead there is a <strong>copycat stand-in</strong>: a scripted model that gives a new question the label of the example sharing the most words with it. A real LLM is much more flexible, but this stand-in lets us see repeatably how examples change the answer. Accuracy on 12 new questions:</p>
 <table>
 <tr><th>Condition</th><th>Accuracy</th></tr>
@@ -79,6 +85,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>9 examples, one with a wrong label</td><td>0.83</td></tr>
 <tr><td>the same 9 examples in reverse order</td><td>1.00</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-few-shot-accuracy.en.png" alt="A bar chart with six horizontal bars. Accuracy is 0.00 with 0 examples, 0.50 with 3, 0.83 with 6 and 0.92 with 9. With one wrong label among the 9 it is 0.83 (red bar), and with the same 9 in reverse order it is 1.00 (amber bar)."><figcaption>Accuracy rose as examples were added, fell with one wrong label, and changed just by reordering. All values are from the table above.</figcaption></figure>
 <p>Three things can be read off. First, accuracy rose as examples were added. Second, when one example's label was wrong, accuracy fell from 0.92 to 0.83, and "which room is the lab session in" changed from logistics to code. The copycat copies mistakes faithfully. Third, just changing the <strong>order</strong> of the same examples changed the result (0.92 to 1.00). Real models also tend to resemble their examples' length, wording, mistakes and order, so choose correct, varied examples and test on questions the prompt has not seen.</p>
 
 <h3>Chain of thought: thinking while writing</h3>
@@ -89,6 +96,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>2. Price of one pear</td><td>400 + 100</td><td>500 won</td></tr>
 <tr><td>3. Price of two pears</td><td>500 × 2</td><td>1,000 won</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-chain-of-thought.en.png" alt="From a problem box at the top an arrow leads to three step boxes: step 1, 1,200 ÷ 3 = 400, so 400 won; step 2, 400 + 100 = 500, so 500 won; step 3, 500 × 2 = 1,000, so 1,000 won. The last box is green."><figcaption>When the steps are written out, each result becomes context for the next step.</figcaption></figure>
 <p>This works because a model generates one token at a time with a fixed amount of computation per token. Writing intermediate steps gives it more tokens, hence more computation, and a place to keep partial results. Models trained to reason produce such steps on their own, so an explicit "think step by step" matters less for them than for older models.</p>
 <div class="key"><p><strong>Treat a prompt like code.</strong> Keep prompts in version control, test them on a fixed set of inputs, and change one thing at a time: the evaluation habits of <a data-ch="evaluation"></a>, applied to text.</p></div>
 
@@ -103,19 +111,23 @@ What is a KV cache?&lt;|im_end|&gt;
 <dt>validation</dt><dd>checking whether data obeys the schema</dd>
 </dl></div>
 <p>Models usually comply, but not always: extra sentences around the JSON, a trailing comma, a number written as a word like "forty-five", a value outside the allowed set (such as "Medium"), a missing field. <a href="#ex-structured_output">structured_output.py</a> runs the robust pattern against a <em>scripted stand-in</em> for a model (no real LLM is called):</p>
+<figure class="note-figure"><img src="media/fig-slots.en.png" alt="On the left, a speech box holds a sentence a person understands: a medium-level class, about 45 minutes. On the right is a table with three slots, title, difficulty and minutes, holding Gradient descent, medium and 45, with the minutes row highlighted."><figcaption>A program reads named slots with fixed types, not a manner of speaking. The minutes slot must hold a number, not a word.</figcaption></figure>
 <ol>
 <li>parse the reply;</li>
 <li>validate it against a schema (fields, types, allowed values);</li>
 <li>on failure, send back the <strong>exact error message</strong> and ask for a corrected answer;</li>
 <li>stop after a fixed number of attempts and report a clear failure.</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-validate-retry.en.png" alt="A flow chart. The model's answer goes to a parse-and-validate box. If it passes, the result is valid; if it fails, it goes to a box that sends back the exact error and asks for a fix. From there an arrow returns to the model's answer, and when the limit is reached an arrow goes to a red box that reports a clear failure. Step numbers 1 to 4 are marked."><figcaption>The loop repeats the fix but has a limit, so the outcome is either correct or a clear failure. The numbers follow the list above.</figcaption></figure>
 <p>The example first runs the validator on six kinds of wrong answers and lets you read the error messages, for instance "Field 'minutes' must be of type int, got str." or "Missing field 'difficulty'." These messages are the hints we send back to the model. The stand-in is right 60% of the time at first and 85% of the time after hearing an error. Over 1000 requests, the results by number of attempts allowed:</p>
+<figure class="note-figure"><img src="media/fig-error-messages.en.png" alt="Five red boxes on the left show what the model got wrong; arrows lead to yellow boxes on the right with what the validator says. Prose instead of JSON gives No JSON object found; an extra comma gives Invalid JSON: Illegal trailing comma; a number written as a word gives Field minutes must be of type int; a disallowed value gives invalid value: Medium; a missing field gives Missing field difficulty."><figcaption>The exact error message tells the model what to fix. The messages are the example's output.</figcaption></figure>
 <table>
 <tr><th>Attempts allowed</th><th>Valid results</th><th>Model calls per request</th></tr>
 <tr><td>1</td><td>66.7%</td><td>1.00</td></tr>
 <tr><td>2</td><td>95.7%</td><td>1.32</td></tr>
 <tr><td>3</td><td>99.4%</td><td>1.38</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-attempts.en.png" alt="Two bar charts. On the left, valid results are 66.7%, 95.7% and 99.4% with 1, 2 and 3 attempts allowed. On the right, model calls per request average 1.00, 1.32 and 1.38."><figcaption>One more allowed attempt raises the valid share a lot while adding only a few calls. The values match the table above.</figcaption></figure>
 <p>For 0.32 extra calls on average, the valid share rose from 66.7% to 95.7%. Validation turns "usually right" into "right, or a clear failure". Many APIs can also <em>constrain decoding</em> to a JSON schema, masking every token that would break it (<a data-ch="serving"></a>). That removes syntax errors, but not wrong values, so validate anyway.</p>
 
 <h2>4. Context windows, compression and memory</h2>
@@ -135,6 +147,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <tr><td>1,000</td><td>42</td><td>941</td><td>Question 11</td></tr>
 <tr><td>400</td><td>15</td><td>344</td><td>Question 24</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-context-budget.en.png" alt="Three rows for budgets 4,000, 1,000 and 400 each show 61 small cells. The first cell is the system message (amber). As the budget shrinks, more grey (dropped) cells appear and fewer dark blue (kept) ones, leaving 61, 42 and 15. At the right are the token counts 1,356, 941 and 344 and the first question still seen: Question 1, 11 and 24."><figcaption>The smaller the budget, the more of the oldest messages disappear, so the first questions can no longer be seen. The system message stays.</figcaption></figure>
 <p>With a 400-token budget the model cannot truthfully answer "which topic did I ask about first?" — and may still answer confidently. Common strategies:</p>
 <ul>
 <li><strong>Truncation</strong>: drop the oldest turns (cheap; loses information).</li>
@@ -142,6 +155,7 @@ What is a KV cache?&lt;|im_end|&gt;
 <li><strong>Retrieval</strong>: store documents or past facts outside the context and insert only the relevant pieces when needed (RAG, <a data-ch="rag"></a>).</li>
 <li><strong>Memory</strong>: let the application save durable facts ("the user prefers Korean") and add them to future prompts.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-four-remedies.en.png" alt="Four cards. Truncation drops three grey cells and keeps three dark blue ones. Summarisation shrinks four grey cells into one amber cell. Retrieval brings only the one needed piece from a store into the context. Memory adds the fact user prefers Korean to the end of the prompt."><figcaption>The four methods differ in what they keep in the context and what they leave outside. A sketch of the idea.</figcaption></figure>
 <p>Even when everything fits, more is not always better: models use information in very long contexts unevenly, and irrelevant text can distract them. Put the most important instructions and evidence where they cannot be missed, and keep the context as small as the task allows.</p>
 
 <div class="key"><p><strong>Chapter summary</strong></p>

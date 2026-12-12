@@ -8,15 +8,18 @@
 <div class="intuition">
 <p>Cooking one good dish at home is very different from opening a restaurant that serves the same taste to hundreds of people every day. A restaurant needs written recipes, checks on the ingredients, an order counter, a way to notice when the taste drifts, and a procedure for changing the menu when something goes wrong. Models are the same. Reaching 94% accuracy in a notebook is cooking the dish once; making the model something people can rely on every day is <strong>MLOps</strong>.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-kitchen-vs-restaurant.en.png" alt="On the left, one box with accuracy 94%; to the right of an arrow, five boxes: records, checks, front desk, monitoring, swap."><figcaption>Reaching 94% once in a notebook is like cooking one good dish; the work on the right is what makes a service you can trust every day. A sketch of the idea.</figcaption></figure>
 <div class="story">
 <h3>Knight Capital's 45 minutes (2012)</h3>
 <p>On 1 August 2012 the American trading firm Knight Capital was rolling out new code for its trading software. Orders were handled by eight servers. One technician forgot to copy the new code to one of them. That server still held old code for a long-retired function called Power Peg. The new code had reused the flag that used to switch that old function on. So when orders carrying the flag reached the eighth server, the old function woke up.</p>
 <p>The old function never recorded that an order was finished, so it kept sending more. In about 45 minutes after the market opened, more than 4 million orders went out to fill just 212 customer orders, and over 397 million shares were traded. The firm lost more than $460 million, its share price collapsed, and it was later taken over by another company. It was also pointed out that 97 automated e-mails had flagged the problem before the open, and nobody acted on them.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: a drawing of eight servers, seven green with new code and one red with old code. Right: a sketch graph of the loss growing from zero to more than $460 million over about 45 minutes."><figcaption>The single red server on the left is the cause. The right-hand picture is a sketch: only the two numbers, about 45 minutes and more than $460 million, are checked; the shape of the curve is approximate.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="Three boxes joined by arrows. Before the market opened: 97 automated warning e-mails, nobody acted, it was pointed out. About 45 minutes after the open: more than 4 million orders sent for just 212 customer orders. The result: a loss of more than $460 million, a collapsed share price and a takeover. Below: over 397 million shares were traded."><figcaption>The numbers from the story in time order, from the warning e-mails to the loss.</figcaption></figure>
 <p>This story shows why this chapter matters. Building a model or a program is one thing; putting it into service is another. You need a way to check that every server runs the same version, monitoring that reacts to warning alerts, and a way to roll back at once when something goes wrong. Experiment tracking, versioning and monitoring are exactly this work.</p>
 <p class="story-source">Sources: <a href="https://www.sec.gov/news/press-release/2013-222">SEC — Press Release 2013-222</a> · <a href="https://en.wikipedia.org/wiki/Knight_Capital_Group">Wikipedia — Knight Capital Group</a> · <a href="https://www.theregister.com/2013/10/23/lone_sysadmin_caused_462_meeellion_wall_street_crash/">The Register — Knight Capital rollout</a></p>
 </div>
 <p>In real projects, training is often the smallest part of putting a model to use. A well-known Google paper (Sculley et al., 2015) drew the ML code as one small box surrounded by much bigger boxes: data collection, verification, feature extraction, serving infrastructure and monitoring. If you work in AI, you will spend more time on those big boxes than on the model itself.</p>
+<figure class="note-figure"><img src="media/fig-ml-code-small.en.png" alt="Top row: data collection, validation and feature extraction. Bottom row: serving infrastructure, a small filled box labelled ML code, and monitoring."><figcaption>The training code is the one small box in the middle; the other big boxes surround it. A sketch of the idea.</figcaption></figure>
 <p>This chapter lets you handle three of them. Keeping a model with a name and a version (section 2), a service that checks requests before it answers (section 3), and noticing when a model quietly gets worse over time (section 4).</p>
 <div class="terms"><dl>
 <dt>MLOps (machine-learning operations)</dt><dd>the set of practices that make building, releasing, watching and fixing ML models reliable</dd>
@@ -31,6 +34,7 @@
 <pre><code>data → features → train → evaluate → register → deploy → serve → monitor
   ↑                                                                 │
   └──────────────────────── retrain ←───────────────────────────────┘</code></pre>
+<figure class="note-figure"><img src="media/fig-lifecycle-loop.en.png" alt="Eight numbered boxes: data, features, training and evaluation on the top row, then register, deploy, serve and monitor on the bottom row, joined by arrows, with a retrain arrow from monitor back to data."><figcaption>The arrows make one lap and return to the start. Under each box is the section that covers the step. A sketch of the idea.</figcaption></figure>
 <p>What happens at each stage:</p>
 <table>
 <tr><th>Stage</th><th>What it does</th><th>Everyday picture</th></tr>
@@ -57,6 +61,7 @@
 <li>library and environment versions;</li>
 <li>evaluation metrics and plots.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-run-record.en.png" alt="An arrow leads from a robot-shaped trained model on the left to a large card on the right listing code version, hyperparameters and random seed, hash of the data, library and environment versions, and evaluation metrics."><figcaption>With these five records attached as a tag, you can still tell months later which model replied. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>hyperparameter</dt><dd>a setting a person chooses before training, for example 100 trees in the forest</dd>
 <dt>random seed</dt><dd>a starting number that makes the computer's "randomness" repeat exactly each time</dd>
@@ -67,7 +72,9 @@
 </dl></div>
 <p>Tools such as MLflow or Weights &amp; Biases record all this automatically. But the best way to understand the idea is to build it by hand. The example <a href="#ex-train_and_serve">train_and_serve.py</a> builds a very small registry.</p>
 <p>First it picks five measurements from the breast-tumour data bundled with scikit-learn and trains a model. The data has 569 rows; 426 are used for training, and 143 are hidden for the test. Test accuracy is 0.9371, which means about 134 of the 143 test cases were right.</p>
+<figure class="note-figure"><img src="media/fig-train-test-split.en.png" alt="A bar of 569 rows is split into 426 training rows and 143 test rows; an arrow from the test part leads to a second bar split into 134 right and 9 wrong."><figcaption>The 143 test rows are hidden from training, so 134 ÷ 143 = 0.9371 is the accuracy.</figcaption></figure>
 <p>Then it saves the model in the folder <code>model_registry/cancer-rf/v1</code>. The folder name alone says: model name cancer-rf, version v1. The same folder holds the model card <code>meta.json</code>. These are its entries and what they are for:</p>
+<figure class="note-figure"><img src="media/fig-registry-folder.en.png" alt="Three folders, model_registry, cancer-rf and v1, are joined by arrows; from v1 arrows lead to the files model.joblib and meta.json. Labels say model name, version and, under meta.json, model card."><figcaption>The folder names alone tell the model name and version, and the model card sits in the same folder. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Entry in the card</th><th>Value in the example</th><th>Used later to answer</th></tr>
 <tr><td>name, version</td><td>cancer-rf, v1</td><td>"Which model answered?"</td></tr>
@@ -77,6 +84,7 @@
 <tr><td>metrics</td><td>test_accuracy 0.9371</td><td>"How good was it at release?" (to compare a new model)</td></tr>
 <tr><td>versions</td><td>Python and scikit-learn versions</td><td>"The model may not even open in a different environment"</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-model-card.en.png" alt="The five entries of meta.json in a table: name and version cancer-rf, v1; data_sha256 4f495f3299ab5d6b; feature_ranges worst area 223.6 to 4254.0; metrics test_accuracy 0.9371; versions Python and scikit-learn. To the right of each is the question it answers."><figcaption>Each entry answers a question someone will ask later. The values are the output of the example train_and_serve.py.</figcaption></figure>
 <p>Model cards are also a responsible-AI practice (<a data-ch="ethics"></a>), because they say what the model is for and where it should not be used. The card in the example is minimal; a real one also says which people the training data covers and what the known limits are.</p>
 
 <h2>3. Packaging and serving</h2>
@@ -89,6 +97,7 @@
 <tr><td>Batch</td><td>run the model on a schedule over a whole table and store the predictions</td><td>nightly risk scores, weekly recommendations</td></tr>
 <tr><td>Online</td><td>a service answers requests in milliseconds, usually over HTTP</td><td>fraud checks at payment time, search ranking</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-batch-vs-online.en.png" alt="Two columns split by a vertical line. In the batch column the boxes the whole table, model and save the predictions are stacked with arrows; in the online column one request, model and answer right away."><figcaption>Batch runs everything at a set time; online answers each request as it arrives. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>request</dt><dd>a question sent to the service; here a dictionary pairing feature names with values</dd>
 <dt>HTTP</dt><dd>the web's agreement for sending requests and answers; the same one a browser uses to open a website</dd>
@@ -103,6 +112,7 @@
 <li>predicts;</li>
 <li>returns the answer together with the model version that gave it.</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-serve-steps.en.png" alt="A request box leads through 1 validate input, 2 same transform, 3 predict and 4 answer plus version. A red arrow from validation goes down to a box reject with error or warning."><figcaption>Every request passes these four steps; a request that fails validation is stopped before it reaches the model. A sketch of the idea.</figcaption></figure>
 <p>The <code>ModelService</code> class in the example does this. Here is what happens to three requests:</p>
 <table>
 <tr><th>Request</th><th>Content</th><th>The service's answer</th></tr>
@@ -110,6 +120,7 @@
 <tr><td>2</td><td>only mean radius (four values missing)</td><td>rejected with error: missing features …</td></tr>
 <tr><td>3</td><td>worst area changed to 9000</td><td>benign, confidence: 0.55, plus warning: outside the training range: ['worst area']</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-three-requests.en.png" alt="Three requests and the service answers, one per row. 1: a normal row, answer benign, confidence 0.88, model cancer-rf:v1. 2: only mean radius sent, answer error missing features. 3: worst area set to 9000, answer benign, confidence 0.55 and an outside-the-range warning."><figcaption>The same service answers a normal request, rejects a missing value with an error, and adds a warning to a strange value. The values are the example output.</figcaption></figure>
 <p>Request 2 has values missing, so the service does not guess; it sends back an error. In request 3, the value 9000 is far above the largest value seen in training, 4254.0. The model answers anyway (a tree model answers even for a big value it has never seen), but the service attaches a warning: "this input is outside the range the model has seen". Note also that the confidence dropped from 0.88 to 0.55. <strong>A model answers quietly even when it is wrong</strong>, and that is why the service has to do the checking.</p>
 <p>Packaging preprocessing and model together prevents training–serving skew. For example, if training used heights in centimetres but the service passes metres, the model gives nonsense with no warning. Containers (Docker) fix the environment, and LLM serving adds its own concerns (see <a data-ch="serving"></a>). In production the same class would sit behind a web tool such as FastAPI or Flask.</p>
 <div class="terms"><dl>
@@ -118,6 +129,7 @@
 <dt>A/B test</dt><dd>splitting users into two groups, one served by the old model and one by the new, and comparing the results</dd>
 </dl></div>
 <p>Do not switch everyone to a new model at once. Roll it out gradually, with shadow mode, a canary release or an A/B test; then if the new model misbehaves, the damage is small.</p>
+<figure class="note-figure"><img src="media/fig-safe-rollout.en.png" alt="Three rows: in shadow the old model answers while the new model only logs, in a dashed box. In canary a long bar is 95% old model with a 5% slice for the new model. In A/B group A uses the old model and group B the new one."><figcaption>All three limit the damage if the new model turns out to be odd. A sketch of the idea.</figcaption></figure>
 
 <h2>4. Monitoring and drift</h2>
 <div class="intuition">
@@ -129,6 +141,7 @@
 <tr><td>Data drift (covariate shift)</td><td>the distribution of the inputs (which values occur, and how often)</td><td>new kinds of customers, a new sensor, a pandemic</td></tr>
 <tr><td>Concept drift</td><td>the relationship between inputs and the right answer</td><td>fraudsters adapt; what counted as spam last year does not this year</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-drift-two-kinds.en.png" alt="Left, data drift: a blue bell-shaped curve (training time) moves right to an orange curve (now). Right, concept drift: six dots at the same places are three blue then three orange at training time, and the colours are swapped now."><figcaption>In data drift the distribution of the inputs moves; in concept drift the inputs stay and the right answer changes. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>drift</dt><dd>the data or relationships in production gradually becoming different from those at training time</dd>
 <dt>label</dt><dd>the right answer for an input, for example whether this tumour really was malignant</dd>
@@ -147,6 +160,7 @@
 <tr><td>high</td><td>0.2</td><td>0.4</td><td>0.2</td><td>2</td><td>0.2 × 0.693 = 0.1386</td></tr>
 <tr><td colspan="5"><strong>Total = PSI</strong></td><td><strong>0.2408</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-psi-by-hand.en.png" alt="Two bars for each bin small, medium and large: share at training 0.5, 0.3, 0.2 and share now 0.3, 0.3, 0.4. Above the bars are the terms 0.1022, 0.0000 and 0.1386, and at the top right PSI = 0.1022 + 0 + 0.1386 = 0.2408."><figcaption>Bins whose share changed a lot give a large term; a bin that stayed the same gives 0. The sum of the terms is the PSI.</figcaption></figure>
 <p class="formula">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) × ln(a<sub>i</sub> / e<sub>i</sub>)</p>
 <p class="read">How to read it: "PSI is, for each bin i, take (the share now a<sub>i</sub> minus the old share e<sub>i</sub>) times (the natural logarithm of a<sub>i</sub> divided by e<sub>i</sub>), and add them all up." Σ (sigma) means "add up all of these", and ln is the natural logarithm. If a share did not change, both a − e and the ln are 0, so the term is 0; if it changed, the two factors have the same sign, so the term is always positive.</p>
 <p>The first part of <a href="#ex-drift_monitor">drift_monitor.py</a> does this calculation in a loop and prints 0.2408. The rule of thumb:</p>
@@ -156,6 +170,7 @@
 <tr><td>0.1 to 0.25</td><td>watch</td></tr>
 <tr><td>above 0.25</td><td>act</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-psi-scale.en.png" alt="A scale from 0 to 0.5 split into stable (green) up to 0.1, watch (orange) up to 0.25 and act (red) above. Arrows mark month 2 at 0.007, month 3 at 0.122, the hand calculation 0.2408 and month 4 at 0.371; month 7 at 1.937 is shown off the scale."><figcaption>The hand-calculated 0.2408 sits at the end of the watch zone, and the example PSI climbs into the act zone as months go by.</figcaption></figure>
 <p>Our hand result, 0.2408, is at the upper end of "watch". The <code>psi</code> function in the code does the same with 10 bins. It takes the bin edges from the training data, so each bin holds about 10% of it.</p>
 
 <h3>The KS test: do two samples come from the same place?</h3>
@@ -185,6 +200,7 @@
 <tr><td>8</td><td>2.051</td><td>0.000</td><td>0.344</td><td>accuracy alarm: retrain</td></tr>
 <tr><td>12</td><td>2.025</td><td>0.000</td><td>0.320</td><td>accuracy alarm: retrain</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-twelve-months.en.png" alt="Two graphs with months 1 to 12 on the horizontal axis. Left: PSI(x0), rising from 0.122 after month 3 to about 2.0. Right: accuracy, around 0.78 to 0.80 until month 7, then dropping to 0.344 in month 8 and staying between 0.32 and 0.34. Dotted vertical lines mark months 3 and 8."><figcaption>Accuracy holds while the inputs change (months 3 to 7) and collapses in month 8 when the rule for the right answer changes. The values are the output of the example drift_monitor.py.</figcaption></figure>
 <p>In months 3 to 7, PSI climbs from 0.122 to 1.937 and the KS test raises the alarm. Yet accuracy stays near 0.78 to 0.79, because the model hardly uses x0. <strong>Input drift is a warning, not proof of failure.</strong> In month 8, on the other hand, PSI is 2.051, about the same as month 7 (1.937), but accuracy collapses from 0.791 to 0.344. The inputs look exactly as before, but the relationship between inputs and the right answer has changed. Input monitoring could never have caught that; only labelled data did. (The PSI of x1 never exceeds 0.014 in any of the twelve months, showing that the distribution of x1 did not change.)</p>
 <div class="key"><p><strong>Monitor three things:</strong> the inputs (drift), the outputs (the distribution of predictions), and, whenever labels arrive, the actual performance. Put an alert on each, and decide in advance what triggers retraining.</p></div>
 
@@ -202,8 +218,10 @@
 <li><strong>compare the new model with the current one on recent data</strong>, and switch only if the new one is better;</li>
 <li>keep the old version in the registry, so you can roll back in seconds if the new model misbehaves.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-retrain-decision.en.png" alt="On the top row: monitoring alarm, retrain with the same pipeline, and a comparison of the new and current model on recent data. From the comparison, arrows lead to replace with the new one only if better, otherwise keep the current model. From replace, a rollback arrow leads to the registry holding the old version."><figcaption>Replace only when the new model is better, and keep the old version so you can roll back if something is odd. A sketch of the idea.</figcaption></figure>
 <p>A concept change like the one after month 8 in the simulation calls for retraining. But before retraining, find the cause first. Did the world really change, or did the data-collection code break? The fix depends on which.</p>
 <p>Beware of feedback loops too. A model whose predictions change the data it is later trained on, such as recommenders (<a data-ch="recommender"></a>), credit decisions and predictive policing, can reinforce its own mistakes. For example, if a recommender only shows popular videos, people only watch those, and a model trained on that viewing record decides they are even more popular.</p>
+<figure class="note-figure"><img src="media/fig-feedback-loop.en.png" alt="Four boxes joined clockwise by red arrows in a loop: the recommender shows only popular videos, people watch only those, the model learns from those views, and it judges those videos to be even more popular. In the middle: a loop that reinforces its own mistake."><figcaption>Because the recommendations create the next training data, the first bias keeps growing. A sketch of the idea.</figcaption></figure>
 <p><strong>Going further (optional):</strong> the example service checks one feature at a time against its training range. Real systems also check whether a combination of features is odd (say, age 3 with an income of 100,000 dollars), and monitor the distribution of the predictions with PSI as well.</p>
 
 <div class="key">

@@ -119,21 +119,24 @@
 <p><strong>What this chapter does:</strong> it teaches you how far to trust the sentence "this model is 98% accurate". You will build, and then prevent, the two common ways of measuring a score wrongly: <em>measuring the wrong thing</em> (looking only at accuracy) and <em>showing the exam questions in advance</em> (data leakage). Every metric is first worked by hand on small numbers.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>"98 of the 100 students in our class are healthy. A doctor who says 'healthy' for every student is right 98% of the time." Yet this doctor never finds a single sick student. One number (98%) looks wonderful and is useless. Model evaluation is the skill of not being fooled like this.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-accuracy-trap.en.png" alt="On the left, 100 students drawn as a 10 by 10 grid: 98 grey cells are healthy students and 2 red cells are ill students. On the right a doctor tells everyone they are healthy; correct is 98 / 100 = 98%, and ill students found is 0 of 2."><figcaption>The number 98% looks big, yet not a single red cell was found. A sketch of the idea.</figcaption></figure>
+<div class="story" id="story-en">
 <h3>The Literary Digest poll (1936)</h3>
 <p>Before the 1936 US presidential election, the magazine The Literary Digest mailed ballots to about 10 million people, and about 2,380,000 wrote back. The magazine had called earlier elections correctly. This time its answer was a big win for the Republican, Alf Landon. It put Roosevelt at only about 43%.</p>
 <p>The result was the opposite. Roosevelt won about 61% of the vote and 523 electoral votes. At the same time George Gallup polled far fewer people, about 50,000, and still picked Roosevelt. His figure of about 56% was not exact, but it pointed the right way. The Digest had mailed its own readers, registered car owners and telephone users, all better off than the average voter. Later research also suggests that the people who replied included more who disliked Roosevelt. The magazine closed in 1938.</p>
-<figure class="story-figure"><img src="../content/evaluation/media/story.en.png" alt="Bar chart of Roosevelt's share of the vote: the Literary Digest predicted 42.9%, Gallup predicted 55.7%, and the actual result was 60.8%. A dashed line marks 50%."><figcaption>Above the dashed line (50%), Roosevelt wins. The poll with the most replies is below the line, and the much smaller poll is closer to the result. The predictions are converted to a two-candidate share.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/story.en.png" alt="Bar chart of Roosevelt's share of the vote: the Literary Digest predicted 42.9%, Gallup predicted 55.7%, and the actual result was 60.8%. A dashed line marks 50%."><figcaption>Above the dashed line (50%), Roosevelt wins. The poll with the most replies is below the line, and the much smaller poll is closer to the result. The predictions are converted to a two-candidate share.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-story-who-asked.en.png" alt="On the left, a small orange circle, the magazine's lists (readers, car owners, phone subscribers), sits inside a large grey circle, all voters. On the right, three bars drawn to the same scale: ballots sent about 10 million, replies about 2.38 million, Gallup surveyed about 50,000."><figcaption>The magazine's lists were only one part of all voters. By bar length, Gallup's sample is tiny. The circles are a sketch of the idea.</figcaption></figure>
 <p>This story is the question of this chapter. More data does not make an evaluation trustworthy. The test data must look like the situation where the model will really be used; if it does not, the score is wrong however big the numbers are.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/The_Literary_Digest">Wikipedia — The Literary Digest</a> · <a href="https://randomservices.org/random/data/LiteraryDigest.html">Random Services — The Literary Digest Poll</a> · <a href="https://stats.libretexts.org/Courses/Northern_Illinois_University/Data_and_the_Modern_World/04%3A_The_Nature_of_Populations/4.06%3A_Critical_Analysis/4.6.01%3A_The_Presidential_Election_of_1936">LibreTexts — The Presidential Election of 1936</a></p>
 </div>
 <p>A score a model reports is a <strong>measurement</strong>, and a measurement can go wrong in two ways. One is measuring the wrong quantity (looking only at accuracy when 2% of patients are ill); the other is a contaminated measurement (information from the test data leaks into training). Scores also wobble a little by luck, so we must tell whether the difference between two models is real or just luck. This chapter is the one that most often separates a project that works from one that is embarrassing on demo day.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-two-ways-wrong.en.png" alt="Three small pictures. Measuring the wrong thing: the always-no model has accuracy 0.980 and recall 0.000. A contaminated test: a red dashed arrow from a test info box to a training box. Luck moves scores: a two-way arrow with a question mark between model A and model B."><figcaption>Three ways a score can go wrong, side by side. The sections of this chapter take them one by one. A sketch of the idea.</figcaption></figure>
 
-<h2>1. The confusion matrix: four boxes for right and wrong</h2>
+<h2 id="s1-en">1. The confusion matrix: four boxes for right and wrong</h2>
 <div class="intuition">
 <p>A hospital test can be wrong in two ways. It can tell a sick person "you are healthy" (a miss), or tell a healthy person "you are ill" (a false alarm). The two mistakes do not weigh the same. So instead of just counting how many it got right, we sort right and wrong into four boxes and count each.</p>
 </div>
@@ -150,8 +153,9 @@
 <tr><th>actually positive</th><td>TP (right)</td><td>FN (a miss)</td></tr>
 <tr><th>actually negative</th><td>FP (a false alarm)</td><td>TN (right)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-confusion-matrix.en.png" alt="A 2 by 2 table. Actually ill (5 patients) with a prediction of ill is TP 3, with a prediction of healthy is FN 2. Actually healthy (15 patients) with a prediction of ill is FP 1, with healthy is TN 14. The two right cells are green, the two wrong cells red, and FN is labelled a miss and FP a false alarm."><figcaption>The 20 patients counted into four cells. The green cells are right, and the two red cells are two different kinds of mistake.</figcaption></figure>
 <p>The first part of <a href="#ex-metrics_imbalance">metrics_imbalance.py</a> counts these for 20 patients. 5 patients are really ill and 15 are healthy. The test said "ill" for 3 ill patients and 1 healthy patient. The result is TP 3, FN 2, FP 1, TN 14.</p>
-<h3>Four metrics</h3>
+<h3 id="s1-1-en">Four metrics</h3>
 <div class="terms"><dl>
 <dt>accuracy</dt><dd>the share of all cases that were right</dd>
 <dt>precision</dt><dd>of the cases called "positive", the share that really are positive. High when there are few false alarms</dd>
@@ -165,10 +169,12 @@
 <tr><td>recall</td><td>TP / (TP + FN)</td><td>3 / (3 + 2) = 0.600</td></tr>
 <tr><td>F1</td><td>2 × precision × recall / (precision + recall)</td><td>2 × 0.75 × 0.6 / 1.35 = 0.667</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-metrics-by-hand.en.png" alt="Three copies of the same 2 by 2 table (TP 3, FN 2, FP 1, TN 14) with different yellow cells. Accuracy colours TP and TN: (3 + 14) / 20 = 0.850. Precision colours the TP and FP column: 3 / (3 + 1) = 0.750. Recall colours the TP and FN row: 3 / (3 + 2) = 0.600."><figcaption>Which cells you count decides the metric. Precision looks down a column, recall along a row.</figcaption></figure>
 <p class="formula">F1 = 2 · P · R / (P + R)</p>
 <p class="read">How to read it: "F1 is 2 times precision (P) times recall (R), divided by precision plus recall." It is a kind of average (the harmonic mean) of the two, so if one of them is 0, F1 is 0.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-f1-harsh.en.png" alt="A graph with recall on the horizontal axis and score on the vertical axis. With precision fixed at 0.75, the plain average is a dashed straight line and F1 is a curve below it. A dot marks recall 0.6 with F1 0.667; the lower the recall, the further F1 falls below the average."><figcaption>F1 drops far below the average when one of the two is low. The curve is computed from the formula with precision 0.75.</figcaption></figure>
 <p>The example prints these numbers. It also shows that "a test that always says healthy" has accuracy 0.750 but recall 0.000: it finds no sick person at all, yet its accuracy is 75%.</p>
-<h3>The accuracy paradox</h3>
+<h3 id="s1-2-en">The accuracy paradox</h3>
 <p>Now a really imbalanced problem. Out of 20,000 cases only 2% are positive, so the 6,000 test cases hold 120 positives. Here are the results side by side.</p>
 <table>
 <tr><th>Model</th><th>accuracy</th><th>precision</th><th>recall</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th></tr>
@@ -177,8 +183,9 @@
 <tr><td>class-weighted (0.5)</td><td>0.931</td><td>0.214</td><td>0.917</td><td>0.346</td><td>110</td><td>405</td><td>10</td></tr>
 </table>
 <p>"Always no" finds nothing, yet its accuracy is 0.980. Logistic regression has accuracy 0.991, hardly different on paper, but it actually finds 76 of the 120 real positives (63.3%). The "class-weighted" model has the lowest accuracy, 0.931, yet the highest recall, 0.917. To avoid missing positives it calls many doubtful cases positive, so false alarms rise (405 FP). By accuracy alone it comes last, but for a problem where misses are unacceptable it may be the most useful. <strong>With imbalanced classes, never report accuracy alone; look at precision, recall and F1 together.</strong></p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-accuracy-paradox.en.png" alt="Grouped bars for three models. Always no: accuracy 0.980, precision 0.000, recall 0.000. Logistic regression (0.5): 0.991, 0.884, 0.633. Class-weighted (0.5): 0.931, 0.214, 0.917."><figcaption>By accuracy (indigo) the class-weighted model comes last, yet its recall (orange) is the highest. The accuracy bars are almost equally tall.</figcaption></figure>
 
-<h2>2. Thresholds and ROC-AUC: the line that turns a score into a decision</h2>
+<h2 id="s2-en">2. Thresholds and ROC-AUC: the line that turns a score into a decision</h2>
 <div class="intuition">
 <p>A classifier does not really answer "yes/no"; it gives a score such as "0.73". The line that decides from which score on we say "yes" is the threshold. It is like the pass mark of an exam: lowering it lets more people pass, but some who should not pass get in.</p>
 </div>
@@ -196,13 +203,16 @@
 <tr><td>0.05</td><td>0.347</td><td>0.875</td><td>0.496</td><td>198</td><td>15</td></tr>
 </table>
 <p>Lowering the threshold from 0.5 to 0.05 raises recall from 0.633 to 0.875 and drops precision from 0.884 to 0.347. It is a trade: raising one lowers the other. In the left half of <code>metrics_imbalance.png</code>, watch the two curves move in opposite directions. Yet AUC stays 0.971 on every row, because AUC judges all thresholds at once, not any single one.</p>
-<h3>AUC by hand: counting pairs</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-threshold-tradeoff.en.png" alt="Two lines over the thresholds 0.5, 0.3, 0.2, 0.1 and 0.05. Precision (blue) falls from 0.884 to 0.347, recall (orange) rises from 0.633 to 0.875, and they cross near 0.2."><figcaption>As the threshold goes down, one line rises and the other falls. This trade-off is the point of the section.</figcaption></figure>
+<h3 id="s2-1-en">AUC by hand: counting pairs</h3>
 <p>Here is an easy way to understand AUC. It is <strong>the chance that, if you pair one ill patient with one healthy patient at random, the ill patient has the higher score</strong>. In the example the 3 ill patients score 0.9, 0.8, 0.4 and the 4 healthy patients 0.7, 0.3, 0.2, 0.1. There are 3 × 4 = 12 pairs. 0.9 beats all four (4 pairs), 0.8 also beats all four (4 pairs), and 0.4 loses to 0.7 but beats the other three (3 pairs). That is 11 pairs, so AUC = 11 / 12 = 0.917. scikit-learn's <code>roc_auc_score</code> gives the same 0.917.</p>
-<h3>Which threshold is right? The costs decide</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-auc-pairs.en.png" alt="A score line at the top shows 7 patients: ill patients (orange) 0.9, 0.8 and 0.4, healthy patients (indigo) 0.7, 0.3, 0.2 and 0.1. Below, a 3 by 4 table of pairs: only the pair 0.4 against 0.7 is a loss, the other 11 cells are wins, so AUC = 0.917."><figcaption>Pair each ill patient with each healthy patient and count the pairs where the ill one scores higher. That is 11 of 12 pairs, so 11 / 12.</figcaption></figure>
+<h3 id="s2-2-en">Which threshold is right? The costs decide</h3>
 <p>The answer comes from <strong>costs</strong>, not from the data. Say missing one fraud costs 50 times as much as checking one false alarm. Counting a miss as 50 and a false alarm as 1, and adding up the total cost for each threshold: at threshold 0.5 it is 44 × 50 + 10 = 2210, and the cheapest threshold is 0.04, with a total cost of 935. The dashed line in the right half of the picture marks that point, near the far left of the red curve. The more a miss costs, the more it pays to lower the threshold and be suspicious more often. Giving the positives a larger weight during training moves the operating point in the same direction.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-cost-by-threshold.en.png" alt="Total-cost bars for the thresholds 0.5, 0.3, 0.2, 0.1, 0.05 and 0.04: 2210, 1823, 1641, 1149, 948 and 935. The last bar, 0.04, is green and the lowest."><figcaption>Each miss counts 50 and each false alarm 1, then they are added up. When misses are expensive, a lower threshold is cheaper.</figcaption></figure>
 <p><strong>Going further (optional):</strong> for regression, where the model predicts a number, we use the mean of the squared errors (MSE) or its square root (RMSE, in the same units as the values), the mean of the absolute errors (MAE, less bothered by wild values), and R² (<a class="xref" href="../supervised-1/" title="Supervised Learning I: Regression and Classification">Chapter 16</a>).</p>
 
-<h2>3. Cross-validation: take the exam several times</h2>
+<h2 id="s3-en">3. Cross-validation: take the exam several times</h2>
 <div class="intuition">
 <p>If you sit an exam just once, your score depends a lot on your mood that day and on luck with the questions. If you split the data in several ways, test several times and average, the result is much more trustworthy.</p>
 </div>
@@ -219,10 +229,12 @@
 <tr><td>4</td><td>0, 1, 2, 3, 4, 5, 8, 9</td><td>6, 7</td></tr>
 <tr><td>5</td><td>0, 1, 2, 3, 4, 5, 6, 7</td><td>8, 9</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-kfold-rounds.en.png" alt="Ten cells, items 0 to 9, repeated in 5 rows. In round 1 items 0 and 1 are orange test cells, in round 2 items 2 and 3, in round 3 items 4 and 5, in round 4 items 6 and 7, in round 5 items 8 and 9; the rest are purple training cells."><figcaption>The test cells move along in pairs, so every item is tested exactly once. The 5 scores are averaged.</figcaption></figure>
 <p>Every item is used for testing exactly once. Also, split 10 items that hold only 2 positives into 2 parts: a plain split puts the positives as [2, 0], all in one part, while a stratified split gives [1, 1]. That is why stratifying is needed when positives are rare.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-stratified-split.en.png" alt="Ten items, 2 positive and 8 negative, cut into 2 pieces in two ways. The plain split puts both positives in the first piece, [2, 0]; the stratified split puts one positive in each piece, [1, 1]."><figcaption>Stratifying spreads the rare positives evenly over the pieces. A sketch of the idea.</figcaption></figure>
 <p>There are variants too. <em>Group</em> cross-validation keeps all rows of one patient or one user in the same fold. <em>Time-series</em> cross-validation always tests on data later in time than the training data. To choose settings (hyperparameters) <em>and</em> measure performance honestly, use <strong>nested cross-validation</strong> (an inner loop chooses settings, an outer loop measures performance), or keep a final test set that is used only once.</p>
 
-<h2>4. Data leakage: showing the exam questions in advance</h2>
+<h2 id="s4-en">4. Data leakage: showing the exam questions in advance</h2>
 <div class="intuition">
 <p>Suppose a teacher accidentally hands out a copy of the answer sheet the day before the exam. The students' scores are wonderful, but their ability is unchanged. Data leakage means information from the test data (or from the future) seeps into the model's training. The score looks good, but the model fails in real use.</p>
 </div>
@@ -236,7 +248,9 @@
 <tr><td>pick the 20 features most correlated with the labels <strong>first, on all the data</strong>, then cross-validate (leak)</td><td>0.85 ± 0.10</td></tr>
 <tr><td>do the feature selection <strong>again inside every fold</strong> (honest)</td><td>0.48 ± 0.11</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-leakage-scores.en.png" alt="Two bars with error bars. The leaking method scores 0.85 ± 0.10 and the honest method 0.48 ± 0.11. A dashed line marks 0.5, the level of guessing."><figcaption>Even on data with nothing to learn, leakage makes the score look like 0.85. The honest score is at the level of guessing.</figcaption></figure>
 <p>The same model on the same data gives 0.85 or 0.48. Why? Among 5000 random features, some will by chance appear to match the labels. If you pick them after looking at all the data, you have used the labels of the test part too, so that chance looks like something "learned". If the selection is done inside each fold, the labels of the test part cannot be seen, the chance does not help, and accuracy comes out close to the truth, 0.48 (around 50%). The ± value is the spread (standard deviation) of the 5 scores.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-leakage-order.en.png" alt="Top row (leak): pick 20 features from all data, split into 5 folds, train and test per fold, result 0.85 ± 0.10. Bottom row (honest): split into 5 folds, pick features from the train part only, score on the test part, result 0.48 ± 0.11."><figcaption>Only the order of the steps differs. If picking features comes before splitting, the labels of the test part get used too.</figcaption></figure>
 <p>Leakage comes in many forms.</p>
 <ul>
 <li>scaling, filling gaps or choosing features with numbers (means, standard deviations) from the whole dataset;</li>
@@ -245,9 +259,10 @@
 <li>randomly splitting data that has a time order, so that the model learns the past from the future;</li>
 <li>choosing settings again and again on the test data.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-time-split.en.png" alt="Two rows of 12 cells in time order. In the random split the orange test cells are scattered between training cells; in the split by time the first 9 cells are training and the last 3 are test."><figcaption>A random split lets the model learn the past from the future. A split by time keeps training always before testing. A sketch of the idea.</figcaption></figure>
 <div class="key"><p><strong>The rule:</strong> anything learned from data, preprocessing included, is learned inside the training part only. Put it in a pipeline and cross-validate the whole pipeline.</p></div>
 
-<h2>5. Baselines and comparing models: is this difference real?</h2>
+<h2 id="s5-en">5. Baselines and comparing models: is this difference real?</h2>
 <div class="intuition">
 <p>"My model scores 97!" means nothing without something to compare against. First you need to know what the easiest method (guessing, the average, yesterday's value) scores. And since scores wobble by luck, you also need to see how big a gap must be before you can trust it.</p>
 </div>
@@ -261,9 +276,11 @@
 <tr><td>logistic regression</td><td>0.977</td><td>0.972 to 0.982</td></tr>
 <tr><td>decision tree</td><td>0.925</td><td>0.917 to 0.935</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-repeat-ranges.en.png" alt="A chart with cross-validation accuracy (0.90 to 1.00) on the horizontal axis. The decision tree spans 0.917 to 0.935 with mean 0.925; logistic regression spans 0.972 to 0.982 with mean 0.977. A red arrow between the bars says the ranges do not overlap."><figcaption>Each model's score moves with the shuffle, but these two ranges stay apart.</figcaption></figure>
 <p>The same model's score moves with the shuffle. So you should not report one number alone; give the spread too. Now take the pair differences over the same 10 shuffles. Logistic regression minus the tree is +0.052 on average, and positive in all 10 of 10 runs. The two ranges do not even overlap, so this difference is real, not luck. If instead the average difference were +0.002 and positive in only 6 of 10 runs, it would probably be luck.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-paired-signs.en.png" alt="Two rows of 10 dots. The row for logistic regression minus the tree, mean +0.052, has 10 green plus signs, 10 of 10, a real difference. If the mean were +0.002 there would be 6 plus signs and 4 minus signs, 6 of 10, probably luck."><figcaption>Counting the signs of the differences on the same shuffles shows at a glance whether the gap is consistently one-sided.</figcaption></figure>
 
-<h2>6. Reproducible experiments</h2>
+<h2 id="s6-en">6. Reproducible experiments</h2>
 <div class="intuition">
 <p>If a recipe says only "a little salt", nobody else can get the same taste. Experiments are the same. Others (and you, a week later) must be able to repeat them exactly before anyone can trust them.</p>
 </div>
@@ -273,8 +290,9 @@
 <li>Keep a log of every experiment, failed ones included. Choosing the best of many runs inflates the result.</li>
 <li>Change one thing at a time, so you know what caused a difference.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-best-of-many.en.png" alt="Scores of 12 runs of the same model are drawn as scattered dots, the highest in orange and the mean as a dashed line. An arrow leads from the orange dot to a box report only the best (an inflated result), and from the mean line to a box report every run."><figcaption>Picking only the best of runs that luck has scattered inflates the score. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Chapter summary</strong></p>
 <ul>
 <li>The <strong>confusion matrix</strong> (TP, FN, FP, TN) gives accuracy, precision, recall and F1. With only 2% positives, "always no" has accuracy 0.980 and recall 0, so accuracy alone must not be trusted.</li>
@@ -285,7 +303,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Of 100 patients, 10 are ill. The test said "ill" for 8 of the ill patients and for 12 healthy patients. What are TP, FP, FN and TN, and what are the precision and the recall? <em>Hint: TP is 8. Of the 90 healthy patients 12 are FP, so TN is 78. FN is the number of the 10 ill patients that were missed.</em></li>
@@ -303,21 +321,24 @@
 <p><strong>이 장에서 하는 일:</strong> "이 모델은 98% 정확합니다"라는 말을 어떻게 믿어야 하는지 배웁니다. 점수를 잘못 재는 두 가지 흔한 실수, 즉 <em>엉뚱한 것을 재는 실수</em>(정확도만 보기)와 <em>시험 문제를 미리 보여 주는 실수</em>(데이터 누수)를 직접 만들어 보고 막는 법을 익힙니다. 모든 지표는 먼저 작은 숫자로 손계산을 합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>"우리 반 학생 100명 중 98명이 건강합니다. 어떤 학생을 보든 '건강하다'고 말하는 의사는 98%를 맞힙니다." 하지만 이 의사는 아픈 학생을 단 한 명도 찾지 못합니다. 숫자 하나(98%)만 보면 훌륭해 보이지만 쓸모는 없습니다. 모델 평가는 이런 착각에 속지 않는 기술입니다.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-accuracy-trap.ko.png" alt="왼쪽은 학생 100명을 10×10 칸으로 그린 그림으로, 회색 98칸은 건강한 학생이고 빨간 2칸은 아픈 학생입니다. 오른쪽에서 의사가 모두에게 건강합니다라고 말하고, 맞힌 학생은 98 / 100 = 98%, 찾은 환자는 2명 중 0명입니다."><figcaption>98%라는 숫자는 크지만 빨간 칸은 하나도 찾지 못했습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<div class="story" id="story-ko">
 <h3>리터러리 다이제스트의 여론조사 (1936년)</h3>
 <p>1936년 미국 대통령 선거를 앞두고 잡지 《리터러리 다이제스트》는 약 1,000만 명에게 투표용지를 보냈고, 약 238만 명이 답장을 보냈습니다. 이 잡지는 앞선 선거들에서도 결과를 맞힌 적이 있었습니다. 이번 결론은 공화당 후보 랜던의 압승이었습니다. 루스벨트의 득표율은 43% 정도로 예측했습니다.</p>
 <p>결과는 정반대였습니다. 루스벨트가 약 61%를 얻어 선거인단 523표로 크게 이겼습니다. 같은 시기에 조지 갤럽은 훨씬 적은 약 5만 명만 조사하고도 루스벨트의 승리를 맞혔습니다. 갤럽의 예측은 약 56%로 정확하지는 않았지만 방향은 옳았습니다. 《리터러리 다이제스트》는 자기 독자, 자동차 등록자, 전화 가입자에게 보냈는데, 이들은 평균보다 형편이 좋은 사람들이었습니다. 그리고 답장을 보낸 사람 가운데에는 루스벨트를 싫어하는 사람이 더 많았다는 연구도 있습니다. 잡지는 1938년에 문을 닫았습니다.</p>
-<figure class="story-figure"><img src="../content/evaluation/media/story.ko.png" alt="막대그래프. 루스벨트 득표율로, 리터러리 다이제스트의 예측은 42.9%, 갤럽의 예측은 55.7%, 실제 선거 결과는 60.8%이다. 50% 선이 점선으로 그려져 있다."><figcaption>점선(50%)을 넘으면 루스벨트가 이기는 것입니다. 답장이 많았던 쪽이 점선 아래에 있고, 표본이 훨씬 작은 쪽이 결과에 더 가깝습니다. 예측값은 후보 두 명의 비율로 환산한 값입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/story.ko.png" alt="막대그래프. 루스벨트 득표율로, 리터러리 다이제스트의 예측은 42.9%, 갤럽의 예측은 55.7%, 실제 선거 결과는 60.8%이다. 50% 선이 점선으로 그려져 있다."><figcaption>점선(50%)을 넘으면 루스벨트가 이기는 것입니다. 답장이 많았던 쪽이 점선 아래에 있고, 표본이 훨씬 작은 쪽이 결과에 더 가깝습니다. 예측값은 후보 두 명의 비율로 환산한 값입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-story-who-asked.ko.png" alt="왼쪽은 큰 회색 원 모든 유권자 안에 작은 주황 원 잡지의 명단(독자, 자동차, 전화 가입자)이 들어 있는 그림. 오른쪽은 같은 비율의 막대 셋으로, 투표용지를 보냄 약 1,000만, 답장 약 238만, 갤럽 조사 약 5만입니다."><figcaption>잡지의 명단은 유권자 전체의 한 부분일 뿐이었습니다. 막대의 길이로 보면 갤럽의 표본은 아주 작습니다. 원은 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 이야기가 이 장의 질문입니다. 데이터가 많다고 평가가 믿을 만해지지는 않습니다. 시험 데이터가 실제로 쓰일 상황을 닮아야 하고, 그렇지 않으면 숫자가 아무리 커도 점수는 틀립니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/The_Literary_Digest">Wikipedia — The Literary Digest</a> · <a href="https://randomservices.org/random/data/LiteraryDigest.html">Random Services — The Literary Digest Poll</a> · <a href="https://stats.libretexts.org/Courses/Northern_Illinois_University/Data_and_the_Modern_World/04%3A_The_Nature_of_Populations/4.06%3A_Critical_Analysis/4.6.01%3A_The_Presidential_Election_of_1936">LibreTexts — The Presidential Election of 1936</a></p>
 </div>
 <p>모델이 낸 점수는 <strong>측정값</strong>이고, 측정은 두 가지 방식으로 틀릴 수 있습니다. 하나는 엉뚱한 양을 재는 것(환자가 2%뿐인 문제에서 정확도만 보기)이고, 다른 하나는 측정이 오염되는 것(시험 데이터의 정보가 학습에 새어 들어가기)입니다. 또 점수는 운에 따라 조금씩 흔들리므로 두 모델의 차이가 진짜인지 운인지도 가려야 합니다. 이 장은 프로젝트가 잘 돌아가는지, 아니면 발표 날 망신을 당하는지를 가르는 경우가 가장 많은 내용입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-two-ways-wrong.ko.png" alt="세 묶음의 그림. 엉뚱한 것을 잼: 항상 아니오 모델의 정확도 0.980과 재현율 0.000. 측정이 오염됨: 시험 정보 상자에서 학습 상자로 빨간 점선 화살표. 운에 흔들림: 모델 A와 모델 B 사이의 양방향 화살표와 물음표."><figcaption>점수가 틀릴 수 있는 세 가지 길을 나란히 놓았습니다. 이 장의 각 절이 이 셋을 하나씩 다룹니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 혼동 행렬: 맞힘과 틀림의 네 가지 칸</h2>
+<h2 id="s1-ko">1. 혼동 행렬: 맞힘과 틀림의 네 가지 칸</h2>
 <div class="intuition">
 <p>병원 검사는 두 가지 방식으로 틀릴 수 있습니다. 아픈 사람에게 "건강합니다"라고 하는 것(놓침), 그리고 건강한 사람에게 "아픕니다"라고 하는 것(오경보)입니다. 두 실수는 무게가 다릅니다. 그래서 맞힌 개수만 세지 않고, 맞힘과 틀림을 네 칸으로 나눠 셉니다.</p>
 </div>
@@ -334,8 +355,9 @@
 <tr><th>실제 양성</th><td>TP (맞힘)</td><td>FN (놓침)</td></tr>
 <tr><th>실제 음성</th><td>FP (오경보)</td><td>TN (맞힘)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-confusion-matrix.ko.png" alt="2×2 표. 실제 양성(아픈 5명)과 아픔 예측이 만나는 칸은 TP 3, 건강 예측은 FN 2. 실제 음성(건강한 15명)과 아픔 예측은 FP 1, 건강 예측은 TN 14. 맞힌 두 칸은 초록, 틀린 두 칸은 빨강이고 FN은 놓침, FP는 오경보라고 적혀 있습니다."><figcaption>환자 20명을 네 칸에 나눠 센 것입니다. 초록 칸이 맞힘이고, 빨간 두 칸이 서로 다른 두 종류의 실수입니다.</figcaption></figure>
 <p><a href="#ex-metrics_imbalance">metrics_imbalance.py</a>의 첫 부분은 환자 20명으로 이것을 셉니다. 실제로 아픈 환자는 5명, 건강한 환자는 15명이고, 검사는 아픈 사람 3명과 건강한 사람 1명에게 "아픔"이라고 했습니다. 결과는 TP 3, FN 2, FP 1, TN 14입니다.</p>
-<h3>지표 네 가지</h3>
+<h3 id="s1-1-ko">지표 네 가지</h3>
 <div class="terms"><dl>
 <dt>정확도 (accuracy)</dt><dd>전체 중 맞힌 비율</dd>
 <dt>정밀도 (precision)</dt><dd>"양성"이라고 한 것 중 진짜 양성인 비율. 오경보가 적을수록 높다</dd>
@@ -349,10 +371,12 @@
 <tr><td>재현율</td><td>TP / (TP + FN)</td><td>3 / (3 + 2) = 0.600</td></tr>
 <tr><td>F1</td><td>2 × 정밀도 × 재현율 / (정밀도 + 재현율)</td><td>2 × 0.75 × 0.6 / 1.35 = 0.667</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-metrics-by-hand.ko.png" alt="같은 2×2 표 세 개로, 칸 TP 3, FN 2, FP 1, TN 14에서 노란 칸이 다릅니다. 정확도는 TP와 TN을 칠해 (3 + 14) / 20 = 0.850, 정밀도는 TP와 FP 열을 칠해 3 / (3 + 1) = 0.750, 재현율은 TP와 FN 행을 칠해 3 / (3 + 2) = 0.600입니다."><figcaption>같은 표에서 어느 칸을 세느냐에 따라 세 지표가 갈립니다. 정밀도는 열, 재현율은 행을 봅니다.</figcaption></figure>
 <p class="formula">F1 = 2 · P · R / (P + R)</p>
 <p class="read">읽는 법: "F1은 2 곱하기 정밀도(P) 곱하기 재현율(R)을, 정밀도 더하기 재현율로 나눈 값." 두 값의 평균(조화평균)이어서, 하나가 0이면 F1도 0입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-f1-harsh.ko.png" alt="가로축이 재현율, 세로축이 점수인 그래프. 정밀도를 0.75로 고정했을 때 단순 평균은 점선 직선이고 F1은 그 아래의 굽은 선입니다. 재현율 0.6에서 F1이 0.667인 점이 표시되어 있고, 재현율이 낮을수록 F1이 평균보다 훨씬 아래로 내려갑니다."><figcaption>F1은 둘 중 하나가 낮으면 평균보다 훨씬 낮아집니다. 곡선은 정밀도 0.75일 때의 식으로 계산한 것입니다.</figcaption></figure>
 <p>예제는 이 숫자를 그대로 출력합니다. 또 "무조건 건강하다고 답하는 검사"는 정확도 0.750이지만 재현율 0.000임도 보여 줍니다. 아픈 사람이 한 명도 찾아지지 않는데 정확도는 75%나 됩니다.</p>
-<h3>정확도의 역설</h3>
+<h3 id="s1-2-ko">정확도의 역설</h3>
 <p>이제 진짜 불균형 문제입니다. 사례 20,000개 중 양성이 2%뿐이어서 시험 데이터 6,000개 중 양성은 120개입니다. 결과를 나란히 봅시다.</p>
 <table>
 <tr><th>모델</th><th>정확도</th><th>정밀도</th><th>재현율</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th></tr>
@@ -361,8 +385,9 @@
 <tr><td>클래스 가중치 (0.5)</td><td>0.931</td><td>0.214</td><td>0.917</td><td>0.346</td><td>110</td><td>405</td><td>10</td></tr>
 </table>
 <p>"항상 아니오"는 아무것도 찾지 못하는데 정확도는 0.980입니다. 로지스틱 회귀는 정확도가 0.991로 서류상 거의 차이가 없지만, 실제로는 진짜 양성 120개 중 76개(63.3%)를 찾습니다. 그리고 "클래스 가중치" 모델은 정확도가 0.931로 가장 낮은데 재현율은 0.917로 가장 높습니다. 양성을 놓치지 않으려고 의심스러운 것을 많이 양성이라고 해서 오경보(FP 405개)가 많아진 것입니다. 정확도만 보면 이 모델이 꼴찌지만, 놓치면 안 되는 문제라면 가장 쓸모 있을 수도 있습니다. <strong>클래스가 불균형이면 정확도만 보고하지 말고 정밀도, 재현율, F1을 함께 봐야 합니다.</strong></p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-accuracy-paradox.ko.png" alt="모델 세 개의 막대그래프. 항상 아니오: 정확도 0.980, 정밀도 0.000, 재현율 0.000. 로지스틱 회귀(0.5): 0.991, 0.884, 0.633. 클래스 가중치(0.5): 0.931, 0.214, 0.917입니다."><figcaption>정확도(남색)만 보면 클래스 가중치 모델이 꼴찌지만, 재현율(주황)은 가장 높습니다. 정확도 막대는 세 모델이 거의 같은 높이입니다.</figcaption></figure>
 
-<h2>2. 임곗값과 ROC-AUC: 점수를 판정으로 바꾸는 기준</h2>
+<h2 id="s2-ko">2. 임곗값과 ROC-AUC: 점수를 판정으로 바꾸는 기준</h2>
 <div class="intuition">
 <p>분류 모델은 사실 "예/아니오"가 아니라 "0.73점"처럼 점수를 냅니다. 몇 점부터 "예"라고 할지 정하는 선이 임곗값입니다. 시험 합격선을 낮추면 합격자가 늘지만 부적격자도 섞이는 것과 같습니다.</p>
 </div>
@@ -380,13 +405,16 @@
 <tr><td>0.05</td><td>0.347</td><td>0.875</td><td>0.496</td><td>198</td><td>15</td></tr>
 </table>
 <p>임곗값을 0.5에서 0.05로 낮추면 재현율은 0.633에서 0.875로 오르고, 정밀도는 0.884에서 0.347로 떨어집니다. 하나를 올리면 다른 하나가 내려가는 맞바꿈입니다. 그림 <code>metrics_imbalance.png</code> 왼쪽에서 두 곡선이 서로 반대로 움직이는 것을 보세요. 그런데 AUC는 모든 줄에서 0.971로 변하지 않습니다. AUC는 한 임곗값이 아니라 모든 임곗값을 한꺼번에 평가하기 때문입니다.</p>
-<h3>AUC를 손으로: 짝 세기</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-threshold-tradeoff.ko.png" alt="임곗값 0.5, 0.3, 0.2, 0.1, 0.05에 따른 두 꺾은선. 정밀도(파랑)는 0.884에서 0.347로 내려가고 재현율(주황)은 0.633에서 0.875로 올라가며, 0.2 근처에서 서로 엇갈립니다."><figcaption>임곗값을 낮출수록 한 선은 오르고 다른 선은 내립니다. 이 맞바꿈이 이 절의 핵심입니다.</figcaption></figure>
+<h3 id="s2-1-ko">AUC를 손으로: 짝 세기</h3>
 <p>AUC는 이렇게 이해하면 쉽습니다. <strong>아픈 환자 한 명과 건강한 환자 한 명을 무작위로 짝지었을 때, 아픈 환자가 더 높은 점수를 받을 확률</strong>입니다. 예제에서는 아픈 환자 3명의 점수가 0.9, 0.8, 0.4이고 건강한 환자 4명이 0.7, 0.3, 0.2, 0.1입니다. 짝은 3 × 4 = 12개입니다. 0.9는 네 명 모두를 이기고(4개), 0.8도 모두 이기고(4개), 0.4는 0.7에게는 지지만 나머지 셋은 이깁니다(3개). 합하면 11개이므로 AUC = 11 / 12 = 0.917입니다. scikit-learn의 <code>roc_auc_score</code>도 같은 값 0.917을 줍니다.</p>
-<h3>어떤 임곗값이 옳은가: 비용이 정한다</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-auc-pairs.ko.png" alt="위쪽 수직선에 환자 7명의 점수가 찍혀 있습니다. 아픈 환자(주황)는 0.9, 0.8, 0.4이고 건강한 환자(남색)는 0.7, 0.3, 0.2, 0.1입니다. 아래는 3×4 짝 표로, 0.4와 0.7의 짝만 짐이고 나머지 11칸은 이김이며, AUC = 0.917입니다."><figcaption>아픈 환자와 건강한 환자를 짝지어 아픈 쪽의 점수가 높은 짝을 셉니다. 12개 중 11개이므로 11 / 12입니다.</figcaption></figure>
+<h3 id="s2-2-ko">어떤 임곗값이 옳은가: 비용이 정한다</h3>
 <p>정답은 데이터가 아니라 <strong>비용</strong>에서 나옵니다. 사기를 한 건 놓치면 오경보를 한 건 확인하는 비용의 50배가 든다고 합시다. 놓침 하나를 50, 오경보 하나를 1로 보고 임곗값마다 총비용을 더하면, 임곗값 0.5에서는 44 × 50 + 10 = 2210이고, 가장 싼 임곗값은 0.04로 총비용이 935입니다. 그림 오른쪽의 빨간 곡선 맨 왼쪽 가까이에서 점선이 그 지점입니다. 놓침이 비쌀수록 임곗값을 낮춰서 더 많이 의심하는 것이 이득입니다. 학습할 때 양성에 가중치를 주는 방법도 같은 방향으로 작동점을 옮깁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-cost-by-threshold.ko.png" alt="임곗값 0.5, 0.3, 0.2, 0.1, 0.05, 0.04의 총비용 막대. 2210, 1823, 1641, 1149, 948, 935로 줄어들고, 마지막 0.04의 막대가 초록으로 가장 낮습니다."><figcaption>놓침 하나를 50, 오경보 하나를 1로 세어 더한 값입니다. 놓침이 비싸면 임곗값을 낮추는 쪽이 쌉니다.</figcaption></figure>
 <p><strong>더 알아보기 (선택):</strong> 숫자를 맞히는 회귀 문제에서는 오차의 제곱 평균(MSE)이나 그 제곱근(RMSE, 원래 값과 같은 단위), 오차의 절댓값 평균(MAE, 튀는 값에 덜 민감), 그리고 R²를 씁니다 (<a class="xref" href="../supervised-1/" title="지도학습 I: 회귀와 분류">16장</a>).</p>
 
-<h2>3. 교차검증: 시험을 여러 번 보기</h2>
+<h2 id="s3-ko">3. 교차검증: 시험을 여러 번 보기</h2>
 <div class="intuition">
 <p>시험을 딱 한 번 보면 그날 컨디션이나 문제 운에 점수가 크게 좌우됩니다. 데이터를 여러 방식으로 나눠 여러 번 시험을 보고 평균을 내면 훨씬 믿을 만합니다.</p>
 </div>
@@ -403,10 +431,12 @@
 <tr><td>4</td><td>0, 1, 2, 3, 4, 5, 8, 9</td><td>6, 7</td></tr>
 <tr><td>5</td><td>0, 1, 2, 3, 4, 5, 6, 7</td><td>8, 9</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-kfold-rounds.ko.png" alt="항목 0부터 9까지 10칸이 5줄로 반복됩니다. 1회는 0과 1, 2회는 2와 3, 3회는 4와 5, 4회는 6과 7, 5회는 8과 9가 주황색 시험 칸이고 나머지는 보라색 학습 칸입니다."><figcaption>시험 칸이 대각선으로 한 칸 쌍씩 옮겨 가서 모든 항목이 정확히 한 번 시험에 쓰입니다. 5번의 점수를 평균합니다.</figcaption></figure>
 <p>모든 항목이 정확히 한 번씩 시험에 쓰입니다. 또 양성이 2개뿐인 항목 10개를 2조각으로 나누면, 평범한 분할은 양성이 [2, 0]으로 한쪽에 몰리고, 층화 분할은 [1, 1]로 고르게 나눕니다. 양성이 드문 문제에서는 층화가 필요한 이유입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-stratified-split.ko.png" alt="양성 2개와 음성 8개로 된 항목 10개를 2조각으로 나눈 두 가지. 평범한 분할은 양성 둘이 첫 조각에 몰려 [2, 0]이고, 층화 분할은 조각마다 양성이 하나씩 있어 [1, 1]입니다."><figcaption>층화하면 양성이 드물어도 두 조각에 고르게 들어갑니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>변형도 있습니다. <em>그룹</em> 교차검증은 같은 환자나 같은 사용자의 행을 같은 조각에 묶어 둡니다. <em>시계열</em> 교차검증은 항상 학습 데이터보다 나중 시간의 데이터로 시험합니다. 설정(하이퍼파라미터)도 고르면서 성능도 정직하게 재려면 <strong>중첩 교차검증</strong>(안쪽 반복은 설정을 고르고 바깥쪽 반복은 성능을 잼)을 쓰거나, 끝까지 한 번만 쓰는 최종 시험 데이터를 따로 둡니다.</p>
 
-<h2>4. 데이터 누수: 시험 문제를 미리 보여 주기</h2>
+<h2 id="s4-ko">4. 데이터 누수: 시험 문제를 미리 보여 주기</h2>
 <div class="intuition">
 <p>시험 전날 선생님이 정답지를 실수로 복사해서 나눠 줬다고 합시다. 학생들의 점수는 훌륭하지만, 실력은 그대로입니다. 데이터 누수는 모델 학습 과정에 시험 데이터(또는 미래)의 정보가 새어 들어가는 것을 말합니다. 점수는 좋게 나오지만 실제로 쓰면 실패합니다.</p>
 </div>
@@ -420,7 +450,9 @@
 <tr><td>레이블과 가장 상관이 큰 특징 20개를 <strong>전체 데이터로 먼저</strong> 고른 뒤 교차검증 (누수)</td><td>0.85 ± 0.10</td></tr>
 <tr><td>특징 선택을 <strong>매 겹 안에서</strong> 다시 함 (정직)</td><td>0.48 ± 0.11</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-leakage-scores.ko.png" alt="두 막대와 오차 막대. 누수가 있는 방법은 0.85 ± 0.10, 정직한 방법은 0.48 ± 0.11입니다. 점선은 찍기에 해당하는 0.5입니다."><figcaption>정보가 하나도 없는 데이터인데도 누수가 있으면 점수가 0.85로 보입니다. 정직한 점수는 찍기 수준입니다.</figcaption></figure>
 <p>같은 모델, 같은 데이터인데 0.85와 0.48로 갈립니다. 왜일까요? 5000개의 무작위 특징 중에는 우연히 레이블과 맞아 보이는 것이 있기 마련이고, 전체 데이터를 보고 그것을 고르면 시험용 레이블까지 이용한 셈이라 그 우연이 "배운 것"처럼 보입니다. 그러나 선택을 겹 안에서 하면 시험 조각의 레이블을 볼 수 없어서 우연이 통하지 않고, 정확도는 사실에 가까운 0.48(50% 근처)이 됩니다. 이 ± 값은 5번 점수의 흩어진 정도(표준편차)입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-leakage-order.ko.png" alt="위 줄(누수): 전체 데이터에서 특징 20개 고름, 5겹으로 나눔, 겹마다 학습과 시험, 결과 0.85 ± 0.10. 아래 줄(정직): 5겹으로 나눔, 훈련 조각만 보고 특징 고름, 시험 조각으로 점수, 결과 0.48 ± 0.11입니다."><figcaption>단계의 순서만 다릅니다. 특징을 고르는 일이 나누기 앞에 오면 시험 조각의 레이블까지 쓰게 됩니다.</figcaption></figure>
 <p>누수는 여러 모습으로 나타납니다.</p>
 <ul>
 <li>전체 데이터의 평균과 표준편차로 크기를 맞추거나 빈칸을 채우거나 특징을 고르는 일</li>
@@ -429,9 +461,10 @@
 <li>시간 순서가 있는 데이터를 무작위로 나눠서, 미래로 과거를 배우게 하는 경우</li>
 <li>시험 데이터로 설정을 반복해서 고르는 일</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-time-split.ko.png" alt="칸 12개가 시간 순서로 늘어선 두 줄. 무작위로 나눈 줄은 시험 칸(주황)이 학습 칸 사이사이에 흩어져 있고, 시간 순서로 나눈 줄은 앞의 9칸이 학습, 뒤의 3칸이 시험입니다."><figcaption>무작위로 나누면 미래의 칸으로 과거를 배우는 경우가 생깁니다. 시간 순서로 나누면 학습은 항상 시험보다 앞입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="key"><p><strong>규칙:</strong> 데이터에서 배우는 것은 전처리를 포함해 모두 훈련 조각 안에서만 배웁니다. 파이프라인에 넣고 파이프라인 전체를 교차검증하세요.</p></div>
 
-<h2>5. 기준선과 모델 비교: 이 차이는 진짜일까?</h2>
+<h2 id="s5-ko">5. 기준선과 모델 비교: 이 차이는 진짜일까?</h2>
 <div class="intuition">
 <p>"내 모델은 97점이에요!"라고 해도, 비교 대상이 없으면 좋은 건지 알 수 없습니다. 가장 쉬운 방법(찍기, 평균, 어제 값)이 몇 점인지부터 알아야 합니다. 그리고 점수는 운에 흔들리니, 몇 점 차이가 나야 믿을 수 있는지도 봐야 합니다.</p>
 </div>
@@ -445,9 +478,11 @@
 <tr><td>로지스틱 회귀</td><td>0.977</td><td>0.972 ~ 0.982</td></tr>
 <tr><td>결정 트리</td><td>0.925</td><td>0.917 ~ 0.935</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-repeat-ranges.ko.png" alt="가로축이 교차검증 정확도(0.90에서 1.00)인 그림. 결정 트리는 0.917에서 0.935의 범위에 평균 0.925, 로지스틱 회귀는 0.972에서 0.982의 범위에 평균 0.977입니다. 두 범위 사이는 빨간 화살표로 겹치지 않는다고 표시되어 있습니다."><figcaption>같은 모델도 섞기에 따라 점수가 움직이지만, 이 두 모델의 범위는 서로 떨어져 있습니다.</figcaption></figure>
 <p>같은 모델인데도 섞는 방법에 따라 점수가 움직입니다. 그래서 숫자 하나만 보고하면 안 되고 흩어진 정도를 함께 말해야 합니다. 이제 같은 섞기 10번에서 짝끼리 차이를 구합니다. 로지스틱 회귀 빼기 트리는 평균 +0.052이고 10번 중 10번 모두 양수입니다. 두 모델의 범위가 겹치지도 않으므로 이 차이는 운이 아니라 실제입니다. 반대로 차이가 평균 +0.002이고 양수가 10번 중 6번이라면, 아마 운일 것입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-paired-signs.ko.png" alt="점 10개씩 두 줄. 로지스틱 회귀 빼기 트리의 평균이 +0.052인 줄은 10개 모두 초록 플러스로 10 / 10이고 진짜 차이입니다. 만약 평균이 +0.002라면 플러스가 6개, 마이너스가 4개로 6 / 10이어서 아마 운입니다."><figcaption>같은 섞기끼리 뺀 값의 부호를 세면, 차이가 일관되게 한쪽인지 한눈에 보입니다.</figcaption></figure>
 
-<h2>6. 재현 가능한 실험</h2>
+<h2 id="s6-ko">6. 재현 가능한 실험</h2>
 <div class="intuition">
 <p>요리 레시피에 "소금 약간"이라고만 쓰면 다른 사람이 같은 맛을 낼 수 없습니다. 실험도 같습니다. 다른 사람(일주일 뒤의 나 포함)이 똑같이 해 볼 수 있어야 믿을 수 있습니다.</p>
 </div>
@@ -457,8 +492,9 @@
 <li>실패한 실험까지 모두 기록합니다. 여러 번 돌려서 가장 좋은 결과만 고르면 결과가 부풀려집니다.</li>
 <li>한 번에 한 가지만 바꿔서, 무엇 때문에 차이가 났는지 알 수 있게 합니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/evaluation/media/fig-best-of-many.ko.png" alt="같은 모델을 12번 돌린 점수가 위아래로 흩어진 점으로 그려져 있고, 가장 높은 점은 주황색, 평균은 점선입니다. 주황 점에서 가장 좋은 것만 보고(부풀려진 결과) 상자로, 평균선에서 모든 실행을 기록 상자로 화살표가 있습니다."><figcaption>운에 따라 흩어진 실행 중 가장 좋은 것만 고르면 점수가 부풀려집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>혼동 행렬</strong>(TP, FN, FP, TN)에서 정확도·정밀도·재현율·F1이 나옵니다. 양성이 2%뿐이면 "항상 아니오"가 정확도 0.980인데 재현율은 0이므로, 정확도만 보면 안 됩니다.</li>
@@ -469,7 +505,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 환자 100명 중 아픈 사람이 10명입니다. 검사가 아픈 사람 8명과 건강한 사람 12명에게 "아픔"이라고 했다면 TP, FP, FN, TN은 각각 얼마이고 정밀도와 재현율은 얼마인가요? <em>힌트: TP는 8입니다. 건강한 사람 90명 중 12명이 FP이니 TN은 78입니다. FN은 아픈 10명 중 놓친 수입니다.</em></li>
@@ -978,9 +1014,13 @@ logistic regression minus tree: +0.052 on average, positive in 10 of 10 repeats<
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/19-evaluation.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/19-evaluation.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-metrics_imbalance"><span lang="en">When 98% accuracy is useless</span><span lang="ko">정확도 98%가 쓸모없을 때</span></a></li><li><a href="#ex-leakage_cv"><span lang="en">Data leakage and noisy scores</span><span lang="ko">데이터 누수와 잡음 섞인 점수</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The Literary Digest poll (1936)</a></li></ul></li><li><a href="#s1-en">1. The confusion matrix: four boxes for right and wrong</a><ul><li><a href="#s1-1-en">Four metrics</a></li><li><a href="#s1-2-en">The accuracy paradox</a></li></ul></li><li><a href="#s2-en">2. Thresholds and ROC-AUC: the line that turns a score into a decision</a><ul><li><a href="#s2-1-en">AUC by hand: counting pairs</a></li><li><a href="#s2-2-en">Which threshold is right? The costs decide</a></li></ul></li><li><a href="#s3-en">3. Cross-validation: take the exam several times</a></li><li><a href="#s4-en">4. Data leakage: showing the exam questions in advance</a></li><li><a href="#s5-en">5. Baselines and comparing models: is this difference real?</a></li><li><a href="#s6-en">6. Reproducible experiments</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>리터러리 다이제스트의 여론조사 (1936년)</a></li></ul></li><li><a href="#s1-ko">1. 혼동 행렬: 맞힘과 틀림의 네 가지 칸</a><ul><li><a href="#s1-1-ko">지표 네 가지</a></li><li><a href="#s1-2-ko">정확도의 역설</a></li></ul></li><li><a href="#s2-ko">2. 임곗값과 ROC-AUC: 점수를 판정으로 바꾸는 기준</a><ul><li><a href="#s2-1-ko">AUC를 손으로: 짝 세기</a></li><li><a href="#s2-2-ko">어떤 임곗값이 옳은가: 비용이 정한다</a></li></ul></li><li><a href="#s3-ko">3. 교차검증: 시험을 여러 번 보기</a></li><li><a href="#s4-ko">4. 데이터 누수: 시험 문제를 미리 보여 주기</a></li><li><a href="#s5-ko">5. 기준선과 모델 비교: 이 차이는 진짜일까?</a></li><li><a href="#s6-ko">6. 재현 가능한 실험</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-metrics_imbalance"><span lang="en">When 98% accuracy is useless</span><span lang="ko">정확도 98%가 쓸모없을 때</span></a></li><li><a href="#ex-leakage_cv"><span lang="en">Data leakage and noisy scores</span><span lang="ko">데이터 누수와 잡음 섞인 점수</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

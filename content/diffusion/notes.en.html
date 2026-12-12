@@ -12,11 +12,13 @@
 <h3>Pollen jitters: Brownian motion (1827 and 1905)</h3>
 <p>In 1827 the Scottish botanist Robert Brown looked through a microscope at pollen floating in water. Tiny particles from the pollen were jiggling about without a pause, as if they were alive. Brown tried the same with the pollen of other plants, and also with coal dust, glass dust and ordinary dust. They all jiggled the same way. So he concluded that the motion did not come from life. But he could not say what caused it, and he died in 1858 without an explanation.</p>
 <p>The answer came 78 years later. In 1905 Albert Einstein explained that the molecules of the water keep bombarding the particle from every side. Each hit pushes it a little in some direction. When many small random steps add up, the particle drifts farther and farther from where it started as time passes. Einstein also gave a formula for how fast it spreads, and Jean Perrin's experiments showed that the formula was right, which was taken as evidence that molecules really exist.</p>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="A timeline with three events. In 1827 Brown sees pollen grains jiggle under a microscope; in 1858 Brown dies, unable to say why; in 1905 Einstein explains that water molecules keep hitting the grains. A double arrow between 1827 and 1905 is labelled 78 years."><figcaption>It took 78 years from the first sighting of the jiggling to its explanation.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: the irregular paths of six particles that start at one point, and the end points of 3000 particles from the same start, spread out like a round cloud. Right: a graph of the typical distance from the start against the number of steps, almost on top of a square-root curve."><figcaption>Even if they start in the same place, each particle takes its own path, and over time they spread out like a round cloud. This picture is a computer simulation.</figcaption></figure>
 <p>The "diffusion" in diffusion models takes its name from this very phenomenon. Add a little random noise to a picture again and again, and it scatters until it is unrecognisable, just as the particles spread. That is the forward process in this chapter. A diffusion model learns to run that scattering backwards.</p>
 <p class="story-source">Sources: <a href="https://www.aps.org/apsnews/2016/08/robert-brown-molecular-motion-pollen">APS News — Robert Brown and the molecular motion of pollen</a> · <a href="https://en.wikipedia.org/wiki/Brownian_motion">Wikipedia — Brownian motion</a></p>
 </div>
 <p>Many tools that draw a picture from a text prompt, make video or synthesise sound use this method. The GANs of the previous chapter once produced strikingly realistic faces, but they were touchy to train. Diffusion models train steadily and give sharp, varied results, so they have replaced GANs for most image work. The examples here are small, 2-D points and 8×8 pictures, but the ideas are the ones big systems use.</p>
+<figure class="note-figure"><img src="media/fig-forward-reverse.en.png" alt="Four 8×8 grey pictures run from left to right: a clean ring that gets blurrier and ends as pure noise. A blue arrow above is labelled forward (add noise by a fixed rule), a green arrow below is labelled reverse (remove the noise, what the diffusion model learns)."><figcaption>The road that ruins a picture is fixed by a rule, and the diffusion model learns to walk it backwards. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Adding noise: the forward process</h2>
 <div class="intuition">
@@ -37,6 +39,7 @@
 <tr><td><strong>new point (sum)</strong></td><td><strong>2.0555</strong></td><td><strong>0.6325</strong></td></tr>
 </table>
 <p>The table uses four decimals and the example prints three, so the new point shows as (2.055, 0.632).</p>
+<figure class="note-figure"><img src="media/fig-one-step.en.png" alt="At top left the old point (2, 1) times 0.9487 gives (1.8974, 0.9487); at bottom left the noise (0.5, −1.0) times 0.3162 gives (0.1581, −0.3162). Adding the two results gives the new point (2.0555, 0.6325) on the right."><figcaption>The rows of the table drawn as a picture. The old point shrinks a little, a little noise is mixed in, and the two are added.</figcaption></figure>
 <p class="formula">x<sub>t</sub> = √(1 − β<sub>t</sub>) · x<sub>t−1</sub> + √β<sub>t</sub> · ε</p>
 <p class="read">How to read it: "the point at step t, x<sub>t</sub>, is the point of the previous step, x<sub>t−1</sub>, times the square root of 1 − β<sub>t</sub>, plus the noise ε (epsilon) times the square root of β<sub>t</sub>." The small t underneath says which step we are at.</p>
 <p>With each step the original shrinks and the noise grows. Let us work out "how much of the original is left" for a small 5-step schedule (β = 0.1, 0.2, 0.3, 0.4, 0.5). For each step we compute the kept fraction α = 1 − β, then multiply all of them so far to get ᾱ (alpha bar).</p>
@@ -48,10 +51,12 @@
 <tr><td>4</td><td>0.4</td><td>0.6</td><td>0.3024</td><td>0.550</td><td>0.835</td></tr>
 <tr><td>5</td><td>0.5</td><td>0.5</td><td>0.1512</td><td>0.389</td><td>0.921</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-signal-noise.en.png" alt="The horizontal axis runs from step 0 to 5, the vertical axis is the share. The signal curve falls from 1 to 0.949, 0.849, 0.710, 0.550, 0.389; the noise curve rises from 0 to 0.316, 0.529, 0.704, 0.835, 0.921. The two curves meet near step 3 (0.710 and 0.704)."><figcaption>Step by step the original (signal) shrinks and the noise grows. At step 3 the two are almost equal.</figcaption></figure>
 <p>For step 3, ᾱ = 0.9 × 0.8 × 0.7 = 0.504. And this table hides a surprise: <strong>to get the point at step 3 you do not have to go through steps 1 and 2.</strong> Multiply the original by √ᾱ, multiply the noise by √(1 − ᾱ), and add, all in one go.</p>
 <p class="formula">x<sub>t</sub> = √ᾱ<sub>t</sub> · x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) · ε</p>
 <p class="read">How to read it: "the point at step t is the original x<sub>0</sub> times the signal fraction √ᾱ<sub>t</sub>, plus the noise ε times the noise fraction √(1 − ᾱ<sub>t</sub>)." With this formula we can jump to any step at once.</p>
 <p>Let us jump to step 3 with the same point and noise as above: x = 0.710 × 2 + 0.704 × 0.5 = 1.772 and y = 0.710 × 1 + 0.704 × (−1.0) = 0.006. The example prints (1.772, 0.006). To check that this equals really taking three small steps, the example takes three small steps on 20000 copies of the number 2.0 and measures the mean and spread. It gets mean 1.419 and spread 0.706, while the one-jump formula predicts mean 1.420 and spread 0.704. Individual values differ because they are random, but the overall picture is the same. This property makes training much easier, as the next section shows.</p>
+<figure class="note-figure"><img src="media/fig-jump-formula.en.png" alt="A histogram and an outline of the values of 20000 copies of the number 2.0 after step 3. The result of three small steps (filled bars) and of one jump by the formula (orange outline) are nearly the same bell shape, with a mean of about 1.42 and a spread of about 0.70."><figcaption>Three small steps and one jump differ for each single value but look the same as a whole. That is why jumping is allowed.</figcaption></figure>
 <p>Now let us noise a ring of 300 points and an 8×8 picture of a digit with a longer, 50-step schedule. In the picture <code>noising_by_hand.png</code> the top row shows the points and the bottom row the digit "0". At step 5 the ring and the 0 can still be seen (signal 0.973); at step 20 they are barely recognisable (signal 0.713, noise 0.701); at step 50 only 0.130 of the signal is left and we see just a cloud of noise.</p>
 <p>The second example, <a href="#ex-diffusion_2d">diffusion_2d.py</a>, uses a 100-step schedule. The signal is 0.955 after 10 steps, 0.277 after 50 and 0.005 after 100. At the end the original has all but vanished and only pure noise is left. This matters because "pure noise" is something we can always make easily. If we can learn the road back, then to generate something we only need to start from noise.</p>
 
@@ -65,6 +70,7 @@
 <dt>loss</dt><dd>a number saying how wrong the network is. Training changes the network's numbers to make it smaller (<a data-ch="training"></a>).</dd>
 </dl></div>
 <p>Let us check with numbers that knowing the noise means knowing the original. Take a single number x<sub>0</sub> = 2.0 and noise ε = 0.5 at step 3: x<sub>3</sub> = 0.710 × 2.0 + 0.704 × 0.5 = 1.772. If the network sees 1.772 and guesses the noise exactly, 0.5, we can calculate backwards: (1.772 − 0.704 × 0.5) ÷ 0.710 = 2.0. If the network is wrong, the original is rebuilt wrongly. So "guessing the noise" and "rebuilding the original" are the same problem.</p>
+<figure class="note-figure"><img src="media/fig-recover-original.en.png" alt="The original x0 = 2.0 with the true noise 0.5 becomes the noisy point x3 = 1.772 (0.710 × 2.0 + 0.704 × 0.5). The network gets this point and step 3 and answers with a guess of 0.5. If the guess is right, (1.772 − 0.704 × 0.5) ÷ 0.710 = 2.0 gives the original back."><figcaption>If the noise is guessed exactly, the original comes back exactly. So guessing the noise and restoring the original are the same problem.</figcaption></figure>
 <p>One round of training does this for 256 points at once:</p>
 <ol>
 <li>Draw a point from the real data (x<sub>0</sub>).</li>
@@ -73,9 +79,11 @@
 <li>Give (x<sub>t</sub>, t) to the network and let it guess the noise.</li>
 <li>Use the difference between the guess and the true noise as the loss and adjust the network.</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-training-loop.en.png" alt="Five numbered boxes joined by arrows: 1 draw a point x0 from real data, 2 pick a step t at random, 3 draw noise and make x_t, 4 the network guesses the noise from x_t and t, 5 the gap between guess and true noise is the loss, used to fix the network. An arrow below shows the five steps repeating, 256 points at a time."><figcaption>The five steps of the list above drawn in one row. The network gets better as the loop is repeated.</figcaption></figure>
 <p class="formula">loss = average( (network's guess − true ε)<sup>2</sup> )</p>
 <p class="read">How to read it: "take the noise the network guessed, subtract the true noise, square the result, and average over all the points." It is 0 if the guess is perfect.</p>
 <p>In <code>diffusion_2d.py</code> the data are 4000 points arranged in two half-moons and the network is a small multilayer perceptron. The printed loss is 0.985 at the first training step, 0.210 at step 1000 and 0.180 at step 4000. The starting 0.985 has a meaning: a network that knows nothing guesses the noise to be about 0, and since the noise has spread 1, the average squared error is close to 1. A loss down at 0.180 means the network has learned to guess most of the noise.</p>
+<figure class="note-figure"><img src="media/fig-loss-curve.en.png" alt="The horizontal axis is the training step (1, 1000, 4000), the vertical axis the noise-prediction loss. Three dots fall from 0.985 to 0.210 and 0.180, with a red dashed line near 1 for the loss of knowing nothing and guessing 0, about 1."><figcaption>The loss starts near 1, drops sharply to 0.210 at step 1000 and reaches 0.180 at step 4000. The line between the dots is only there to connect them.</figcaption></figure>
 <p>Besides the point, the network in this example is also told the "step number" and "which moon" as name tags (embeddings). The step number is needed because the job differs between a heavily noised step and a lightly noised one. The moon label is used for the guidance of Section 4.</p>
 
 <h2>3. Making new data from noise: sampling</h2>
@@ -96,8 +104,10 @@
 </ol>
 <p class="formula">x<sub>t−1</sub> = ( x<sub>t</sub> − β<sub>t</sub> / √(1 − ᾱ<sub>t</sub>) · ε̂ ) / √α<sub>t</sub> + (a little random value)</p>
 <p class="read">How to read it: "the point one step earlier, x<sub>t−1</sub>, is the current point x<sub>t</sub> minus a suitably scaled share of the noise guess ε̂ (epsilon hat), divided by the square root √α<sub>t</sub> of the fraction kept at that step, plus a little random value." The coefficients are fixed per step by the schedule (β, α, ᾱ), so there is no need to memorise them. What matters is "repeat: subtract a bit of the guessed noise".</p>
+<figure class="note-figure"><img src="media/fig-sampling-loop.en.png" alt="On the left, scattered blue dots are the pure-noise point x_T; on the right, dots gathered into two half-moons are the new data x0. In the middle three boxes (guess the noise, subtract its share, add a little randomness) run top to bottom, and a curved arrow on the right leads back up. The text below says to lower the step by one and repeat 100 times."><figcaption>Start from noise and go round the three middle boxes 100 times, and new data appears. A sketch of the idea.</figcaption></figure>
 <p>Look at the picture <code>diffusion_2d.png</code>. The leftmost panel is the training data (two moons). The second panel ("no class given") is made from pure noise without a label; it roughly imitates the two moons but the points are scattered widely, because only 15% of the training steps hid the label, so this no-label situation was practised less. The third panel ("moon 0, guidance 0") is made by asking for moon 0, and it looks much more like a moon.</p>
 <p>The model never learned a formula for "moon". At each noise level it only learned "which way leads towards the data". Yet following that direction 100 times turns noise into a moon.</p>
+<figure class="note-figure"><img src="media/fig-noise-to-moons.en.png" alt="Four point clouds joined by arrows. After step 100 (signal 0.005) and after step 50 (signal 0.277) they are round clouds of noise; after step 10 (signal 0.955) two half-moons show faintly; the clean data (signal 1) are two sharp half-moons."><figcaption>Sampling starts at the noise cloud on the left and walks to the moons on the right. The points are an example made by the computer with the signal values from the text. A sketch of the idea.</figcaption></figure>
 
 <h2>4. Guidance and text-to-image systems</h2>
 <div class="intuition">
@@ -111,6 +121,7 @@
 <p>In training, the label is replaced by "none" for about 15% of the points. The network therefore learns both guesses, with and without the label. At sampling time the guess is corrected like this.</p>
 <p class="formula">ε̂<sub>guided</sub> = ε̂<sub>with</sub> + w · ( ε̂<sub>with</sub> − ε̂<sub>without</sub> )</p>
 <p class="read">How to read it: "the guided noise guess is the guess with the condition, plus w times the difference between the guess with the condition and the guess without it." For example, with 0.8, without 0.5 and w = 1 we get 0.8 + 1 × (0.8 − 0.5) = 1.1. We push further by the difference, going more strongly towards the condition.</p>
+<figure class="note-figure"><img src="media/fig-guidance-push.en.png" alt="Three dots on a number line: no condition 0.5, with condition 0.8, guided 1.1. An orange arrow from 0.5 to 0.8 shows the gap 0.3; a green arrow from 0.8 to 1.1 shows w × gap = 1 × 0.3."><figcaption>The guess is pushed on by the gap between the guess with and without the condition, so it goes further towards the condition.</figcaption></figure>
 <p>In the example we ask for moon 0 with different guidance scales and score the results. "On the requested moon" counts, for each generated point, whether its nearest real point belongs to the requested moon; "mean distance" is how far a generated point is, on average, from its nearest real point.</p>
 <table>
 <tr><th>Guidance w</th><th>Points on the requested moon</th><th>Mean distance to real data</th></tr>
@@ -119,6 +130,7 @@
 <tr><td>3</td><td>100.0%</td><td>0.044</td></tr>
 </table>
 <p>With w = 1 the fraction becomes 100% and the points get closer to the real data (0.042 to 0.026): the stray points have gone. But at w = 3 the distance grows again to 0.044. In the rightmost panel of the picture the points gather in a thin arc that stretches past the tips. <strong>Too much guidance kills variety and over-sharpens the shape.</strong> The "guidance scale" slider of an image generator handles the same balance. Raise it and the picture follows the description more faithfully; raise it too far and it looks unnatural.</p>
+<figure class="note-figure"><img src="media/fig-guidance-scale.en.png" alt="Two bar charts. The left one shows the share on the requested moon for w = 0, 1, 3: 98.5%, 100.0%, 100.0%. The right one shows the mean distance to real data: 0.042, 0.026, 0.044, with the w = 3 bar in red."><figcaption>The distance is smallest at w = 1 and grows again when w = 3 is too strong.</figcaption></figure>
 <h3>How Stable Diffusion is put together (ideas only)</h3>
 <p>A system that draws a picture from a description is the pieces above joined together.</p>
 <ul>
@@ -126,6 +138,7 @@
 <li><strong>Latent diffusion:</strong> removing noise at every pixel of a large picture takes a great deal of computation. So, as with the autoencoder of the previous chapter (<a data-ch="generative"></a>), the picture is compressed into a much smaller bundle of numbers (a latent code) and diffusion runs <em>in that small space</em>. At the end a decoder unfolds the small code into the large picture. This design is the heart of Stable Diffusion, and it makes the process far cheaper.</li>
 <li><strong>Denoiser:</strong> a small multilayer perceptron in our example, but in real systems a U-Net (a network that processes a picture while shrinking and enlarging it) or a transformer (<a data-ch="transformers"></a>).</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-text-to-image.en.png" alt="The top row joins a text prompt, a text encoder and a list of numbers (the condition) with arrows. The bottom row joins noise, a denoiser with a guidance scale, a decoder and a big picture; the noise and the denoiser sit inside a dashed area for the small space of codes (latent space). An arrow comes down from the list of numbers to the denoiser."><figcaption>The text encoder makes the condition, diffusion runs in the small space, and the decoder unfolds the result into a big picture. A sketch of the idea.</figcaption></figure>
 
 <h2>5. A straighter road: flow matching</h2>
 <div class="intuition">
@@ -142,7 +155,9 @@
 <tr><td>2</td><td>1/3</td><td>(−1, 0.333)</td><td>(1, 0.333)</td><td>(0, 0.667)</td></tr>
 <tr><td>3</td><td>2/3</td><td>(0, 0.667)</td><td>(1, 0.333)</td><td>(1, 1)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-flow-path.en.png" alt="On a coordinate plane a straight line runs from the noise point (−2, 0) to the data point (1, 1), with the points (−1, 0.333) at t = 1/3 and (0, 0.667) at t = 2/3 on it. Three green arrows each show the velocity (1, 0.333)."><figcaption>Because the road is straight, three big steps at the same velocity reach the data point.</figcaption></figure>
 <p>In three steps we land exactly on the data point. A real model does not know the velocity perfectly and its roads are curved, so it does not land this neatly, but the point is that the straighter the road, the fewer steps are needed. Compare that with a diffusion model, which usually takes tens to hundreds of steps. Several recent image and video models use this method.</p>
+<figure class="note-figure"><img src="media/fig-straight-vs-curved.en.png" alt="On the left, many small dots sit on a winding road from noise to data; on the right, three big arrows sit on a straight road. The labels say many small steps are needed versus three big steps are enough."><figcaption>The straighter the road, the fewer steps are needed. A sketch of the idea.</figcaption></figure>
 <p><strong>Going further (optional):</strong> the noise prediction of a diffusion model and the velocity prediction of flow matching are siblings. In both, a network learns "the direction from a noisy point towards the data"; what differs is how the noise is added and the shape of the road.</p>
 
 <h2>6. Comparing the three generative models</h2>
@@ -157,7 +172,9 @@
 <tr><td>Likelihood estimate</td><td>yes (a bound)</td><td>no</td><td>yes (a bound)</td></tr>
 <tr><td>Useful latent space</td><td>yes</td><td>partly</td><td>no explicit one</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-three-families.en.png" alt="Three panels side by side. The VAE panel shows a picture compressed into z and restored as a picture; the GAN panel shows a forger robot handing a fake to a detective (a magnifying glass); the diffusion panel shows noise having its noise removed to become a picture."><figcaption>The three methods learn by practice at compressing and restoring, by a contest between forger and detective, and by practice at removing noise. A sketch of the idea.</figcaption></figure>
 <p>"Likelihood estimate" asks whether the model can tell you, as a number, how common a picture looks; "distillation" means teaching a smaller model that runs in few steps to imitate a big model that takes many. Generated images and video raise questions of consent, copyright and misinformation, which <a data-ch="ai-law"></a> and <a data-ch="ethics"></a> return to.</p>
+<figure class="note-figure"><img src="media/fig-sampling-cost.en.png" alt="Four rows of boxes. VAE and GAN have one box each (one pass), diffusion has a row of about a dozen small boxes (many steps), and the small flow matching example has three big boxes (a few big steps)."><figcaption>It shows the difference in the number of steps needed for sampling. The number of boxes is not the real number of diffusion steps. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Chapter summary</strong></p>

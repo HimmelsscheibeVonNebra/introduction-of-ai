@@ -118,21 +118,23 @@
 <p><strong>What this chapter does:</strong> in the last two chapters the answer was a <em>path</em>. Here we deal with problems where the answer is <em>one final state</em>. We learn two methods. One is <strong>local search</strong>, which improves a single candidate bit by bit (hill climbing, simulated annealing, genetic algorithms). The other is the <strong>constraint satisfaction problem</strong>, which uses the rules of the problem to find the answer (map colouring, Sudoku). We do every calculation by hand first and then check it with code.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Say you are making a class timetable. No teacher can be in two classes at once, and one room cannot hold two classes. What we want is not "the way to get there" but <strong>the timetable itself, one that obeys all the rules</strong>. Unlike path finding, only "the final picture" matters.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>The eight queens puzzle (1848 to 1850)</h3>
 <p>In 1848 the German chess composer Max Bezzel posed a puzzle: place eight queens on a chessboard so that no two of them can capture each other. A queen can take any piece in the same row, the same column or the same diagonal, so every queen needs all four of those lines to be free of other queens. In 1850 Franz Nauck published 92 solutions and also stretched the puzzle to boards with more queens. Mathematicians including Gauss are said to have worked on it too.</p>
 <p>What is striking is how many candidates there are. Putting eight queens on 64 squares in any way at all can be done in more than four billion ways. Only 92 of them obey the rules (12 if a rotated or mirrored board counts as the same one). That is far too many for a person to check one by one, and a random placement almost never works.</p>
-<figure class="story-figure"><img src="../content/optimization/media/story.en.png" alt="Left: a chessboard with eight queens, each in a different row and column, as one solution. Right: a large number 92 with what the program counted: 40,320 arrangements with one queen per column were checked, and 12 remain if rotations and mirror images count as one."><figcaption>On the left is one solution: no two queens meet along any row, column or diagonal. The numbers on the right were counted by the program.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-story-funnel.en.png" alt="Four boxes that shrink from top to bottom: over 4 billion, 40,320, 92 and 12, each with a label saying what is counted."><figcaption>The candidates shrink from over 4 billion to 92 solutions. The width of each box follows the number of digits.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/story.en.png" alt="Left: a chessboard with eight queens, each in a different row and column, as one solution. Right: a large number 92 with what the program counted: 40,320 arrangements with one queen per column were checked, and 12 remain if rotations and mirror images count as one."><figcaption>On the left is one solution: no two queens meet along any row, column or diagonal. The numbers on the right were counted by the program.</figcaption></figure>
 <p>This is the kind of problem this chapter is about. The goal is not "the road that leads there" but <strong>the arrangement itself</strong> that satisfies every rule. Eight queens is the main example we will solve later with local search and backtracking.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">Wikipedia — Eight queens puzzle</a> · <a href="https://matemateca.ime.usp.br/acervo/problema_das_rainhas_ingles.html">Matemateca (IME-USP) — The 8 Queens problem</a></p>
 </div>
 <p>Timetables, chip wiring layouts, dispatching delivery vehicles, sharing out radio frequencies and scheduling a factory are all problems of this kind. There are too many candidates (even one timetable has an astronomical number of possibilities) to check them one by one. So we need two clever tricks: improving a candidate step by step (local search), and using the rules to throw out impossible candidates early (constraint satisfaction).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-path-or-state.en.png" alt="Left: boxes start, A, B, goal joined by arrows as a path. Right: a timetable grid with classes A, B and C placed in rooms and slots."><figcaption>In the earlier chapters the path was the answer; here the finished layout is. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Local search: improving from where you stand</h2>
+<h2 id="s1-en">1. Local search: improving from where you stand</h2>
 <div class="intuition">
 <p>Say you are looking for the highest peak on a mountain in thick fog. You have no map and cannot see far. All you can do is "step to the higher side around where you stand". That is local search. It remembers only one candidate and moves to its neighbours, getting better and better.</p>
 </div>
@@ -150,6 +152,7 @@
 <tr><th>Spot</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th></tr>
 <tr><td>Height</td><td>2</td><td>4</td><td>6</td><td>5</td><td>3</td><td>3</td><td>3</td><td>4</td><td>7</td><td>9</td><td>8</td><td>5</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-landscape.en.png" alt="Bars for the heights at positions 0 to 11. The bar at 2 (height 6) has a red outline as a local maximum, positions 4 to 6 (3) are a plateau, and the bar at 9 (height 9) is green as the highest point."><figcaption>There are two peaks. Position 2, height 6, is higher than its neighbours but not the highest.</figcaption></figure>
 <p>The rule is simple. Go to the higher of the two neighbours, and stop if no neighbour is higher than the spot you are on. Let us start from a few spots by hand.</p>
 <ul>
 <li><strong>Start at 3</strong> (height 5): the neighbours are spot 2 (6) and spot 4 (3). We go to the higher one, spot 2. The neighbours of spot 2 are spot 1 (4) and spot 3 (5), both lower than 6, so we stop. It is a <strong>local maximum</strong> of height 6.</li>
@@ -163,9 +166,10 @@
 <tr><td>5</td><td>spot 5 (cannot move)</td><td>3 (plateau)</td></tr>
 <tr><td>6, 7, 8, 9, 10, 11</td><td>spot 9</td><td><strong>9 (the top)</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-start-outcomes.en.png" alt="Twelve numbered cells coloured by outcome. Starts 0 to 4 are red (stop at 2), start 5 is grey (plateau), starts 6 to 11 are green (stop at 9). A large 6 / 12 is written below."><figcaption>The start decides the result. Only six of the twelve starts reach the top.</figcaption></figure>
 <p>The last line of the output is <code>6 of 12 starts reach the highest point</code>. <strong>With an unlucky start we never reach the best place.</strong> This is the basic problem of hill climbing, and every improvement below is a way of escaping this trap.</p>
 
-<h2>2. Hill climbing and its fixes</h2>
+<h2 id="s2-en">2. Hill climbing and its fixes</h2>
 <div class="intuition">
 <p>What can you do if you are lost on the same mountain? (1) On a plateau, walk sideways anyway. (2) If you are stuck, be dropped by helicopter somewhere else and start again. (3) Sometimes walk downhill on purpose. The three methods below are exactly these three.</p>
 </div>
@@ -175,10 +179,11 @@
 <dt>random restart</dt><dd>starting again from a random state whenever you are stuck</dd>
 <dt>simulated annealing</dt><dd>a method that sometimes moves to a worse state, but makes this less and less likely as time goes on</dd>
 </dl></div>
-<h3>The 8-queens problem</h3>
+<h3 id="s2-1-en">The 8-queens problem</h3>
 <p>The problem is to place 8 queens on a chessboard so that no two attack each other. A queen attacks pieces in the same row, the same column and on the same diagonals. <a href="#ex-queens_local_search">queens_local_search.py</a> fixes one queen per column and writes the state as "the row number of the queen in each of the 8 columns". The cost is <strong>the number of pairs of queens that attack each other</strong>, and 0 means solved. A neighbour is "a board where one queen has been moved to another row of its own column".</p>
 <p>Let us calculate by hand. In the board (0, 1, 2, 3, 4, 5, 6, 7), with all queens on one diagonal, any two queens attack each other. With 8 queens there are 8 × 7 ÷ 2 = 28 pairs, so the cost is 28. The board (4, 6, 0, 2, 7, 5, 3, 1), which is a solution, has cost 0. A board has 8 queens × 7 other rows each = 56 neighbours. The first three lines of the output agree with these numbers.</p>
-<h3>Results of three fixes</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-queens-cost.en.png" alt="Two 8 by 8 chessboards. On the left eight queens stand on one diagonal, cost 28. On the right is a solved board, cost 0."><figcaption>With all queens on one diagonal every one of the 8 × 7 ÷ 2 = 28 pairs attacks. The goal is to bring the cost to 0.</figcaption></figure>
+<h3 id="s2-2-en">Results of three fixes</h3>
 <p>Starting from 200 random boards, the share of runs in which each method found a solution is:</p>
 <table>
 <tr><th>Method</th><th>Idea</th><th>8-queens result</th></tr>
@@ -187,8 +192,9 @@
 <tr><td>random restarts</td><td>if stuck, start again from a random board</td><td>100%, about 7.1 starts on average</td></tr>
 <tr><td>simulated annealing</td><td>pick a random neighbour; accept it if it is better, and even if it is worse accept it with probability e<sup>−Δ/T</sup></td><td>about 96% solved</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-method-rates.en.png" alt="Four horizontal bars: plain hill climbing 12%, with sideways moves about 96%, simulated annealing about 96%, random restart 100% (about 7.1 starts on average)."><figcaption>Only plain hill climbing falls far behind. The other three methods get out of the traps.</figcaption></figure>
 <p>Plain hill climbing solves only 12% because most boards stop in a local minimum with one or two attacking pairs left. Sideways moves or restarts get us out of that trap.</p>
-<h3>Reading the probability in simulated annealing</h3>
+<h3 id="s2-3-en">Reading the probability in simulated annealing</h3>
 <p>The name comes from annealing, where a metal is cooled slowly so that its atoms settle into a stable arrangement. At first the temperature is high and things move around; as it cools, they settle into the most stable place. The search behaves in the same way.</p>
 <p class="formula">probability of accepting = e<sup>−Δ / T</sup></p>
 <p class="read">How to read it: "take Δ (delta, how much worse the cost becomes) divided by the temperature T, put a minus sign in front, and raise e (about 2.718) to that power; the result is the probability of accepting the worse move." The larger Δ is, and the lower T is, the smaller the probability. It is a probability, so it is between 0 and 1.</p>
@@ -198,8 +204,9 @@
 <tr><td>cooled, slightly worse move</td><td>1</td><td>0.2</td><td>−5</td><td>about 0.0067</td></tr>
 <tr><td>much worse move</td><td>3</td><td>1</td><td>−3</td><td>about 0.050</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-annealing-curve.en.png" alt="Two curves of the chance e^(−Δ/T) of accepting a bad move against temperature T. Marked points: 0.61 at T = 2 and 0.0067 at T = 0.2 on the Δ = 1 curve, and 0.050 at T = 1 on the Δ = 3 curve."><figcaption>The chance falls as the temperature drops and as the badness Δ grows. The three rows of the table above are points on these curves.</figcaption></figure>
 <p>When it is hot, a slightly worse move is accepted about 6 times in 10, but after cooling it is accepted less than once in 150 times. So early on the search gets out of local minima, and later it becomes careful like hill climbing. In the example the temperature starts at 2.0 and is multiplied by 0.995 at every step.</p>
-<h3>Genetic algorithms</h3>
+<h3 id="s2-4-en">Genetic algorithms</h3>
 <div class="intuition">
 <p>When breeding animals we pair good individuals, take their young, keep the good ones, and repeat. A genetic algorithm applies this process to candidate solutions.</p>
 </div>
@@ -209,9 +216,10 @@
 <dt>mutation</dt><dd>changing a small part of a child at random</dd>
 </dl></div>
 <p>Let us do a crossover by hand with 8-queens. The parents are two solved boards, (4, 6, 0, 2, 7, 5, 3, 1) and (1, 5, 7, 2, 0, 3, 6, 4). Taking the first 4 columns from the first parent and the last 4 from the second gives the child (4, 6, 0, 2, 0, 3, 6, 4). The output of the example is <code>parents: 0 and 0 attacking pairs; child (4, 6, 0, 2, 0, 3, 6, 4) has 5</code>. It shows that two good parents do not always give a good child. That is why the algorithm keeps a whole population and lets only the fitter children survive. Crossover works especially well on problems where good parts of different solutions can be combined independently.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-crossover.en.png" alt="Three rows of eight numbers. Parent 1 (4, 6, 0, 2, 7, 5, 3, 1) and parent 2 (1, 5, 7, 2, 0, 3, 6, 4) have 0 attacking pairs; the child (4, 6, 0, 2, 0, 3, 6, 4), made of the first 4 and last 4, has 5."><figcaption>Two solved parents were joined, yet the child is not solved. The colour shows which parent each part came from.</figcaption></figure>
 <p><strong>Going further (optional):</strong> gradient descent (<a class="xref" href="../calculus/" title="Derivatives and Gradient Descent">Chapter 7</a>) is also local search. The difference is that the state is a continuous number, and the slope tells you directly which way is best.</p>
 
-<h2>3. Constraint satisfaction problems (CSPs)</h2>
+<h2 id="s3-en">3. Constraint satisfaction problems (CSPs)</h2>
 <div class="intuition">
 <p>When we solve Sudoku we cross out candidates with the rules: "this cell already has a 5 in its row, so it cannot be 5". A constraint satisfaction problem writes down, in a standard form, <strong>"what the cells are, which values can go in them, and what is forbidden"</strong>. Since the form is standard, one general solver can solve timetables, Sudoku and map colouring.</p>
 </div>
@@ -228,15 +236,16 @@
 <tr><td>timetable</td><td>each class</td><td>(time, room) pairs</td><td>the same teacher, room and time do not overlap</td></tr>
 </table>
 <p>The first part of <a href="#ex-csp_sudoku">csp_sudoku.py</a> colours the map of Australia. The map has 7 regions, WA, NT, SA, Q, NSW, V and T (the island of Tasmania), and the regions that touch are linked in a dictionary. For example WA touches NT and SA.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-csp-parts.en.png" alt="The seven regions WA, NT, SA, Q, NSW, V and T as dots with lines between regions that touch. On the right are three boxes: variables, domain and constraint."><figcaption>Each dot is a variable, the colours it may take are the domain, and each line is a constraint.</figcaption></figure>
 
-<h2>4. Solving CSPs: backtracking and pruning</h2>
+<h2 id="s4-en">4. Solving CSPs: backtracking and pruning</h2>
 <div class="intuition">
 <p>In a maze you choose one side at every fork, and when you hit a dead end you go back to the last fork and try the other side. That is backtracking. We decide the variables one at a time, and as soon as a rule is broken we undo the last choice. What matters is that we never go on from a state that already breaks a rule.</p>
 </div>
 <div class="terms"><dl>
 <dt>backtracking</dt><dd>depth-first search that decides the variables one at a time, and at a dead end cancels the last choice and tries another value</dd>
 </dl></div>
-<h3>Map colouring by hand</h3>
+<h3 id="s4-1-en">Map colouring by hand</h3>
 <p>Let us colour Australia in order with red, green and blue. Each region gets the first colour that its neighbours do not use.</p>
 <table>
 <tr><th>Order</th><th>Region</th><th>Colours already used by neighbours</th><th>Colour chosen</th></tr>
@@ -248,8 +257,10 @@
 <tr><td>6</td><td>V</td><td>SA: blue, NSW: green</td><td>red</td></tr>
 <tr><td>7</td><td>T</td><td>no neighbours</td><td>red</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-colouring-steps.en.png" alt="The map graph with the order of painting, 1 to 7, under each name: WA red, NT green, SA blue, Q red, NSW green, V red, T red. A colour key is on the right."><figcaption>The seven rows of the table appear as drawn, and touching regions have different colours.</figcaption></figure>
 <p>This map was solved without ever going back, and the first line of the output matches the table. But what if we give only <strong>two</strong> colours? WA, NT and SA are three regions that all touch each other. Three regions that all touch cannot be given different colours with two colours, so there is no solution. The output of the example is <code>with 2 colours: None</code>. Backtracking either finds a solution or proves that there is none. This is where it differs from local search.</p>
-<h3>Tricks to make it fast</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-two-colours.en.png" alt="Two triangles of WA, NT and SA joined to each other. With SA red it matches WA, with SA green it matches NT, shown by a red dashed line."><figcaption>Whichever colour SA gets, it matches one neighbour. So two colours have no solution.</figcaption></figure>
+<h3 id="s4-2-en">Tricks to make it fast</h3>
 <div class="terms"><dl>
 <dt>minimum remaining values (MRV)</dt><dd>a rule for the next variable to decide: choose the one with the fewest values left. By deciding the place most likely to get stuck first, we find failures early ("fail first")</dd>
 <dt>least constraining value</dt><dd>a rule for choosing a value: try first the value that removes the fewest options from the neighbours</dd>
@@ -257,8 +268,10 @@
 <dt>arc consistency (AC-3)</dt><dd>going one step further: keep deleting from a domain every value that has no partner value in a neighbour, until nothing changes any more</dd>
 </dl></div>
 <p>Let us do forward checking on the map. At first every region has the domain {red, green, blue}. If WA is set to red, red is deleted from the domains of its neighbours NT and SA, and both become {green, blue}. Then if NT is set to green, its neighbour SA is left with only {blue}, and Q becomes {red, blue}. SA's choice has become forced, so choosing SA, which has only one option, as the next variable is MRV. We have found the place that will get stuck before reaching it.</p>
-<h3>The effect on Sudoku</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-forward-checking.en.png" alt="A table of the domains of WA, NT, SA and Q in three stages. At first all hold red, green, blue; after WA = red, NT and SA hold green, blue; after NT = green, SA holds only blue and Q holds red, blue."><figcaption>SA, with only one value left, is marked in yellow. MRV picks this cell next.</figcaption></figure>
+<h3 id="s4-3-en">The effect on Sudoku</h3>
 <p>The constraint of Sudoku is "in every cell, the digit must differ from the other cells in its row, column and box". The cells that must differ from one cell (its peers) are 8 in the row, 8 in the column and the 4 in the box that are not in the row or column, 20 in all. The output of the example, <code>every cell has 20 peers</code>, agrees with this count.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-sudoku-peers.en.png" alt="A 9 by 9 Sudoku grid with one centre cell in orange, the 16 cells of its row and column in purple and the other 4 cells of its box in blue. 8 + 8 + 4 = 20 is written on the right."><figcaption>Exactly 20 cells must differ from one cell. Only the 4 box cells not already in its row or column are added.</figcaption></figure>
 <p>The example solves the same puzzle in three ways and counts the digits placed (the assignments).</p>
 <table>
 <tr><th>Way</th><th>Assignments</th></tr>
@@ -266,10 +279,11 @@
 <tr><td>forward checking</td><td>516</td></tr>
 <tr><td>MRV + forward checking</td><td><strong>51</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-sudoku-assignments.en.png" alt="Three horizontal bars: plain backtracking 4,208, forward checking 516, MRV + forward checking 51. It says 4,208 ÷ 51 ≈ 82 times."><figcaption>The same puzzle gives very different search sizes. The bottom bar is strikingly short.</figcaption></figure>
 <p>The answer is the same in all three, but the search became 4,208 ÷ 51 ≈ 82 times smaller. This puzzle has 51 empty cells, so the last way solved it with almost no going back.</p>
 <div class="key"><p><strong>Local search or backtracking, which one?</strong> Backtracking with pruning is <em>complete</em>: it finds a solution or proves that there is none. Local search (for example, fixing a board by moving towards fewer conflicts) is not complete, but can be astonishingly fast on very large problems such as a board of a million queens or large scheduling problems.</p></div>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary</strong></p>
 <ul>
 <li>Many problems have as their answer a <strong>final state</strong>, not a path. <strong>Local search</strong> improves one current state through its neighbours, and a <strong>CSP</strong> uses rules to cross out possibilities.</li>
@@ -280,7 +294,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> In the landscape (2, 4, 6, 5, 3, 3, 3, 4, 7, 9, 8, 5), write where hill climbing stops when it starts at spot 10 and at spot 4. <em>Hint: move only to the higher of the two neighbours. Stop if no neighbour is higher.</em></li>
@@ -298,21 +312,23 @@
 <p><strong>이 장에서 하는 일:</strong> 앞의 두 장에서는 답이 <em>길</em>이었습니다. 이 장에서는 답이 <em>마지막 상태 하나</em>인 문제를 다룹니다. 두 가지 방법을 배웁니다. 하나는 후보 하나를 조금씩 고쳐 나가는 <strong>지역 탐색</strong>(언덕 오르기, 담금질 기법, 유전 알고리즘)이고, 다른 하나는 문제의 규칙(제약)을 이용해 답을 찾는 <strong>제약 만족 문제</strong>(지도 색칠, 스도쿠)입니다. 모든 계산을 먼저 손으로 해 보고 코드로 확인합니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>수업 시간표를 짠다고 해 봅시다. 어떤 교수님도 두 수업에 동시에 계실 수 없고, 한 교실에 수업이 두 개 있을 수 없습니다. 우리가 원하는 것은 "거기까지 가는 길"이 아니라 <strong>규칙을 모두 지키는 시간표 그 자체</strong>입니다. 이런 문제는 길 찾기와 달리 "마지막 모습"만 중요합니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>여덟 여왕 퍼즐 (1848~1850년)</h3>
 <p>1848년 독일의 체스 문제 작가 막스 베첼이 퍼즐 하나를 냈습니다. 체스판에 퀸 여덟 개를 놓되, 어느 두 퀸도 서로 잡을 수 없게 하라는 것입니다. 퀸은 같은 가로줄, 같은 세로줄, 같은 대각선에 있는 말을 잡을 수 있으니, 퀸마다 가로세로 대각선이 모두 비어 있어야 합니다. 1850년에는 프란츠 나우크가 해를 92가지 내놓았고, 퀸 수를 늘린 문제로도 넓혔습니다. 가우스를 비롯한 수학자들도 이 문제를 붙들었다고 합니다.</p>
 <p>놀라운 것은 후보의 수입니다. 퀸 8개를 64칸에 아무렇게나 놓는 방법은 약 44억 가지입니다. 그중 규칙을 모두 지키는 것은 92가지뿐입니다(돌리거나 뒤집은 것을 같은 것으로 보면 12가지). 사람이 하나하나 따져 보기엔 너무 많고, 아무렇게나 놓아서는 거의 맞지 않습니다.</p>
-<figure class="story-figure"><img src="../content/optimization/media/story.ko.png" alt="왼쪽은 체스판 위에 퀸 여덟 개가 서로 다른 행과 열에 놓인 해 하나. 오른쪽에는 큰 숫자 92와 함께 프로그램이 센 결과가 적혀 있다: 열마다 하나씩 놓는 40,320가지를 검사했고, 돌리거나 뒤집은 것을 같게 보면 12가지."><figcaption>왼쪽이 해 하나입니다. 퀸 여덟 개가 어느 줄에서도, 어느 대각선에서도 마주치지 않습니다. 오른쪽 숫자는 프로그램이 직접 세었습니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-story-funnel.ko.png" alt="위에서 아래로 줄어드는 네 개의 상자. 약 44억 가지, 40,320, 92, 12 순서이고 각 줄 옆에 무엇을 센 것인지 적혀 있다."><figcaption>후보는 약 44억 가지에서 시작해 규칙을 지키는 해 92가지로 줄어듭니다. 상자 너비는 자릿수에 비례합니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/story.ko.png" alt="왼쪽은 체스판 위에 퀸 여덟 개가 서로 다른 행과 열에 놓인 해 하나. 오른쪽에는 큰 숫자 92와 함께 프로그램이 센 결과가 적혀 있다: 열마다 하나씩 놓는 40,320가지를 검사했고, 돌리거나 뒤집은 것을 같게 보면 12가지."><figcaption>왼쪽이 해 하나입니다. 퀸 여덟 개가 어느 줄에서도, 어느 대각선에서도 마주치지 않습니다. 오른쪽 숫자는 프로그램이 직접 세었습니다.</figcaption></figure>
 <p>이 장이 다루는 문제가 바로 이런 종류입니다. 목표는 "그 자리까지 가는 길"이 아니라 규칙을 모두 만족하는 <strong>배치 그 자체</strong>입니다. 8-퀸은 뒤에서 지역 탐색과 백트래킹으로 풀어 볼 대표 예제입니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">Wikipedia — Eight queens puzzle</a> · <a href="https://matemateca.ime.usp.br/acervo/problema_das_rainhas_ingles.html">Matemateca (IME-USP) — The 8 Queens problem</a></p>
 </div>
 <p>시간표, 반도체 배선 설계, 택배 차량의 배차, 통신 주파수 나누기, 공장 일정 짜기가 모두 이런 문제입니다. 후보가 너무 많아서(시간표 하나만 해도 경우의 수가 천문학적입니다) 하나씩 다 따져 볼 수 없습니다. 그래서 영리하게 고쳐 나가거나(지역 탐색), 규칙으로 불가능한 후보를 일찍 잘라내는(제약 만족) 두 가지 요령이 필요합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-path-or-state.ko.png" alt="왼쪽은 출발, A, B, 도착 상자가 화살표로 이어진 길. 오른쪽은 수업 A, B, C가 교실과 교시 표에 놓인 시간표."><figcaption>앞의 장에서는 지나온 길이 답이었고, 이 장에서는 완성된 배치가 답입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 지역 탐색: 지금 있는 곳에서 조금씩 고치기</h2>
+<h2 id="s1-ko">1. 지역 탐색: 지금 있는 곳에서 조금씩 고치기</h2>
 <div class="intuition">
 <p>안개가 짙은 산에서 가장 높은 봉우리를 찾는다고 해 봅시다. 지도도 없고 멀리 보이지도 않습니다. 할 수 있는 일은 "지금 서 있는 곳 둘레에서 더 높은 쪽으로 한 걸음 옮기기"뿐입니다. 이것이 지역 탐색입니다. 후보 하나만 기억하고, 그 이웃으로 옮겨 가며 점점 좋아집니다.</p>
 </div>
@@ -330,6 +346,7 @@
 <tr><th>자리</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th></tr>
 <tr><td>높이</td><td>2</td><td>4</td><td>6</td><td>5</td><td>3</td><td>3</td><td>3</td><td>4</td><td>7</td><td>9</td><td>8</td><td>5</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-landscape.ko.png" alt="자리 0부터 11까지의 높이를 막대로 그린 그림. 2번 막대(6)는 빨간 테두리의 지역 최댓값, 4~6번(3)은 평지, 9번 막대(9)는 초록색 꼭대기."><figcaption>산봉우리가 둘 있습니다. 2번의 높이 6은 이웃보다 높지만 가장 높지는 않습니다.</figcaption></figure>
 <p>규칙은 간단합니다. 양옆 이웃 가운데 더 높은 쪽으로 가고, 이웃이 지금 자리보다 높지 않으면 멈춥니다. 손으로 몇 곳에서 출발해 봅시다.</p>
 <ul>
 <li><strong>3번에서 출발</strong>(높이 5): 이웃은 2번(6)과 4번(3)입니다. 더 높은 2번으로 갑니다. 2번의 이웃은 1번(4)과 3번(5)으로 둘 다 6보다 낮으니 멈춥니다. 높이 6의 <strong>지역 최댓값</strong>입니다.</li>
@@ -343,9 +360,10 @@
 <tr><td>5</td><td>5번 (움직이지 못함)</td><td>3 (평지)</td></tr>
 <tr><td>6, 7, 8, 9, 10, 11</td><td>9번</td><td><strong>9 (꼭대기)</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-start-outcomes.ko.png" alt="0부터 11까지 번호 붙은 열두 칸이 색으로 나뉘어 있다. 0~4번은 빨강(2번에서 멈춤), 5번은 회색(평지), 6~11번은 초록(9번에서 멈춤). 아래에 6 / 12가 크게 적혀 있다."><figcaption>어느 자리에서 출발하느냐가 결과를 정합니다. 열두 곳 중 여섯 곳만 꼭대기에 닿습니다.</figcaption></figure>
 <p>출력의 마지막 줄은 <code>6 of 12 starts reach the highest point</code>입니다. <strong>출발점이 운이 나쁘면 가장 좋은 곳에 못 갑니다.</strong> 이것이 언덕 오르기의 근본 문제이고, 아래의 모든 개선책은 이 함정을 벗어나려는 방법입니다.</p>
 
-<h2>2. 언덕 오르기와 그 개선책</h2>
+<h2 id="s2-ko">2. 언덕 오르기와 그 개선책</h2>
 <div class="intuition">
 <p>같은 산에서 길을 잃었다면 어떻게 할 수 있을까요? (1) 평지에서는 일단 옆으로라도 걸어 본다, (2) 막히면 헬리콥터로 다른 곳에 내려 다시 시작한다, (3) 가끔은 일부러 내리막도 걸어 본다. 아래 세 방법이 정확히 이 세 가지입니다.</p>
 </div>
@@ -355,10 +373,11 @@
 <dt>무작위 재시작 (random restart)</dt><dd>갇히면 무작위 상태에서 처음부터 다시 시작하는 것</dd>
 <dt>담금질 기법 (simulated annealing)</dt><dd>가끔 나쁜 쪽으로도 옮기되, 시간이 갈수록 그 확률을 줄이는 방법</dd>
 </dl></div>
-<h3>8-퀸 문제</h3>
+<h3 id="s2-1-ko">8-퀸 문제</h3>
 <p>체스판에 퀸 8개를 서로 공격하지 못하게 놓는 문제입니다. 퀸은 같은 행, 같은 열, 같은 대각선의 말을 공격합니다. 예제 <a href="#ex-queens_local_search">queens_local_search.py</a>는 열마다 퀸을 하나씩 놓는다고 정하고, 상태를 "각 열의 퀸이 있는 행 번호 8개"로 씁니다. 비용은 <strong>서로 공격하는 퀸 쌍의 수</strong>이고 0이면 해결입니다. 이웃은 "퀸 하나를 자기 열 안의 다른 행으로 옮긴 판"입니다.</p>
 <p>손으로 계산해 봅시다. 퀸이 모두 한 대각선 위에 있는 판 (0, 1, 2, 3, 4, 5, 6, 7)에서는 어느 두 퀸이든 서로 공격합니다. 퀸 8개로 만들 수 있는 쌍은 8 × 7 ÷ 2 = 28개이므로 비용이 28입니다. 해가 있는 판 (4, 6, 0, 2, 7, 5, 3, 1)의 비용은 0입니다. 한 판의 이웃은 퀸 8개 × 옮길 수 있는 다른 행 7개 = 56개입니다. 출력의 처음 세 줄이 이 숫자와 같습니다.</p>
-<h3>세 가지 개선책의 결과</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-queens-cost.ko.png" alt="8 × 8 체스판 둘. 왼쪽은 퀸 여덟 개가 한 대각선에 놓여 비용 28, 오른쪽은 해가 있는 판으로 비용 0."><figcaption>퀸이 한 대각선에 모이면 8 × 7 ÷ 2 = 28쌍이 모두 서로 공격합니다. 비용을 0으로 만드는 것이 목표입니다.</figcaption></figure>
+<h3 id="s2-2-ko">세 가지 개선책의 결과</h3>
 <p>무작위 판 200개에서 시작해 각 방법이 해를 찾은 비율을 비교하면 이렇습니다.</p>
 <table>
 <tr><th>방법</th><th>생각</th><th>8-퀸 결과</th></tr>
@@ -367,8 +386,9 @@
 <tr><td>무작위 재시작</td><td>갇히면 무작위 판에서 다시 시작한다</td><td>100%, 평균 약 7.1번 시작</td></tr>
 <tr><td>담금질 기법</td><td>무작위 이웃 하나를 골라 좋아지면 받아들이고, 나빠져도 확률 e<sup>−Δ/T</sup>로 받아들인다</td><td>약 96% 해결</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-method-rates.ko.png" alt="네 개의 가로 막대. 기본 언덕 오르기 12%, 옆걸음 허용 약 96%, 담금질 기법 약 96%, 무작위 재시작 100%(평균 약 7.1번 시작)."><figcaption>기본 언덕 오르기만 크게 뒤처집니다. 나머지 세 방법은 함정에서 빠져나옵니다.</figcaption></figure>
 <p>기본 언덕 오르기가 12%밖에 못 푸는 이유는, 대부분의 판이 공격하는 쌍이 한두 개 남은 지역 최솟값에서 멈추기 때문입니다. 옆걸음이나 재시작이 그 함정에서 꺼내 줍니다.</p>
-<h3>담금질 기법의 확률 읽기</h3>
+<h3 id="s2-3-ko">담금질 기법의 확률 읽기</h3>
 <p>이름은 금속을 천천히 식혀 원자가 안정된 자리를 찾게 하는 담금질에서 따왔습니다. 처음에는 온도가 높아 이리저리 움직이다가, 식으면서 가장 안정된 자리에 정착하는 것과 닮았습니다.</p>
 <p class="formula">받아들일 확률 = e<sup>−Δ / T</sup></p>
 <p class="read">읽는 법: "나빠지는 정도 Δ(델타, 비용이 늘어난 양)를 온도 T로 나누고, 마이너스를 붙여, e(약 2.718)의 거듭제곱으로 올린 값이 그 나쁜 이동을 받아들일 확률이다." Δ가 클수록, T가 낮을수록 확률이 작아집니다. 확률이므로 값은 0과 1 사이입니다.</p>
@@ -378,8 +398,9 @@
 <tr><td>식었을 때, 조금 나쁜 이동</td><td>1</td><td>0.2</td><td>−5</td><td>약 0.0067</td></tr>
 <tr><td>많이 나쁜 이동</td><td>3</td><td>1</td><td>−3</td><td>약 0.050</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-annealing-curve.ko.png" alt="온도 T에 따라 나쁜 이동을 받아들일 확률 e^(−Δ/T)를 그린 두 곡선. Δ = 1 곡선 위에 T = 2일 때 0.61과 T = 0.2일 때 0.0067, Δ = 3 곡선 위에 T = 1일 때 0.050이 표시되어 있다."><figcaption>온도가 낮을수록, 나쁜 정도 Δ가 클수록 곡선이 아래로 내려갑니다. 위의 표 세 줄이 곡선 위의 점입니다.</figcaption></figure>
 <p>뜨거울 때는 조금 나쁜 이동을 10번 중 6번쯤 받아들이지만, 식은 뒤에는 150번 중 1번도 안 받아들입니다. 그래서 초반에는 지역 최솟값을 빠져나오고 후반에는 언덕 오르기처럼 신중해집니다. 예제의 온도는 2.0에서 시작해 한 걸음마다 0.995배로 줄어듭니다.</p>
-<h3>유전 알고리즘</h3>
+<h3 id="s2-4-ko">유전 알고리즘</h3>
 <div class="intuition">
 <p>가축을 개량할 때 좋은 개체끼리 짝지어 새끼를 얻고, 그중 좋은 것만 남기는 것을 반복합니다. 유전 알고리즘은 이 과정을 후보 해에 적용합니다.</p>
 </div>
@@ -389,9 +410,10 @@
 <dt>돌연변이 (mutation)</dt><dd>자식의 일부를 무작위로 조금 바꾸는 것</dd>
 </dl></div>
 <p>8-퀸으로 교차를 손으로 해 봅시다. 해결된 두 판 (4, 6, 0, 2, 7, 5, 3, 1)과 (1, 5, 7, 2, 0, 3, 6, 4)가 부모입니다. 앞 4열은 첫째 부모에서, 뒤 4열은 둘째 부모에서 가져오면 자식은 (4, 6, 0, 2, 0, 3, 6, 4)입니다. 예제의 출력은 <code>parents: 0 and 0 attacking pairs; child (4, 6, 0, 2, 0, 3, 6, 4) has 5</code>입니다. 좋은 부모 둘이 항상 좋은 자식을 낳는 것은 아니라는 점을 보여 줍니다. 그래서 이 알고리즘은 집단 전체를 들고 있다가 적합한 자식만 살아남게 합니다. 서로 다른 해의 좋은 부분들이 독립적으로 합쳐질 수 있는 문제에서 교차가 특히 잘 통합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-crossover.ko.png" alt="숫자 여덟 개씩의 줄 셋. 부모 1(4, 6, 0, 2, 7, 5, 3, 1)과 부모 2(1, 5, 7, 2, 0, 3, 6, 4)는 공격하는 쌍이 0이고, 앞 4개와 뒤 4개를 이은 자식(4, 6, 0, 2, 0, 3, 6, 4)은 5쌍이다."><figcaption>해결된 두 부모를 이어 붙였는데 자식은 풀리지 않았습니다. 색은 어느 부모에서 왔는지를 나타냅니다.</figcaption></figure>
 <p><strong>더 알아보기 (선택):</strong> 경사 하강법(<a class="xref" href="../calculus/" title="미분과 경사하강법">7장</a>)도 지역 탐색입니다. 다만 상태가 연속적인 숫자이고, 기울기가 "가장 좋은 방향"을 바로 알려 준다는 점이 다릅니다.</p>
 
-<h2>3. 제약 만족 문제 (CSP)</h2>
+<h2 id="s3-ko">3. 제약 만족 문제 (CSP)</h2>
 <div class="intuition">
 <p>스도쿠를 풀 때 우리는 "이 칸에는 이미 행에 5가 있으니 5는 안 돼" 하고 규칙에 비추어 후보를 지웁니다. 제약 만족 문제는 이렇게 <strong>"무엇이 칸이고, 무엇이 넣을 수 있는 값이고, 무엇이 금지인가"</strong>를 표준 형식으로 적은 것입니다. 형식이 표준이라서 하나의 범용 풀이기가 시간표, 스도쿠, 지도 색칠을 모두 풉니다.</p>
 </div>
@@ -408,15 +430,16 @@
 <tr><td>시간표</td><td>수업 하나하나</td><td>(시간, 교실) 쌍</td><td>같은 교수님·교실·시간이 겹치지 않음</td></tr>
 </table>
 <p>예제 <a href="#ex-csp_sudoku">csp_sudoku.py</a>의 첫 부분은 오스트레일리아 지도를 칠합니다. 지도의 지역은 WA, NT, SA, Q, NSW, V, T(태즈메이니아 섬) 7개이고, 이웃한 지역끼리 선으로 이어 딕셔너리로 적었습니다. 예를 들어 WA는 NT, SA와 맞닿아 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-csp-parts.ko.png" alt="오스트레일리아의 일곱 지역 WA, NT, SA, Q, NSW, V, T를 점으로, 맞닿은 지역을 선으로 이은 그림. 오른쪽에 변수, 도메인, 제약 세 상자가 있다."><figcaption>점 하나가 변수이고, 점에 넣을 색이 도메인이며, 선이 제약입니다.</figcaption></figure>
 
-<h2>4. CSP 풀기: 백트래킹과 가지치기</h2>
+<h2 id="s4-ko">4. CSP 풀기: 백트래킹과 가지치기</h2>
 <div class="intuition">
 <p>미로에서 갈림길마다 한쪽을 골라 가다가 막히면 바로 직전 갈림길로 돌아와 다른 쪽을 시도합니다. 백트래킹이 이것입니다. 변수를 하나씩 정하고, 규칙을 어기면 바로 되돌립니다. 중요한 점은 이미 규칙을 어긴 상태에서 더 이어 가지 않는다는 것입니다.</p>
 </div>
 <div class="terms"><dl>
 <dt>백트래킹 (backtracking)</dt><dd>변수를 하나씩 정해 나가다가 막다른 길이면 마지막 선택을 취소하고 다른 값을 시도하는 깊이 우선 탐색</dd>
 </dl></div>
-<h3>지도 색칠을 손으로</h3>
+<h3 id="s4-1-ko">지도 색칠을 손으로</h3>
 <p>빨강, 초록, 파랑으로 오스트레일리아를 순서대로 칠해 봅시다. 각 지역에는 이웃이 쓰지 않은 첫 색을 줍니다.</p>
 <table>
 <tr><th>순서</th><th>지역</th><th>이웃이 이미 쓴 색</th><th>고른 색</th></tr>
@@ -428,8 +451,10 @@
 <tr><td>6</td><td>V</td><td>SA: 파랑, NSW: 초록</td><td>빨강</td></tr>
 <tr><td>7</td><td>T</td><td>이웃 없음</td><td>빨강</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-colouring-steps.ko.png" alt="일곱 지역을 칠한 순서 1~7이 이름 아래에 적힌 지도 그래프. WA 빨강, NT 초록, SA 파랑, Q 빨강, NSW 초록, V 빨강, T 빨강. 오른쪽에 색 범례가 있다."><figcaption>표의 일곱 줄이 그대로 그려졌고, 이웃한 지역은 서로 다른 색입니다.</figcaption></figure>
 <p>이 지도는 한 번도 되돌아가지 않고 풀렸고, 출력의 첫 줄이 이 표와 같습니다. 그런데 색을 <strong>두 가지</strong>만 주면 어떨까요? WA, NT, SA는 서로 모두 맞닿은 세 지역입니다. 두 색으로는 세 지역을 서로 다르게 칠할 수 없으니 해가 없습니다. 예제의 출력도 <code>with 2 colours: None</code>입니다. 백트래킹은 해를 찾거나, 해가 없음을 증명합니다. 이것이 지역 탐색과 다른 점입니다.</p>
-<h3>빠르게 만드는 요령</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-two-colours.ko.png" alt="WA, NT, SA가 서로 이어진 삼각형 둘. SA를 빨강으로 하면 WA와 색이 같고, SA를 초록으로 하면 NT와 색이 같아 붉은 점선으로 표시되어 있다."><figcaption>SA를 어느 색으로 칠해도 이웃 하나와 겹칩니다. 그래서 두 색으로는 해가 없습니다.</figcaption></figure>
+<h3 id="s4-2-ko">빠르게 만드는 요령</h3>
 <div class="terms"><dl>
 <dt>최소 남은 값 (MRV, minimum remaining values)</dt><dd>다음에 정할 변수로, 가능한 값이 가장 적게 남은 것을 고르는 규칙. 가장 막힐 것 같은 곳부터 정해서 실패를 일찍 발견합니다 ("먼저 실패하기")</dd>
 <dt>최소 제약 값 (least constraining value)</dt><dd>값을 고를 때, 이웃들의 선택지를 가장 적게 없애는 값부터 시도하는 규칙</dd>
@@ -437,8 +462,10 @@
 <dt>호 일관성 (arc consistency, AC-3)</dt><dd>한 걸음 더 나아가, 이웃과 짝을 이룰 수 있는 값이 하나도 없는 값을 도메인에서 더는 변하지 않을 때까지 계속 지우는 방법</dd>
 </dl></div>
 <p>전방 검사를 지도에서 해 봅시다. 처음에는 모든 지역의 도메인이 {빨강, 초록, 파랑}입니다. WA를 빨강으로 정하면 이웃 NT와 SA의 도메인에서 빨강이 지워져 둘 다 {초록, 파랑}이 됩니다. 이어 NT를 초록으로 정하면 이웃 SA는 {파랑}만 남고 Q는 {빨강, 파랑}이 됩니다. SA의 선택이 하나로 정해져 버렸으니, 다음 변수는 선택지가 하나뿐인 SA를 고르는 것이 MRV입니다. 막힐 곳을 미리 찾아낸 셈입니다.</p>
-<h3>스도쿠에서의 효과</h3>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-forward-checking.ko.png" alt="WA, NT, SA, Q의 도메인을 세 단계로 보여 주는 표. 처음에는 모두 빨강 초록 파랑, WA를 빨강으로 정하면 NT와 SA는 초록 파랑, NT를 초록으로 정하면 SA는 파랑 하나, Q는 빨강 파랑이다."><figcaption>남은 값이 하나뿐인 SA를 노란색으로 표시했습니다. MRV는 이 칸을 먼저 고릅니다.</figcaption></figure>
+<h3 id="s4-3-ko">스도쿠에서의 효과</h3>
 <p>스도쿠의 제약은 "칸마다 같은 행, 열, 상자의 다른 칸과 숫자가 달라야 한다"입니다. 한 칸과 달라야 하는 칸(피어)은 행에서 8칸, 열에서 8칸, 상자에서 행·열과 겹치지 않는 4칸으로 모두 20칸입니다. 예제의 출력 <code>every cell has 20 peers</code>가 이 계산과 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-sudoku-peers.ko.png" alt="9 × 9 스도쿠 판에서 가운데 칸 하나가 주황색이고, 같은 행과 열 16칸은 보라색, 같은 상자의 나머지 4칸은 파란색이다. 오른쪽에 8 + 8 + 4 = 20이 적혀 있다."><figcaption>한 칸과 숫자가 달라야 하는 칸은 모두 20개입니다. 상자 안의 칸 중 행과 열에 걸리지 않은 4칸만 더하면 됩니다.</figcaption></figure>
 <p>예제는 같은 퍼즐을 세 가지 방식으로 풀고, 숫자를 놓은 횟수(할당 수)를 셉니다.</p>
 <table>
 <tr><th>방식</th><th>할당 수</th></tr>
@@ -446,10 +473,11 @@
 <tr><td>전방 검사</td><td>516</td></tr>
 <tr><td>MRV + 전방 검사</td><td><strong>51</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/optimization/media/fig-sudoku-assignments.ko.png" alt="세 개의 가로 막대. 기본 백트래킹 4,208, 전방 검사 516, MRV + 전방 검사 51. 4,208 ÷ 51 ≈ 82배라고 적혀 있다."><figcaption>같은 퍼즐을 풀어도 탐색의 크기가 크게 달라집니다. 맨 아래 막대는 눈에 띄게 짧습니다.</figcaption></figure>
 <p>답은 세 방식이 같지만 탐색의 크기는 4,208 ÷ 51 ≈ 82배 줄었습니다. 이 퍼즐에는 빈칸이 51개 있으니, 마지막 방식은 거의 한 번도 되돌아가지 않고 풀었다는 뜻입니다.</p>
 <div class="key"><p><strong>지역 탐색과 백트래킹, 어느 쪽을 쓸까?</strong> 가지치기를 곁들인 백트래킹은 <em>완전</em>합니다. 해를 찾거나 해가 없음을 증명합니다. 지역 탐색(예: 충돌을 가장 줄이는 쪽으로 고치는 방법)은 완전하지 않지만, 퀸 백만 개의 판이나 큰 일정 문제처럼 아주 큰 문제에서 놀랄 만큼 빠를 수 있습니다.</p></div>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>답이 길이 아니라 <strong>마지막 상태</strong>인 문제가 많습니다. <strong>지역 탐색</strong>은 현재 상태 하나를 이웃으로 조금씩 고치고, <strong>CSP</strong>는 규칙을 이용해 가능성을 지웁니다.</li>
@@ -460,7 +488,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 지형 (2, 4, 6, 5, 3, 3, 3, 4, 7, 9, 8, 5)에서 10번 자리와 4번 자리에서 출발한 언덕 오르기가 각각 어디에서 멈추는지 쓰세요. <em>힌트: 양옆 이웃 가운데 더 높은 쪽으로만 갑니다. 이웃이 더 높지 않으면 멈춥니다.</em></li>
@@ -1277,9 +1305,13 @@ MRV=on   forward checking=on   -&gt;     51 assignments
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/11-optimization.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/11-optimization.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-landscape_by_hand"><span lang="en">Hill climbing on a bumpy landscape</span><span lang="ko">울퉁불퉁한 지형에서 언덕 오르기</span></a></li><li><a href="#ex-queens_local_search"><span lang="en">Local search on 8-queens</span><span lang="ko">8-퀸 문제의 지역 탐색</span></a></li><li><a href="#ex-csp_sudoku"><span lang="en">Map colouring and Sudoku as CSPs</span><span lang="ko">CSP로 푸는 지도 색칠과 스도쿠</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The eight queens puzzle (1848 to 1850)</a></li></ul></li><li><a href="#s1-en">1. Local search: improving from where you stand</a></li><li><a href="#s2-en">2. Hill climbing and its fixes</a><ul><li><a href="#s2-1-en">The 8-queens problem</a></li><li><a href="#s2-2-en">Results of three fixes</a></li><li><a href="#s2-3-en">Reading the probability in simulated annealing</a></li><li><a href="#s2-4-en">Genetic algorithms</a></li></ul></li><li><a href="#s3-en">3. Constraint satisfaction problems (CSPs)</a></li><li><a href="#s4-en">4. Solving CSPs: backtracking and pruning</a><ul><li><a href="#s4-1-en">Map colouring by hand</a></li><li><a href="#s4-2-en">Tricks to make it fast</a></li><li><a href="#s4-3-en">The effect on Sudoku</a></li></ul></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>여덟 여왕 퍼즐 (1848~1850년)</a></li></ul></li><li><a href="#s1-ko">1. 지역 탐색: 지금 있는 곳에서 조금씩 고치기</a></li><li><a href="#s2-ko">2. 언덕 오르기와 그 개선책</a><ul><li><a href="#s2-1-ko">8-퀸 문제</a></li><li><a href="#s2-2-ko">세 가지 개선책의 결과</a></li><li><a href="#s2-3-ko">담금질 기법의 확률 읽기</a></li><li><a href="#s2-4-ko">유전 알고리즘</a></li></ul></li><li><a href="#s3-ko">3. 제약 만족 문제 (CSP)</a></li><li><a href="#s4-ko">4. CSP 풀기: 백트래킹과 가지치기</a><ul><li><a href="#s4-1-ko">지도 색칠을 손으로</a></li><li><a href="#s4-2-ko">빠르게 만드는 요령</a></li><li><a href="#s4-3-ko">스도쿠에서의 효과</a></li></ul></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-landscape_by_hand"><span lang="en">Hill climbing on a bumpy landscape</span><span lang="ko">울퉁불퉁한 지형에서 언덕 오르기</span></a></li><li><a href="#ex-queens_local_search"><span lang="en">Local search on 8-queens</span><span lang="ko">8-퀸 문제의 지역 탐색</span></a></li><li><a href="#ex-csp_sudoku"><span lang="en">Map colouring and Sudoku as CSPs</span><span lang="ko">CSP로 푸는 지도 색칠과 스도쿠</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

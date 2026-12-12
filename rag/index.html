@@ -122,33 +122,37 @@
 <p><strong>What this chapter does:</strong> it teaches RAG, which makes a language model <strong>look up documents before it answers</strong>. You split documents into pieces (chunking), build keyword search (BM25) and meaning search (embeddings) yourself, merge the two (RRF), measure with numbers how well retrieval works (recall@k, MRR), and finally ask "does the retrieved passage really count as evidence?" Every calculation is done by hand first and then checked in code. No real LLM is called.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>There are two ways to take an exam: from memory, or open-book. A language model is by default a "from memory" student. It answers only from what it read in training, so it does not know what happened after training ended, it has never read your school's or company's documents, and it cannot say where it read anything. RAG lets this student take an <strong>open-book exam</strong>. When a question arrives, first find the relevant pages in the books (the document collection), lay them open beside the student, and have them answer by looking at them.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-open-book.en.png" alt="On the left, a person-shaped language model in a speech bubble answers only from what it read in training, with three red lines: knows nothing after its cutoff, never read our documents, cannot name a source. On the right, a robot has two documents retrieved from a store of documents and open beside it, and answers from them and names the source."><figcaption>The same model behaves differently with the book open. The three red lines on the left are the three problems RAG reduces. A sketch of the idea.</figcaption></figure>
 <p>RAG (retrieval-augmented generation) reduces three problems at once: knowledge has a cut-off date, it does not include your organisation's documents, and it comes without sources. First <em>retrieve</em> passages relevant to the question from a document collection, then put them into the prompt (<a class="xref" href="../prompting/" title="Prompts and Context Design">Chapter 40</a>) and ask the model to answer <em>from them</em>, citing what it used.</p>
 <p>The answer can only be as good as what was retrieved, so most of this chapter is about the retrieval half, and the end is about when a retrieved passage counts as <strong>evidence</strong>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-answer-cap.en.png" alt="Two cases side by side. On the left, a question leads to the right passage and then to an answer built on good evidence. On the right, a question leads to a wrong passage and the answer is off however well it reads."><figcaption>Question, passage and answer form one chain. If the passage in the middle is wrong, the answer after it goes wrong too. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>RAG (retrieval-augmented generation)</dt><dd>first finding relevant passages in documents, then putting them into the model's prompt so it answers on their basis</dd>
 <dt>retrieval</dt><dd>finding the passages relevant to a question in a document collection</dd>
 <dt>passage</dt><dd>a piece of text cut out of a document</dd>
 <dt>citation</dt><dd>a mark saying which passage an answer came from</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>The memex: a memory machine on a desk (1945)</h3>
 <p>In July 1945 the American scientist Vannevar Bush published an essay in The Atlantic Monthly called "As We May Think". His worry was that science had produced a huge pile of papers during the war, while the ways of storing and finding them had hardly changed. That made it harder and harder for a researcher to find what was already known.</p>
 <p>Bush's answer was an imaginary machine he called the "memex". It was a desk that held a person's books, records and letters on microfilm, with translucent screens for reading. The key idea was how to find things. Instead of alphabets and category tables, it would work by association, as a mind does. Link one document to another and you make a "trail". A trail can be named, followed again later, or copied to a friend. The memex was never built, but it is remembered as an early influence on hypertext.</p>
-<figure class="story-figure"><img src="../content/rag/media/story.en.png" alt="A desk holding a store of five documents (A to E) and a screen. The documents are joined by arrows in different colours, called trails, and the screen shows document C and the next documents D and E."><figcaption>The documents in the store are joined by trails, and naming a topic brings related items to the screen. This is a sketch based on Bush's description, not a real design drawing.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/rag/media/story.en.png" alt="A desk holding a store of five documents (A to E) and a screen. The documents are joined by arrows in different colours, called trails, and the screen shows document C and the next documents D and E."><figcaption>The documents in the store are joined by trails, and naming a topic brings related items to the screen. This is a sketch based on Bush's description, not a real design drawing.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-story-index-vs-trail.en.png" alt="On the left, a list of boxes A to E from top to bottom with a downward arrow: look down a fixed list, one place per item. On the right, four documents joined by orange arrows into a named trail, which can be followed again or copied to a friend."><figcaption>An alphabet or class table is searched down a fixed list, while the memex follows a trail of links from document to document. A sketch based on Bush's description.</figcaption></figure>
 <p>RAG follows the same line of thought. Instead of hoping the model has memorised everything, it fetches the passages it needs from a store of documents and reads them on the spot before answering. This chapter is about the problem Bush worried about: how to find the right item in a growing pile of documents.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/As_We_May_Think">Wikipedia — As We May Think</a> · <a href="https://en.wikipedia.org/wiki/Memex">Wikipedia — Memex</a></p>
 </div>
 
-<h2>1. The pipeline: the big picture</h2>
+<h2 id="s1-en">1. The pipeline: the big picture</h2>
 <div class="intuition">
 <p>It is like a librarian's work. Books are sorted and shelved in advance (preparation); when a question comes, a few relevant books are brought out (retrieval); the user reads them and answers (generation); and then the answer is checked against the books (checking).</p>
 </div>
 <pre><code>offline:  documents → clean → chunk → embed / index → store
 online:   question → (rewrite) → retrieve top-k → rerank → prompt with passages → answer + citations → check</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-two-phases.en.png" alt="The top row, done beforehand, has five boxes joined by arrows: documents, clean, chunk, embed / index, store. The bottom row, done at question time, has seven boxes: question, rewrite (optional), retrieve top k, rerank, prompt with passages, answer and citation, check."><figcaption>The preparation row is done once before any question arrives; at question time the bottom row is followed. It is the same order as the code block above. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Stage</th><th>Decision</th><th>Typical failure</th></tr>
 <tr><td>Chunking</td><td>how big, how much overlap, split on what</td><td>the answer is cut in half across two chunks</td></tr>
@@ -157,8 +161,9 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>Generation</td><td>prompt format, citation rules</td><td>the model ignores the passages or invents a source</td></tr>
 <tr><td>Checking</td><td>what counts as support</td><td>a real quote is attached to a false claim</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-top-k-cut.en.png" alt="Boxes for ranks 1 to 12 are stacked, with a red dashed line between rank 10 and rank 11 marking the cut at k = 10. Ranks 1 to 10 go into the prompt; the right passage, shown in green at rank 11, is never seen by the model."><figcaption>Retrieval takes only the top k, so an answer sitting just below the line is not used when the reply is written. A sketch of the idea.</figcaption></figure>
 
-<h2>2. Chunking and embedding: cutting text up and turning it into numbers</h2>
+<h2 id="s2-en">2. Chunking and embedding: cutting text up and turning it into numbers</h2>
 <div class="intuition">
 <p>You cannot attach a whole thick book to a question, so you split it into pages. Cut too big and one page mixes several topics, making it hard to find exactly; cut too small and a sentence loses its meaning. And so that no sentence is cut at a boundary, neighbouring pages <strong>overlap</strong> a little at the end and the start.</p>
 </div>
@@ -169,6 +174,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <dt>metadata</dt><dd>extra information stored with a chunk: source, section, date, access rights</dd>
 </dl></div>
 <p>A common default is a few hundred tokens with some overlap. Better still is splitting on structure: headings, paragraphs, list items, table rows. Store metadata with every chunk (source, section, date, access rights), because the answer must cite it and some users may not be allowed to see it.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-chunk-size.en.png" alt="Three columns. Too small: six tiny chunks, and a sentence loses its meaning. About right: three chunks, each holding a complete statement. Too large: one big chunk with several topics mixed together."><figcaption>Chunks that are too small or too large both cause trouble: they should be big enough to hold a complete statement and small enough to quote. A sketch of the idea.</figcaption></figure>
 <p>The example <a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a> first shows a small case you can do by hand. Cutting 10 words with a window of 5 and an overlap of 2, the window moves 5 − 2 = 3 words each time:</p>
 <table>
 <tr><th>Chunk</th><th>Words</th></tr>
@@ -176,9 +182,11 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>2</td><td>w4 w5 w6 w7 w8</td></tr>
 <tr><td>3</td><td>w7 w8 w9 w10</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-overlap-windows.en.png" alt="Under a row of ten word cells, w1 to w10, three bars show the chunks. Chunk 1 covers w1 to w5, chunk 2 covers w4 to w8 and chunk 3 covers w7 to w10; the cells w4, w5, w7 and w8, which two chunks share, are coloured red."><figcaption>The window moves 3 words at a time, and the red cells are the overlap that neighbouring chunks share. A sentence cut at a boundary stays whole in one of the chunks.</figcaption></figure>
 <p>w4 and w5 are in chunks 1 and 2; w7 and w8 are in chunks 2 and 3. In the real experiment, 25 short documents become 43 chunks of 24 words with an overlap of 8. Each chunk then gets an <strong>embedding</strong>.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-embedding-space.en.png" alt="Dots are scattered on a square plane. Three blue dots for chunks about meaning A cluster at the top left and three dark-blue dots for chunks about meaning B cluster at the bottom right. Dashed lines join the orange dot, the question, to the three dots of meaning A."><figcaption>Text with similar meaning becomes nearby vectors, so the points closest to the question are the chunks to fetch. Real vectors have dozens of numbers, so this is simplified to points on a plane. A sketch of the idea.</figcaption></figure>
 
-<h2>3. Keyword, dense and hybrid search</h2>
+<h2 id="s3-en">3. Keyword, dense and hybrid search</h2>
 <div class="intuition">
 <p>There are two ways to find information in a book: look an exact word up in the index, or search your memory by meaning, "where was that similar story?" The first is keyword search, the second dense (vector) search. They are weak in different places, so combining them often helps.</p>
 </div>
@@ -191,7 +199,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <dt>reranking</dt><dd>rescoring only the top candidates with a slower, more careful model to change their order</dd>
 </dl></div>
 
-<h3>Keyword search: BM25</h3>
+<h3 id="s3-1-en">Keyword search: BM25</h3>
 <p>BM25 scores a chunk higher for containing the query's words, weighting rare words more. "The" is everywhere and tells you almost nothing, but "XOR" is in only a few places, so finding it is a strong clue. The number that expresses this rarity is idf. In the example there are 43 chunks, and for a word found in df chunks idf is computed like this.</p>
 <p class="formula">idf = ln(1 + (N − df + 0.5) / (df + 0.5))</p>
 <p class="read">How to read it: "idf is the natural logarithm of one plus (the number of chunks N minus the number of chunks df containing the word, plus 0.5) divided by (df plus 0.5)." The smaller df is, the larger the fraction and so the larger idf. The 0.5 is a correction that keeps the calculation from breaking when df is 0 or N.</p>
@@ -201,12 +209,14 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>attention</td><td>4</td><td>ln(1 + 39.5 / 4.5)</td><td>2.28</td></tr>
 <tr><td>model</td><td>5</td><td>ln(1 + 38.5 / 5.5)</td><td>2.08</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-idf-bars.en.png" alt="Three horizontal bars: xor (df = 1) has idf 3.38, attention (df = 4) has 2.28 and model (df = 5) has 2.08."><figcaption>The fewer chunks contain a word, the longer its bar. The rare xor contributes more to the score than the common model. The values come from the same formula with 43 chunks.</figcaption></figure>
 <p>The rare "xor" contributes more to the score than the common "model". BM25 adds two more things: a repeated word raises the score less and less (ten occurrences do not count ten times), and long chunks are penalised, since containing many words is only natural for them. It is fast, needs no training, and is excellent for exact terms: names, error codes, product numbers. It cannot match a word that is not there.</p>
 
-<h3>Dense (vector) search</h3>
+<h3 id="s3-2-en">Dense (vector) search</h3>
 <p>Embed the question in the same way and return the chunks with the highest cosine similarity. Dense search can match "money dried up" to "funding was cut" — <em>if</em> the embedding model has learned that they mean the same thing. The "dense" embedding in this example is a 40-number vector made by LSA. With millions of chunks, comparing with every vector one by one is too slow, so <strong>vector databases</strong> use approximate nearest-neighbour indexes that trade a little recall for a lot of speed.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-keyword-vs-dense.en.png" alt="On the left, in keyword search, money dried up and funding was cut share no word, so a dashed arrow with a red cross says it is not found. On the right, in dense search, the same two phrases are joined by a green double arrow: found, if the embedding model has learned that they mean the same."><figcaption>The same pair of phrases is missed when matching exact words but can be found when matching meaning. A sketch of the idea.</figcaption></figure>
 
-<h3>Hybrid search and reranking</h3>
+<h3 id="s3-3-en">Hybrid search and reranking</h3>
 <p>BM25 scores (tens) and cosine similarities (between 0 and 1) are on completely different scales and cannot simply be added. <strong>Reciprocal rank fusion</strong> (RRF) uses only ranks. A chunk receives 1 / (60 + rank) from each list it appears in, and these are added up.</p>
 <p class="formula">RRF score = Σ 1 / (60 + rank)</p>
 <p class="read">How to read it: "for every ranked list the chunk appears in, take the reciprocal of 60 plus its rank in that list, and add them all up (Σ)." A higher position gives a bigger value.</p>
@@ -215,16 +225,19 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><th>Chunk</th><th>Rank in first list</th><th>Rank in second list</th><th>RRF score</th></tr>
 <tr><td>a</td><td>1</td><td>3</td><td>1/61 + 1/63 = 0.0323</td></tr>
 <tr><td>b</td><td>2</td><td>1</td><td>1/62 + 1/61 = 0.0325</td></tr>
-<tr><td>c</td><td>3</td><td>2</td><td>1/63 + 1/62 = 0.0318</td></tr>
+<tr><td>c</td><td>3</td><td>2</td><td>1/63 + 1/62 = 0.0320</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-rrf-hand.en.png" alt="On the left, boxes show the first list a, b, c and the second list b, c, a. On the right, a scores 1/61 + 1/63 = 0.0323, b scores 1/62 + 1/61 = 0.0325 and c scores 1/63 + 1/62 = 0.0320, and the fused order is b, a, c."><figcaption>Using only ranks and no scores, b comes out highest because it is near the top of both lists. The picture shows the values recomputed to four decimals.</figcaption></figure>
 <p>b scores highest, so the fused order is b, a, c. The example prints exactly this order. A <strong>reranker</strong> then rescores only the top 10–50 candidates with a slower, more careful model, typically a <em>cross-encoder</em> that reads question and passage together.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-rerank-funnel.en.png" alt="A funnel on the left narrows the whole collection to candidates with fast search. An arrow leads from the box of the top 10 to 50 candidates to a slower, more careful model on the right, which re-scores them so the order changes."><figcaption>Fast search narrows the field, and the slow model is spent only on those candidates. A sketch of the idea.</figcaption></figure>
 
-<h3>Measuring retrieval with numbers</h3>
+<h3 id="s3-4-en">Measuring retrieval with numbers</h3>
 <div class="terms"><dl>
 <dt>recall@k</dt><dd>the share of questions whose right passage is among the top k</dd>
 <dt>MRR (mean reciprocal rank)</dt><dd>the average over questions of 1 / (rank of the right passage). 1.0 means it is always first</dd>
 </dl></div>
 <p>If the right passage was ranked 1st for one question, 2nd for another and 4th for a third, MRR = (1 + 1/2 + 1/4) / 3 = 0.58. The example prints this value, and measures each variant on twelve questions, several deliberately paraphrased:</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-mrr-hand.en.png" alt="For three questions, the rank of the right passage is marked on a row of five cells: rank 1, rank 2 and rank 4. Their reciprocals are 1/1 = 1.00, 1/2 = 0.50 and 1/4 = 0.25. A box on the right says MRR = (1 + 1/2 + 1/4) ÷ 3 = 0.58."><figcaption>MRR is the average of the reciprocals of the ranks. If the right passage is always first, it is 1.0.</figcaption></figure>
 <table>
 <tr><th>System</th><th>recall@1</th><th>recall@3</th><th>MRR</th></tr>
 <tr><td>BM25</td><td>0.33</td><td>0.42</td><td>0.44</td></tr>
@@ -233,24 +246,29 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>hybrid + rerank</td><td>0.33</td><td>0.50</td><td>0.45</td></tr>
 <tr><td>query expansion + hybrid</td><td>0.92</td><td>1.00</td><td>0.96</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-system-bars.en.png" alt="Five bars compare the MRR of each system: BM25 0.44, dense 0.39, hybrid 0.43 and hybrid + rerank 0.45 are close, while expanded + hybrid is 0.96, drawn in orange with a note that it is optimistic."><figcaption>The first four systems differ little, and only the last jumps. That jump comes from a leak, because the synonym list was made while looking at the questions, so it should not be taken at face value.</figcaption></figure>
 <p>Three lessons. First, paraphrased questions defeat both BM25 and a dense model trained on only 43 chunks. For example, the right passage for "How can I verify my backward pass?" says "backpropagation", a word the question does not contain, so every system ranks it 15th. Real embedding models are trained on billions of sentences precisely to bridge such gaps. Second, fusion and reranking help on some questions and hurt on others, so measure on your own questions. Third, the last row is too good to be true: the thesaurus used for query expansion was written while looking at these questions. That is <strong>leakage</strong> (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>), and a fair test needs new questions.</p>
 
-<h2>4. Graph-based retrieval</h2>
+<h2 id="s4-en">4. Graph-based retrieval</h2>
 <div class="intuition">
 <p>Some questions have an answer that is not on one page but spread over several. "Which researcher who attended the Dartmouth workshop later criticised the perceptron?" No single chunk holds both facts. With a <strong>map</strong> that has people and events as points and the relations between them as lines, you can start at one point and follow the lines to join facts together.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-multi-hop.en.png" alt="The question is written at the top. On the left, chunk 1 about who attended the workshop and chunk 2 about who criticised the perceptron are separate, and no single chunk holds both facts. On the right, a researcher node has an attended line to the Dartmouth workshop node and a criticised line to the perceptron node."><figcaption>Two facts that sit apart in separate chunks are joined through one point in the graph. A sketch of the idea.</figcaption></figure>
 <p><strong>Graph-based retrieval</strong> builds a knowledge graph of entities and relations from the documents (<a class="xref" href="../graphs/" title="Graphs and Graph Neural Networks">Chapter 33</a>), retrieves the relevant entities, follows edges to connected facts, and gives the model the resulting subgraph — or summaries of communities in the graph — as context. It is strongest for multi-hop and "summarise everything about X" questions, at the cost of an expensive and error-prone extraction step.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-graph-retrieval-steps.en.png" alt="Four numbered boxes are joined by arrows: build a knowledge graph from documents, find the relevant entities, follow edges to connected facts, give the subgraph to the model as context. A note below says the building step is expensive and error-prone."><figcaption>Graph-based retrieval takes four steps, and the first is the costliest. A sketch of the idea.</figcaption></figure>
 
-<h2>5. When does a retrieved passage count as evidence?</h2>
+<h2 id="s5-en">5. When does a retrieved passage count as evidence?</h2>
 <div class="intuition">
 <p>Suppose a document is submitted as evidence in court. That it "looks related to the case" is one thing; that it "supports what is claimed" is another. Retrieval returns passages that are <em>similar</em> to the question. Similar is not the same as <em>supporting</em>.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-similar-vs-supports.en.png" alt="Two arrows leave a box holding a claim from the question. The upper one goes to a similar passage with shared words, which is what retrieval brings; the lower green one goes to a supporting passage, the evidence. A not-equal sign sits between the two passages, and below is written: right subject, right time, no contradiction."><figcaption>A similar passage and a supporting passage are not the same thing. To count as evidence, it must be about the right subject and time and not contradicted elsewhere. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>evidence</dt><dd>a passage that really supports a specific claim: about the right subject, at the right time, without contradiction elsewhere</dd>
 <dt>abstain</dt><dd>when nothing supports an answer, not guessing but replying "not found"</dd>
 <dt>entailment model</dt><dd>a model trained to judge whether one text supports the meaning of another</dd>
 </dl></div>
 <p><a href="#ex-grounded_answers">grounded_answers.py</a> takes eight answers proposed by a scripted stand-in generator (not a real LLM) and checks them. There are only six passages (P1 to P6). The checker accepts an answer only if all three hold: (1) the cited passage was retrieved, (2) the quote appears in it word for word, and (3) every number and name in the answer appears in the quote. Four of eight pass.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-three-checks.en.png" alt="Three boxes are joined by arrows. First, the cited passage was retrieved (for example, it cites P6 but only P5 was retrieved). Second, the quote is in the passage word for word (for example, the quote is not in P4). Third, every number and name in the answer is in the quote (for example, answer 2014, quote 2012). Below it says all three must hold to pass."><figcaption>The checker accepts an answer only after all three gates. The red examples are answers rejected in the table below. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Question</th><th>Check result</th><th>Why</th></tr>
 <tr><td>When was the Dartmouth workshop?</td><td>accepted</td><td>P1 was retrieved; quote and year match</td></tr>
@@ -262,11 +280,13 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>Did AlphaGo rely on search rather than learning?</td><td><strong>accepted (but false!)</strong></td><td>explained below</td></tr>
 <tr><td>Who invented backpropagation?</td><td>abstained</td><td>the collection has no relevant passage</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-check-results.en.png" alt="An eight-row table. Dartmouth, XOR and AlphaGo 2016 are accepted (green); AlphaGo search is accepted too but marked red as false. AlexNet is rejected for a wrong year, Transformer for a made-up quote and Deep Blue for a wrong passage, and backpropagation is an abstain (orange) because no passage covers it."><figcaption>Four of the eight passed, and one of those is false. The rejects and the abstain are the checker doing its job.</figcaption></figure>
 <p>The checker catches a wrong year, a fabricated quote and a wrong citation, and on a question the collection does not cover it <strong>abstains</strong>. But one accepted answer is false. In the second-to-last question the "model" quotes a real sentence from P5 ("using search rather than learning"). Yet P5 is the passage about Deep Blue. It was retrieved, quoted exactly, and still is not evidence for the claim. In fact P6 says AlphaGo combined neural networks <em>with</em> search.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-false-pass.en.png" alt="At the top, the question of whether AlphaGo relied on search rather than learning is answered that it did, citing P5. Below on the left, P5 is a passage about Deep Blue containing using search rather than learning; it was retrieved and quoted exactly, so it passes the check. On the right, P6 says AlphaGo used neural networks together with search, so the claim is false."><figcaption>A real quote does not mean the passage supports this claim. A string check alone cannot catch a case like this.</figcaption></figure>
 <div class="key"><p><strong>Evidence means the passage supports the specific claim</strong> — about the right subject, at the right time, without contradiction elsewhere — not merely that it was retrieved or contains matching words. String checks catch fabrication; judging support needs an entailment model or an LLM judge, which must itself be evaluated (<a class="xref" href="../eval-trust/" title="Trustworthy Evaluation">Chapter 49</a>).</p></div>
 <p>Practical rules: tell the model to answer only from the passages and to say "not found" otherwise; require a citation per claim; show citations to users so they can check; log retrieved passages with every answer; and evaluate retrieval (recall@k, MRR) and answers (faithfulness to sources, correctness) separately, so you know which half to fix.</p>
 
-<div class="key"><p><strong>Chapter summary</strong></p>
+<div class="key" id="summary-en"><p><strong>Chapter summary</strong></p>
 <ul>
 <li>RAG first retrieves relevant passages, then puts them in the prompt so the model answers on their basis. The answer can only be as good as what was retrieved.</li>
 <li>Documents are cut into overlapping chunks (10 words, window 5, overlap 2 gives 3 chunks), and chunks carry metadata such as the source.</li>
@@ -275,7 +295,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <li>A retrieved passage is not automatically evidence. The citation check catches a wrong year and a fabricated quote and abstains when nothing supports an answer (4 of 8 pass), but it let one false answer through.</li>
 </ul></div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li>(By hand) Cut 12 words with a window of 6 and an overlap of 2. How many words does the window move each time, how many chunks are there, and which words does each hold? <em>Hint: it moves 6 − 2 = 4 words at a time. Write the words w1 to w12.</em></li>
@@ -293,33 +313,37 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <p><strong>이 장에서 하는 일:</strong> 언어 모델이 <strong>문서를 찾아보고 답하게</strong> 만드는 RAG를 배웁니다. 문서를 조각으로 나누고(청킹), 키워드 검색(BM25)과 의미 검색(임베딩)을 직접 만들고, 두 결과를 합치고(RRF), 검색이 얼마나 잘 되는지 숫자로 재고(recall@k, MRR), 마지막으로 "찾아낸 구절이 정말 근거인가?"를 따져 봅니다. 모든 계산을 먼저 손으로 하고 코드로 확인합니다. 진짜 LLM은 부르지 않습니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>시험을 볼 때 두 가지 방식이 있습니다. 모든 것을 외워서 보는 방식과, 책을 펴 놓고 보는 오픈북 방식입니다. 언어 모델은 기본적으로 "외워서 보는" 학생입니다. 학습 때 읽은 것으로만 답하니까, 학습이 끝난 뒤에 생긴 일은 모르고, 우리 학교나 회사의 문서는 읽은 적이 없고, 어디서 읽었는지 출처를 대지도 못합니다. RAG는 이 학생에게 <strong>오픈북 시험</strong>을 보게 하는 방법입니다. 질문을 받으면 먼저 책(문서 모음)에서 관련된 쪽을 찾아 옆에 펴 놓고, 그것을 보며 답하게 합니다.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-open-book.ko.png" alt="왼쪽은 사람 모양의 언어 모델이 말풍선 안에서 학습 때 읽은 것만으로 답하는 모습으로, 기준 날짜 이후는 모름, 우리 문서는 못 읽음, 출처를 대지 못함이라는 세 줄이 적혀 있다. 오른쪽은 문서 모음 통에서 문서 두 장을 찾아 옆에 펴 놓고 보면서 답하고 출처를 대는 로봇이다."><figcaption>같은 모델이라도 책을 펴 놓고 보면 달라집니다. RAG가 줄이려는 세 문제가 왼쪽 말풍선의 세 줄입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>RAG(검색 증강 생성, retrieval-augmented generation)는 세 가지 문제를 한꺼번에 줄입니다. 지식에는 기준 날짜가 있다는 것, 우리 조직의 문서가 들어 있지 않다는 것, 출처가 없다는 것입니다. 먼저 문서 모음에서 질문과 관련된 구절을 <em>찾아서</em>(retrieve), 그것을 프롬프트에 넣고(<a class="xref" href="../prompting/" title="프롬프트와 문맥 설계">40장</a>), 모델에게 <em>그것을 보고</em> 답하되 쓴 구절을 인용하라고 시킵니다.</p>
 <p>답은 찾아낸 것보다 좋아질 수 없습니다. 그래서 이 장의 대부분은 "찾는 쪽"을 다루고, 마지막에는 찾아낸 구절이 언제 <strong>근거</strong>로 인정되는지를 다룹니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-answer-cap.ko.png" alt="두 가지 경우를 나란히 그렸다. 왼쪽은 질문에서 알맞은 구절을 찾아 답으로 이어지고 좋은 근거로 답한다. 오른쪽은 질문에서 엉뚱한 구절을 찾아 답으로 이어지고, 아무리 잘 읽어도 답이 틀린다."><figcaption>질문, 찾은 구절, 답이 한 줄로 이어집니다. 가운데 구절이 틀리면 뒤의 답도 따라서 틀립니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>RAG (retrieval-augmented generation)</dt><dd>먼저 문서에서 관련 구절을 찾고, 그것을 모델의 프롬프트에 넣어 그 구절을 근거로 답하게 하는 방법</dd>
 <dt>검색 (retrieval)</dt><dd>질문과 관련 있는 구절을 문서 모음에서 찾아내는 일</dd>
 <dt>구절 (passage)</dt><dd>문서에서 잘라 낸 글 한 덩어리</dd>
 <dt>인용 (citation)</dt><dd>답이 어느 구절에서 왔는지 밝히는 표시</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>메멕스: 책상 위의 기억 보조 기계 (1945년)</h3>
 <p>1945년 7월, 미국의 과학자 바니바 부시는 월간지 《애틀랜틱》에 「우리가 생각할 수 있다면」(As We May Think)이라는 글을 실었습니다. 전쟁 동안 과학 논문은 크게 늘었는데 그것을 정리하고 찾는 방법은 거의 그대로라는 것이 그의 걱정이었습니다. 연구자가 필요한 자료를 찾아내기가 점점 어려워진다는 뜻이었습니다.</p>
 <p>부시는 해결책으로 "메멕스(memex)"라는 상상의 기계를 그렸습니다. 책상 모양의 이 기계에는 책, 기록, 편지가 마이크로필름으로 들어 있고, 반투명 화면으로 읽을 수 있습니다. 핵심은 찾는 방법이었습니다. 알파벳이나 분류표 대신, 사람의 머리처럼 연결로 찾자는 것입니다. 문서와 문서를 이어 두면 "길(트레일)"이 생기고, 그 길에 이름을 붙여 두었다가 다시 따라가거나 친구에게 복사해 줄 수 있습니다. 메멕스는 실제로 만들어지지 않았지만, 훗날 하이퍼텍스트에 영향을 준 생각으로 꼽힙니다.</p>
-<figure class="story-figure"><img src="../content/rag/media/story.ko.png" alt="책상 위에 문서 다섯 개(A~E)가 든 저장소와 화면이 있다. 문서들은 색이 다른 화살표(트레일)로 이어져 있고, 화면에는 문서 C와 다음에 볼 문서 D, E가 나온다."><figcaption>저장소의 문서들이 화살표(트레일)로 이어져 있고, 주제를 말하면 관련 문서가 화면에 나옵니다. 부시의 설명을 바탕으로 줄여 그린 스케치이며 실제 설계도는 아닙니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/rag/media/story.ko.png" alt="책상 위에 문서 다섯 개(A~E)가 든 저장소와 화면이 있다. 문서들은 색이 다른 화살표(트레일)로 이어져 있고, 화면에는 문서 C와 다음에 볼 문서 D, E가 나온다."><figcaption>저장소의 문서들이 화살표(트레일)로 이어져 있고, 주제를 말하면 관련 문서가 화면에 나옵니다. 부시의 설명을 바탕으로 줄여 그린 스케치이며 실제 설계도는 아닙니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-story-index-vs-trail.ko.png" alt="왼쪽은 A부터 E까지 칸이 위에서 아래로 늘어선 목록과 아래로 향한 화살표로, 정해진 자리에서 위에서 아래로 찾는다고 적혀 있다. 오른쪽은 문서 네 장이 주황색 화살표로 이어진 이름 붙인 길(트레일)로, 다시 따라가거나 친구에게 복사해 줄 수 있다고 적혀 있다."><figcaption>알파벳이나 분류표는 정해진 자리를 따라 내려가며 찾지만, 메멕스는 문서와 문서를 이은 길을 따라갑니다. 부시의 설명을 바탕으로 한 스케치입니다.</figcaption></figure>
 <p>RAG의 생각도 같은 방향입니다. 모델이 모든 것을 외우고 있기를 바라는 대신, 문서 보관함에서 필요한 구절을 찾아 와서 그 자리에서 읽고 답하게 합니다. 이 장은 부시가 걱정했던 바로 그 문제, 즉 쌓인 문서에서 알맞은 것을 어떻게 찾아내는가를 다룹니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/As_We_May_Think">Wikipedia — As We May Think</a> · <a href="https://en.wikipedia.org/wiki/Memex">Wikipedia — Memex</a></p>
 </div>
 
-<h2>1. 파이프라인: 한눈에 보기</h2>
+<h2 id="s1-ko">1. 파이프라인: 한눈에 보기</h2>
 <div class="intuition">
 <p>도서관 사서가 하는 일과 같습니다. 미리 책을 분류해 서가에 꽂아 두고(준비), 질문이 오면 관련 책을 몇 권 꺼내 와서(검색), 이용자가 그것을 읽고 답하게 하며(생성), 답이 책에 정말 있는 말인지 확인합니다(검사).</p>
 </div>
 <pre><code>미리:   문서 → 정리 → 청크로 나누기 → 임베딩/색인 → 저장
 질문 때: 질문 → (다시 쓰기) → 상위 k개 검색 → 재순위화 → 구절을 넣은 프롬프트 → 답 + 인용 → 검사</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-two-phases.ko.png" alt="위 줄은 미리 하는 일로 문서, 정리, 청크로 나누기, 임베딩과 색인, 저장의 다섯 상자가 화살표로 이어져 있다. 아래 줄은 질문 때 하는 일로 질문, 다시 쓰기(선택), 상위 k개 검색, 재순위화, 구절을 넣은 프롬프트, 답과 인용, 검사의 일곱 상자가 이어져 있다."><figcaption>준비 단계는 질문이 오기 전에 한 번 해 두고, 질문 때는 아래 줄을 따라갑니다. 앞의 코드 블록과 같은 순서입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <table>
 <tr><th>단계</th><th>정해야 할 것</th><th>전형적인 실패</th></tr>
 <tr><td>청킹</td><td>얼마나 크게, 얼마나 겹치게, 무엇을 기준으로 자를까</td><td>답이 청크 두 개에 반으로 갈라진다</td></tr>
@@ -328,8 +352,9 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>생성</td><td>프롬프트 형식, 인용 규칙</td><td>모델이 구절을 무시하거나 없는 출처를 지어낸다</td></tr>
 <tr><td>검사</td><td>무엇을 근거로 인정할까</td><td>진짜 인용문이 거짓 주장에 붙어 있다</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-top-k-cut.ko.png" alt="1등부터 12등까지 순위 상자가 세로로 쌓여 있고, 10등과 11등 사이에 빨간 점선이 k = 10에서 자른다고 표시되어 있다. 1~10등은 프롬프트에 들어가고, 초록색으로 표시된 11등의 정답 구절은 모델이 보지 못한다."><figcaption>검색은 위에서 k개만 가져오므로, 정답이 선 바로 아래에 있으면 답이 만들어질 때 쓰이지 않습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>2. 청킹과 임베딩: 글을 조각내고 숫자로 바꾸기</h2>
+<h2 id="s2-ko">2. 청킹과 임베딩: 글을 조각내고 숫자로 바꾸기</h2>
 <div class="intuition">
 <p>두꺼운 책 한 권을 통째로 질문에 붙일 수는 없습니다. 그래서 쪽 단위로 나눕니다. 너무 크게 나누면 한 쪽에 여러 주제가 섞여 정확히 찾기 어렵고, 너무 작게 나누면 한 문장이 뜻을 잃습니다. 그리고 문장이 경계에서 잘리지 않도록 이웃한 쪽의 끝과 처음을 조금 <strong>겹치게</strong> 합니다.</p>
 </div>
@@ -340,6 +365,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <dt>메타데이터 (metadata)</dt><dd>청크에 붙여 두는 부가 정보: 출처, 절, 날짜, 열람 권한</dd>
 </dl></div>
 <p>흔한 기본값은 수백 토큰 크기에 약간의 겹침입니다. 더 좋은 방법은 구조를 따라 자르는 것입니다. 제목, 문단, 목록 항목, 표의 행에서 자릅니다. 청크마다 출처, 절, 날짜, 열람 권한을 메타데이터로 저장해 두세요. 답에 인용해야 하고, 어떤 사용자는 볼 권한이 없을 수 있기 때문입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-chunk-size.ko.png" alt="세 칸으로 나눈 그림. 너무 작게 자르면 작은 청크 여섯 개로 나뉘어 문장이 뜻을 잃고, 알맞게 자르면 청크 세 개가 각각 완결된 진술을 담고, 너무 크게 자르면 청크 하나에 여러 주제가 섞인다."><figcaption>청크 크기는 작아도 커도 문제가 생깁니다. 완결된 진술을 담을 만큼 크고 인용하기에 알맞게 작아야 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제 <a href="#ex-retrieval_pipeline">retrieval_pipeline.py</a>는 먼저 손으로 풀 수 있는 작은 경우를 보여 줍니다. 단어 10개를 창 크기 5, 겹침 2로 자르면 창이 5 − 2 = 3단어씩 움직여서 이렇게 됩니다.</p>
 <table>
 <tr><th>청크</th><th>단어</th></tr>
@@ -347,9 +373,11 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>2</td><td>w4 w5 w6 w7 w8</td></tr>
 <tr><td>3</td><td>w7 w8 w9 w10</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-overlap-windows.ko.png" alt="w1부터 w10까지 단어 열 칸 아래에 청크 세 개가 막대로 놓여 있다. 청크 1은 w1~w5, 청크 2는 w4~w8, 청크 3은 w7~w10을 덮고, 두 청크가 함께 가진 w4, w5, w7, w8 칸은 빨갛게 칠해져 있다."><figcaption>창은 3단어씩 움직이고, 빨간 칸이 이웃한 청크가 공유하는 겹침입니다. 경계에서 잘린 문장이 한 청크에는 온전히 들어갑니다.</figcaption></figure>
 <p>w4, w5가 청크 1과 2에, w7, w8이 청크 2와 3에 겹쳐 들어갑니다. 실제 실험에서는 짧은 문서 25개가 24단어 크기, 8단어 겹침으로 43개의 청크가 됩니다. 이어서 청크마다 <strong>임베딩</strong>을 만듭니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-embedding-space.ko.png" alt="네모난 평면 안에 점이 흩어져 있다. 왼쪽 위에는 뜻 A의 청크 세 개가 파란 점으로 모여 있고, 오른쪽 아래에는 뜻 B의 청크 세 개가 남색 점으로 모여 있다. 주황색 점인 질문에서 뜻 A의 점 세 개로 점선이 이어진다."><figcaption>뜻이 비슷한 글은 가까운 벡터가 되므로, 질문과 가장 가까운 점들이 가져올 청크입니다. 실제 벡터는 숫자 수십 개짜리라 평면 위의 점으로 단순화했습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>3. 키워드 검색, 밀집 검색, 하이브리드</h2>
+<h2 id="s3-ko">3. 키워드 검색, 밀집 검색, 하이브리드</h2>
 <div class="intuition">
 <p>책에서 정보를 찾는 방법이 두 가지 있습니다. 색인(찾아보기)에서 정확한 낱말을 찾는 방법, 그리고 "이 비슷한 이야기가 어디 있었더라" 하고 뜻으로 기억을 더듬는 방법입니다. 앞의 것이 키워드 검색, 뒤의 것이 밀집(벡터) 검색입니다. 둘은 서로 약한 곳이 다르므로 합치면 좋을 때가 많습니다.</p>
 </div>
@@ -362,7 +390,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <dt>재순위화 (reranking)</dt><dd>상위 후보만 더 느리고 꼼꼼한 모델로 다시 채점해 순서를 바꾸는 것</dd>
 </dl></div>
 
-<h3>키워드 검색: BM25</h3>
+<h3 id="s3-1-ko">키워드 검색: BM25</h3>
 <p>BM25는 청크가 질문의 단어를 포함할수록 높은 점수를 주는데, 드문 단어를 더 중요하게 칩니다. "the"는 어디에나 있어서 거의 알려 주는 것이 없지만, "XOR"는 몇 군데에만 있어서 있으면 큰 단서입니다. 이 "드묾"을 숫자로 나타낸 것이 idf입니다. 예제에서 청크는 43개이고, 단어가 df개의 청크에 들어 있을 때 idf는 이렇게 계산합니다.</p>
 <p class="formula">idf = ln(1 + (N − df + 0.5) / (df + 0.5))</p>
 <p class="read">읽는 법: "idf는, 1에 (전체 청크 수 N에서 이 단어가 든 청크 수 df를 뺀 것 더하기 0.5)를 (df 더하기 0.5)로 나눈 값을 더한 것의 자연로그." df가 작을수록 분수가 커져서 idf가 커집니다. 0.5는 df가 0이거나 N일 때 계산이 깨지지 않게 하는 보정입니다.</p>
@@ -372,12 +400,14 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>attention</td><td>4</td><td>ln(1 + 39.5 / 4.5)</td><td>2.28</td></tr>
 <tr><td>model</td><td>5</td><td>ln(1 + 38.5 / 5.5)</td><td>2.08</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-idf-bars.ko.png" alt="가로 막대 세 개. xor(df = 1)의 idf는 3.38, attention(df = 4)은 2.28, model(df = 5)은 2.08이다."><figcaption>단어가 든 청크가 적을수록 막대가 깁니다. 드문 xor가 흔한 model보다 점수에 크게 기여합니다. 값은 청크 43개로 같은 식에 넣어 계산했습니다.</figcaption></figure>
 <p>드문 "xor"가 흔한 "model"보다 점수에 더 크게 기여합니다. BM25는 여기에 두 가지를 더합니다. 단어가 반복되어도 점수가 점점 덜 오르고(열 번 나온다고 열 배가 되지 않음), 긴 청크는 단어가 많이 든 것이 당연하므로 점수를 깎습니다. 빠르고, 학습이 필요 없고, 이름, 오류 코드, 제품 번호 같은 정확한 낱말에 아주 좋습니다. 하지만 청크에 없는 단어는 맞출 수 없습니다.</p>
 
-<h3>밀집 (벡터) 검색</h3>
+<h3 id="s3-2-ko">밀집 (벡터) 검색</h3>
 <p>질문을 같은 방법으로 임베딩하고, 코사인 유사도가 가장 높은 청크를 돌려줍니다. 밀집 검색은 "돈줄이 말랐다"와 "자금이 끊겼다"를 맞출 수 있습니다. 임베딩 모델이 둘이 같은 뜻이라는 것을 <em>배웠다면</em> 말입니다. 이 예제의 "밀집" 임베딩은 LSA로 만든 숫자 40개짜리 벡터입니다. 청크가 수백만 개이면 모든 벡터와 일일이 비교하기에는 너무 느려서, <strong>벡터 데이터베이스</strong>는 재현율을 조금 포기하고 속도를 크게 얻는 근사 최근접 이웃 색인을 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-keyword-vs-dense.ko.png" alt="왼쪽 키워드 검색에서는 돈줄이 말랐다와 자금이 끊겼다가 같은 낱말이 없어 점선 화살표에 빨간 가위표가 붙고 찾지 못한다. 오른쪽 밀집 검색에서는 같은 두 문장이 양방향 초록 화살표로 이어지고, 임베딩 모델이 같은 뜻이라고 배웠다면 찾는다."><figcaption>같은 두 문장이라도 낱말을 맞추는 방법으로는 놓치고, 뜻을 맞추는 방법으로는 찾을 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h3>하이브리드 검색과 재순위화</h3>
+<h3 id="s3-3-ko">하이브리드 검색과 재순위화</h3>
 <p>BM25 점수(수십)와 코사인 유사도(0과 1 사이)는 척도가 전혀 달라서 그냥 더할 수 없습니다. <strong>상호 순위 융합</strong>(RRF)은 점수 대신 순위만 씁니다. 청크는 자기가 나타난 목록마다 1 / (60 + 순위)를 받고, 그것들을 더합니다.</p>
 <p class="formula">RRF 점수 = Σ 1 / (60 + 순위)</p>
 <p class="read">읽는 법: "청크가 나타난 모든 순위 목록에 대해, 60에 그 목록에서의 순위를 더한 수의 역수를 전부 더한 것(Σ)." 위쪽 순위일수록 큰 값을 받습니다.</p>
@@ -386,16 +416,19 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><th>청크</th><th>첫 목록 순위</th><th>둘째 목록 순위</th><th>RRF 점수</th></tr>
 <tr><td>a</td><td>1</td><td>3</td><td>1/61 + 1/63 = 0.0323</td></tr>
 <tr><td>b</td><td>2</td><td>1</td><td>1/62 + 1/61 = 0.0325</td></tr>
-<tr><td>c</td><td>3</td><td>2</td><td>1/63 + 1/62 = 0.0318</td></tr>
+<tr><td>c</td><td>3</td><td>2</td><td>1/63 + 1/62 = 0.0320</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-rrf-hand.ko.png" alt="왼쪽에 첫 목록 a, b, c와 둘째 목록 b, c, a가 상자로 놓여 있다. 오른쪽에는 a는 1/61 + 1/63 = 0.0323, b는 1/62 + 1/61 = 0.0325, c는 1/63 + 1/62 = 0.0320이 적혀 있고, 합친 순위는 b, a, c이다."><figcaption>점수 대신 순위만 쓰는데도 두 목록에서 모두 위쪽인 b가 가장 높습니다. 그림은 소수 넷째 자리까지 다시 계산한 값입니다.</figcaption></figure>
 <p>b가 가장 높아서 합친 순위는 b, a, c입니다. 예제가 정확히 이 순서를 출력합니다. 그 뒤 <strong>재순위화</strong>가 상위 10~50개 후보만 더 느리고 꼼꼼한 모델로 다시 채점합니다. 보통 질문과 구절을 함께 읽는 <em>크로스 인코더</em>를 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-rerank-funnel.ko.png" alt="왼쪽의 깔때기가 문서 모음 전체를 빠른 검색으로 후보로 추린다. 가운데 상위 10~50개 후보 상자에서 오른쪽의 더 느리고 꼼꼼한 모델로 화살표가 이어지고, 그 모델이 다시 채점해 순서가 바뀐다."><figcaption>빠른 검색이 후보를 줄이고, 느린 모델은 그 후보에게만 쓰입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h3>검색을 숫자로 평가하기</h3>
+<h3 id="s3-4-ko">검색을 숫자로 평가하기</h3>
 <div class="terms"><dl>
 <dt>recall@k</dt><dd>정답 구절이 상위 k개 안에 있는 질문의 비율</dd>
 <dt>MRR (mean reciprocal rank)</dt><dd>정답 구절의 순위의 역수(1/순위)를 질문들에 걸쳐 평균한 값. 1.0이면 늘 1등</dd>
 </dl></div>
 <p>정답이 어떤 질문에서는 1등, 어떤 질문에서는 2등, 어떤 질문에서는 4등이라면 MRR = (1 + 1/2 + 1/4) / 3 = 0.58입니다. 예제가 이 값을 출력하고, 질문 열두 개(여럿은 일부러 바꿔 쓴 것)로 각 방식을 잽니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-mrr-hand.ko.png" alt="세 질문의 정답 구절 순위가 칸 다섯 개 위에 표시되어 있다. 질문 1은 1등, 질문 2는 2등, 질문 3은 4등이고, 역수는 1/1 = 1.00, 1/2 = 0.50, 1/4 = 0.25이다. 오른쪽 상자에는 MRR = (1 + 1/2 + 1/4) ÷ 3 = 0.58이 적혀 있다."><figcaption>순위의 역수를 평균한 값이 MRR입니다. 늘 1등이면 1.0이 됩니다.</figcaption></figure>
 <table>
 <tr><th>시스템</th><th>recall@1</th><th>recall@3</th><th>MRR</th></tr>
 <tr><td>BM25</td><td>0.33</td><td>0.42</td><td>0.44</td></tr>
@@ -404,24 +437,29 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>하이브리드 + 재순위화</td><td>0.33</td><td>0.50</td><td>0.45</td></tr>
 <tr><td>질의 확장 + 하이브리드</td><td>0.92</td><td>1.00</td><td>0.96</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-system-bars.ko.png" alt="세로 막대 다섯 개로 시스템별 MRR을 비교한다. BM25 0.44, 밀집 0.39, 하이브리드 0.43, 하이브리드 + 재순위화 0.45는 비슷하고, 질의 확장 + 하이브리드만 0.96으로 주황색이며 낙관적이라는 설명이 달려 있다."><figcaption>앞의 네 시스템은 거의 차이가 없는데 마지막만 훌쩍 높습니다. 유의어 사전을 질문을 보며 만든 누수 때문이므로 그대로 믿으면 안 됩니다.</figcaption></figure>
 <p>세 가지 교훈이 있습니다. 첫째, 바꿔 쓴 질문은 BM25도, 청크 43개로만 학습한 밀집 모델도 이기지 못합니다. 예를 들어 "How can I verify my backward pass?"의 정답 구절은 "backpropagation"이라는 단어를 쓰는데, 질문에 그 단어가 없으므로 어느 시스템도 정답을 15등으로 놓습니다. 실제 임베딩 모델은 바로 이런 틈을 메우도록 수십억 문장으로 학습됩니다. 둘째, 융합과 재순위화는 어떤 질문에는 도움이 되고 어떤 질문에는 해가 되므로 여러분의 질문으로 재 봐야 합니다. 셋째, 마지막 행은 너무 좋아서 믿기 어렵습니다. 질의 확장에 쓴 유의어 사전을 이 질문들을 보면서 만들었기 때문입니다. 이것이 <strong>누수</strong>이고(<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>), 공정한 시험에는 새 질문이 필요합니다.</p>
 
-<h2>4. 그래프 기반 검색</h2>
+<h2 id="s4-ko">4. 그래프 기반 검색</h2>
 <div class="intuition">
 <p>어떤 질문은 답이 한 쪽에 들어 있지 않고 여러 쪽에 흩어져 있습니다. "다트머스 워크숍에 참석한 연구자 중 나중에 퍼셉트론을 비판한 사람은 누구인가?" 한 청크에는 두 사실이 함께 없습니다. 이럴 때는 사람과 사건을 점으로, 그 사이의 관계를 선으로 이은 <strong>지도</strong>가 있으면, 한 점에서 선을 따라 걸어가며 사실을 이어 붙일 수 있습니다.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-multi-hop.ko.png" alt="위에 질문이 적혀 있다. 왼쪽에는 워크숍 참석자 이야기인 청크 1과 퍼셉트론 비판 이야기인 청크 2가 따로 있고 한 청크에는 두 사실이 없다. 오른쪽에는 연구자 점에서 다트머스 워크숍 점으로 참석 선이, 퍼셉트론 점으로 비판 선이 이어진다."><figcaption>청크로는 따로 흩어진 두 사실이 그래프에서는 한 점을 거쳐 이어집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p><strong>그래프 기반 검색</strong>은 문서에서 개체와 관계로 이루어진 지식 그래프를 만들고(<a class="xref" href="../graphs/" title="그래프와 그래프 신경망">33장</a>), 관련 개체를 찾은 뒤, 선을 따라 이어진 사실로 가서, 그 결과인 부분 그래프(또는 그래프 속 묶음들의 요약)를 모델에게 문맥으로 줍니다. 여러 단계를 건너야 하는 질문과 "X에 대한 모든 것을 요약하라" 같은 질문에 가장 강하지만, 비용이 크고 실수하기 쉬운 추출 단계가 필요하다는 대가가 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-graph-retrieval-steps.ko.png" alt="번호 1~4가 붙은 네 상자가 화살표로 이어져 있다. 문서에서 지식 그래프 만들기, 관련 개체 찾기, 선을 따라 이어진 사실로 가기, 부분 그래프를 문맥으로 모델에게 주기이다. 아래에는 만드는 단계가 비용이 크고 실수하기 쉽다고 적혀 있다."><figcaption>그래프 기반 검색은 네 걸음으로 이루어지고, 첫 걸음이 가장 부담스럽습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>5. 검색된 구절은 언제 근거가 되는가?</h2>
+<h2 id="s5-ko">5. 검색된 구절은 언제 근거가 되는가?</h2>
 <div class="intuition">
 <p>법정에서 증거로 제출된 서류가 있다고 합시다. 그 서류가 사건과 "관련 있어 보인다"는 것과, 주장하는 바를 "뒷받침한다"는 것은 다릅니다. 검색은 질문과 <em>비슷한</em> 구절을 가져옵니다. 비슷하다고 해서 <em>뒷받침</em>하는 것은 아닙니다.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-similar-vs-supports.ko.png" alt="왼쪽의 질문에서 나온 주장 상자에서 화살표 둘이 나간다. 위쪽 화살표는 검색이 가져오는 비슷한 구절(단어가 겹침)로, 아래쪽 초록 화살표는 근거가 되는 뒷받침하는 구절로 가고, 두 구절 사이에 같지 않음 기호가 있다. 아래에는 올바른 대상, 올바른 시점, 모순 없음이라고 적혀 있다."><figcaption>비슷한 구절과 뒷받침하는 구절은 같지 않습니다. 근거가 되려면 대상과 시점이 맞고 다른 곳과 모순되지 않아야 합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>근거 (evidence)</dt><dd>특정한 주장을 실제로 뒷받침하는 구절: 올바른 대상에 대해, 올바른 시점의, 다른 곳과 모순되지 않는 내용</dd>
 <dt>보류 (abstain)</dt><dd>뒷받침하는 것이 없을 때 추측하지 않고 "찾지 못했다"고 답하는 것</dd>
 <dt>함의 모델 (entailment model)</dt><dd>한 글이 다른 글의 뜻을 뒷받침하는지 판단하도록 학습된 모델</dd>
 </dl></div>
 <p><a href="#ex-grounded_answers">grounded_answers.py</a>는 대본 있는 대역 생성기가 낸 답 여덟 개를 검사합니다(진짜 LLM이 아닙니다). 구절은 여섯 개(P1~P6)뿐입니다. 검사기는 세 가지를 모두 만족하는 답만 받아들입니다. ① 인용한 구절이 실제로 검색되었다. ② 인용문이 그 구절에 글자 그대로 들어 있다. ③ 답의 숫자와 이름이 모두 인용문에도 있다. 결과는 8개 중 4개 통과입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-three-checks.ko.png" alt="세 상자가 화살표로 이어져 있다. 첫째 인용한 구절이 실제로 검색되었다(예: P6을 인용했지만 P5만 검색됨), 둘째 인용문이 구절에 글자 그대로 있다(예: 인용문이 P4에 없음), 셋째 답의 숫자와 이름이 인용문에도 있다(예: 답 2014, 인용문 2012). 아래에 세 가지를 모두 만족해야 통과라고 적혀 있다."><figcaption>검사기는 세 관문을 모두 지나야 답을 받아들입니다. 빨간 예는 뒤의 표에서 거부된 답들입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <table>
 <tr><th>질문</th><th>검사 결과</th><th>이유</th></tr>
 <tr><td>다트머스 워크숍은 언제였나?</td><td>통과</td><td>P1이 검색되고 인용문과 연도가 맞다</td></tr>
@@ -433,11 +471,13 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <tr><td>AlphaGo는 학습이 아니라 탐색에 의존했나?</td><td><strong>통과 (그런데 거짓!)</strong></td><td>아래 설명</td></tr>
 <tr><td>역전파는 누가 발명했나?</td><td>보류</td><td>문서 모음에 관련 구절이 없음</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-check-results.ko.png" alt="여덟 줄 표. 다트머스, XOR, AlphaGo 2016은 통과(초록), AlphaGo 탐색도 통과지만 거짓이라고 빨갛게 표시되어 있다. AlexNet은 틀린 연도, 트랜스포머는 지어낸 인용, Deep Blue는 엉뚱한 구절로 거부되고, 역전파는 관련 구절이 없어 보류(주황)이다."><figcaption>여덟 개 중 네 개가 통과했는데, 그중 하나는 거짓입니다. 거부와 보류는 검사기가 제 일을 한 경우입니다.</figcaption></figure>
 <p>검사기는 틀린 연도, 지어낸 인용문, 엉뚱한 구절을 걸러 내고, 문서 모음이 다루지 않는 질문에서는 답을 <strong>보류</strong>합니다. 그런데 통과한 답 하나는 거짓입니다. 마지막에서 둘째 질문에서 "모델"은 P5의 진짜 문장("using search rather than learning")을 인용했습니다. 하지만 P5는 Deep Blue에 대한 구절입니다. 검색되었고, 정확히 인용되었는데도 이 주장의 근거가 아닙니다. 실제로 P6은 AlphaGo가 신경망을 탐색<em>과 함께</em> 썼다고 말합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/rag/media/fig-false-pass.ko.png" alt="위에 AlphaGo가 학습이 아니라 탐색에 의존했냐는 질문과 탐색에 의존했다는 답이 P5를 인용했다고 적혀 있다. 아래 왼쪽 P5는 Deep Blue에 대한 구절로 using search rather than learning을 담고 있어 검색되고 정확히 인용되어 검사를 통과한다. 오른쪽 P6은 AlphaGo가 신경망을 탐색과 함께 썼다고 말하므로 이 주장은 거짓이다."><figcaption>인용이 진짜여도 그 구절이 이 주장을 뒷받침하지는 않습니다. 문자열 검사만으로는 이런 경우를 가려낼 수 없습니다.</figcaption></figure>
 <div class="key"><p><strong>근거란 구절이 그 특정한 주장을 뒷받침한다는 뜻입니다.</strong> 올바른 대상에 대해, 올바른 시점의, 다른 곳과 모순되지 않는 내용이어야 하고, 검색되었다거나 단어가 겹친다는 것만으로는 부족합니다. 문자열 검사는 지어낸 것을 잡지만, 지지 여부를 판단하려면 함의 모델이나 LLM 심판이 필요하고, 그 심판도 평가해야 합니다(<a class="xref" href="../eval-trust/" title="평가의 신뢰성">49장</a>).</p></div>
 <p>실용적인 규칙은 다음과 같습니다. 모델에게 구절에서만 답하고, 없으면 "찾지 못했다"고 말하라고 시키세요. 주장마다 인용을 요구하세요. 사용자가 확인할 수 있게 인용을 보여 주세요. 답마다 검색된 구절을 기록해 두세요. 그리고 검색(recall@k, MRR)과 답(출처에 충실한가, 맞는가)을 따로 평가해서, 어느 쪽을 고쳐야 하는지 알 수 있게 하세요.</p>
 
-<div class="key"><p><strong>이 장의 요약</strong></p>
+<div class="key" id="summary-ko"><p><strong>이 장의 요약</strong></p>
 <ul>
 <li>RAG는 먼저 문서에서 관련 구절을 찾고, 그 구절을 프롬프트에 넣어 근거로 답하게 합니다. 답은 찾아낸 것보다 좋을 수 없습니다.</li>
 <li>문서를 겹치게 청크로 나눕니다(단어 10개, 창 5, 겹침 2이면 청크 3개). 청크에는 출처 같은 메타데이터를 붙입니다.</li>
@@ -446,7 +486,7 @@ online:   question → (rewrite) → retrieve top-k → rerank → prompt with p
 <li>검색된 구절이 저절로 근거가 되지는 않습니다. 인용 검사는 틀린 연도와 지어낸 인용을 잡고 근거가 없으면 보류하지만(8개 중 4개 통과), 거짓 답 하나를 통과시켰습니다.</li>
 </ul></div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li>(손으로) 단어 12개를 창 크기 6, 겹침 2로 자르면 창은 몇 단어씩 움직이고, 청크는 몇 개이며, 각 청크는 어느 단어들을 담나요? <em>힌트: 한 번에 6 − 2 = 4단어씩 움직입니다. 단어를 w1부터 w12까지 적어 보세요.</em></li>
@@ -1435,9 +1475,13 @@ Q: Who invented backpropagation?
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/41-rag.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/41-rag.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-retrieval_pipeline"><span lang="en">A retrieval pipeline from scratch</span><span lang="ko">처음부터 만드는 검색 파이프라인</span></a></li><li><a href="#ex-grounded_answers"><span lang="en">When does a passage count as evidence?</span><span lang="ko">구절은 언제 근거가 되는가?</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The memex: a memory machine on a desk (1945)</a></li></ul></li><li><a href="#s1-en">1. The pipeline: the big picture</a></li><li><a href="#s2-en">2. Chunking and embedding: cutting text up and turning it into numbers</a></li><li><a href="#s3-en">3. Keyword, dense and hybrid search</a><ul><li><a href="#s3-1-en">Keyword search: BM25</a></li><li><a href="#s3-2-en">Dense (vector) search</a></li><li><a href="#s3-3-en">Hybrid search and reranking</a></li><li><a href="#s3-4-en">Measuring retrieval with numbers</a></li></ul></li><li><a href="#s4-en">4. Graph-based retrieval</a></li><li><a href="#s5-en">5. When does a retrieved passage count as evidence?</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>메멕스: 책상 위의 기억 보조 기계 (1945년)</a></li></ul></li><li><a href="#s1-ko">1. 파이프라인: 한눈에 보기</a></li><li><a href="#s2-ko">2. 청킹과 임베딩: 글을 조각내고 숫자로 바꾸기</a></li><li><a href="#s3-ko">3. 키워드 검색, 밀집 검색, 하이브리드</a><ul><li><a href="#s3-1-ko">키워드 검색: BM25</a></li><li><a href="#s3-2-ko">밀집 (벡터) 검색</a></li><li><a href="#s3-3-ko">하이브리드 검색과 재순위화</a></li><li><a href="#s3-4-ko">검색을 숫자로 평가하기</a></li></ul></li><li><a href="#s4-ko">4. 그래프 기반 검색</a></li><li><a href="#s5-ko">5. 검색된 구절은 언제 근거가 되는가?</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-retrieval_pipeline"><span lang="en">A retrieval pipeline from scratch</span><span lang="ko">처음부터 만드는 검색 파이프라인</span></a></li><li><a href="#ex-grounded_answers"><span lang="en">When does a passage count as evidence?</span><span lang="ko">구절은 언제 근거가 되는가?</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

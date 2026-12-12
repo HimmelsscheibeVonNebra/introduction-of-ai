@@ -120,19 +120,22 @@
 <p><strong>What this chapter does:</strong> it follows a trained model out of the notebook and into use by other people. You save a model with a version, build a small service that checks every incoming request, and learn to watch with numbers for the world changing under the model (drift), by hand and in code.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Cooking one good dish at home is very different from opening a restaurant that serves the same taste to hundreds of people every day. A restaurant needs written recipes, checks on the ingredients, an order counter, a way to notice when the taste drifts, and a procedure for changing the menu when something goes wrong. Models are the same. Reaching 94% accuracy in a notebook is cooking the dish once; making the model something people can rely on every day is <strong>MLOps</strong>.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-kitchen-vs-restaurant.en.png" alt="On the left, one box with accuracy 94%; to the right of an arrow, five boxes: records, checks, front desk, monitoring, swap."><figcaption>Reaching 94% once in a notebook is like cooking one good dish; the work on the right is what makes a service you can trust every day. A sketch of the idea.</figcaption></figure>
+<div class="story" id="story-en">
 <h3>Knight Capital's 45 minutes (2012)</h3>
 <p>On 1 August 2012 the American trading firm Knight Capital was rolling out new code for its trading software. Orders were handled by eight servers. One technician forgot to copy the new code to one of them. That server still held old code for a long-retired function called Power Peg. The new code had reused the flag that used to switch that old function on. So when orders carrying the flag reached the eighth server, the old function woke up.</p>
 <p>The old function never recorded that an order was finished, so it kept sending more. In about 45 minutes after the market opened, more than 4 million orders went out to fill just 212 customer orders, and over 397 million shares were traded. The firm lost more than $460 million, its share price collapsed, and it was later taken over by another company. It was also pointed out that 97 automated e-mails had flagged the problem before the open, and nobody acted on them.</p>
-<figure class="story-figure"><img src="../content/mlops/media/story.en.png" alt="Left: a drawing of eight servers, seven green with new code and one red with old code. Right: a sketch graph of the loss growing from zero to more than $460 million over about 45 minutes."><figcaption>The single red server on the left is the cause. The right-hand picture is a sketch: only the two numbers, about 45 minutes and more than $460 million, are checked; the shape of the curve is approximate.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/story.en.png" alt="Left: a drawing of eight servers, seven green with new code and one red with old code. Right: a sketch graph of the loss growing from zero to more than $460 million over about 45 minutes."><figcaption>The single red server on the left is the cause. The right-hand picture is a sketch: only the two numbers, about 45 minutes and more than $460 million, are checked; the shape of the curve is approximate.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-story-timeline.en.png" alt="Three boxes joined by arrows. Before the market opened: 97 automated warning e-mails, nobody acted, it was pointed out. About 45 minutes after the open: more than 4 million orders sent for just 212 customer orders. The result: a loss of more than $460 million, a collapsed share price and a takeover. Below: over 397 million shares were traded."><figcaption>The numbers from the story in time order, from the warning e-mails to the loss.</figcaption></figure>
 <p>This story shows why this chapter matters. Building a model or a program is one thing; putting it into service is another. You need a way to check that every server runs the same version, monitoring that reacts to warning alerts, and a way to roll back at once when something goes wrong. Experiment tracking, versioning and monitoring are exactly this work.</p>
 <p class="story-source">Sources: <a href="https://www.sec.gov/news/press-release/2013-222">SEC — Press Release 2013-222</a> · <a href="https://en.wikipedia.org/wiki/Knight_Capital_Group">Wikipedia — Knight Capital Group</a> · <a href="https://www.theregister.com/2013/10/23/lone_sysadmin_caused_462_meeellion_wall_street_crash/">The Register — Knight Capital rollout</a></p>
 </div>
 <p>In real projects, training is often the smallest part of putting a model to use. A well-known Google paper (Sculley et al., 2015) drew the ML code as one small box surrounded by much bigger boxes: data collection, verification, feature extraction, serving infrastructure and monitoring. If you work in AI, you will spend more time on those big boxes than on the model itself.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-ml-code-small.en.png" alt="Top row: data collection, validation and feature extraction. Bottom row: serving infrastructure, a small filled box labelled ML code, and monitoring."><figcaption>The training code is the one small box in the middle; the other big boxes surround it. A sketch of the idea.</figcaption></figure>
 <p>This chapter lets you handle three of them. Keeping a model with a name and a version (section 2), a service that checks requests before it answers (section 3), and noticing when a model quietly gets worse over time (section 4).</p>
 <div class="terms"><dl>
 <dt>MLOps (machine-learning operations)</dt><dd>the set of practices that make building, releasing, watching and fixing ML models reliable</dd>
@@ -140,13 +143,14 @@
 <dt>serving</dt><dd>a deployed model answering incoming requests, again and again</dd>
 </dl></div>
 
-<h2>1. The lifecycle: a loop, not a line</h2>
+<h2 id="s1-en">1. The lifecycle: a loop, not a line</h2>
 <div class="intuition">
 <p>A model is less like a piece of furniture that is finished once built, and more like a plant that needs watering. When the world changes, a model that was right yesterday starts to be wrong today. So the work is not a line, but a loop that comes back to the start.</p>
 </div>
 <pre><code>data → features → train → evaluate → register → deploy → serve → monitor
   ↑                                                                 │
   └──────────────────────── retrain ←───────────────────────────────┘</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-lifecycle-loop.en.png" alt="Eight numbered boxes: data, features, training and evaluation on the top row, then register, deploy, serve and monitor on the bottom row, joined by arrows, with a retrain arrow from monitor back to data."><figcaption>The arrows make one lap and return to the start. Under each box is the section that covers the step. A sketch of the idea.</figcaption></figure>
 <p>What happens at each stage:</p>
 <table>
 <tr><th>Stage</th><th>What it does</th><th>Everyday picture</th></tr>
@@ -162,7 +166,7 @@
 <dt>retraining</dt><dd>training the model again on newly collected data</dd>
 </dl></div>
 
-<h2>2. Experiment tracking and the model registry</h2>
+<h2 id="s2-en">2. Experiment tracking and the model registry</h2>
 <div class="intuition">
 <p>Months from now someone asks: "Which model made this prediction? What data was it built from, and how good was it?" If you rely on memory, you cannot answer. Like a patient's medical record at a hospital, a model needs <strong>a record of how it was made</strong> attached to it.</p>
 </div>
@@ -173,6 +177,7 @@
 <li>library and environment versions;</li>
 <li>evaluation metrics and plots.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-run-record.en.png" alt="An arrow leads from a robot-shaped trained model on the left to a large card on the right listing code version, hyperparameters and random seed, hash of the data, library and environment versions, and evaluation metrics."><figcaption>With these five records attached as a tag, you can still tell months later which model replied. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>hyperparameter</dt><dd>a setting a person chooses before training, for example 100 trees in the forest</dd>
 <dt>random seed</dt><dd>a starting number that makes the computer's "randomness" repeat exactly each time</dd>
@@ -183,7 +188,9 @@
 </dl></div>
 <p>Tools such as MLflow or Weights &amp; Biases record all this automatically. But the best way to understand the idea is to build it by hand. The example <a href="#ex-train_and_serve">train_and_serve.py</a> builds a very small registry.</p>
 <p>First it picks five measurements from the breast-tumour data bundled with scikit-learn and trains a model. The data has 569 rows; 426 are used for training, and 143 are hidden for the test. Test accuracy is 0.9371, which means about 134 of the 143 test cases were right.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-train-test-split.en.png" alt="A bar of 569 rows is split into 426 training rows and 143 test rows; an arrow from the test part leads to a second bar split into 134 right and 9 wrong."><figcaption>The 143 test rows are hidden from training, so 134 ÷ 143 = 0.9371 is the accuracy.</figcaption></figure>
 <p>Then it saves the model in the folder <code>model_registry/cancer-rf/v1</code>. The folder name alone says: model name cancer-rf, version v1. The same folder holds the model card <code>meta.json</code>. These are its entries and what they are for:</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-registry-folder.en.png" alt="Three folders, model_registry, cancer-rf and v1, are joined by arrows; from v1 arrows lead to the files model.joblib and meta.json. Labels say model name, version and, under meta.json, model card."><figcaption>The folder names alone tell the model name and version, and the model card sits in the same folder. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Entry in the card</th><th>Value in the example</th><th>Used later to answer</th></tr>
 <tr><td>name, version</td><td>cancer-rf, v1</td><td>"Which model answered?"</td></tr>
@@ -193,9 +200,10 @@
 <tr><td>metrics</td><td>test_accuracy 0.9371</td><td>"How good was it at release?" (to compare a new model)</td></tr>
 <tr><td>versions</td><td>Python and scikit-learn versions</td><td>"The model may not even open in a different environment"</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-model-card.en.png" alt="The five entries of meta.json in a table: name and version cancer-rf, v1; data_sha256 4f495f3299ab5d6b; feature_ranges worst area 223.6 to 4254.0; metrics test_accuracy 0.9371; versions Python and scikit-learn. To the right of each is the question it answers."><figcaption>Each entry answers a question someone will ask later. The values are the output of the example train_and_serve.py.</figcaption></figure>
 <p>Model cards are also a responsible-AI practice (<a class="xref" href="../ethics/" title="Fairness and Privacy">Chapter 52</a>), because they say what the model is for and where it should not be used. The card in the example is minimal; a real one also says which people the training data covers and what the known limits are.</p>
 
-<h2>3. Packaging and serving</h2>
+<h2 id="s3-en">3. Packaging and serving</h2>
 <div class="intuition">
 <p>Food made in the kitchen cannot reach a guest without an order counter and delivery rules. Serving is moving the model from the kitchen to the counter. The most important job at the counter is <strong>to turn away a bad order the moment it arrives</strong>. Cooking an order with a missing ingredient, or a nonsense order, leaves both the guest and the kitchen worse off.</p>
 </div>
@@ -205,6 +213,7 @@
 <tr><td>Batch</td><td>run the model on a schedule over a whole table and store the predictions</td><td>nightly risk scores, weekly recommendations</td></tr>
 <tr><td>Online</td><td>a service answers requests in milliseconds, usually over HTTP</td><td>fraud checks at payment time, search ranking</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-batch-vs-online.en.png" alt="Two columns split by a vertical line. In the batch column the boxes the whole table, model and save the predictions are stacked with arrows; in the online column one request, model and answer right away."><figcaption>Batch runs everything at a set time; online answers each request as it arrives. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>request</dt><dd>a question sent to the service; here a dictionary pairing feature names with values</dd>
 <dt>HTTP</dt><dd>the web's agreement for sending requests and answers; the same one a browser uses to open a website</dd>
@@ -219,6 +228,7 @@
 <li>predicts;</li>
 <li>returns the answer together with the model version that gave it.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-serve-steps.en.png" alt="A request box leads through 1 validate input, 2 same transform, 3 predict and 4 answer plus version. A red arrow from validation goes down to a box reject with error or warning."><figcaption>Every request passes these four steps; a request that fails validation is stopped before it reaches the model. A sketch of the idea.</figcaption></figure>
 <p>The <code>ModelService</code> class in the example does this. Here is what happens to three requests:</p>
 <table>
 <tr><th>Request</th><th>Content</th><th>The service's answer</th></tr>
@@ -226,6 +236,7 @@
 <tr><td>2</td><td>only mean radius (four values missing)</td><td>rejected with error: missing features …</td></tr>
 <tr><td>3</td><td>worst area changed to 9000</td><td>benign, confidence: 0.55, plus warning: outside the training range: ['worst area']</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-three-requests.en.png" alt="Three requests and the service answers, one per row. 1: a normal row, answer benign, confidence 0.88, model cancer-rf:v1. 2: only mean radius sent, answer error missing features. 3: worst area set to 9000, answer benign, confidence 0.55 and an outside-the-range warning."><figcaption>The same service answers a normal request, rejects a missing value with an error, and adds a warning to a strange value. The values are the example output.</figcaption></figure>
 <p>Request 2 has values missing, so the service does not guess; it sends back an error. In request 3, the value 9000 is far above the largest value seen in training, 4254.0. The model answers anyway (a tree model answers even for a big value it has never seen), but the service attaches a warning: "this input is outside the range the model has seen". Note also that the confidence dropped from 0.88 to 0.55. <strong>A model answers quietly even when it is wrong</strong>, and that is why the service has to do the checking.</p>
 <p>Packaging preprocessing and model together prevents training–serving skew. For example, if training used heights in centimetres but the service passes metres, the model gives nonsense with no warning. Containers (Docker) fix the environment, and LLM serving adds its own concerns (see <a class="xref" href="../serving/" title="LLM Inference and Serving">Chapter 39</a>). In production the same class would sit behind a web tool such as FastAPI or Flask.</p>
 <div class="terms"><dl>
@@ -234,8 +245,9 @@
 <dt>A/B test</dt><dd>splitting users into two groups, one served by the old model and one by the new, and comparing the results</dd>
 </dl></div>
 <p>Do not switch everyone to a new model at once. Roll it out gradually, with shadow mode, a canary release or an A/B test; then if the new model misbehaves, the damage is small.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-safe-rollout.en.png" alt="Three rows: in shadow the old model answers while the new model only logs, in a dashed box. In canary a long bar is 95% old model with a 5% slice for the new model. In A/B group A uses the old model and group B the new one."><figcaption>All three limit the damage if the new model turns out to be odd. A sketch of the idea.</figcaption></figure>
 
-<h2>4. Monitoring and drift</h2>
+<h2 id="s4-en">4. Monitoring and drift</h2>
 <div class="intuition">
 <p>An umbrella-sales forecast built on last year's weather starts to miss when the climate shifts. A model works on the belief that "the future looks like the training data". When that belief breaks, performance decays, usually <strong>silently, with no warning at all</strong>. So you have to watch on purpose.</p>
 </div>
@@ -245,13 +257,14 @@
 <tr><td>Data drift (covariate shift)</td><td>the distribution of the inputs (which values occur, and how often)</td><td>new kinds of customers, a new sensor, a pandemic</td></tr>
 <tr><td>Concept drift</td><td>the relationship between inputs and the right answer</td><td>fraudsters adapt; what counted as spam last year does not this year</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-drift-two-kinds.en.png" alt="Left, data drift: a blue bell-shaped curve (training time) moves right to an orange curve (now). Right, concept drift: six dots at the same places are three blue then three orange at training time, and the colours are swapped now."><figcaption>In data drift the distribution of the inputs moves; in concept drift the inputs stay and the right answer changes. A sketch of the idea.</figcaption></figure>
 <div class="terms"><dl>
 <dt>drift</dt><dd>the data or relationships in production gradually becoming different from those at training time</dd>
 <dt>label</dt><dd>the right answer for an input, for example whether this tumour really was malignant</dd>
 </dl></div>
 <p>The difficulty is that labels often arrive late or never. You learn whether a loan went unpaid only months later. So monitor what you can see immediately, the inputs and the distribution of predictions, and check accuracy whenever labels arrive.</p>
 
-<h3>PSI: one number for how much a distribution moved</h3>
+<h3 id="s4-1-en">PSI: one number for how much a distribution moved</h3>
 <div class="intuition">
 <p>Cut a feature into a few bins and compare the share of the data in each bin "at training time" with "now". The more the shares differ, the bigger the score. It is like cutting a class's heights into "short, medium, tall" and comparing last year's shares with this year's.</p>
 </div>
@@ -263,6 +276,7 @@
 <tr><td>high</td><td>0.2</td><td>0.4</td><td>0.2</td><td>2</td><td>0.2 × 0.693 = 0.1386</td></tr>
 <tr><td colspan="5"><strong>Total = PSI</strong></td><td><strong>0.2408</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-psi-by-hand.en.png" alt="Two bars for each bin small, medium and large: share at training 0.5, 0.3, 0.2 and share now 0.3, 0.3, 0.4. Above the bars are the terms 0.1022, 0.0000 and 0.1386, and at the top right PSI = 0.1022 + 0 + 0.1386 = 0.2408."><figcaption>Bins whose share changed a lot give a large term; a bin that stayed the same gives 0. The sum of the terms is the PSI.</figcaption></figure>
 <p class="formula">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) × ln(a<sub>i</sub> / e<sub>i</sub>)</p>
 <p class="read">How to read it: "PSI is, for each bin i, take (the share now a<sub>i</sub> minus the old share e<sub>i</sub>) times (the natural logarithm of a<sub>i</sub> divided by e<sub>i</sub>), and add them all up." Σ (sigma) means "add up all of these", and ln is the natural logarithm. If a share did not change, both a − e and the ln are 0, so the term is 0; if it changed, the two factors have the same sign, so the term is always positive.</p>
 <p>The first part of <a href="#ex-drift_monitor">drift_monitor.py</a> does this calculation in a loop and prints 0.2408. The rule of thumb:</p>
@@ -272,9 +286,10 @@
 <tr><td>0.1 to 0.25</td><td>watch</td></tr>
 <tr><td>above 0.25</td><td>act</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-psi-scale.en.png" alt="A scale from 0 to 0.5 split into stable (green) up to 0.1, watch (orange) up to 0.25 and act (red) above. Arrows mark month 2 at 0.007, month 3 at 0.122, the hand calculation 0.2408 and month 4 at 0.371; month 7 at 1.937 is shown off the scale."><figcaption>The hand-calculated 0.2408 sits at the end of the watch zone, and the example PSI climbs into the act zone as months go by.</figcaption></figure>
 <p>Our hand result, 0.2408, is at the upper end of "watch". The <code>psi</code> function in the code does the same with 10 bins. It takes the bin edges from the training data, so each bin holds about 10% of it.</p>
 
-<h3>The KS test: do two samples come from the same place?</h3>
+<h3 id="s4-2-en">The KS test: do two samples come from the same place?</h3>
 <div class="intuition">
 <p>The Kolmogorov–Smirnov (KS) test takes two piles of numbers and asks: "do they look as if they came from the same distribution?" The answer comes as a p-value. The closer p is to 0, the more likely the piles come from different places.</p>
 </div>
@@ -285,7 +300,7 @@
 </dl></div>
 <p>A warning: with thousands of samples, the KS test flags even tiny, harmless shifts as "different". <strong>Statistical significance is not the same as practical importance.</strong></p>
 
-<h3>Watching twelve months</h3>
+<h3 id="s4-3-en">Watching twelve months</h3>
 <p>The example builds an imaginary world and simulates twelve months. The model is trained once on the month-0 data (accuracy at deployment 0.788), and every month 2000 new customers arrive.</p>
 <ul>
 <li>From month 3, the values of feature x0 move upward (data drift).</li>
@@ -301,10 +316,11 @@
 <tr><td>8</td><td>2.051</td><td>0.000</td><td>0.344</td><td>accuracy alarm: retrain</td></tr>
 <tr><td>12</td><td>2.025</td><td>0.000</td><td>0.320</td><td>accuracy alarm: retrain</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-twelve-months.en.png" alt="Two graphs with months 1 to 12 on the horizontal axis. Left: PSI(x0), rising from 0.122 after month 3 to about 2.0. Right: accuracy, around 0.78 to 0.80 until month 7, then dropping to 0.344 in month 8 and staying between 0.32 and 0.34. Dotted vertical lines mark months 3 and 8."><figcaption>Accuracy holds while the inputs change (months 3 to 7) and collapses in month 8 when the rule for the right answer changes. The values are the output of the example drift_monitor.py.</figcaption></figure>
 <p>In months 3 to 7, PSI climbs from 0.122 to 1.937 and the KS test raises the alarm. Yet accuracy stays near 0.78 to 0.79, because the model hardly uses x0. <strong>Input drift is a warning, not proof of failure.</strong> In month 8, on the other hand, PSI is 2.051, about the same as month 7 (1.937), but accuracy collapses from 0.791 to 0.344. The inputs look exactly as before, but the relationship between inputs and the right answer has changed. Input monitoring could never have caught that; only labelled data did. (The PSI of x1 never exceeds 0.014 in any of the twelve months, showing that the distribution of x1 did not change.)</p>
 <div class="key"><p><strong>Monitor three things:</strong> the inputs (drift), the outputs (the distribution of predictions), and, whenever labels arrive, the actual performance. Put an alert on each, and decide in advance what triggers retraining.</p></div>
 
-<h2>5. Retraining and rollback</h2>
+<h2 id="s5-en">5. Retraining and rollback</h2>
 <div class="intuition">
 <p>What do you do when monitoring says "something is off"? You fix the recipe and cook again (retrain), and if the new dish is actually worse, you must be able to go back to the old recipe straight away (roll back). That is only possible if you did not throw the old one away.</p>
 </div>
@@ -318,11 +334,13 @@
 <li><strong>compare the new model with the current one on recent data</strong>, and switch only if the new one is better;</li>
 <li>keep the old version in the registry, so you can roll back in seconds if the new model misbehaves.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-retrain-decision.en.png" alt="On the top row: monitoring alarm, retrain with the same pipeline, and a comparison of the new and current model on recent data. From the comparison, arrows lead to replace with the new one only if better, otherwise keep the current model. From replace, a rollback arrow leads to the registry holding the old version."><figcaption>Replace only when the new model is better, and keep the old version so you can roll back if something is odd. A sketch of the idea.</figcaption></figure>
 <p>A concept change like the one after month 8 in the simulation calls for retraining. But before retraining, find the cause first. Did the world really change, or did the data-collection code break? The fix depends on which.</p>
 <p>Beware of feedback loops too. A model whose predictions change the data it is later trained on, such as recommenders (<a class="xref" href="../recommender/" title="Recommender Systems">Chapter 20</a>), credit decisions and predictive policing, can reinforce its own mistakes. For example, if a recommender only shows popular videos, people only watch those, and a model trained on that viewing record decides they are even more popular.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-feedback-loop.en.png" alt="Four boxes joined clockwise by red arrows in a loop: the recommender shows only popular videos, people watch only those, the model learns from those views, and it judges those videos to be even more popular. In the middle: a loop that reinforces its own mistake."><figcaption>Because the recommendations create the next training data, the first bias keeps growing. A sketch of the idea.</figcaption></figure>
 <p><strong>Going further (optional):</strong> the example service checks one feature at a time against its training range. Real systems also check whether a combination of features is odd (say, age 3 with an income of 100,000 dollars), and monitor the distribution of the predictions with PSI as well.</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>An ML model is not finished once built; the work is a loop that runs from data to monitoring and retraining.</li>
@@ -334,7 +352,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li>(By hand) Two bins had shares (0.6, 0.4) at training time and now have (0.4, 0.6). Compute the PSI. Is the verdict "stable", "watch" or "act"? <em>Hint: for each bin compute (a − e) × ln(a ÷ e) and add. ln(1.5) ≈ 0.4055 and ln(0.6667) ≈ −0.4055.</em></li>
@@ -352,19 +370,22 @@
 <p><strong>이 장에서 하는 일:</strong> 학습을 마친 모델을 노트북 밖으로 꺼내서 다른 사람이 쓰게 만드는 과정을 따라갑니다. 모델을 저장하고 버전을 붙이고, 들어오는 요청을 검사하는 작은 서비스를 만들고, 시간이 지나 데이터가 변하는 것(드리프트)을 숫자로 감시하는 방법을 손계산과 코드로 익힙니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>맛있는 요리를 한 번 만들어 보는 것과, 식당을 열어 매일 수백 명에게 같은 맛을 내는 것은 전혀 다른 일입니다. 식당에는 레시피 기록, 재료 검수, 주문 받는 창구, 맛이 변했는지 확인하는 점검, 문제가 생기면 메뉴를 바꾸는 절차가 필요합니다. 모델도 마찬가지입니다. 노트북에서 정확도 94%를 내는 것은 요리를 한 번 성공한 것이고, 그 모델을 매일 믿고 쓸 수 있게 하는 일이 <strong>MLOps</strong>입니다.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-kitchen-vs-restaurant.ko.png" alt="왼쪽에는 정확도 94%가 적힌 상자 하나, 화살표 오른쪽에는 기록, 검수, 창구, 점검, 교체 다섯 상자가 있다."><figcaption>노트북에서 한 번 94%를 내는 것은 요리를 한 번 성공한 것이고, 오른쪽의 일들이 모여야 매일 믿고 쓰는 서비스가 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<div class="story" id="story-ko">
 <h3>나이트 캐피털의 45분 (2012년)</h3>
 <p>2012년 8월 1일, 미국의 주식 거래 회사 나이트 캐피털은 새 거래 프로그램 코드를 배포하고 있었습니다. 주문을 처리하는 서버는 여덟 대였습니다. 그런데 한 기술자가 그중 한 대에 새 코드를 복사하는 것을 빠뜨렸습니다. 그 서버에는 오래전에 쓰던 'Power Peg'라는 기능의 옛 코드가 그대로 남아 있었습니다. 새 코드는 옛 기능을 켜던 표시를 다른 뜻으로 다시 썼습니다. 그래서 그 표시가 붙은 주문이 여덟 번째 서버에 닿자 옛 기능이 깨어났습니다.</p>
 <p>옛 기능은 주문이 끝났다는 기록을 남기지 못해 계속 주문을 쏟아냈습니다. 장이 열리고 약 45분 동안 고객 주문 212건을 처리하려고 400만 건이 넘는 주문이 나갔고, 3억 9천 7백만 주 넘게 거래되었습니다. 회사는 4억 6천만 달러가 넘는 손실을 입었고, 주가가 폭락해 결국 다른 회사에 인수되었습니다. 장이 열리기 전에 이상을 알리는 자동 메일이 97통 갔지만 아무도 조치하지 않았다는 점도 지적되었습니다.</p>
-<figure class="story-figure"><img src="../content/mlops/media/story.ko.png" alt="왼쪽은 서버 여덟 대를 그린 그림으로, 일곱 대는 초록색 새 코드, 한 대는 붉은색 옛 코드이다. 오른쪽은 약 45분 동안 누적 손실이 0에서 4억 6천만 달러 이상으로 늘어나는 스케치 그래프이다."><figcaption>왼쪽의 붉은 서버 한 대가 문제의 원인입니다. 오른쪽은 스케치입니다. 약 45분과 4억 6천만 달러 이상이라는 두 숫자만 확인된 값이고, 곡선의 모양은 어림입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/story.ko.png" alt="왼쪽은 서버 여덟 대를 그린 그림으로, 일곱 대는 초록색 새 코드, 한 대는 붉은색 옛 코드이다. 오른쪽은 약 45분 동안 누적 손실이 0에서 4억 6천만 달러 이상으로 늘어나는 스케치 그래프이다."><figcaption>왼쪽의 붉은 서버 한 대가 문제의 원인입니다. 오른쪽은 스케치입니다. 약 45분과 4억 6천만 달러 이상이라는 두 숫자만 확인된 값이고, 곡선의 모양은 어림입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-story-timeline.ko.png" alt="상자 세 개가 화살표로 이어진다. 장이 열리기 전: 자동 경고 메일 97통, 아무도 조치하지 않았다는 지적. 장이 열린 뒤 약 45분: 나간 주문 400만 건 이상, 고객 주문은 212건뿐. 그 결과: 손실 4억 6천만 달러 이상, 주가 폭락과 인수. 아래에 3억 9천 7백만 주 이상 거래되었다고 적혀 있다."><figcaption>경고 메일에서 손실까지 이야기에 나온 숫자를 시간 순서로 늘어놓은 그림입니다.</figcaption></figure>
 <p>이 이야기는 이 장이 왜 필요한지 보여 줍니다. 모델이든 프로그램이든 만드는 것과 서비스에 올리는 것은 다릅니다. 모든 서버가 같은 버전인지 확인하는 절차, 이상을 알리는 경보에 반응하는 감시, 문제가 생기면 곧바로 되돌릴 방법이 있어야 합니다. 실험 기록과 버전 관리, 모니터링이 바로 그 일입니다.</p>
 <p class="story-source">출처: <a href="https://www.sec.gov/news/press-release/2013-222">SEC — Press Release 2013-222</a> · <a href="https://en.wikipedia.org/wiki/Knight_Capital_Group">Wikipedia — Knight Capital Group</a> · <a href="https://www.theregister.com/2013/10/23/lone_sysadmin_caused_462_meeellion_wall_street_crash/">The Register — Knight Capital rollout</a></p>
 </div>
 <p>모델을 실제로 쓰는 일에서 학습은 가장 작은 부분인 경우가 많습니다. 잘 알려진 구글 논문(Sculley 외, 2015)은 ML 코드를 아주 작은 상자 하나로 그리고, 그 둘레를 훨씬 큰 상자들 — 데이터 수집, 검증, 특징 추출, 서빙 인프라, 모니터링 — 로 채웠습니다. 취업해서 AI 일을 하게 되면 모델 자체보다 이 큰 상자들을 다루는 시간이 훨씬 길 것입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-ml-code-small.ko.png" alt="위쪽에 데이터 수집, 검증, 특징 추출 상자 셋, 아래쪽에 서빙 인프라, 가운데의 작은 파란 상자 ML 코드, 모니터링 상자가 있다."><figcaption>학습 코드는 가운데의 작은 상자 하나이고, 나머지 큰 상자들이 둘레를 채웁니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 장은 그 큰 상자들 가운데 세 가지를 직접 만져 봅니다. 모델에 이름표와 버전을 붙여 보관하기 (2절), 요청을 검사하며 답하는 서비스 (3절), 그리고 시간이 지나 모델이 조용히 나빠지는 것을 알아채기 (4절)입니다.</p>
 <div class="terms"><dl>
 <dt>MLOps (머신러닝 운영)</dt><dd>ML 모델을 만들고, 배포하고, 감시하고, 고쳐 나가는 일 전체를 믿을 수 있게 하는 실천 방법의 모음</dd>
@@ -372,13 +393,14 @@
 <dt>서빙 (serving)</dt><dd>배포한 모델이 들어오는 요청에 계속 답하는 일</dd>
 </dl></div>
 
-<h2>1. 생애 주기: 직선이 아니라 순환</h2>
+<h2 id="s1-ko">1. 생애 주기: 직선이 아니라 순환</h2>
 <div class="intuition">
 <p>모델은 한 번 만들고 끝나는 가구가 아니라, 계속 물을 주어야 하는 화분에 가깝습니다. 세상이 바뀌면 어제 잘 맞던 모델도 오늘은 틀리기 시작하기 때문입니다. 그래서 일은 직선이 아니라 한 바퀴 돌아 처음으로 돌아오는 고리입니다.</p>
 </div>
 <pre><code>데이터 → 특징 → 학습 → 평가 → 등록 → 배포 → 서빙 → 감시
   ↑                                                    │
   └───────────────────── 재학습 ←──────────────────────┘</code></pre>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-lifecycle-loop.ko.png" alt="번호 1~8이 붙은 상자 여덟 개: 데이터, 특징, 학습, 평가가 위 줄에, 등록, 배포, 서빙, 감시가 아래 줄에 화살표로 이어지고, 감시에서 데이터로 돌아가는 재학습 화살표가 있다."><figcaption>화살표가 한 바퀴 돌아 처음으로 돌아옵니다. 각 상자 아래에는 그 단계를 다루는 절이 적혀 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>단계마다 하는 일은 이렇습니다.</p>
 <table>
 <tr><th>단계</th><th>하는 일</th><th>일상의 비유</th></tr>
@@ -394,7 +416,7 @@
 <dt>재학습 (retraining)</dt><dd>새로 모은 데이터로 모델을 다시 학습하는 일</dd>
 </dl></div>
 
-<h2>2. 실험 추적과 모델 레지스트리</h2>
+<h2 id="s2-ko">2. 실험 추적과 모델 레지스트리</h2>
 <div class="intuition">
 <p>몇 달 뒤 누가 "이 예측은 어느 모델이 했나요? 어떤 데이터로 만들었고, 성능은 어땠나요?" 하고 묻습니다. 기억에만 의존하면 대답할 수 없습니다. 병원의 진료 기록부처럼, 모델에도 <strong>만들 때의 기록</strong>을 꼬리표로 붙여 두어야 합니다.</p>
 </div>
@@ -405,6 +427,7 @@
 <li>라이브러리와 환경 버전;</li>
 <li>평가 지표와 그래프.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-run-record.ko.png" alt="왼쪽의 로봇 모양 학습된 모델에서 화살표가 오른쪽의 큰 카드로 간다. 카드에는 코드 버전, 하이퍼파라미터와 난수 시드, 데이터의 해시, 라이브러리와 환경 버전, 평가 지표가 한 줄씩 적혀 있다."><figcaption>모델에 이 다섯 가지 기록을 꼬리표로 붙여 두면 몇 달 뒤에도 어느 모델이 답했는지 알 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>하이퍼파라미터 (hyperparameter)</dt><dd>학습 전에 사람이 정하는 설정값. 예: 숲에 넣을 트리의 개수 100</dd>
 <dt>난수 시드 (random seed)</dt><dd>컴퓨터의 "무작위"를 매번 똑같이 되풀이하게 하는 시작 숫자</dd>
@@ -415,7 +438,9 @@
 </dl></div>
 <p>MLflow나 Weights &amp; Biases 같은 도구가 이 기록을 자동으로 해 줍니다. 하지만 원리를 이해하려면 손으로 만들어 보는 것이 가장 좋습니다. 예제 <a href="#ex-train_and_serve">train_and_serve.py</a>가 아주 작은 레지스트리를 직접 만듭니다.</p>
 <p>먼저 scikit-learn에 들어 있는 유방 종양 데이터에서 측정값 5개만 골라 모델을 학습합니다. 데이터는 569행이고, 그중 426행으로 학습하고 143행을 숨겨 두었다가 시험합니다. 시험 정확도는 0.9371입니다. 이 숫자는 "143명 중 약 134명을 맞혔다"는 뜻입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-train-test-split.ko.png" alt="569행짜리 띠가 학습 426행과 시험 143행으로 나뉘어 있고, 시험 143행에서 화살표가 아래 띠로 간다. 아래 띠는 맞힘 134와 틀림 9로 나뉘어 있다."><figcaption>시험 143행은 학습에 쓰지 않고 숨겨 둔 것이어서, 134 ÷ 143 = 0.9371이 정확도입니다.</figcaption></figure>
 <p>그다음 모델을 <code>model_registry/cancer-rf/v1</code> 폴더에 저장합니다. 폴더 이름만으로 "모델 이름은 cancer-rf, 버전은 v1"임을 알 수 있습니다. 같은 폴더에 모델 카드 <code>meta.json</code>도 저장합니다. 카드에 든 항목과 그 쓸모는 이렇습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-registry-folder.ko.png" alt="model_registry, cancer-rf, v1 세 폴더가 화살표로 이어지고, v1 폴더에서 model.joblib 파일과 meta.json 파일로 화살표가 간다. 폴더 아래에는 모델 이름과 버전, meta.json 아래에는 모델 카드라고 적혀 있다."><figcaption>폴더 이름만 읽어도 모델 이름과 버전을 알 수 있고, 같은 폴더에 모델 카드가 함께 들어 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <table>
 <tr><th>카드의 항목</th><th>예제의 값</th><th>나중에 이럴 때 쓴다</th></tr>
 <tr><td>name, version</td><td>cancer-rf, v1</td><td>"어느 모델이 답했나?"</td></tr>
@@ -425,9 +450,10 @@
 <tr><td>metrics</td><td>test_accuracy 0.9371</td><td>"배포할 때 성능이 어땠나?" (새 모델과 비교)</td></tr>
 <tr><td>versions</td><td>Python, scikit-learn 버전</td><td>"이 환경이 아니면 모델이 안 열릴 수 있다"</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-model-card.ko.png" alt="meta.json의 다섯 항목이 표처럼 나열되어 있다: name과 version은 cancer-rf, v1, data_sha256은 4f495f3299ab5d6b, feature_ranges는 worst area 223.6~4254.0, metrics는 test_accuracy 0.9371, versions는 Python과 scikit-learn. 각 줄 오른쪽에는 그 항목이 답하는 질문이 있다."><figcaption>카드의 한 칸마다 나중에 던질 질문이 하나씩 있습니다. 값은 예제 train_and_serve.py의 출력입니다.</figcaption></figure>
 <p>모델 카드는 책임 있는 AI의 실천이기도 합니다 (<a class="xref" href="../ethics/" title="공정성과 프라이버시">52장</a>). 모델이 무엇을 위한 것이고 어디에 쓰면 안 되는지를 밝혀 주기 때문입니다. 예제의 카드는 최소한의 것이고, 실제로는 학습 데이터가 어떤 사람들을 포함하는지, 알려진 한계가 무엇인지도 적습니다.</p>
 
-<h2>3. 패키징과 서빙</h2>
+<h2 id="s3-ko">3. 패키징과 서빙</h2>
 <div class="intuition">
 <p>식당 주방에서 요리사가 만든 음식도 주문 창구와 배달 규칙이 없으면 손님에게 가지 못합니다. 서빙은 "모델을 주방에서 창구로 옮기는" 일입니다. 창구에서 가장 중요한 일은 <strong>잘못된 주문을 받자마자 걸러 내는 것</strong>입니다. 재료가 빠졌거나 말도 안 되는 주문을 그대로 요리하면 손님도 주방도 곤란해집니다.</p>
 </div>
@@ -437,6 +463,7 @@
 <tr><td>배치 (batch)</td><td>정해진 시간에 표 전체에 모델을 돌리고 예측을 저장한다</td><td>야간 위험 점수, 주간 추천</td></tr>
 <tr><td>온라인 (online)</td><td>서비스가 보통 HTTP로 요청에 밀리초 단위로 답한다</td><td>결제 시점의 부정 거래 검사, 검색 순위</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-batch-vs-online.ko.png" alt="두 열이 세로선으로 나뉘어 있다. 배치 열은 표 전체, 모델, 예측을 저장 상자가 아래로 이어지고, 온라인 열은 요청 1건, 모델, 바로 답 상자가 아래로 이어진다."><figcaption>배치는 정해진 시간에 한꺼번에, 온라인은 요청이 올 때마다 바로 답한다는 점이 다릅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>요청 (request)</dt><dd>서비스에 보내는 질문. 여기서는 특징 이름과 값을 짝지은 딕셔너리</dd>
 <dt>HTTP</dt><dd>웹에서 요청과 응답을 주고받는 약속. 브라우저가 웹사이트를 열 때 쓰는 것과 같다</dd>
@@ -451,6 +478,7 @@
 <li>예측합니다.</li>
 <li>예측과 함께 어느 모델 버전이 답했는지를 돌려줍니다.</li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-serve-steps.ko.png" alt="요청 상자에서 1 입력 검증, 2 같은 변환, 3 예측, 4 답과 모델 버전 상자가 화살표로 이어진다. 입력 검증에서 붉은 화살표가 오류로 거절 또는 경고 상자로 내려간다."><figcaption>요청마다 이 네 단계를 거치고, 검증을 통과하지 못하면 모델에 닿기 전에 걸러집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>예제의 <code>ModelService</code>가 이 일을 합니다. 요청 세 개를 보냈을 때 결과를 봅시다.</p>
 <table>
 <tr><th>요청</th><th>내용</th><th>서비스의 답</th></tr>
@@ -458,6 +486,7 @@
 <tr><td>2</td><td>mean radius만 보냄 (4개가 빠짐)</td><td>error: missing features … 로 거절</td></tr>
 <tr><td>3</td><td>worst area를 9000으로 바꿈</td><td>benign, confidence: 0.55, 그리고 warning: outside the training range: ['worst area']</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-three-requests.ko.png" alt="요청 세 개와 서비스의 답이 한 줄씩 있다. 1번은 정상 행이고 답은 benign, confidence 0.88, model cancer-rf:v1이다. 2번은 mean radius만 보냈고 답은 missing features 오류이다. 3번은 worst area를 9000으로 바꿨고 답은 benign, confidence 0.55와 범위 밖 경고이다."><figcaption>같은 서비스가 정상 요청에는 답을, 빠진 값에는 오류를, 낯선 값에는 경고를 붙인 답을 줍니다. 값은 예제의 출력입니다.</figcaption></figure>
 <p>요청 2는 값이 빠졌으니 추측하지 않고 오류로 돌려보냅니다. 요청 3의 9000은 학습 데이터의 최댓값 4254.0보다 훨씬 큽니다. 모델은 어쨌든 답을 내놓지만(트리 모델은 처음 보는 큰 값에도 답을 냅니다), 서비스는 "이 입력은 모델이 본 적 없는 범위입니다"라는 경고를 붙입니다. 확신도가 0.88에서 0.55로 뚝 떨어진 것도 눈여겨보세요. <strong>모델은 틀릴 때도 조용히 답한다</strong>는 점이 서비스 쪽에서 검사가 필요한 이유입니다.</p>
 <p>전처리와 모델을 한 묶음으로 저장해 배포하면 학습–서빙 불일치를 막을 수 있습니다. 예를 들어 학습할 때는 키를 센티미터로 넣었는데 서비스에서는 미터로 넣으면 모델은 아무 경고 없이 엉뚱한 답을 합니다. 컨테이너(Docker)는 실행 환경을 고정해 주고, LLM 서빙에는 별도의 고려 사항이 있습니다 (<a class="xref" href="../serving/" title="LLM 추론과 서빙">39장</a>에서 다룹니다). 실제 서비스에서는 같은 클래스가 FastAPI나 Flask 같은 웹 도구 뒤에 놓입니다.</p>
 <div class="terms"><dl>
@@ -466,8 +495,9 @@
 <dt>A/B 테스트</dt><dd>사용자를 두 무리로 나눠 한쪽엔 옛 모델, 한쪽엔 새 모델을 쓰게 하고 결과를 비교하는 실험</dd>
 </dl></div>
 <p>모두를 한꺼번에 새 모델로 바꾸지 마세요. 섀도, 카나리, A/B 테스트처럼 점진적으로 배포하면 새 모델이 이상해도 피해가 작습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-safe-rollout.ko.png" alt="세 줄: 섀도에서는 옛 모델이 답하고 새 모델은 점선 상자에서 기록만 한다. 카나리에서는 긴 띠의 95%가 옛 모델이고 오른쪽 5%가 새 모델이다. A/B에서는 무리 A는 옛 모델, 무리 B는 새 모델을 쓴다."><figcaption>세 방법 모두 새 모델이 이상해도 피해를 작게 하려는 것입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>4. 감시와 드리프트</h2>
+<h2 id="s4-ko">4. 감시와 드리프트</h2>
 <div class="intuition">
 <p>작년 날씨로 만든 우산 판매 예측은 올해 기후가 바뀌면 빗나가기 시작합니다. 모델은 "미래는 학습 데이터와 비슷할 것"이라고 믿고 일합니다. 이 믿음이 깨지면 성능이 떨어지는데, 대개 <strong>아무 경고 없이 조용히</strong> 떨어집니다. 그래서 일부러 지켜봐야 합니다.</p>
 </div>
@@ -477,13 +507,14 @@
 <tr><td>데이터 드리프트 (공변량 이동)</td><td>입력의 분포 (어떤 값이 얼마나 자주 나오는지)</td><td>새로운 고객층, 새 센서, 팬데믹</td></tr>
 <tr><td>개념 드리프트</td><td>입력과 정답 사이의 관계</td><td>사기범이 수법을 바꿈, 작년의 스팸이 올해는 스팸이 아님</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-drift-two-kinds.ko.png" alt="왼쪽은 데이터 드리프트: 파란 종 모양 곡선(학습 때)이 주황 곡선(지금)으로 오른쪽으로 옮겨 간다. 오른쪽은 개념 드리프트: 같은 위치의 점 여섯 개가 학습 때는 파랑 셋, 주황 셋이고 지금은 색이 서로 바뀌어 있다."><figcaption>데이터 드리프트는 입력의 분포가 움직이는 것이고, 개념 드리프트는 입력은 그대로인데 정답이 바뀌는 것입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>드리프트 (drift)</dt><dd>시간이 지나면서 운영 중의 데이터나 관계가 학습 때와 달라지는 것</dd>
 <dt>레이블 (label)</dt><dd>입력에 대한 정답. 예: 이 종양이 실제로 악성이었는가</dd>
 </dl></div>
 <p>어려운 점은 정답(레이블)이 늦게 오거나 아예 오지 않는 일이 많다는 것입니다. 대출이 연체되었는지는 몇 달 뒤에야 압니다. 그래서 바로 볼 수 있는 것, 즉 입력과 예측의 분포를 감시하고, 레이블이 오는 대로 정확도도 확인합니다.</p>
 
-<h3>PSI: 분포가 얼마나 변했나를 숫자 하나로</h3>
+<h3 id="s4-1-ko">PSI: 분포가 얼마나 변했나를 숫자 하나로</h3>
 <div class="intuition">
 <p>특징 하나를 몇 개의 구간으로 나누고, 각 구간에 데이터가 얼마나 들어 있는지의 비율을 "학습할 때"와 "지금"으로 비교합니다. 비율이 많이 달라질수록 점수가 커집니다. 반 학생들의 키를 "작다, 보통, 크다" 세 구간으로 나눠 작년과 올해 비율을 비교하는 것과 같습니다.</p>
 </div>
@@ -495,6 +526,7 @@
 <tr><td>큼</td><td>0.2</td><td>0.4</td><td>0.2</td><td>2</td><td>0.2 × 0.693 = 0.1386</td></tr>
 <tr><td colspan="5"><strong>합계 = PSI</strong></td><td><strong>0.2408</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-psi-by-hand.ko.png" alt="구간 작음, 보통, 큼마다 막대 두 개: 학습 때 비율 0.5, 0.3, 0.2와 지금 비율 0.3, 0.3, 0.4. 막대 위에 항 0.1022, 0.0000, 0.1386이 적혀 있고 오른쪽 위에 PSI = 0.1022 + 0 + 0.1386 = 0.2408이 있다."><figcaption>비율이 많이 달라진 구간의 항이 크고, 그대로인 구간의 항은 0입니다. 이 항들을 더한 것이 PSI입니다.</figcaption></figure>
 <p class="formula">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) × ln(a<sub>i</sub> / e<sub>i</sub>)</p>
 <p class="read">읽는 법: "PSI는, 구간 i마다 (지금 비율 a<sub>i</sub> 빼기 처음 비율 e<sub>i</sub>) 곱하기 (a<sub>i</sub> 나누기 e<sub>i</sub>의 자연로그)를 구해서 전부 더한 것." Σ(시그마)는 "모두 더하라"는 기호이고, ln은 자연로그입니다. 비율이 같으면 a − e와 ln이 둘 다 0이어서 그 항은 0이 되고, 비율이 달라지면 두 값의 부호가 같아서 항은 항상 양수가 됩니다.</p>
 <p>예제 <a href="#ex-drift_monitor">drift_monitor.py</a>의 처음 부분이 이 계산을 반복문으로 해서 0.2408을 출력합니다. 경험 법칙은 다음과 같습니다.</p>
@@ -504,9 +536,10 @@
 <tr><td>0.1 ~ 0.25</td><td>주시 (watch)</td></tr>
 <tr><td>0.25 초과</td><td>조치 (act)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-psi-scale.ko.png" alt="0에서 0.5까지의 띠가 0.1까지 안정(초록), 0.25까지 주시(주황), 그 위는 조치(빨강)로 나뉘어 있다. 화살표가 2달째 0.007, 3달째 0.122, 손계산 0.2408, 4달째 0.371의 자리를 가리키고, 7달째 1.937은 눈금 밖으로 표시되어 있다."><figcaption>손계산의 0.2408은 주시 구간의 끝자락에 있고, 예제의 PSI는 달이 갈수록 조치 구간으로 올라갑니다.</figcaption></figure>
 <p>손계산의 0.2408은 "주시"의 끝자락입니다. 코드의 <code>psi</code> 함수는 같은 계산을 구간 10개로 합니다. 구간 경계를 학습 데이터에서 정하므로 구간마다 데이터의 약 10%가 들어갑니다.</p>
 
-<h3>KS 검정: 두 표본이 같은 곳에서 왔나</h3>
+<h3 id="s4-2-ko">KS 검정: 두 표본이 같은 곳에서 왔나</h3>
 <div class="intuition">
 <p>콜모고로프–스미르노프(KS) 검정은 두 묶음의 숫자를 주면 "같은 분포에서 나온 것처럼 보이는가?"를 묻는 도구입니다. 답은 p값으로 옵니다. p가 0에 가까울수록 "다른 곳에서 나왔을 가능성이 크다"는 뜻입니다.</p>
 </div>
@@ -517,7 +550,7 @@
 </dl></div>
 <p>주의할 점이 있습니다. 표본이 수천 개나 되면 KS 검정은 아주 작고 해롭지 않은 이동까지 "다르다"고 알려 줍니다. <strong>통계적으로 유의하다는 것과 실제로 중요하다는 것은 다릅니다.</strong></p>
 
-<h3>열두 달을 지켜보기</h3>
+<h3 id="s4-3-ko">열두 달을 지켜보기</h3>
 <p>예제는 가상의 세계를 만들어 열두 달을 시뮬레이션합니다. 모델은 0번째 달 데이터로 한 번만 학습하고(배포 때 정확도 0.788), 이후 매달 새 고객 2000명이 옵니다.</p>
 <ul>
 <li>3번째 달부터 특징 x0의 값이 위로 움직입니다 (데이터 드리프트).</li>
@@ -533,10 +566,11 @@
 <tr><td>8</td><td>2.051</td><td>0.000</td><td>0.344</td><td>accuracy alarm: retrain</td></tr>
 <tr><td>12</td><td>2.025</td><td>0.000</td><td>0.320</td><td>accuracy alarm: retrain</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-twelve-months.ko.png" alt="두 그래프의 가로축은 1~12달이다. 왼쪽은 PSI(x0)로 3달째 이후 0.122에서 2.0 근처까지 올라간다. 오른쪽은 정확도로 7달째까지 0.78~0.80 근처이다가 8달째에 0.344로 떨어져 0.32~0.34에 머문다. 3달째와 8달째에 세로 점선이 있다."><figcaption>입력이 변해도(3~7달) 정확도는 그대로이고, 정확도는 정답의 규칙이 바뀐 8달째에 무너집니다. 값은 예제 drift_monitor.py의 출력입니다.</figcaption></figure>
 <p>3~7번째 달에는 PSI가 0.122에서 1.937까지 치솟고 KS 검정도 경보를 울립니다. 그런데 정확도는 0.78~0.79로 거의 그대로입니다. 모델이 x0를 거의 쓰지 않기 때문입니다. <strong>입력 드리프트는 경고일 뿐, 고장의 증거가 아닙니다.</strong> 반대로 8번째 달에는 PSI가 2.051로 7번째 달(1.937)과 비슷한데 정확도가 0.791에서 0.344로 무너집니다. 입력은 전과 똑같아 보이는데 입력과 정답의 관계가 바뀌었기 때문입니다. 입력 감시로는 이것을 결코 잡을 수 없었고, 레이블이 붙은 데이터만 잡아냈습니다. (x1의 PSI는 열두 달 내내 0.014를 넘지 않아서 x1의 분포는 변하지 않았음을 보여 줍니다.)</p>
 <div class="key"><p><strong>세 가지를 감시하세요:</strong> 입력(드리프트), 출력(예측의 분포), 그리고 레이블이 올 때마다 실제 성능. 각각에 경보를 걸고, 무엇이 재학습을 촉발할지 미리 정해 두세요.</p></div>
 
-<h2>5. 재학습과 롤백</h2>
+<h2 id="s5-ko">5. 재학습과 롤백</h2>
 <div class="intuition">
 <p>감시가 "이상하다"고 말하면 어떻게 할까요? 레시피를 고쳐 다시 만들고(재학습), 새 요리가 오히려 더 나쁘면 즉시 예전 레시피로 돌아갈(롤백) 수 있어야 합니다. 그러려면 예전 것을 버리지 않고 창고에 남겨 두어야 합니다.</p>
 </div>
@@ -550,11 +584,13 @@
 <li>새 모델을 <strong>최근 데이터에서 현재 모델과 비교</strong>합니다. 새 모델이 더 좋을 때만 바꿉니다.</li>
 <li>이전 버전을 레지스트리에 남겨 두어, 새 모델이 이상하게 행동하면 몇 초 만에 되돌립니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-retrain-decision.ko.png" alt="위 줄에서 감시 경보, 같은 파이프라인으로 재학습, 최근 데이터에서 새 모델과 현재 모델 비교 상자가 이어진다. 비교에서 더 좋을 때만 새 모델로 교체로, 아니면 현재 모델 유지로 화살표가 간다. 교체에서 레지스트리의 이전 버전으로 이상하면 롤백 화살표가 있다."><figcaption>새 모델이 더 좋을 때만 바꾸고, 이전 버전을 남겨 두어야 이상할 때 되돌릴 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>시뮬레이션의 8번째 달 이후처럼 개념이 바뀐 경우는 재학습이 필요합니다. 하지만 재학습하기 <em>전에</em> 먼저 원인을 알아보아야 합니다. 정말 세상이 바뀐 것인지, 데이터 수집 코드가 고장 난 것인지에 따라 해법이 다릅니다.</p>
 <p>피드백 루프도 조심하세요. 모델의 예측이 나중에 학습할 데이터를 바꾸는 시스템 — 추천 (<a class="xref" href="../recommender/" title="추천 시스템">20장</a>), 신용 결정, 예측 치안 — 은 자기 실수를 강화할 수 있습니다. 예를 들어 추천이 인기 있는 영상만 보여 주면 사람들은 그것만 보게 되고, 그 시청 기록으로 학습한 모델은 그 영상을 더 인기 있다고 판단합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/mlops/media/fig-feedback-loop.ko.png" alt="상자 네 개가 시계 방향으로 붉은 화살표로 이어진 고리: 추천이 인기 있는 영상만 보여 줌, 사람들이 그것만 봄, 그 시청 기록으로 모델을 학습, 그 영상이 더 인기 있다고 판단. 가운데에 자기 실수를 강화하는 고리라고 적혀 있다."><figcaption>추천의 결과가 다음 학습 데이터를 만들기 때문에 처음의 치우침이 점점 커집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p><strong>더 알아보기 (선택):</strong> 예제의 서비스는 입력이 학습 범위 안인지 한 특징씩 검사합니다. 실제 시스템은 여러 특징의 조합이 이상한지(예: 나이 3살에 연봉 1억 원)도 검사하고, 예측값의 분포가 평소와 다른지도 PSI로 감시합니다.</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>ML 모델은 한 번 만들고 끝나는 것이 아니라 데이터에서 감시, 재학습까지 도는 순환입니다.</li>
@@ -566,7 +602,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li>(손계산) 구간 두 개의 비율이 학습 때 (0.6, 0.4)였고 지금 (0.4, 0.6)입니다. PSI를 계산하세요. 결과는 "안정", "주시", "조치" 가운데 무엇인가요? <em>힌트: 구간마다 (a − e) × ln(a ÷ e)를 구해 더하세요. ln(1.5) ≈ 0.4055, ln(0.6667) ≈ −0.4055입니다.</em></li>
@@ -1097,9 +1133,13 @@ month  PSI(x0)  KS p(x0)  PSI(x1)  accuracy  action
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/21-mlops.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/21-mlops.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-train_and_serve"><span lang="en">From notebook to service</span><span lang="ko">노트북에서 서비스로</span></a></li><li><a href="#ex-drift_monitor"><span lang="en">Monitoring for drift</span><span lang="ko">드리프트 감시</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Knight Capital's 45 minutes (2012)</a></li></ul></li><li><a href="#s1-en">1. The lifecycle: a loop, not a line</a></li><li><a href="#s2-en">2. Experiment tracking and the model registry</a></li><li><a href="#s3-en">3. Packaging and serving</a></li><li><a href="#s4-en">4. Monitoring and drift</a><ul><li><a href="#s4-1-en">PSI: one number for how much a distribution moved</a></li><li><a href="#s4-2-en">The KS test: do two samples come from the same place?</a></li><li><a href="#s4-3-en">Watching twelve months</a></li></ul></li><li><a href="#s5-en">5. Retraining and rollback</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>나이트 캐피털의 45분 (2012년)</a></li></ul></li><li><a href="#s1-ko">1. 생애 주기: 직선이 아니라 순환</a></li><li><a href="#s2-ko">2. 실험 추적과 모델 레지스트리</a></li><li><a href="#s3-ko">3. 패키징과 서빙</a></li><li><a href="#s4-ko">4. 감시와 드리프트</a><ul><li><a href="#s4-1-ko">PSI: 분포가 얼마나 변했나를 숫자 하나로</a></li><li><a href="#s4-2-ko">KS 검정: 두 표본이 같은 곳에서 왔나</a></li><li><a href="#s4-3-ko">열두 달을 지켜보기</a></li></ul></li><li><a href="#s5-ko">5. 재학습과 롤백</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-train_and_serve"><span lang="en">From notebook to service</span><span lang="ko">노트북에서 서비스로</span></a></li><li><a href="#ex-drift_monitor"><span lang="en">Monitoring for drift</span><span lang="ko">드리프트 감시</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

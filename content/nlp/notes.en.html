@@ -11,6 +11,7 @@
 <div class="story">
 <h3>The Georgetown–IBM demonstration and the ALPAC report (1954, 1966)</h3>
 <p>On 7 January 1954 Georgetown University and IBM showed a computer translating Russian into English. An IBM 701 computer turned more than sixty Russian sentences into English. All the computer knew was about 250 words and endings and six rules. The sentences used in the demonstration had been chosen with care, and the system did no analysis of sentence structure, working mainly by looking words up in a dictionary. Even so, the reaction was enormous, and the developers said machine translation might be solved within three to five years.</p>
+<figure class="story-figure"><img src="media/fig-story-dictionary-swap.en.png" alt="Left to right: about 60 Russian sentences go through a drum holding about 250 words and endings plus 6 rules and come out as English sentences. Below, a note says sentence structure was not analysed and a red line says the variety of real text did not fit in the dictionary."><figcaption>Almost all the computer did in the demo was look words up and swap them. A sketch of the idea.</figcaption></figure>
 <p>But real texts were not as well behaved as the demonstration sentences. In 1966, a little over ten years later, a committee set up by the US government published the ALPAC report. It judged that ten years of research had fallen short of expectations, and the US government sharply cut its funding for machine translation. This is sometimes counted as the start of the first "AI winter".</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A timeline from 1950 to 2020. It marks the 1954 Georgetown-IBM demonstration, a 1957 to 1959 band for the promise of 'three to five years', the 1966 ALPAC report, the start of Google Translate in 2006 and its switch to neural translation in 2016."><figcaption>A timeline that puts the promise of 1954 next to what followed. The dates are checked; the heights of the bars and dots mean nothing.</figcaption></figure>
 <p>This story shows why this chapter starts with "what numbers should stand for text". Hand-built dictionaries and rules worked in a demonstration but could not cope with the variety of real language. So this chapter starts from dictionaries and moves on to counting words, counting neighbours, and learned word vectors.</p>
@@ -22,6 +23,7 @@
 <li><strong>Which numbers should stand for each piece, so that "meaning" is inside them?</strong> The numbers should tell us that "cat" and "dog" are alike and that "cat" and "refrigerator" are far apart.</li>
 </ol>
 <p>We go from hand-built dictionaries to counting words, counting neighbours, and finally learned word vectors (word2vec). Every language model you will meet later still stands on this foundation.</p>
+<figure class="note-figure"><img src="media/fig-text-to-numbers.en.png" alt="Five boxes joined by arrows: text, tokens, token IDs, vectors, language model, each with a short note underneath."><figcaption>Text is cut into pieces, given integer numbers and turned into lists of numbers before a model sees it. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Tokenization: cutting text into pieces</h2>
 <div class="intuition">
@@ -41,6 +43,7 @@
 <tr><td><strong>Subwords</strong> (parts of words)</td><td>a chosen size, e.g. 32,000–200,000</td><td>the compromise used by almost every modern model</td></tr>
 </table>
 <p>In the second cell of <a href="#ex-bpe_tokenizer">bpe_tokenizer.py</a> the sentence "the learner is learning to relearn" is cut two ways. By words it is 6 tokens; by characters it is 34 (spaces are shown as <code>_</code>). The same sentence became more than five times longer. On the other hand, with word tokens "learner" and "learning" are two unrelated items.</p>
+<figure class="note-figure"><img src="media/fig-three-cuts.en.png" alt="The sentence the learner is learning to relearn is shown in three rows: 6 words, 34 characters, and learning cut into the subwords learn, i, n, g and _."><figcaption>The same sentence takes 6 cells as words and 34 as characters. Subwords sit in between.</figcaption></figure>
 
 <h3>Inside a computer, text is already numbers</h3>
 <p>A computer already stores letters as numbers. A rule called <strong>UTF-8</strong> stores each character as 1 to 4 <strong>bytes</strong>. A byte is a whole number from 0 to 255. This is the output of the first cell.</p>
@@ -51,6 +54,7 @@
 <tr><td>🤖</td><td>1</td><td>4</td><td>240, 159, 164, 150</td></tr>
 </table>
 <p>An English letter is 1 byte, but a Korean syllable is 3. This difference becomes a cost problem below.</p>
+<figure class="note-figure"><img src="media/fig-utf8-bytes.en.png" alt="Three rows of cells. AI is 2 characters and 2 bytes, a 4-syllable Korean word is 4 characters and 12 bytes (3 cells per character), and a robot emoji is 1 character and 4 bytes."><figcaption>Each cell is one byte. A Korean syllable takes three times as many cells as an English letter.</figcaption></figure>
 
 <h3>Byte-pair encoding (BPE)</h3>
 <div class="intuition">
@@ -68,6 +72,7 @@
 <li>Count again: <code>lo+w</code> appears 3 times and wins. Merge it into <code>low</code>. Now all three words start with the block <code>low</code>.</li>
 <li>Repeat for a fixed number of merges, then stop.</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-bpe-merge-steps.en.png" alt="A table of the words low, lower and lowest in three stages. First single characters, then l and o merge into lo, then lo and w merge into low. The step 2 column is amber."><figcaption>Each merge grows one chunk, and in the end all three words start with low.</figcaption></figure>
 <p>The example does this on a corpus of 24 words. These are the first merges of its 28.</p>
 <table>
 <tr><th>Step</th><th>Pair merged</th><th>Times seen</th></tr>
@@ -85,6 +90,7 @@
 <tr><td>robot</td><td><code>r</code> + <code>o</code> + <code>b</code> + <code>o</code> + <code>t_</code></td></tr>
 </table>
 <p>A piece that was frequent in the corpus, like "learn", became one block. "robot", never seen, falls back to single characters. It still does not become "unknown", and that is the strength of subwords.</p>
+<figure class="note-figure"><img src="media/fig-bpe-unseen.en.png" alt="Four words cut into tokens: learning is learn, i, n, g, _; newest is new, est_; tokenizers is tokeniz, er, s_; robot is r, o, b, o, t_. Big chunks are amber."><figcaption>Pieces seen often stay as big chunks, while the unseen robot falls back to letters.</figcaption></figure>
 <p><strong>Real tokenizers</strong> run BPE on <strong>bytes</strong> instead of characters, so any text can be encoded with no "unknown" token. The cost is uneven: "AI" is 2 bytes, but "인공지능" is 4 characters and 12 bytes. Languages that were rare in the tokenizer's training data need more tokens per word, which makes them slower and more expensive to process.</p>
 <div class="key"><p><strong>A language model never sees letters.</strong> It sees token IDs such as <code>[learn][ing]</code>. That is why LLMs can write fluent essays yet stumble on "how many r's are in strawberry", reversing a word, or simple letter puzzles: they see blocks, not letters.</p></div>
 
@@ -110,6 +116,7 @@
 <tr><td>doc 2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>2</td><td>0</td><td>0</td></tr>
 </table>
 <p>This is the same table that <a href="#ex-tfidf_search">tfidf_search.py</a> prints. A query such as "the robot" can be turned into a vector in the same way, and cosine similarity from <a data-ch="vectors"></a> then scores how close each document is. That is the skeleton of a search engine.</p>
+<figure class="note-figure"><img src="media/fig-bag-of-words.en.png" alt="A count table with 3 documents and 10 words. The the column is amber with 2, 1 and 2. The three document sentences are written below the table."><figcaption>Each row is the vector of one document. The the column is filled in every document, so it does not tell them apart.</figcaption></figure>
 <p>There is a problem. In the example, searching "the robot" with plain word counts gives document 0 a score of 0.802, document 1 a score of 0.632, and document 2 a score of <strong>0.500</strong>. Document 2 is not about robots, yet it scores quite high. The reason is "the", which is common everywhere and so helps to tell nothing apart.</p>
 
 <h3>TF-IDF: give rare words a bigger score</h3>
@@ -130,6 +137,7 @@
 <tr><td>cleans, cat, walk …</td><td>1</td><td>log(3/1) = 1.099</td></tr>
 </table>
 <p>"the" is in all three documents, so its IDF is exactly 0. It is switched off completely.</p>
+<figure class="note-figure"><img src="media/fig-idf-bars.en.png" alt="A bar chart of the IDF of 10 words. the is 0.000, floor and robot are 0.405, and cat, cleans, learns, on, sleeps, to and walk are 1.099."><figcaption>The rarer the word, the taller the bar. The, which is in every document, is 0.</figcaption></figure>
 <p class="formula">TF-IDF(word, document) = TF × IDF = (word count ÷ words in the document) × log(N ÷ DF)</p>
 <p class="read">How to read it: "the share of the document taken by the word, times the log of the number of documents divided by the number of documents containing the word." N is the number of documents and DF is the number of documents that contain the word.</p>
 <p>Take document 0 ("the robot cleans the floor", 5 words).</p>
@@ -149,6 +157,7 @@
 <tr><td>doc 2 (the cat sleeps on the floor)</td><td>0.500</td><td>0.000</td></tr>
 </table>
 <p>The off-topic document 2 dropped from 0.500 to <strong>0.000</strong>, because "the" was switched off. For the query "robot floor", document 0 wins with 0.463, and documents 1 and 2, which each match one of the two words, tie at 0.147. The result agrees with our intuition.</p>
+<figure class="note-figure"><img src="media/fig-tfidf-scores.en.png" alt="A bar chart of the scores for the query the robot. Word counts give 0.802, 0.632 and 0.500 for documents 0, 1 and 2; TF-IDF gives 0.327, 0.208 and 0.000."><figcaption>With TF-IDF the document that has nothing to do with robots drops to 0.</figcaption></figure>
 <p>TF-IDF with cosine similarity is still a strong baseline for search, and it is the "keyword" half of the hybrid retrieval in <a data-ch="rag"></a>.</p>
 <p><strong>Going further (optional)</strong> A count vector throws away order, so "the dog bit the man" and "the man bit the dog" look the same. Also, "car" and "automobile" are different columns and so look completely unrelated. The next sections try to get past these limits.</p>
 
@@ -172,6 +181,7 @@
 <tr><td>floor</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 </table>
 <p>The "the" row is (0, 1, 0, 1, 1): next to "the" came cat, on and floor. That row is a vector for "the". With a big corpus every word gets such a row, and words with similar neighbours get similar rows.</p>
+<figure class="note-figure"><img src="media/fig-window-pairs.en.png" alt="Six words of the sentence the cat sleeps on the floor are joined by two-way arrows. Below, the row for the, (0, 1, 0, 1, 1), is a table with the cat, on and floor cells coloured amber."><figcaption>Counting the neighbouring pairs gives the row for the.</figcaption></figure>
 <p><a href="#ex-word_vectors">word_vectors.py</a> does the same on 3,600 sentences with 42 distinct words. The sentences are fake text made from templates. Random words fill the blanks: 5 animals (cat, dog, horse, rabbit, tiger), 5 foods (rice, bread, noodles, apple, soup) and 5 cities (seoul, busan, paris, tokyo, london). The methods are <strong>never told</strong> that a word is an animal. A little extra structure is added: some animals have a favourite food (rabbit and horse like apple, dog likes bread, cat likes soup). We will see whether that structure shows up.</p>
 
 <h3>The common-word problem and PPMI</h3>
@@ -183,6 +193,7 @@
 <dt>PPMI (positive PMI)</dt><dd>PMI with every negative value replaced by 0</dd>
 </dl></div>
 <p>Let us invent numbers. Suppose the share of word pairs that are (rabbit, hungry) is 0.002, rabbit makes up 0.01 of all words and hungry makes up 0.05. If the two were unrelated, their pair share would be 0.01 × 0.05 = 0.0005. The real share is 0.002, which is 4 times chance, so the PMI is positive (log 4). If instead the real share were one quarter of chance, the PMI would be negative, and PPMI would turn it into 0.</p>
+<figure class="note-figure"><img src="media/fig-pmi-idea.en.png" alt="Two bars for (rabbit, hungry). The rate expected by chance, 0.01 × 0.05 = 0.0005, is short; the actual rate, 0.002, is four times as long."><figcaption>When the actual rate is 4 times chance, PMI is positive. A sketch of the idea.</figcaption></figure>
 <p class="formula">PMI(x, y) = log [ P(x, y) ÷ ( P(x) · P(y) ) ]</p>
 <p class="read">How to read it: "the PMI of words x and y is the log of the probability P(x, y) that they appear together, divided by the probability of x times the probability of y." The bottom, P(x)·P(y), is how often they would appear together if unrelated. A fraction above 1 gives a positive log, exactly 1 gives 0, and below 1 gives a negative one.</p>
 <p>The example lists the neighbours of "rabbit" in two ways.</p>
@@ -192,6 +203,7 @@
 <tr><td>PPMI</td><td>my, hungry, near, chased</td></tr>
 </table>
 <p>By count "the" is first. With PPMI "the" disappears, and words that are typical of the sentence templates that contain rabbit ("my rabbit is hungry") move up.</p>
+<figure class="note-figure"><img src="media/fig-count-vs-ppmi.en.png" alt="Two lists of the top 4 neighbours of rabbit. By raw count: the, ate, near, chased. By PPMI: my, hungry, near, chased. The is red; my and hungry are green."><figcaption>PPMI drops the common the and lifts the words that are typical of rabbit sentences.</figcaption></figure>
 
 <h3>SVD: squeezing a long row into a short one</h3>
 <div class="intuition">
@@ -209,7 +221,9 @@
 <tr><td>rice</td><td>noodles 1.0, bread 1.0, soup 1.0, apple 0.99</td></tr>
 <tr><td>seoul</td><td>london 1.0, tokyo 1.0, paris 1.0, busan 1.0</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-svd-shrink.en.png" alt="At the top is a long row of 42 cells with only a few coloured amber. An arrow labelled SVD points to a short vector of 10 cells below."><figcaption>SVD shrinks a long, mostly-zero row into 10 cells that keep the essence. A sketch of the idea.</figcaption></figure>
 <p>Animals gather with animals, foods with foods, cities with cities, although nobody said which word is which. Words that fill the same places in sentences ended up close together.</p>
+<figure class="note-figure"><img src="media/fig-groups-emerge.en.png" alt="Three dashed boxes: animals (cat, dog, horse, rabbit, tiger), foods (rice, bread, noodles, apple, soup) and cities (seoul, busan, paris, tokyo, london)."><figcaption>Nobody told the method, yet words of the same kind ended up close together.</figcaption></figure>
 
 <h2>4. word2vec: predicting instead of counting</h2>
 <div class="intuition">
@@ -224,6 +238,7 @@
 <dt>epoch</dt><dd>one pass over all the training data</dd>
 </dl></div>
 <p>The network's first weight matrix is the <strong>embedding layer</strong>. If you write a word as a long vector with a 1 in its own place and 0 elsewhere (a one-hot vector) and multiply by this matrix, you just select one row. So in practice it is a lookup table, and that row <em>is</em> the word's vector. In the example <code>W_in</code> is this table: 42 words, 10 numbers each, starting as small random numbers.</p>
+<figure class="note-figure"><img src="media/fig-embedding-lookup.en.png" alt="The 10-column table W_in with five word rows shown. The rabbit row is amber and an arrow takes it out as a 10-cell vector, the vector of rabbit."><figcaption>Taking one row of the table by the word's number gives the word's vector. A sketch of the idea.</figcaption></figure>
 <p>Predicting the whole vocabulary at once (a softmax) is too expensive when there are tens of thousands of words, so word2vec uses <strong>negative sampling</strong>.</p>
 <ol>
 <li>Take a real (word, context) pair from the corpus, e.g. (rabbit, hungry). The right answer is "real neighbour" (1).</li>
@@ -231,7 +246,9 @@
 <li>Put the dot product of the two vectors through a sigmoid (a function that squeezes any number into 0 to 1) to predict "the chance this pair is real".</li>
 <li>Move the vectors a little, by as much as the prediction was wrong: pull real pairs together, push fake pairs apart.</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-skipgram-pairs.en.png" alt="Arrows run from rabbit on the left to six words on the right. hungry, with a green solid arrow, is a real neighbour (answer 1); london, rice, busan, soup and tokyo, with red dashed arrows, are fakes (answer 0)."><figcaption>One real pair plus five fake pairs make six yes/no questions. A sketch of the idea.</figcaption></figure>
 <p>One huge multi-class problem becomes six small yes/no problems, the same kind as logistic regression in <a data-ch="supervised-1"></a>. There are 49,136 neighbour pairs, and we train for 3 epochs. The average loss (the size of the mistakes) per pair goes 1.810, 1.694, 1.730. The small rise at the end comes from the random fake pairs being different every time; this much wobble is normal.</p>
+<figure class="note-figure"><img src="media/fig-loss-epochs.en.png" alt="A line chart of the average loss per pair at epochs 1, 2 and 3: 1.810, 1.694 and 1.730."><figcaption>The loss falls and then rises a little in the third epoch, a wobble caused by drawing different fake pairs each time.</figcaption></figure>
 <p>These are the neighbours after training.</p>
 <table>
 <tr><th>Word</th><th>Nearest neighbours (cosine similarity)</th></tr>
@@ -241,6 +258,7 @@
 <tr><td>seoul</td><td>london 0.99, paris 0.99, tokyo 0.99, busan 0.97</td></tr>
 </table>
 <p>Like PPMI + SVD, it groups animals, foods and cities. There is one more interesting detail: "apple" is closer to "bread" and "soup" (0.99, 0.98) than to "rice" and "noodles" (0.85, 0.84). Remember the extra structure we put in: rabbits and horses eat apple, dogs eat bread, cats eat soup. Those are the foods that appear in sentences with animals; rice and noodles never do. The model picked up even this fine difference.</p>
+<figure class="note-figure"><img src="media/fig-apple-neighbours.en.png" alt="Bars of cosine similarity to apple. bread 0.99 and soup 0.98 are amber; rice 0.85 and noodles 0.84 are blue."><figcaption>Bread and soup, which the animals eat together with apple, are closer to apple than rice and noodles are.</figcaption></figure>
 <p>Real word2vec models, trained on billions of words with 100 to 300 dimensions, are famous for <strong>analogies</strong> such as king − man + woman ≈ queen. Compare them with the hand-made toy vectors of <a data-ch="vectors"></a>: there we wrote the features ourselves; here the machine learns the features on its own.</p>
 <table>
 <tr><th></th><th>Count-based (PPMI + SVD)</th><th>Prediction-based (word2vec)</th></tr>
@@ -259,6 +277,7 @@
 <dt>contextual vector</dt><dd>the same word gets a different vector depending on the sentence</dd>
 </dl></div>
 <p>A word2vec vector is <em>static</em>: "bank" has one vector whether it means a river bank or a savings bank, so the two meanings are blended into one. Recurrent networks (<a data-ch="sequences"></a>) and then attention and transformers (<a data-ch="attention"></a>, <a data-ch="transformers"></a>) compute <strong>contextual</strong> vectors that depend on the whole sentence. But they all keep the same first step: a tokenizer turns text into token IDs, and an embedding layer turns each ID into a learned vector. The embeddings of user and item IDs in a recommender (<a data-ch="recommender"></a>) are the same idea applied to a different vocabulary.</p>
+<figure class="note-figure"><img src="media/fig-static-vs-contextual.en.png" alt="On the left (static vector) the bank of the river sentence and the bank of the account sentence both go to one vector. On the right (contextual vector) the two sentences go to vector 1 and vector 2."><figcaption>A static vector blends both meanings into one; a contextual vector gives a different vector for each sentence. A sketch of the idea.</figcaption></figure>
 
 <div class="key">
 <p><strong>Summary of this chapter</strong></p>

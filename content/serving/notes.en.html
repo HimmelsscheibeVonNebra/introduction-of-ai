@@ -8,6 +8,7 @@
 <div class="intuition">
 <p>Training is writing the cookbook; serving is running the restaurant. However good the book, when hundreds of guests order at once the kitchen jams, the pantry (memory) runs short, and dishes arrive late. Why a chatbot streams text a line at a time, why long conversations cost more, and why the same question gets a slightly different answer every time all come from this "kitchen situation".</p>
 </div>
+<figure class="note-figure"><img src="media/fig-restaurant-kitchen.en.png" alt="A cookbook (the trained model) on the left, a kitchen (GPU) in the middle with a pantry (memory) below it, and three guests (users) on the right. Orders (questions) go from the guests to the kitchen and dishes (answers) come back."><figcaption>Training is writing the cookbook; serving is running the restaurant with it. A clogged kitchen or a small pantry means slow dishes. A sketch of the idea.</figcaption></figure>
 <p>After this chapter you will know three things. First, what the chatbot's "creativity dial" (temperature) actually changes. Second, why a big model eats so much memory and how to reduce that. Third, that "fast" is not one goal but several goals that pull against each other when you design a service.</p>
 <p>Two words first.</p>
 <div class="terms"><dl>
@@ -20,6 +21,7 @@
 <h3>Erlang and the Copenhagen telephone exchange (1909)</h3>
 <p>In the early 1900s, telephones were spreading fast in Copenhagen, Denmark. The mathematician Agner Krarup Erlang worked for the Copenhagen Telephone Company from 1908. The exchange had a constant worry. How many lines should it install? Too few, and callers wait. Too many, and expensive lines sit idle.</p>
 <p>Erlang is said to have taken his own measurements instead of staying at his desk. In a 1909 paper he showed that when calls arrive at random, their number follows the Poisson distribution. In papers of 1917 and 1920 he went on to give formulas for how often calls are lost and how long callers wait. His name lives on in "erlang", the unit of telephone traffic.</p>
+<figure class="story-figure"><img src="media/fig-story-exchange-dilemma.en.png" alt="Top: a timeline with 1908, 1909, 1917 and 1920, and today, showing his job at the telephone company, the Poisson paper, the papers on dropped calls and waiting time, and the unit the erlang. Bottom: on the left two lines and five waiting people; on the right six lines of which four sit idle."><figcaption>Erlang's work grew out of the exchange's dilemma: too few lines is bad, and so are too many. A sketch of the idea.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.en.png" alt="A line chart. The horizontal axis is load, the share of time the line is busy. The vertical axis is the average wait. At 50% load the wait is one call length, at 90% it is nine, and near 100% the curve climbs almost straight up."><figcaption>The red line is the average wait when call lengths vary at random: 1x at 50% load and 9x at 90%. The lines come from formulas and the dots from a small simulation run by the script that drew this picture.</figcaption></figure>
 <p>LLM serving is the same problem. Requests arrive at random, and a GPU can handle only so much at once. When a server is nearly full, a small delay makes the line grow very fast. That is why it pays to leave some spare room instead of filling a server to 100%, and the talk of latency, throughput and goodput in section 5 starts from this curve.</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Agner_Krarup_Erlang">Wikipedia — Agner Krarup Erlang</a> · <a href="https://en.wikipedia.org/wiki/Queueing_theory">Wikipedia — Queueing theory</a></p>
@@ -48,6 +50,7 @@
 <tr><td>map</td><td>0.5</td><td>1.65</td><td>1.65 / 11.76 = 0.14</td></tr>
 <tr><td colspan="2"><strong>Total</strong></td><td><strong>11.76</strong></td><td><strong>1.00</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-softmax-steps.en.png" alt="Three rows: robot, lab and map. Scores 2.0, 1.0 and 0.5 become e to the power of the score, 7.39, 2.72 and 1.65, which are divided by the sum 11.76 to give probabilities 0.63, 0.23 and 0.14, drawn as green bars."><figcaption>Three steps turn scores into probabilities that add up to 1. The highest score, robot, also gets the largest probability.</figcaption></figure>
 <p>Temperature divides the scores first. At T = 0.5 the scores double to 4.0, 2.0, 1.0 and the gaps widen; at T = 2 they halve to 1.0, 0.5, 0.25 and the gaps shrink.</p>
 <p class="formula">p<sub>i</sub> = e<sup>z<sub>i</sub> / T</sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub> / T</sup></p>
 <p class="read">How to read it: "the probability p<sub>i</sub> of candidate i is e raised to candidate i's score z<sub>i</sub> divided by T, divided by the sum (Σ) of the same quantity over all candidates j." The bottom is the sum over all candidates, so the results always add up to 1.</p>
@@ -58,6 +61,7 @@
 <tr><td>1.0</td><td>0.63</td><td>0.23</td><td>0.14</td></tr>
 <tr><td>2.0</td><td>0.48</td><td>0.29</td><td>0.23</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-temperature-bars.en.png" alt="For each of robot, lab and map there are three bars. At T = 0.5 they are 0.84, 0.11 and 0.04; at T = 1 they are 0.63, 0.23 and 0.14; at T = 2 they are 0.48, 0.29 and 0.23."><figcaption>At a low temperature the robot bar towers over the others; at a high temperature the three bars look alike.</figcaption></figure>
 <p>A low temperature grows the leader's share (0.84) and a high temperature makes everyone similar (0.48 against 0.23). As T goes toward 0 it becomes practically greedy decoding. That is why "temperature 0" is used when you want the same answer to the same question every time.</p>
 
 <h3>Comparing four rules on a tiny language model</h3>
@@ -77,7 +81,9 @@
 <tr><td>top-k, k = 3</td><td>0.69</td><td>20</td></tr>
 <tr><td>top-p, p = 0.9</td><td>0.80</td><td>20</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-rules-diversity.en.png" alt="A horizontal bar chart of five rules. The share of distinct word pairs is 0.20 for greedy, 0.80 for T = 0.7, 0.95 for T = 1.5, 0.69 for top-k and 0.80 for top-p. Greedy gives only 1 different text out of 20; the others give 20 out of 20."><figcaption>Greedy repeats itself, so its bar is short; T = 1.5 has the longest bar but makes no sense.</figcaption></figure>
 <p>Greedy decoding repeats "the robot a student ." forever, and 20 runs give just one text. T = 1.5 has the highest variety, 0.95, but its text ("the robot answers a a student writes map shows robots to the …") makes no sense, because many unlikely words together add up to a real probability. Top-k and top-p cut off this "long tail", keeping variety while reducing silliness. When you need repeatable results use temperature 0 (greedy); for creative writing use sampling. The same mechanism can also <em>constrain</em> output, for example by masking every token that would break JSON grammar (<a data-ch="prompting"></a>).</p>
+<figure class="note-figure"><img src="media/fig-cut-the-tail.en.png" alt="Left: the counts after the word the, robot 5, lab 3, map 3, route 2, student 2, library 2, question 1, report 1, book 1, with only the top three kept in green (top-k). Right: the probabilities 0.63, 0.23 and 0.14 stacked up to a line at p = 0.8, keeping only robot and lab (top-p)."><figcaption>top-k cuts the long tail by count and top-p cuts it by the sum of probabilities. p = 0.8 is just an example value.</figcaption></figure>
 
 <h2>2. Prefill and decode: the reading phase and the writing phase</h2>
 <div class="intuition">
@@ -91,7 +97,9 @@
 <dt>memory bandwidth</dt><dd>how much data can be read from memory per second</dd>
 </dl></div>
 <p>In prefill, hundreds of prompt tokens go through the model together, so the hardware works efficiently on big matrices. In decode, every single token requires <strong>reading all of the model's weights from memory</strong>, while the calculation for that one token is small. So decode is limited not by calculating power but by <em>how fast data can be read from memory</em>.</p>
+<figure class="note-figure"><img src="media/fig-prefill-decode.en.png" alt="Top, prefill: prompt tokens 1 to 4 join into a single pass through the model, which produces the first token. Bottom, decode: the first token, then tokens 2, 3 and 4, linked one after another by arrows."><figcaption>Reading happens all at once and writing one token at a time. Prefill sets the time to the first token and decode sets the gap between tokens. A sketch of the idea.</figcaption></figure>
 <p>Let us feel this with numbers. This is an assumption (not a real machine's value). If memory can be read at 100 GB per second and the weights are 14 GB (7 billion parameters at 16 bits), then reading them for each token takes 14 / 100 = 0.14 seconds: about 7 tokens per second. If the weights are 3.5 GB (4 bits), it takes 3.5 / 100 = 0.035 seconds: about 28 tokens per second. That is why fewer bytes means more speed (section 4).</p>
+<figure class="note-figure"><img src="media/fig-memory-read-speed.en.png" alt="A 14 GB set of 16-bit weights takes 14 ÷ 100 = 0.14 s and gives about 7 tokens a second; 3.5 GB of 4-bit weights takes 3.5 ÷ 100 = 0.035 s and gives about 28 tokens a second. The box length is proportional to the size."><figcaption>With the assumed read speed of 100 GB per second, a quarter of the bytes means four times the token speed. These are not values of a real machine.</figcaption></figure>
 <p>The experiment in <a href="#ex-kv_cache">kv_cache.py</a> has the same shape. Prefill of a 256-token prompt costs very little per token, while one decode step costs tens of times more per token (exact times differ from computer to computer).</p>
 
 <h2>3. The KV cache: never repeat a calculation</h2>
@@ -113,8 +121,9 @@
 <tr><td>new token 3</td><td>6</td><td>1</td></tr>
 <tr><td><strong>Total</strong></td><td><strong>15</strong></td><td><strong>7</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-cache-count.en.png" alt="Two groups of squares. Without a cache each new token costs 4, 5 and 6 squares, 15 in total; with a cache the prompt costs 4 squares and each new token 1, 7 in total."><figcaption>Without a cache the work grows with every step; with a cache only the new token is processed. One square is one position.</figcaption></figure>
 <p>The first lines of the example's output are exactly 15 and 7. Counting the same way at the real experiment's size (a 256-token prompt and 128 new tokens) gives 40,896 without the cache and 384 with it, because without a cache every step gets heavier as the text grows.</p>
-<p>Timing a small decoder, the loop with the cache and the loop without it write <strong>exactly the same tokens</strong> (the first output line says True) and the cached one is about 10 times faster. The positions differ by almost 100 times while the time differs by only about 10 times, because each decode step has a fixed cost of reading the weights that does not shrink with the number of positions. The cache is not an approximation; it is a pure shortcut.</p>
+<p>Timing a small decoder, the loop with the cache and the loop without it write <strong>exactly the same tokens</strong> (the first output line says True) and the cached one is about 16 times faster (your timings will differ). The positions differ by more than 100 times while the time differs by only about 16 times, because each decode step has a fixed cost of reading the weights that does not shrink with the number of positions. The cache is not an approximation; it is a pure shortcut.</p>
 
 <h3>The price is memory</h3>
 <p>The cache is not free. <em>For each sequence (conversation)</em> we must store a key and a value for every layer, every token and every number of the width.</p>
@@ -127,7 +136,9 @@
 <tr><td>32,000 tokens</td><td>16.8 GB</td></tr>
 <tr><td>128,000 tokens</td><td>67.1 GB</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-cache-growth.en.png" alt="Three bars: a 4,000-token context needs 2.1 GB, a 32,000-token context 16.8 GB and a 128,000-token context 67.1 GB."><figcaption>The KV cache of a single sequence grows quickly with the context length, and every user needs their own.</figcaption></figure>
 <p>By hand, the first row is 2 × 32 × 4,000 × 4,096 × 2 = 2,097,152,000 bytes, about 2.1 GB. With long contexts the cache, not the weights, becomes the main memory cost. Remember too that every sequence needs its own cache when there are many users.</p>
+<figure class="note-figure"><img src="media/fig-cache-formula.en.png" alt="Five boxes 2, 32, 4,000, 4,096 and 2 joined by multiplication signs, labelled keys and values, layers, tokens, width and bytes per number. A green box below reads 2,097,152,000 bytes, about 2.1 GB."><figcaption>Each box of the formula is named. Multiplying them gives 2.1 GB, the first row for a 4,000-token context.</figcaption></figure>
 <p>Ways to reduce it:</p>
 <ul>
 <li><strong>Grouped-query attention</strong>: several query heads share one key/value head, so there are fewer keys and values to store.</li>
@@ -156,6 +167,7 @@
 <tr><td>0.70</td><td>7.0</td><td>7</td><td>0.7</td><td>0.0</td></tr>
 <tr><td>−0.21</td><td>−2.1</td><td>−2</td><td>−0.2</td><td>−0.01</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-quantize-steps.en.png" alt="Two calculation chains. The top one divides −0.32 by 0.1 to get −3.2, rounds to −3 (stored) and multiplies by 0.1 to get −0.3, an error of −0.02. The bottom one turns 0.06 into 0.6, 1 and 0.1, an error of −0.04, the largest."><figcaption>Only the small integer in the middle and the scale 0.1 are stored. The gap between the restored and the original value is the error.</figcaption></figure>
 <p>The scale is 0.70 / 7 = 0.1. All we store is five small integers and one scale, and the error is at most 0.04. This is the first part of <a href="#ex-quantization">quantization.py</a>.</p>
 <p>Decode is limited by reading the weights (section 2), so fewer bytes give not just less memory but also faster tokens. The weight memory of a model with 7 billion parameters is as follows. The calculation is parameters × bits ÷ 8.</p>
 <table>
@@ -165,6 +177,7 @@
 <tr><td>int8 (8 bits)</td><td>7.0 GB</td></tr>
 <tr><td>int4 (4 bits)</td><td>3.5 GB</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-weight-memory.en.png" alt="Four bars. Seven billion weights need 28.0 GB as float32, 14.0 GB as bfloat16, 7.0 GB as int8 and 3.5 GB as int4."><figcaption>Every time the number of bits halves, the memory halves too.</figcaption></figure>
 
 <h3>The unit of the scale matters</h3>
 <p>The example builds a random matrix with a few very large outliers, as real LLM weights have, and compares errors. The error is "size of (original − quantised) ÷ size of original". If the whole matrix shares one scale, a few big outliers decide the scale for everything, and all the other small values get crushed.</p>
@@ -174,6 +187,7 @@
 <tr><td>int4</td><td>0.858</td><td>0.352</td></tr>
 <tr><td>int2</td><td>0.954</td><td>0.766</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-scale-unit.en.png" alt="Left: two grids. The upper one uses a single scale (per-tensor); the lower one uses a scale s1 to s4 for each row (per-channel); one outlier cell is marked. Right: a bar chart with errors of 0.129 and 0.026 for int8, 0.858 and 0.352 for int4, and 0.954 and 0.766 for int2."><figcaption>A scale per row lowers the error at every bit width. The grids on the left are a sketch of the idea.</figcaption></figure>
 <p>With a scale per row (channel), an outlier spoils only its own row. So the error falls from 0.129 to 0.026 for int8, and from 0.858 to 0.352 for int4.</p>
 
 <h3>The error a neural network can take</h3>
@@ -186,6 +200,7 @@
 <tr><td>int3 (per-channel)</td><td>0.969</td></tr>
 <tr><td>int2 (per-channel)</td><td>0.717</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-accuracy-vs-bits.en.png" alt="Five bars. Test accuracy is 0.972 for float32, 0.972 for int8, 0.970 for int4, 0.969 for int3 and 0.717 for int2, and only the int2 bar is red and low."><figcaption>Accuracy barely changes down to 3 bits and then collapses at 2 bits.</figcaption></figure>
 <p>With 8, 4 and even 3 bits there is almost no loss, then at 2 bits (every weight is −1, 0 or +1 times the scale) it collapses. Real methods give each small group of weights its own scale and use calibration data to choose which errors matter most. Large language models are more sensitive than this little network, so 8 and 4 bits are the common choices.</p>
 
 <h2>5. Latency, throughput and batching</h2>
@@ -205,8 +220,11 @@
 <tr><td>1</td><td>0.14 s</td><td>1 / 0.14 ≈ 7</td></tr>
 <tr><td>8</td><td>0.14 s</td><td>8 / 0.14 ≈ 57</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-batching-gain.en.png" alt="Two rows. With 1 user, reading the weights takes 0.14 s and gives one green square, 1 ÷ 0.14 ≈ 7 tokens a second. With 8 users the same 0.14 s gives eight green squares, 8 ÷ 0.14 ≈ 57 tokens a second."><figcaption>The time to read the weights stays the same, but eight times as many tokens come out of each step.</figcaption></figure>
 <p>The same machine has 8 times the throughput. Of course, a bigger batch means more calculation and more cache memory, one cache per user (section 3), so beyond some point each step gets slower and users' latency grows. Modern servers use <em>continuous batching</em>, slipping new requests into the running batch at every step instead of waiting for it to finish, and since prefill and decode load the hardware so differently, they are sometimes run on different machines.</p>
+<figure class="note-figure"><img src="media/fig-continuous-batching.en.png" alt="Left: requests A, B and C run for different lengths and the free slots after B and C stay idle. Right: new requests D and E move straight into those free slots."><figcaption>Continuous batching puts a new request into a finished request's slot at once, which cuts idle time. A sketch of the idea.</figcaption></figure>
 <p>So throughput alone is not enough. An assumed example: server A makes 1,000 tokens per second but only 40% of its requests meet the latency target, while server B makes 700 tokens per second and 90% of its requests meet it. Goodput is 1,000 × 0.4 = 400 for A and 700 × 0.9 = 630 for B. It is B, not A with the bigger number, that is really serving better.</p>
+<figure class="note-figure"><img src="media/fig-goodput-bars.en.png" alt="Bars for servers A and B. A has a throughput of 1,000 but only 40% met the latency target, so its goodput is 400; B has 700 and 90%, so its goodput is 630."><figcaption>A has the larger throughput, but B has the larger goodput.</figcaption></figure>
 <div class="key"><p><strong>Measure goodput, not just throughput.</strong> Tokens per second mean something only if those requests also met their latency targets. A server that doubles its throughput by making every user wait twice as long for the first token can end up properly serving fewer people.</p></div>
 <p>The hardware side (GPU memory bandwidth, parallelism across several GPUs, edge devices) continues in <a data-ch="ai-systems"></a>.</p>
 

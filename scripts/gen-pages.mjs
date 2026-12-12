@@ -77,10 +77,88 @@ for (const ch of chapters) {
       const label = lang === "ko" ? `${t.num}장` : `Chapter ${t.num}`;
       return `<a class="xref" href="../${id}/" title="${esc(t.title[lang])}">${label}</a>`;
     });
+    // ids on the headings, and the outline for the "In this chapter" card
+    ch.toc = ch.toc || {};
+    ch.toc[lang] = outline(ch, lang);
+    // pictures load as the reader gets near them
+    ch.notes[lang] = ch.notes[lang].replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async" ');
   }
 }
 const readyCount = chapters.filter((c) => c.ready).length;
 const exampleCount = chapters.reduce((n, c) => n + (c.ready ? c.meta.examples.length : 0), 0);
+// pictures a reader sees in one language: those in the notes plus the plots the examples draw
+const pictureCount = chapters.reduce(
+  (n, c) => n + (c.ready ? (c.notes.ko.match(/<img /g) || []).length + c.meta.examples.reduce((k, e) => k + (e.images || []).length, 0) : 0),
+  0
+);
+
+// Give the headings of a chapter's notes ids and return its outline:
+// [{ id, text, kind }] with kind "section" (numbered <h2>), "sub" (<h3>), "story" (the story box) or "other".
+// The two languages sit on the same page, so ids end in -en or -ko.
+function outline(ch, lang) {
+  const items = [];
+  const plain = (t) => t.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  let section = "top";
+  let subs = 0;
+  let others = 0;
+  let stories = 0;
+  let html = ch.notes[lang].replace(
+    /<h2>([\s\S]*?)<\/h2>|<div class="story">(\s*)<h3>([\s\S]*?)<\/h3>|<h3>([\s\S]*?)<\/h3>/g,
+    (m, h2, gap, storyTitle, h3) => {
+      if (h2 !== undefined) {
+        const text = plain(h2);
+        const num = text.match(/^(\d+)\./);
+        section = num ? `s${num[1]}` : /^(연습 문제|Exercises)$/.test(text) ? "exercises" : `h${++others}`;
+        subs = 0;
+        items.push({ id: `${section}-${lang}`, text, kind: num ? "section" : "other" });
+        return `<h2 id="${section}-${lang}">${h2}</h2>`;
+      }
+      if (storyTitle !== undefined) {
+        const id = `story${stories++ ? stories : ""}-${lang}`;
+        items.push({ id, text: plain(storyTitle), kind: "story" });
+        return `<div class="story" id="${id}">${gap}<h3>${storyTitle}</h3>`;
+      }
+      const id = `${section}-${++subs}-${lang}`;
+      items.push({ id, text: plain(h3), kind: "sub" });
+      return `<h3 id="${id}">${h3}</h3>`;
+    }
+  );
+  // the chapter summary is the last "key" box before the exercises
+  const ex = html.indexOf(`<h2 id="exercises-${lang}">`);
+  const k = html.lastIndexOf('<div class="key">', ex < 0 ? html.length : ex);
+  if (k >= 0 && /이 장의 요약|ummary/.test(html.slice(k, k + 160))) {
+    html = html.slice(0, k) + `<div class="key" id="summary-${lang}">` + html.slice(k + '<div class="key">'.length);
+    const at = items.findIndex((it) => it.id === `exercises-${lang}`);
+    items.splice(at < 0 ? items.length : at, 0, { id: `summary-${lang}`, text: lang === "ko" ? "이 장의 요약" : "Chapter summary", kind: "other" });
+  }
+  ch.notes[lang] = html;
+  return items;
+}
+
+// The "In this chapter" card: sections, sub-headings, the story, the summary, the exercises and the examples.
+function tocCard(ch, exLinks) {
+  const list = (lang) => {
+    const top = [];
+    for (const it of ch.toc[lang]) {
+      if ((it.kind === "sub" || it.kind === "story") && top.length) top[top.length - 1].children.push(it);
+      else top.push({ ...it, children: [] });
+    }
+    const link = (it) =>
+      `<a href="#${it.id}">${it.kind === "story" ? `<span class="toc-tag">${lang === "ko" ? "옛날 이야기" : "Story"}</span>` : ""}${esc(it.text)}</a>`;
+    return top
+      .map((it) => `<li>${link(it)}${it.children.length ? `<ul>${it.children.map((c) => `<li>${link(c)}</li>`).join("")}</ul>` : ""}</li>`)
+      .join("");
+  };
+  return `
+      <section class="card chapter-toc">
+        <h2>${biText({ en: "In this chapter", ko: "이 장의 목차" })}</h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en">${list("en")}</ul>
+          <ul lang="ko">${list("ko")}</ul>
+          <ul><li><a href="#examples">${biText({ en: "Examples", ko: "예제" })}</a><ul>${exLinks}</ul></li></ul>
+        </nav>
+      </section>`;
+}
 
 function readOr(p) {
   return fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "";
@@ -214,8 +292,8 @@ ${topbar("", null)}
         <a class="btn" href="#${data.parts[0].id}">${biText({ en: "Browse the chapters", ko: "목차 보기" })}</a>
       </div>
       <p class="hero-stats">${biText(readyCount === chapters.length ? {
-        en: `7 parts · ${chapters.length} chapters · ${exampleCount} examples · Colab notebooks in English and Korean`,
-        ko: `7부 · ${chapters.length}개 장 · 예제 ${exampleCount}개 · 한국어·영어 Colab 노트북`,
+        en: `7 parts · ${chapters.length} chapters · ${pictureCount} pictures · ${exampleCount} examples · Colab notebooks in English and Korean`,
+        ko: `7부 · ${chapters.length}개 장 · 그림 ${pictureCount}개 · 예제 ${exampleCount}개 · 한국어·영어 Colab 노트북`,
       } : {
         en: `7 parts · ${chapters.length} chapters · ${readyCount} published so far · ${exampleCount} examples`,
         ko: `7부 · ${chapters.length}개 장 · 현재 ${readyCount}개 장 공개 · 예제 ${exampleCount}개`,
@@ -375,11 +453,7 @@ ${notes}
           en: "The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.",
           ko: "노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.",
         })}</p>
-      </section>
-      <section class="card side-toc">
-        <h2>${biText({ en: "Examples", ko: "예제" })}</h2>
-        <ol>${exLinks}</ol>
-      </section>` + side;
+      </section>${tocCard(ch, exLinks)}` + side;
   } else {
     side = booksCard(ch);
     main = `
@@ -447,7 +521,7 @@ chapters.forEach((ch, i) => {
   fs.writeFileSync(path.join(dir, "index.html"), chapterPage(ch, i));
 });
 fs.writeFileSync(path.join(ROOT, "404.html"), notFound());
-console.log(`${chapters.length} chapters (${readyCount} written, ${exampleCount} examples)`);
+console.log(`${chapters.length} chapters (${readyCount} written, ${exampleCount} examples, ${pictureCount} pictures)`);
 const noNb = chapters.filter((c) => c.ready && !c.hasNotebook).map((c) => c.id);
 if (noNb.length) console.log("no notebook yet:", noNb.join(", "));
 

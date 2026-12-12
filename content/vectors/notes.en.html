@@ -9,6 +9,8 @@
 <p>A computer does not understand photos, words or people. It understands numbers. So AI first turns everything into a <strong>list of numbers</strong>. That list is a <strong>vector</strong>, and a stack of vectors arranged as a table is a <strong>matrix</strong>. Think of one row of a spreadsheet as a vector and the whole sheet as a matrix.</p>
 </div>
 <p>Almost everything in this course is built from these two. A photo is a matrix of pixel brightnesses; inside a language model such as ChatGPT a word is a vector of thousands of numbers; and a neural network's "knowledge" is the numbers inside huge matrices. This chapter only covers a few calculations, but every later chapter stands on them.</p>
+<figure class="note-figure"><img src="media/fig-sheet-and-row.en.png" alt="On the left, a single row of three cells (7, 3, 1); on the right, a 3×3 table of three stacked rows (7 3 1 / 5 6 3 / 8 2 0). The first row has the same colour in both, and the arrow between them says stack rows."><figcaption>One row is a vector; the whole table of stacked rows is a matrix. A sketch of the idea.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-everything-to-numbers.en.png" alt="Three columns. A photo is a 3×3 grid of cells with different brightness; the word king becomes (0.9, 0.8, 0.1, 0.0) through an arrow; a student becomes [7, 3, 1] through an arrow."><figcaption>A photo, a word and a person all turn into lists or tables of numbers. A sketch of the idea.</figcaption></figure>
 
 <h2>1. Vectors: ordered lists of numbers</h2>
 <div class="intuition">
@@ -20,12 +22,14 @@
 <dt>dimension</dt><dd>how many components there are; (7, 3, 1) is 3-dimensional</dd>
 <dt>feature</dt><dd>the property a component stands for — here sleep, study and coffee</dd>
 </dl></div>
+<figure class="note-figure"><img src="media/fig-student-vector.en.png" alt="An arrow leads from a person shape on the left to three boxes holding 7, 3 and 1. Above them: sleep (hours), study (hours), coffee (cups); below them: component 1, 2 and 3."><figcaption>Alice's night becomes a vector with three slots. The order of the slots never changes.</figcaption></figure>
 <div class="story">
 <h3>The scratch on Broom Bridge and the birth of vectors (1843)</h3>
 <p>On Monday 16 October 1843 the Irish mathematician William Rowan Hamilton was walking with his wife along the Royal Canal in Dublin, on the way to a meeting of the Royal Irish Academy. For a long time he had been stuck on one problem: to find new numbers that could handle points in three-dimensional space, the way complex numbers handle points on a flat plane. He later wrote that the problem had haunted him for at least fifteen years.</p>
 <p>As the story goes, the answer flashed into his mind as he reached the bridge. Hamilton described it as a spark. He quickly cut the formula i² = j² = k² = ijk = −1 into a stone of the bridge. The new numbers, quaternions, were an ordinary number plus three parts along three directions called i, j and k. The carving wore away long ago, but since 1989 there has been a yearly walk along that route.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: a simple drawing of a stone bridge over a canal, with the formula i² = j² = k² = ijk = −1 written on a stone in the parapet. Right: three arrows i, j and k leaving one point at right angles to each other."><figcaption>The bridge is an imagined sketch, not its real look. The three arrows i, j and k on the right stand for three directions of space at right angles.</figcaption></figure>
 <p>Today quaternions are mainly used to compute 3-D rotations. From the mid-1880s, physicists such as Gibbs and Heaviside borrowed ideas and terms from quaternions and built the simpler, cleaner vector analysis, which began to push quaternions aside. The vector of this chapter, a few numbers in a fixed order treated as one arrow, is its descendant.</p>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="Four dots on a horizontal timeline: 1843, mid-1880s, 1989 and today. They are labelled: Broom Bridge, quaternions found and formula carved; Gibbs and Heaviside refine the ideas into vector analysis; an annual walk along the route begins; this chapter's vectors and quaternions for 3D rotation."><figcaption>The flow from quaternions to this chapter's vectors, in year order. A sketch of the idea.</figcaption></figure>
 <p class="story-source">Sources: <a href="https://www.maths.tcd.ie/pub/HistMath/People/Hamilton/Letters/BroomeBridge.html">Trinity College Dublin — Hamilton's letter on the discovery of quaternions</a> · <a href="https://en.wikipedia.org/wiki/History_of_quaternions">Wikipedia — History of quaternions</a> · <a href="https://en.wikipedia.org/wiki/Quaternion">Wikipedia — Quaternion</a></p>
 </div>
 <p>The key is the <strong>order</strong>. The first slot is always hours slept, the second always hours studied. That is why we can put two students' vectors side by side and compare slot by slot.</p>
@@ -34,8 +38,10 @@
 <tr><td>Alice</td><td>7</td><td>3</td><td>1</td><td>(7, 3, 1)</td></tr>
 <tr><td>Bob</td><td>5</td><td>6</td><td>3</td><td>(5, 6, 3)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-two-students.en.png" alt="A bar chart. For each of sleep, study and coffee there are two bars side by side, Alice (7, 3, 1) and Bob (5, 6, 3), with the values written above them."><figcaption>Putting matching slots side by side lets us compare two people: Alice is higher in sleep, Bob in study and coffee.</figcaption></figure>
 <p>AI uses the same idea everywhere: a house as (area, rooms, age), a coloured pixel as (red, green, blue) brightness, a word as a few hundred numbers learned from text.</p>
 <p>A 2-dimensional vector can be drawn. (3, 1) is an <strong>arrow</strong> that starts at the origin (0, 0) and goes 3 to the right and 1 up. We cannot draw 3 or more dimensions, but the arithmetic is exactly the same — so we build intuition with 2-D pictures and use the same calculations in any number of dimensions.</p>
+<figure class="note-figure"><img src="media/fig-arrow-2d.en.png" alt="On a coordinate plane, an arrow from the origin (0, 0) to the point (3, 1). Dashed lines mark 3 to the right and 1 up."><figcaption>The 2-dimensional vector (3, 1) is an arrow that goes 3 to the right and 1 up from the origin.</figcaption></figure>
 
 <h2>2. Two vector operations: adding and multiplying by a number</h2>
 <div class="intuition">
@@ -45,6 +51,9 @@
 <li><strong>Adding</strong>: add matching slots. Alice + Bob = (7+5, 3+6, 1+3) = (12, 9, 4). As arrows, this means putting one arrow's tail at the other's tip. In the example picture <code>vectors.png</code>, (3, 1) followed by (1, 2) arrives at (4, 3).</li>
 <li><strong>Multiplying by a number (scaling)</strong>: multiply every slot by the same number. 2 × Alice = (14, 6, 2). The arrow keeps its direction and becomes twice as long.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-cellwise-add.en.png" alt="Two tables. On the left: Alice 7 3 1, Bob 5 6 3, sum 12 9 4, with 7+5=12, 3+6=9, 1+3=4 written below. On the right: Alice 7 3 1 and 2 × Alice 14 6 2."><figcaption>Adding and multiplying by a number both work one slot at a time. Slots never mix.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-add-arrows.en.png" alt="On a coordinate plane, a blue arrow from the origin to (3, 1) is followed by an arrow (1, 2); a green dashed arrow from the origin to the end point (4, 3) is labelled sum (4, 3)."><figcaption>Attach the arrows tip to tail and the point you reach is the sum.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-scale-arrow.en.png" alt="Two arrows in the same direction on a coordinate plane: a short one (3, 1) and a long one, 2 × (3, 1) = (6, 2)."><figcaption>Multiplying by 2 keeps the direction and doubles the length.</figcaption></figure>
 <div class="terms"><dl>
 <dt>scalar</dt><dd>a single number, as opposed to a vector — "a value with size only"</dd>
 </dl></div>
@@ -61,10 +70,12 @@
 <tr><td>Coffee</td><td>1</td><td>3</td><td>3</td></tr>
 <tr><td colspan="3"><strong>Sum = dot product</strong></td><td><strong>56</strong></td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-dot-product.en.png" alt="Top: (7, 3, 1) · (5, 6, 3). For sleep, study and coffee there are boxes 7×5, 3×6 and 1×3, with arrows to the products 35, 18 and 3. 35 + 18 + 3 = 56."><figcaption>The products 35, 18 and 3 added together give the single number 56, the dot product.</figcaption></figure>
 <p>As a formula:</p>
 <p class="formula">x · y = x<sub>1</sub>y<sub>1</sub> + x<sub>2</sub>y<sub>2</sub> + … + x<sub>n</sub>y<sub>n</sub></p>
 <p class="read">How to read it: "x dot y is slot 1 of x times slot 1 of y, plus the product of the slot-2 values, … up to the product of the last, n-th slots." The small subscripts <sub>1</sub>, <sub>2</sub> are slot numbers.</p>
 <p>The example <a href="#ex-vector_basics">vector_basics.py</a> computes this once with a <code>for</code> loop and once with NumPy's <code>A @ B</code>. Both give 56. This habit — <strong>compute it two ways and check they agree</strong> — will serve you through the whole course.</p>
+<figure class="note-figure"><img src="media/fig-dot-parts.en.png" alt="One horizontal bar split into three pieces: sleep 35 (the longest), study 18 and coffee 3, with total = dot product 56 written below."><figcaption>The dot product 56 is built from three products, and the sleep product is the biggest.</figcaption></figure>
 <p>You will meet the dot product constantly. What a single neuron in a neural network does is exactly "the dot product of the input vector with a weight vector" (<a data-ch="neural-nets"></a>).</p>
 
 <h2>4. Length and cosine similarity: how alike are two things?</h2>
@@ -75,6 +86,7 @@
 <p class="formula">‖x‖ = √(x<sub>1</sub>² + x<sub>2</sub>² + … + x<sub>n</sub>²) = √(x · x)</p>
 <p class="read">How to read it: "the length (norm) of x is the square root of the sum of the squared slots" — which is the same as the dot product of x with itself.</p>
 <p>Alice's length is √(49 + 9 + 1) = √59 ≈ 7.681. In the example, the hand calculation and <code>np.linalg.norm</code> give the same value.</p>
+<figure class="note-figure"><img src="media/fig-length-345.en.png" alt="A right triangle. An arrow from the origin to (3, 4), base 3, height 4 and a right-angle mark. At the top: length = √(3² + 4²) = √25 = 5."><figcaption>Pythagoras' theorem gives the length of a vector: an arrow 3 across and 4 up has length 5.</figcaption></figure>
 <h3>Cosine similarity</h3>
 <div class="intuition">
 <p>Sometimes we only want to know whether two arrows <strong>point the same way</strong>, whatever their length. Dividing the dot product by both lengths removes the effect of length and leaves only direction. That value is the cosine similarity.</p>
@@ -87,7 +99,9 @@
 <tr><td>0</td><td>nothing in common</td><td>at right angles</td></tr>
 <tr><td>−1</td><td>opposite directions</td><td>pointing away from each other</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-cosine-cases.en.png" alt="Three panels. Left: two arrows of different length pointing the same way (cos θ = 1); middle: two arrows at a right angle (cos θ = 0); right: two arrows pointing away from each other (cos θ = −1)."><figcaption>Cosine similarity describes how two arrows are oriented: 1, 0 or −1. A sketch of the idea.</figcaption></figure>
 <p>In the example, Alice and Bob have similarity 0.871 — fairly alike. Carol is Alice with every number doubled, and her similarity to Alice is exactly 1.0: her arrow is twice as long but points the same way.</p>
+<figure class="note-figure"><img src="media/fig-alice-bob-carol.en.png" alt="From the box Alice (7, 3, 1) two arrows leave. The upper one goes to Bob (5, 6, 3), labelled cos = 0.871, quite similar; the lower one goes to Carol = 2 × Alice (14, 6, 2), labelled cos = 1.0, exactly the same direction."><figcaption>Carol is twice as long as Alice but points the same way, so the similarity is exactly 1.0.</figcaption></figure>
 <p>This is the calculation search engines and chatbots use to find "documents with a similar meaning" (<a data-ch="rag"></a>).</p>
 
 <h2>5. Words can be vectors too</h2>
@@ -95,6 +109,7 @@
 <p>Give every word scores such as "how royal is it, how male, …" and words become vectors. Then we can measure how alike two words are with cosine similarity.</p>
 </div>
 <p><a href="#ex-word_vectors">word_vectors.py</a> gives five words four hand-made features (royal, male, female, animal). The results:</p>
+<figure class="note-figure"><img src="media/fig-word-features.en.png" alt="A table with rows king, queen, man, woman, cat and columns royal, male, female, animal. The king row is 0.9, 0.8, 0.1, 0 and the cat row is 0, 0.3, 0.3, 0.9. Cells of 0.7 or more are orange."><figcaption>Each word becomes a vector of four numbers. These scores were set by hand.</figcaption></figure>
 <table>
 <tr><th>Compared with king</th><th>Cosine similarity</th></tr>
 <tr><td>man</td><td>0.745</td></tr>
@@ -102,8 +117,10 @@
 <tr><td>woman</td><td>0.236</td></tr>
 <tr><td>cat</td><td>0.225</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-king-similarity.en.png" alt="A horizontal bar chart of cosine similarity with king: man 0.745, queen 0.664, woman 0.236, cat 0.225. Only the man bar is orange."><figcaption>King comes out closer to man than to queen. The single 'male' slot weighs heavily.</figcaption></figure>
 <p>Interestingly, king comes out closer to man than to queen, because the single "male" slot weighs heavily among only four features. A useful lesson: <strong>similarity only means as much as the features we chose</strong>.</p>
 <p>We can do arithmetic with words, too. king − man + woman keeps "royal" and swaps "male" for "female", and the closest word to the result is queen (similarity 0.995). Real language models learn hundreds of such features by themselves from text (<a data-ch="nlp"></a>).</p>
+<figure class="note-figure"><img src="media/fig-word-arithmetic.en.png" alt="The table on the left: king 0.9 0.8 0.1 0, − man 0.1 0.9 0.1 0, + woman 0.1 0.1 0.9 0, with the result 0.9 0 0.9 0. On the right the closest words: queen 0.995, woman 0.776, king 0.585."><figcaption>With 'male' removed and 'female' added, the closest word is queen.</figcaption></figure>
 
 <h2>6. Matrices (1): a table of data</h2>
 <div class="intuition">
@@ -116,6 +133,7 @@
 <dt>shape</dt><dd>(number of rows, number of columns); 3 students × 3 features is (3, 3)</dd>
 </dl></div>
 <p>The first part of <a href="#ex-matrices">matrices.py</a> puts three students into a 3 × 3 matrix. <code>data[1]</code> is row 1 (Bob), and <code>data[:, 1]</code> is column 1 for every student (hours studied). Note that Python counts <strong>from 0</strong>: row 0 is Alice, row 1 is Bob.</p>
+<figure class="note-figure"><img src="media/fig-data-matrix.en.png" alt="A 3×3 table. Rows: 0 Alice 7 3 1, 1 Bob 5 6 3, 2 student 3 8 2 0; columns: 0 sleep, 1 study, 2 coffee. Bob's row and the study column are coloured, and on the right are shape = (3, 3), data[1] = [5 6 3] and data[:, 1] = [3 6 2]."><figcaption>data[1] picks one row (Bob) and data[:, 1] picks one column (study hours). Counting starts at 0.</figcaption></figure>
 <p>In machine learning a dataset is nearly always such a matrix: one row per example, one column per feature (<a data-ch="ml-intro"></a>).</p>
 
 <h2>7. Matrices (2): a machine that moves points</h2>
@@ -128,6 +146,7 @@
 <li>new y = second row (0, 1) · (3, 4) = 0×3 + 1×4 = <strong>4</strong></li>
 </ul>
 <p>The point (3, 4) moved to (6, 4). Only x doubled, so this is a "stretch sideways by 2" machine. The example computes it once by hand and once with <code>M @ p</code> and checks they match.</p>
+<figure class="note-figure"><img src="media/fig-matrix-machine.en.png" alt="The point (3, 4) goes through a box M holding the matrix [[2, 0], [0, 1]] and comes out as (6, 4). Below, the calculations new x = 2×3 + 0×4 = 6 and new y = 0×3 + 1×4 = 4."><figcaption>A matrix is a machine: put a point in and another comes out. A dot product per row gives the new coordinates.</figcaption></figure>
 <p>The example then changes a little house with three machines (<code>matrices.png</code>: grey is the original house, blue the changed house, the red dot the tip of the roof).</p>
 <table>
 <tr><th>Machine</th><th>Matrix</th><th>What it does</th></tr>
@@ -136,13 +155,16 @@
 <tr><td>shear</td><td>[[1, 1], [0, 1]]</td><td>push higher points further right</td></tr>
 </table>
 <p><strong>A trick for reading a matrix:</strong> the first column of a 2 × 2 matrix is where the point (1, 0) goes, and the second column is where (0, 1) goes. The rotate matrix's first column is (0, 1): "the arrow that pointed right now points up" — a 90° turn.</p>
+<figure class="note-figure"><img src="media/fig-matrix-columns.en.png" alt="On the left the rotate matrix [[0, −1], [1, 0]] with column 1 (0, 1) and column 2 (−1, 0) in different colours. On the right, a coordinate plane with a dashed arrow (1, 0), an upward arrow (1, 0) → (0, 1) and a leftward arrow (0, 1) → (−1, 0)."><figcaption>The first column of the matrix is where (1, 0) goes, and the second column is where (0, 1) goes.</figcaption></figure>
 
 <h2>8. Order matters</h2>
 <div class="intuition">
 <p>Socks then shoes is not the same as shoes then socks. Using two machines one after the other works the same way.</p>
 </div>
 <p>Using two machines in a row is the same as multiplying their matrices. Read <code>stretch @ rotate</code> <strong>from the right</strong>: "rotate first, then stretch". The matrix nearest the point acts first.</p>
+<figure class="note-figure"><img src="media/fig-order-matrices.en.png" alt="On the left stretch @ rotate = [[0, −2], [0.5, 0]], on the right rotate @ stretch = [[0, −0.5], [2, 0]], with a not-equal sign between them."><figcaption>The two matrices are different: swapping the order gives a different machine.</figcaption></figure>
 <p>Compare the two bottom panels of the example picture. "Rotate, then stretch" lays the house down long and flat; "stretch, then rotate" stands it up tall and thin. The code agrees: <code>same machine? False</code>. In general <strong>AB ≠ BA</strong> — an important way matrices differ from ordinary numbers, where 2 × 3 = 3 × 2.</p>
+<figure class="note-figure"><img src="media/fig-order-paths.en.png" alt="On a coordinate plane two paths leave the start (2, 2). Rotate, then stretch goes through (−2, 2) and ends at (−4, 1); stretch, then rotate goes through (4, 1) and ends at (−1, 4)."><figcaption>The same point through the same two machines ends in different places when the order differs.</figcaption></figure>
 <p>A layer of a neural network is "a matrix multiplication plus a simple function", and stacking layers is chaining machines (<a data-ch="neural-nets"></a>). That is why swapping two layers gives a different network.</p>
 
 <div class="key">

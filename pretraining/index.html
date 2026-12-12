@@ -123,21 +123,24 @@
 <p><strong>What this chapter does:</strong> it teaches the first stage of building a large language model (LLM) such as ChatGPT, <strong>pretraining</strong>. We look at where the training data comes from and how it is cleaned, why "guess the next token" teaches so much, what <strong>scaling laws</strong> are (they let us estimate a model's quality before building it), and how much computation is involved. Turning a pretrained model into an assistant is the next chapter (<a class="xref" href="../alignment/" title="Building LLMs II: Fine-tuning and Alignment">Chapter 38</a>).</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Imagine a student who reads billions of pages in a library, always practising just one thing: "which word comes next?" While reading, they pick up grammar, facts, the flow of stories and the structure of programs, all by themselves. That is LLM pretraining; only the scale is almost too large to imagine.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-reading-student.en.png" alt="A pile of books on the left, a plain person shape in the middle with a speech bubble asking 'which word comes next?', and four green boxes on the right reading grammar, facts, flow of stories and structure of programs. Arrows run from the books to the person and from the person to the boxes."><figcaption>Just by guessing the next word again and again while reading, the student picks up many things by itself. A sketch of the idea.</figcaption></figure>
+<div class="story" id="story-en">
 <h3>Shannon's letter-guessing game (1951)</h3>
 <p>Claude Shannon, the founder of information theory, had a question: how predictable is English text? He decided to ask people to find out. The method is simple. Hide a text one letter at a time and ask the person to guess the next letter. There are 27 possible symbols: the 26 letters of the alphabet and the space. If the guess is wrong, the person keeps guessing until it is right, and the number of guesses is written down.</p>
 <p>The results were interesting. English has so many regularities that, given the letters before, the next letter was most often right on the first or second guess. Picking blindly among 27 symbols would need close to 5 bits of information per letter, but from these guess counts Shannon estimated that English carries about one bit per letter. The result appeared in January 1951 in the Bell System Technical Journal, in the paper "Prediction and Entropy of Printed English".</p>
-<figure class="story-figure"><img src="../content/pretraining/media/story.en.png" alt="One English sentence split into 67 letter boxes, with the number of guesses needed for each letter written below. Most numbers are 1, with an occasional large one such as 8, 12 or 22. A summary underneath says 33 of the 67 letters were right on the first guess."><figcaption>Shannon's game played by a small model instead of a person. The model in this script only counts which letters followed each pair of letters in a short practice text. The numbers are computed by the script, and are not Shannon's data.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/story.en.png" alt="One English sentence split into 67 letter boxes, with the number of guesses needed for each letter written below. Most numbers are 1, with an occasional large one such as 8, 12 or 22. A summary underneath says 33 of the 67 letters were right on the first guess."><figcaption>Shannon's game played by a small model instead of a person. The model in this script only counts which letters followed each pair of letters in a short practice text. The numbers are computed by the script, and are not Shannon's data.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-story-bits.en.png" alt="A row of 27 cells: the letters a to z and one cell for the space. Below are two bars: a long red bar for picking at random, close to 5 bits, and a much shorter green bar for English text, about 1 bit by Shannon's estimate."><figcaption>Each character is one of 27, so picking at random would need close to 5 bits (log2 of 27). English has many rules, so by Shannon's estimate it needs far fewer. The value in the picture is computed by the script.</figcaption></figure>
 <p>This game is the "next-token prediction" of this chapter. The better you read what came before, the better you guess what comes next, and the better the guess, the smaller the loss. LLM pretraining is a model, instead of a person, practising this game on an enormous amount of text.</p>
 <p class="story-source">Sources: <a href="https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf">Shannon — Prediction and Entropy of Printed English (Bell System Technical Journal, 1951)</a> · <a href="https://cs.fit.edu/~mmahoney/dissertation/entropy1.html">Mahoney — Refining the Estimated Entropy of English by Shannon Game Simulation</a></p>
 </div>
 <p>So to understand an LLM you must know three things: what it was made to read (the data), what it was made to guess (the objective), and how big it was made (the scale). These three nearly decide the model's character, its limits and its cost. We met the way to build a small model in <a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>; a large model is built the same way, but with trillions of tokens, billions of parameters and thousands of GPUs.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-three-ingredients.en.png" alt="Three yellow boxes, Data (what it read), Objective (what it had to guess) and Scale (how big it was), send arrows into a blue LLM box, which has an arrow to a green box reading its character, its limits and its cost."><figcaption>These three choices almost decide the model's character, limits and cost. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Where the data comes from</h2>
+<h2 id="s1-en">1. Where the data comes from</h2>
 <div class="intuition">
 <p>To cook a good meal you must choose good ingredients, and the taste depends on which ingredients you mix and in what amounts. An LLM is the same. Which texts it was made to read decides what it is good and bad at.</p>
 </div>
@@ -148,8 +151,9 @@
 <dt>mixture</dt><dd>the proportions that say how much to use of each source, and how often to repeat the high-quality ones.</dd>
 </dl></div>
 <p>Pretraining corpora mix many sources: web pages from large public crawls (the largest share), books, encyclopaedias, scientific papers, source code, discussion forums, and a growing amount of synthetic data generated by other models. Each source teaches something different. Code teaches structure and precise reasoning, encyclopaedias teach facts, forums teach dialogue. How much of each to mix is one of the most important and most closely guarded decisions in building a model.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-data-sources.en.png" alt="Seven boxes stacked on the left: web pages (the biggest share), books, encyclopedias, science papers, program source code, discussion boards and synthetic data. Next to encyclopedias it says facts, next to source code structure and exact reasoning, next to discussion boards how to hold a conversation. A bracket around all of them has an arrow to a blue mixture box."><figcaption>The corpus is a mix of sources, and each source teaches something different. A sketch of the idea.</figcaption></figure>
 
-<h2>2. Cleaning the crawl</h2>
+<h2 id="s2-en">2. Cleaning the crawl</h2>
 <div class="intuition">
 <p>It is like washing rice before cooking. Raw web text is full of stones and husks. The same text is copied hundreds of times; there are fragments of adverts and menus; there is spam that stuffs in the same words. Feed that in as it is and the model learns rubbish and memorises repeated text. So we clean.</p>
 </div>
@@ -171,6 +175,7 @@
 <tr><td>Quality filters</td><td>minimum length, word repetition, share of letters</td><td>330</td></tr>
 <tr><td>Language filter</td><td>keep the target language (here English)</td><td>300</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-funnel.en.png" alt="Five horizontal bars get shorter from top to bottom: raw crawl 520, exact dedup 434 (minus 86), near-duplicate removal 374 (minus 60), quality filters 330 (minus 44), language filter 300 (minus 30). Only the last bar is green."><figcaption>Each stage removes documents, from 520 down to 300. The red numbers are how many documents that stage removed.</figcaption></figure>
 <p>The result is clean. All 300 real articles survive, and every copy, spam page, menu fragment and Korean document is gone.</p>
 <p>Let us follow the near-duplicate method by hand. Cut two sentences, "the cat sat on the mat" and "the cat sat on the rug", into 3-word shingles.</p>
 <table>
@@ -181,12 +186,14 @@
 <tr><td>on the mat</td><td>on the rug</td><td>no (different)</td></tr>
 </table>
 <p>There are 5 different shingles in all (3 shared, 1 only in sentence 1, 1 only in sentence 2), and 3 of them are shared.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-shingle-overlap.en.png" alt="Two overlapping ovals for 'the cat sat on the mat' and 'the cat sat on the rug'. The overlap holds the cat sat, cat sat on and sat on the; 'on the mat' is only on the left and 'on the rug' only on the right. Below: J = 3 shared divided by 5 different in all = 0.6."><figcaption>The Jaccard similarity is the 3 shared shingles divided by the 5 different shingles in all.</figcaption></figure>
 <p class="formula">J(A, B) = |A ∩ B| / |A ∪ B|</p>
 <p class="read">How to read it: "the Jaccard similarity J of A and B is the number of elements in both A and B (∩, the intersection) divided by the number of elements in A or B or both (∪, the union)." The vertical bars mean "the number of elements". Here it is 3 ÷ 5 = 0.6.</p>
 <p>A real crawl has billions of documents, so we cannot compare every pair. <strong>MinHash</strong> is the shortcut. Give each shingle a random-looking number with a hash function, and keep only the smallest number of each document. Remarkably, the probability that two documents have the same smallest number equals their Jaccard similarity. With 64 hash functions we get 64 tries, so the fraction of tries that match is an estimate of the similarity. For one pair in the example the true Jaccard similarity was 0.75 and the MinHash estimate 0.62. It is off by some, but it is good enough to see "very similar", and it is far cheaper than comparing whole documents. Real pipelines add model-based quality classifiers, removal of personal information and toxic content, and decontamination, deleting benchmark test questions so that evaluation stays honest (<a class="xref" href="../eval-trust/" title="Trustworthy Evaluation">Chapter 49</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-minhash-trial.en.png" alt="A table with five shingle rows and the columns sentence 1, sentence 2 and hash 1 to 3. Dots show which sentence has each shingle, and the hash columns hold numbers from 10 to 99. In each hash column the smallest number of each sentence is coloured, and below it says same, same, differ: 2 of 3 match."><figcaption>For each hash function we keep only the smallest number per sentence and see whether the two are equal. The hash numbers are made-up values from the script, and with more hash functions the share of matches gets closer to the Jaccard similarity. A sketch of the idea.</figcaption></figure>
 <p>Every filter is a <strong>value choice</strong>. The language filter of the example deletes all Korean. The length rule removes poems and code. A quality classifier trained on encyclopaedia text prefers one style over others. Deduplication also matters for privacy: text that appears many times is more likely to be memorised and reproduced word for word (<a class="xref" href="../ethics/" title="Fairness and Privacy">Chapter 52</a>).</p>
 
-<h2>3. Next-token prediction</h2>
+<h2 id="s3-en">3. Next-token prediction</h2>
 <div class="intuition">
 <p>It is the game of guessing the blank in "This morning I woke up, washed my face and ___". The answer is already in the text, so nobody has to mark it. At every position in a text we can ask "what is the next token?", so a single text gives thousands of questions.</p>
 </div>
@@ -197,11 +204,13 @@
 <dt>perplexity</dt><dd>e<sup>loss</sup>. It says how many equally likely choices the model is hesitating between.</dd>
 </dl></div>
 <p>The objective is the simplest possible: given the tokens so far, guess the next one, and reduce the cross-entropy loss at every position of every document. It is simple, but guessing text well requires knowing what the text is about: grammar, facts, arithmetic, the intentions of a character in a story, the next line of a program.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-next-token-questions.en.png" alt="Four rows grow like a staircase. The first row is 'This morning' followed by a question mark, the second adds 'I woke up,', and so on, one piece more each row. Each row has its answer in green on the right: I woke up, washed, my face, and."><figcaption>The answers are in the text itself, so even one sentence gives several questions. It is drawn with whole words to keep it simple. A sketch of the idea.</figcaption></figure>
 <p class="formula">perplexity = e<sup>loss</sup></p>
 <p class="read">How to read it: "perplexity is e (about 2.718) raised to the power of the loss." For example, a loss of 2.0 nats per token gives e<sup>2</sup> ≈ 7.39: the model is hesitating between about 7 equally likely next tokens. A loss of 0 gives perplexity 1 (no hesitation).</p>
 <p>A model that knows nothing sees every character as equally likely. For the example language with 25 distinct characters the loss is ln 25 = 3.219 and the perplexity is 25. The biggest model trained in the next section reaches a loss of 0.355 per character, a perplexity of e<sup>0.355</sup> ≈ 1.43: it is almost sure of the next character.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-perplexity-curve.en.png" alt="A curve with loss on the horizontal axis and perplexity e to the power of loss on the vertical axis rises more and more steeply to the right. Orange dots mark loss 0 giving 1, the biggest model at 0.355 giving 1.43, 2.0 giving 7.39, and the know-nothing model at ln 25 = 3.219 giving 25."><figcaption>The larger the loss, the faster the perplexity, the number of choices it hesitates between, grows. The biggest model, at loss 0.355, is close to 1.</figcaption></figure>
 
-<h2>4. Scaling laws: estimating before building</h2>
+<h2 id="s4-en">4. Scaling laws: estimating before building</h2>
 <div class="intuition">
 <p>Think of study time and exam score. In the first hours the score shoots up, then the same extra time brings smaller and smaller gains, and there is a limit you can never pass. The loss of a language model also falls smoothly as the model grows, and then approaches a floor. If we learn the shape of this curve from small models, we can estimate how good a big model will be before building it.</p>
 </div>
@@ -220,8 +229,10 @@
 <tr><td>100,000</td><td>0.3 + 100 ÷ 100,000</td><td>0.301</td></tr>
 </table>
 <p>At first, growing N tenfold lowers the loss a lot (1.3 to 0.4); later it hardly changes (0.310 to 0.301), because we are close to the floor of 0.3.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-toy-law.en.png" alt="A graph with the number of parameters N on a log scale along the bottom and the loss L up the side. Four dots at N = 100, 1,000, 10,000 and 100,000 have losses 1.300, 0.400, 0.310 and 0.301, with a red dashed line at the floor E = 0.3. The first drop is big, the last change is tiny."><figcaption>Each tenfold growth of N cuts the loss a lot at first, but near the floor of 0.3 it hardly changes.</figcaption></figure>
 <p class="formula">L(N) = E + A · N<sup>−α</sup></p>
 <p class="read">How to read it: "the loss L is a function of the model size N: the floor E, plus A times N to the power of minus alpha." E is the floor, A says how high the start is, and α (alpha) says how fast the loss comes down.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-law-parts.en.png" alt="The formula L(N) = E + A · N to the power of minus alpha written large, with arrows from explanations to each part. L is the loss (how wrong), E the floor (no model can pass it), A how high the start is, N the model size, alpha how fast it comes down."><figcaption>Each letter of the formula has its own job. Match each letter with the explanation of the same colour. A sketch of the idea.</figcaption></figure>
 <p><a href="#ex-scaling_law">scaling_law.py</a> trains ten character models of different sizes on the same text. We make up a language (sentences of nouns, verbs, adjectives and adverbs), and each model is a small network that looks at the previous 16 characters and guesses the next one. Every model gets the same number of training steps, 1500.</p>
 <table>
 <tr><th>Hidden-layer width</th><th>Parameters</th><th>Held-out loss (nats per character)</th></tr>
@@ -242,9 +253,11 @@
 <tr><td>28,157</td><td>−0.886</td><td>0.355</td></tr>
 </table>
 <p>A loss cannot be negative, so the predictions are wrong. The six small models had not yet reached the part where the curve flattens, so the fitted formula wrongly believed it would keep falling. <strong>A formula can be trusted only inside the range it was fitted on.</strong> Labs run many small models to fit laws precisely so that they can predict big ones, but the predictions are only as reliable as the range that was fitted. Note also that this example gave every model the same number of steps; real laws are obtained by varying parameters, data and compute together.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-extrapolation-trap.en.png" alt="A graph with the number of parameters on a log scale and the loss per character. The range of the six smallest models, used for the fit, is shaded blue. Orange dots are the actual losses; red squares are the law's predictions, going from 0.307 down through minus 0.148 and minus 0.548 to minus 0.886, below zero. The actual losses fall gently from 0.47 to 0.355."><figcaption>A law fitted on small models alone predicts the impossible, a negative loss, outside its range.</figcaption></figure>
 <p>The <strong>compute-optimal</strong> question is how to split a fixed budget between model size and data. The Chinchilla study of 2022 found that model size and the number of training tokens should grow together, at roughly 20 tokens per parameter; many earlier models were too big for their data. Today models are often trained on far more tokens than that, because a smaller model that is cheaper to run (<a class="xref" href="../serving/" title="LLM Inference and Serving">Chapter 39</a>) is worth the extra training cost.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-compute-balance.en.png" alt="Three groups of paired bars. Compute-optimal has a training-tokens bar about twice as long as the model-size bar (about 20 tokens per parameter); many earlier models have a longer model bar and a short tokens bar; recent ones have a small model bar with a very long tokens bar."><figcaption>With the same budget, the ratio of model size to data changes what kind of model you get. Bar lengths are rough. A sketch of the idea.</figcaption></figure>
 
-<h2>5. Compute, parallelism and cost</h2>
+<h2 id="s5-en">5. Compute, parallelism and cost</h2>
 <div class="intuition">
 <p>Building a huge building alone, one brick at a time, would take a lifetime. Thousands of workers must share the job, and there are several ways to share it. Each can build the same part of a different building; several can split one floor; or each floor can have its own team. Splitting a giant model over thousands of GPUs works the same way.</p>
 </div>
@@ -258,6 +271,7 @@
 <p class="formula">C ≈ 6 · N · D</p>
 <p class="read">How to read it: "the number of operations C is about 6 times the number of parameters N times the number of training tokens D." The 6 comes from about 2ND for the forward pass and about 4ND for sending the error backwards.</p>
 <p>For example, training 1 billion parameters (N = 10<sup>9</sup>) on 20 billion tokens (D = 2 × 10<sup>10</sup>, the "20 tokens per parameter" above) needs C = 6 × 10<sup>9</sup> × 2 × 10<sup>10</sup> = 1.2 × 10<sup>20</sup> operations. The first part of the example <code>scaling_law.py</code> does the same calculation. A model with billions of parameters trained on trillions of tokens needs on the order of 10<sup>23</sup>–10<sup>25</sup> operations, far beyond a single GPU, so the work is split over thousands of them (<a class="xref" href="../ai-systems/" title="AI Systems and Hardware">Chapter 48</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-compute-formula.en.png" alt="Three boxes at the top, N = 10^9 (parameters), D = 2 × 10^10 (tokens) and 6 (2 forward + 4 back), send arrows to the box C = 6 × 10^9 × 2 × 10^10 = 1.2 × 10^20. Below, a number line from 10^20 to 10^25 marks this example near 10^20 and the range of big models, 10^23 to 10^25, as a red band."><figcaption>The 1-billion-parameter model needs 1.2 × 10^20 operations; big models need more than a thousand times that.</figcaption></figure>
 <table>
 <tr><th>Technique</th><th>What is split</th></tr>
 <tr><td>Data parallelism</td><td>each GPU processes different batches; gradients are averaged</td></tr>
@@ -265,9 +279,10 @@
 <tr><td>Pipeline parallelism</td><td>consecutive layers live on different GPUs</td></tr>
 <tr><td>Sharded optimiser states</td><td>Adam's extra memory is spread across GPUs</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-parallelism.en.png" alt="Four small drawings. Data parallel: three GPUs each get a different batch and the gradients are averaged. Tensor parallel: one big matrix is cut into three column pieces for three GPUs. Pipeline parallel: GPU 1, 2 and 3 are joined by arrows and hold layers 1-2, 3-4 and 5-6. Optimizer state: each GPU keeps one part of Adam's memory."><figcaption>It shows at a glance what each of the four techniques in the table splits up. The number of GPUs and the layer numbers are only an example. A sketch of the idea.</figcaption></figure>
 <p>Mixed precision (doing part of the calculation with shorter numbers to save memory and time, <a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>), regular checkpoints and automatic recovery from hardware failures are essential: in a run of thousands of GPUs over weeks, something always breaks. <em>LLM Textbooks</em> Volume 2 traces this path in detail and in Korean, from raw text through multi-node training and failure recovery.</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Chapter summary</strong></p>
 <ul>
 <li>Pretraining data is a <strong>mixture</strong> of web crawls, books, papers, code and more, and the proportions shape the model's character.</li>
@@ -278,7 +293,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Cut "a b c d e" and "a b c d f" into 2-word shingles and compute their Jaccard similarity. <em>Hint: each gives 4 shingles; count those that are in both.</em></li>
@@ -296,21 +311,24 @@
 <p><strong>이 장에서 하는 일:</strong> ChatGPT 같은 대규모 언어 모델(LLM)을 만드는 첫 단계인 <strong>사전학습</strong>을 배웁니다. 학습 데이터는 어디서 오고 어떻게 청소하는지, "다음 토큰 맞히기"가 왜 그렇게 많은 것을 가르치는지, 모델을 만들기 전에 성능을 어림하는 <strong>스케일링 법칙</strong>은 무엇인지, 그리고 계산이 얼마나 드는지 봅니다. 사전학습이 끝난 모델을 도우미로 다듬는 일은 다음 장 (<a class="xref" href="../alignment/" title="LLM 만들기 II: 파인튜닝과 정렬">38장</a>)에서 다룹니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>어떤 학생이 도서관의 책을 수십억 쪽 읽으면서, 늘 "다음에 올 단어는 무엇일까?"만 맞히는 연습을 했다고 상상해 보세요. 읽는 동안 문법도, 사실도, 이야기의 흐름도, 프로그램의 구조도 저절로 익히게 됩니다. LLM의 사전학습이 바로 이것이고, 그 규모가 상상하기 어려울 정도로 클 뿐입니다.</p>
 </div>
-<div class="story">
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-reading-student.ko.png" alt="왼쪽에 책 더미, 가운데에 말풍선으로 '다음에 올 단어는?'이라고 묻는 사람 모양, 오른쪽에 '문법', '사실', '이야기의 흐름', '프로그램의 구조'가 적힌 초록 상자 네 개. 책에서 사람으로, 사람에서 상자들로 화살표가 이어진다."><figcaption>읽으면서 다음 단어만 계속 맞혀 보는데도 여러 가지를 저절로 익힙니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
+<div class="story" id="story-ko">
 <h3>섀넌의 글자 맞히기 게임 (1951년)</h3>
 <p>정보 이론을 세운 클로드 섀넌은 한 가지 궁금한 점이 있었습니다. 영어 글은 얼마나 예측하기 쉬운 글일까? 그는 사람들에게 직접 맞혀 보게 했습니다. 방법은 간단합니다. 글을 한 글자씩 가리고, 다음 글자가 무엇인지 맞혀 보게 합니다. 글자는 알파벳 26개와 띄어쓰기, 모두 27가지입니다. 틀리면 맞힐 때까지 계속 추측하고, 몇 번 만에 맞혔는지를 적었습니다.</p>
 <p>결과는 흥미로웠습니다. 영어 글에는 규칙이 많아서, 앞의 글자를 알면 다음 글자는 대부분 첫 번째나 두 번째 추측에 맞았습니다. 27가지 중 아무거나 고르는 것이라면 글자당 5비트에 가까운 정보가 필요하지만, 섀넌은 이 게임의 추측 횟수로 영어 글이 글자당 1비트 안팎이라고 어림했습니다. 이 결과는 1951년 1월 벨 시스템 기술 저널에 실린 논문 "인쇄된 영어의 예측과 엔트로피"에 담겼습니다.</p>
-<figure class="story-figure"><img src="../content/pretraining/media/story.ko.png" alt="영어 문장 한 줄이 글자 칸 67개로 나뉘어 있고, 칸마다 그 글자를 맞힐 때까지 걸린 추측 횟수가 아래에 적혀 있다. 1이 많고 가끔 8, 12, 22 같은 큰 수가 있다. 아래에는 67글자 중 33글자를 첫 추측에 맞혔다는 요약이 있다."><figcaption>섀넌의 게임을 사람 대신 작은 모델이 한 결과입니다. 이 스크립트의 모델은 짧은 연습 글에서 글자 세 개가 이어지는 횟수를 센 것이 전부입니다. 숫자는 스크립트가 계산한 값이고 섀넌의 데이터가 아닙니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/story.ko.png" alt="영어 문장 한 줄이 글자 칸 67개로 나뉘어 있고, 칸마다 그 글자를 맞힐 때까지 걸린 추측 횟수가 아래에 적혀 있다. 1이 많고 가끔 8, 12, 22 같은 큰 수가 있다. 아래에는 67글자 중 33글자를 첫 추측에 맞혔다는 요약이 있다."><figcaption>섀넌의 게임을 사람 대신 작은 모델이 한 결과입니다. 이 스크립트의 모델은 짧은 연습 글에서 글자 세 개가 이어지는 횟수를 센 것이 전부입니다. 숫자는 스크립트가 계산한 값이고 섀넌의 데이터가 아닙니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-story-bits.ko.png" alt="알파벳 a부터 z까지 26칸과 띄어쓰기 한 칸, 모두 27칸이 한 줄로 늘어서 있다. 아래에는 막대 두 개가 있는데, 아무거나 고르는 경우의 빨간 막대는 5비트에 가까운 값이고 섀넌이 어림한 영어 글의 초록 막대는 1비트 안팎으로 훨씬 짧다."><figcaption>글자 하나는 27가지 중 하나이니 아무거나 고르면 5비트에 가까운 값(log₂27)가 필요합니다. 영어 글은 규칙이 많아서 섀넌의 어림으로는 그보다 훨씬 적습니다. 그림의 값은 스크립트가 계산했습니다.</figcaption></figure>
 <p>이 게임이 바로 이 장의 "다음 토큰 맞히기"입니다. 앞을 잘 읽을수록 다음을 더 잘 맞히고, 잘 맞힐수록 손실이 작아집니다. LLM의 사전학습은 사람 대신 모델이 이 게임을 엄청나게 많은 글로 연습하는 일입니다.</p>
 <p class="story-source">출처: <a href="https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf">Shannon — Prediction and Entropy of Printed English (Bell System Technical Journal, 1951)</a> · <a href="https://cs.fit.edu/~mmahoney/dissertation/entropy1.html">Mahoney — Refining the Estimated Entropy of English by Shannon Game Simulation</a></p>
 </div>
 <p>그래서 LLM을 이해하려면 세 가지를 알아야 합니다. 무엇을 읽혔는가(데이터), 무엇을 맞히게 했는가(목표), 얼마나 크게 했는가(규모). 이 세 가지가 모델의 성격과 한계, 그리고 만드는 비용을 거의 정합니다. 작은 모델을 만드는 법은 <a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>에서 보았고, 큰 모델도 같은 방법으로 만들되 수조 개의 토큰, 수십억 개의 매개변수, 수천 개의 GPU를 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-three-ingredients.ko.png" alt="'데이터: 무엇을 읽혔는가', '목표: 무엇을 맞히게 했는가', '규모: 얼마나 크게 했는가'라는 노란 상자 세 개에서 화살표가 파란 'LLM' 상자로 모이고, 거기서 초록 상자 '성격과 한계, 만드는 비용'으로 화살표가 이어진다."><figcaption>세 가지 선택이 모델의 성격과 한계, 비용을 거의 정합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 데이터는 어디서 오나</h2>
+<h2 id="s1-ko">1. 데이터는 어디서 오나</h2>
 <div class="intuition">
 <p>요리사가 맛있는 요리를 만들려면 좋은 재료를 골라야 합니다. 어떤 재료를 얼마나 섞느냐에 따라 맛이 달라집니다. LLM도 마찬가지입니다. 어떤 글을 읽혔는지가 모델이 잘하는 일과 못하는 일을 정합니다.</p>
 </div>
@@ -321,8 +339,9 @@
 <dt>혼합 (mixture)</dt><dd>출처마다 얼마나 쓸지, 품질 좋은 출처는 몇 번 되풀이해 읽힐지를 정한 비율.</dd>
 </dl></div>
 <p>사전학습 말뭉치는 여러 출처를 섞어 만듭니다. 큰 공개 크롤에서 온 웹 페이지(가장 큰 몫), 책, 백과사전, 과학 논문, 프로그램 소스 코드, 토론 게시판, 그리고 점점 늘어나는 다른 모델이 만든 합성 데이터입니다. 출처마다 가르치는 것이 다릅니다. 코드는 구조와 정확한 추론을, 백과사전은 사실을, 토론 게시판은 대화하는 법을 가르칩니다. 어느 출처를 얼마나 섞을지는 모델을 만들 때 가장 중요하고 가장 비밀스럽게 다루어지는 결정 중 하나입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-data-sources.ko.png" alt="왼쪽에 웹 페이지(가장 큰 몫), 책, 백과사전, 과학 논문, 프로그램 소스 코드, 토론 게시판, 합성 데이터가 세로로 쌓인 일곱 상자. 백과사전 옆에는 '사실', 소스 코드 옆에는 '구조와 정확한 추론', 토론 게시판 옆에는 '대화하는 법'이 적혀 있고, 모두를 묶는 괄호에서 화살표가 파란 '혼합' 상자로 간다."><figcaption>여러 출처를 섞어 말뭉치를 만들고, 출처마다 가르치는 것이 다릅니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>2. 웹 글 청소하기</h2>
+<h2 id="s2-ko">2. 웹 글 청소하기</h2>
 <div class="intuition">
 <p>쌀을 씻어 밥을 짓는 것과 비슷합니다. 날것의 웹 글에는 돌과 쭉정이가 가득합니다. 똑같은 글이 수백 번 복사되어 있고, 광고와 메뉴 조각이 있고, 같은 단어를 도배한 스팸이 있습니다. 그대로 읽히면 모델은 쓰레기를 배우고, 같은 글을 외워 버립니다. 그래서 정제합니다.</p>
 </div>
@@ -344,6 +363,7 @@
 <tr><td>품질 필터</td><td>최소 길이, 단어 반복, 글자가 차지하는 비율</td><td>330</td></tr>
 <tr><td>언어 필터</td><td>목표 언어만 남김(여기서는 영어)</td><td>300</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-funnel.ko.png" alt="가로 막대 다섯 개가 위에서 아래로 짧아진다. 날것의 크롤 520, 정확한 중복 제거 434(−86), 거의 같은 글 제거 374(−60), 품질 필터 330(−44), 언어 필터 300(−30). 마지막 막대만 초록색이다."><figcaption>단계를 거칠 때마다 문서가 줄어 520개가 300개가 됩니다. 빨간 숫자는 그 단계에서 사라진 문서 수입니다.</figcaption></figure>
 <p>결과는 깔끔합니다. 진짜 기사 300개는 모두 살아남고, 복사본, 스팸, 메뉴 조각, 한국어 문서는 모두 사라집니다.</p>
 <p>거의 같은 글을 찾는 방법을 손으로 따라가 봅시다. 문장 두 개, "the cat sat on the mat"와 "the cat sat on the rug"를 3단어 싱글로 쪼갭니다.</p>
 <table>
@@ -354,12 +374,14 @@
 <tr><td>on the mat</td><td>on the rug</td><td>아니오 (서로 다름)</td></tr>
 </table>
 <p>서로 다른 싱글은 모두 5개(공통 3개, 문장 1에만 1개, 문장 2에만 1개)이고 그중 3개를 공유합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-shingle-overlap.ko.png" alt="'the cat sat on the mat'과 'the cat sat on the rug'를 나타내는 겹친 타원 두 개. 겹친 부분에 'the cat sat', 'cat sat on', 'sat on the'가 있고, 왼쪽에만 'on the mat', 오른쪽에만 'on the rug'가 있다. 아래에 J = 공통 3 ÷ 전체 서로 다른 5 = 0.6이라고 적혀 있다."><figcaption>두 문장이 공유하는 싱글 3개를 전체 서로 다른 싱글 5개로 나눈 값이 자카드 유사도입니다.</figcaption></figure>
 <p class="formula">J(A, B) = |A ∩ B| / |A ∪ B|</p>
 <p class="read">읽는 법: "A와 B의 자카드 유사도 J는, A와 B에 모두 있는 원소의 수(∩, 교집합)를, A나 B 어느 쪽에라도 있는 원소의 수(∪, 합집합)로 나눈 것." 세로 막대는 "원소의 개수"입니다. 여기서는 3 ÷ 5 = 0.6입니다.</p>
 <p>진짜 크롤에는 문서가 수십억 개이므로 모든 쌍을 비교할 수 없습니다. <strong>MinHash</strong>가 지름길입니다. 해시 함수로 싱글마다 무작위처럼 보이는 숫자를 주고, 문서마다 가장 작은 숫자 하나만 남깁니다. 놀랍게도 두 문서의 가장 작은 숫자가 같을 확률이 자카드 유사도와 같습니다. 해시 함수를 64개 쓰면 64번 시도해 보는 셈이므로, 일치한 시도의 비율이 유사도의 어림값입니다. 예제의 한 쌍에서 진짜 자카드 유사도는 0.75였고 MinHash 어림값은 0.62였습니다. 오차가 있지만 "많이 닮았다"는 것을 알아보기에는 충분하고, 문서 전체를 비교하는 것보다 훨씬 쌉니다. 실제 파이프라인은 여기에 모델로 품질을 매기는 분류기, 개인 정보와 유해한 내용 제거, 그리고 시험 문제를 지우는 오염 제거(<a class="xref" href="../eval-trust/" title="평가의 신뢰성">49장</a>)를 더합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-minhash-trial.ko.png" alt="표의 행은 싱글 다섯 개이고, 열은 문장 1, 문장 2, 해시 1~3이다. 점은 그 싱글이 어느 문장에 있는지 보여 주고, 해시 열에는 10에서 99 사이의 숫자가 있다. 각 해시에서 문장별 가장 작은 숫자 칸에 색이 칠해져 있고, 아래에 '같음', '같음', '다름', 즉 일치 2/3이라고 적혀 있다."><figcaption>해시 함수마다 문장별로 가장 작은 숫자만 남겨 서로 같은지 봅니다. 해시 숫자는 스크립트가 만든 가짜 값이고, 해시를 많이 쓸수록 일치 비율이 자카드 유사도에 가까워집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>모든 필터는 <strong>가치 선택</strong>입니다. 예제의 언어 필터는 한국어를 모두 버립니다. 길이 규칙은 짧은 시와 코드를 버립니다. 백과사전 글로 학습한 품질 분류기는 한 가지 문체를 다른 것보다 좋아합니다. 중복 제거는 사생활과도 관련이 있습니다. 여러 번 나오는 글은 그대로 외워서 되풀이할 가능성이 더 크기 때문입니다 (<a class="xref" href="../ethics/" title="공정성과 프라이버시">52장</a>).</p>
 
-<h2>3. 다음 토큰 맞히기</h2>
+<h2 id="s3-ko">3. 다음 토큰 맞히기</h2>
 <div class="intuition">
 <p>"오늘 아침에 일어나서 세수를 하고 ___"에서 빈칸에 들어갈 말을 맞히는 놀이입니다. 정답은 글 안에 이미 있으니 누가 채점해 줄 필요가 없습니다. 글의 어느 위치에서든 "그다음 토큰은?"을 물을 수 있으므로, 글 한 편에서 수천 개의 문제가 나옵니다.</p>
 </div>
@@ -370,11 +392,13 @@
 <dt>퍼플렉서티 (perplexity)</dt><dd>e<sup>손실</sup>. 모델이 "똑같이 그럴듯한 몇 개의 선택지 사이에서 망설이는가"를 나타내는 값.</dd>
 </dl></div>
 <p>목표는 가장 단순한 것입니다. 지금까지의 토큰을 보고 다음 토큰을 맞히고, 모든 문서의 모든 위치에서 교차 엔트로피 손실을 줄입니다. 단순하지만 글을 잘 맞히려면 글이 무엇에 관한 것인지 알아야 합니다. 문법, 사실, 산수, 이야기 속 인물의 의도, 프로그램의 다음 줄을요.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-next-token-questions.ko.png" alt="네 줄이 계단 모양으로 길어진다. 첫 줄은 '오늘' 다음의 물음표, 둘째 줄은 '오늘 아침에' 다음의 물음표처럼 한 단어씩 늘어나고, 줄마다 오른쪽에 초록색으로 정답(아침에, 일어나서, 세수를, 하고)이 적혀 있다."><figcaption>정답이 글 안에 있어서, 한 문장에서도 문제가 여러 개 나옵니다. 단어 단위로 단순하게 그렸습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p class="formula">퍼플렉서티 = e<sup>손실</sup></p>
 <p class="read">읽는 법: "퍼플렉서티는 e(약 2.718)를 손실만큼 거듭제곱한 값." 예를 들어 토큰당 손실이 2.0 nat이면 e<sup>2</sup> ≈ 7.39입니다. 모델이 다음 토큰을 똑같이 그럴듯한 약 7개 중에서 고르려고 망설이는 셈입니다. 손실이 0이면 퍼플렉서티는 1(망설임 없음)입니다.</p>
 <p>아무것도 모르는 모델은 모든 글자를 똑같이 그럴듯하게 봅니다. 글자 종류가 25개인 예제 언어라면 손실이 ln 25 = 3.219이고, 퍼플렉서티는 25입니다. 다음 절에서 학습한 가장 큰 모델은 글자당 손실 0.355, 퍼플렉서티 e<sup>0.355</sup> ≈ 1.43으로, 사실상 다음 글자를 거의 확신하게 되었습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-perplexity-curve.ko.png" alt="가로축은 손실, 세로축은 퍼플렉서티 e^손실인 곡선이 오른쪽으로 갈수록 가파르게 올라간다. 주황 점은 손실 0에서 1, 가장 큰 모델 0.355에서 1.43, 2.0에서 7.39, 아무것도 모르는 모델 ln 25 = 3.219에서 25를 가리킨다."><figcaption>손실이 클수록 퍼플렉서티, 곧 망설이는 선택지의 수가 빠르게 커집니다. 손실 0.355인 가장 큰 모델은 1에 가깝습니다.</figcaption></figure>
 
-<h2>4. 스케일링 법칙: 만들기 전에 어림하기</h2>
+<h2 id="s4-ko">4. 스케일링 법칙: 만들기 전에 어림하기</h2>
 <div class="intuition">
 <p>공부 시간과 성적의 관계를 생각해 보세요. 처음 몇 시간은 점수가 쑥쑥 오르지만, 점점 같은 시간을 더 써도 오르는 폭이 작아지고, 아무리 해도 넘을 수 없는 한계가 있습니다. 언어 모델의 손실도 모델이 커질수록 이렇게 매끄럽게 내려가다가 바닥에 가까워집니다. 이 곡선의 모양을 작은 모델들로 알아내면, 큰 모델을 만들기 전에 얼마나 좋아질지 어림할 수 있습니다.</p>
 </div>
@@ -393,8 +417,10 @@
 <tr><td>100,000</td><td>0.3 + 100 ÷ 100,000</td><td>0.301</td></tr>
 </table>
 <p>처음에는 N을 10배 키우면 손실이 크게 줄지만(1.3에서 0.4), 나중에는 거의 변하지 않습니다(0.310에서 0.301). 바닥 0.3에 가까워졌기 때문입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-toy-law.ko.png" alt="가로축이 매개변수 수 N(로그 눈금), 세로축이 손실 L인 그래프. 점 네 개 N=100, 1,000, 10,000, 100,000의 손실이 1.300, 0.400, 0.310, 0.301이고, 빨간 점선 E = 0.3이 바닥으로 그어져 있다. 앞쪽은 크게 줄고 뒤쪽은 거의 변하지 않는다고 적혀 있다."><figcaption>N을 10배씩 키우면 처음에는 손실이 크게 줄지만 바닥 0.3에 다가가며 거의 변하지 않습니다.</figcaption></figure>
 <p class="formula">L(N) = E + A · N<sup>−α</sup></p>
 <p class="read">읽는 법: "손실 L은 모델 크기 N의 함수이고, 바닥 E에, A 곱하기 N의 마이너스 알파 제곱을 더한 것." E는 바닥, A는 출발점이 얼마나 높은지, α(알파)는 얼마나 빨리 내려오는지를 정합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-law-parts.ko.png" alt="식 L(N) = E + A · N^−α를 크게 쓰고, 각 부분 밑에 화살표로 설명을 달았다. L은 손실(얼마나 틀리나), E는 바닥(넘을 수 없는 한계), A는 출발이 얼마나 높은가, N은 모델 크기, α는 얼마나 빨리 내려오는가."><figcaption>식의 글자마다 맡은 일이 다릅니다. 색이 같은 글자와 설명을 짝지어 보세요. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p><a href="#ex-scaling_law">scaling_law.py</a>는 같은 글로 크기가 다른 문자 모델 열 개를 학습합니다. 가짜 언어(명사, 동사, 형용사, 부사로 된 문장)를 만들어서, 바로 앞 16글자를 보고 다음 글자를 맞히는 작은 신경망입니다. 학습 횟수는 모두 1500번으로 같습니다.</p>
 <table>
 <tr><th>은닉층 너비</th><th>매개변수 수</th><th>시험 손실 (글자당 nat)</th></tr>
@@ -415,9 +441,11 @@
 <tr><td>28,157</td><td>−0.886</td><td>0.355</td></tr>
 </table>
 <p>손실이 음수가 될 수는 없으니 예측이 틀렸습니다. 여섯 개 작은 모델은 아직 곡선이 납작해지는 부분에 이르지 못해서, 맞춘 식이 계속 내려간다고 착각했습니다. <strong>식은 맞출 때 쓴 범위 안에서만 믿을 수 있습니다.</strong> 연구소들이 작은 모델을 많이 돌려 법칙을 맞추는 것도 큰 모델을 예측하려는 것이지만, 그 예측은 맞춘 범위만큼만 믿을 만합니다. 또 이 예제는 모든 모델에 같은 학습 횟수를 주었습니다. 실제 법칙은 매개변수, 데이터, 계산량을 함께 바꾸며 얻습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-extrapolation-trap.ko.png" alt="가로축이 매개변수 수(로그 눈금), 세로축이 글자당 손실인 그래프. 법칙을 맞춘 작은 모델 여섯 개 범위가 파랗게 칠해져 있다. 주황 점은 실제 손실이고, 빨간 사각형은 법칙의 예측으로 0.307에서 −0.148, −0.548, −0.886까지 0 아래로 내려간다. 실제 손실은 0.47에서 0.355까지 완만하게 내려간다."><figcaption>작은 모델만으로 맞춘 법칙은 범위 밖에서 음수 손실이라는 불가능한 값을 예측합니다.</figcaption></figure>
 <p><strong>연산 최적</strong>(compute-optimal) 문제는 정해진 예산을 모델 크기와 데이터 양에 어떻게 나눠 쓸 것인가입니다. 2022년의 Chinchilla 연구는 모델 크기와 학습 토큰 수를 함께 키워야 하며, 대략 매개변수 하나당 토큰 20개가 좋다고 밝혔습니다. 그 이전의 많은 모델은 데이터에 비해 지나치게 컸습니다. 요즘은 그보다 훨씬 많은 토큰으로 학습하는 일이 흔한데, 돌리기 싼 작은 모델이면 (<a class="xref" href="../serving/" title="LLM 추론과 서빙">39장</a>) 학습에 돈을 더 써도 이득이기 때문입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-compute-balance.ko.png" alt="세 묶음의 막대 쌍. 연산 최적은 모델 크기 막대에 비해 학습 토큰 막대가 두 배쯤 길고(매개변수 하나당 토큰 약 20개), 예전의 많은 모델은 모델 막대가 더 길고 토큰 막대가 짧으며, 요즘은 작은 모델 막대에 매우 긴 토큰 막대가 붙는다."><figcaption>같은 예산이라도 모델 크기와 데이터의 비율을 어떻게 잡느냐에 따라 모델의 모습이 달라집니다. 막대 길이는 비교를 위한 어림입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>5. 연산량, 병렬화, 비용</h2>
+<h2 id="s5-ko">5. 연산량, 병렬화, 비용</h2>
 <div class="intuition">
 <p>벽돌 한 장씩 혼자 쌓아 큰 건물을 지으려면 평생이 걸립니다. 일꾼 수천 명이 일을 나눠야 합니다. 그런데 나누는 방법이 여러 가지입니다. 각자 다른 건물의 같은 부분을 짓기도 하고, 한 층을 여러 명이 나눠 짓기도 하고, 층마다 팀을 두기도 합니다. 거대한 모델을 GPU 수천 개에 나눠 학습하는 방법도 이와 같습니다.</p>
 </div>
@@ -431,6 +459,7 @@
 <p class="formula">C ≈ 6 · N · D</p>
 <p class="read">읽는 법: "필요한 연산 횟수 C는 대략 6 곱하기 매개변수 수 N 곱하기 학습 토큰 수 D." 6은 앞으로 계산하는 데 약 2ND, 오차를 거꾸로 보내는 데 약 4ND가 들기 때문입니다.</p>
 <p>예를 들어 매개변수 10억 개(N = 10<sup>9</sup>)를 토큰 200억 개(D = 2 × 10<sup>10</sup>, 위의 "매개변수당 20토큰")로 학습하면 C = 6 × 10<sup>9</sup> × 2 × 10<sup>10</sup> = 1.2 × 10<sup>20</sup>번의 연산입니다. 예제 <code>scaling_law.py</code>의 첫 부분이 같은 계산을 합니다. 수십억 매개변수를 수조 토큰으로 학습하는 모델은 10<sup>23</sup>~10<sup>25</sup> 정도의 연산이 필요해서 GPU 한 대로는 어림도 없습니다. 그래서 수천 개의 GPU에 나눕니다 (<a class="xref" href="../ai-systems/" title="AI 시스템과 하드웨어">48장</a>).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-compute-formula.ko.png" alt="위쪽에 N = 10^9(매개변수), D = 2 × 10^10(토큰), 6(앞으로 2 + 뒤로 4) 상자 세 개가 아래의 C = 6 × 10^9 × 2 × 10^10 = 1.2 × 10^20 상자로 화살표를 보낸다. 맨 아래 10^20부터 10^25까지의 수직선에 이 예의 점은 10^20 근처, 큰 모델의 범위 10^23~10^25는 빨간 띠로 표시되어 있다."><figcaption>10억 매개변수 모델의 연산량은 1.2 × 10^20이고, 큰 모델은 그보다 천 배 이상 더 필요합니다.</figcaption></figure>
 <table>
 <tr><th>기법</th><th>무엇을 나누나</th></tr>
 <tr><td>데이터 병렬</td><td>GPU마다 다른 배치를 처리하고, 기울기를 평균 냄</td></tr>
@@ -438,9 +467,10 @@
 <tr><td>파이프라인 병렬</td><td>이웃한 층들을 서로 다른 GPU에 둠</td></tr>
 <tr><td>옵티마이저 상태 분산</td><td>Adam이 따로 쓰는 메모리를 여러 GPU에 퍼뜨림</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/pretraining/media/fig-parallelism.ko.png" alt="네 칸의 작은 그림. 데이터 병렬은 GPU 세 대가 서로 다른 배치를 받고 기울기를 평균 낸다. 텐서 병렬은 큰 행렬을 세로로 세 조각으로 나눠 GPU 세 대에 준다. 파이프라인 병렬은 GPU 1, 2, 3이 화살표로 이어지고 층 1~2, 3~4, 5~6을 맡는다. 옵티마이저 상태 분산은 GPU마다 Adam 메모리의 한 조각을 가진다."><figcaption>표의 네 기법이 무엇을 나누는지 한눈에 보여 줍니다. GPU 개수와 층 번호는 이해를 돕기 위한 예입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>혼합 정밀도(계산 일부를 더 짧은 숫자로 해서 메모리와 시간을 아끼는 방법, <a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>), 정기적인 체크포인트, 하드웨어 고장에서 자동으로 이어 가는 장치도 꼭 필요합니다. 수천 개의 GPU로 몇 주를 돌리면 반드시 무언가 고장 나기 때문입니다. <em>LLM Textbooks</em> 2권은 날것의 글에서 여러 노드 학습과 장애 복구까지 이 과정을 한국어로 자세히 따라갑니다.</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>사전학습 데이터는 웹 크롤, 책, 논문, 코드 등을 <strong>섞어서</strong> 만들고, 섞는 비율이 모델의 성격을 정합니다.</li>
@@ -451,7 +481,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> "a b c d e"와 "a b c d f"를 2단어 싱글로 쪼개 자카드 유사도를 구하세요. <em>힌트: 각각 싱글이 4개씩 나오고, 둘 다에 있는 싱글을 세어 보세요.</em></li>
@@ -1174,9 +1204,13 @@ saved scaling_law.png</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/37-pretraining.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/37-pretraining.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-data_pipeline"><span lang="en">Cleaning a toy web crawl</span><span lang="ko">장난감 웹 크롤 정제하기</span></a></li><li><a href="#ex-scaling_law"><span lang="en">A scaling law in miniature</span><span lang="ko">작은 규모의 스케일링 법칙</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Shannon's letter-guessing game (1951)</a></li></ul></li><li><a href="#s1-en">1. Where the data comes from</a></li><li><a href="#s2-en">2. Cleaning the crawl</a></li><li><a href="#s3-en">3. Next-token prediction</a></li><li><a href="#s4-en">4. Scaling laws: estimating before building</a></li><li><a href="#s5-en">5. Compute, parallelism and cost</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>섀넌의 글자 맞히기 게임 (1951년)</a></li></ul></li><li><a href="#s1-ko">1. 데이터는 어디서 오나</a></li><li><a href="#s2-ko">2. 웹 글 청소하기</a></li><li><a href="#s3-ko">3. 다음 토큰 맞히기</a></li><li><a href="#s4-ko">4. 스케일링 법칙: 만들기 전에 어림하기</a></li><li><a href="#s5-ko">5. 연산량, 병렬화, 비용</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-data_pipeline"><span lang="en">Cleaning a toy web crawl</span><span lang="ko">장난감 웹 크롤 정제하기</span></a></li><li><a href="#ex-scaling_law"><span lang="en">A scaling law in miniature</span><span lang="ko">작은 규모의 스케일링 법칙</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

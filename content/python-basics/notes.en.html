@@ -8,12 +8,14 @@
 <div class="intuition">
 <p>When you first learn to cook, you must be able to read a recipe: "boil 500 mL of water, add the noodles, wait 4 minutes." A recipe that tells a computer what to do is a <strong>program</strong>, and the language most widely used to write such recipes in AI is <strong>Python</strong>. This chapter teaches you to read a recipe and to change it a little.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-recipe-program.en.png" alt="On the left a person and a recipe box listing: 1. boil 500 mL of water, 2. add the noodles, 3. wait 4 minutes. An arrow leads to a program box with three lines of Python and a small robot beside it."><figcaption>A computer follows a program line by line, just as a cook follows a recipe. A sketch of the idea.</figcaption></figure>
 <div class="story">
 <h3>The moth in the log book, the first "bug" (1947)</h3>
 <p>On 9 September 1947, at Harvard University in Cambridge, Massachusetts, the Mark II, a huge calculator that filled a room, suddenly stopped working properly. The team searched through the machine and found a moth stuck between the contacts of a relay (an electrical switch). They removed it, taped it into the log book and wrote "First actual case of bug being found." The log book is now kept at the Smithsonian in the United States.</p>
 <p>As the story is usually told, the computer pioneer Grace Hopper was there and liked to tell it in her lectures, which made it famous. But the log book was probably not hers, and nobody knows who wrote the entry. Nor was this the birth of the word "bug". Thomas Edison used it in a letter in 1878 for little faults and difficulties. So the moth did not invent the word; it was a funny moment when an old figure of speech turned out to be literally true.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A drawing of one ruled log-book page. The date is 9/9/1947, the 15:45 line reads 'First actual case of bug being found.', and below it a moth is drawn taped to the page. The other lines are shown as grey bars."><figcaption>This is a new drawing, not a copy of the real page. The time 15:45 and the sentence are as recorded; the grey bars stand for lines left out. Look at the tape holding the moth.</figcaption></figure>
 <p>Ever since, a mistake in a program is called a "bug", and finding and fixing it is "debugging". When you write your first code in this chapter, you will make mistakes. Do not worry: since 1947 every programmer has worked alongside bugs.</p>
+<figure class="story-figure"><img src="media/fig-story-bug-timeline.en.png" alt="Three dots on a horizontal timeline. In 1878 Edison's letter calls small faults and troubles bugs; on 1947-09-09 at Harvard Mark II a moth between relay contacts is taped into the log; since then an error in a program is a bug and fixing it is debugging."><figcaption>The word existed before 1947, and the moth was the moment it became literally true. The spacing of the dots is not to scale.</figcaption></figure>
 <p class="story-source">Sources: <a href="https://www.si.edu/object/log-book-computer-bug:nmah_334663">Smithsonian — Log Book With Computer Bug</a> · <a href="https://daily.jstor.org/the-bug-in-the-computer-bug-story">JSTOR Daily — The Bug in the Computer Bug Story</a> · <a href="https://www.computerhistory.org/tdih/September/9/">Computer History Museum — What Happened on September 9th</a></p>
 </div>
 <p>In this course we do not only explain ideas in words. In every chapter you run small examples yourself and check the ideas with numbers and pictures. Those examples are all written in Python. It will feel strange at first, but there is less to learn than you might fear: a few kinds of values, lists, loops, decisions and functions. That is all. Most AI code is these few pieces joined together.</p>
@@ -43,6 +45,7 @@
 <p>Let's run the simplest code. Type this in a new code cell and run it.</p>
 <pre><code>print("Hello, AI!")</code></pre>
 <p>If <code>Hello, AI!</code> appears below the cell, it worked. What you did was ask a tool called <code>print</code> to "show what is inside the brackets on the screen". The letters between the quotation marks come out as they are.</p>
+<figure class="note-figure"><img src="media/fig-colab-cell.en.png" alt="A simple notebook sketch. From the top: a text cell, a code cell with a run button ▶ holding print(Hello, AI!), and a green output box saying Hello, AI!. An arrow carries the code to a cloud labelled runtime (Google's computer) and another brings the result back."><figcaption>The code is worked out on Google's computer, and only the result comes back, right under the cell. A sketch of the idea.</figcaption></figure>
 <h3>One trap: hidden state</h3>
 <div class="terms"><dl>
 <dt>hidden state</dt><dd>something the runtime remembers from a cell you ran earlier but that you cannot see on the screen. It is why a notebook can work "only on my computer"</dd>
@@ -54,6 +57,7 @@
 <li>If you leave for a long time, Google may disconnect the runtime and the earlier results are gone. That is not a fault. Run the cells again from the top.</li>
 <li>In the later chapters that train neural networks, choosing a GPU under <em>Runtime → Change runtime type</em> sometimes makes things faster. You do not need it in this chapter.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-hidden-state.en.png" alt="A picture in two halves. On the left, cell 1 count = 0 and cell 2 count = count + 1 are pressed in the order 1, 2, 2, and the runtime memory ends up holding count = 2. On the right, after a restart the cells run once each in the order 1, 2, and count = 1."><figcaption>The same two cells leave different memories depending on the order and number of presses. When in doubt, clear everything and run once from top to bottom. A sketch of the idea.</figcaption></figure>
 <p>This chapter has three examples: <a href="#ex-first_steps">first_steps.py</a>, <a href="#ex-functions_and_errors">functions_and_errors.py</a> and <a href="#ex-word_count">word_count.py</a>. Read these notes while running the notebook's cells one by one. Running the code, changing a number and running it again teaches far faster than reading alone.</p>
 
 <h2>2. Values and variables: boxes with name tags</h2>
@@ -73,6 +77,7 @@ age = 20
 height = 1.62
 print(name, age, height)</code></pre>
 <p>The result is <code>Mina 20 1.62</code>. If you give <code>print</code> several values separated by commas, it shows them on one line with spaces between. You can ask what kind of value something is with <code>type()</code>; the example prints <code>&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt;</code>, meaning string, integer, float.</p>
+<figure class="note-figure"><img src="media/fig-variable-boxes.en.png" alt="Three boxes, each with an orange label on top. The name box holds Mina (str, string), age holds 20 (int, integer) and height holds 1.62 (float, decimal number). At the bottom, print(name, age, height) gives Mina 20 1.62."><figcaption>The label is the variable and what is inside is the value. Each box can hold a different type of value.</figcaption></figure>
 <h3>Calculating like a calculator</h3>
 <table>
 <tr><th>Written</th><th>Meaning</th><th>Result for 7 and 3</th></tr>
@@ -97,6 +102,7 @@ print("count:", count)</code></pre>
 <tr><td><code>count = count + 1</code></td><td>work out the right side first: 0 + 1 = 1. Store it in count</td><td>1</td></tr>
 <tr><td><code>count = count + 1</code></td><td>right side: 1 + 1 = 2. Store it</td><td>2</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-assign-count.en.png" alt="Three boxes from left to right. The code count = 0, count = count + 1 and count = count + 1 run in turn, and the value in the count box changes 0, 1, 2. The second and third notes say the right side is worked out first (0 + 1, 1 + 1)."><figcaption>The = sign does not say two things are equal; it says to work out the right side and store it under the left name.</figcaption></figure>
 <p>In maths <code>count = count + 1</code> would be an impossible equation, but in Python it is a very common sentence meaning "increase count by 1". The example prints <code>count: 2</code>. This "build up one step at a time" comes back again and again in the loops of section 5.</p>
 
 <h2>3. print and f-strings: putting values inside text</h2>
@@ -109,12 +115,14 @@ print("count:", count)</code></pre>
 </dl></div>
 <pre><code>print(f"{name} is {age} years old and {height} m tall.")</code></pre>
 <p>Result: <code>Mina is 20 years old and 1.62 m tall.</code> Inside the braces you can also put a calculation, and after a colon (:) you can add a <strong>format</strong>.</p>
+<figure class="note-figure"><img src="media/fig-fstring-fill.en.png" alt="At the top, variable boxes name (Mina), age (20) and height (1.62). The middle row is the f-string cut into pieces: {name}, is, {age}, years old and, {height}, m tall., with arrows from the variable boxes down to the three { } pieces. The bottom row is the result: Mina, is, 20, years old and, 1.62, m tall."><figcaption>Only the { } holes are replaced by the variables' values; the rest of the text stays as it is.</figcaption></figure>
 <table>
 <tr><th>Written</th><th>Meaning</th><th>Example result</th></tr>
 <tr><td><code>{7 / 3:.2f}</code></td><td>two digits after the decimal point (<code>.2f</code>)</td><td>2.33</td></tr>
 <tr><td><code>{s:3d}</code></td><td>a whole number, padded to a width of 3 (<code>3d</code>)</td><td>&nbsp;72, &nbsp;95, 100</td></tr>
 <tr><td><code>{name:5}</code></td><td>text padded to a width of 5 (<code>5</code>)</td><td>Ana&nbsp;&nbsp;, Chae&nbsp;</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-format-spec.en.png" alt="A table drawn in cells showing three format specs and their results. {7 / 3:.2f} gives 2.33. {s:3d} is width 3, right-aligned, so 72 and 95 have one blank cell in front and 100 fills all three. {name:5} is width 5, left-aligned, so Ana has two blank cells after it and Chae one. Blank cells are grey."><figcaption>Setting a width lines the numbers up in columns when several lines are printed.</figcaption></figure>
 <p>We pad to a width so that, when printing many lines, the numbers line up in columns and are easy to read. The examples in this course use these three formats all the time. You need not memorise them; come back to this table whenever one appears.</p>
 
 <h2>4. Lists: values in a row</h2>
@@ -132,6 +140,7 @@ print("count:", count)</code></pre>
 <tr><th>Value</th><td>72</td><td>95</td><td>58</td><td>84</td><td>66</td></tr>
 <tr><th>Position (from the back)</th><td>−5</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-list-index.en.png" alt="Five cells of the scores list: 72, 95, 58, 84, 66. Above them the places counted from the front, 0 to 4; below them the places counted from the back, −5 to −1. The first cell is orange, scores[0] = 72, and the last is green, scores[-1] = 66. The length is 5."><figcaption>Each cell has one number from the front and one from the back. Counting from the front starts at 0.</figcaption></figure>
 <ul>
 <li><code>len(scores)</code> is the length (the number of items), 5.</li>
 <li><code>scores[0]</code> is 72 and <code>scores[1]</code> is 95. Counting from 0 is the most confusing part at first, but you soon get used to it. Think "the first item is 0 steps from the start".</li>
@@ -140,6 +149,7 @@ print("count:", count)</code></pre>
 <li><code>scores.append(90)</code> adds 90 at the very end of the list. Now it is <code>[72, 95, 58, 84, 66, 90]</code>, six items.</li>
 </ul>
 <p>The example prints <code>first: 72  second: 95  last: 66</code> and <code>first three: [72, 95, 58]</code>. Predict <code>scores[2:5]</code> yourself, then run it to check. (Answer: <code>[58, 84, 66]</code>.)</p>
+<figure class="note-figure"><img src="media/fig-list-slice.en.png" alt="The top row takes the list 72, 95, 58, 84, 66 and marks cells 0, 1 and 2 in green, showing scores[0:3] = [72, 95, 58], with a note that end number 3 is not included. The bottom row shows scores.append(90) adding an orange cell 90 at the end, so 5 values become 6."><figcaption>A slice cuts only up to the cell before the end number, and append adds one cell at the end of the list.</figcaption></figure>
 <p>Lists appear everywhere in AI: a student's feature numbers, the words of a sentence, the record of a model's error going down are all lists. A vector (<a data-ch="vectors"></a>) is just a list of numbers.</p>
 
 <h2>5. for loops: doing the same thing again and again</h2>
@@ -165,11 +175,13 @@ for s in scores:
 <tr><td>5</td><td>66</td><td>309 + 66</td><td>375</td></tr>
 <tr><td>6</td><td>90</td><td>375 + 90</td><td>465</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-for-trace.en.png" alt="Seven boxes from left to right hold the running total: 0, 72, 167, 225, 309, 375, 465. Blue circles 72, 95, 58, 84, 66, 90 drop down in turn by arrows and are added. Labels below read start and turn 1 to turn 6; the last box, 465, is green. The line at the bottom is 465 ÷ 6 = 77.5."><figcaption>Each turn adds the value taken to the total, so the number in the box grows. Dividing the 465 of turn 6 by the count 6 gives the average.</figcaption></figure>
 <p>Dividing the total 465 by the number of values, 6, gives the average 465 ÷ 6 = 77.5. The example prints <code>average: 77.5</code>. Python already has tools for such common calculations: <code>sum(scores)</code> is 465, <code>max(scores)</code> is 95 and <code>min(scores)</code> is 58.</p>
 <h3>range: a tool for counting</h3>
 <p><code>range(n)</code> hands out 0, 1, 2, …, n−1 in turn. It counts n numbers, but <strong>starts at 0 and ends at n−1</strong>. The important thing is that this is exactly how list positions are counted. The example uses it to pair a list of names with a list of scores by the same position.</p>
 <pre><code>for i in range(len(names)):</code></pre>
 <p>Since <code>len(names)</code> is 6, <code>range(6)</code> is 0, 1, 2, 3, 4, 5, which are all the positions of the names list. So we can use the i-th name <code>names[i]</code> together with the i-th score <code>scores[i]</code>.</p>
+<figure class="note-figure"><img src="media/fig-range-pairs.en.png" alt="The top row holds the names Ana, Ben, Chae, Dev, Eun, Fay and the bottom row the scores 72, 95, 58, 84, 66, 90. Orange numbers 0 to 5 sit between them, and vertical lines join the name and score with the same number. At the bottom is the line for i in range(len(names)):."><figcaption>The numbers 0 to 5 that range(6) produces pair up the same place in the names list and the scores list.</figcaption></figure>
 <h3>Two shortcuts you will meet later</h3>
 <p><strong>Going further (optional):</strong> two short ways of writing things appear often in later chapters. It is fine if you do not understand them fully now; come back here when they show up.</p>
 <ul>
@@ -192,6 +204,7 @@ elif s &gt;= 70:
 else:
     grade = "C"</code></pre>
 <p><code>elif</code> is short for "else if", that is "if not, and if …". <code>else</code> means "if none of the above". As with loops, you need the colon and the indentation. Let's check by hand what happens with the example's scores.</p>
+<figure class="note-figure"><img src="media/fig-grade-tree.en.png" alt="A flow chart. At the condition box s &gt;= 90 ?, True leads down to A and False leads right to the condition s &gt;= 70 ?. There True leads down to B and False leads right to C. Example scores sit under each result (A: 95, 90; B: 72, 84; C: 58, 66)."><figcaption>The questions are asked from the top, and only the first true path is followed.</figcaption></figure>
 <table>
 <tr><th>Score s</th><th>s ≥ 90?</th><th>s ≥ 70?</th><th>Grade</th></tr>
 <tr><td>72</td><td>false</td><td>true</td><td>B</td></tr>
@@ -202,6 +215,7 @@ else:
 <tr><td>90</td><td>true</td><td>(not checked)</td><td>A</td></tr>
 </table>
 <p>For 95 the first condition is true, so it stops there and does not even look at <code>elif</code>. That is what "only the first true one" means. A score of 90 is also an A, thanks to <code>&gt;=</code>. Had we written <code>&gt;</code>, 90 would have been a B. One character changes the result.</p>
+<figure class="note-figure"><img src="media/fig-grade-chart.en.png" alt="A bar chart. The bars for Ana 72, Ben 95, Chae 58, Dev 84, Eun 66 and Fay 90 are labelled B, A, C, B, C and A. A is green, B is blue-violet and C is grey, and orange dashed lines run across at 90 and 70."><figcaption>The grade depends on which dashed line a score reaches. Fay, with exactly 90, still gets an A because of >=.</figcaption></figure>
 <p>The later part of the example combines for and if to decide who passed. A score of 60 or more counts as a pass, and only Chae, with 58, fails, so it prints <code>5 of 6 students passed</code>. This pattern, "loop, test a condition, and count", is the one you will meet most often in the whole course. For example, it is how we count how many answers a classifier got right (<a data-ch="evaluation"></a>).</p>
 
 <h2>7. Functions: a recipe with a name</h2>
@@ -221,10 +235,12 @@ else:
         total = total + x
     return total / len(numbers)</code></pre>
 <p>Writing <code>def</code> by itself does nothing; it only writes the recipe down. It runs when you call it. When you call <code>average([72, 95, 58])</code>, the list [72, 95, 58] goes into <code>numbers</code>, and what comes back is the total 225 divided by the count 3, which is 75.0. The example's first output is <code>75.0</code> too. From now on, whenever you need an average you need not write the loop again.</p>
+<figure class="note-figure"><img src="media/fig-function-machine.en.png" alt="Three cells 72, 95, 58 (numbers) go by an arrow into a large box def average(numbers). Inside are total = 72 + 95 + 58 = 225 and return 225 / 3, and a return arrow leads to a green box 75.0. Below it is the call average([72, 95, 58])."><figcaption>Put the input in and the same steps run, and one value comes back. The calculation need not be written again.</figcaption></figure>
 <p>In the same way, the grade calculation of section 6 is wrapped into a function <code>grade(score)</code>, and the output <code>A B C</code> is the grades of 95, 72 and 58.</p>
 <h3>Functions with several inputs, and default values</h3>
 <pre><code>def describe(name, score, pass_mark=60):</code></pre>
 <p>There are three inputs, and the last one, <code>pass_mark=60</code>, has a default value. If you leave it out, as in <code>describe("Ana", 72)</code>, the pass mark 60 is used; if you write <code>describe("Ben", 72, pass_mark=80)</code>, then 80 is used. For the same score of 72, Ana gets <code>(B, pass)</code> and Ben gets <code>(B, fail)</code>. A function can also call another function (<code>grade</code>) inside itself.</p>
+<figure class="note-figure"><img src="media/fig-default-arg.en.png" alt="Two calls. describe(Ana, 72) leaves pass_mark out, so the default 60 is used, and the result is (B, pass). describe(Ben, 72, pass_mark=80) uses 80 and gives (B, fail). The line below marks a dot for score 72 and the pass marks 60 (Ana) and 80 (Ben)."><figcaption>The score 72 is the same, but the result depends on whether the pass mark is 60 or 80.</figcaption></figure>
 <p>The examples of this course contain a great many functions. From now on, when you see <code>def</code>, read it as "ah, a recipe is being written down: the inputs are inside the brackets, and the result comes after return".</p>
 
 <h2>8. Dictionaries: finding values by name tag</h2>
@@ -243,6 +259,7 @@ else:
 <li><code>for key, value in student.items():</code> takes the pairs one at a time and gives you the key and the value separately.</li>
 </ul>
 <p>The example prints name → Chae, year → 3, scores → [84, 91, 77], major → AI. Notice that year has changed from 2 to 3. And using the function from before on the list of scores inside the dictionary, <code>average(student["scores"])</code> is 84.0 (84 + 91 + 77 = 252, and 252 ÷ 3 = 84).</p>
+<figure class="note-figure"><img src="media/fig-dict-lookup.en.png" alt="On the left the dictionary student: key name is Chae, year is 3 (changed from 2), scores is [84, 91, 77], and major is AI (dashed, added). On the right, student[name] points to Chae and student[scores] points to the score list, whose average(...) is 84.0."><figcaption>A key finds its value; putting a new value under an old key changes it, and a new key makes the dictionary grow.</figcaption></figure>
 <p>Dictionaries are especially useful for counting "how many times did each thing appear". Use the word as the key and the count as the value; the word counting of section 11 is an example. Bundles of a model's settings and the information of one data record are also often written as dictionaries.</p>
 
 <h2>9. import: borrowing tools others have built</h2>
@@ -259,6 +276,7 @@ import numpy as np
 print(math.sqrt(16), round(math.pi, 4))
 print(np.mean([84, 91, 77]))</code></pre>
 <p><code>math.sqrt(16)</code> hands 16 to the sqrt (square root) tool in the math box, giving 4.0, and <code>math.pi</code> is the number pi rounded to 4 places, 3.1416. <code>np.mean</code> is the average tool in the NumPy box, and its result is 84.0. The dot (.) means "inside this box".</p>
+<figure class="note-figure"><img src="media/fig-import-toolbox.en.png" alt="Two grey toolboxes. The import math box holds sqrt and pi; the import numpy as np box holds mean. The calls above the arrows, math.sqrt(16), round(math.pi, 4) and np.mean([84, 91, 77]), lead to the results 4.0, 3.1416 and 84.0 on the right."><figcaption>The dot (.) means the tool inside this box; import gets the box ready, and then you take out the tool. A sketch of the idea.</figcaption></figure>
 <p>NumPy is a toolbox for handling tables of numbers quickly, and we study it in the next chapter, <a data-ch="tools"></a>. Most code in this course has a few <code>import</code> lines at the top and the main part below. So reading <code>import</code> as "get the toolboxes this code needs ready" is enough.</p>
 
 <h2>10. Reading error messages calmly</h2>
@@ -276,6 +294,7 @@ print(np.mean([84, 91, 77]))</code></pre>
 <li>Look at the line number and the line of code shown above it, and inspect the code near that line.</li>
 <li>Fix it and run just that cell again. If that does not work, copy the error message as it is and search for it, or ask an AI helper (<a data-ch="coding-with-ai"></a>).</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-traceback-order.en.png" alt="A simple sketch of an error message box. At the top, Traceback and four grey bars; on the red bottom line, NameError: name stduent is not defined. The numbers on the right: 1 the last line (kind and reason), 2 the line above where it stopped, 3 fix it and re-run just that cell."><figcaption>Read the last line first, then the line above it, then fix. A sketch of the idea.</figcaption></figure>
 <p>The example <a href="#ex-functions_and_errors">functions_and_errors.py</a> deliberately makes five common mistakes and prints the last line of each error. These are the errors you will meet most often.</p>
 <table>
 <tr><th>Kind of error</th><th>Output in the example</th><th>What happened</th><th>How to fix it</th></tr>
@@ -287,6 +306,7 @@ print(np.mean([84, 91, 77]))</code></pre>
 </table>
 <p>The fixed versions of the last TypeError are <code>"score: " + str(95)</code> and <code>f"score: {95}"</code>, and both print <code>score: 95</code>.</p>
 <p>IndexError is the most common because of section 4's "count from 0". The last item of a 3-item list is <code>marks[2]</code>, not <code>marks[3]</code>.</p>
+<figure class="note-figure"><img src="media/fig-index-out-of-range.en.png" alt="The cells of the marks list, 72, 95, 58, are numbered 0, 1, 2, and to the right is a red dashed cell (?) numbered 3. A green arrow marks[2] points at the last cell 58; a red arrow marks[3] points at the missing cell and gives IndexError: list index out of range."><figcaption>With 3 values the places are only 0, 1, 2, so the last place is the length minus 1.</figcaption></figure>
 <p>One more thing. There are also the <code>IndentationError</code> you get when the indentation is wrong, and the <code>SyntaxError</code> you get when a bracket is not closed. For these, too, the last line tells you the reason. In the example's "Try" cell, deliberately delete a closing bracket and read the error. An error you have made on purpose never frightens you again.</p>
 
 <h2>11. Putting it all together: counting words</h2>
@@ -301,6 +321,8 @@ print(np.mean([84, 91, 77]))</code></pre>
 <li>The words are sorted from the largest count and a text bar chart is drawn. <code>'#' * n</code> is the character # repeated n times. The first output line is <code>the  #### 4</code>.</li>
 <li>Finally everything is wrapped in a function, <code>count_words</code>, so it works for any text. <code>count_words("To be or not to be")</code> gives back <code>{'to': 2, 'be': 2, 'or': 1, 'not': 1}</code>. It uses <code>lower()</code> to make everything lowercase so that To and to count as the same word, and <code>counts.get(w, 0) + 1</code> is a one-line way to say "add 1 to the count if the word is there, or to 0 if it is not".</li>
 </ol>
+<figure class="note-figure"><img src="media/fig-word-count-flow.en.png" alt="At the top, 13 word cells: the, cat, sat, on, the, mat, and, the, dog, sat, on, the, log (the result of text.split()). An arrow drops from the fifth word, the, to the state so far, the 2, cat 1, sat 1, on 1, saying the count of the goes from 1 to 2. At the bottom is the final count: the 4, cat 1, sat 2, on 2, mat 1, and 1, dog 1, log 1."><figcaption>Looking at one word at a time, add 1 to the count if the word is already there, and make a new cell if it is not.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-word-bars.en.png" alt="A horizontal bar chart. The is orange with 4, sat and on have 2, and cat, mat, and, dog and log have 1; each bar has the same number of # signs and the number written beside it."><figcaption>Sorted by count, the most frequent word, the, stands out at a glance.</figcaption></figure>
 <p><strong>Going further (optional):</strong> the sorting line <code>sorted(pairs, key=lambda pair: pair[1], reverse=True)</code> is hard at first sight. Each item of <code>pairs</code> is a <strong>tuple</strong> such as <code>('the', 4)</code> (a pair written in round brackets that cannot be changed), and <code>lambda pair: pair[1]</code> is a very short nameless function that "takes a pair and gives back its position 1 (the count)". So the line says "sort by the count, largest first (<code>reverse=True</code>)". When you meet this shape later, read it this way.</p>
 <p>The link to AI: the first step in how a language model handles text is also to cut the text into pieces and give each piece a number (<a data-ch="nlp"></a>). Counting word frequencies is also one of the oldest methods of text analysis.</p>
 

@@ -13,6 +13,7 @@
 <p>William Gosset was a chemist who joined the Guinness brewery in Dublin in 1899. His job included comparing varieties of barley, and each experiment gave him only a handful of measurements. Statisticians of the day were used to hundreds of observations, and nobody had a good answer to how far to trust an average computed from a very small sample.</p>
 <p>Gosset worked out an answer himself and published it in 1908 as "The Probable Error of a Mean" in the journal <em>Biometrika</em>. The company did not let staff name beer, Guinness, or themselves in papers, so he published under the pen name "Student". The result is now called Student's t-distribution. The smaller the sample, the fatter the tails of the curve, so you need a wider margin of error to be 95% sure.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="Left: the normal curve and t curves for samples of 2, 5 and 10 drawn on top of each other; the smaller the sample, the fatter the tails. Right: the multiplier for a 95% interval falls from 12.71 for a sample of 2 to 2.05 for a sample of 30."><figcaption>Both panels are computed by the script. The smaller the sample, the lower the t curve and the fatter its tails. On the right, the margin of error shrinks toward the normal curve's 1.96 as the sample grows.</figcaption></figure>
+<figure class="story-figure"><img src="media/fig-story-timeline.en.png" alt="A three-step timeline. 1899: joins the Guinness brewery in Dublin as a chemist. 1908: the paper 'The Probable Error of a Mean' in Biometrika. Today: called Student's t-distribution. A line below says the 1908 paper was published under the pen name 'Student'."><figcaption>Gosset's story in time order. A company rule kept his name off the paper, and the pen name became the name of the distribution.</figcaption></figure>
 <p>This chapter's idea that a score wobbles by chance when there are few questions comes straight from this story. The fewer benchmark questions, the wider the confidence interval you should put next to the score (compare samples and averages in <a data-ch="statistics"></a>).</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/William_Sealy_Gosset">Wikipedia — William Sealy Gosset</a> · <a href="https://mathshistory.st-andrews.ac.uk/DSB/Gosset.pdf">MacTutor (Dictionary of Scientific Biography) — Gosset</a></p>
 </div>
@@ -23,6 +24,7 @@
 <li><strong>Noise</strong>: the difference between two models is smaller than the wobble caused by chance (sections 3 and 4).</li>
 <li><strong>Judge bias</strong>: the grader is an AI model with habits of its own (sections 5 and 6).</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-three-checks.en.png" alt="An arrow runs from a box 'Model X 72%' on the left to three boxes on the right: contamination (did the exam leak?), noise (are there enough questions?) and judge bias (who did the grading?), marked sections 2, 3-4 and 5-6."><figcaption>The three questions to ask before trusting one score are also the outline of this chapter. A sketch of the idea.</figcaption></figure>
 <p>Fortunately each has a practical check. By the end of the chapter you will read a news story about scores and ask: "How many questions? Could they have leaked? Who did the grading?"</p>
 
 <h2>1. What does a score measure?</h2>
@@ -35,6 +37,7 @@
 <dt>grader</dt><dd>the method that decides whether an answer is right: a rule that compares with a correct string, or another AI model</dd>
 </dl></div>
 <p>In the end a benchmark score is "the average over particular items, in a particular format, graded by a particular rule". For this number to be evidence about the ability we care about, these assumptions must hold:</p>
+<figure class="note-figure"><img src="media/fig-score-is-a-sample.en.png" alt="A cloud holds many small squares, a few of them orange. Arrows lead from the orange items to a 'benchmark (drawn items)' box and then to a 'score = mean' box."><figcaption>A benchmark is a handful drawn from all the questions that could be asked. Other items drawn would give a slightly different score. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Assumption</th><th>How it fails</th></tr>
 <tr><td>the items are new to the model</td><td>contamination: items or their answers were in the training data (section 2)</td></tr>
@@ -74,6 +77,7 @@
 <tr><td>on the mat</td><td>no (s2 has "on the sofa")</td></tr>
 </table>
 <p>Two of the four 3-grams of s1 are also in s2, so the overlap is 2 ÷ 4 = 0.50. The code agrees: <code>overlap of s1 with s2: 2 of 4 = 0.50</code>.</p>
+<figure class="note-figure"><img src="media/fig-ngram-overlap.en.png" alt="Two rows of word boxes show s1 'the cat sat on the mat' and s2 'a cat sat on the sofa'. On the right are the four 3-grams of s1; only 'cat sat on' and 'sat on the' are green (yes), the other two red (no). A box below reads overlap = 2 ÷ 4 = 0.50."><figcaption>The shared 3-grams are green. Two of four are shared, so the overlap is 0.50.</figcaption></figure>
 <p class="formula">overlap = (number of n-grams also found in the training data) ÷ (total number of n-grams in the item)</p>
 <p class="read">How to read it: "the overlap is how many of the item's n-grams appear word for word somewhere in the training data, divided by how many n-grams the item has." 0 means not a single phrase is shared; 1 means every phrase is.</p>
 <p>The real check uses n = 8: eight words matching in the same order rarely happens by chance.</p>
@@ -85,6 +89,7 @@
 <li>102 items flagged: <strong>all</strong> 100 leaked items were caught, and the other 2 are false alarms.</li>
 <li>Average overlap: 1.00 for the leaked items, 0.53 for the fresh ones.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-flagged-split.en.png" alt="A horizontal bar for the 400 items is split into 100 leaked (red), a very thin orange sliver of 2, and 298 clean items (green). A red bracket marks the 102 flagged items (100 leaked + 2 false alarms) and a green bracket the other 298."><figcaption>The 102 flagged items mix 100 truly leaked items with 2 false alarms. The false alarms are a sliver of the bar.</figcaption></figure>
 <p>Notice that fresh items reach an overlap of 0.53. They were made from the same templates as the training data ("…has … and buys … more …"), so they share many phrases without being copied. Overlap is <strong>a matter of degree</strong>, not yes-or-no, and where you draw the line (the threshold) decides how many false alarms you accept.</p>
 <div class="terms"><dl>
 <dt>threshold</dt><dd>the line you choose: "flag it if the value is at least this"; here 0.8</dd>
@@ -99,6 +104,7 @@
 <tr><td>Model B</td><td>0.662</td><td>0.681</td></tr>
 </table>
 <p>On the full benchmark A leads by more than five points, and it is tempting to conclude "A is better". But drop the 102 flagged items and look at the 298 clean ones, and B is ahead. A's lead came not from skill but from having seen a quarter of the test.</p>
+<figure class="note-figure"><img src="media/fig-contamination-effect.en.png" alt="A bar chart. On all 400 items model A scores 0.715 and model B 0.662. On the 298 clean items only, model A scores 0.628 and model B 0.681."><figcaption>On the clean items the ranking flips. A's lead came from questions it had already seen.</figcaption></figure>
 <p>Remedies used in practice:</p>
 <ul>
 <li>If you can see the training data, check the test items against it and remove the overlaps.</li>
@@ -130,6 +136,7 @@
 <tr><td>5</td><td>2, 1, 0, 4, 3</td><td>0, 1, 1, 0, 1</td><td>0.6</td></tr>
 </table>
 <p>Same model, same answers — yet depending on which items are drawn, the score moves between 0.4 and 0.8. With only 5 items the wobble is huge. Do this thousands of times, sort the scores from smallest to largest, and cut 2.5% off each end: the <strong>middle 95%</strong> that remains is the bootstrap 95% confidence interval.</p>
+<figure class="note-figure"><img src="media/fig-bootstrap-resamples.en.png" alt="Six rows of five cells with item numbers 0 to 4. The top row is the original exam (score 0.6); the five rows below are resamples such as 0, 3, 3, 2, 2, with scores 0.6, 0.8, 0.6, 0.4 and 0.6. Right answers are green, wrong ones red."><figcaption>Items drawn twice or left out make the score move between 0.4 and 0.8.</figcaption></figure>
 
 <h3>The real result</h3>
 <p>The example repeats this 5,000 times on the 298 clean items:</p>
@@ -139,6 +146,7 @@
 <tr><td>B</td><td>0.681</td><td>[0.628, 0.735]</td></tr>
 </table>
 <p>The two intervals overlap — the top of A's interval (0.681) is exactly B's score. Even with about 300 items, a score can move up or down by more than five points.</p>
+<figure class="note-figure"><img src="media/fig-ci-overlap.en.png" alt="An interval chart. Model A: 0.628 [0.574, 0.681]; model B: 0.681 [0.628, 0.735]. The overlap from 0.628 to 0.681 is shaded light orange."><figcaption>The two confidence intervals overlap a lot. B scores higher, but the gap sits inside the wobble.</figcaption></figure>
 
 <h3>A quick estimate with a formula</h3>
 <p>When each item is simply right or wrong, you can also estimate the size of the wobble with a formula. First by hand: a model that got 50 of 100 items right has p = 0.5 and n = 100.</p>
@@ -163,6 +171,7 @@
 <tr><td>10,000</td><td>√(0.25 ÷ 10000) = 0.005</td><td>±1 point</td></tr>
 </table>
 <p>To halve the wobble you need <strong>four times</strong> as many items, because of the square root. The example also uses this formula: Model A gets a standard error of 0.028 and the interval [0.573, 0.682]; Model B gets 0.027 and [0.628, 0.734]. That is almost the same as the bootstrap ([0.574, 0.681] and [0.628, 0.735]). Two different methods giving the same answer is reassuring.</p>
+<figure class="note-figure"><img src="media/fig-ci-width-vs-items.en.png" alt="A curve of the half-width of the 95% interval (vertical) against the number of items n (horizontal, log scale). Dots mark n = 100 at ±10 points, 400 at ±5, 1,600 at ±2.5 and 10,000 at ±1."><figcaption>Each time the items grow fourfold the half-width halves. The curve is steep at first and then flattens.</figcaption></figure>
 
 <h2>4. Comparing two models fairly: paired comparisons</h2>
 <div class="intuition">
@@ -178,7 +187,9 @@
 <li>95% confidence interval for the difference: [−0.020, +0.128]</li>
 <li>B was ahead in 92% of the 5,000 resamples.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-paired-resample.en.png" alt="A box 'the same resampled items' has arrows to 'score model A' and 'score model B', which both lead to a 'difference B − A' box. A note says to repeat this 5,000 times."><figcaption>Both models are scored on the very same items; that is the heart of a paired comparison. A sketch of the idea.</figcaption></figure>
 <p>An interval from −0.020 to +0.128 means the true difference could be "A ahead by 2 points" or "B ahead by 13 points". Because the interval <strong>includes 0</strong>, this benchmark alone cannot tell us confidently which model is better. The 92% does not mean "a 92% chance that B is better" either; it is just the share of resampled tests that B won.</p>
+<figure class="note-figure"><img src="media/fig-difference-interval.en.png" alt="On a number line the interval for B − A is drawn as +0.054 [−0.020, +0.128]. A dashed line marks 0 and the interval crosses it; the part left of 0 is light red."><figcaption>The interval passes through 0, so this benchmark alone cannot say which model is better.</figcaption></figure>
 <p><strong>A score without an interval is only half a result, and a ranking without a paired comparison is a guess.</strong> The honest conclusion here is not "B is better", and certainly not "A is better" as the contaminated full benchmark suggested, but "no reliable difference on this benchmark". More items narrow the interval; as the table in section 3 shows, with a few hundred items a difference of a few points is usually buried in the noise.</p>
 <p>The same thinking applies wherever randomness is involved:</p>
 <ul>
@@ -207,6 +218,7 @@
 <tr><td>Answer 1 (second)</td><td>−0.13</td><td>0</td><td>0.004 × 251 = 1.004</td><td>+0.5</td><td>1.374</td></tr>
 </table>
 <p>The quality difference is only 0.26, while the length bonuses differ by 0.528 and the order bonus is 0.6. In this pair the habits happened to push toward the right answer, but had answer 1 been longer and shown first, the habits would have overturned the quality.</p>
+<figure class="note-figure"><img src="media/fig-judge-bonuses.en.png" alt="Two columns side by side. Answer 0 (first): quality +0.13, shown first +0.6, length 0.004 × 383 = 1.532, same family 0, total 2.262. Answer 1 (second): quality −0.13, shown first 0, length 0.004 × 251 = 1.004, same family +0.5, total 1.374. Quality is green, the habits red."><figcaption>The real quality gap (green) is small, while the judge's habits (red) move the totals a lot.</figcaption></figure>
 
 <h3>How often is the judge right? Agreement and Cohen's kappa</h3>
 <p>The simplest measure of a judge is the share of verdicts that match the truth (agreement). But agreement alone can fool you: flipping a coin is right 50% of the time. So we also look at <strong>Cohen's kappa</strong>, which removes "what luck alone would get right".</p>
@@ -223,6 +235,7 @@
 </ul>
 <p class="formula">κ = (p<sub>o</sub> − p<sub>e</sub>) ÷ (1 − p<sub>e</sub>)</p>
 <p class="read">How to read it: "kappa is the observed agreement p<sub>o</sub> minus the agreement expected by luck p<sub>e</sub>, divided by 1 minus p<sub>e</sub>." The top is "how much better than luck", the bottom is "the most it could have been better than luck".</p>
+<figure class="note-figure"><img src="media/fig-kappa-by-hand.en.png" alt="Two rows of ten cells. The truth is five 'answer 1' then five 'answer 0'; the judge says seven 'answer 1' then three 'answer 0'. Eight matching cells are green, two differing cells red. Below: luck-expected agreement 0.7 × 0.5 + 0.3 × 0.5 = 0.50, and κ = (0.8 − 0.5) ÷ (1 − 0.5) = 0.60."><figcaption>Take the luck share 0.50 out of the agreement 0.8 and rescale, and kappa is 0.60. The cell layout is one example built to match the numbers in the text. A sketch of the idea.</figcaption></figure>
 <p>The example computes the same demo and prints <code>demo: agreement 0.8, kappa 0.60</code>.</p>
 
 <h3>Judging each pair once</h3>
@@ -234,12 +247,14 @@
 </div>
 <h3>Ask again with the order swapped</h3>
 <p>The simplest test for position bias is to <strong>swap the order</strong> and judge again. A consistent judge picks the same answer. This judge changed its verdict on 30% of pairs: in three pairs out of ten, the order decided the verdict. Two remedies use this:</p>
+<figure class="note-figure"><img src="media/fig-swap-order.en.png" alt="Two rows. In the first, answer 0 is in the first slot and answer 1 in the second, and the judge picks answer 0. In the second the order is swapped, answer 1 comes first, and the judge picks answer 1. A note says: same two answers, verdict flips."><figcaption>A judge that likes the first slot changes its verdict when only the order changes. In the text, 30% of pairs did this. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Method</th><th>Pairs used</th><th>Agreement with truth</th></tr>
 <tr><td>judge in one order only</td><td>100%</td><td>0.794 (kappa 0.587)</td></tr>
 <tr><td>average the scores of both orders</td><td>100%</td><td>0.850 (kappa 0.700)</td></tr>
 <tr><td>use only pairs where both orders agree</td><td>70%</td><td>0.915</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-swap-fixes.en.png" alt="Three bars of agreement with the truth: one order 0.794 (100% of pairs used), both orders averaged 0.850 (100%), only pairs with the same verdict 0.915 (70%)."><figcaption>Averaging raises agreement; keeping only consistent pairs raises it more but throws away 30% of the data.</figcaption></figure>
 <p>Averaging the two orders attaches the "shown first" bonus once to each answer, so it cancels. Keeping only order-consistent pairs is more accurate but throws away 30% of the data. The pairs thrown away are the close calls, where the two answers' scores were near enough that the order bonus alone could flip the verdict.</p>
 
 <h3>Habits that survive the swap</h3>
@@ -248,6 +263,7 @@
 <li><strong>Verbosity</strong>: among the 150 pairs the averaged judge still got wrong, it had chosen the <em>longer</em> answer 89% of the time. Without a length bias this would be near 50%.</li>
 <li><strong>Self-preference</strong>: in the 441 pairs where exactly one answer came from the judge's family, the judge picked its own family's answer 65% of the time, though that answer was truly better in only 52%.</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-habits-that-stay.en.png" alt="Four horizontal bars. Of 150 wrong verdicts the judge chose the longer answer 89% of the time, against about 50% with no bias. In 441 pairs with one own-family answer the judge picked it 65% of the time, though it was truly better 52% of the time."><figcaption>Swapping the order leaves the habits about length and family. The red bars are far longer than the grey reference bars.</figcaption></figure>
 <p>These habits need other remedies:</p>
 <ul>
 <li>Use a judge from a <strong>different family</strong> from the models being evaluated.</li>

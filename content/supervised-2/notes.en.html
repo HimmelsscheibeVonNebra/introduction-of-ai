@@ -8,12 +8,14 @@
 <div class="intuition">
 <p>A bank judges loan applications, a hospital sorts patients by risk from test values, a shop predicts the next action from purchase history. All of these are <strong>data like a spreadsheet, with rows and columns</strong>. For such tables, the models in this chapter are still the most dependable choice. If neural networks are strong on photos and text, tree-based models are strong on tables.</p>
 </div>
+<figure class="note-figure"><img src="media/fig-table-data.en.png" alt="On the left is a table with column names feature 1, feature 2, feature 3 and answer on top and row names case 1 to case 3 at the side; only the answer column is green. On the right are two boxes: tables go with trees (this chapter), photos and text go with neural nets."><figcaption>In table data one row is one case and one column is one measurement. The tree-based models of this chapter fit such tables well. A sketch of the idea.</figcaption></figure>
 <div class="story">
 <h3>Fisher's 150 iris flowers (1936)</h3>
 <p>In the early 1930s the botanist Edgar Anderson was studying three related kinds of iris on the Gaspé Peninsula in Canada. To put numbers on how alike and how different the flowers were, he measured the length and width of each flower's sepal and petal, in centimetres. He measured 50 flowers from each of three species (setosa, versicolor and virginica), 150 in all. Two of the species were collected in the same pasture on the Gaspé Peninsula, and all were measured under the same conditions.</p>
 <p>In 1936 the British statistician Ronald Fisher took this table and used it as an example in his paper "The use of multiple measurements in taxonomic problems". He showed how the four measurements could be used together to tell the three species apart. This small table of 150 rows has been a favourite example in statistics and machine-learning classes for almost ninety years, and it still ships with scikit-learn. Setosa separates from the other two at a glance, but versicolor and virginica overlap a little.</p>
 <figure class="story-figure"><img src="media/story.en.png" alt="A scatter plot with petal length across and petal width up. The three species are dots of different shapes and colours. The setosa group at lower left is cut off by one horizontal dashed line (width about 1 cm), and the versicolor group in the middle is almost separated from virginica above by a second dashed line (width about 1.8 cm)."><figcaption>This is the real iris data bundled with scikit-learn. The two dashed lines are questions found by a depth-2 decision tree that the picture's code fits; it gets 96 percent of the 150 flowers right.</figcaption></figure>
 <p>The <strong>decision tree</strong> you will learn in this chapter splits a table like this with a few questions, such as "is the petal width under 1 cm?". The lines in the picture are those questions. (Fisher's own method was linear discriminant analysis, not a decision tree; the tree in the picture is something we ran on the same data.)</p>
+<figure class="story-figure"><img src="media/fig-story-iris-tree.en.png" alt="The top question box asks whether petal width is below about 1 centimetre; yes leads to setosa. No leads to a second box asking whether petal width is below about 1.8 centimetres: yes gives versicolor, no gives virginica. The top right says two questions, 96 percent of the 150 flowers."><figcaption>This redraws the two dotted lines of the scatter plot above as a sequence of questions. Two questions are enough to tell the three species apart. A sketch of the idea.</figcaption></figure>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Iris_flower_data_set">Wikipedia — Iris flower data set</a> · <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html">scikit-learn — Toy datasets (Iris plants dataset)</a></p>
 </div>
 <p>Another important point is that they can be <strong>explained</strong>. A small decision tree becomes rules a person can read and check, such as "if colour intensity is at most 3.46, it is cultivar 1". That helps when you must give a reason to someone whose loan was refused (<a data-ch="xai"></a>).</p>
@@ -33,6 +35,7 @@
 color_intensity &gt; 3.46, flavanoids ≤ 1.58     → cultivar 2
 color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <p>On held-out test wines this tree classifies 0.889 correctly (its accuracy). Two questions out of 13 measurements get this far.</p>
+<figure class="note-figure"><img src="media/fig-wine-tree.en.png" alt="At the root, color_intensity ≤ 3.46: yes gives class 1. No leads to the question flavanoids ≤ 1.58: yes gives class 2, no gives class 0. The top right shows test accuracy 0.889."><figcaption>The three rules above drawn as a tree. You answer the questions from top to bottom, and when you reach a leaf the prediction comes out.</figcaption></figure>
 <h3>What makes a question good: Gini impurity</h3>
 <div class="intuition">
 <p>A good question leaves <strong>each group clean, of one kind</strong>. If a group of passes and fails mixed together is split by "did you study more than 4.5 hours?" and one side turns out to be all fails, that was a good question. Impurity is the number that says how mixed a group is.</p>
@@ -54,7 +57,9 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <tr><td>7.5</td><td>0.375</td><td>0.000</td><td>0.300</td></tr>
 <tr><td>8.5</td><td>0.444</td><td>0.000</td><td>0.400</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-gini-curve.en.png" alt="The horizontal axis is the threshold t from 1.5 to 8.5, the vertical axis the weighted Gini. The values fall from 0.444, 0.343 and 0.267 to 0.160 at t = 4.5 (orange dot), then go 0.317, 0.171, 0.300, 0.400. The dashed line is the Gini of all ten students, 0.480."><figcaption>The last column of the table drawn as a graph. The weighted Gini is smallest at t = 4.5, so that question is chosen.</figcaption></figure>
 <p>Let us work out t = 4.5. The left group has 5 students who all failed, so its Gini is 0. The right group has 5 students, 4 passed and 1 failed, so 1 − (0.8² + 0.2²) = 1 − 0.68 = 0.32. The groups are the same size, so the weighted average is 0.5 × 0 + 0.5 × 0.32 = 0.160. This is the smallest value in the table, so "did you study more than 4.5 hours?" is picked as the best question.</p>
+<figure class="note-figure"><img src="media/fig-gini-split.en.png" alt="Ten students are dots at 1, 2, 2, 3, 4, 5, 6, 7, 8 and 9 hours; those at 5, 7, 8 and 9 hours are dark (passed), the rest grey (failed). A dashed vertical line sits at t = 4.5. The left 5 have Gini 0, the right 5 have 1 − (0.8² + 0.2²) = 0.32, and the weighted Gini is 0.5 × 0 + 0.5 × 0.32 = 0.160."><figcaption>Everyone left of the dashed line failed, so that group is clean; the right group has just one mix-up. That is why this line is a good question.</figcaption></figure>
 <p>Growing a tree repeats this <strong>for every feature and every threshold</strong>, keeps the question with the smallest weighted Gini, and then does the same inside each of the two groups. The top question of the wine tree was chosen this way, and the example recomputes it by hand. The Gini of the whole training set was 0.657; the question "color_intensity ≤ 3.46" leaves the left side at 0.000 (perfectly pure) and the right side at 0.593, for a weighted average of 0.402, a big drop.</p>
 <p>This is a <strong>greedy</strong> method: it picks the best question for now and never looks back. Another impurity, entropy (−Σ p log p), is sometimes used in place of Gini, and a regression tree, which predicts numbers, has leaves that give the average value.</p>
 <h3>Too deep means memorising: overfitting</h3>
@@ -72,6 +77,7 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <tr><td>8</td><td>16</td><td>1.000</td><td>0.906</td></tr>
 <tr><td>no limit</td><td>16</td><td>1.000</td><td>0.906</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-depth-overfit.en.png" alt="The horizontal axis is tree depth 1, 2, 3, 4, 6, 8 and no limit, the vertical axis accuracy. Training accuracy (indigo) rises from 0.920 to 1.000 from depth 6 on; test accuracy (orange) peaks at 0.936 at depth 4 and then drops to 0.906."><figcaption>Watch where the two lines part. When the training score keeps rising but the test score starts to fall, the tree has begun to memorise.</figcaption></figure>
 <p>Training accuracy keeps rising with depth until it is 1.000 (perfect), but test accuracy is highest at depth 4 (0.936) and falls to 0.906 for the unlimited tree. <strong>When the training score rises while the test score starts to fall, the model has started to memorise.</strong> Limiting the depth, requiring a minimum number of samples per leaf, or pruning after growing are the tree's defences against overfitting. Trees are also <em>unstable</em>: a small change in the data can give a very different tree. That is the starting point of the next section.</p>
 
 <h2>2. Ensembles: a vote of many models</h2>
@@ -83,10 +89,12 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <dt>independent</dt><dd>one model's mistakes have nothing to do with another's</dd>
 </dl></div>
 <p>Let us see in numbers why voting helps. Each voter is right with probability 70%, and the voters are independent. A majority of three is right if all three are right (0.7 × 0.7 × 0.7 = 0.343) or exactly two are right. Exactly two can happen in 3 ways, depending on who is wrong, each with 0.7 × 0.7 × 0.3 = 0.147, so 3 × 0.147 = 0.441. The total is 0.343 + 0.441 = <strong>0.784</strong>, better than one voter alone (0.700). <a href="#ex-ensembles_svm">ensembles_svm.py</a> does the same sum for more voters.</p>
+<figure class="note-figure"><img src="media/fig-three-voters.en.png" alt="On the left are three O marks (all three right) and 0.7 × 0.7 × 0.7 = 0.343. On the right are three rows (exactly two right) with the one X in a different place each time; each row is 0.7 × 0.7 × 0.3 = 0.147, together 3 × 0.147 = 0.441. The box below says 0.343 + 0.441 = 0.784."><figcaption>The majority is right in two groups of cases. Added together they beat the 0.700 of a single voter.</figcaption></figure>
 <table>
 <tr><th>voters</th><th>1</th><th>3</th><th>11</th><th>101</th></tr>
 <tr><td>chance the majority is right</td><td>0.700</td><td>0.784</td><td>0.922</td><td>1.000</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-voters-curve.en.png" alt="Bars show the chance that the majority is right with 1, 3, 11 and 101 voters: 0.700, 0.784, 0.922 and 1.000."><figcaption>The more voters, the more often the majority is right, but only when their mistakes are independent.</figcaption></figure>
 <p>But this holds <strong>only if the mistakes are independent</strong>. A hundred copies of the same model would all be wrong together. So the heart of an ensemble is making the models wrong in different ways.</p>
 <h3>Bagging and random forests: the average of trees grown differently</h3>
 <div class="terms"><dl>
@@ -100,6 +108,7 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <p>If bagging is "many people solve it separately and vote", boosting is a relay: one person solves it, the next re-solves only what the first got wrong, and the next fixes the errors still left.</p>
 </div>
 <p><strong>Gradient boosting</strong> adds shallow trees one at a time. Each new tree is trained to reduce the part the sum so far still gets wrong (the error), and is added after multiplying by a small weight (the learning rate). Bagging reduces the wobble (variance), while boosting reduces the lopsided error (bias). Implementations such as XGBoost, LightGBM and CatBoost often win competitions on tabular data and are widely used in industry.</p>
+<figure class="note-figure"><img src="media/fig-bagging-vs-boosting.en.png" alt="On the left, three trees that saw samples 1, 2 and 3 each send an arrow to a vote box. On the right, trees 1, 2 and 3 are chained in a row with remaining error written over the arrows."><figcaption>Bagging grows trees apart on different data and lets them vote; boosting lets each tree fix the error the previous ones left behind. A sketch of the idea.</figcaption></figure>
 
 <h2>3. Support vector machines: make the widest street</h2>
 <div class="intuition">
@@ -121,11 +130,13 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <tr><td>(5, 4)</td><td>+1</td><td>1.400</td></tr>
 <tr><td>(4, 5)</td><td>+1</td><td>1.400</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-score-line.en.png" alt="On a number line the score w · x + b is marked at −1, 0 and +1. A light blue band between −1 and +1 is the street, and the dashed line in the middle at score 0 is the boundary. The orange points (1, 1), (2, 1), (1, 2) are on the left, the indigo points (4, 4), (5, 4), (4, 5) on the right, and (2, 1), (1, 2) and (4, 4) are circled."><figcaption>Scores −1 and +1 are the two edges of the street. The three circled points on the edges are the support vectors.</figcaption></figure>
 <p>The points whose score is exactly −1 or +1, namely (2, 1), (1, 2) and (4, 4), are the support vectors, because the two edges of the street are the lines where the score is −1 and +1. For example, for (2, 1): 0.4 × 2 + 0.4 × 1 − 2.2 = −1. In the left half of <code>svm_margin.png</code>, see the three circled points resting on the dashed lines.</p>
 <p>The width of the street is 2 divided by the length of w. By Pythagoras the length of w is √(0.4² + 0.4²) ≈ 0.566, and the width is 2 ÷ 0.566 ≈ 3.536.</p>
 <p class="formula">width = 2 / ‖w‖,  ‖w‖ = √(w<sub>1</sub>² + w<sub>2</sub>²)</p>
 <p class="read">How to read it: "the width of the street is 2 divided by the length of w, and the length of w is the square root of the sum of its squared components." The longer w is, the narrower the street.</p>
 <p>We also check it another way. The two left support vectors (2, 1) and (1, 2) have midpoint (1.5, 1.5), and directly across from it is (4, 4). The distance is √(2.5² + 2.5²) = √12.5 ≈ 3.536, the same value.</p>
+<figure class="note-figure"><img src="media/fig-street-width.en.png" alt="The left right-angled triangle has two sides of 0.4 and a hypotenuse ‖w‖ of about 0.566. The right one runs from (1.5, 1.5) to (4, 4) with two sides of 2.5 and a hypotenuse of 3.536. The middle box says 2 ÷ 0.566 ≈ 3.536."><figcaption>Both ways give the same 3.536. The two triangles are not drawn to scale. A sketch of the idea.</figcaption></figure>
 <h3>The kernel trick: if a line fails, add a dimension</h3>
 <div class="intuition">
 <p>Seven points sit on a number line. The middle ones, −1, 0 and 1, are class 1, and the outer ones, −3, −2, 2 and 3, are class 0. No single cut separates them. But give every point a second number, "how far from the origin" (x squared), and the points fall onto a U-shaped curve, and now one flat horizontal line separates them.</p>
@@ -145,6 +156,7 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <tr><td>3</td><td>9</td><td>0</td></tr>
 </table>
 <p>The best any single cut on the number line can do is an accuracy of 0.714 (5 of 7). But the one rule "x squared &lt; 2" has accuracy 1.000. In the right half of the picture the horizontal line passes between the two classes. A linear SVM given x alone reaches only 0.571, but an SVM with the RBF kernel gets 1.000 from the same input, because the kernel does this kind of "lifting" for us without our building the new column.</p>
+<figure class="note-figure"><img src="media/fig-kernel-lift.en.png" alt="On the left are seven points on a line: −1, 0, 1 in the middle are indigo, −3, −2, 2, 3 on the outside are orange, and the best single cut gives accuracy 0.714. On the right the same points are lifted to a U-shaped curve by x²; the three indigo points lie below the horizontal line x² &lt; 2, accuracy 1.000."><figcaption>Adding one x² column puts the points on a U-shaped curve where one horizontal line separates them. A sketch of the idea.</figcaption></figure>
 
 <h2>4. Comparing them all</h2>
 <div class="intuition">
@@ -154,6 +166,7 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <dt>5-fold cross-validation</dt><dd>cut the data into 5 parts, train on 4 and test on the remaining 1, changing which part is held out, 5 times in all, which gives 5 scores</dd>
 </dl></div>
 <p><a href="#ex-ensembles_svm">ensembles_svm.py</a> compares five models on two problems. "moons" is made-up data in the shape of two curved half-moons, and "breast cancer" is the data we used above. The values are the mean accuracy over the 5 rounds.</p>
+<figure class="note-figure"><img src="media/fig-cv-folds.en.png" alt="A table with five rows (round 1 to 5) and five piece columns. In each row one piece is the test (orange) and the other four are for training (indigo); the test piece moves along the diagonal. The box on the right says mean of the 5 scores."><figcaption>The test piece changes each time, so there are 5 tests, and we look at the mean of the 5 scores. A sketch of the idea.</figcaption></figure>
 <table>
 <tr><th>Model</th><th>moons (curved boundary)</th><th>breast cancer</th></tr>
 <tr><td>decision tree</td><td>0.857</td><td>0.917</td></tr>
@@ -162,6 +175,7 @@ color_intensity &gt; 3.46, flavanoids &gt; 1.58     → cultivar 0</code></pre>
 <tr><td>SVM, linear</td><td>0.848</td><td>0.972</td></tr>
 <tr><td>SVM, RBF</td><td>0.900</td><td>0.974</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-model-compare.en.png" alt="Dots show the 5-fold cross-validation mean accuracy of five models (decision tree, random forest, gradient boosting, linear SVM, RBF SVM). Moons (orange) ranges from 0.848 to 0.900, breast cancer (indigo) from 0.917 to 0.974."><figcaption>On moons the linear SVM is lowest and the RBF SVM highest. On breast cancer the decision tree is lowest.</figcaption></figure>
 <p>There are three things to notice. First, on breast cancer the single tree (0.917) is the lowest, and on the curved moons it is second lowest, after the linear SVM. The forest and boosting, which combine many trees, beat a single tree on both problems. Second, on the curved moons the linear SVM with its straight boundary is lowest (0.848) and the RBF SVM highest (0.900). On breast cancer, by contrast, a straight line is enough, and the linear SVM is near the top with 0.972. Third, no model wins everywhere. This is called the "no free lunch" principle, and it is why we always compare on held-out data.</p>
 <p>The picture <code>ensembles_svm.png</code> shows each model's boundary on the moons. The decision tree is a staircase that cuts only horizontally and vertically; the forest and boosting split the staircase into finer steps that hug the data more closely; the linear SVM is one straight line, and the RBF SVM a smooth curve. Do not look only at the numbers; check the shape of the boundary too.</p>
 <p><strong>Practical defaults (tabular data):</strong> first take a regularised linear model as the baseline, then try a random forest and gradient boosting. For photos, sound and text, use neural networks (from <a data-ch="neural-nets"></a> on).</p>

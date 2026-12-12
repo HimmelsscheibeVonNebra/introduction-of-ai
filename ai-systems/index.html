@@ -118,13 +118,14 @@
 <p><strong>What this chapter does:</strong> every model in this course is, in the end, a long list of multiplications and additions running on real hardware. Whether a model can be trained at all, how long it takes, how many machines it needs and what it costs are questions about <em>systems</em>, not about learning theory. This chapter gives you the few mental models that answer most of those questions: the roofline, the main ways to split work across devices, and back-of-the-envelope estimates for memory, compute, energy and cost. We do every calculation by hand first and check it with code. <a class="xref" href="../serving/" title="LLM Inference and Serving">Chapter 39</a> covered serving; here we look underneath it.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>The same dish takes little time in a big kitchen with the ingredients close by, and a long time if every ingredient must be fetched from a far-away warehouse. AI is the same. With an identical model, which machine you use and how you run it can turn one minute into one day, or make the model not fit in memory at all, so it cannot run.</p>
 </div>
 <p>After this chapter, when you hear "it was trained for months on tens of thousands of GPUs" or "this model also runs on a phone", you can estimate how big that is and why. You do not need hard mathematics, only the habit of multiplying and dividing a few numbers. Such a calculation is called a <strong>back-of-the-envelope estimate</strong>: simple enough to write on the back of an envelope.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-estimate-questions.en.png" alt="A box labelled model + hardware in the middle with arrows to four boxes. The boxes ask: can it be trained, how long does it take, how many machines, what does it cost."><figcaption>These four questions all come from one model on one piece of hardware. Each can be answered with a quick estimate from a few multiplications and divisions. A sketch of the idea.</figcaption></figure>
 
-<h2>1. Why GPUs? Parallelism and memory bandwidth</h2>
+<h2 id="s1-en">1. Why GPUs? Parallelism and memory bandwidth</h2>
 <div class="intuition">
 <p>A CPU is a kitchen with a few very skilled cooks who work through a complicated recipe one step at a time. A GPU is a kitchen with thousands of ordinary cooks who all do the same movement at the same moment. For AI, which must do the same multiplication millions of times, the second kitchen fits much better. But however many cooks there are, if fetching ingredients from the warehouse is slow, they stand around and wait.</p>
 </div>
@@ -137,8 +138,9 @@
 <dt>accelerator</dt><dd>a device such as a GPU or TPU built to speed up AI computation</dd>
 </dl></div>
 <p>Modern accelerators also have special circuits for matrix multiplication in low precision (16-bit and 8-bit), much faster than 32-bit or 64-bit arithmetic. But arithmetic is only half the story. Numbers have to be <em>moved</em> from memory to the arithmetic units, and memory bandwidth has grown far more slowly than arithmetic speed. So we must look at two limits together.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-feeding-the-cores.en.png" alt="An arrow from a memory drum on the left through a narrow pipe labelled memory bandwidth to fifteen squares on the right. A few are green (working); most are grey (waiting for data)."><figcaption>When the pipe is narrow, most compute units sit idle waiting for data. A sketch of the idea.</figcaption></figure>
 
-<h2>2. Compute-bound or memory-bound? The roofline</h2>
+<h2 id="s2-en">2. Compute-bound or memory-bound? The roofline</h2>
 <div class="intuition">
 <p>If a cook fetches one ingredient, chops it once and throws it away, the speed is set by the fetching. If a cook fetches one ingredient and uses it a hundred times, the speed is set by the cook's hands. Computing is the same: <strong>how many operations you do with each byte you fetch</strong> decides which side is the bottleneck.</p>
 </div>
@@ -148,6 +150,7 @@
 <dt>compute-bound</dt><dd>the intensity is high, so data is plentiful and arithmetic speed is the limit</dd>
 <dt>roofline</dt><dd>a model that combines the two limits to tell the maximum speed an operation can reach</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-cpu-vs-gpu.en.png" alt="On the left, CPU: four large boxes labelled core. On the right, GPU: a dense block of small orange squares, nine across and five down."><figcaption>A CPU has few cores that each handle complex work; a GPU has very many simple units doing the same step at once. The counts are a sketch of the idea, not real numbers.</figcaption></figure>
 <p>Let us do it by hand. First adding two vectors of length 3, <code>c = a + b</code>. The arithmetic is 3 additions (3 FLOPs); memory reads 3 + 3 numbers and writes 3, so 9 numbers × 4 bytes = 36 bytes. Next, multiplying two 2 × 2 matrices. Each of the 4 results is a sum of 2 products, so 2 multiplications + 2 additions = 4 FLOPs per result and 16 FLOPs in all. Memory reads 4 + 4 numbers and writes 4, so 12 numbers × 4 bytes = 48 bytes.</p>
 <table>
 <tr><th>Operation</th><th>FLOPs</th><th>Bytes (float32)</th><th>Intensity</th></tr>
@@ -155,10 +158,12 @@
 <tr><td>2 × 2 matrix multiply</td><td>16</td><td>48</td><td>16/48 = 0.333</td></tr>
 <tr><td>n × n matrix multiply</td><td>2n<sup>3</sup></td><td>12n<sup>2</sup></td><td>n/6 (grows with n)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-intensity-by-hand.en.png" alt="Left: a length-3 vector add with 6 reads and 3 writes, 36 bytes, 3 FLOP ÷ 36 = 0.083. Right: a 2×2 matrix multiply with 4+4 reads and 4 writes, 48 bytes, 16 FLOP ÷ 48 = 0.333."><figcaption>Counting FLOPs and bytes the same way gives 0.083 for the vector add and 0.333 for the 2×2 matrix multiply, exactly the hand calculation in the table.</figcaption></figure>
 <p>The first part of <a href="#ex-roofline">roofline.py</a> prints exactly this hand calculation (0.083 and 0.333). Now the formula.</p>
 <p class="formula">intensity = FLOPs ÷ bytes moved 　 attainable FLOP/s = min(peak FLOP/s, intensity × memory bandwidth)</p>
 <p class="read">How to read it: "Intensity is the number of operations divided by the number of bytes moved. The speed an operation can reach is the <strong>smaller</strong> of the machine's peak arithmetic speed and 'intensity times memory bandwidth'." <em>min</em> means "pick the smaller of the two".</p>
 <p>Let us try an imaginary machine with a peak of 100 GFLOP/s and a memory bandwidth of 10 GB/s. For vector addition, 0.083 × 10 = 0.83, so min(100, 0.83) = <strong>0.83 GFLOP/s</strong>. That is under 1% of what the machine can do: memory-bound. For a matrix multiply with n = 1024, 170.7 × 10 = 1,707, so min(100, 1,707) = <strong>100 GFLOP/s</strong>: compute-bound. Memory is fast enough.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-roofline-machine.en.png" alt="A log-log graph. The line climbs diagonally, then flattens at 100 GFLOP/s near intensity 10. A red dot marks vector add (0.83); a green dot marks matmul n = 1,024 (100)."><figcaption>The vector add sits on the sloped memory-bound part, the large matmul on the flat compute-bound part. The machine is the hypothetical 100 GFLOP/s, 10 GB/s one.</figcaption></figure>
 <p>Now measure on a real machine. Below are the values from the shared CPU used to write these notes (<strong>your values will differ</strong>, and even differ from run to run; what matters is that the shape is the same).</p>
 <table>
 <tr><th>Operation</th><th>Size</th><th>GFLOP/s</th><th>Intensity</th></tr>
@@ -174,7 +179,7 @@
 <div class="key"><p><strong>Speed is limited by whichever runs out first: arithmetic or memory bandwidth.</strong> Large matrix multiplications are compute-bound and benefit from accelerators and low precision. Element-wise operations, normalisation and token-by-token decoding are memory-bound, and they are sped up by moving fewer bytes (fusing operations, smaller number formats, batching), not by more FLOP/s.</p></div>
 <p>This explains several things you met earlier. Training uses large batches partly to raise intensity. Generating one token at a time (<a class="xref" href="../serving/" title="LLM Inference and Serving">Chapter 39</a>) is memory-bound: every step reads all the weights to produce one token, which is why batching many users together and quantising the weights both help so much.</p>
 
-<h2>3. How many bytes per number? Number formats</h2>
+<h2 id="s3-en">3. How many bytes per number? Number formats</h2>
 <div class="intuition">
 <p>Writing "3.14" takes less paper and time than writing "3.14159265", at the price of precision. Numbers in a computer are the same. Fewer digits mean less memory and less to move, and with special circuits the arithmetic may be faster too.</p>
 </div>
@@ -183,6 +188,7 @@
 <dt>bfloat16 (bf16)</dt><dd>a 16-bit (2-byte) format that has the same range of numbers as float32 but fewer digits; widely used in AI training and inference</dd>
 <dt>precision</dt><dd>how finely a number is stored. More digits mean higher precision</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-bytes-per-number.en.png" alt="Three rows of squares: float64 has 8, float32 has 4, bfloat16 has 2. Each square is 1 byte."><figcaption>Each number format takes a different number of bytes per number. The shorter the row, the less memory and data movement.</figcaption></figure>
 <p>The example times the same matrix multiplication, n = 1024, in three number formats.</p>
 <table>
 <tr><th>Number format</th><th>Bytes per number</th><th>GFLOP/s</th></tr>
@@ -190,9 +196,10 @@
 <tr><td>float32</td><td>4</td><td>64.8</td></tr>
 <tr><td>bfloat16</td><td>2</td><td>1133.3</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-format-speed.en.png" alt="A bar chart of GFLOP/s for the n = 1,024 matmul: float64 32.0, float32 64.8, bfloat16 1,133.3."><figcaption>The bfloat16 bar is far taller, but as the text says, only because this CPU has dedicated bf16 matrix circuits.</figcaption></figure>
 <p>float64 ran at roughly half the speed of float32 (32.0 against 64.8), and bfloat16 ran more than ten times faster than float32. But bfloat16 is this fast <strong>only because this CPU has matrix circuits for bf16</strong>. On a CPU without them it can even be slower. Always measure on your own hardware.</p>
 
-<h2>4. Distributed training: splitting the work</h2>
+<h2 id="s4-en">4. Distributed training: splitting the work</h2>
 <div class="intuition">
 <p>Grading a 1,000-page exam alone takes long. Four friends grading 250 pages each and adding up the scores finish sooner. But they have to talk to each other to combine results, and if that talk is slow, some of the benefit is lost. Training a model is the same: when the model or the data no longer fits one device, we split the work and pay with communication.</p>
 </div>
@@ -200,11 +207,12 @@
 <dt>worker</dt><dd>one device (a GPU) that has taken a share of the work</dd>
 <dt>all-reduce</dt><dd>the communication in which every worker's values (here, gradients) are gathered, averaged and the result given back to everyone</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>Amdahl's law: why more processors do not always mean faster (1967)</h3>
 <p>In 1967 the computer designer Gene Amdahl presented a short paper at a conference. Its title asked whether the single-processor approach was still the right way to get large-scale computing power, and it cast doubt on the popular idea of "just join many processors together". He had looked at real programs. The "housekeeping" of organising and managing data made up about 40 percent of the instructions that were run, and it seemed to have to be done in order, so it was hard to split.</p>
 <p>So he reasoned as follows. Even if such parts are handed to another processor, the whole job tops out at about 5 to 7 times the speed of doing everything in order. For the entire job to get faster, the parts that cannot be split must get faster too. Writing this idea as a formula gives what is now called Amdahl's law. If a share s of the work cannot be split, no number of processors can speed things up by more than 1/s times. If only 5 percent cannot be split, the limit is 20 times.</p>
-<figure class="story-figure"><img src="../content/ai-systems/media/story.en.png" alt="A line graph with the number of processors (1 to about 16 thousand) on the horizontal axis and speedup on the vertical axis. Five lines, for 50, 25, 10, 5 and 1 percent of the work that cannot be split, first follow the ideal straight line and then flatten out at 2, 4, 10, 20 and 100 times."><figcaption>These curves are computed from the formula. Beyond a few dozen processors each line goes flat, and the smaller the unsplittable share, the higher the ceiling.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/story.en.png" alt="A line graph with the number of processors (1 to about 16 thousand) on the horizontal axis and speedup on the vertical axis. Five lines, for 50, 25, 10, 5 and 1 percent of the work that cannot be split, first follow the ideal straight line and then flatten out at 2, 4, 10, 20 and 100 times."><figcaption>These curves are computed from the formula. Beyond a few dozen processors each line goes flat, and the smaller the unsplittable share, the higher the ceiling.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-story-serial-share.en.png" alt="Four horizontal bars. The 5 percent that cannot be split is a red piece, the rest a blue piece. Time: 1 processor 100, 4 processors 28.75, 16 processors 10.94, very many 5."><figcaption>More processors never shrink the red piece, so the time cannot fall below 5, which is why the limit is 20 times.</figcaption></figure>
 <p>The same thing happens in this chapter's <strong>distributed training</strong>. Doubling the GPUs does not double the training speed if some parts cannot be split, such as time spent communicating and waiting, or reading data. So when you split a job, ask not only "how much can be split?" but also "how much cannot?"</p>
 <p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Amdahl%27s_law">Wikipedia — Amdahl's law</a> · <a href="https://www3.cs.stonybrook.edu/~rezaul/Spring-2019/CSE613/reading/Amdahl-1967.pdf">Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (AFIPS 1967)</a></p>
 </div>
@@ -216,10 +224,12 @@
 <tr><td><strong>Pipeline parallel</strong></td><td>the layers: device 1 runs layers 1–8, device 2 runs 9–16, …</td><td>activations between stages; micro-batches keep all stages busy</td></tr>
 <tr><td><strong>Sharded (ZeRO / FSDP)</strong></td><td>weights, gradients and optimiser state of a data-parallel run</td><td>shards are gathered just before use and released afterwards</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-four-ways-to-split.en.png" alt="Four panels: data parallel (two boxes of model copy plus batch piece), tensor parallel (a weight matrix cut in four), pipeline parallel (an arrow from device 1, layers 1-8, to device 2, layers 9-16), sharding (boxes for weights, gradients, optimizer state)."><figcaption>Each method splits something different, so each has to exchange something different. A sketch of the idea.</figcaption></figure>
 <p>Data parallelism works for a simple reason: <strong>the gradient of an average loss is the average of the gradients</strong>. Check it by hand. Suppose four examples give gradients 2, 4, 6 and 8 for one weight. One worker averaging all of them gets (2 + 4 + 6 + 8) ÷ 4 = 5. Two workers with two examples each get (2 + 4) ÷ 2 = 3 and (6 + 8) ÷ 2 = 7, and averaging those gives (3 + 7) ÷ 2 = 5. The same.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-average-of-halves.en.png" alt="Gradients 2, 4, 6, 8. Worker 1 computes (2+4)÷2 = 3, worker 2 computes (6+8)÷2 = 7, and all-reduce gives (3+7)÷2 = 5, the same as one worker averaging all four: (2+4+6+8)÷4 = 5."><figcaption>Averaging in two halves and then averaging the halves gives the same 5. That is why data parallelism works.</figcaption></figure>
 <p><a href="#ex-data_parallel_memory">data_parallel_memory.py</a> first prints this 5.0 and 5.0, then does the same check with a real neural network. A batch of 256 is split across four simulated workers of 64 examples each. Averaging their four gradients gives the full-batch gradient up to a largest difference of 1.9 × 10<sup>-8</sup>: decimal rounding, not a real difference. Each step, every worker must exchange 2,762 numbers (10.8 KiB in float32): one per parameter. For a model with billions of parameters this exchange (the all-reduce) is gigabytes per step, which is why <strong>the network between accelerators matters as much as the accelerators themselves</strong>.</p>
 
-<h2>5. Memory: what has to fit</h2>
+<h2 id="s5-en">5. Memory: what has to fit</h2>
 <div class="intuition">
 <p>When you move house, everything must fit in the lorry. When you run a model, "the model and its accessories" must fit in the accelerator's memory. If not, you cannot run it at all, whatever the speed. Training has many accessories, so it needs a much bigger lorry than inference.</p>
 </div>
@@ -230,6 +240,7 @@
 <dt>KV cache</dt><dd>memory in which a language model keeps the keys and values of the tokens it has already processed, so it does not recompute them; you will see it in detail in <a class="xref" href="../serving/" title="LLM Inference and Serving">Chapter 39</a></dd>
 </dl></div>
 <p>A rule of thumb for training with the Adam optimiser in mixed precision, before activations: about <strong>16 bytes per parameter</strong>. That is 2 bytes for the bf16 weight + 2 for the bf16 gradient + 4 for an fp32 master copy of the weight + 8 for Adam's two fp32 running averages. Inference needs only the weights: 2 bytes per parameter in bf16, about half a byte with 4-bit quantisation.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-bytes-per-parameter.en.png" alt="A single bar for training: bf16 weights 2, bf16 gradients 2, fp32 master copy 4, Adam moments 8, totalling 16 bytes. Below, on the same scale, short boxes for inference: bf16 2 bytes and int4 0.5 bytes."><figcaption>Training needs 16 bytes per parameter, far more than inference. Activations come on top.</figcaption></figure>
 <p class="formula">memory = number of parameters × bytes per parameter 　 KV cache = 2 × layers × d_model × tokens × batch × bytes per number</p>
 <p class="read">How to read it: "The memory needed is the number of parameters times the bytes each one takes. The KV cache stores two things (keys and values, hence the 2) for each layer, each token and each request, d_model numbers apiece, so multiply them all, and then multiply by the bytes per number." d_model is the length of the vector that stands for one token inside the model (<a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>).</p>
 <p>By hand: training a model with one billion parameters (1B) takes 1 × 10<sup>9</sup> × 16 = 16 × 10<sup>9</sup> bytes = <strong>16 GB</strong>. The table the example computes is:</p>
@@ -242,8 +253,9 @@
 </table>
 <p>Training even a 7B model in this way does not fit on a single accelerator, which is why sharding is standard. Activations add more on top, depending on batch size and sequence length; <em>activation checkpointing</em> recomputes them during the backward pass instead of storing them, trading compute for memory.</p>
 <p>Serving has its own memory cost. For 32 layers, d_model 4,096, 4,096 tokens, a batch of 8 and bf16, the KV cache is 2 × 32 × 4,096 × 4,096 × 8 × 2 bytes = <strong>17.2 GB</strong>, more than the 14 GB of the 7B model's weights. Long contexts and many concurrent users are limited by this cache, not by the model.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-memory-7b.en.png" alt="A bar chart of memory for a 7B model: training (no activations) 112.0 GB, inference bf16 14.0 GB, inference int4 3.5 GB, KV cache (batch 8, 4,096 tokens) 17.2 GB."><figcaption>The KV cache bar is taller than the bf16 weights bar. It is this cache that limits long contexts and many users.</figcaption></figure>
 
-<h2>6. Edge devices and on-device inference: quantisation</h2>
+<h2 id="s6-en">6. Edge devices and on-device inference: quantisation</h2>
 <div class="intuition">
 <p>To fit a big model into a phone's memory you must cut the load. The easiest way is to write each number in fewer boxes. Think of a ruler: with a mark every millimetre it is precise, but with a mark only every centimetre you read lengths rounded roughly. In return the ruler is far smaller.</p>
 </div>
@@ -266,6 +278,7 @@
 <tr><td>0.90</td><td>127.0</td><td>127</td><td>0.9000</td><td>0.0000</td></tr>
 </table>
 <p>Each integer needs 1 byte (float32 needs 4), and the restored values are very close to the originals. With 4 bits only the integers from −7 to 7 are available, so the scale grows to 0.90 ÷ 7 = 0.1286, and the restored values are 0.2571, −0.7714, 0.0 and 0.9. The errors, −0.0529, −0.0314 and −0.05, are now clearly visible. <a href="#ex-edge_quantization">edge_quantization.py</a> prints this hand calculation.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-coarse-ruler.en.png" alt="Top: an 8-bit ruler with very fine marks; bottom: a 4-bit ruler with 15 marks. A red dashed line marks the weight 0.31, which reads as 0.3118 on the 8-bit ruler and 0.2571 on the 4-bit one."><figcaption>Fine marks read 0.31 almost exactly; coarse marks round it a lot.</figcaption></figure>
 <p>Now take a random 256 × 256 weight matrix as a stand-in for a layer, and measure, for each number of bits, the average error of the weights and the <strong>error of the layer's output</strong>.</p>
 <table>
 <tr><th>Bits</th><th>Bytes per weight</th><th>Mean weight error</th><th>Relative output error</th></tr>
@@ -275,9 +288,10 @@
 <tr><td>2</td><td>0.25</td><td>0.0785</td><td>97.0%</td></tr>
 </table>
 <p>8 bits cut the size to a quarter at a cost of about 1% output error: almost no loss. At 4 bits the error grows to 21.6%, and at 2 bits the output is nearly ruined. This example uses the simplest method, one scale for the whole matrix. <strong>Going further (optional):</strong> the 4-bit methods used in practice usually keep a separate scale for each small group of weights, which cuts the error a lot. One very large weight forcing the scale to fit it, and so increasing the error of all the others (exercise 6), is the reason.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-bits-vs-error.en.png" alt="A bar chart of the relative error of the output: 32 bits 0.0%, 8 bits 1.1%, 4 bits 21.6%, 2 bits 97.0%."><figcaption>Down to 8 bits there is almost no loss; the error grows clearly at 4 bits and the output is nearly ruined at 2 bits.</figcaption></figure>
 <p>In memory terms, the weights of a 7-billion-parameter (7B) model take 28.0 GB in float32, 14.0 GB in bf16, 7.0 GB in int8 and 3.5 GB in int4. At 4 bits that is a size a phone or laptop can hold. Other tools are <strong>pruning</strong> (removing weights or whole channels that contribute little), <strong>distillation</strong> (training a small model to imitate a large one), and architectures designed for mobile chips. Many devices include a neural processing unit (NPU), a small matrix accelerator. And because decoding is memory-bound (Section 2), fewer bytes per weight translate almost directly into more tokens per second.</p>
 
-<h2>7. Compute, energy and cost</h2>
+<h2 id="s7-en">7. Compute, energy and cost</h2>
 <div class="intuition">
 <p>Think of a taxi fare: fare = distance × price per kilometre. The distance is how far you go, and the price depends on how efficient the car is. For training a model, the "distance" is the total computation (FLOPs), and the "efficiency" is the accelerator's speed, power and hourly price.</p>
 </div>
@@ -295,14 +309,17 @@
 <li>time = 1.875 × 10<sup>18</sup> ÷ 1.6 × 10<sup>14</sup> = 11,719 seconds = <strong>3.26 GPU-hours</strong></li>
 <li>energy = 3.26 × 0.7 kW = <strong>2.3 kWh</strong>, cost = 3.26 × $2 = about <strong>$6.5</strong></li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-cost-chain.en.png" alt="A chain of boxes. Work 1.875e18 FLOP divided by real speed 1.6e14 FLOP/s gives 11,719 s, 3.26 GPU-hours. Times 0.7 kW gives 2.3 kWh; times $2 per hour gives about $6.51."><figcaption>The order from work to speed, time, energy and cost, with the same numbers as the hand calculation. The values hold under the stated assumptions.</figcaption></figure>
 <table>
 <tr><th>Run</th><th>FLOPs</th><th>GPU-hours</th><th>Energy</th><th>Cost (under the assumptions)</th></tr>
 <tr><td>125M params, 2.5B tokens</td><td>1.9 × 10<sup>18</sup></td><td>3.26</td><td>2.3 kWh</td><td>about $6.51</td></tr>
 <tr><td>7B params, 2T tokens</td><td>8.4 × 10<sup>22</sup></td><td>145,833.33</td><td>102,083.3 kWh</td><td>about $291,666.67</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-cost-scale.en.png" alt="A log-scale bar chart. Under the assumptions, 125M parameters on 2.5B tokens costs $6.51 and 7B parameters on 2T tokens costs $291,666.67."><figcaption>Note that the vertical axis grows tenfold per step. A bigger model and more tokens raise the cost many thousandfold.</figcaption></figure>
 <p>The energy figure counts only the accelerators; cooling, CPUs, networking and storage add more, and failed or repeated runs and hyperparameter searches multiply the total. Real prices and power draws vary widely and change quickly. What to learn from the estimate is <strong>how the numbers scale</strong>: cost grows with parameters × tokens, so doubling both multiplies it by four. And training is paid once, while inference is paid for every request: for a widely used model, serving can cost more over its lifetime than training did. Recording compute and energy alongside results (<a class="xref" href="../evaluation/" title="Model Evaluation and Experiment Design">Chapter 19</a>) is becoming part of responsible reporting.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-double-both.en.png" alt="An arrow from one square (N × D, cost 1) to four squares (2N × 2D, cost × 4). Both width and height are doubled."><figcaption>Doubling both parameters and tokens makes the product four times larger. A sketch of the idea.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>A GPU suits matrix multiplication because thousands of units do the same operation at once, but the <strong>memory bandwidth</strong> for moving data is a limit too.</li>
@@ -314,7 +331,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Explain why adding two vectors of length n has an arithmetic intensity of 1/12 whatever n is. <em>Hint: count the FLOPs and bytes for one element: 1 addition, 2 reads and 1 write, 4 bytes per number.</em></li>
@@ -332,13 +349,14 @@
 <p><strong>이 장에서 하는 일:</strong> 이 과목의 모든 모델은 결국 실제 하드웨어 위에서 도는 곱셈과 덧셈의 긴 목록입니다. 모델을 학습할 수 있는지, 얼마나 걸리는지, 기계가 몇 대 필요한지, 비용이 얼마인지는 학습 이론이 아니라 <em>시스템</em>의 질문입니다. 이 장은 그 질문 대부분에 답해 주는 몇 가지 생각 도구를 줍니다. 루프라인, 일을 여러 장치에 나누는 방법, 그리고 메모리, 연산량, 에너지, 비용을 계산하는 어림셈입니다. 모든 계산을 손으로 먼저 하고 코드로 확인합니다. 서빙은 <a class="xref" href="../serving/" title="LLM 추론과 서빙">39장</a>에서 다뤘고, 이 장은 그 밑을 들여다봅니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>같은 요리를 해도 주방이 크고 재료가 가까이 있으면 빨리 끝나고, 재료를 매번 먼 창고에서 가져와야 하면 오래 걸립니다. AI도 같습니다. 모델이 똑같아도 어떤 기계에서, 어떤 방식으로 돌리느냐에 따라 1분 걸릴 일이 하루가 걸리기도 하고, 아예 메모리에 안 들어가서 돌릴 수 없기도 합니다.</p>
 </div>
 <p>이 장을 배우면 뉴스에서 "GPU 수만 장으로 몇 달 학습했다", "이 모델은 휴대폰에서도 돈다" 같은 말을 들었을 때 그것이 어느 정도 규모이고 왜 그런지 어림해 볼 수 있습니다. 필요한 것은 어려운 수학이 아니라, 숫자 몇 개를 곱하고 나누는 습관입니다. 이런 계산을 <strong>어림셈</strong>(back-of-the-envelope estimate)이라고 합니다. 봉투 뒷면에 적어 볼 수 있을 만큼 간단하다는 뜻입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-estimate-questions.ko.png" alt="가운데 모델 + 하드웨어 상자에서 네 개의 상자로 화살표가 뻗어 있다. 상자의 질문은 학습할 수 있나, 얼마나 걸리나, 기계가 몇 대 필요한가, 비용이 얼마인가이다."><figcaption>모델과 하드웨어 하나에서 이 네 가지 질문이 나옵니다. 모두 숫자 몇 개를 곱하고 나누는 어림셈으로 답할 수 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 왜 GPU를 쓸까? 병렬성과 메모리 대역폭</h2>
+<h2 id="s1-ko">1. 왜 GPU를 쓸까? 병렬성과 메모리 대역폭</h2>
 <div class="intuition">
 <p>CPU는 아주 솜씨 좋은 요리사 몇 명이 복잡한 레시피를 한 단계씩 차례로 처리하는 주방입니다. GPU는 평범한 요리사 수천 명이 똑같은 동작을 동시에 하는 주방입니다. 같은 곱셈을 수백만 번 해야 하는 AI에는 후자가 훨씬 잘 맞습니다. 하지만 요리사가 아무리 많아도, 재료를 창고에서 가져오는 속도가 느리면 요리사들은 가만히 서서 기다립니다.</p>
 </div>
@@ -351,8 +369,9 @@
 <dt>가속기 (accelerator)</dt><dd>GPU, TPU 같이 AI 계산을 빠르게 하려고 만든 장치를 부르는 말</dd>
 </dl></div>
 <p>최신 가속기에는 낮은 정밀도(16비트, 8비트)의 행렬 곱을 위한 특별한 회로도 들어 있습니다. 32비트나 64비트 연산보다 훨씬 빠릅니다. 하지만 계산은 이야기의 절반일 뿐입니다. 숫자를 메모리에서 연산 장치로 <em>옮겨야</em> 하고, 메모리 대역폭은 연산 속도보다 훨씬 느리게 늘어났습니다. 그래서 두 가지 한계를 함께 봐야 합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-feeding-the-cores.ko.png" alt="왼쪽의 메모리 통에서 가느다란 관(메모리 대역폭)을 지나 오른쪽의 네모 열다섯 칸으로 화살표가 간다. 칸 세 개는 초록(일하는 중), 나머지는 회색(데이터를 기다리는 중)이다."><figcaption>관이 가늘면 연산 장치 대부분이 데이터를 기다리며 놉니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>2. 연산 제약일까 메모리 제약일까? 루프라인</h2>
+<h2 id="s2-ko">2. 연산 제약일까 메모리 제약일까? 루프라인</h2>
 <div class="intuition">
 <p>요리사가 재료 한 개를 가져와서 한 번만 썰고 버리면, 속도는 재료를 가져오는 속도가 정합니다. 반대로 재료 한 개를 가져와서 백 번 쓰면, 속도는 요리사의 손놀림이 정합니다. 계산도 똑같습니다. <strong>가져온 바이트 하나로 연산을 몇 번 하는가</strong>가 어느 쪽이 병목인지를 정합니다.</p>
 </div>
@@ -362,6 +381,7 @@
 <dt>연산 제약 (compute-bound)</dt><dd>산술 강도가 높아서, 데이터는 충분하고 연산 속도가 한계인 상태</dd>
 <dt>루프라인 (roofline)</dt><dd>이 두 한계를 합쳐서 "이 연산이 낼 수 있는 최대 속도"를 알려 주는 모델</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-cpu-vs-gpu.ko.png" alt="왼쪽 CPU에는 코어라고 적힌 큰 상자 네 개, 오른쪽 GPU에는 작은 주황색 네모가 가로 아홉 줄, 세로 다섯 줄 빼곡히 있다."><figcaption>CPU는 코어가 적지만 각각이 복잡한 일을 합니다. GPU는 단순한 장치가 아주 많아서 같은 동작을 동시에 합니다. 개수는 실제 값이 아니라 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>손으로 해 봅시다. 먼저 길이 3인 벡터 두 개를 더하는 <code>c = a + b</code>입니다. 연산은 덧셈 3번(3 FLOP)이고, 메모리는 숫자 3 + 3개를 읽고 3개를 쓰므로 9개 × 4바이트 = 36바이트입니다. 다음은 2 × 2 행렬 두 개의 곱입니다. 결과 4개가 각각 곱 2개의 합이라서, 결과 하나에 곱셈 2번 + 덧셈 2번 = 4 FLOP, 모두 16 FLOP입니다. 메모리는 4 + 4개를 읽고 4개를 쓰니 12개 × 4바이트 = 48바이트입니다.</p>
 <table>
 <tr><th>연산</th><th>FLOP</th><th>바이트 (float32)</th><th>산술 강도</th></tr>
@@ -369,10 +389,12 @@
 <tr><td>2 × 2 행렬 곱</td><td>16</td><td>48</td><td>16/48 = 0.333</td></tr>
 <tr><td>n × n 행렬 곱</td><td>2n<sup>3</sup></td><td>12n<sup>2</sup></td><td>n/6 (n이 클수록 커짐)</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-intensity-by-hand.ko.png" alt="왼쪽은 길이 3 벡터 덧셈: 읽기 6개, 쓰기 3개, 36바이트, 3 FLOP ÷ 36 = 0.083. 오른쪽은 2×2 행렬 곱: 읽기 4+4개, 쓰기 4개, 48바이트, 16 FLOP ÷ 48 = 0.333."><figcaption>같은 방식으로 FLOP와 바이트를 세면 벡터 덧셈은 0.083, 2×2 행렬 곱은 0.333이 됩니다. 본문 표의 손계산 그대로입니다.</figcaption></figure>
 <p>예제 <a href="#ex-roofline">roofline.py</a>의 첫 부분이 이 손계산을 그대로 출력합니다(0.083과 0.333). 이제 공식입니다.</p>
 <p class="formula">산술 강도 = FLOP 수 ÷ 옮긴 바이트 수 　 낼 수 있는 FLOP/s = min(최대 FLOP/s, 산술 강도 × 메모리 대역폭)</p>
 <p class="read">읽는 법: "산술 강도는 연산 횟수를 옮긴 바이트 수로 나눈 것. 이 연산이 낼 수 있는 속도는, 기계의 최대 연산 속도와 '산술 강도 곱하기 메모리 대역폭' 중 <strong>더 작은 쪽</strong>이다." min은 둘 중 작은 값을 고르라는 뜻입니다.</p>
 <p>가상의 기계로 계산해 봅시다. 최대 연산 속도가 100 GFLOP/s, 메모리 대역폭이 10 GB/s라고 하겠습니다. 벡터 덧셈은 0.083 × 10 = 0.83이므로 min(100, 0.83) = <strong>0.83 GFLOP/s</strong>입니다. 기계가 낼 수 있는 속도의 1%도 안 되니 메모리 제약입니다. n = 1024인 행렬 곱은 170.7 × 10 = 1,707이므로 min(100, 1,707) = <strong>100 GFLOP/s</strong>, 연산 제약입니다. 메모리가 충분히 빠르다는 뜻입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-roofline-machine.ko.png" alt="두 축이 로그 눈금인 그래프. 선은 왼쪽에서 비스듬히 올라가다 산술 강도 10 근처에서 100 GFLOP/s로 평평해진다. 빨간 점은 벡터 덧셈(0.83), 초록 점은 행렬 곱 n = 1,024(100)이다."><figcaption>벡터 덧셈은 비스듬한 메모리 제약 구간에, 큰 행렬 곱은 평평한 연산 제약 구간에 있습니다. 100 GFLOP/s, 10 GB/s인 가상의 기계입니다.</figcaption></figure>
 <p>이제 실제 기계로 재 봅시다. 아래는 이 노트를 쓸 때 공유 CPU에서 나온 값입니다(<strong>여러분의 값은 다를 것</strong>이고, 실행할 때마다도 조금씩 달라집니다. 결과의 모양이 같다는 것이 중요합니다).</p>
 <table>
 <tr><th>연산</th><th>크기</th><th>GFLOP/s</th><th>산술 강도</th></tr>
@@ -388,7 +410,7 @@
 <div class="key"><p><strong>속도는 연산과 메모리 대역폭 중 먼저 바닥나는 쪽이 정합니다.</strong> 큰 행렬 곱은 연산 제약이라서 가속기와 낮은 정밀도의 덕을 봅니다. 원소별 연산, 정규화, 토큰을 하나씩 생성하는 디코딩은 메모리 제약이라서, FLOP/s를 늘리는 것이 아니라 옮기는 바이트를 줄여야(연산 합치기, 더 작은 수 형식, 배치) 빨라집니다.</p></div>
 <p>이것은 앞에서 만난 여러 가지를 설명해 줍니다. 학습에서 큰 배치를 쓰는 것은 부분적으로 산술 강도를 높이기 위해서입니다. 토큰을 한 번에 하나씩 생성하는 것(<a class="xref" href="../serving/" title="LLM 추론과 서빙">39장</a>)은 메모리 제약입니다. 한 단계마다 모든 가중치를 읽어서 토큰 하나를 만들기 때문입니다. 그래서 여러 사용자를 묶어 배치로 처리하는 것과 가중치를 양자화하는 것이 둘 다 크게 도움이 됩니다.</p>
 
-<h2>3. 숫자 하나에 몇 바이트? 수 형식</h2>
+<h2 id="s3-ko">3. 숫자 하나에 몇 바이트? 수 형식</h2>
 <div class="intuition">
 <p>"3.14159265"를 쓰는 것보다 "3.14"를 쓰는 편이 종이가 덜 들고 빨리 쓸 수 있습니다. 대신 정밀도는 떨어집니다. 컴퓨터의 숫자도 같습니다. 자릿수를 줄이면 메모리와 이동량이 줄고, 특별한 회로가 있으면 계산도 빨라집니다.</p>
 </div>
@@ -397,6 +419,7 @@
 <dt>bfloat16 (bf16)</dt><dd>16비트(2바이트) 형식. float32와 같은 범위의 수를 쓰되 자릿수가 적어서, AI 학습과 추론에 널리 쓰입니다</dd>
 <dt>정밀도 (precision)</dt><dd>숫자를 얼마나 자세히 저장하는가. 자릿수가 많을수록 정밀합니다</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-bytes-per-number.ko.png" alt="네모가 가로로 늘어선 세 줄. float64는 8칸, float32는 4칸, bfloat16은 2칸이고 네모 하나가 1바이트다."><figcaption>수 형식마다 숫자 하나가 차지하는 바이트가 다릅니다. 줄이 짧을수록 메모리와 이동량이 줄어듭니다.</figcaption></figure>
 <p>예제는 n = 1024인 같은 행렬 곱을 세 가지 수 형식으로 재 봅니다.</p>
 <table>
 <tr><th>수 형식</th><th>숫자당 바이트</th><th>GFLOP/s</th></tr>
@@ -404,9 +427,10 @@
 <tr><td>float32</td><td>4</td><td>64.8</td></tr>
 <tr><td>bfloat16</td><td>2</td><td>1133.3</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-format-speed.ko.png" alt="막대그래프. n = 1,024 행렬 곱의 GFLOP/s는 float64 32.0, float32 64.8, bfloat16 1,133.3이다."><figcaption>bfloat16 막대가 훨씬 높습니다. 다만 본문에서 말했듯 이 CPU에 bf16 전용 회로가 있기 때문입니다.</figcaption></figure>
 <p>float64는 float32의 대략 절반 속도(32.0 대 64.8)이고, bfloat16은 float32보다 열 배 넘게 빠릅니다. 단, bfloat16이 이렇게 빠른 것은 <strong>이 CPU에 bf16 전용 행렬 회로가 있기 때문</strong>입니다. 그런 회로가 없는 CPU에서는 오히려 더 느릴 수도 있습니다. 항상 자신의 하드웨어에서 직접 재 보세요.</p>
 
-<h2>4. 분산 학습: 일을 나누기</h2>
+<h2 id="s4-ko">4. 분산 학습: 일을 나누기</h2>
 <div class="intuition">
 <p>혼자서 1,000쪽짜리 시험지를 채점하면 오래 걸립니다. 친구 넷이 250쪽씩 나눠 채점하고 점수를 합치면 빨라집니다. 다만 합칠 때 서로 연락해야 하고, 그 연락이 느리면 나눈 보람이 줄어듭니다. 모델 학습도 같습니다. 모델이나 데이터가 한 장치에 들어가지 않을 때 일을 나누고, 그 대가로 통신을 합니다.</p>
 </div>
@@ -414,11 +438,12 @@
 <dt>워커 (worker)</dt><dd>일을 나눠 맡은 장치(GPU) 하나</dd>
 <dt>all-reduce</dt><dd>모든 워커가 가진 값(여기서는 기울기)을 모아서 평균을 내고, 그 결과를 모두에게 다시 나눠 주는 통신</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>암달의 법칙: 프로세서를 늘려도 빨라지지 않는 이유 (1967년)</h3>
 <p>1967년 컴퓨터 설계자 진 암달은 학회에서 짧은 글 한 편을 발표했습니다. 제목은 "큰 규모의 계산 능력을 얻는 데 단일 프로세서 방식이 여전히 옳은가"였고, 당시 한창 거론되던 "프로세서를 여러 개 이어 붙이면 되지 않을까"라는 생각에 의문을 던지는 글이었습니다. 그는 실제 프로그램들을 살펴보았습니다. 자료를 정리하고 관리하는 "집안일"이 실행되는 명령의 40퍼센트쯤을 차지했고, 이 일은 순서대로 해야 해서 나누기 어려워 보였습니다.</p>
 <p>그래서 그는 이렇게 보았습니다. 이런 부분을 다른 프로세서에 맡겨도 전체 속도는 순차 처리의 5~7배 정도에서 막힙니다. 일 전체가 빨라지려면 나눌 수 없는 부분도 함께 빨라져야 합니다. 이 생각을 식으로 쓴 것이 오늘날 암달의 법칙입니다. 나눌 수 없는 일이 전체의 s라면, 프로세서가 아무리 많아도 빨라지는 정도는 1/s배를 넘지 못합니다. 5퍼센트만 나눌 수 없어도 한계는 20배입니다.</p>
-<figure class="story-figure"><img src="../content/ai-systems/media/story.ko.png" alt="가로축은 프로세서 수(1에서 약 1만 6천까지), 세로축은 빨라진 정도를 나타낸 선 그래프. 나눌 수 없는 일이 50, 25, 10, 5, 1퍼센트인 다섯 선은 처음에는 이상적인 직선을 따라 오르다가 각각 2배, 4배, 10배, 20배, 100배에서 평평해진다."><figcaption>식으로 계산한 그래프입니다. 프로세서가 몇십 개를 넘으면 선이 평평해지고, 나눌 수 없는 일이 적을수록 한계가 높아집니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/story.ko.png" alt="가로축은 프로세서 수(1에서 약 1만 6천까지), 세로축은 빨라진 정도를 나타낸 선 그래프. 나눌 수 없는 일이 50, 25, 10, 5, 1퍼센트인 다섯 선은 처음에는 이상적인 직선을 따라 오르다가 각각 2배, 4배, 10배, 20배, 100배에서 평평해진다."><figcaption>식으로 계산한 그래프입니다. 프로세서가 몇십 개를 넘으면 선이 평평해지고, 나눌 수 없는 일이 적을수록 한계가 높아집니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-story-serial-share.ko.png" alt="가로 막대 네 개. 나눌 수 없는 일 5퍼센트는 빨간 조각, 나눌 수 있는 일은 파란 조각이다. 걸리는 시간은 프로세서 1개 100, 4개 28.75, 16개 10.94, 아주 많으면 5이다."><figcaption>프로세서를 늘려도 빨간 조각은 줄지 않아서 시간은 5 아래로 내려가지 못하고, 그래서 한계가 20배입니다.</figcaption></figure>
 <p>이 장의 <strong>분산 학습</strong>에서도 같은 일이 벌어집니다. GPU를 두 배로 늘려도 통신하고 기다리는 시간, 데이터를 읽는 시간처럼 나눌 수 없는 부분이 남아 있으면 학습은 두 배로 빨라지지 않습니다. 그래서 일을 나눌 때는 "얼마나 나눌 수 있나"뿐 아니라 "나눌 수 없는 부분이 얼마인가"를 함께 봐야 합니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Amdahl%27s_law">Wikipedia — Amdahl's law</a> · <a href="https://www3.cs.stonybrook.edu/~rezaul/Spring-2019/CSE613/reading/Amdahl-1967.pdf">Amdahl — Validity of the single processor approach to achieving large scale computing capabilities (AFIPS 1967)</a></p>
 </div>
@@ -430,10 +455,12 @@
 <tr><td><strong>파이프라인 병렬</strong></td><td>층. 장치 1은 1~8층, 장치 2는 9~16층…</td><td>단계 사이의 활성값. 마이크로 배치로 모든 단계를 바쁘게 함</td></tr>
 <tr><td><strong>샤딩 (ZeRO / FSDP)</strong></td><td>데이터 병렬에서 가중치, 기울기, 옵티마이저 상태를 조각냄</td><td>쓰기 직전에 조각을 모으고, 쓴 뒤에는 내려놓음</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-four-ways-to-split.ko.png" alt="네 칸: 데이터 병렬(모델 복사본과 배치 조각 상자 둘), 텐서 병렬(넷으로 나뉜 가중치 행렬), 파이프라인 병렬(장치 1의 1~8층에서 장치 2의 9~16층으로 화살표), 샤딩(가중치, 기울기, 옵티마이저 상태 상자)."><figcaption>무엇을 나누는지가 네 방법마다 다르고, 그에 따라 주고받는 것도 달라집니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>데이터 병렬이 되는 이유는 간단합니다. <strong>평균 손실의 기울기는 기울기들의 평균</strong>이기 때문입니다. 손으로 확인합니다. 예제 네 개가 가중치 하나에 대해 기울기 2, 4, 6, 8을 냈다고 합시다. 워커 한 명이 모두 평균하면 (2 + 4 + 6 + 8) ÷ 4 = 5입니다. 워커 두 명이 두 개씩 맡으면 (2 + 4) ÷ 2 = 3, (6 + 8) ÷ 2 = 7이고, 이 둘을 평균하면 (3 + 7) ÷ 2 = 5입니다. 같습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-average-of-halves.ko.png" alt="기울기 2, 4, 6, 8. 워커 1은 (2+4)÷2 = 3, 워커 2는 (6+8)÷2 = 7을 구하고, all-reduce가 (3+7)÷2 = 5를 낸다. 한 명이 모두 평균한 (2+4+6+8)÷4 = 5와 같다."><figcaption>반씩 나누어 평균을 내고 그 평균을 다시 평균해도 결과는 5로 같습니다. 데이터 병렬이 되는 이유입니다.</figcaption></figure>
 <p>예제 <a href="#ex-data_parallel_memory">data_parallel_memory.py</a>는 처음에 이 5.0과 5.0을 출력하고, 이어서 진짜 신경망으로 같은 확인을 합니다. 256개 배치를 가상의 워커 4명에게 64개씩 나누어 주고 기울기 4개를 평균했더니, 배치 전체의 기울기와의 최대 차이가 1.9 × 10<sup>-8</sup>이었습니다. 이것은 소수 반올림 때문일 뿐 진짜 차이가 아닙니다. 매 스텝 모든 워커는 숫자 2,762개(float32로 10.8 KiB), 즉 파라미터 하나당 하나씩을 주고받아야 합니다. 파라미터가 수십억 개인 모델이라면 이 교환(all-reduce)이 스텝마다 기가바이트 단위가 되고, 그래서 <strong>가속기 사이의 네트워크가 가속기만큼 중요합니다</strong>.</p>
 
-<h2>5. 메모리: 무엇이 들어가야 하나</h2>
+<h2 id="s5-ko">5. 메모리: 무엇이 들어가야 하나</h2>
 <div class="intuition">
 <p>이사를 갈 때 트럭에 짐이 다 들어가야 합니다. 모델을 돌릴 때도 "모델과 그 부속품"이 가속기 메모리에 다 들어가야 합니다. 안 들어가면 속도 이전에 돌릴 수가 없습니다. 학습은 부속품이 많아서 추론보다 훨씬 큰 트럭이 필요합니다.</p>
 </div>
@@ -444,6 +471,7 @@
 <dt>KV 캐시 (KV cache)</dt><dd>언어 모델이 이미 처리한 토큰의 키와 값을 저장해 두는 메모리. 매번 다시 계산하지 않으려는 것이며, <a class="xref" href="../serving/" title="LLM 추론과 서빙">39장</a>에서 자세히 배웁니다</dd>
 </dl></div>
 <p>Adam 옵티마이저와 혼합 정밀도로 학습할 때의 어림 규칙은 활성값을 빼고 <strong>파라미터 하나당 약 16바이트</strong>입니다. 내역은 bf16 가중치 2바이트 + bf16 기울기 2바이트 + 가중치의 float32 원본 사본 4바이트 + Adam의 float32 이동 평균 둘 8바이트입니다. 추론은 가중치만 있으면 되므로 bf16이면 파라미터당 2바이트, 4비트 양자화이면 반 바이트입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-bytes-per-parameter.ko.png" alt="학습은 한 줄 막대로 bf16 가중치 2, bf16 기울기 2, float32 원본 4, Adam 이동 평균 둘 8, 합쳐 16바이트. 아래에 같은 눈금으로 추론 bf16 2바이트와 int4 0.5바이트의 짧은 상자."><figcaption>학습은 파라미터 하나에 16바이트로 추론보다 훨씬 많이 듭니다. 활성값은 따로 더해집니다.</figcaption></figure>
 <p class="formula">메모리 = 파라미터 수 × 파라미터당 바이트 　 KV 캐시 = 2 × 층 수 × d_model × 토큰 수 × 배치 × 숫자당 바이트</p>
 <p class="read">읽는 법: "필요한 메모리는 파라미터 수 곱하기 파라미터 하나가 차지하는 바이트. KV 캐시는, 키와 값 두 가지(그래서 2)를, 층마다, 토큰마다, 요청마다, 폭(d_model)만큼의 숫자로 저장하므로 이것들을 모두 곱하고 숫자당 바이트를 곱한 것." d_model은 모델 안에서 토큰 하나를 나타내는 벡터의 길이입니다(<a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>).</p>
 <p>손으로 해 봅시다. 파라미터가 10억 개(1B)인 모델을 학습하면 1 × 10<sup>9</sup> × 16 = 16 × 10<sup>9</sup> 바이트 = <strong>16 GB</strong>입니다. 예제가 계산한 표는 이렇습니다.</p>
@@ -456,8 +484,9 @@
 </table>
 <p>7B 모델을 이런 방식으로 학습하는 것조차 가속기 한 장에는 들어가지 않습니다. 샤딩이 표준이 된 이유입니다. 활성값은 배치 크기와 문장 길이에 따라 그 위에 더 얹힙니다. <em>활성값 체크포인팅</em>은 활성값을 저장하는 대신 역전파 때 다시 계산해서, 연산을 더 쓰고 메모리를 아끼는 방법입니다.</p>
 <p>서빙에는 서빙만의 메모리가 있습니다. 32층, d_model 4,096, 토큰 4,096개, 배치 8, bf16이면 KV 캐시는 2 × 32 × 4,096 × 4,096 × 8 × 2바이트 = <strong>17.2 GB</strong>로, 7B 모델의 가중치 14 GB보다 큽니다. 긴 문맥과 많은 동시 사용자를 제한하는 것은 모델이 아니라 이 캐시입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-memory-7b.ko.png" alt="7B 모델의 메모리 막대그래프. 학습(활성값 제외) 112.0 GB, 추론 bf16 14.0 GB, 추론 int4 3.5 GB, KV 캐시(배치 8, 토큰 4,096개) 17.2 GB."><figcaption>KV 캐시 막대가 bf16 가중치 막대보다 높습니다. 긴 문맥과 많은 사용자를 제한하는 것이 이 캐시입니다.</figcaption></figure>
 
-<h2>6. 엣지 기기와 온디바이스 추론: 양자화</h2>
+<h2 id="s6-ko">6. 엣지 기기와 온디바이스 추론: 양자화</h2>
 <div class="intuition">
 <p>휴대폰 메모리에 큰 모델을 넣으려면 짐을 줄여야 합니다. 가장 쉬운 방법은 숫자 하나를 더 적은 칸에 적는 것입니다. 자를 생각해 보세요. 눈금이 밀리미터마다 있으면 정밀하지만, 센티미터마다만 있으면 길이를 대충 반올림해서 읽게 됩니다. 대신 자가 훨씬 작아집니다.</p>
 </div>
@@ -480,6 +509,7 @@
 <tr><td>0.90</td><td>127.0</td><td>127</td><td>0.9000</td><td>0.0000</td></tr>
 </table>
 <p>정수는 한 개에 1바이트면 되고(float32는 4바이트), 복원한 값과 원래 값의 차이는 아주 작습니다. 같은 가중치를 4비트로 하면 쓸 수 있는 정수가 −7부터 7까지뿐이라서 배율이 0.90 ÷ 7 = 0.1286으로 커지고, 복원한 값은 0.2571, −0.7714, 0.0, 0.9가 되어 오차가 −0.0529, −0.0314, −0.05로 눈에 띄게 커집니다. 예제 <a href="#ex-edge_quantization">edge_quantization.py</a>가 이 손계산을 그대로 출력합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-coarse-ruler.ko.png" alt="위에는 눈금이 아주 촘촘한 8비트 자, 아래에는 눈금 15개의 4비트 자. 빨간 점선이 가중치 0.31을 가리킨다. 8비트로는 0.3118, 4비트로는 0.2571로 읽힌다."><figcaption>눈금이 촘촘하면 0.31에 아주 가깝게 읽히고, 듬성하면 크게 반올림됩니다.</figcaption></figure>
 <p>이제 무작위 가중치 256 × 256 행렬로 한 층을 흉내 내서, 비트 수마다 가중치의 평균 오차와 <strong>층의 출력 오차</strong>를 잽니다.</p>
 <table>
 <tr><th>비트</th><th>가중치당 바이트</th><th>가중치 평균 오차</th><th>출력의 상대 오차</th></tr>
@@ -489,9 +519,10 @@
 <tr><td>2</td><td>0.25</td><td>0.0785</td><td>97.0%</td></tr>
 </table>
 <p>8비트는 크기를 4분의 1로 줄이면서 출력 오차가 1%쯤으로 거의 손해가 없습니다. 4비트는 오차가 21.6%로 커지고, 2비트는 출력이 거의 망가집니다. 이 예제의 방법은 행렬 전체에 배율 하나를 쓰는 가장 단순한 방법입니다. <strong>더 알아보기 (선택)</strong> 실제로 쓰는 4비트 방법들은 보통 작은 가중치 묶음마다 배율을 따로 두어 오차를 크게 줄입니다. 아주 큰 가중치 하나가 있으면 배율이 그것에 맞춰져서 나머지 가중치들의 오차가 커진다는 것(연습 문제 6)이 그 이유입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-bits-vs-error.ko.png" alt="막대그래프. 출력의 상대 오차는 32비트 0.0%, 8비트 1.1%, 4비트 21.6%, 2비트 97.0%이다."><figcaption>8비트까지는 손해가 거의 없고, 4비트부터 오차가 눈에 띄게 커지며 2비트에서는 출력이 거의 망가집니다.</figcaption></figure>
 <p>메모리로 환산하면, 70억 개(7B) 파라미터 모델의 가중치는 float32에서 28.0 GB, bf16에서 14.0 GB, int8에서 7.0 GB, int4에서 3.5 GB입니다. 4비트면 휴대폰이나 노트북에 들어갈 만한 크기가 됩니다. 그 밖의 도구로 <strong>가지치기</strong>(기여가 적은 가중치나 채널 통째로 제거), <strong>증류</strong>(작은 모델이 큰 모델을 흉내 내도록 학습), 모바일 칩에 맞게 설계한 구조가 있습니다. 많은 기기에 신경망 처리 장치(NPU), 즉 작은 행렬 가속기가 들어 있습니다. 2절에서 보았듯 디코딩은 메모리 제약이라서, 가중치당 바이트가 줄어든 만큼 초당 토큰 수가 거의 그대로 늘어납니다.</p>
 
-<h2>7. 연산량, 에너지, 비용</h2>
+<h2 id="s7-ko">7. 연산량, 에너지, 비용</h2>
 <div class="intuition">
 <p>택시 요금처럼 생각하면 됩니다. 요금 = 거리 × 킬로미터당 가격이고, 거리는 얼마나 멀리 가는가, 가격은 차가 얼마나 효율적인가에 달려 있습니다. 모델 학습의 "거리"는 총 연산량(FLOP)이고, "차의 효율"은 가속기의 속도와 전력, 시간당 가격입니다.</p>
 </div>
@@ -509,14 +540,17 @@
 <li>시간 = 1.875 × 10<sup>18</sup> ÷ 1.6 × 10<sup>14</sup> = 11,719초 = <strong>3.26 GPU-시간</strong></li>
 <li>에너지 = 3.26 × 0.7 kW = <strong>2.3 kWh</strong>, 비용 = 3.26 × 2달러 = 약 <strong>6.5달러</strong></li>
 </ol>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-cost-chain.ko.png" alt="상자 사슬. 연산량 1.875e18 FLOP를 실제 속도 1.6e14 FLOP/s로 나누면 11,719초, 3.26 GPU-시간. 거기에 0.7 kW를 곱하면 2.3 kWh, 시간당 2달러를 곱하면 약 6.51달러."><figcaption>연산량, 속도, 시간, 에너지, 비용이 이어지는 순서를 손계산과 같은 숫자로 보여 줍니다. 가정에 따른 값입니다.</figcaption></figure>
 <table>
 <tr><th>학습</th><th>FLOP</th><th>GPU-시간</th><th>에너지</th><th>비용 (가정 아래)</th></tr>
 <tr><td>125M 파라미터, 토큰 25억 개</td><td>1.9 × 10<sup>18</sup></td><td>3.26</td><td>2.3 kWh</td><td>약 $6.51</td></tr>
 <tr><td>7B 파라미터, 토큰 2조 개</td><td>8.4 × 10<sup>22</sup></td><td>145,833.33</td><td>102,083.3 kWh</td><td>약 $291,666.67</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-cost-scale.ko.png" alt="로그 눈금 막대그래프. 가정 아래 비용은 125M 파라미터, 토큰 25억 개가 6.51달러이고 7B 파라미터, 토큰 2조 개가 291,666.67달러이다."><figcaption>세로축이 열 배씩 커지는 눈금이라는 점을 보세요. 모델과 토큰이 커지면 비용은 몇만 배로 뜁니다.</figcaption></figure>
 <p>에너지는 가속기만 센 것입니다. 냉각, CPU, 네트워크, 저장 장치가 더 쓰고, 실패했거나 반복한 학습과 하이퍼파라미터 탐색이 총량을 몇 배로 만듭니다. 실제 가격과 전력은 크게 다르고 빨리 변합니다. 이 어림셈에서 배울 것은 <strong>규모가 변하는 방식</strong>입니다. 비용은 파라미터 × 토큰에 비례하므로, 둘을 모두 두 배로 하면 네 배가 됩니다. 또 학습은 한 번만 비용을 내지만 추론은 요청마다 비용을 냅니다. 널리 쓰이는 모델이라면 서빙 비용이 수명 전체로는 학습 비용보다 클 수 있습니다. 결과와 함께 연산량과 에너지를 기록하는 것(<a class="xref" href="../evaluation/" title="모델 평가와 실험 설계">19장</a>)은 책임 있는 보고의 일부가 되어 가고 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/ai-systems/media/fig-double-both.ko.png" alt="왼쪽의 칸 하나(N × D, 비용 1)에서 오른쪽의 칸 네 개(2N × 2D, 비용 4배)로 가는 화살표. 가로와 세로가 모두 두 배다."><figcaption>파라미터와 토큰을 둘 다 두 배로 하면 곱이 네 배가 됩니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li>GPU는 같은 연산을 수천 개의 장치가 동시에 하므로 행렬 곱에 잘 맞지만, 데이터를 옮기는 <strong>메모리 대역폭</strong>도 한계입니다.</li>
@@ -528,7 +562,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 길이 n인 벡터 두 개를 더하는 연산의 산술 강도가 길이와 상관없이 1/12인 이유를 설명하세요. <em>힌트: 원소 하나당 FLOP와 바이트를 세어 보세요. 덧셈 1번, 읽기 2개와 쓰기 1개, 숫자당 4바이트입니다.</em></li>
@@ -1280,9 +1314,13 @@ KV cache, 32 layers, d_model 4096, 4,096 tokens, batch 8: 17.2 GB
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/48-ai-systems.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/48-ai-systems.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-roofline"><span lang="en">Memory-bound or compute-bound? A roofline on your machine</span><span lang="ko">메모리 제약인가 연산 제약인가? 내 컴퓨터의 루프라인</span></a></li><li><a href="#ex-edge_quantization"><span lang="en">Fewer bits per weight: quantisation for small devices</span><span lang="ko">비트를 줄이기: 작은 기기를 위한 양자화</span></a></li><li><a href="#ex-data_parallel_memory"><span lang="en">Data parallelism, memory and the cost of training</span><span lang="ko">데이터 병렬화, 메모리, 그리고 학습 비용</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a></li><li><a href="#s1-en">1. Why GPUs? Parallelism and memory bandwidth</a></li><li><a href="#s2-en">2. Compute-bound or memory-bound? The roofline</a></li><li><a href="#s3-en">3. How many bytes per number? Number formats</a></li><li><a href="#s4-en">4. Distributed training: splitting the work</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>Amdahl's law: why more processors do not always mean faster (1967)</a></li></ul></li><li><a href="#s5-en">5. Memory: what has to fit</a></li><li><a href="#s6-en">6. Edge devices and on-device inference: quantisation</a></li><li><a href="#s7-en">7. Compute, energy and cost</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a></li><li><a href="#s1-ko">1. 왜 GPU를 쓸까? 병렬성과 메모리 대역폭</a></li><li><a href="#s2-ko">2. 연산 제약일까 메모리 제약일까? 루프라인</a></li><li><a href="#s3-ko">3. 숫자 하나에 몇 바이트? 수 형식</a></li><li><a href="#s4-ko">4. 분산 학습: 일을 나누기</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>암달의 법칙: 프로세서를 늘려도 빨라지지 않는 이유 (1967년)</a></li></ul></li><li><a href="#s5-ko">5. 메모리: 무엇이 들어가야 하나</a></li><li><a href="#s6-ko">6. 엣지 기기와 온디바이스 추론: 양자화</a></li><li><a href="#s7-ko">7. 연산량, 에너지, 비용</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-roofline"><span lang="en">Memory-bound or compute-bound? A roofline on your machine</span><span lang="ko">메모리 제약인가 연산 제약인가? 내 컴퓨터의 루프라인</span></a></li><li><a href="#ex-edge_quantization"><span lang="en">Fewer bits per weight: quantisation for small devices</span><span lang="ko">비트를 줄이기: 작은 기기를 위한 양자화</span></a></li><li><a href="#ex-data_parallel_memory"><span lang="en">Data parallelism, memory and the cost of training</span><span lang="ko">데이터 병렬화, 메모리, 그리고 학습 비용</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

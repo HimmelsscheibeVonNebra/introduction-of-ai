@@ -12,11 +12,13 @@
 <h3>칵테일 파티 문제 (1953년)</h3>
 <p>파티장에서는 여러 사람이 동시에 말합니다. 그런데도 우리는 대화 상대의 목소리만 골라 들을 수 있습니다. 1950년대 초, 영국의 공학자 콜린 체리는 이것이 얼마나 놀라운 일인지 알아챘습니다. 전해지는 이야기로는 관제탑 스피커 하나로 여러 조종사의 목소리가 한꺼번에 쏟아지는 상황이 이 문제를 떠올리게 한 계기였습니다. 체리는 이 문제에 "칵테일 파티 문제"라는 이름을 붙였습니다.</p>
 <p>체리는 1953년 논문에서 실험으로 이를 살폈습니다. 한 스피커에서 두 목소리를 한꺼번에 들려주고 따로 알아듣게 하거나, 헤드폰 양쪽 귀에 서로 다른 글을 들려주고 한쪽만 따라 말하게 했습니다. 사람들은 한쪽만 따라 말하는 일을 어렵지 않게 해냈습니다. 무시한 쪽에서 말하는 사람이 남자에서 여자로 바뀌거나 소리가 삑 소리로 바뀌면 알아챘습니다. 하지만 영어가 독일어로 바뀐 것은 알아채지 못했습니다. 귀는 소리의 겉모습은 알아보지만, 주목하지 않은 목소리의 내용은 거의 처리하지 않았던 것입니다.</p>
+<figure class="story-figure"><img src="media/fig-story-ears.ko.png" alt="위쪽에 사람 모양 하나, 왼쪽에는 초록색 상자 '한쪽 귀: 글 1'이 화살표로 이어져 있고 '이 글만 따라 말함'이라고 적혀 있다. 오른쪽의 회색 상자 '다른 쪽 귀: 글 2'는 점선 화살표로 이어져 있고 '무시함'이라고 적혀 있다. 아래에는 무시한 쪽에서 남자에서 여자 목소리, 목소리에서 삑 소리로 바뀐 것은 '알아챘다', 영어에서 독일어로 바뀐 것은 '알아채지 못했다'고 적힌 상자 셋이 있다."><figcaption>체리의 실험을 그린 것입니다. 무시한 쪽에서 소리의 겉모습이 바뀌면 알아챘지만, 내용(영어에서 독일어로)이 바뀐 것은 알아채지 못했습니다.</figcaption></figure>
 <figure class="story-figure"><img src="media/story.ko.png" alt="왼쪽 위에서 아래로 서로 다른 모양의 목소리 파형 네 개와, 그것들이 모두 섞여 귀에 닿는 복잡한 파형. 오른쪽에는 목소리 A 0.80, B 0.11, C 0.05, D 0.04로 합이 1인 가중치 막대와, 이 가중치로 섞어 목소리 A의 모양이 두드러지는 파형."><figcaption>섞인 소리 속에서 한 목소리에 큰 가중치를 주면 그 목소리가 또렷해집니다. 가중치 숫자는 이해를 돕기 위해 정한 값으로, 실제 측정값이 아닌 스케치입니다.</figcaption></figure>
 <p>이것이 이 장의 어텐션과 닮은 점입니다. 모든 입력에 같은 힘을 쓰지 않고, 필요한 것에 큰 가중치를 주고 나머지는 작게 줍니다. 어텐션은 이 "가중치 주기"를 합이 1이 되는 숫자로 계산합니다. 사람의 주의와 같은 원리라는 뜻은 아니고, 비슷한 발상이라는 것입니다.</p>
 <p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Cocktail_party_effect">Wikipedia — Cocktail party effect</a> · <a href="https://www.mpi.nl/node/48557">MPI — Cherry (1953), Some experiments on the recognition of speech, with one and with two ears</a> · <a href="https://www.media.mit.edu/speech/old/papers/1992/arons_AVIOSJ92_cocktail_party_effect.pdf">Arons — A Review of the Cocktail Party Effect (MIT Media Lab)</a></p>
 </div>
 <p>ChatGPT, Claude, Gemini 같은 대화형 AI, 기계 번역, 이미지 생성기의 상당 부분이 어텐션 위에 지어져 있습니다. 어텐션 한 가지만 이해하면 이 모델들이 안에서 무엇을 하는지 큰 그림이 보입니다. 놀랍게도 계산 자체는 곱셈과 덧셈, 그리고 "합이 1이 되게 만들기"가 전부입니다. 이 장의 목표는 그 계산을 손으로 해 보고 숫자로 직접 확인하는 것입니다. 다음 장(<a data-ch="transformers"></a>)에서는 어텐션을 조립해 작은 GPT를 만듭니다.</p>
+<figure class="note-figure"><img src="media/fig-look-back.ko.png" alt="왼쪽에는 '질문: 누가 먹이를 줬나?' 상자가 있고, 오른쪽에는 긴 글을 나타내는 가로 막대 여섯 개가 있다. 질문에서 세 번째 막대로 굵은 주황색 화살표가 가고, 나머지 막대로는 가늘고 옅은 점선이 간다."><figcaption>질문을 받으면 글 전체를 같은 힘으로 읽지 않고 관련 있는 곳에 크게 주목합니다. 어텐션이 하는 일이 이것입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>1. 어텐션의 출발점: 한 벡터에 다 담기는 어렵다</h2>
 <div class="intuition">
@@ -29,12 +31,14 @@
 <dt>병목 (bottleneck)</dt><dd>병의 좁은 목처럼, 정보가 한꺼번에 통과해야 하는 좁은 길목</dd>
 </dl></div>
 <p>초기 신경망 기계 번역은 <strong>시퀀스-투-시퀀스</strong> 모델이었습니다. 인코더 RNN(<a data-ch="sequences"></a>)이 원문 전체를 읽고 <strong>크기가 정해진 벡터 하나</strong>에 요약해 넘기면, 디코더 RNN이 그 벡터 하나만 보고 번역문을 만들었습니다. 문제는 벡터의 크기가 문장 길이와 상관없이 늘 같다는 것입니다. 숫자 100개짜리 벡터에 세 단어짜리 문장을 담든 오십 단어짜리 문장을 담든, 담을 수 있는 정보의 양은 같습니다. 문장이 길어질수록 앞부분의 정보가 빠져나갑니다. 이것이 <strong>병목</strong>입니다.</p>
+<figure class="note-figure"><img src="media/fig-bottleneck.ko.png" alt="위아래 두 줄의 흐름도. 위는 세 단어 입력이 인코더, '숫자 100개' 벡터, 디코더를 거쳐 출력으로 가고, 아래는 오십 단어 입력이 똑같은 크기의 '숫자 100개' 벡터를 거쳐 출력으로 간다. 두 벡터 사이에 '같은 크기'라고 적혀 있다."><figcaption>문장이 세 단어든 오십 단어든 중간의 벡터 크기는 같습니다. 그래서 긴 문장일수록 한 벡터에 담기 어려워 앞부분 정보가 빠져나가는 병목이 생깁니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>Bahdanau, 조경현, Bengio(2014)의 해결책은 이렇습니다. 디코더가 단어를 하나 내놓을 때마다 인코더의 <em>모든</em> 단계의 상태를 다시 훑어보게 합니다. 그리고 "지금 이 단어를 만드는 데 원문의 각 단어가 얼마나 관련 있는가"를 점수로 매겨 가중 평균을 냅니다. 요약 벡터 하나에 의존하지 않고, 필요할 때마다 원문으로 돌아가는 것입니다.</p>
 <p>가상의 숫자로 느낌만 봅시다. 한국어 "나는 고양이를 좋아해"를 "I like cats"로 옮기는 중이라고 합시다. 디코더가 "cats"를 쓸 차례일 때의 어텐션 가중치는 다음과 같을 것입니다(설명을 위해 지어낸 값입니다).</p>
 <table>
 <tr><th>원문 단어</th><th>나는</th><th>고양이를</th><th>좋아해</th></tr>
 <tr><td>"cats"를 만들 때의 가중치</td><td>10%</td><td>80%</td><td>10%</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-translate-weights.ko.png" alt="위에 원문 단어 상자 세 개(나는, 고양이를, 좋아해)가 있고, 아래의 'cats' 상자로 화살표가 모인다. 나는에서 10%, 좋아해에서 10%의 가는 화살표가, 고양이를에서 80%의 굵은 주황색 화살표가 온다."><figcaption>'cats'를 쓸 때 디코더는 원문의 '고양이를'에 가중치 80%를 줍니다. 가중치는 설명을 위해 지어낸 값이며, 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>80%가 "고양이를"에 몰려 있습니다. 실제 번역 모델에서는 이 가중치를 그림으로 그려 보면 원문과 번역문의 단어가 서로 짝지어져 있는 것이 드러났습니다. 사람이 짝을 가르쳐 주지 않았는데도 학습으로 얻은 결과입니다. 긴 문장의 번역 품질이 크게 좋아졌습니다. 이 아이디어를 더 밀고 나가서, 순환(RNN)을 아예 없애고 어텐션만으로 모델을 만든 것이 트랜스포머(<a data-ch="transformers"></a>)입니다.</p>
 <div class="key"><p><strong>어텐션의 핵심 생각:</strong> 모든 정보를 한 벡터에 눌러 담지 말고, 필요할 때마다 모든 곳을 되돌아보며 "지금 얼마나 중요한가"로 섞어 쓴다.</p></div>
 
@@ -52,6 +56,7 @@
 <dt>가중 평균 (weighted average)</dt><dd>값마다 가중치를 곱해서 더한 것. 가중치가 큰 값이 더 많이 반영됩니다</dd>
 </dl></div>
 <p>예제 <a href="#ex-attention_by_hand">attention_by_hand.py</a>의 첫 칸은 보통의 딕셔너리로 시작합니다. 가격표 <code>{"apple": 3.0, "bread": 5.0, "milk": 2.0}</code>에서 <code>"bread"</code>를 찾으면 5.0이 나옵니다. 하지만 "bun"이라는 키는 없으니, 찾으면 아무것도 나오지 않습니다(<code>False</code>). 사전은 정확히 맞아야만 답합니다.</p>
+<figure class="note-figure"><img src="media/fig-hard-lookup.ko.png" alt="왼쪽에는 apple 3.0, bread 5.0, milk 2.0이 적힌 가격표 표가 있고 bread 줄이 강조되어 있다. 오른쪽에서 "bread"는 5.0(초록)으로, "bun"은 False(빨강)로 이어진다."><figcaption>보통의 딕셔너리는 키가 정확히 같을 때만 값을 돌려줍니다. "bun"은 키에 없으니 False입니다.</figcaption></figure>
 <p>부드러운 조회는 이렇게 합니다. 우선 키마다 특징 두 가지로 설명합니다: [구웠나?, 달콤한가?]. 질의는 "bun(롤빵)"인데, 구웠고(1.0) 꽤 달콤합니다(0.6).</p>
 <table>
 <tr><th>키</th><th>특징 [구움, 단맛]</th><th>값 (가격)</th></tr>
@@ -60,6 +65,7 @@
 <tr><td>milk</td><td>[0.0, 0.3]</td><td>2.0</td></tr>
 <tr><td><strong>질의 "bun"</strong></td><td>[1.0, 0.6]</td><td>?</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-feature-map.ko.png" alt="가로축 '구웠나?', 세로축 '달콤한가?'인 산점도. apple은 (0, 1), milk는 (0, 0.3), bread는 (1, 0.2)에 파란 점으로, 질의 "bun"은 (1, 0.6)에 주황 마름모로 찍혀 있다."><figcaption>질의 "bun"은 구운 쪽에서 bread 가까이에 있고, 단맛은 bread와 apple 사이입니다. 점수는 이런 닮은 정도를 숫자로 만든 것입니다.</figcaption></figure>
 <p><strong>1단계: 점수.</strong> 질의와 키의 내적(<a data-ch="vectors"></a>: 같은 칸끼리 곱해 더하기)을 구합니다.</p>
 <ul>
 <li>apple: 0.0 × 1.0 + 1.0 × 0.6 = <strong>0.60</strong></li>
@@ -76,9 +82,11 @@
 <tr><td>bread</td><td>1.12</td><td>3.065</td><td>0.504</td></tr>
 <tr><td>milk</td><td>0.18</td><td>1.197</td><td>0.197</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-bun-softmax.ko.png" alt="세 줄 표. apple은 점수 0.60, exp 1.822, 가중치 0.299. bread는 1.12, 3.065, 0.504. milk는 0.18, 1.197, 0.197. 가중치는 막대로 그려져 있고 bread의 막대가 가장 길고 주황색이다. 아래에 exp 합계 6.084라고 적혀 있다."><figcaption>점수에 exp를 적용한 뒤 합계 6.084로 나누면 가중치가 됩니다. 세 가중치를 더하면 1이고, 점수가 가장 높은 bread가 가장 큰 몫을 가져갑니다.</figcaption></figure>
 <p>세 가중치를 더하면 1입니다(예제 출력: <code>the weights add up to 1.0</code>). bread에 약 50%, apple에 약 30%, milk에 약 20%의 주목을 보냅니다.</p>
 <p><strong>3단계: 가중 평균.</strong> 값들을 가중치대로 섞습니다.</p>
 <p>0.299 × 3.0 + 0.504 × 5.0 + 0.197 × 2.0 ≈ 0.897 + 2.520 + 0.394 = <strong>3.81</strong></p>
+<figure class="note-figure"><img src="media/fig-bun-mix.ko.png" alt="세 줄의 곱셈. apple 0.299 × 3.0 = 0.897, bread 0.504 × 5.0 = 2.520, milk 0.197 × 2.0 = 0.394. 세 결과가 화살표로 모여 초록 상자 3.81(bun의 값)이 된다."><figcaption>값(가격)을 가중치만큼 곱해 더하면 3.81이 됩니다. 이것이 가중 평균이고, 예제 출력의 soft price of a bun과 같습니다.</figcaption></figure>
 <p>예제의 <code>soft price of a bun = 3.81</code>과 같은 값입니다. "bun은 bread와 가장 닮았으니 가격도 bread(5.0)에 가깝지만, apple과 milk도 조금 닮았으니 그만큼 섞은 값"이라는 뜻입니다. 이 세 단계, <strong>점수 → 소프트맥스 → 가중 평균</strong>이 어텐션의 전부입니다.</p>
 
 <h2>3. 질의, 키, 값: 문장 속 단어들이 서로 묻고 답하기</h2>
@@ -96,6 +104,8 @@
 <li><strong>키 K</strong> = X (모든 단어가 "나를 찾을 때의 기준"으로 내놓는 특징)</li>
 <li><strong>값 V</strong> = X (모든 단어가 넘겨주는 내용)</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-who-looks-for.ko.png" alt="왼쪽 상자 다섯 개(대명사, 사람, 행동, 꾸미는 말, 작은 단어)에서 오른쪽 상자(동물, 행동, 사람, 대명사, 찾는 게 없음)로 화살표가 간다. 마지막 화살표만 회색 점선이다."><figcaption>손으로 쓴 W_q가 담은 규칙입니다. 대명사는 동물을 찾고, 작은 단어는 딱히 찾는 게 없습니다. 실제 모델에서는 학습이 이 규칙을 정합니다.</figcaption></figure>
+<figure class="note-figure"><img src="media/fig-qkv-roles.ko.png" alt="왼쪽의 단어 상자 'it'에서 세 개의 화살표가 간다. 'x W_q'가 적힌 화살표는 보라색 질의 Q 상자('나는 동물을 찾는다'), '그대로'가 적힌 두 화살표는 파란 키 K 상자('나는 대명사다')와 초록 값 V 상자('내가 넘겨줄 내용')로 간다."><figcaption>한 단어가 질문표(질의), 명찰(키), 알려 줄 내용(값) 세 가지 모습을 갖습니다. 질의만 W_q를 거치고, 키와 값은 단어의 특징 그대로입니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>점수는 모든 질의와 모든 키의 내적이고, 이것을 소프트맥스에 넣어 가중치를, 가중치와 값을 곱해 출력을 얻습니다. 앞 절의 세 단계를 단어 8개에 대해 한꺼번에 한 것입니다. 행렬로 쓰면 점수표 전체가 <code>Q @ K.T</code> 한 줄입니다(<code>.T</code>는 행과 열을 뒤집은 것).</p>
 <p>결과 그림 <code>attention_by_hand.png</code>를 봅시다. 한 행이 질문하는 단어 하나이고, 진할수록 그 열의 단어에 많이 주목한다는 뜻입니다.</p>
 <table>
@@ -107,11 +117,13 @@
 <tr><td>Mina</td><td>fed (0.47)와 was (0.47)</td></tr>
 <tr><td>the, because</td><td>모두 똑같이 0.12 (찾는 게 없으니 고르게 훑습니다)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-it-row.ko.png" alt="Mina, fed, the, cat, because, it, was, hungry 여덟 단어 위에 세로 막대가 있다. cat의 막대만 높고 주황색이며 0.89이고, 나머지 일곱 개는 모두 0.02이다."><figcaption>"it"가 보내는 주목의 거의 전부가 cat에 갑니다. 여덟 값을 모두 더하면 1입니다.</figcaption></figure>
 <p>"it" 행에서 진한 칸이 "cat" 열에 있습니다. 어텐션이 "it"이 가리키는 말을 찾았습니다. 그 결과 "it"의 새 벡터는 이렇게 변합니다.</p>
 <ul>
 <li>어텐션 전: [0, 0, 0, 1, 0, 0] (대명사)</li>
 <li>어텐션 후: [0.02, 0.89, 0.03, 0.02, 0.02, 0.03] (이제 "동물" 칸이 가장 큼)</li>
 </ul>
+<figure class="note-figure"><img src="media/fig-it-before-after.ko.png" alt="여섯 칸(사람, 동물, 행동, 대명사, 꾸미는 말, 작은 단어)짜리 표 두 개. 어텐션 전에는 대명사 칸만 1이고 나머지는 0이다. 어텐션 후에는 0.02, 0.89, 0.03, 0.02, 0.02, 0.03이고 동물 칸이 주황색이다. 둘 사이에 아래로 향한 화살표가 있다."><figcaption>어텐션을 거치면 "it"의 벡터에 cat의 정보가 섞여 들어와 동물 칸이 가장 커집니다.</figcaption></figure>
 <p>"it"이라는 단어의 표현 안에 "고양이 같은 것"이라는 정보가 섞여 들어온 것입니다. 이것이 어텐션이 하는 일입니다. 단어가 문장 속 다른 단어의 정보를 가져와서, 자기 자신을 문맥에 맞게 다시 쓰는 것입니다. 앞에서 본 word2vec(<a data-ch="nlp"></a>)은 단어마다 벡터가 하나뿐이었지만, 어텐션 덕분에 같은 단어도 문장에 따라 다른 벡터가 됩니다.</p>
 
 <h2>4. 크기 맞추기: 왜 √d<sub>k</sub>로 나눌까?</h2>
@@ -123,6 +135,7 @@
 <dt>표준편차 (standard deviation)</dt><dd>숫자들이 평균에서 평균적으로 얼마나 퍼져 있는지를 나타내는 값 (<a data-ch="statistics"></a>)</dd>
 </dl></div>
 <p>소프트맥스가 큰 점수를 어떻게 다루는지 예제 두 번째 부분에서 봅니다. 같은 점수 [1, 2, 3]의 소프트맥스는 [0.09, 0.245, 0.665]입니다. 점수를 10배 한 [10, 20, 30]의 소프트맥스는 [0, 0, 1]입니다. 점수 사이가 벌어졌더니 1등 하나가 가중치를 전부 가져갔습니다.</p>
+<figure class="note-figure"><img src="media/fig-softmax-scale.ko.png" alt="막대그래프 두 개. 점수 [1, 2, 3]의 소프트맥스는 0.09, 0.245, 0.665이고, 점수를 10배 한 [10, 20, 30]의 소프트맥스는 0, 0, 1이다. 둘 사이에 '점수 x10' 화살표가 있다."><figcaption>점수 사이가 벌어지면 1등 하나가 가중치를 전부 가져갑니다. 그러면 여러 값을 섞는 대신 하나만 고르는 셈이 됩니다.</figcaption></figure>
 <p>그런데 질의와 키가 길수록(d<sub>k</sub>가 클수록) 내적의 값은 저절로 크게 퍼집니다. 같은 칸끼리 곱한 숫자를 더하는 항이 늘어나기 때문입니다. 예제는 무작위 벡터 1,000쌍으로 이를 확인합니다.</p>
 <table>
 <tr><th>d<sub>k</sub></th><th>내적의 표준편차</th><th>√d<sub>k</sub>로 나눈 뒤</th></tr>
@@ -130,13 +143,16 @@
 <tr><td>64</td><td>8.3</td><td>1.03</td></tr>
 <tr><td>1024</td><td>30.8</td><td>0.96</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-dk-spread.ko.png" alt="d_k가 4, 64, 1024일 때 막대 두 개씩. 나누기 전 점수의 퍼짐은 2.0, 8.3, 30.8로 빨갛게 커지고, √d_k로 나눈 뒤는 1.00, 1.03, 0.96으로 초록색이며 거의 같다."><figcaption>벡터가 길수록 내적의 퍼짐이 커지지만, √d_k로 나누면 d_k가 얼마든 약 1로 일정합니다.</figcaption></figure>
 <p>나누기 전에는 d<sub>k</sub>가 커질수록 점수의 퍼짐이 2.0, 8.3, 30.8로 커집니다(대략 √d<sub>k</sub>배). √d<sub>k</sub>로 나누면 d<sub>k</sub>가 얼마든 퍼짐이 약 1로 일정합니다. 그래서 완성된 어텐션 식은 이렇습니다.</p>
 <p class="formula">Attention(Q, K, V) = softmax( Q Kᵀ / √d<sub>k</sub> ) V</p>
 <p class="read">읽는 법: "질의 Q와 키 K의 전치 Kᵀ를 곱해 점수표를 만들고(모든 질의와 모든 키의 내적), 각 점수를 √d<sub>k</sub>로 나눈 다음, 행마다 소프트맥스를 해서 가중치를 얻고, 그 가중치를 값 V에 곱해 섞는다." Kᵀ는 K의 행과 열을 뒤집은 것이고, √d<sub>k</sub>는 d<sub>k</sub>의 제곱근입니다.</p>
+<figure class="note-figure"><img src="media/fig-formula-flow.ko.png" alt="네 상자가 화살표로 이어진 흐름도. Q @ K.T는 점수표(7 x 7), 그다음 ÷ √d_k로 크기 맞추기(7 x 7), softmax로 행마다 합이 1(7 x 7), 마지막으로 x V로 값을 섞기(7 x 8). 아래에 완성된 식이 적혀 있다."><figcaption>식을 왼쪽에서 오른쪽으로 읽으면 네 걸음입니다. 점수를 만들고, 크기를 맞추고, 가중치로 바꾸고, 값을 섞습니다. 모양은 예제 attention_numpy.py의 것입니다.</figcaption></figure>
 <p>(앞 절의 손계산 예제는 d<sub>k</sub>가 작고 규모를 키워 보지 않았으므로 √d<sub>k</sub>로 나누는 단계를 생략했습니다. 이 단계는 <a href="#ex-attention_numpy">attention_numpy.py</a>에 들어 있습니다.)</p>
 <p>이 예제에서 <code>Q</code>, <code>K</code>, <code>V</code>는 토큰 7개("the robot picked up the red ball")에 무작위 행렬 세 개를 곱해서 만든 것이며 학습 전이므로 가중치 패턴에는 뜻이 없습니다. 점수표(7 × 7)의 모양에 주목하세요. <code>X</code>는 (7, 16), <code>Q/K/V</code>는 (7, 8), 출력은 (7, 8)입니다. 토큰마다 숫자 16개가 8개짜리 질의, 키, 값으로 바뀌었고, 어텐션이 토큰마다 8개짜리 새 벡터를 돌려줍니다.</p>
 <p>이 예제는 가중치 표의 오른쪽 위 삼각형을 0으로 만드는 "마스크"도 보여 줍니다(<code>causal_weights.png</code>). 글을 쓰는 모델이 아직 쓰지 않은 뒷부분을 미리 보면 안 되기 때문입니다. 이 마스크는 <a data-ch="transformers"></a>에서 자세히 다룹니다. 지금은 "각 행의 합은 여전히 1"이라는 것만 확인해 두세요(출력: <code>each row sums to 1: True</code>).</p>
 <p><strong>비용:</strong> 점수표는 토큰 수 × 토큰 수(T × T)입니다. 글의 길이를 두 배로 늘리면 점수표는 네 배가 됩니다. 긴 글을 다루는 모델이 어려운 이유이며, <a data-ch="serving"></a>에서 다시 만납니다.</p>
+<figure class="note-figure"><img src="media/fig-cost-grid.ko.png" alt="정사각형 표 두 개. 토큰 3개짜리 3x3 표는 점수 9칸, 토큰 6개짜리 6x6 표는 점수 36칸이다. 사이에 '글 길이 x2', '점수표 x4'가 적혀 있다."><figcaption>글이 두 배로 길어지면 점수표는 네 배가 됩니다. 토큰 3개와 6개는 계산을 쉽게 보이려고 고른 숫자이며, 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
 <h2>5. 멀티헤드: 여러 관점으로 동시에 보기</h2>
 <div class="intuition">
@@ -147,6 +163,7 @@
 <dt>멀티헤드 어텐션 (multi-head attention)</dt><dd>헤드 여러 개를 나란히 돌리고, 결과를 이어 붙인 뒤 행렬 W<sub>O</sub> 하나로 섞는 어텐션</dd>
 </dl></div>
 <p>예제는 숫자 16개짜리 토큰을 4개씩 쪼개서 헤드 4개를 돌립니다. 헤드 하나는 숫자 4개짜리 작은 질의·키·값으로 어텐션을 하므로, 전체 비용은 헤드 하나가 16개짜리를 다 다루는 것과 비슷합니다. 4개 헤드의 출력(각각 7 × 4)을 이어 붙이면 다시 7 × 16이 되고, <code>Wo</code>로 섞어서 마지막 출력(7 × 16)을 얻습니다. 출력에 나온 <code>(4, 7, 4) -> merged (7, 16)</code>이 이 흐름입니다.</p>
+<figure class="note-figure"><img src="media/fig-multihead-split.ko.png" alt="왼쪽의 '토큰 하나, 숫자 16개' 상자에서 헤드 0부터 3까지 '숫자 4개' 상자 넷으로 화살표가 가고, 넷이 모두 '이어 붙이기 7 x 16' 상자로 모인다. 그 상자에서 'W_O로 섞기 7 x 16' 상자로 화살표가 간다."><figcaption>16개 숫자를 4개씩 4조각으로 나눠 헤드 4개가 따로 어텐션을 하고, 결과를 이어 붙인 뒤 W_O로 섞습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>마지막 토큰 "ball"이 헤드마다 어디를 주로 보는지 예제가 출력합니다.</p>
 <table>
 <tr><th>헤드</th><th>"ball"이 가장 크게 주목하는 두 단어 (가중치)</th></tr>
@@ -155,6 +172,7 @@
 <tr><td>2</td><td>red (0.70), picked (0.14)</td></tr>
 <tr><td>3</td><td>red (0.44), picked (0.24)</td></tr>
 </table>
+<figure class="note-figure"><img src="media/fig-ball-heads.ko.png" alt="헤드 0부터 3까지 네 칸. 각 칸에 가로 막대 둘이 있다. 헤드 0은 picked 0.45와 the 0.37, 헤드 1은 up 0.22와 the 0.20, 헤드 2는 red 0.70과 picked 0.14, 헤드 3은 red 0.44와 picked 0.24이다."><figcaption>같은 "ball"이라도 헤드마다 보는 곳이 다릅니다. 이 헤드들은 학습하지 않은 무작위 값이어서 패턴 자체에는 뜻이 없습니다.</figcaption></figure>
 <p>헤드마다 보는 곳이 다릅니다. 다만 이 헤드들은 <strong>학습하지 않은 무작위 값</strong>이어서, 이 패턴에 의미를 부여하면 안 됩니다. "헤드 2가 형용사를 본다"는 우연일 뿐입니다. 학습된 실제 모델에서는 헤드마다 서로 다른 역할을 맡는 경우가 많이 관찰되지만, 어느 헤드가 무엇을 할지는 사람이 정하지 않고 학습이 정합니다.</p>
 <p><strong>더 알아보기 (선택)</strong> 이 장의 예제에서는 질의·키·값을 만드는 행렬(W<sub>Q</sub> 등)이 무작위이거나 손으로 쓴 값입니다. 실제 모델에서는 이 행렬들이 <a data-ch="backprop"></a>의 역전파로 학습되는 가중치입니다. 단어 순서 정보와 어텐션을 쌓아 올려 완성하는 방법은 다음 장에서 다룹니다.</p>
 

@@ -125,22 +125,24 @@
 <p><strong>What this chapter does:</strong> it teaches the core calculation of the <em>convolutional neural network (CNN)</em>, the network that reads pictures. First you do a convolution by hand on a tiny picture and see that a filter is an "edge detector". Then you meet a trick to make the calculation fast (im2col) and pooling, and finally you build a CNN in PyTorch and race it against a plain network.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>Face unlock on a phone, an assistant that helps read X-rays, a self-driving car noticing a pedestrian: all of these look at a picture and work out what is in it. A person sees a cat at a glance, but to a computer the picture is a table of millions of numbers. Convolution is the most successful way to find the cat in that table.</p>
 </div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>The cell that knew angles, found by accident (1959)</h3>
 <p>In the late 1950s the American neuroscientists David Hubel and Torsten Wiesel recorded the electrical signal of a single nerve cell in a cat's visual cortex and asked: what must a picture contain to make this cell respond? They projected spots of light from a glass slide, but for a long while the cell hardly reacted.</p>
 <p>Then, as they were changing the slide, the recording equipment suddenly crackled. The cell was answering not to the spot but to the faint line of shadow cast by the slide's edge. They found that the cell responded most when the line lay at one particular angle, and less and less as the angle changed. Such cells are called "simple cells". For this work the two shared the 1981 Nobel Prize in Physiology or Medicine.</p>
-<figure class="story-figure"><img src="../content/vision/media/story.en.png" alt="Top: six bars tilted from 0 to 150 degrees in steps of 30, with only the 60-degree bar in red. Bottom: a bell-shaped curve of the cell's response against the bar's angle, highest at 60 degrees."><figcaption>A sketch of the idea, not measured data. This cell is most active for a line near 60 degrees and goes quiet as the angle moves away.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision/media/story.en.png" alt="Top: six bars tilted from 0 to 150 degrees in steps of 30, with only the 60-degree bar in red. Bottom: a bell-shaped curve of the cell's response against the bar's angle, highest at 60 degrees."><figcaption>A sketch of the idea, not measured data. This cell is most active for a line near 60 degrees and goes quiet as the angle moves away.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-story-slide-shadow.en.png" alt="Three boxes drawn as slides, left to right. The first holds a single dot and the response bar below it is almost empty. The second holds a slanted line and the bar is full and red. The third holds an almost flat line and the bar is about a third full."><figcaption>The cell that hardly answered a dot of light answered strongly to the shadow line of the slide's edge, and less once the line's angle changed. The bar lengths are not measured values; this is a sketch of the idea.</figcaption></figure>
 <p>The convolution filters of this chapter resemble exactly such a cell. A filter slides a small window over the picture and asks, "is there a line in this direction here?", and each filter, like each cell, answers strongly to one kind of pattern. CNNs are known to have been inspired by this research.</p>
 <p class="story-source">Sources: <a href="https://www.the-scientist.com/a-serendipitous-shadow-brought-the-brain-s-visual-pathways-to-light-73037">The Scientist — A Serendipitous Shadow Brought the Brain's Visual Pathways to Light</a> · <a href="https://hub.jhu.edu/2015/07/14/golden-goose-award-wiesel-hubel">Johns Hopkins Hub — Golden Goose Award: Wiesel and Hubel</a> · <a href="https://en.wikipedia.org/wiki/Convolutional_neural_network">Wikipedia — Convolutional neural network</a></p>
 </div>
 <p>A small 8×8 digit picture has 64 pixels. A phone photo has about twelve million pixels, and every pixel has three numbers (red, green, blue). Feeding that into the plain network of <a class="xref" href="../neural-nets/" title="Perceptrons and Activation Functions">Chapter 22</a> (every input connected to every neuron) would need billions of weights. Worse, a plain network treats a cat in the top-left corner and a cat in the bottom-right corner as <strong>two completely different problems</strong>.</p>
 <p>A <strong>convolutional neural network (CNN)</strong> builds two pieces of common sense about pictures into its structure. First, pixels that are close together belong together. Second, the same pattern can appear anywhere in the picture. Thanks to these two ideas a CNN learns far better with far fewer weights.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-fully-connected-vs-local.en.png" alt="On the left, six inputs and four neurons with a grey line from every input to every neuron. On the right, the same inputs and neurons, but each neuron is joined by blue, orange and green lines to just three neighbouring inputs."><figcaption>The ordinary network needs a separate weight for every line, 6 × 4 = 24, while in the convolution lines of the same colour share a weight, so 3 are enough. A sketch of the idea.</figcaption></figure>
 
-<h2>1. A picture is a grid of numbers</h2>
+<h2 id="s1-en">1. A picture is a grid of numbers</h2>
 <div class="intuition">
 <p>Write the brightness of every square of graph paper as a number and you have a black-and-white picture: 0 is black, bigger numbers are brighter. The picture a computer sees is exactly this table of numbers.</p>
 </div>
@@ -149,10 +151,12 @@
 <dt>channel</dt><dd>a "layer" of numbers attached to every pixel: 1 for black-and-white, 3 for colour (red, green, blue)</dd>
 <dt>shape</dt><dd>(number of channels, number of rows, number of columns); an 8×8 black-and-white picture has shape (1, 8, 8)</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-channels.en.png" alt="On the left a single 8×8 grid labelled shape (1, 8, 8). On the right three 8×8 grids in blue, green and red lie on top of each other, labelled shape (3, 8, 8)."><figcaption>A grey-scale picture is one layer of a number grid; a colour picture is three layers, red, green and blue, stacked together. A sketch of the idea.</figcaption></figure>
 <p>The first example, <a href="#ex-conv_by_hand">conv_by_hand.py</a>, uses a very small 7×7 picture. 0 is black and 9 is bright; the left three columns are dark and the right four are bright. So there is one straight vertical <strong>edge</strong> in the picture.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-pixel-grid.en.png" alt="On the left a 7×7 grid whose left three columns are dark grey and whose other four are white. On the right the same grid with 0 written in the left three columns and 9 in the other four. An orange dashed line runs between the third and fourth column in both."><figcaption>What we see and the table of numbers the computer sees are the same thing. The dashed line marks where dark turns to bright.</figcaption></figure>
 <p>To find this edge the computer needs a rule: "look for places that are dark on the left and bright on the right". The rule, written as nine numbers, is the filter of the next section.</p>
 
-<h2>2. Filter and convolution: slide a small window, multiply, add</h2>
+<h2 id="s2-en">2. Filter and convolution: slide a small window, multiply, add</h2>
 <div class="intuition">
 <p>Lay a small window on the picture and compare the numbers inside it with the pattern you are looking for. If they match well, give a high score; if not, a low one. Slide the window one step at a time and score every position, and you get a new picture that shows <em>where</em> the pattern is.</p>
 </div>
@@ -175,17 +179,20 @@
 <tr><td>0 0 9</td><td>−1 0 +1</td><td>0 0 9</td></tr>
 <tr><td colspan="2"><strong>add the nine products</strong></td><td><strong>27</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-conv-one-spot.en.png" alt="A 3×3 patch starting at row 0, column 1 of the 7×7 picture is outlined in orange. The patch (0 0 9 in every row) times the filter (−1 0 1 in every row) gives 27."><figcaption>Laying one patch of the picture on the filter, multiplying the same positions and adding gives one number, 27.</figcaption></figure>
 <p>One position has given one number. Move the filter one step to the right and repeat; when the row ends, go down one row and carry on. The new grid fills up. As a formula:</p>
 <p class="formula">output(i, j) = Σ<sub>a</sub> Σ<sub>b</sub> picture(i + a, j + b) · filter(a, b)</p>
 <p class="read">How to read it: "The output at square (i, j) is the sum, over every position (a, b) inside the patch, of [the picture number at that position times the filter number at that position]." Σ (sigma) means "add them all up", and a and b are the row and column numbers (0, 1, 2) inside the 3×3 patch. The top-left corner of the patch sits at (i, j) of the picture.</p>
 <p>The full feature map that the example prints is 5×5 and every row reads <code>[0 27 27 0 0]</code>. The value 27 appears only in the two columns where the filter straddles the border between dark and bright; everywhere else it is 0. The filter really did find the edge. The example also tries the same filter turned on its side (a horizontal-edge detector) on this picture; the picture has no horizontal edge, so the answer is 0 everywhere.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-feature-map.en.png" alt="Applying the vertical-edge filter at every position of the 7×7 picture gives a 5×5 feature map. Every row reads 0 27 27 0 0 and the two columns of 27 are green. On the right a 5×5 table of the horizontal-edge filter's answer is all 0."><figcaption>The 27s appear only in the two columns on the edge. The horizontal-edge filter finds nothing in this picture, so all its answers are 0.</figcaption></figure>
 <div class="terms"><dl>
 <dt>local connectivity</dt><dd>each output number looks at one small patch, not the whole picture</dd>
 <dt>weight sharing</dt><dd>the same filter (the same nine weights) is used at every position</dd>
 </dl></div>
 <p>These two properties are the strength of a CNN. A 3×3 filter has only 9 weights however big the picture is (27 for a colour picture with 3 channels). And since the same filter is used everywhere, it finds a pattern just as well in the top-left corner as in the bottom-right.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-shared-weights.en.png" alt="In the 7×7 picture a 3×3 patch at the top left is outlined in orange and one at the bottom right in blue. Arrows from both go to the same filter box with 9 weights, and from there to output A and output B."><figcaption>Each output looks at only one 3 × 3 patch, and every position uses the same nine weights. A sketch of the idea.</figcaption></figure>
 
-<h2>3. Padding, stride and output size</h2>
+<h2 id="s3-en">3. Padding, stride and output size</h2>
 <div class="intuition">
 <p>A 3×3 window sticks out over the edge of the picture, so if you only slide it where it fits, the output is smaller than the input. Gluing a border of zeros around the picture keeps the size. And if you jump two squares at a time instead of one, the output gets smaller still.</p>
 </div>
@@ -196,6 +203,7 @@
 <p>With a 3×3 filter on a 7×7 picture, padding 0 and stride 1, there are 7 − 3 + 1 = 5 places to put the filter in a row, so the output is 5×5. In general we use this formula.</p>
 <p class="formula">output size = (H + 2p − k) ÷ s + 1 (rounded down)</p>
 <p class="read">How to read it: "The output size is: take the input size H, add the padding p on both sides (so 2p), subtract the filter size k, divide by the stride s (dropping any remainder), and add 1." The 1 is there because the first position of the filter counts as one.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-stride-positions.en.png" alt="Under a row of seven cells numbered 0 to 6, the places where a window three cells wide can sit are numbered. Stride 1 gives 5 places, stride 2 gives 3."><figcaption>Moving the window one cell at a time gives 5 outputs and two cells at a time gives 3, so the output gets smaller.</figcaption></figure>
 <p>The example checks the formula against the real output for four settings.</p>
 <table>
 <tr><th>padding</th><th>stride</th><th>formula</th><th>real output</th></tr>
@@ -205,8 +213,9 @@
 <tr><td>1</td><td>2</td><td>(7 + 2 − 3) ÷ 2 + 1 = 4</td><td>4×4</td></tr>
 </table>
 <p>With padding 1 and stride 1 the output has the same size as the input, which is why 3×3 filters are so often used with padding 1. In a colour picture the filter has one 3×3 slice per channel and all slices are multiplied and added together. A layer also uses many filters, and every filter produces one output channel.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-padding-border.en.png" alt="On the left a 9×9 grid: the 7×7 picture with an orange border of zeros, and a 3×3 window at the top-left corner reaching over the border. On the right three squares: input 7×7, 5×5 with padding 0, 7×7 with padding 1."><figcaption>Thanks to the border of zeros the window can sit on the edge squares too, so with padding 1 the output keeps the input's size.</figcaption></figure>
 
-<h2>4. Filters as edge detectors, and learned filters</h2>
+<h2 id="s4-en">4. Filters as edge detectors, and learned filters</h2>
 <div class="intuition">
 <p>When people recognise a picture, the eye also picks out simple patterns such as lines and corners first, and then combines them into bigger shapes. A CNN does the same. The filters of the first layer look for lines and edges, and deeper layers look for more and more complicated shapes.</p>
 </div>
@@ -217,10 +226,12 @@
 <li>The <strong>identity</strong> filter has a 1 in the middle and 0 elsewhere, so it simply copies the picture.</li>
 <li>The <strong>blur</strong> filter averages nine pixels and makes the picture smoother.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-hand-made-filters.en.png" alt="Four 3×3 filters side by side. The vertical-edge filter has −1, −2, −1 in its left column and 1, 2, 1 in its right column. The horizontal-edge filter is the same turned on its side. The identity filter has a 1 only in the middle, and the blur filter has 1/9 in all nine cells."><figcaption>Negative numbers are blue and positive ones orange, so you can see at a glance which side the filter wants dark and which bright.</figcaption></figure>
 <p>Here is one more calculation you can do by hand. The weights of the vertical-edge filter are −1, −2, −1 in the left column, 0 in the middle and 1, 2, 1 in the right column. If every row of the patch is (0, 0, 9), the sum is 1·9 + 2·9 + 1·9 = 36 (the filter in the example is divided by 4 to keep the numbers small, so its values are smaller).</p>
 <p>One important fact: <strong>in a real CNN nobody designs the filters.</strong> The nine numbers of a filter are weights like any other in the network: random at the start and learned by backpropagation (<a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>). In the first layer of a CNN trained on large photographs, edge and colour detectors often appear. But filters learned from tiny pictures such as these 8×8 digits may not look clean; we check that at the end of section 8.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-learned-filters.en.png" alt="The four learned first-layer filters printed by the example, drawn as 3×3 tables. Values above 0.4 are orange and values below −0.4 are blue."><figcaption>The learned numbers are not tidy −1, 0, 1 patterns like the hand-made filters. On such a small picture and short training, the CNN found values like these by itself.</figcaption></figure>
 
-<h2>5. Making it fast: im2col</h2>
+<h2 id="s5-en">5. Making it fast: im2col</h2>
 <div class="intuition">
 <p>Moving the filter one position at a time is easy to read but slow. So first we cut out every patch and lay them out as the rows of a table, then multiply the filter into that table in one go. A single multiplication gives the answers for every position. Computers are best at multiplying tables.</p>
 </div>
@@ -235,10 +246,12 @@
 <tr><td>bottom left</td><td>3, 4, 6, 7</td><td>3 + 0 + 0 + 14 = 17</td></tr>
 <tr><td>bottom right</td><td>4, 5, 7, 8</td><td>4 + 0 + 0 + 16 = 20</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-im2col-table.en.png" alt="In a 3×3 picture holding 0 to 8 the top-left 2×2 patch is marked in orange. A 4×4 table lists the four patches one per row; multiplying it by the filter (1, 0, 0, 2) gives 8, 11, 17, 20."><figcaption>The first row is the top-left patch 0, 1, 3, 4. One table-times-filter multiplication gives all four answers at once.</figcaption></figure>
 <p>The im2col table the example prints is exactly the second column of this table, four rows, and multiplying it by the filter gives <code>[ 8. 11. 17. 20.]</code>. The nested loops give the same answer. That is all im2col is: we turned the calculation into "table times filter vector" (the matrix product from <a class="xref" href="../vectors/" title="Vectors and Matrices">Chapter 6</a>).</p>
 <p>On the real 200 digits the two methods agree too (output shape <code>(200, 4, 8, 8)</code>, <code>same result: True</code>). The speed is very different. In the author's run the loops took a few hundred milliseconds and im2col a few milliseconds; the numbers change from computer to computer, but it is tens to a hundred times faster. The price is memory: the im2col table for 200 digits has 12800 rows of 9 columns, and each pixel is copied several times. GPU libraries use refined versions of the same idea.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-im2col-speed.en.png" alt="On the left a horizontal bar chart: the nested loops take 139 milliseconds and im2col takes 1.6 milliseconds. On the right a table of 12800 rows and 9 columns."><figcaption>im2col is much faster but has to build a big table of copied patches in memory. The times differ from computer to computer.</figcaption></figure>
 
-<h2>6. Pooling: shrink the picture, keep the strong signals</h2>
+<h2 id="s6-en">6. Pooling: shrink the picture, keep the strong signals</h2>
 <div class="intuition">
 <p>If you print a map smaller, tiny labels vanish but the big cities stay. Pooling shrinks a feature map and keeps only the places that reacted most strongly.</p>
 </div>
@@ -254,9 +267,10 @@
 <tr><td>bottom left</td><td>0, 1, 2, 0</td><td>2</td></tr>
 <tr><td>bottom right</td><td>5, 6, 7, 1</td><td>7</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-max-pool.en.png" alt="On the left a 4×4 feature map is split into four coloured 2×2 blocks, with the largest number of each block in bold. On the right a 2×2 map keeps those values, 4, 2, 2 and 7, in the same colours."><figcaption>Only the strongest signal of each block is kept, so the map gets smaller but the big values do not disappear.</figcaption></figure>
 <p>The result is the 2×2 map <code>[[4 2] [2 7]]</code>. Pooling has no weights to learn. It does three things: it reduces the amount of computation, it lets the next layer see a larger part of the picture, and it makes the network a little less sensitive to small shifts, because if a pattern moves by one square inside a block, the maximum stays the same. In the 200-digit example <code>(200, 4, 8, 8)</code> becomes <code>(200, 4, 4, 4)</code>: a quarter of the numbers.</p>
 
-<h2>7. A CNN in PyTorch</h2>
+<h2 id="s7-en">7. A CNN in PyTorch</h2>
 <div class="intuition">
 <p>A CNN is a few "convolution → ReLU → pooling" blocks stacked on top of each other, followed by an ordinary layer that reaches the verdict. You build it like a stack of toy bricks, one line per brick.</p>
 </div>
@@ -273,6 +287,7 @@ nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(),    # 32 filters of 16x3x
 nn.MaxPool2d(2),                                           # 4x4 -> 2x2
 nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 scores</code></pre>
 <p>The example pushes one image through the layers and prints the shape after each. The input (1, 1, 8, 8) becomes (1, 16, 8, 8) after the first convolution, (1, 16, 4, 4) after the first pooling, (1, 32, 4, 4) after the second convolution and (1, 32, 2, 2) after the second pooling. Flattening gives 128 numbers, (1, 128), and the last <code>Linear</code> layer gives 10 scores, (1, 10). The leading 1 means "one image". The picture gets smaller and smaller while the number of channels grows. The box with the highest score is the CNN's answer (a digit 0 to 9).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-cnn-pipeline.en.png" alt="From left to right the shape goes (1, 8, 8), (16, 8, 8), (16, 4, 4), (32, 4, 4), (32, 2, 2), 128 numbers, 10 scores. Between the stages sit boxes: convolution with ReLU, max pooling, convolution with ReLU, max pooling, flatten, Linear."><figcaption>The picture shrinks and the channels grow until 10 scores are left. The number of stacked squares only hints at the channels; it is a sketch.</figcaption></figure>
 <p>How many weights does this CNN have? Let us count. Every filter also has one added number, called a bias.</p>
 <table>
 <tr><th>layer</th><th>calculation</th><th>count</th></tr>
@@ -282,18 +297,21 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <tr><td><strong>total</strong></td><td></td><td><strong>6,090</strong></td></tr>
 </table>
 <p>This equals what the example prints, <code>CNN: 6,090 parameters</code>. The opponent, a plain network (the MLP: the 64 pixels flattened and two fully connected layers), has 64 × 96 + 96 + 96 × 10 + 10 = 7,210. The two have similar sizes, so it is a fair race.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-param-count.en.png" alt="Two horizontal bars. The CNN bar is split into 160, 4,640 and 1,290 for a total of 6,090, and the MLP bar into 6,240 and 970 for a total of 7,210."><figcaption>The two networks have a similar number of weights, so the contest is fair. In the CNN the second convolution holds most of the weights.</figcaption></figure>
 <p>Training works as in <a class="xref" href="../training/" title="Optimizers and Initialization">Chapter 24</a>: show the images in batches of 64, measure the loss, find the gradients with <code>loss.backward()</code> and let the optimizer change the weights a little. We train on 1,257 images and test on 540.</p>
 
-<h2>8. Why is the CNN more robust? Move the digit by one pixel</h2>
+<h2 id="s8-en">8. Why is the CNN more robust? Move the digit by one pixel</h2>
 <div class="intuition">
 <p>A plain network learns <em>position by position</em>: "if the 4th square of the 3rd row is dark, it is a 7". If the picture slides by one square, it looks like a completely different picture. A CNN learns "if this pattern is present", <em>whatever the position</em>. So it is less upset when the picture moves a little.</p>
 </div>
 <p>The example trains both networks in the same way and first measures accuracy on test digits in their usual place: 0.985 for the CNN and 0.978 for the MLP, almost the same. Then every test digit is moved by one pixel (right, left, down, up) and the four results are averaged. The CNN keeps 0.667 and the MLP drops to 0.455. That is evidence that the CNN, which uses the same filters everywhere, is more robust to a change of position.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-shift-one-pixel.en.png" alt="Three 8×8 grids. The first has a vertical bar, the second the same bar moved one cell to the right, and the third has the 12 changed cells in light red."><figcaption>The bar moved only one cell, yet 12 of the 64 input cells change. It is a different picture to an ordinary network, but a CNN with the same filter finds the pattern next door. A sketch of the idea.</figcaption></figure>
 <p>Notice that the CNN is not perfect either. In an 8×8 picture one pixel is an eighth of the width, which is a big move, and even the CNN fell from 0.985 to 0.667. Real systems also train on moved, flipped and cropped copies of the pictures. This is called <strong>data augmentation</strong> (exercise 5).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-shift-accuracy.en.png" alt="A bar chart. On digits in place the CNN scores 0.985 and the MLP 0.978. On digits moved by one pixel, averaged, the CNN scores 0.667 and the MLP 0.455."><figcaption>In place they are almost equal, but after a one-pixel move the MLP falls much further than the CNN.</figcaption></figure>
 <p>The last part of the example prints the weights of the first four learned filters of the first layer. With such small pictures and such short training they do not look like the clean edge filters of section 4. Nobody told the CNN what a filter should look like; it found them by itself.</p>
 <p>The CNN of this chapter only goes as far as telling <em>what kind of picture</em> it is. Famous CNN designs, transfer learning for solving new problems with little data, and finding where things are in a picture continue in <a class="xref" href="../vision-apps/" title="Transfer Learning and Vision Tasks">Chapter 27</a>.</p>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li><strong>Convolution</strong> moves a small filter to every position of a picture and does "multiply and add" there. The resulting feature map is large where the picture looks like the filter's pattern.</li>
@@ -304,7 +322,7 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> A patch has (9, 9, 0) in all three rows, and the filter has (−1, 0, 1) in all three rows. What is the convolution value? What kind of edge is this patch? <em>Hint: the products are −9, 0, 0 and there are three rows. It is an edge with the opposite sign.</em></li>
@@ -322,22 +340,24 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <p><strong>이 장에서 하는 일:</strong> 사진을 읽는 신경망인 <em>합성곱 신경망(CNN)</em>의 핵심 계산을 익힙니다. 먼저 아주 작은 그림에서 합성곱을 손으로 계산하고, 필터가 "경계선 탐지기"라는 것을 눈으로 확인합니다. 그다음 계산을 빠르게 만드는 방법(im2col)과 풀링을 배우고, 마지막으로 PyTorch로 CNN을 만들어 일반 신경망과 겨룹니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>스마트폰의 얼굴 인식, 병원의 X선 판독 보조, 자율주행차의 보행자 감지는 모두 "사진을 보고 무언가를 알아내는" 일입니다. 사람은 사진 속 고양이를 한눈에 알아보지만, 컴퓨터에게 사진은 숫자 수백만 개의 표일 뿐입니다. 이 숫자 표에서 고양이를 찾아내는 가장 성공적인 방법이 합성곱입니다.</p>
 </div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>우연히 발견한 "각도를 아는 세포" (1959년)</h3>
 <p>1950년대 말 미국의 신경과학자 데이비드 허블과 토르스텐 비셀은 고양이의 시각 피질에서 신경세포 하나의 전기 신호를 기록하며 이런 질문을 했습니다. 눈에 보이는 무엇이 이 세포를 반응하게 할까요? 둘은 유리 슬라이드에 점 모양의 빛을 그려 비춰 보았지만, 한참 동안 세포는 거의 반응하지 않았습니다.</p>
 <p>그러다 슬라이드를 갈아 끼우던 순간, 기록 장치에서 갑자기 신호음이 터져 나왔습니다. 세포가 반응한 것은 점이 아니라 슬라이드 가장자리가 만든 흐릿한 그림자의 선이었습니다. 확인해 보니 이 세포는 선이 특정한 각도로 놓였을 때 가장 크게 반응했고, 각도가 달라지면 반응이 줄었습니다. 이런 세포를 "단순 세포"라고 부릅니다. 두 사람은 이 연구로 1981년 노벨 생리의학상을 받았습니다.</p>
-<figure class="story-figure"><img src="../content/vision/media/story.ko.png" alt="위쪽에는 0도부터 150도까지 30도 간격으로 기울어진 막대 여섯 개가 있고 60도 막대만 붉은색이다. 아래쪽에는 막대의 각도에 따른 세포의 반응을 나타낸 종 모양 곡선이 있고, 60도에서 가장 높다."><figcaption>실제 측정값이 아니라 아이디어를 그린 스케치입니다. 이 세포는 60도 근처의 선에서 가장 활발하고, 각도가 벗어날수록 조용해집니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision/media/story.ko.png" alt="위쪽에는 0도부터 150도까지 30도 간격으로 기울어진 막대 여섯 개가 있고 60도 막대만 붉은색이다. 아래쪽에는 막대의 각도에 따른 세포의 반응을 나타낸 종 모양 곡선이 있고, 60도에서 가장 높다."><figcaption>실제 측정값이 아니라 아이디어를 그린 스케치입니다. 이 세포는 60도 근처의 선에서 가장 활발하고, 각도가 벗어날수록 조용해집니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-story-slide-shadow.ko.png" alt="왼쪽부터 슬라이드를 그린 상자 세 개. 첫째에는 점이 하나 있고 아래의 반응 막대가 거의 비어 있다. 둘째에는 비스듬한 선이 있고 막대가 가득 차 붉은색이다. 셋째에는 거의 가로로 누운 선이 있고 막대가 3분의 1쯤 차 있다."><figcaption>점 모양 빛에는 거의 반응하지 않던 세포가 슬라이드 가장자리의 그림자 선에는 크게 반응했고, 선의 각도가 달라지면 반응이 줄었습니다. 막대의 길이는 실제 측정값이 아니라 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 장의 합성곱 필터가 바로 이 세포를 닮았습니다. 작은 창으로 사진을 훑으며 "여기에 이 방향의 선이 있는가?"를 묻는 것이 필터이고, 필터 하나는 세포 하나처럼 한 가지 무늬에만 크게 반응합니다. CNN은 이 연구에서 영감을 받았다고 알려져 있습니다.</p>
 <p class="story-source">출처: <a href="https://www.the-scientist.com/a-serendipitous-shadow-brought-the-brain-s-visual-pathways-to-light-73037">The Scientist — A Serendipitous Shadow Brought the Brain's Visual Pathways to Light</a> · <a href="https://hub.jhu.edu/2015/07/14/golden-goose-award-wiesel-hubel">Johns Hopkins Hub — Golden Goose Award: Wiesel and Hubel</a> · <a href="https://en.wikipedia.org/wiki/Convolutional_neural_network">Wikipedia — Convolutional neural network</a></p>
 </div>
 <p>8×8 크기의 작은 숫자 그림은 픽셀이 64개입니다. 그런데 휴대폰 사진은 픽셀이 천이백만 개쯤 되고, 픽셀마다 빨강·초록·파랑 세 숫자가 있습니다. 이것을 <a class="xref" href="../neural-nets/" title="퍼셉트론과 활성화 함수">22장</a>의 일반 신경망(모든 입력이 모든 뉴런에 연결된 신경망)에 그대로 넣으면 가중치가 수십억 개 필요합니다. 더 나쁜 점이 있습니다. 일반 신경망은 사진의 왼쪽 위에 있는 고양이와 오른쪽 아래에 있는 고양이를 <strong>완전히 다른 문제</strong>로 취급합니다.</p>
 <p><strong>합성곱 신경망(CNN)</strong>은 사진에 대한 두 가지 상식을 구조 안에 넣어 둡니다. 첫째, 가까이 있는 픽셀끼리 의미가 있습니다. 둘째, 같은 무늬는 사진 어디에서나 나타날 수 있습니다. 이 두 상식 덕분에 CNN은 훨씬 적은 가중치로 훨씬 잘 배웁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-fully-connected-vs-local.ko.png" alt="왼쪽에는 입력 여섯 개와 뉴런 네 개가 있고 모든 입력이 모든 뉴런에 회색 선으로 이어져 있다. 오른쪽에는 같은 입력과 뉴런이 있고 뉴런마다 이웃한 입력 세 개에만 파랑, 주황, 초록 선으로 이어져 있다."><figcaption>일반 신경망은 선마다 가중치가 따로여서 6 × 4 = 24개가 필요하지만, 합성곱은 같은 색의 선이 같은 가중치를 공유해 3개로 충분합니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>1. 사진은 숫자 격자입니다</h2>
+<h2 id="s1-ko">1. 사진은 숫자 격자입니다</h2>
 <div class="intuition">
 <p>모눈종이에 칸마다 밝기를 숫자로 적으면 흑백 사진이 됩니다. 0이면 검정, 큰 숫자일수록 밝은 색입니다. 컴퓨터가 보는 사진은 바로 이 숫자 표입니다.</p>
 </div>
@@ -346,10 +366,12 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <dt>채널 (channel)</dt><dd>픽셀 하나에 붙은 숫자의 "겹". 흑백은 1겹, 컬러는 빨강·초록·파랑 3겹</dd>
 <dt>이미지 모양 (shape)</dt><dd>(채널 수, 행 수, 열 수). 8×8 흑백 그림은 (1, 8, 8)</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-channels.ko.png" alt="왼쪽에는 8×8 격자 한 장에 모양 (1, 8, 8)이라고 적혀 있다. 오른쪽에는 파랑, 초록, 빨강 8×8 격자 세 장이 겹쳐 있고 모양 (3, 8, 8)이라고 적혀 있다."><figcaption>흑백 사진은 숫자 격자가 1겹이고 컬러 사진은 빨강·초록·파랑 3겹이 겹쳐 있습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이 장의 첫 예제 <a href="#ex-conv_by_hand">conv_by_hand.py</a>는 7×7 크기의 아주 작은 그림을 씁니다. 0이 검정, 9가 밝은 색이고, 왼쪽 세 열은 어둡고 나머지 네 열은 밝습니다. 즉 그림 한가운데쯤에 세로로 곧은 <strong>경계선</strong>이 하나 있습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-pixel-grid.ko.png" alt="왼쪽에는 7×7 격자가 있고 왼쪽 세 열은 어두운 회색, 나머지 네 열은 흰색이다. 오른쪽에는 같은 격자에 왼쪽 세 열에는 0, 나머지 네 열에는 9가 적혀 있다. 두 격자 모두 세 번째와 네 번째 열 사이에 주황색 점선이 있다."><figcaption>눈에 보이는 그림과 컴퓨터가 보는 숫자 표는 같은 것입니다. 점선이 어둠에서 밝음으로 바뀌는 경계선입니다.</figcaption></figure>
 <p>컴퓨터가 이 경계선을 찾으려면 "왼쪽은 어둡고 오른쪽은 밝은 곳"을 찾는 규칙이 필요합니다. 그 규칙을 숫자 아홉 개로 적은 것이 다음 절의 필터입니다.</p>
 
-<h2>2. 필터와 합성곱: 작은 창을 미끄러뜨리며 곱하고 더하기</h2>
+<h2 id="s2-ko">2. 필터와 합성곱: 작은 창을 미끄러뜨리며 곱하고 더하기</h2>
 <div class="intuition">
 <p>돋보기 모양의 작은 창을 그림 위에 올리고, 창 안의 숫자와 "찾고 싶은 무늬"를 겹쳐 봅니다. 무늬와 잘 맞으면 큰 점수, 안 맞으면 작은 점수를 매깁니다. 이 창을 한 칸씩 옮기며 모든 자리에서 점수를 매기면 "무늬가 어디에 있는지"를 보여 주는 새 그림이 만들어집니다.</p>
 </div>
@@ -372,17 +394,20 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <tr><td>0 0 9</td><td>−1 0 +1</td><td>0 0 9</td></tr>
 <tr><td colspan="2"><strong>아홉 개의 곱을 모두 더하면</strong></td><td><strong>27</strong></td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-conv-one-spot.ko.png" alt="7×7 그림의 0행 1열에서 시작하는 3×3 조각이 주황색 테두리로 표시되어 있다. 그 조각(세 줄 모두 0 0 9)에 필터(세 줄 모두 −1 0 1)를 곱하면 27이라고 적혀 있다."><figcaption>그림 위의 조각 하나와 필터를 겹쳐 같은 자리끼리 곱해 더하면 숫자 하나, 27이 나옵니다.</figcaption></figure>
 <p>한 자리에서 숫자 하나가 나왔습니다. 필터를 한 칸 옆으로 옮겨 또 계산하고, 줄이 끝나면 아래 줄로 내려가 계속하면 새 격자가 채워집니다. 이것을 수식으로 쓰면 다음과 같습니다.</p>
 <p class="formula">출력(i, j) = Σ<sub>a</sub> Σ<sub>b</sub> 그림(i + a, j + b) · 필터(a, b)</p>
 <p class="read">읽는 법: "출력의 (i, j)번 칸은, 조각 안의 모든 자리 (a, b)에 대해 [그 자리의 그림 숫자 곱하기 그 자리의 필터 숫자]를 전부 더한 것." Σ(시그마)는 "모두 더하라"는 기호이고, a와 b는 3×3 조각 안에서 행과 열을 나타내는 번호(0, 1, 2)입니다. 조각의 왼쪽 위 모서리가 그림의 (i, j)에 놓입니다.</p>
 <p>예제가 만든 전체 특징 지도는 5×5이고, 모든 행이 <code>[0 27 27 0 0]</code>입니다. 경계선이 있는 곳, 즉 필터가 어둠과 밝음의 경계에 걸친 두 열에서만 27이 나오고 나머지는 0입니다. 필터가 정말 경계선을 찾은 것입니다. 예제는 이 필터를 옆으로 눕힌 것(가로 경계선 탐지기)도 같은 그림에 적용하는데, 그림에 가로 경계선이 없으므로 답이 전부 0입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-feature-map.ko.png" alt="7×7 그림에서 세로 경계선 필터를 모든 자리에 적용하면 5×5 특징 지도가 나온다. 모든 행이 0 27 27 0 0이고 27인 두 열이 초록색이다. 오른쪽에는 가로 경계선 필터의 답이 전부 0인 5×5 표로 있다."><figcaption>27은 경계선이 있는 두 열에만 나타납니다. 가로 경계선 필터는 이 그림에서 아무것도 찾지 못해 전부 0입니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>지역 연결 (local connectivity)</dt><dd>출력의 숫자 하나가 그림 전체가 아니라 작은 조각 하나만 본다는 성질</dd>
 <dt>가중치 공유 (weight sharing)</dt><dd>같은 필터(같은 가중치 아홉 개)를 모든 자리에서 쓴다는 성질</dd>
 </dl></div>
 <p>이 두 성질이 CNN의 힘입니다. 3×3 필터는 그림이 아무리 커도 가중치가 9개뿐입니다(컬러 사진이라면 3겹이므로 27개). 또 같은 필터를 모든 자리에서 쓰므로 무늬가 왼쪽 위에 있든 오른쪽 아래에 있든 똑같이 찾아냅니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-shared-weights.ko.png" alt="7×7 그림에서 왼쪽 위의 3×3 조각은 주황색, 오른쪽 아래의 3×3 조각은 파란색 테두리로 표시되어 있다. 두 조각에서 나온 화살표가 모두 가중치 9개인 같은 필터 상자로 가고, 거기서 출력 칸 A와 출력 칸 B로 이어진다."><figcaption>출력 칸 하나는 3×3 조각만 보고, 어느 자리에서나 같은 아홉 개의 가중치를 씁니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 
-<h2>3. 패딩, 스트라이드, 출력 크기</h2>
+<h2 id="s3-ko">3. 패딩, 스트라이드, 출력 크기</h2>
 <div class="intuition">
 <p>3×3 창은 그림의 가장자리에서 밖으로 삐져나갈 수 있어서, 그냥 밀면 출력이 입력보다 작아집니다. 그림 둘레에 0으로 된 테두리를 덧붙이면 크기를 지킬 수 있습니다. 또 창을 한 칸씩 말고 두 칸씩 건너뛰면 출력이 더 작아집니다.</p>
 </div>
@@ -393,6 +418,7 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <p>7×7 그림에 3×3 필터를 쓰면, 패딩 0, 스트라이드 1일 때 가로로 놓을 수 있는 자리는 7 − 3 + 1 = 5곳입니다. 그래서 출력이 5×5입니다. 일반적으로는 다음 공식을 씁니다.</p>
 <p class="formula">출력 크기 = (H + 2p − k) ÷ s + 1 (나머지는 버림)</p>
 <p class="read">읽는 법: "출력 크기는, 입력 크기 H에 패딩 p를 양쪽(그래서 2p)으로 더하고, 필터 크기 k를 빼고, 스트라이드 s로 나눈 다음(나머지는 버리고), 1을 더한 것." 필터를 놓을 수 있는 처음 자리가 하나 있으므로 마지막에 1을 더합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-stride-positions.ko.png" alt="0부터 6까지 적힌 칸 일곱 개 아래에 너비 3칸의 창이 놓인 자리가 번호로 표시되어 있다. 스트라이드 1에서는 자리가 5곳, 스트라이드 2에서는 3곳이다."><figcaption>창을 한 칸씩 옮기면 출력이 5칸, 두 칸씩 옮기면 3칸이 되어 출력이 더 작아집니다.</figcaption></figure>
 <p>예제는 설정 네 가지로 공식과 실제 출력이 같은지 확인합니다.</p>
 <table>
 <tr><th>패딩</th><th>스트라이드</th><th>공식 계산</th><th>실제 출력</th></tr>
@@ -402,8 +428,9 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <tr><td>1</td><td>2</td><td>(7 + 2 − 3) ÷ 2 + 1 = 4</td><td>4×4</td></tr>
 </table>
 <p>패딩 1, 스트라이드 1이면 입력과 출력의 크기가 같습니다. 그래서 3×3 필터에는 패딩 1을 주는 경우가 많습니다. 컬러 사진에서는 필터에도 채널마다 3×3 조각이 하나씩 있어서 한꺼번에 곱해 더합니다. 또 한 층은 필터를 여러 개 쓰고, 필터 하나가 출력 채널 하나를 만듭니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-padding-border.ko.png" alt="왼쪽에는 7×7 그림 둘레에 주황색 0의 테두리를 붙인 9×9 격자가 있고, 왼쪽 위 모서리의 3×3 창이 테두리 위에 걸쳐 있다. 오른쪽에는 입력 7×7, 패딩 0이면 5×5, 패딩 1이면 7×7인 정사각형 세 개가 있다."><figcaption>테두리의 0 덕분에 창이 가장자리 칸 위에도 놓일 수 있어서, 패딩 1이면 출력이 입력과 같은 크기를 유지합니다.</figcaption></figure>
 
-<h2>4. 필터는 경계선 탐지기, 그리고 학습된 필터</h2>
+<h2 id="s4-ko">4. 필터는 경계선 탐지기, 그리고 학습된 필터</h2>
 <div class="intuition">
 <p>사진을 알아볼 때 사람 눈도 먼저 선과 모서리 같은 단순한 무늬를 잡아낸 다음, 그것들을 조합해 더 큰 모양을 알아봅니다. CNN도 그렇습니다. 첫 층의 필터는 선과 경계선을 찾고, 깊은 층일수록 더 복잡한 모양을 찾습니다.</p>
 </div>
@@ -414,10 +441,12 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <li><strong>항등</strong> 필터: 가운데만 1이고 나머지는 0이어서 그림을 그대로 베낍니다.</li>
 <li><strong>흐림</strong> 필터: 픽셀 아홉 개의 평균을 내서 그림을 부드럽게 만듭니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-hand-made-filters.ko.png" alt="3×3 필터 네 개가 나란히 있다. 세로 경계선 필터는 왼쪽 열이 −1, −2, −1이고 오른쪽 열이 1, 2, 1이다. 가로 경계선 필터는 그것을 눕힌 모양이다. 항등 필터는 가운데만 1이고, 흐림 필터는 아홉 칸이 모두 1/9이다."><figcaption>음수는 파랑, 양수는 주황으로 칠해서 어느 쪽을 밝게 보고 어느 쪽을 어둡게 볼지 한눈에 보입니다.</figcaption></figure>
 <p>손으로 계산해 볼 만한 예를 하나 더 보겠습니다. 세로 경계선 필터의 가중치는 왼쪽 열 −1, −2, −1, 오른쪽 열 1, 2, 1이고 가운데 열은 0입니다. 조각이 세 줄 모두 (0, 0, 9)라면 합은 1·9 + 2·9 + 1·9 = 36입니다(원래 필터는 4로 나누어 크기를 맞추므로 예제의 값은 이보다 작습니다).</p>
 <p>중요한 사실이 하나 있습니다. <strong>실제 CNN에서는 사람이 필터를 설계하지 않습니다.</strong> 필터의 숫자 아홉 개는 보통 신경망의 가중치와 똑같이 처음에는 무작위이고, 역전파(<a class="xref" href="../backprop/" title="손실과 역전파">23장</a>)로 학습됩니다. 큰 사진으로 학습한 CNN의 첫 층에서는 경계선과 색깔 탐지기 같은 필터가 자주 나타납니다. 다만 이 장의 8×8 숫자처럼 작은 그림으로 학습한 필터는 모양이 깔끔하지 않을 수 있습니다. 5절 끝에서 직접 확인합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-learned-filters.ko.png" alt="예제가 출력한 학습된 첫 층 필터 네 개가 3×3 표로 그려져 있다. 0.4보다 큰 값은 주황색, −0.4보다 작은 값은 파란색이다."><figcaption>학습된 숫자는 손으로 만든 필터처럼 −1, 0, 1로 깔끔하게 정리되어 있지 않습니다. 이런 작은 그림과 짧은 학습에서는 CNN이 스스로 이런 값을 찾았습니다.</figcaption></figure>
 
-<h2>5. 계산을 빠르게: im2col</h2>
+<h2 id="s5-ko">5. 계산을 빠르게: im2col</h2>
 <div class="intuition">
 <p>필터를 한 자리씩 옮기며 계산하는 것은 읽기는 쉽지만 느립니다. 그래서 먼저 모든 조각을 잘라서 표의 한 줄씩으로 늘어놓고, 그 표에 필터를 한 번에 곱합니다. 곱셈 한 번으로 모든 자리의 답이 나옵니다. 컴퓨터는 표 곱셈을 가장 잘합니다.</p>
 </div>
@@ -432,10 +461,12 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <tr><td>왼쪽 아래</td><td>3, 4, 6, 7</td><td>3 + 0 + 0 + 14 = 17</td></tr>
 <tr><td>오른쪽 아래</td><td>4, 5, 7, 8</td><td>4 + 0 + 0 + 16 = 20</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-im2col-table.ko.png" alt="0부터 8까지 적힌 3×3 그림에서 왼쪽 위 2×2 조각이 주황색으로 표시되어 있다. 조각 네 개를 한 줄씩 늘어놓은 4×4 표에 필터 (1, 0, 0, 2)를 곱하면 8, 11, 17, 20이 나온다."><figcaption>첫 줄이 왼쪽 위 조각 0, 1, 3, 4입니다. 표 한 번 곱하기로 네 자리의 답이 한꺼번에 나옵니다.</figcaption></figure>
 <p>예제가 출력한 im2col 표는 이 표의 두 번째 열 그대로 네 줄이고, 필터를 곱한 결과는 <code>[ 8. 11. 17. 20.]</code>입니다. 중첩 반복문으로 계산한 결과도 같습니다. 이것이 im2col의 전부입니다. 계산을 "표 곱하기 필터 벡터"로 바꿨을 뿐입니다 (<a class="xref" href="../vectors/" title="벡터와 행렬">6장</a>에서 본 행렬 곱입니다).</p>
 <p>실제 숫자 그림 200개에서도 두 방법의 결과는 같습니다(출력 모양 <code>(200, 4, 8, 8)</code>, <code>same result: True</code>). 속도는 크게 다릅니다. 필자의 실행에서는 반복문이 수백 밀리초, im2col이 몇 밀리초였고, 컴퓨터마다 다르지만 수십 배에서 백 배쯤 빠릅니다. 대가는 메모리입니다. 숫자 그림 200개의 im2col 표는 12800행 × 9열로, 각 픽셀이 여러 번 복사됩니다. GPU용 라이브러리도 이것을 다듬은 같은 아이디어를 씁니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-im2col-speed.ko.png" alt="왼쪽은 가로 막대 그래프로, 반복문은 139밀리초이고 im2col은 1.6밀리초이다. 오른쪽에는 12800행 9열의 표가 그려져 있다."><figcaption>im2col은 훨씬 빠르지만 조각을 복사한 큰 표를 메모리에 만들어야 합니다. 시간은 컴퓨터마다 다릅니다.</figcaption></figure>
 
-<h2>6. 풀링: 그림을 줄이되 강한 신호는 남기기</h2>
+<h2 id="s6-ko">6. 풀링: 그림을 줄이되 강한 신호는 남기기</h2>
 <div class="intuition">
 <p>지도를 축소 인쇄하면 작은 글씨는 사라지지만 큰 도시는 남습니다. 풀링은 특징 지도를 작게 줄이면서 "가장 강하게 반응한 곳"만 남깁니다.</p>
 </div>
@@ -451,9 +482,10 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 128 numbers -> 10 s
 <tr><td>왼쪽 아래</td><td>0, 1, 2, 0</td><td>2</td></tr>
 <tr><td>오른쪽 아래</td><td>5, 6, 7, 1</td><td>7</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-max-pool.ko.png" alt="왼쪽의 4×4 특징 지도는 2×2 블록 네 개로 나뉘어 색이 칠해져 있고 블록마다 가장 큰 숫자가 굵게 쓰여 있다. 오른쪽의 2×2 지도에는 그 값 4, 2, 2, 7이 같은 색으로 남아 있다."><figcaption>블록마다 가장 강한 신호 하나만 남기므로 지도는 작아지지만 큰 값은 사라지지 않습니다.</figcaption></figure>
 <p>결과는 2×2 지도 <code>[[4 2] [2 7]]</code>입니다. 풀링에는 학습하는 가중치가 없습니다. 하는 일은 세 가지입니다. 계산량을 줄이고, 다음 층이 그림의 더 넓은 부분을 보게 하고, 작은 이동에 조금 둔감하게 만듭니다. 무늬가 블록 안에서 한 칸 움직여도 최댓값은 그대로이기 때문입니다. 숫자 그림 200개 예제에서는 <code>(200, 4, 8, 8)</code>이 <code>(200, 4, 4, 4)</code>로, 숫자 개수가 4분의 1로 줄었습니다.</p>
 
-<h2>7. PyTorch로 만드는 CNN</h2>
+<h2 id="s7-ko">7. PyTorch로 만드는 CNN</h2>
 <div class="intuition">
 <p>CNN은 "합성곱 → ReLU → 풀링" 블록을 몇 번 쌓고, 마지막에 평범한 층으로 결론을 내리는 구조입니다. 레고 블록을 쌓듯이 한 줄씩 적으면 됩니다.</p>
 </div>
@@ -470,6 +502,7 @@ nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(),    # 16x3x3 필터 32개
 nn.MaxPool2d(2),                                           # 4x4 -> 2x2
 nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 숫자 128개 -> 점수 10개</code></pre>
 <p>예제는 이미지 한 장을 층마다 통과시키며 모양을 출력합니다. 입력 (1, 1, 8, 8)이 첫 합성곱 뒤에는 (1, 16, 8, 8), 첫 풀링 뒤에는 (1, 16, 4, 4), 둘째 합성곱 뒤에는 (1, 32, 4, 4), 둘째 풀링 뒤에는 (1, 32, 2, 2)가 되고, 평탄화하면 숫자 128개 (1, 128), 마지막 <code>Linear</code> 층을 지나 점수 10개 (1, 10)이 됩니다. 앞의 1은 "이미지 한 장"입니다. 그림은 점점 작아지고 채널은 점점 늘어납니다. 점수가 가장 높은 칸이 CNN의 답(숫자 0~9)입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-cnn-pipeline.ko.png" alt="왼쪽에서 오른쪽으로 모양이 (1, 8, 8), (16, 8, 8), (16, 4, 4), (32, 4, 4), (32, 2, 2), 숫자 128개, 점수 10개로 바뀐다. 각 단계 사이에 합성곱과 ReLU, 최대 풀링, 합성곱과 ReLU, 최대 풀링, 평탄화, Linear 상자가 있다."><figcaption>그림은 점점 작아지고 채널은 늘어나다가 마지막에 점수 10개가 됩니다. 겹친 사각형의 개수는 채널 수를 나타내는 스케치입니다.</figcaption></figure>
 <p>이 CNN의 가중치는 몇 개일까요? 직접 세어 봅시다. 각 필터에는 편향(bias)이라는 덧셈 숫자가 하나씩 붙습니다.</p>
 <table>
 <tr><th>층</th><th>계산</th><th>개수</th></tr>
@@ -479,18 +512,21 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 숫자 128개 -> �
 <tr><td><strong>합계</strong></td><td></td><td><strong>6,090</strong></td></tr>
 </table>
 <p>예제가 출력하는 <code>CNN: 6,090 parameters</code>와 같습니다. 비교 상대인 일반 신경망(MLP: 픽셀 64개를 펴서 완전 연결 층 두 개를 쓴 것)은 64 × 96 + 96 + 96 × 10 + 10 = 7,210개입니다. 크기가 비슷한 공정한 대결입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-param-count.ko.png" alt="가로 막대 두 개. CNN 막대는 160, 4,640, 1,290으로 나뉘어 합계 6,090이고, MLP 막대는 6,240과 970으로 나뉘어 합계 7,210이다."><figcaption>두 신경망의 가중치 개수가 비슷해서 공정한 대결입니다. CNN은 합성곱 층이 가중치의 대부분을 차지합니다.</figcaption></figure>
 <p>학습 방법은 <a class="xref" href="../training/" title="옵티마이저와 초기화">24장</a>에서 배운 것과 같습니다. 이미지를 64개씩 묶어 보여 주고, 손실을 재고, <code>loss.backward()</code>로 기울기를 구하고, 옵티마이저가 가중치를 조금 고칩니다. 이 데이터는 1,257개로 학습하고 540개로 시험합니다.</p>
 
-<h2>8. CNN은 왜 더 잘 버틸까: 한 픽셀 옮겨 보기</h2>
+<h2 id="s8-ko">8. CNN은 왜 더 잘 버틸까: 한 픽셀 옮겨 보기</h2>
 <div class="intuition">
 <p>일반 신경망은 "3번째 줄 4번째 칸이 어두우면 7"처럼 <em>위치마다 따로</em> 배웁니다. 그림이 한 칸 밀리면 완전히 다른 그림으로 보입니다. CNN은 "이런 무늬가 있으면"이라고 <em>위치와 상관없이</em> 배웁니다. 그래서 그림이 조금 밀려도 덜 당황합니다.</p>
 </div>
 <p>예제는 두 신경망을 같은 방법으로 학습시킨 뒤 먼저 제자리에 있는 시험 숫자로 정확도를 잽니다. CNN이 0.985, MLP가 0.978로 거의 같습니다. 그다음 시험 숫자를 전부 한 픽셀씩(오른쪽, 왼쪽, 아래, 위) 옮겨서 네 방향의 평균을 냅니다. CNN은 0.667을 지키고 MLP는 0.455로 떨어집니다. 같은 필터를 모든 자리에서 쓰는 CNN이 위치 변화에 더 강하다는 증거입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-shift-one-pixel.ko.png" alt="8×8 격자 세 개. 첫째에는 세로 막대가 한 줄 있고, 둘째에는 같은 막대가 오른쪽으로 한 칸 옮겨져 있고, 셋째에는 달라진 칸 12개가 연한 붉은색으로 칠해져 있다."><figcaption>막대는 한 칸만 움직였지만 입력 64칸 중 12칸이 달라집니다. 일반 신경망에는 다른 그림이지만, 같은 필터를 쓰는 CNN은 옆 칸에서도 무늬를 찾습니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>그래도 CNN이 완벽하지는 않다는 점에 주목하세요. 8×8 그림에서 한 픽셀은 전체의 8분의 1이라 큰 이동이고, CNN도 0.985에서 0.667로 떨어졌습니다. 실제 시스템은 학습 그림을 옮기고, 뒤집고, 자른 복사본도 함께 학습합니다. 이것을 <strong>데이터 증강(data augmentation)</strong>이라고 합니다 (연습 문제 5).</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/vision/media/fig-shift-accuracy.ko.png" alt="막대 그래프. 제자리 시험 숫자에서 CNN은 0.985, MLP는 0.978이다. 한 픽셀 옮긴 시험 숫자의 평균에서는 CNN이 0.667, MLP가 0.455이다."><figcaption>제자리에서는 거의 같지만 한 픽셀만 옮겨도 MLP는 CNN보다 훨씬 많이 떨어집니다.</figcaption></figure>
 <p>예제의 마지막 부분은 학습된 첫 층 필터 네 개의 가중치를 출력합니다. 이렇게 작은 그림과 짧은 학습에서는 4절의 깔끔한 경계선 필터와 비슷하게 생기지 않았습니다. 필터가 어떻게 생겨야 하는지는 사람이 정해 주지 않았고 CNN이 스스로 찾은 것입니다.</p>
 <p>이 장의 CNN은 <em>어떤 모양의 사진인지</em> 알아맞히는 데까지만 갑니다. 유명한 CNN 구조, 적은 데이터로 새 문제를 푸는 전이 학습, 사진 속 물체의 위치까지 찾는 일은 <a class="xref" href="../vision-apps/" title="전이 학습과 비전 응용">27장</a>에서 이어집니다.</p>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>합성곱</strong>은 작은 필터를 그림 위의 모든 자리로 옮기며 "곱해서 더하기"를 하는 계산입니다. 결과인 특징 지도는 필터의 무늬와 닮은 자리에서 큽니다.</li>
@@ -501,7 +537,7 @@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10),                   # 숫자 128개 -> �
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 그림 조각이 세 줄 모두 (9, 9, 0)이고 필터가 세 줄 모두 (−1, 0, 1)이라면 합성곱 값은 얼마인가요? 이 조각은 어떤 경계선인가요? <em>힌트: 곱은 −9, 0, 0이고 줄이 세 개입니다. 부호가 반대인 경계선입니다.</em></li>
@@ -1305,9 +1341,13 @@ filter 3:
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/26-vision.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/26-vision.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-conv_by_hand"><span lang="en">Convolution by hand on a tiny picture</span><span lang="ko">작은 그림에서 손으로 하는 합성곱</span></a></li><li><a href="#ex-conv_im2col"><span lang="en">Filters on real digits: loops and im2col</span><span lang="ko">진짜 숫자에 필터 적용하기: 반복문과 im2col</span></a></li><li><a href="#ex-cnn_vs_mlp"><span lang="en">A CNN in PyTorch vs a plain network</span><span lang="ko">PyTorch CNN과 일반 신경망 비교</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The cell that knew angles, found by accident (1959)</a></li></ul></li><li><a href="#s1-en">1. A picture is a grid of numbers</a></li><li><a href="#s2-en">2. Filter and convolution: slide a small window, multiply, add</a></li><li><a href="#s3-en">3. Padding, stride and output size</a></li><li><a href="#s4-en">4. Filters as edge detectors, and learned filters</a></li><li><a href="#s5-en">5. Making it fast: im2col</a></li><li><a href="#s6-en">6. Pooling: shrink the picture, keep the strong signals</a></li><li><a href="#s7-en">7. A CNN in PyTorch</a></li><li><a href="#s8-en">8. Why is the CNN more robust? Move the digit by one pixel</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>우연히 발견한 &quot;각도를 아는 세포&quot; (1959년)</a></li></ul></li><li><a href="#s1-ko">1. 사진은 숫자 격자입니다</a></li><li><a href="#s2-ko">2. 필터와 합성곱: 작은 창을 미끄러뜨리며 곱하고 더하기</a></li><li><a href="#s3-ko">3. 패딩, 스트라이드, 출력 크기</a></li><li><a href="#s4-ko">4. 필터는 경계선 탐지기, 그리고 학습된 필터</a></li><li><a href="#s5-ko">5. 계산을 빠르게: im2col</a></li><li><a href="#s6-ko">6. 풀링: 그림을 줄이되 강한 신호는 남기기</a></li><li><a href="#s7-ko">7. PyTorch로 만드는 CNN</a></li><li><a href="#s8-ko">8. CNN은 왜 더 잘 버틸까: 한 픽셀 옮겨 보기</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-conv_by_hand"><span lang="en">Convolution by hand on a tiny picture</span><span lang="ko">작은 그림에서 손으로 하는 합성곱</span></a></li><li><a href="#ex-conv_im2col"><span lang="en">Filters on real digits: loops and im2col</span><span lang="ko">진짜 숫자에 필터 적용하기: 반복문과 im2col</span></a></li><li><a href="#ex-cnn_vs_mlp"><span lang="en">A CNN in PyTorch vs a plain network</span><span lang="ko">PyTorch CNN과 일반 신경망 비교</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>

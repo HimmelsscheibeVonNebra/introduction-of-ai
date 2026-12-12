@@ -125,13 +125,14 @@
 <p><strong>What this chapter does:</strong> teaches how to treat "connections" as data. First we write a graph as a table of numbers (the adjacency matrix) and store knowledge as a graph to answer questions. Then, with one simple calculation, "gather the information of your neighbours and average it", we let a neural network learn from a graph.</p>
 </div>
 
-<h2>0. Why learn this?</h2>
+<h2 id="s0-en">0. Why learn this?</h2>
 <div class="intuition">
 <p>A photo is dots laid out in a grid, and a text is words in a line. But much of the world is neither a grid nor a line: friendships, a subway map, the bonds between atoms in a molecule, the citations between papers. In these the key is "who is connected to whom". A picture of such connections is a <strong>graph</strong>.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-shapes-of-data.en.png" alt="Left: a grid of cells in rows and columns. Middle: four words joined in a row by arrows. Right: five dots joined irregularly by lines, a graph."><figcaption>A photo is a grid and a text is a line, but connections form a graph with no fixed shape. In a graph neither the number of neighbours nor their order is fixed.</figcaption></figure>
 <p>Connection information is powerful in itself. If you do not know someone's taste, you can often guess it quite well from the tastes of their friends. The last example of this chapter takes a karate club of 34 members, is told the side of just two people, and gets almost everyone else right. The only clue it uses is the friendships. The big idea of the chapter fits in a line: <strong>structure is information.</strong></p>
 
-<h2>1. Graphs as data</h2>
+<h2 id="s1-en">1. Graphs as data</h2>
 <div class="intuition">
 <p>Imagine a group photo with lines drawn between people who know each other. People are dots (nodes) and acquaintances are lines (edges). Dots and lines make a graph. The length of a line and the position of a dot do not matter; only <em>who is joined to whom</em> does.</p>
 </div>
@@ -143,13 +144,16 @@
 <dt>degree</dt><dd>the number of neighbours of a node</dd>
 <dt>adjacency matrix</dt><dd>a square table with a 1 in row i and column j if nodes i and j are joined, and a 0 otherwise</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-en">
 <h3>The seven bridges of Königsberg (around 1736)</h3>
 <p>In the 18th century the Prussian city of Königsberg (today Kaliningrad, Russia) lay on the river Pregel, with two islands in the middle, Kneiphof and Lomse. The two islands and the two river banks, four pieces of land in all, were joined by seven bridges. A puzzle went around town: "Is there a walk that crosses every one of the seven bridges exactly once?" Nobody had found one, but nobody had proved that none exists either.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-story-map.en.png" alt="A sketch map of Königsberg around 1736. The river Pregel arrives from the east in two arms that enclose Kneiphof island and Lomse island and join into one river in the west. From Kneiphof two bridges (1, 2) lead north to Altstadt, two (3, 4) south to Vorstadt and one (5) to Lomse; from Lomse one bridge leads north (6) and one south (7). The names of the seven bridges are listed below the map."><figcaption>A map of Königsberg with the seven bridges numbered. Count them: five bridges touch Kneiphof island and three touch each of the other three pieces of land. A sketch map that follows the layout of the old town.</figcaption></figure>
 <p>Around 1736 the mathematician Leonhard Euler solved it. He erased the distances, the shapes of the streets and the lengths of the bridges from the map. All he kept were the four pieces of land (points) and the seven bridges between them (lines). Then he reasoned: every time you pass through a piece of land, you use one bridge to come in and one to go out, so the bridges come in pairs. Any land that is not the start or the end of the walk must therefore have an even number of bridges. But all four pieces of land in Königsberg had an odd number (5, 3, 3 and 3). With more than two such places, the walk cannot exist.</p>
-<figure class="story-figure"><img src="../content/graphs/media/story.en.png" alt="Left: a simplified map with two river banks and two islands joined by seven bridges. Right: the same connections drawn as a graph with four points and seven lines; the points touch 5, 3, 3 and 3 lines."><figcaption>Erase positions and distances from the map, keep only what is connected to what, and you have a graph. All four points touch an odd number of lines.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/story.en.png" alt="Left: a simplified map with two river banks and two islands joined by seven bridges. Right: the same connections drawn as a graph with four points and seven lines; the points touch 5, 3, 3 and 3 lines."><figcaption>Erase positions and distances from the map, keep only what is connected to what, and you have a graph. All four points touch an odd number of lines.</figcaption></figure>
+<p>The story has a sequel. Two of the seven bridges were destroyed by bombing in the Second World War, and two more were later pulled down and replaced by a highway. Five bridges stand at the old sites today. The four pieces of land now have 3, 3, 2 and 2 bridges, so only two of the numbers are odd. Today a walk that crosses every bridge exactly once does exist: it starts on one island and ends on the other.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-story-today.en.png" alt="Two graphs with four dots each. The 1736 graph has seven lines and the dots have 5, 3, 3 and 3 lines. Today's graph has five lines and the dots have 3, 3, 2 and 2 lines."><figcaption>With four odd dots there is no such walk; with two, a walk starts at one odd dot and ends at the other.</figcaption></figure>
 <p>What Euler did is exactly where this chapter starts: throw away position and distance and keep only the connections. That is a graph. His solution is counted as the first theorem of graph theory.</p>
-<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Wikipedia — Seven Bridges of Königsberg</a> · <a href="https://www.sciencenews.org/article/eulers-bridges">Science News — Euler's Bridges</a></p>
+<p class="story-source">Sources: <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Wikipedia — Seven Bridges of Königsberg</a> · <a href="https://www.sciencenews.org/article/eulers-bridges">Science News — Euler's Bridges</a> · <a href="https://en.wikipedia.org/wiki/Kneiphof">Wikipedia — Kneiphof</a> · <a href="https://en.wikipedia.org/wiki/Lomse">Wikipedia — Lomse</a> · <a href="https://www.inyourpocket.com/russia/kaliningrad/articles/the-seven-bridges-of-konigsberg">In Your Pocket — The Seven Bridges of Königsberg</a></p>
 </div>
 
 <p>Let us do it with <a href="#ex-graph_basics">graph_basics.py</a>. Four friends: Ana, Ben, Cho and Dia. Ana, Ben and Cho are all friends with each other, and Dia knows only Cho. The left side of the picture <code>graph_basics.png</code> shows this graph. To turn it into a table of numbers, number the people 0 to 3 and write 1 for friends.</p>
@@ -161,6 +165,7 @@
 <tr><td>Dia</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
 </table>
 <p>This table is the adjacency matrix A. It is the same as the example's output <code>[[0 1 1 0] [1 0 1 0] [1 1 0 1] [0 0 1 0]]</code>. Two things can be read from it. First, <strong>row i</strong> is the list of neighbours of i: in Cho's row the 1s are in the columns of Ana, Ben and Dia. Second, the sum of a row is the degree (3 for Cho, 1 for Dia). A friendship works both ways, so the table is mirror-symmetric about the diagonal.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-adjacency.en.png" alt="Left: a graph with four people, Ana, Ben, Cho and Dia, as dots and their friendships as lines. Right: the same thing as a 4×4 table of 0s and 1s; Cho's row 1, 1, 0, 1 is highlighted and each row shows its degree: 2, 2, 3, 1."><figcaption>The same graph as a drawing and as a table. One row of the table is one person's list of neighbours, and the number of 1s in that row is the degree.</figcaption></figure>
 <p>Big real graphs are mostly zeros (sparse) and are stored as edge lists, but this table is the easiest way to explain calculations.</p>
 <p>There are three main jobs to do with graphs.</p>
 <table>
@@ -169,8 +174,9 @@
 <tr><td>link prediction</td><td>Should these two nodes be connected?</td><td>friend suggestions, drug–target interactions, recommender systems</td></tr>
 <tr><td>graph classification</td><td>What is this whole graph?</td><td>Is this molecule toxic?</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-three-tasks.en.png" alt="Three small graphs, one per task. First: one node without a colour, marked with a question mark. Second: a red dashed line with a question mark between two nodes. Third: a dashed box around a whole graph, with a question mark."><figcaption>The three jobs done with graphs. The question mark shows what has to be predicted: one node, one line, or the whole graph.</figcaption></figure>
 
-<h2>2. Knowledge graphs</h2>
+<h2 id="s2-en">2. Knowledge graphs</h2>
 <div class="intuition">
 <p>The sentence "Alan Turing was born in London" can be written as one arrow: "Turing —born in→ London". Collect countless such arrows and you get a map of knowledge. On the map, "what did Turing do?" means reading the arrows leaving Turing, and "how are A and B related?" means finding a road between two dots.</p>
 </div>
@@ -179,16 +185,18 @@
 <dt>triple</dt><dd>one fact with three slots, such as (Alan Turing, born_in, London)</dd>
 <dt>entity</dt><dd>a person, place, concept and so on that becomes a node of a knowledge graph</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-triples.en.png" alt="Three arrows leave a box labelled Alan Turing: born_in points to London, worked_at to University of Manchester and proposed to Turing test. Above them are the words subject, relation and object."><figcaption>One fact is one arrow. Where the arrow starts is the subject, the arrow's name is the relation, and where it ends is the object. These are three facts that the example really stores.</figcaption></figure>
 <p><a href="#ex-knowledge_graph">knowledge_graph.py</a> builds a graph from 18 facts about AI history, involving 19 distinct entities. It is a scalable descendant of the ontologies (organised systems of concepts and relations) of <a class="xref" href="../logic/" title="Knowledge Representation and Logical Reasoning">Chapter 12</a>; the graphs behind Wikidata and search engines hold hundreds of millions of facts. The example answers three kinds of question.</p>
 <ul>
 <li><strong>One hop</strong>: "What did Alan Turing do?" Follow the edges leaving him. The answers are <code>born_in -&gt; London</code>, <code>worked_at -&gt; University of Manchester</code> and <code>proposed -&gt; Turing test</code>.</li>
 <li><strong>Transitive chains</strong>: if "GPT is_a transformer" and "transformer is_a neural network", then GPT is a neural network. The example finds <code>GPT is a ... ['transformer', 'neural network']</code>. In the same way it concludes that the University of Manchester is in Manchester, and in the United Kingdom.</li>
 <li><strong>Connections</strong>: breadth-first search (<a class="xref" href="../search/" title="Search I: Problem Solving by Search">Chapter 9</a>) finds the shortest path between two entities. Frank Rosenblatt and Marvin Minsky are linked like this: Rosenblatt invented the perceptron, a book criticised the perceptron, and Minsky co-authored the book.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-kg-path.en.png" alt="Four boxes in a row. An arrow invented goes from Frank Rosenblatt to perceptron, an arrow criticised from Perceptrons (book) to perceptron, and an arrow co-authored from Marvin Minsky to Perceptrons (book)."><figcaption>The shortest path that the example finds. Rosenblatt and Minsky are joined through three facts, and that path is the evidence for the answer.</figcaption></figure>
 <p>The strength of this method is that every answer comes with an <em>evidence path</em>, which a language model's free-text answer does not have. The limit is coverage: the graph knows only what was put into it. In the example, Turing and GPT are not connected, so there is no answer. That is why modern systems combine a knowledge graph with a language model: the graph supplies checkable facts, the model supplies language (graph-based retrieval, <a class="xref" href="../rag/" title="Retrieval-Augmented Generation">Chapter 41</a>).</p>
 <p><strong>Going further (optional)</strong> Graphs can also be turned into vectors. Methods such as TransE learn a vector for every entity and relation so that <em>subject + relation ≈ object</em>. It is the graph version of word vectors (<a class="xref" href="../nlp/" title="Natural Language Processing Basics">Chapter 30</a>).</p>
 
-<h2>3. Message passing: asking the neighbours</h2>
+<h2 id="s3-en">3. Message passing: asking the neighbours</h2>
 <div class="intuition">
 <p>On your first day in a new class you do not know what is popular. So you ask the friends sitting next to you, "What do you find fun?", and mix what you heard with your own opinion. The next day your friends have asked their own friends, so you hear indirectly what friends of friends know. This is what a graph neural network does: every node asks its neighbours at the same time, averages, and updates its own information.</p>
 </div>
@@ -204,17 +212,20 @@
 <li>Ana: friends Ben (30), Cho (40), and Ana is 20. (20 + 30 + 40) ÷ 3 = <strong>30</strong></li>
 <li>Dia: friend Cho (40), and Dia is 50. (40 + 50) ÷ 2 = <strong>45</strong></li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-average-step.en.png" alt="Arrows from Ana 20, Ben 30 and Dia 50 meet at Cho 40. A box on the right reads (20 + 30 + 40 + 50) ÷ 4 = 35, and below it is Cho 35 after one step."><figcaption>One step of message passing, seen from Cho's place. Cho averages the three friends' numbers with their own, and 40 becomes 35. The other three people do the same calculation at the same moment.</figcaption></figure>
 <p>Ben also gets 30, like Ana. All together: [30, 30, 35, 45], which is what both the loop and the matrix version of the example print (<code>same answer? True</code>). The right side of the picture is the result after one step. One more step gives [31.67, 31.67, 35, 40]. Dia's number went from 45 down to 40 because Dia has now heard, through Cho, about the ages of Ana and Ben. <strong>With k layers a node summarises neighbours up to k steps away.</strong></p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-reach.en.png" alt="Two rings around a centre node labelled me. The inner ring holds three direct neighbours and the outer ring six neighbours of neighbours. Notes say that one layer brings in values from the inner ring and two layers from the outer ring as well."><figcaption>Each extra layer brings in information from nodes one step further away. A sketch of the idea.</figcaption></figure>
 <p>This can be written in one line with matrices. Adding the identity matrix I (a table with 1s on the diagonal) to the adjacency matrix makes "everyone their own friend". Then multiplying (A + I) by the vector of numbers x means "add my number and my friends' numbers", and dividing by the row sums gives the average. That is the example's <code>(A_self @ x) / A_self.sum(axis=1)</code>.</p>
 
-<h3>The graph convolutional network (GCN)</h3>
+<h3 id="s3-1-en">The graph convolutional network (GCN)</h3>
 <p>The GCN of Kipf and Welling (2017) adds two things to this. It uses a <em>normalised</em> sum instead of the average, and it multiplies the result by a learned matrix W. One layer is written like this.</p>
 <p class="formula">H<sup>(l+1)</sup> = ReLU( Â · H<sup>(l)</sup> · W<sup>(l)</sup> ),&nbsp; Â = D<sup>−½</sup> (A + I) D<sup>−½</sup></p>
 <p class="read">How to read it: "the node representations H of layer l+1 are the representations H of layer l multiplied by Â to mix neighbours, then multiplied by the learned weights W, then passed through ReLU (negatives become 0). Â is the table A + I normalised by D, the entry counts of the nodes." D is a table with every node's entry count (friends + itself) on the diagonal, and D<sup>−½</sup> means one over the square root of each count. Put simply: divide entry (i, j) by √(d<sub>i</sub> · d<sub>j</sub>).</p>
 <p>Normalisation keeps popular nodes from dominating the sums. For example, the entry between Cho (4 entries) and Dia (2 entries) becomes 1 ÷ √(4 × 2) ≈ 0.35, Cho's own entry 1 ÷ 4 = 0.25, and Dia's own entry 1 ÷ 2 = 0.5. All nodes share the same W, so the network works for graphs of any size (just as a CNN shares its filter across positions), and only W has to be learned.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-normalised-adjacency.en.png" alt="Left: the table A + I, the adjacency matrix with 1s on its diagonal; the rows have 3, 3, 4 and 2 entries. An arrow leads to the table Â on the right, with values such as 0.33, 0.29, 0.35, 0.25 and 0.50; the Cho–Dia cell 0.35 and the Cho–Cho cell 0.25 are highlighted."><figcaption>Â built by hand for the four-person graph. Cells that involve Cho, who has the most friends, get smaller values, so a popular node cannot dominate the sums.</figcaption></figure>
 <p>Other GNNs weight the neighbours differently. <strong>GraphSAGE</strong> samples neighbours for very large graphs, and a <strong>graph attention network</strong> learns attention weights over the neighbours (<a class="xref" href="../attention/" title="Attention">Chapter 31</a>). In fact a transformer (<a class="xref" href="../transformers/" title="Transformers and a Tiny GPT">Chapter 32</a>) can be seen as message passing on a fully connected graph of tokens, where every token is a neighbour of every token.</p>
 
-<h2>4. Learning from two labels: the karate club</h2>
+<h2 id="s4-en">4. Learning from two labels: the karate club</h2>
 <div class="intuition">
 <p>A class held an election for class president. You know who supports each of the two candidates, but nobody else. Still, looking at which of the two groups of supporters a classmate is closer to, you can usually guess whom they voted for, since friends tend to resemble each other. Inferring the rest from the few whose answer we know is <strong>semi-supervised learning</strong>.</p>
 </div>
@@ -225,6 +236,7 @@
 </dl></div>
 <p>Zachary's karate club (1977) is a classic small social network: 34 members and 78 friendships. After a dispute between the instructor (node 0) and the administrator (node 33) it really split into two clubs, 17 members each (<code>final split [17, 17]</code>). In <a href="#ex-gcn_karate">gcn_karate.py</a> we reveal only which side these two people are on.</p>
 <p>First a method with no learning at all: starting from the two known people, average beliefs with the neighbours, 10 times (label propagation). Next, a <strong>two-layer GCN</strong> written by hand in NumPy. A node's only feature is "who it is" (an identity matrix), and the weights are trained for 200 steps on the error for the 2 labels. The calculation that sends the error backwards (backpropagation, <a class="xref" href="../backprop/" title="Loss and Backpropagation">Chapter 23</a>) is written out by hand.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-label-spreading.en.png" alt="The same small graph drawn three times. At the start only the leftmost node is blue and only the rightmost is orange; the rest are grey. After one round of averaging their neighbours are faintly coloured, and after ten rounds the left half is blue and the right half orange."><figcaption>Label propagation on a small toy graph (the values are computed by the script that draws the picture). The two known answers spread along the lines, and each tightly connected group ends up one colour.</figcaption></figure>
 <table>
 <tr><th>Method</th><th>Accuracy on all 34 members</th></tr>
 <tr><td>label propagation (average of neighbours, no learning)</td><td>97%</td></tr>
@@ -234,7 +246,7 @@
 <p>The method rests on the assumption of homophily. When it fails, for instance in a fraud network where fraudsters deliberately link to honest accounts, a simple GNN struggles.</p>
 <div class="key"><p><strong>Structure is information.</strong> Who is connected to whom often predicts more than any feature of the node itself.</p></div>
 
-<h2>5. Applications and limits</h2>
+<h2 id="s5-en">5. Applications and limits</h2>
 <div class="intuition">
 <p>The idea "gather information from the neighbours and fix your own" can be used wherever you can draw dots and lines. A molecule is atoms and bonds, a road map is junctions and roads, and even the purchase records of users and products form a graph of lines.</p>
 </div>
@@ -244,13 +256,15 @@
 <li><strong>Traffic and logistics</strong>: forecasting traffic on a road graph, route planning.</li>
 <li><strong>Security</strong>: finding fraud rings and bot networks.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-graphs-everywhere.en.png" alt="Three small graphs. A water molecule: one O atom joined to two H atoms by bonds. A road network: six junctions joined by roads. Recommendation: three users joined to three items (book, film, song) by purchases."><figcaption>Anything you can draw with dots and lines is a graph. Decide what the dots are and what the lines are, and the same method applies.</figcaption></figure>
 <div class="terms"><dl>
 <dt>over-smoothing</dt><dd>when too many layers keep averaging, the representations of all nodes become alike</dd>
 <dt>over-squashing</dt><dd>when a lot of information from far away is squeezed through a few edges into one vector</dd>
 </dl></div>
 <p>There are limits too. In the number example above, if you keep averaging, everyone's number gets closer and closer. That is <em>over-smoothing</em>. There is also <em>over-squashing</em>, where information from far away is crushed by passing through few edges, and huge graphs need sampling and careful engineering.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-over-smoothing.en.png" alt="A line chart: rounds of averaging from 0 to 8 across, the four people's numbers up. Four lines start at 20, 30, 40 and 50 and come together; after 8 rounds all are near 34."><figcaption>The four people's numbers averaged eight times (computed by the script). They start between 20 and 50 and within a few rounds can no longer be told apart. This is what happens in a GNN with too many layers.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-en">
 <p><strong>Summary of this chapter</strong></p>
 <ul>
 <li>A <strong>graph</strong> is nodes and edges, and the <strong>adjacency matrix</strong> writes it as a table of 0s and 1s. Row i lists the neighbours of i, and the row sum is the degree.</li>
@@ -261,7 +275,7 @@
 </ul>
 </div>
 
-<h2>Exercises</h2>
+<h2 id="exercises-en">Exercises</h2>
 <div class="exercise">
 <ol>
 <li><strong>(By hand)</strong> Write the adjacency matrix of the graph in which nodes 0, 1 and 2 are all joined to each other and node 3 is joined only to node 2. What is the degree of each node? <em>Hint: it has the same shape as the graph in graph_basics.py.</em></li>
@@ -279,13 +293,14 @@
 <p><strong>이 장에서 하는 일:</strong> "연결"을 데이터로 다루는 법을 배웁니다. 먼저 그래프를 숫자 표(인접 행렬)로 나타내고, 지식을 그래프로 저장해 질문에 답합니다. 그다음 "이웃의 정보를 모아 평균 내는" 한 가지 계산으로 신경망이 그래프에서 학습하게 만듭니다.</p>
 </div>
 
-<h2>0. 왜 이걸 배우나요?</h2>
+<h2 id="s0-ko">0. 왜 이걸 배우나요?</h2>
 <div class="intuition">
 <p>사진은 격자 모양으로 놓인 점들이고, 글은 한 줄로 늘어선 단어들입니다. 그런데 세상에는 격자도 줄도 아닌 것이 많습니다. 친구 관계, 지하철 노선도, 분자 속 원자의 결합, 논문의 인용 관계가 그렇습니다. 이런 것들은 "누가 누구와 연결되어 있는가"가 핵심입니다. 이 연결의 그림을 <strong>그래프</strong>라고 합니다.</p>
 </div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-shapes-of-data.ko.png" alt="왼쪽은 칸이 가로세로로 늘어선 격자, 가운데는 단어 네 개가 화살표로 한 줄로 이어진 모습, 오른쪽은 점 다섯 개가 선으로 불규칙하게 이어진 그래프."><figcaption>사진은 격자이고 글은 한 줄이지만, 관계는 정해진 모양이 없는 그래프입니다. 그래프에서는 이웃이 몇 개인지도, 어떤 순서인지도 정해져 있지 않습니다.</figcaption></figure>
 <p>연결 정보는 그 자체로 강력합니다. 어떤 사람의 취향을 모를 때, 그 사람의 친구들의 취향을 보면 꽤 잘 짐작할 수 있습니다. 이 장의 마지막 예제는 회원 34명의 가라테 클럽에서, 단 두 사람의 소속만 알려 주고 나머지 회원이 어느 쪽에 갔는지 거의 다 맞힙니다. 사용한 단서는 친구 관계뿐입니다. 이 장의 중요한 생각은 한 줄로 요약됩니다. <strong>구조가 곧 정보다.</strong></p>
 
-<h2>1. 데이터로서의 그래프</h2>
+<h2 id="s1-ko">1. 데이터로서의 그래프</h2>
 <div class="intuition">
 <p>모임 사진 옆에 "누가 누구를 아는지"를 선으로 이은 그림을 상상해 보세요. 사람은 점(노드)이고, 아는 사이는 선(간선)입니다. 점과 선만 있으면 그래프입니다. 선의 길이나 점의 위치는 중요하지 않고, <em>누가 누구와 이어져 있는지</em>만 중요합니다.</p>
 </div>
@@ -297,13 +312,16 @@
 <dt>차수 (degree)</dt><dd>노드의 이웃 수</dd>
 <dt>인접 행렬 (adjacency matrix)</dt><dd>노드 i와 j가 이어져 있으면 i행 j열이 1, 아니면 0인 정사각형 표</dd>
 </dl></div>
-<div class="story">
+<div class="story" id="story-ko">
 <h3>쾨니히스베르크의 다리 일곱 개 (1736년 무렵)</h3>
 <p>18세기 프로이센의 도시 쾨니히스베르크(지금의 러시아 칼리닌그라드)에는 프레겔강이 흘렀고, 강 한가운데에 크나이프호프 섬과 롬제 섬이 있었습니다. 두 섬과 양쪽 강변, 이렇게 땅 네 곳은 다리 일곱 개로 이어져 있었습니다. 시민들 사이에는 이런 수수께끼가 돌았습니다. "다리 일곱 개를 모두 딱 한 번씩만 건너는 산책길이 있을까?" 그런 길을 찾은 사람은 없었지만, 없다는 것을 증명한 사람도 없었습니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-story-map.ko.png" alt="1736년 무렵 쾨니히스베르크를 다시 그린 약도. 프레겔강이 동쪽에서 두 물길로 흘러와 크나이프호프 섬과 롬제 섬을 감싸고 서쪽에서 하나로 합쳐진다. 크나이프호프 섬에서 북쪽 알트슈타트로 다리 둘(1, 2), 남쪽 포어슈타트로 다리 둘(3, 4), 롬제 섬으로 다리 하나(5)가 있고, 롬제 섬에서 북쪽(6)과 남쪽(7)으로 다리가 하나씩 있다. 아래에 일곱 다리의 이름이 적혀 있다."><figcaption>쾨니히스베르크의 지도입니다. 다리 일곱 개에 번호를 붙였습니다. 크나이프호프 섬에는 다리가 다섯 개, 나머지 세 곳에는 세 개씩 닿아 있는지 세어 보세요. 옛 시가지의 구조를 따라 다시 그린 약도입니다.</figcaption></figure>
 <p>1736년 무렵 수학자 레온하르트 오일러가 이 문제를 풀었습니다. 그는 지도에서 거리, 골목의 모양, 다리의 길이를 모두 지웠습니다. 남긴 것은 땅 네 곳(점)과 그 사이의 다리 일곱 개(선)뿐이었습니다. 그리고 이렇게 생각했습니다. 어떤 땅을 지나갈 때는 들어가는 다리 하나와 나오는 다리 하나가 짝을 이룹니다. 그러니 출발점과 도착점이 아닌 땅에는 다리가 짝수 개 있어야 합니다. 그런데 쾨니히스베르크의 땅 네 곳은 모두 다리가 홀수 개(5, 3, 3, 3)였습니다. 그런 땅이 둘보다 많으니, 그런 산책길은 있을 수 없습니다.</p>
-<figure class="story-figure"><img src="../content/graphs/media/story.ko.png" alt="왼쪽은 강변 두 곳과 섬 두 개를 다리 일곱 개가 잇는 간략한 지도, 오른쪽은 같은 연결을 점 네 개와 선 일곱 개로 그린 그래프. 각 점에 이어진 다리 수는 5, 3, 3, 3이다."><figcaption>지도에서 위치와 거리를 지우고 "무엇이 무엇과 이어져 있는가"만 남기면 그래프가 됩니다. 네 점 모두 선이 홀수 개입니다.</figcaption></figure>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/story.ko.png" alt="왼쪽은 강변 두 곳과 섬 두 개를 다리 일곱 개가 잇는 간략한 지도, 오른쪽은 같은 연결을 점 네 개와 선 일곱 개로 그린 그래프. 각 점에 이어진 다리 수는 5, 3, 3, 3이다."><figcaption>지도에서 위치와 거리를 지우고 "무엇이 무엇과 이어져 있는가"만 남기면 그래프가 됩니다. 네 점 모두 선이 홀수 개입니다.</figcaption></figure>
+<p>뒷이야기도 있습니다. 일곱 다리 가운데 둘은 2차 세계 대전의 폭격으로 사라졌고, 다른 둘은 나중에 헐려 큰 도로로 바뀌었습니다. 지금은 같은 자리에 다리가 다섯 개 있습니다. 땅 네 곳의 다리 수는 3, 3, 2, 2가 되어 홀수가 둘뿐입니다. 그래서 오늘날에는 한 섬에서 출발해 다른 섬에서 끝나는 길로 다섯 다리를 모두 한 번씩 건널 수 있습니다.</p>
+<figure class="story-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-story-today.ko.png" alt="점 네 개짜리 그래프 두 개. 1736년 그래프는 선이 일곱 개이고 점마다 선의 수가 5, 3, 3, 3이다. 오늘날 그래프는 선이 다섯 개이고 선의 수가 3, 3, 2, 2이다."><figcaption>홀수인 점이 넷이면 길이 없고, 둘이면 한 홀수 점에서 출발해 다른 홀수 점에서 끝나는 길이 있습니다.</figcaption></figure>
 <p>오일러가 한 일이 바로 이 장의 출발점입니다. 위치와 거리는 버리고 연결만 남기는 것, 그것이 그래프입니다. 이 풀이는 그래프 이론의 첫 정리로 꼽힙니다.</p>
-<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Wikipedia — Seven Bridges of Königsberg</a> · <a href="https://www.sciencenews.org/article/eulers-bridges">Science News — Euler's Bridges</a></p>
+<p class="story-source">출처: <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Wikipedia — Seven Bridges of Königsberg</a> · <a href="https://www.sciencenews.org/article/eulers-bridges">Science News — Euler's Bridges</a> · <a href="https://en.wikipedia.org/wiki/Kneiphof">Wikipedia — Kneiphof</a> · <a href="https://en.wikipedia.org/wiki/Lomse">Wikipedia — Lomse</a> · <a href="https://www.inyourpocket.com/russia/kaliningrad/articles/the-seven-bridges-of-konigsberg">In Your Pocket — The Seven Bridges of Königsberg</a></p>
 </div>
 
 <p>예제 <a href="#ex-graph_basics">graph_basics.py</a>로 해 봅시다. 친구 네 명: Ana, Ben, Cho, Dia. Ana, Ben, Cho는 서로 모두 친구이고, Dia는 Cho만 압니다. 그림 <code>graph_basics.png</code>의 왼쪽이 이 그래프입니다. 이 그래프를 숫자 표로 바꾸면 이렇습니다. 사람을 0~3번으로 번호 매기고, 친구면 1을 씁니다.</p>
@@ -315,6 +333,7 @@
 <tr><td>Dia</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
 </table>
 <p>이 표가 인접 행렬 A입니다. 예제 출력의 <code>[[0 1 1 0] [1 0 1 0] [1 1 0 1] [0 0 1 0]]</code>와 같습니다. 두 가지를 읽을 수 있습니다. 첫째, <strong>i번 행</strong>은 i의 이웃 목록입니다. Cho의 행에서 1이 있는 열은 Ana, Ben, Dia입니다. 둘째, 행의 합이 차수입니다(Cho는 3, Dia는 1). 친구 관계는 양쪽이 같으므로 표는 대각선을 중심으로 좌우대칭입니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-adjacency.ko.png" alt="왼쪽은 Ana, Ben, Cho, Dia 네 사람을 점으로, 친구 사이를 선으로 그린 그래프. 오른쪽은 같은 내용을 0과 1로 적은 4×4 표로, Cho의 행 1, 1, 0, 1이 강조되어 있고 행마다 차수 2, 2, 3, 1이 적혀 있다."><figcaption>같은 그래프를 그림과 표로 본 것입니다. 표의 한 행이 한 사람의 이웃 목록이고, 그 행에 있는 1의 개수가 차수입니다.</figcaption></figure>
 <p>실제로 쓰는 큰 그래프는 대부분의 칸이 0(희소)이라서 간선 목록으로 저장하지만, 계산을 설명할 때는 이 표가 가장 편합니다.</p>
 <p>그래프로 하는 일은 크게 세 가지입니다.</p>
 <table>
@@ -323,8 +342,9 @@
 <tr><td>링크 예측</td><td>이 두 노드는 연결되어야 하나?</td><td>친구 추천, 약물–표적 상호작용, 추천 시스템</td></tr>
 <tr><td>그래프 분류</td><td>이 그래프 전체는 무엇인가?</td><td>이 분자는 독성이 있는가?</td></tr>
 </table>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-three-tasks.ko.png" alt="세 가지 과제를 그린 작은 그래프 세 개. 첫째는 색이 정해지지 않은 물음표 노드 하나, 둘째는 두 노드 사이의 빨간 점선과 물음표, 셋째는 그래프 전체를 둘러싼 점선 상자와 물음표."><figcaption>그래프로 하는 세 가지 일입니다. 물음표가 붙은 곳이 맞혀야 하는 것으로, 차례로 노드 하나, 선 하나, 그래프 전체입니다.</figcaption></figure>
 
-<h2>2. 지식 그래프</h2>
+<h2 id="s2-ko">2. 지식 그래프</h2>
 <div class="intuition">
 <p>"앨런 튜링은 런던에서 태어났다"는 문장은 "튜링 —태어난 곳→ 런던"이라는 화살표 하나로 적을 수 있습니다. 이런 화살표를 수없이 모아 놓으면 지식의 지도가 됩니다. 지도 위에서 "튜링은 무엇을 했지?"는 튜링에서 출발하는 화살표를 읽는 일이고, "A와 B는 무슨 관계지?"는 두 점 사이의 길을 찾는 일입니다.</p>
 </div>
@@ -333,16 +353,18 @@
 <dt>삼중항 (triple)</dt><dd>(Alan Turing, born_in, London)처럼 주어, 관계, 목적어 세 칸으로 된 사실 하나</dd>
 <dt>엔티티 (entity)</dt><dd>지식 그래프의 노드가 되는 사람, 장소, 개념 등</dd>
 </dl></div>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-triples.ko.png" alt="Alan Turing 상자에서 화살표 세 개가 나간다. born_in 화살표는 London으로, worked_at 화살표는 University of Manchester로, proposed 화살표는 Turing test로 간다. 위쪽에 주어, 관계, 목적어라고 적혀 있다."><figcaption>사실 하나가 화살표 하나입니다. 화살표가 나가는 곳이 주어, 화살표의 이름이 관계, 닿는 곳이 목적어입니다. 예제에 실제로 들어 있는 사실 세 개를 그렸습니다.</figcaption></figure>
 <p><a href="#ex-knowledge_graph">knowledge_graph.py</a>는 AI 역사에 관한 사실 18개로 그래프를 만듭니다. 서로 다른 엔티티는 19개입니다. <a class="xref" href="../logic/" title="지식 표현과 논리적 추론">12장</a>에서 본 온톨로지(개념과 관계를 정리한 체계)의 확장 가능한 후손으로, Wikidata와 검색 엔진 뒤의 그래프에는 수억 개의 사실이 들어 있습니다. 예제는 세 종류의 질문에 답합니다.</p>
 <ul>
 <li><strong>한 단계</strong>: "앨런 튜링은 무엇을 했나?" 나가는 간선을 따라갑니다. 답은 <code>born_in -&gt; London</code>, <code>worked_at -&gt; University of Manchester</code>, <code>proposed -&gt; Turing test</code> 세 가지입니다.</li>
 <li><strong>전이적 연쇄</strong>: "GPT is_a transformer"이고 "transformer is_a neural network"이면, GPT는 neural network입니다. 예제는 <code>GPT is a ... ['transformer', 'neural network']</code>를 찾아냅니다. 같은 방식으로 맨체스터 대학교는 Manchester, 그리고 United Kingdom에 있다는 결론이 나옵니다.</li>
 <li><strong>연결</strong>: 너비 우선 탐색(<a class="xref" href="../search/" title="탐색 I: 탐색을 통한 문제 해결">9장</a>)으로 두 엔티티 사이의 가장 짧은 경로를 찾습니다. 프랭크 로젠블랫과 마빈 민스키는 이렇게 이어집니다. 로젠블랫이 퍼셉트론을 발명했고, 퍼셉트론을 비판한 책이 있고, 그 책을 민스키가 공저했습니다.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-kg-path.ko.png" alt="상자 네 개가 한 줄로 놓여 있다. Frank Rosenblatt에서 perceptron으로 invented 화살표, Perceptrons (book)에서 perceptron으로 criticised 화살표, Marvin Minsky에서 Perceptrons (book)으로 co-authored 화살표가 있다."><figcaption>예제가 찾은 가장 짧은 경로입니다. 로젠블랫과 민스키는 사실 세 개를 거쳐 이어지고, 이 경로가 곧 답의 근거가 됩니다.</figcaption></figure>
 <p>이 방식의 장점은 모든 답에 <em>근거 경로</em>가 따라온다는 것입니다. 언어 모델의 자유로운 글 답변에는 없는 특징입니다. 한계는 범위입니다. 그래프는 넣어 준 것만 압니다. 예제에서 튜링과 GPT는 연결되지 않아서 답이 없습니다. 그래서 현대 시스템은 지식 그래프와 언어 모델을 결합합니다. 그래프는 검증 가능한 사실을, 모델은 언어를 담당합니다(그래프 기반 검색, <a class="xref" href="../rag/" title="RAG와 검색">41장</a>).</p>
 <p><strong>더 알아보기 (선택)</strong> 그래프도 벡터로 바꿀 수 있습니다. TransE 같은 방법은 엔티티와 관계마다 벡터를 학습해 <em>주어 + 관계 ≈ 목적어</em>가 되게 합니다. 단어 벡터(<a class="xref" href="../nlp/" title="자연어처리 기초">30장</a>)의 그래프 버전입니다.</p>
 
-<h2>3. 메시지 전달: 이웃에게 물어보기</h2>
+<h2 id="s3-ko">3. 메시지 전달: 이웃에게 물어보기</h2>
 <div class="intuition">
 <p>새 반으로 전학 간 첫날, 나는 무엇이 인기 있는지 모릅니다. 그래서 옆자리 친구들에게 "너는 뭐가 재미있어?"라고 물어보고, 들은 이야기와 내 생각을 섞어 의견을 정합니다. 다음 날에는 친구들도 자기 친구들에게 물어본 뒤라서, 나는 친구의 친구가 가진 정보까지 간접적으로 듣게 됩니다. 그래프 신경망이 하는 일이 이것입니다. 모든 노드가 동시에 이웃에게 묻고, 평균을 내고, 자기 정보를 고칩니다.</p>
 </div>
@@ -358,17 +380,20 @@
 <li>Ana: 친구는 Ben(30), Cho(40), 자신은 20. (20 + 30 + 40) ÷ 3 = <strong>30</strong></li>
 <li>Dia: 친구는 Cho(40), 자신은 50. (40 + 50) ÷ 2 = <strong>45</strong></li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-average-step.ko.png" alt="Ana 20, Ben 30, Dia 50에서 Cho 40으로 화살표가 모인다. 오른쪽 상자에 (20 + 30 + 40 + 50) ÷ 4 = 35라고 적혀 있고, 그 아래에 한 걸음 뒤의 Cho 35가 있다."><figcaption>메시지 전달 한 걸음을 Cho의 자리에서 본 것입니다. 친구 셋의 숫자와 자기 숫자를 평균 내서 40이 35로 바뀝니다. 다른 세 사람도 같은 순간에 같은 계산을 합니다.</figcaption></figure>
 <p>Ben도 Ana와 같은 30입니다. 모두 합하면 [30, 30, 35, 45]이고, 예제의 반복문 결과와 행렬 결과가 이것과 같습니다(<code>same answer? True</code>). 그림의 오른쪽이 한 걸음 뒤입니다. 한 걸음 더 가면 [31.67, 31.67, 35, 40]이 됩니다. Dia의 숫자가 45에서 40으로 내려온 것은, 이제 Dia가 Cho를 통해 Ana와 Ben의 소식(나이)까지 간접적으로 들었기 때문입니다. <strong>층을 k개 쌓으면 노드는 k단계 떨어진 이웃의 정보까지 요약합니다.</strong></p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-reach.ko.png" alt="가운데 '나' 노드를 중심으로 동심원 두 개가 있다. 안쪽 원에는 바로 옆 이웃 셋이, 바깥 원에는 이웃의 이웃 여섯이 있다. 층 1개는 안쪽 원까지, 층 2개는 바깥 원까지의 값이 들어온다고 적혀 있다."><figcaption>층을 한 개 쌓을 때마다 한 걸음 더 먼 노드의 정보가 들어옵니다. 개념을 보여 주는 스케치입니다.</figcaption></figure>
 <p>이것을 행렬로 한 줄에 쓸 수 있습니다. 인접 행렬에 단위 행렬 I(대각선이 1인 표)를 더하면 "자기 자신도 친구"가 됩니다. 그러면 (A + I)와 숫자 벡터 x를 곱하는 것이 "나와 친구들의 숫자를 더하기"이고, 행의 합으로 나누면 평균이 됩니다. 예제의 <code>(A_self @ x) / A_self.sum(axis=1)</code>이 이것입니다.</p>
 
-<h3>그래프 합성곱 신경망 (GCN)</h3>
+<h3 id="s3-1-ko">그래프 합성곱 신경망 (GCN)</h3>
 <p>Kipf와 Welling(2017)의 GCN은 여기에 두 가지를 더합니다. 평균 대신 <em>정규화</em>한 합을 쓰고, 그 결과에 학습되는 행렬 W를 곱합니다. 한 층은 이렇게 씁니다.</p>
 <p class="formula">H<sup>(l+1)</sup> = ReLU( Â · H<sup>(l)</sup> · W<sup>(l)</sup> ),&nbsp; Â = D<sup>−½</sup> (A + I) D<sup>−½</sup></p>
 <p class="read">읽는 법: "l+1번째 층의 노드 표현 H는, l번째 층의 표현 H에 Â를 곱해 이웃끼리 섞고, 학습되는 가중치 W를 곱한 다음, ReLU(음수를 0으로)를 씌운 것이다. Â는 A에 I를 더한 표를 노드의 항목 수 D로 정규화한 것이다." D는 대각선에 각 노드의 항목 수(친구 + 자신)를 놓은 표이고, D<sup>−½</sup>는 각 항목 수의 제곱근의 역수를 뜻합니다. 쉽게 말하면 항목 (i, j)를 √(d<sub>i</sub> · d<sub>j</sub>)로 나눈다는 뜻입니다.</p>
 <p>정규화는 인기 많은 노드가 합을 지배하지 못하게 합니다. 예: Cho(항목 4개)와 Dia(항목 2개) 사이의 칸은 1 ÷ √(4 × 2) ≈ 0.35, Cho 자신의 칸은 1 ÷ 4 = 0.25, Dia 자신의 칸은 1 ÷ 2 = 0.5가 됩니다. 모든 노드가 같은 W를 공유하므로 크기가 다른 그래프에도 쓸 수 있고(CNN에서 필터를 위치마다 공유하는 것과 같습니다), W만 학습하면 됩니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-normalised-adjacency.ko.png" alt="왼쪽 표 A + I는 인접 행렬의 대각선에 1을 넣은 것으로, 행마다 항목 수 3, 3, 4, 2가 적혀 있다. 화살표 오른쪽의 표 Â에는 0.33, 0.29, 0.35, 0.25, 0.50 같은 값이 들어 있고 Cho–Dia 칸 0.35와 Cho–Cho 칸 0.25가 강조되어 있다."><figcaption>네 사람 그래프로 Â를 직접 만든 것입니다. 친구가 많은 Cho와 이어진 칸일수록 값이 작아져서, 인기 많은 노드가 합을 지배하지 못합니다.</figcaption></figure>
 <p>다른 GNN은 이웃에 가중치를 주는 방식이 다릅니다. <strong>GraphSAGE</strong>는 아주 큰 그래프를 위해 이웃을 표본으로 뽑고, <strong>그래프 어텐션 네트워크</strong>는 이웃에 대한 어텐션 가중치를 학습합니다(<a class="xref" href="../attention/" title="어텐션">31장</a>). 사실 트랜스포머(<a class="xref" href="../transformers/" title="트랜스포머와 작은 GPT">32장</a>)는 토큰들로 이루어진 완전 연결 그래프 위의 메시지 전달이라고 볼 수 있습니다. 모든 토큰이 모든 토큰의 이웃인 셈입니다.</p>
 
-<h2>4. 레이블 두 개로 배우기: 가라테 클럽</h2>
+<h2 id="s4-ko">4. 레이블 두 개로 배우기: 가라테 클럽</h2>
 <div class="intuition">
 <p>학급에서 반장 선거를 했는데, 두 후보의 지지자가 각각 누구인지는 알지만 나머지 반 친구들은 모른다고 합시다. 그래도 어떤 친구가 두 후보의 지지자 중 누구와 더 친한지 보면 대체로 그쪽을 찍었으리라 짐작할 수 있습니다. 친구는 서로 닮는 경향이 있기 때문입니다. 정답을 아는 몇 명으로 나머지를 추론하는 이 방식이 <strong>준지도학습</strong>입니다.</p>
 </div>
@@ -379,6 +404,7 @@
 </dl></div>
 <p>재커리의 가라테 클럽(1977)은 고전적인 작은 소셜 네트워크입니다. 회원 34명, 친분 78개. 강사(노드 0)와 관리자(노드 33)의 분쟁 뒤 실제로 두 클럽으로 갈라졌고, 최종 분열은 17명씩입니다(<code>final split [17, 17]</code>). <a href="#ex-gcn_karate">gcn_karate.py</a>에서는 이 두 사람이 어느 쪽인지만 알려 줍니다.</p>
 <p>먼저 학습이 전혀 없는 방법입니다. 알려진 두 사람에서 출발해, 10번 반복해서 이웃과 믿음을 평균 냅니다(레이블 전파). 다음은 NumPy로 직접 짠 <strong>2층 GCN</strong>입니다. 노드의 특징은 "자기가 누구인지"뿐(단위 행렬)이고, 레이블 2개에 대한 오차로 가중치를 200걸음 학습합니다. 오차를 거꾸로 전파하는 계산(역전파, <a class="xref" href="../backprop/" title="손실과 역전파">23장</a>)을 손으로 적었습니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-label-spreading.ko.png" alt="같은 작은 그래프를 세 번 그렸다. 처음에는 왼쪽 끝 노드 하나만 파랑, 오른쪽 끝 노드 하나만 주황이고 나머지는 회색이다. 한 번 평균 낸 뒤에는 두 노드의 이웃이 옅게 물들고, 열 번 뒤에는 왼쪽 절반이 파랑, 오른쪽 절반이 주황이 된다."><figcaption>레이블 전파를 작은 장난감 그래프로 그린 것입니다(값은 그림을 그리는 스크립트가 계산). 두 사람의 정답이 이웃을 따라 번져서, 촘촘히 이어진 무리끼리 같은 색이 됩니다.</figcaption></figure>
 <table>
 <tr><th>방법</th><th>34명 전체에 대한 정답률</th></tr>
 <tr><td>레이블 전파 (이웃 평균, 학습 없음)</td><td>97%</td></tr>
@@ -388,7 +414,7 @@
 <p>이 방법은 동질성이라는 가정에 기댑니다. 이 가정이 깨지면, 예컨대 사기 네트워크에서 사기범이 일부러 정직한 계정과 연결하면, 단순한 GNN은 고전합니다.</p>
 <div class="key"><p><strong>구조가 곧 정보다.</strong> 누가 누구와 연결되어 있는지가 노드 자신의 어떤 특징보다 더 많은 것을 예측하는 경우가 많다.</p></div>
 
-<h2>5. 응용과 한계</h2>
+<h2 id="s5-ko">5. 응용과 한계</h2>
 <div class="intuition">
 <p>"이웃의 정보를 모아 자기 것을 고친다"는 생각은 점과 선으로 그릴 수 있는 모든 곳에 쓸 수 있습니다. 분자는 원자와 결합이고, 도로망은 교차로와 도로이며, 사용자와 상품의 구매 기록도 선으로 이은 그래프입니다.</p>
 </div>
@@ -398,13 +424,15 @@
 <li><strong>교통과 물류</strong>: 도로 그래프 위의 교통량 예측, 경로 계획.</li>
 <li><strong>보안</strong>: 사기 조직과 봇 네트워크 탐지.</li>
 </ul>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-graphs-everywhere.ko.png" alt="작은 그래프 세 개. 물 분자는 O 원자 하나와 H 원자 둘이 결합 선으로 이어져 있고, 도로망은 교차로 여섯 개가 도로로 이어져 있고, 추천은 사용자 셋과 상품 셋(책, 영화, 노래)이 구매 선으로 이어져 있다."><figcaption>점과 선으로 그릴 수 있으면 모두 그래프입니다. 무엇이 점이고 무엇이 선인지만 정하면 같은 방법을 쓸 수 있습니다.</figcaption></figure>
 <div class="terms"><dl>
 <dt>과평활화 (over-smoothing)</dt><dd>층을 너무 많이 쌓으면 평균을 계속 내서 모든 노드의 표현이 비슷해지는 현상</dd>
 <dt>과압축 (over-squashing)</dt><dd>멀리서 오는 많은 정보가 적은 수의 간선을 지나며 한 벡터에 눌려 담기는 현상</dd>
 </dl></div>
 <p>한계도 있습니다. 앞의 숫자 예제에서 평균을 계속 내면 모든 사람의 숫자가 점점 비슷해지는 것을 볼 수 있습니다. 이것이 <em>과평활화</em>입니다. 멀리서 오는 정보가 적은 간선에 짓눌리는 <em>과압축</em>도 있고, 거대한 그래프에는 표본추출과 세심한 공학이 필요합니다.</p>
+<figure class="note-figure"><img loading="lazy" decoding="async" src="../content/graphs/media/fig-over-smoothing.ko.png" alt="가로축은 평균 낸 횟수 0에서 8, 세로축은 네 사람의 숫자인 꺾은선 그래프. 20, 30, 40, 50에서 출발한 네 선이 점점 모여 8번 뒤에는 모두 34 근처에 있다."><figcaption>네 사람의 숫자를 여덟 번 평균 낸 결과입니다(스크립트가 계산). 처음에는 20부터 50까지 달랐지만 몇 번 만에 구별할 수 없게 됩니다. 층을 너무 많이 쌓은 GNN에서 일어나는 일이 이것입니다.</figcaption></figure>
 
-<div class="key">
+<div class="key" id="summary-ko">
 <p><strong>이 장의 요약</strong></p>
 <ul>
 <li><strong>그래프</strong>는 노드와 간선이고, <strong>인접 행렬</strong>은 이를 0과 1의 표로 나타냅니다. i번 행은 i의 이웃이고, 행의 합이 차수입니다.</li>
@@ -415,7 +443,7 @@
 </ul>
 </div>
 
-<h2>연습 문제</h2>
+<h2 id="exercises-ko">연습 문제</h2>
 <div class="exercise">
 <ol>
 <li><strong>(손으로)</strong> 삼각형(노드 0, 1, 2가 서로 모두 연결)에 노드 3이 노드 2에만 붙은 그래프의 인접 행렬을 쓰세요. 각 노드의 차수는 얼마인가요? <em>힌트: graph_basics.py의 그래프와 같은 모양입니다.</em></li>
@@ -1188,9 +1216,13 @@ member 8: true side 0, friends on side 0: 2, side 1: 3</pre>
         <a class="btn" lang="en" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/en/33-graphs.ipynb">View notebook</a><a class="btn" lang="ko" href="https://github.com/himmelsscheibevonnebra/introduction-of-ai/blob/main/notebooks/ko/33-graphs.ipynb">노트북 보기</a>
         <p><span lang="en">The notebook contains every example on this page. Run it top to bottom, then change something and predict the result before you run it again.</span><span lang="ko">노트북에 이 페이지의 모든 예제가 들어 있습니다. 위에서부터 실행한 뒤, 무언가를 바꾸고 결과를 먼저 예측한 다음 다시 실행해 보세요.</span></p>
       </section>
-      <section class="card side-toc">
-        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
-        <ol><li><a href="#ex-graph_basics"><span lang="en">A graph as a table of numbers, and one step of message passing</span><span lang="ko">숫자 표로 나타낸 그래프, 그리고 메시지 전달 한 걸음</span></a></li><li><a href="#ex-knowledge_graph"><span lang="en">A small knowledge graph</span><span lang="ko">작은 지식 그래프</span></a></li><li><a href="#ex-gcn_karate"><span lang="en">A GCN from scratch: the karate club</span><span lang="ko">처음부터 만드는 GCN: 가라테 클럽</span></a></li></ol>
+      <section class="card chapter-toc">
+        <h2><span lang="en">In this chapter</span><span lang="ko">이 장의 목차</span></h2>
+        <nav aria-label="Table of contents">
+          <ul lang="en"><li><a href="#s0-en">0. Why learn this?</a></li><li><a href="#s1-en">1. Graphs as data</a><ul><li><a href="#story-en"><span class="toc-tag">Story</span>The seven bridges of Königsberg (around 1736)</a></li></ul></li><li><a href="#s2-en">2. Knowledge graphs</a></li><li><a href="#s3-en">3. Message passing: asking the neighbours</a><ul><li><a href="#s3-1-en">The graph convolutional network (GCN)</a></li></ul></li><li><a href="#s4-en">4. Learning from two labels: the karate club</a></li><li><a href="#s5-en">5. Applications and limits</a></li><li><a href="#summary-en">Chapter summary</a></li><li><a href="#exercises-en">Exercises</a></li></ul>
+          <ul lang="ko"><li><a href="#s0-ko">0. 왜 이걸 배우나요?</a></li><li><a href="#s1-ko">1. 데이터로서의 그래프</a><ul><li><a href="#story-ko"><span class="toc-tag">옛날 이야기</span>쾨니히스베르크의 다리 일곱 개 (1736년 무렵)</a></li></ul></li><li><a href="#s2-ko">2. 지식 그래프</a></li><li><a href="#s3-ko">3. 메시지 전달: 이웃에게 물어보기</a><ul><li><a href="#s3-1-ko">그래프 합성곱 신경망 (GCN)</a></li></ul></li><li><a href="#s4-ko">4. 레이블 두 개로 배우기: 가라테 클럽</a></li><li><a href="#s5-ko">5. 응용과 한계</a></li><li><a href="#summary-ko">이 장의 요약</a></li><li><a href="#exercises-ko">연습 문제</a></li></ul>
+          <ul><li><a href="#examples"><span lang="en">Examples</span><span lang="ko">예제</span></a><ul><li><a href="#ex-graph_basics"><span lang="en">A graph as a table of numbers, and one step of message passing</span><span lang="ko">숫자 표로 나타낸 그래프, 그리고 메시지 전달 한 걸음</span></a></li><li><a href="#ex-knowledge_graph"><span lang="en">A small knowledge graph</span><span lang="ko">작은 지식 그래프</span></a></li><li><a href="#ex-gcn_karate"><span lang="en">A GCN from scratch: the karate club</span><span lang="ko">처음부터 만드는 GCN: 가라테 클럽</span></a></li></ul></li></ul>
+        </nav>
       </section>
       <section class="card">
         <h2><span lang="en">Topics</span><span lang="ko">다루는 주제</span></h2>
